@@ -9,12 +9,21 @@ var niveaux := {}      # nom -> { y, x0, z0, g: AStarGrid2D }
 var corps_portes := {}
 
 var lieu := ""
+var _base := {}   # coffres et murs d’origine : à plusieurs, des coffres s’ajoutent (data/coop.json)
 
 ## charge le plan d'un lieu : "banque", "planque", "epicerie", "bijouterie"
-func charger(nom: String) -> void:
-	if lieu == nom: portes_neuves(); return
+func charger(nom: String, nj := 1) -> void:
+	if lieu == nom: _en_plus(nj); portes_neuves(); return
 	lieu = nom; d = JSON.parse_string(FileAccess.get_file_as_string("res://data/%s.json" % ("carte" if nom == "banque" else nom)))
-	coffres = d.coffres; zones = d.zones; niveaux = {}; portes_neuves()
+	coffres = d.coffres; zones = d.zones; niveaux = {}; _base = {}; if d.has("surs"): _base = {"surs": d.surs, "boxes": d.boxes}
+	_en_plus(nj); portes_neuves()
+func _en_plus(nj: int) -> void:   # à 2 : le coffre à deux clés ; à 3 : un coffre de plus à percer
+	if _base.is_empty(): return
+	d.surs = _base.surs.duplicate(); d.boxes = _base.boxes.duplicate(); if nj < 2: return
+	var L: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/coop.json")).get(lieu, []).duplicate(); L.reverse()
+	for q in L.slice(0, nj - 1):
+		var D: Array = Casse.DIM[int(q.k)]; var c := absf(cos(q.r)); var s := absf(sin(q.r)); var a: float = (D[0] * c + D[2] * s) / 2; var b: float = (D[0] * s + D[2] * c) / 2
+		d.surs.append(q); d.boxes.append({"x0": q.x - a, "x1": q.x + a, "z0": q.z - b, "z1": q.z + b, "y0": 0.0, "y1": D[1], "t": "coffre", "m": ""})
 func portes_neuves() -> void:
 	portes = {}; corps_portes = {}
 	for k in d.gates: portes[k] = true

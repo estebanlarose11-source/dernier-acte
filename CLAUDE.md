@@ -30,6 +30,21 @@ Répondre au propriétaire en français simple et court, tutoiement, sans mots t
 **Fait** : douze petits lieux + bijouterie, `tenues.gd` (14 tenues, 9 familles de masques), dix armes, rangs et talents, prologue
 (`jeu.gd` : `GUIDE`, `apres_prologue`), penderie et page Réputation dans la planque.
 
+### Jouer à 2 ou 3 (décembre 2026)
+
+- Demande du propriétaire : « jouer à 3… je ramène 2 joueurs sur une session locale, et il y a beaucoup plus de choses à braquer ». Chacun sur son
+  PC, même box ou même Wi-Fi. `scripts/reseau.gd` (autoload `Reseau`, ports 47664 et 47665) : **l'hôte calcule toute la partie**, les invités ont un miroir
+  (`Casse/Braquage.new(opt, espace, etat, true)`, `s.miroir`), envoient leur position, leurs tirs et leurs gestes, et recopient l'état.
+- **La planque sert de salon** : l'hôte ouvre sa partie, les amis arrivent, l'hôte choisit le coup et donne le départ. On peut rejoindre en plein casse.
+- **Tout geste du joueur passe par `Reseau.agir(s, "nom", [arguments])`** (liste `GESTES`), jamais `s.nom()` depuis `jeu.gd` / `menus.gd` : sinon il ne marche
+  pas chez les invités. Dans les règles : `pl` = celui qui agit, `S.pls` = tous, `avec(p, …)`, `joueurs()`, `est_joueur(t)`. Ce qui est propre à un joueur va dans `pl`.
+- Une clé de `S` qui change à chaque image et ne sert qu'aux règles va dans `Reseau.TUS` ou `MUETS`, sinon elle part sur le réseau pour rien.
+- À plusieurs : ni pause ni ralenti ; coffres en plus (`data/coop.json`, `tools/art/coffres_coop.py` : à 2 le **coffre à deux clés** `jumele`, à 3 un coffre de plus
+  à percer), plus d'argent, de clients et de police ; butin en parts égales (`Reseau.partager`), chacun garde sa carrière. Arrêté = pas de part.
+- **Changer `Reseau.VERSION`** quand les règles ou les lieux changent : deux versions différentes ne peuvent pas jouer ensemble.
+- Essais : `--coop=hote --nb=3 --lieu=bijouterie` et `--coop=invite` (plusieurs copies sur le même PC ; `--lieu=banque`, `--cas=ami`, `--cas=hote`) ;
+  `--valeurs` : ce qu'il y a à voler à 1, 2 et 3 ; `--scenes=tabac_cooptrio,tabac_coopcle,tabac_coopclef,tabac_cooppercer` : captures.
+
 ## Où est quoi (`godot/`)
 
 - `scripts/tenues.gd` : tenues et masques. Nouveau masque : `tools/art/masques.py` ; nouveau personnage : `tools/art/persos.py` ; combinaison

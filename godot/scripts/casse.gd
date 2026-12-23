@@ -48,10 +48,10 @@ func _nouveau(o: Dictionary) -> void:
 	for i in Carte.d.vitrines.size(): S.vit.append(0)
 	for i in Carte.d.lots.size(): S.lots.append(0)
 	for i in Carte.d.cams.size(): S.cams.append(1)
-	var riche: float = 1.0 + 0.12 * mini(4, int(o.vigi)) + 0.05 * mini(6, int(o.fait)) + 0.2 * (nj() - 1)
+	var riche: float = 1.0 + 0.12 * mini(4, int(o.vigi)) + 0.05 * mini(6, int(o.fait)) + 0.45 * (nj() - 1)
 	for i in Carte.d.surs.size():
 		var q: Dictionary = Carte.d.surs[i]; var c: Dictionary = L.coffres[i] if i < L.coffres.size() else _en_plus(i - L.coffres.size())
-		S.surs.append({"k": int(q.k), "t": q.type, "x": float(q.x), "y": float(q.y), "z": float(q.z), "r": float(q.r), "p": 0.0, "s": 0, "o": c.o, "cash": roundf(inter(c.cash) * riche / 10.0) * 10.0})
+		S.surs.append({"k": int(q.k), "t": q.type, "x": float(q.x), "y": float(q.y), "z": float(q.z), "r": float(q.r), "p": 0.0, "s": 0, "o": c.o, "cash": roundf(inter(c.cash) * (riche if i < L.coffres.size() else 1.0) / 10.0) * 10.0})
 	S.cais = roundf(inter(L.caisse) * riche / 5.0) * 5.0
 	# les gens : clients, patron, vigile
 	var pl_: Array = Carte.d.pnj.duplicate(); var n := mini(pl_.size(), inter(L.gens) + nj() - 1)
@@ -66,9 +66,9 @@ func _nouveau(o: Dictionary) -> void:
 		S.crew.append({"id": id, "n": g.n, "mod": "f" if "Female" in g.mod else "h", "arme": g.arme, "job": m, "q": Campagne.qualite(id), "x": float(a[0]) + 0.9 - k * 1.8, "y": 0.0, "z": float(a[2]) - 0.3, "yaw": 0.0, "hp": 100.0, "moral": 70.0, "fat": 0.0, "st": "ok", "nd": 0, "an": "idle", "w": 0.0, "cart": null, "tir": 0.0, "mv": 0.0, "port": 0, "hit": 0.0, "sw": 0.0, "but": null, "pt": 0, "wt": 0.0, "bleed": 0.0, "eng": 0, "bb": "", "cof": -1}); k += 1
 	if o.arr == "force": S.arrive = 0.4
 
-## les coffres qui n’apparaissent qu’à plusieurs (data/coop.json) : le premier se perce, le second s’ouvre avec deux clés tournées en même temps
-const PLUS := [{1: [0.25, 0.45, [["bague", 2]]], 2: [0.3, 0.5, [["montre", 2]]], 3: [0.4, 0.6, [["montre_or", 2], ["pieces_or", 1]]], 4: [0.4, 0.6, [["diamants", 4], ["bague_saphir", 4]]]},
-	{1: [0.5, 0.8, [["montre", 1], ["bague", 2]]], 2: [0.5, 0.8, [["montre_or", 1], ["collier", 1]]], 3: [0.6, 0.9, [["montre_or", 2], ["diamants", 2]]], 4: [0.6, 0.9, [["lingot", 2], ["diamants", 6]]]}]
+## les coffres qui n’apparaissent qu’à plusieurs (data/coop.json) : le premier s’ouvre avec deux clés tournées en même temps, le second se perce
+const PLUS := [{1: [0.8, 1.2, [["montre", 1]]], 2: [0.8, 1.2, [["montre", 1], ["bague", 2]]], 3: [0.8, 1.2, [["montre_or", 1], ["diamants", 1]]], 4: [0.8, 1.2, [["lingot", 1], ["diamants", 4]]]},
+	{1: [0.6, 0.9, [["bague", 1]]], 2: [0.6, 0.9, [["montre", 1]]], 3: [0.6, 0.9, [["pieces_or", 1]]], 4: [0.6, 0.9, [["diamants", 3], ["bague_saphir", 2]]]}]
 func _en_plus(n: int) -> Dictionary: var l: Dictionary = Campagne.LIEUX[opt.lieu]; var q: Array = PLUS[mini(n, 1)][int(l.et)]; return {"cash": [l.seuils * q[0], l.seuils * q[1]], "o": q[2]}
 func _gens(t: String, m: int, x: float, z: float, key: String) -> void:
 	S.ot.append({"id": S.ot.size(), "t": t, "mod": m, "mod2": "", "key": key, "x": x, "y": 0.0, "z": z, "hx": x, "hz": z, "hy": 0.0, "yaw": R(0, 6), "st": "libre", "w": R(2, 9), "hp": 100.0 if t == "v" else 60.0, "an": "idle", "cd": 0.0, "att": false, "go": null, "mv": 0.0, "but": null, "tr": 0.0})
@@ -280,7 +280,7 @@ func _membre(c: Dictionary, dt: float) -> void:
 		if b != null: face(c, b)
 func acces(i: int) -> bool: return not (S.portes.get("chambre", false) and S.surs[i].x > 0.3)
 func devant(q: Dictionary, d := 0.55) -> Vector3: var k: float = DIM[q.k][2] / 2 + d; return Vector3(q.x + sin(q.r) * k, 0, q.z + cos(q.r) * k)
-func percable(q: Dictionary) -> bool: return q.t == "mecanique" or q.t == "electronique" or q.t == "jumele" and S.pls.size() < 2   # resté seul, on perce le coffre à deux clés
+func percable(q: Dictionary) -> bool: return q.t == "mecanique" or q.t == "electronique" or q.t == "jumele" and joueurs().size() < 2   # resté seul, on perce le coffre à deux clés
 func duree_coffre(q: Dictionary) -> float: return {1: 48.0, 2: 80.0, 3: 125.0}[q.k] * (1.7 if q.t == "electronique" else 1.0)
 func _perceur(c: Dictionary, dt: float) -> bool:
 	for d in S.drills:
@@ -406,8 +406,8 @@ func actions() -> Array:
 	if S.masque: for i in S.surs.size():
 		var q: Dictionary = S.surs[i]; var v := devant(q); var qq := [v.x, 0, v.z]
 		if q.s == 2: continue
-		if q.t == "jumele" and S.pls.size() > 1:
-			var b: Array = Carte.d.surs[i].cle; _a("cle:%da" % i, qq, "Tourner la clé   (à deux, en même temps)", 0.8, 1.6); _a("cle:%db" % i, [b[0], 0, b[2]], "Tourner la deuxième clé   (à deux, en même temps)", 0.8, 1.6); continue
+		if q.t == "jumele" and joueurs().size() > 1:
+			var b: Array = Carte.d.surs[i].cle; _a("cle:%da" % i, qq, "Tourner la clé   (à deux, en même temps)", 0.8, 1.6); _a("cle:%db" % i, [b[0], b[1] - 1.0, b[2]], "Tourner la deuxième clé   (à deux, en même temps)", 0.8, 1.6); continue
 		if S.code == i: _a("ouvrir:%d" % i, qq, "Composer le code", 2.2 / vite, 1.6); continue
 		var dc := int(N.decodeur); var libre: bool = not S.hacks.any(func(w): return w.k == str(i))
 		if q.t == "annexe":
@@ -486,7 +486,7 @@ const CLE_T := 3.0   # les deux clés à moins de 3 secondes d’écart, par deu
 func _cle(i: int, c: String) -> void:
 	var q: Dictionary = S.cles.get(i, {}); q[c] = [S.t, pl.id]; S.cles[i] = q; var o = q.get("b" if c == "a" else "a"); E("repare", {"x": pl.x, "y": 1.0, "z": pl.z})
 	if o != null and S.t - o[0] < CLE_T and o[1] != pl.id: _ouvre(i); return
-	info(pl.n + " tourne une clé : tournez l’autre maintenant !", "warn")
+	info(pl.n + " tourne une clé : tournez l’autre maintenant !", "aide")
 func _possible(id: String) -> bool:   # le ramassage va vite : on vérifie seulement la distance et la place
 	var a := id.get_slice(":", 0); var i := id.get_slice(":", 1).to_int()
 	match a:
@@ -498,7 +498,9 @@ func _possible(id: String) -> bool:   # le ramassage va vite : on vérifie seule
 func _filer() -> void:
 	var so := sortie(); if _attendre(loin_de({"x": so[0], "y": 0.0, "z": so[2]}, 9), "à la sortie"): return
 	var cash: float = S.chC; var ob: Dictionary = S.chO.duplicate()
-	for p in S.pls: if not p.pris and (is_same(p, pl) or p.down <= 0 and ecart(p, {"x": so[0], "y": 0.0, "z": so[2]}) <= 9): cash += p.sacC; for k in p.sacO: ob[k] = int(ob.get(k, 0)) + p.sacO[k]
+	for p in joueurs():
+		if not is_same(p, pl) and (p.down > 0 or ecart(p, {"x": so[0], "y": 0.0, "z": so[2]}) > 9): p.pris = true; p.down = 1.0; continue   # resté sur place
+		cash += p.sacC; for k in p.sacO: ob[k] = int(ob.get(k, 0)) + p.sacO[k]
 	if cash <= 0 and ob.is_empty(): finir("rate", "Tu es reparti les mains vides."); return
 	var notes := []
 	if S.siege:   # la fuite : le conducteur et la voiture comptent
@@ -537,7 +539,7 @@ func reperes() -> Array:   # [point, nom, "or" | "rouge" | "clair", hauteur]
 		return r
 	for o in S.ot: if o.st in ["bouton", "fuite", "arme"]: r.append([[o.x, 0, o.z], {"bouton": "Il va donner l’alerte !", "fuite": "Il s’enfuit", "arme": "Armé"}[o.st], "rouge", 2.0])
 	for i in S.surs.size(): var q: Dictionary = S.surs[i]; if q.s < 2 and (q.t != "annexe" or N.decodeur >= 3): r.append([[q.x, q.y, q.z], T1C[q.t] + (" %d %%" % int(q.p * 100) if q.s == 1 else (" : code connu" if S.code == i else "")), "clair", DIM[q.k][1] + 0.25])
-	for i in S.surs.size(): if S.surs[i].t == "jumele" and S.surs[i].s < 2 and S.pls.size() > 1: r.append([Carte.d.surs[i].cle, "Deuxième clé", "clair", 1.5])
+	for i in S.surs.size(): if S.surs[i].t == "jumele" and S.surs[i].s < 2 and joueurs().size() > 1: r.append([Carte.d.surs[i].cle, "Deuxième clé", "clair", 1.5])
 	for d in S.drills: if d.st == "panne": r.append([[d.x, 0, d.z], "Bloquée", "rouge", 1.4])
 	for c in S.crew: if c.st == "down": r.append([[c.x, 0, c.z], c.n + " à terre", "rouge", 1.0])
 	if S.portes.get("chambre", false): r.append([P.chambre, "Chambre forte", "clair", 1.6])

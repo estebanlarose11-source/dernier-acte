@@ -19,6 +19,7 @@ Carte="*res://scripts/carte.gd"
 Reglages="*res://scripts/reglages.gd"
 Donnees="*res://scripts/donnees.gd"
 Campagne="*res://scripts/campagne.gd"
+Reseau="*res://scripts/reseau.gd"
 
 [display]
 

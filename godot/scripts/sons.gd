@@ -89,6 +89,8 @@ func _evt(n: String, d: Variant) -> void:
 		"dlg": if d != null: jouer("radio"); dire(d.who, d.txt)
 		"info": jouer("non" if d.cl == "bad" else ("ok" if d.cl == "ok" else "radio"), null, -4)
 		"tir": jouer("tir_" + d.q, Vector3(d.a.x, d.a.y + 1.4, d.a.z), -5 if d.q != "sniper" else 2)
+		"tirj": jouer("tir_" + d.k, _ou(d.i), -3)
+		"voix": crier("moi", V.moi, Vector3(d.x, d.y, d.z))
 		"acte": jouer("sting"); baisse = 1.0
 		"porte": jouer("porte", Vector3(-4, -3.3, 3), 4)
 		"boom": jouer("boum", Vector3(d.x, 1, d.z), 4); jouer("verre", Vector3(d.x, 1, d.z), -6)
@@ -117,6 +119,7 @@ func _evt(n: String, d: Variant) -> void:
 		"fait": jouer("clic")
 		"ordre", "rappel", "sortie": jouer("radio")
 
+func _ou(i: int) -> Vector3: var q: Dictionary = s.joueur("pl%d" % i if i else "pl"); return Vector3(q.x, q.y + 1.4, q.z) if q else cam.global_position
 func _process(dt: float) -> void:
 	parle = maxf(0, parle - dt); baisse = maxf(0, baisse - dt * 0.4); var g := 1.0 - 0.45 * minf(1, parle * 3) - 0.3 * baisse
 	for i in 2:

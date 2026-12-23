@@ -8,6 +8,8 @@ Jeu de braquage en 3D (Godot 4.8), en première ou troisième personne (touche V
 
 Lancer `DernierActe.exe` (Windows 64 bits, rien à installer). La qualité est choisie toute seule selon la carte graphique, et se change dans Réglages.
 
+**À 2 ou 3** (même box ou même Wi-Fi) : l'un clique « Jouer à 2 ou 3 » puis « Ouvrir ma partie » ; les autres cliquent « Jouer à 2 ou 3 » et choisissent sa partie dans la liste. La première fois, Windows demande une autorisation chez celui qui ouvre : cliquer « Autoriser l'accès ». Tout le monde doit avoir la même version du jeu.
+
 | | Minimum | Conseillé |
 |---|---|---|
 | Carte graphique | GTX 960 / GTX 1050 Ti | RTX 3060 |

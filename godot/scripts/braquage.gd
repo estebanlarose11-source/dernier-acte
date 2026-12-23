@@ -177,7 +177,9 @@ func E(n: String, d: Variant = null) -> void:
 	if p == null or is_same(p, S.pl): evt.emit(n, d)
 	if not miroir and S.has("pls") and S.pls.size() > 1: net.emit(n, d, p)
 func dit(qui: String, txt: String, t := 5.0) -> void: E("dit", {"who": qui, "txt": txt, "t": t})
-func info(txt: String, cl := "") -> void: E("info", {"txt": txt, "cl": cl})
+func info(txt: String, cl := "") -> void:   # un refus ne regarde que celui qui a essayé
+	var a = dest; if cl == "warn" and dest == null: dest = pl
+	E("info", {"txt": txt, "cl": cl}); dest = a
 func j(cle: String, v: float) -> void:
 	S[cle] = clampf(S[cle] + v, 0, 100)
 	if absf(v) >= 2: E("jauge", {"k": cle, "v": v})
@@ -893,6 +895,7 @@ func choisir_sortie(e: String) -> bool:
 	if e == "fourgons": S.quai.sort(); S.quai.reverse(); S.ch = S.quai.slice(0, 50); S.quai = S.quai.slice(50)
 	if e == "tunnel" and S.eauE == 0: S.eauE = 1
 	E("sortie", e); return true
+func priorite(m: String) -> void: S.prio = m
 func rappeler() -> void: S.rappel = true; E("rappel")
 func regime(m: String) -> void:
 	S.mode = m
@@ -908,7 +911,7 @@ func pas(dt: float) -> void:
 	if S.dlg != null:
 		S.dlg.left -= dt
 		if S.dlg.left <= 0: choisir(S.dlg.def); return
-		dt *= 0.1
+		if S.pls.size() < 2: dt *= 0.1   # seul, le temps s’étire pendant qu’on répond
 	S.t += dt; var m := dt * k / 60.0
 	if _joueurs(dt): return
 	if S.act == 1: _discret(dt)

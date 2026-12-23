@@ -138,8 +138,20 @@ func renouer() -> void:   # refaire les personnages
 func _evt(n: String, d: Variant) -> void:
 	match n:
 		"tir": tir(d)
+		"tirj": _tirj(d)
 		"porte": secousse = 1.0; for i in 24: bouffee(Vector3(-4, -3.3, 5), 1, 1.6, 0.5, 0.35)
 
+static func corps(q: Dictionary) -> Dictionary:   # ce qu’un autre joueur montre
+	var chez: bool = Carte.lieu == "planque"; var arme: bool = q.get("arme", false) and q.get("sac", 0.0) <= 0 and not chez
+	return {"x": q.x, "y": q.y, "z": q.z, "yaw": q.yaw, "mv": q.get("mv", 0.0), "an": "lie" if q.down > 0 else ("work" if q.get("work", false) else ("crouch" if q.get("crouch", false) and q.get("mv", 0.0) < 0.3 else ("aim" if arme and (q.get("vise", false) or Reseau.tirs.get(q.i, 9.0) < 0.5) else "idle"))), "arme": q.get("k", "p38") if arme else "", "k": q.get("k", "p38"), "masque": not chez and Reseau.jeu.S.get("masque", false), "port": 1 if q.get("sac", 0.0) > 0 else 0, "pit": q.get("pit", 0.0)}
+func _ami(q: Dictionary, k: String) -> Perso:
+	var f: bool = q.get("f", false); var p: Perso
+	if Carte.lieu == "planque": var L: Array = Tenues.TENUES.rue["f" if f else "h"]; p = perso(L[(q.i + 1) % L.size()], k, "")
+	else: p = habille(8 + q.i, f, k)
+	var l := Label3D.new(); l.billboard = BaseMaterial3D.BILLBOARD_ENABLED; l.no_depth_test = true; l.fixed_size = true; l.pixel_size = 0.0011; l.font = Hud.T2; l.font_size = 30; l.outline_size = 9; l.outline_modulate = Color(0, 0, 0, 0.7); l.render_priority = 5; l.outline_render_priority = 4; l.layers = 2; p.add_child(l); p.set_meta("nom", l); return p
+func _tirj(d: Dictionary) -> void:   # un ami tire
+	var q: Dictionary = s.joueur("pl%d" % d.i if d.i else "pl"); if q.is_empty(): return
+	var f := Vector3(sin(q.yaw), 0, cos(q.yaw)); var p := Vector3(q.x, q.y + 1.42, q.z) + f * 0.75 + Vector3(-f.z * 0.1, 0, f.x * 0.1); eclat(p); for z in d.p: trace(p, z); etincelles(z, 2, 1.4)
 func habille(i: int, femme: bool, k: String, v := 0) -> Perso:   # quelqu'un de l'équipe, dans la tenue du jour
 	var h := Tenues.habit(S.opt.get("look", Tenues.defaut()), i, femme); var p := perso(h[0], k, h[2], v); Tenues.teindre(p, h[0], h[1]); return p
 func perso(mod: String, k := "", m := "", v := 0) -> Perso:
@@ -187,9 +199,15 @@ func pas(dt: float, cam: Camera3D, moi: Dictionary) -> void:
 			if not p.bouclier: p.bouclier = pose("bouclier", 0.1, 0.62, 0.5, 0, p)
 			p.bouclier.visible = q.st != "hors"
 	_facade(montre)
-	if not moi.is_empty(): var p: Perso = montre.call("moi", moi, func(): return habille(8, false, moi.k)); if p: p.visible = true; p.armer(decor, moi.k)
+	for q in Reseau.autres(S):   # les autres joueurs
+		if q.get("pris", false): continue
+		var e := corps(q); var p: Perso = montre.call("=%d" % q.i, e, func(): return _ami(q, e.k))
+		if p:
+			p.armer(decor, e.k); var l: Label3D = p.get_meta("nom"); l.position.y = 1.0 if q.down > 0 else (1.75 if q.crouch else 2.12); l.text = q.n + ("\nà terre" if q.down > 0 else ""); l.modulate = Color(1, 0.3, 0.2) if q.down > 0 else Reseau.COUL[q.i]
+	if not moi.is_empty(): var p: Perso = montre.call("moi", moi, func(): return habille(8, Reglages.v.femme, moi.k)); if p: p.visible = true; p.armer(decor, moi.k)
 	for k in P.keys(): if not vus.has(k): if k[0] == "p" and k != "pixel": P[k].queue_free(); P.erase(k)
 	elif k == "moi": P[k].visible = false
+	elif k[0] == "=": P[k].queue_free(); P.erase(k)
 	ombres.multimesh.visible_instance_count = nb[0]
 	for f in S.get("fum", []): if randf() < dt * 16: bouffee(Vector3(f.x + randf_range(-1, 1), f.y + randf_range(0.3, 1.5), f.z + randf_range(-1, 1)), 1, 2.6, 0.62, 0.34)
 	_perceuses(dt, c); _butin(dt); _rue(dt, c)

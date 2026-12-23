@@ -11,17 +11,20 @@ var l2 := Label.new()
 var l3 := Label.new()
 var occupe := false
 func _ready() -> void:
+	Reseau.main = self
 	var A := Array(OS.get_cmdline_user_args()); var arg := func(k: String) -> bool: return A.any(func(a): return a.begins_with(k))
 	if arg.call("--regard="): add_child(load("res://outils/regard.gd").new()); return
 	if "--chemins" in OS.get_cmdline_user_args(): Carte.charger("banque"); Carte.construire_murs(self); add_child(load("res://outils/chemins.gd").new()); return
 	if arg.call("--inventaire="): add_child(load("res://outils/inventaire.gd").new()); return
 	if arg.call("--robot="): Carte.charger("banque"); Carte.construire_murs(self); add_child(load("res://outils/robot.gd").new()); return
+	if arg.call("--valeurs"): add_child(load("res://outils/valeurs.gd").new()); return
 	if arg.call("--braqueur="): add_child(load("res://outils/braqueur.gd").new()); return
 	_carton()
 	if "--parcours" in OS.get_cmdline_user_args(): Campagne.essai = true; add_child(load("res://outils/parcours.gd").new(self)); return
+	if arg.call("--coop="): Campagne.essai = true; add_child(load("res://outils/essai_coop.gd").new(self)); return
 	if arg.call("--scenes="): Campagne.essai = true; add_child(load("res://outils/scenes.gd").new(self)); return
 	if arg.call("--vues=") or arg.call("--essai"):
-		Campagne.essai = true; _dit("titre"); for i in 2: await RenderingServer.frame_post_draw
+		Campagne.essai = true; _dit("titre"); for i in 2: await _image()
 		var j := await _monter("banque", "", {}, arg.call("--vues=")); add_child(load("res://outils/vues.gd" if j.robot else "res://outils/essai.gd").new(j)); c.queue_free(); return
 	aller("planque", "titre", {})
 func _carton() -> void:
@@ -32,11 +35,23 @@ func aller(lieu: String, mode: String, x: Dictionary) -> void:
 	if occupe: return
 	occupe = true; get_tree().paused = false; _dit("titre" if mode == "titre" else lieu); f.mouse_filter = Control.MOUSE_FILTER_STOP; var t0 := Time.get_ticks_msec()
 	if boite: var t := create_tween(); t.tween_property(f, "modulate:a", 1.0, 0.45); await t.finished; for i in 2: await get_tree().process_frame
-	f.modulate.a = 1.0; for i in 2: await RenderingServer.frame_post_draw
-	await _monter(lieu, mode, x, false); for i in 3: await get_tree().process_frame
+	f.modulate.a = 1.0; for i in 2: await _image()
+	if mode in ["casse", "banque"] and Reseau.role != "invite": (x if mode == "casse" else x.get("opt", {})).nj = Reseau.nb()
+	Reseau.partir(lieu, mode, x); var j := await _monter(lieu, mode, x, false); await _ensemble(j, mode); for i in 3: await get_tree().process_frame
 	if mode != "titre": var r := 1.4 - (Time.get_ticks_msec() - t0) / 1000.0; if r > 0: await get_tree().create_timer(r).timeout   # le temps de lire l'astuce
 	f.mouse_filter = Control.MOUSE_FILTER_IGNORE; var t := create_tween(); t.tween_property(f, "modulate:a", 0.0, 0.9); occupe = false
+	if x.get("mot", "") != "" and j.hud.s: j.hud._evt("info", {"txt": x.mot, "cl": "bad"})
+## à plusieurs : personne ne commence avant que tout le monde soit là
+func _ensemble(j: Jeu, mode: String) -> void:
+	if Reseau.role == "invite": while is_instance_valid(j) and j.etat == "attente" and Reseau.role == "invite": l3.text = "L’hôte prépare la partie…"; await get_tree().process_frame
+	elif Reseau.role == "hote" and mode in ["casse", "banque"]:
+		j.gele = true; var t0 := Time.get_ticks_msec()
+		while Reseau.absents() and Time.get_ticks_msec() - t0 < 60000: l3.text = "On attend %s…" % " et ".join(Reseau.absents()); await get_tree().process_frame
+		j.gele = false
 func _monter(lieu: String, mode: String, x: Dictionary, robot: bool) -> Jeu:
 	if boite: boite.queue_free(); boite = null; for i in 2: await get_tree().process_frame
-	RenderingServer.global_shader_parameter_set("courant", 1.0); boite = Node3D.new(); add_child(boite); Carte.charger(lieu); decor = load("res://scripts/decor.gd").new(lieu); decor.name = "Decor"; boite.add_child(decor); Carte.construire_murs(boite); await get_tree().physics_frame; await get_tree().physics_frame
+	RenderingServer.global_shader_parameter_set("courant", 1.0); boite = Node3D.new(); add_child(boite); Carte.charger(lieu, int(x.get("nj", 1)) if mode == "casse" else 1); decor = load("res://scripts/decor.gd").new(lieu); decor.name = "Decor"; boite.add_child(decor); Carte.construire_murs(boite); await get_tree().physics_frame; await get_tree().physics_frame
 	var j := Jeu.new(decor, mode, x); j.robot = robot; j.voyage.connect(aller); boite.add_child(j); return j
+func _image() -> void:   # attendre que l'image soit à l'écran (sans écran, rien ne se dessine : une image de calcul suffit)
+	if DisplayServer.get_name() == "headless": await get_tree().process_frame
+	else: await RenderingServer.frame_post_draw

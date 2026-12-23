@@ -50,6 +50,7 @@ func titre() -> void:
 		if Campagne.commencee(): b = _bouton(d, "Continuer   (%s)" % Campagne.gros(C.argent), func(): jeu.voyage.emit("planque", "planque", {}), 31)
 		var n := _bouton(d, "Nouvelle carrière", nouvelle, 31 if not b else 27)
 		if g: _bouton(d, "Reprendre la banque   (acte %s, %s)" % [Hud.ACT[g.S.act], Hud.mmss(g.S.t)], func(): jeu.voyage.emit("banque", "banque", g))
+		_bouton(d, "Jouer à 2 ou 3", plusieurs, 29)
 		_bouton(d, "Partie libre : la banque", prepare); _bouton(d, "Réglages", func(): reglages(titre)); _bouton(d, "Commandes", func(): commandes(titre)); _bouton(d, "Crédits", credits); _bouton(d, "Quitter", func(): get_tree().quit()); _premier(b if b else n)
 	else:
 		if g: b = _bouton(d, "Reprendre   (acte %s, %s)" % [Hud.ACT[g.S.act], Hud.mmss(g.S.t)], func(): jeu.partie(g), 31)
@@ -77,6 +78,35 @@ func prepare() -> void:
 		Reglages.garder(); jeu.oublier(); if jeu.petit(): jeu.voyage.emit("banque", "banque", {})
 		else: jeu.partie(), 32); _bouton(h, "Retour", titre, 32); _premier(b)
 
+# ───── jouer à plusieurs, sur le même réseau
+func plusieurs(mot := "") -> void:
+	fermer(); ou = "plusieurs"; _fond(0.96, true); var v := _colonne(110, 860, 80, 40); var R: Dictionary = Reglages.v
+	_txt(v, "Jouer à 2 ou 3", 76, Hud.T1); _txt(v, "Chacun sur son PC, tous sur la même box ou le même Wi-Fi. À plusieurs, il y a plus d’argent, des coffres en plus, et un coffre à deux clés qu’on ne peut ouvrir qu’à deux.", 24, Hud.T3, Color(Hud.IVOIRE, 0.88), 820)
+	if mot: _txt(v, mot, 25, Hud.T2, Hud.ROUGE.lightened(0.25), 820)
+	_vide(v, 4); var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 14); v.add_child(h); _txt(h, "Ton nom", 25, Hud.T2, Hud.OR).custom_minimum_size.x = 170; var nom := _champ(h, R.pseudo, "Joueur", 300); nom.max_length = 14; nom.text_changed.connect(func(t: String): R.pseudo = t.strip_edges())
+	var h2 := HBoxContainer.new(); h2.add_theme_constant_override("separation", 14); v.add_child(h2); _txt(h2, "Personnage", 25, Hud.T2, Hud.OR).custom_minimum_size.x = 170; _choix(h2, [[false, "Homme"], [true, "Femme"]], R.femme, func(k): R.femme = k, 22); h2.get_child(1).custom_minimum_size.x = 300; _vide(v, 8)
+	_txt(v, "Tu invites", 28, Hud.T4, Hud.OR); var b := _bouton(v, "Ouvrir ma partie et entrer dans la planque", func(): Reglages.garder(); heberger(), 28); _premier(b); _txt(v, "Tes amis te rejoignent dans la planque, puis tu choisis le coup et vous partez ensemble.", 21, Hud.T3, Color(Hud.IVOIRE, 0.7), 820); _vide(v, 8)
+	_txt(v, "Tu rejoins", 28, Hud.T4, Hud.OR); var L := VBoxContainer.new(); L.add_theme_constant_override("separation", 8); v.add_child(L); var att := _txt(v, "", 22, Hud.T3, Color(Hud.IVOIRE, 0.8), 820)
+	var liste := func():
+		if ou != "plusieurs": return
+		for c in L.get_children(): c.queue_free()
+		for a in Reseau.parties: var q: Dictionary = Reseau.parties[a]; var x := _bouton(L, "Partie de %s   (%d sur 3)%s" % [q.n, q.nj, "" if q.v == Reseau.VERSION else "   autre version du jeu"], func(): aller_chez(a, att), 27); x.disabled = q.nj >= 3 or q.v != Reseau.VERSION
+		if Reseau.role == "": att.text = "Recherche des parties ouvertes sur ton réseau…" if Reseau.parties.is_empty() else ""
+	var h3 := HBoxContainer.new(); h3.add_theme_constant_override("separation", 14); v.add_child(h3); _txt(h3, "ou son adresse", 23, Hud.T3).custom_minimum_size.x = 170; var ad := _champ(h3, R.hote, "192.168.1.20", 300); _bouton(h3, "Rejoindre", func(): R.hote = ad.text.strip_edges(); aller_chez(ad.text, att), 24)
+	_vide(v, 8); var re := _bouton(v, "Retour", func(): Reseau.chercher(false); Reseau.fermer(); Reglages.garder(); titre()); re.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	for q in [[Reseau.trouvees, liste], [Reseau.echec, func(w: String): if ou == "plusieurs": plusieurs(w)]]:
+		for c in q[0].get_connections(): q[0].disconnect(c.callable)
+		q[0].connect(q[1])
+	Reseau.chercher(true); liste.call()
+func aller_chez(a: String, att: Label) -> void: Reglages.garder(); att.text = "Connexion…"; Reseau.rejoindre(a)
+func heberger() -> void:
+	Reseau.chercher(false); if not Reseau.ouvrir(): plusieurs("Impossible d’ouvrir la partie : le jeu est peut-être déjà ouvert deux fois sur ce PC."); return
+	if not Campagne.commencee(): Campagne.fin_prologue(false)
+	if jeu.s is Repaire and jeu.etat != "titre": Reseau.ou = {"lieu": "planque", "mode": "planque", "x": {}}; jeu.pause(false)
+	else: jeu.voyage.emit("planque", "planque", {})
+func _champ(p: Node, t: String, vide: String, w: float) -> LineEdit:
+	var e := LineEdit.new(); e.text = t; e.placeholder_text = vide; e.custom_minimum_size.x = w; e.add_theme_font_size_override("font_size", 25); var s := StyleBoxFlat.new(); s.bg_color = Color(1, 0.95, 0.85, 0.10); s.set_content_margin_all(9); s.content_margin_left = 16; e.add_theme_stylebox_override("normal", s); p.add_child(e); return e
+
 # ───── réglages, commandes, crédits
 func reglages(retour: Callable) -> void:
 	fermer(); ou = "reglages"; _fond(0.94, jeu.etat == "titre"); var v := _colonne(110, 860, 110, 50); var R: Dictionary = Reglages.v; _txt(v, "Réglages", 76, Hud.T1); _vide(v, 8)
@@ -100,9 +130,12 @@ func credits() -> void:
 # ───── pause
 func pause() -> void:
 	fermer(); ou = "pause"; _fond(0.8); var v := _colonne(110, 560, 190, 60); var cs: bool = jeu.s is Casse; _txt(v, "Entracte", 90, Hud.T1); _txt(v, ("Si tu pars maintenant, tu perds ce que tu portes." if jeu.S.masque else "Personne ne t’a vu : tu peux repartir sans risque.") if cs else "Partie enregistrée.", 24, Hud.T4, Hud.OR, 540); _vide(v, 24); _premier(_bouton(v, "Reprendre", func(): jeu.pause(false), 31)); _bouton(v, "Réglages", func(): reglages(pause)); _bouton(v, "Commandes", func(): commandes(pause))
-	if cs: _bouton(v, "Abandonner et rentrer à la planque", func(): get_tree().paused = false; jeu.s.finir("arrete" if jeu.S.masque else "rate", "Tu as abandonné en plein casse." if jeu.S.masque else "Tu as préféré repartir."); jeu.rentrer(jeu.s.resultat()))
+	if cs and not Reseau.a_plusieurs(): _bouton(v, "Abandonner et rentrer à la planque", func(): get_tree().paused = false; jeu.s.finir("arrete" if jeu.S.masque else "rate", "Tu as abandonné en plein casse." if jeu.S.masque else "Tu as préféré repartir."); jeu.rentrer(jeu.s.resultat()))
+	if Reseau.actif(): racine.get_child(1).get_child(1).text = "La partie continue pendant que ce menu est ouvert."
+	elif jeu.s is Repaire: _bouton(v, "Ouvrir la partie à des amis", heberger)
 	if jeu.S.opt.get("prologue", false): _bouton(v, "Passer la banque, aller à la planque", func(): get_tree().paused = false; jeu.oublier(); jeu.apres_prologue(false))
-	_bouton(v, "Revenir au titre", func(): jeu.garder(); jeu.vers_titre())
+	if cs and Reseau.role == "hote" and Reseau.a_plusieurs(): _bouton(v, "Abandonner : tout le monde rentre", func(): jeu.pause(false); jeu.s.finir("arrete" if jeu.S.masque else "rate", "Le coup est abandonné."))
+	_bouton(v, "Quitter la partie de mes amis" if Reseau.role == "invite" else ("Fermer la partie et revenir au titre" if Reseau.actif() else "Revenir au titre"), func(): jeu.garder(); Reseau.fermer(); jeu.vers_titre())
 
 # ───── plan tactique
 func plan(s: Braquage, niveau := -1) -> void:
@@ -117,14 +150,14 @@ func plan(s: Braquage, niveau := -1) -> void:
 		if c.st != "ok": continue
 		var o := OptionButton.new(); o.custom_minimum_size.x = 280; o.add_theme_font_size_override("font_size", 21); l.add_child(o)
 		for i in J.size(): o.add_item(Donnees.JOBS[J[i]].n + ("  ★" if J[i] in Donnees.SPEC.get(c.id, [c.job]) else "")); o.set_item_tooltip(i, Donnees.JOBS[J[i]].d); if J[i] == c.job: o.select(i)
-		o.item_selected.connect(func(i: int): s.poste(c.id, J[i]); jeu.sons.jouer("clic"))
+		o.item_selected.connect(func(i: int): Reseau.agir(s, "poste", [c.id, J[i]]); jeu.sons.jouer("clic"))
 	_txt(v, "★ son métier. Hors de son métier, un équipier travaille moins vite.", 18, Hud.T3, Color(Hud.IVOIRE, 0.65))
-	_txt(v, "Régime des perceuses", 26, Hud.T2, Hud.OR); _choix(v, [["doux", "Doux"], ["normal", "Normal"], ["force", "Forcé (chauffe)"]], S.mode, func(k): s.regime(k), 21)
-	_txt(v, "Coffres en priorité", 26, Hud.T2, Hud.OR); _choix(v, [["proche", "Au plus près"], ["std", "Les petits"], ["or", "L’or d’abord"]], S.prio, func(k): S.prio = k, 21)
+	_txt(v, "Régime des perceuses", 26, Hud.T2, Hud.OR); _choix(v, [["doux", "Doux"], ["normal", "Normal"], ["force", "Forcé (chauffe)"]], S.mode, func(k): Reseau.agir(s, "regime", [k]), 21)
+	_txt(v, "Coffres en priorité", 26, Hud.T2, Hud.OR); _choix(v, [["proche", "Au plus près"], ["std", "Les petits"], ["or", "L’or d’abord"]], S.prio, func(k): Reseau.agir(s, "priorite", [k]), 21)
 	if S.act >= 3:
 		_txt(v, "Sortie" + ("" if S.act >= 5 else " : la choisir lance le dernier acte"), 26, Hud.T2, Hud.OR)
-		for k in Donnees.EXITS: var w := s.sortie_bloquee(k); var x: Dictionary = Donnees.EXITS[k]; var b := _bouton(v, x.n + "\n" + (x.d if w == "" else w), func(): s.choisir_sortie(k); refaire.call(), 20); b.disabled = w != ""; b.toggle_mode = true; b.set_pressed_no_signal(S.exit == k)
-		if S.exit != "": var b := _bouton(v, "Troupe rappelée" if S.rappel else "Rappeler toute la Troupe à la sortie", func(): s.rappeler(); refaire.call(), 25); b.disabled = S.rappel
+		for k in Donnees.EXITS: var w := s.sortie_bloquee(k); var x: Dictionary = Donnees.EXITS[k]; var b := _bouton(v, x.n + "\n" + (x.d if w == "" else w), func(): Reseau.agir(s, "choisir_sortie", [k]); jeu._apres(0.25, refaire), 20); b.disabled = w != ""; b.toggle_mode = true; b.set_pressed_no_signal(S.exit == k)
+		if S.exit != "": var b := _bouton(v, "Troupe rappelée" if S.rappel else "Rappeler toute la Troupe à la sortie", func(): Reseau.agir(s, "rappeler"); jeu._apres(0.25, refaire), 25); b.disabled = S.rappel
 	_bouton(v, "Fermer le plan  (Tab)", func(): jeu.plan(false), 25)
 
 # ───── fin

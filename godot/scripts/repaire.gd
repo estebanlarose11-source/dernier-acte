@@ -26,7 +26,7 @@ func actions() -> Array:
 	_a("plan", P.plan, "Préparer le braquage", 0.12, 2.2); _a("equipe", P.equipe, "Choisir l’équipe", 0.12, 1.9); _a("pixel", P.pixel, "Parler à Pixel", 0.12, 2.0)
 	_a("telephone", P.telephone, "Appeler le bijoutier" if Campagne.pieces() else "Téléphoner", 0.12, 1.6); _a("argent", P.argent, "Coffre-fort   %s" % Campagne.gros(C.argent), 0.12, 1.4); _a("bijoux", P.bijoux, "Coffre à bijoux   %d / %d" % [Campagne.pieces(), int(Campagne.val("ecrins"))], 0.12, 1.4)
 	_a("etabli", P.etabli, "Outils et sacs", 0.12, 2.0); _a("armes", P.armes, "Arsenal", 0.12, 2.1); _a("penderie", P.penderie, "Tenues, masques et talents" if C.points else "Tenues et masques", 0.12, 1.6); _a("voiture", P.voiture, "La voiture", 0.12, 2.2)
-	var m := Campagne.manque(); _a("sortie", P.sortie, "Partir : " + Campagne.LIEUX[C.cible].n if m == "" else m, 0.9 if m == "" else 0.3, 2.3)
+	var m := Campagne.manque() if Reseau.role != "invite" else "C’est l’hôte qui donne le départ"; _a("sortie", P.sortie, "Partir%s : " % (" à %d" % Reseau.nb() if Reseau.nb() > 1 else "") + Campagne.LIEUX[C.cible].n if m == "" else m, 0.9 if m == "" else 0.3, 2.3)
 	_r.sort_custom(func(a, b): return a.d < b.d); return _r
 func faire(id: String) -> void: E("bureau", id)
 func objectifs() -> Array:

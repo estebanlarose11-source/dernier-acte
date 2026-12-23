@@ -92,9 +92,10 @@ func _draw() -> void:
 			var e: float = 9 + a.spr * 420 + p.mv * 2.5 + j.kick * 16; for q in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]: draw_line(c + q * e, c + q * (e + 9), Color(0, 0, 0, 0.5), 4); draw_line(c + q * e, c + q * (e + 9), Color(1, 1, 1, 0.9), 2)
 		elif not j.vise: draw_circle(c, 2.6, Color(1, 1, 1, 0.8))
 	if touche_ > 0: var cc := Color(1, 0.3, 0.2, touche_) if touche_k == "tete" else Color(1, 1, 1, touche_); for qq: Vector2 in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]: draw_line(c + qq * 9, c + qq * 18, cc, 3)
-	if act != null and S.dlg == null:
+	if act != null and (S.dlg == null or Reseau.a_plusieurs()):
 		var w: float = T2.get_string_size(act.txt, 0, -1, 24).x + 74; var x := W / 2 - w / 2; y = H * 0.62; _bloc(x, y, w, 46); draw_rect(Rect2(x, y, w * tenu, 46), Color(OR, 0.35)); draw_rect(Rect2(x + 10, y + 9, 28, 28), IVOIRE, true); _tx(T2, x + 24, y + 31, act.get("k", "E"), 23, Color("10131f"), 1, -1, false); _tx(T2, x + 52, y + 31, act.txt, 24, IVOIRE, 0, -1, false)
-	if p.down > 0: _tx(T1, W / 2, H * 0.44, "À terre", 66, ROUGE, 1); _tx(T3, W / 2, H * 0.44 + 42, ("Un équipier arrive. Tiens encore %d s." if s.ok().size() else "Tu es seul. Encore %d s.") % ceili(p.down), 26, IVOIRE, 1)
+	if p.get("pris", false): var L: Array = s.joueurs(); _tx(T1, W / 2, H * 0.20, "Arrêté", 60, ROUGE, 1); _tx(T3, W / 2, H * 0.20 + 40, "Tu suis %s. Il faut qu’il s’en sorte pour deux." % L[0].n if L else "", 25, IVOIRE, 1)
+	elif p.down > 0: _tx(T1, W / 2, H * 0.44, "À terre", 66, ROUGE, 1); _tx(T3, W / 2, H * 0.44 + 42, "Tes amis peuvent te relever avec E. Encore %d s." % ceili(p.down) if s.debout().size() else ("Un équipier arrive. Tiens encore %d s." if s.ok().size() else "Tu es seul. Encore %d s.") % ceili(p.down), 26, IVOIRE, 1)
 	if S.sniper > 0.3: _tx(T2, W / 2, H * 0.36, "SNIPER : quitte la fenêtre", 30, ROUGE.lerp(Color.WHITE, 0.5 + 0.5 * sin(t * 20)), 1)
 	for r in reperes:
 		var v := Vector3(r.x, r.y, r.z); if j.cam.is_position_behind(v): continue
@@ -111,6 +112,18 @@ func _draw() -> void:
 	if carton.t > 0:
 		var o: float = clampf(carton.t, 0, 1) * clampf((5 - carton.t) * 2, 0, 1); draw_rect(Rect2(0, H * 0.30, W, 250), Color(0.01, 0.015, 0.03, 0.55 * o)); _tx(T4, W / 2, H * 0.30 + 66, carton.h, 38, Color(OR, o), 1); _tx(T1, W / 2, H * 0.30 + 156, carton.n, 96, Color(IVOIRE, o), 1, W - 200); _tx(T3, W / 2, H * 0.30 + 208, carton.s, 28, Color(IVOIRE, o * 0.85), 1)
 
+## les joueurs de la partie, en haut à droite ; renvoie la hauteur de la suite
+func _amis(W: float, M: float, y: float) -> float:
+	if S.pls.size() < 2: return y
+	for q in S.pls:
+		if is_same(q, S.pl): continue
+		var c: Color = Reseau.COUL[q.i]; var t2 := "avec toi"; if q.pris: t2 = "Arrêté"; c = Color(IVOIRE, 0.4)
+		elif q.down > 0: t2 = "À TERRE  %d" % ceili(q.down); c = ROUGE.lerp(Color.WHITE, 0.4 + 0.4 * sin(t * 9))
+		elif s is Casse: t2 = "%s dans son sac" % Campagne.gros(q.sacC + Casse._cote(q.sacO))
+		elif q.sac > 0: t2 = "porte un sac"
+		_tx(T2, W - M, y, q.n, 21, c, 2); _tx(T3, W - M - 158, y, t2, 18, Color(c, c.a * 0.85), 2); if not q.pris: _barre(W - M - 130, y + 6, 130, 4, q.hp / 100.0, c)
+		y += 33
+	return y + 6
 func _objectifs(M: float, y: float) -> float:
 	for o in s.objectifs():
 		if o.sec and o.ok: continue
@@ -133,7 +146,7 @@ func _banque(W: float, H: float, M: float) -> void:
 	if S.act == 1 and S.susp > 1: _tx(T2, W / 2, 142, "On t’observe" if S.vu > 0 else "Soupçons", 20, ROUGE if S.vu > 0 else IVOIRE, 1); _barre(W / 2 - 110, 152, 220, 7, S.susp / 100, ROUGE if S.susp > 60 else OR)
 	if S.sonneOn and S.dlg == null: _tx(T2, W / 2, 146, "Le téléphone sonne  ·  T pour décrocher", 23, OR.lerp(Color.WHITE, 0.5 + 0.5 * sin(t * 12)), 1)
 	# la Troupe et les perceuses
-	y = 66
+	y = _amis(W, M, 66.0)
 	if S.masque or S.act > 1:
 		for c in S.crew:
 			var cc := IVOIRE; var tt: String = Donnees.JOBS[c.job].n
@@ -181,7 +194,7 @@ func _casse(W: float, H: float, M: float) -> void:
 		_tx(T2, W / 2, 142, x, 20, Color("a9d2ff") if S.camT > 0 else (Color(IVOIRE, 0.65) if S.camR > 0 else OR), 1)
 		if S.masque and S.camT <= 0 and S.get("film", -1) >= 0 and S.tSiege > 1e8: _tx(T2, W / 2, 172, "Une caméra te filme !", 23, ROUGE.lerp(Color.WHITE, 0.5 + 0.5 * sin(t * 14)), 1)
 	# équipe, coffres, piratages
-	var y := 66.0
+	var y := _amis(W, M, 66.0)
 	for c in S.crew:
 		var cc := IVOIRE; var tt: String = {"perceur": "Perceur", "tireur": "Tireur"}.get(c.job, "Guetteur")
 		if c.st == "down": tt = "À TERRE  %d" % ceili(c.bleed); cc = ROUGE.lerp(Color.WHITE, 0.4 + 0.4 * sin(t * 9))
@@ -202,6 +215,11 @@ func _planque(W: float, H: float, M: float) -> void:
 	_tx(T1, M, 74, "La planque", 30, OR); _objectifs(M, 108); var C: Dictionary = Campagne.C; var cap := Campagne.val("coffre")
 	_tx(T1, W - M, 84, Campagne.gros(C.argent), 54, OR, 2); _barre(W - M - 260, 102, 260, 6, C.argent / cap, OR); _tx(T3, W - M, 132, "Coffre-fort : %s" % Campagne.AM.coffre.lv[Campagne.niv("coffre")][2], 19, Color(IVOIRE, 0.8), 2)
 	var n := Campagne.pieces(); if n: _tx(T2, W - M, 164, "%d bijou%s  ·  environ %s" % [n, "x" if n > 1 else "", Campagne.gros(Campagne.valeur() - Campagne.valeur("divers"))], 21, IVOIRE, 2)
+	if Reseau.actif():
+		var y := 206.0; _tx(T2, W - M, y, "Partie à plusieurs : %d sur 3" % (1 + Reseau.amis.size()), 23, OR, 2); y += 30
+		for a in Reseau.amis.values(): _tx(T2, W - M, y, a.n + ("  (hôte)" if a.i == 0 else ""), 21, Reseau.COUL[a.i], 2); y += 27
+		if Reseau.role == "hote" and Reseau.amis.size() < 2: _tx(T3, W - M, y, "Tes amis : « Jouer à 2 ou 3 », adresse %s" % Reseau.adresse(), 19, Color(IVOIRE, 0.8), 2)
+		elif Reseau.role == "invite": _tx(T3, W - M, y, "L’hôte choisit le coup et donne le départ", 19, Color(IVOIRE, 0.8), 2)
 	_tx(T3, W - M, H - M + 6, "E : agir   ·   Tab : le plan   ·   V : changer de vue", 19, Color(IVOIRE, 0.7), 2)
 
 func _dialogue(W: float, H: float) -> void:

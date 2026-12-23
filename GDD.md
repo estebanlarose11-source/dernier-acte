@@ -46,6 +46,16 @@ Chaque lieu a trois défis (trois étoiles). Prochains : la galerie Montclar et 
 
 **Équilibrage mesuré** (robot, une carrière entière) : chaque nouveau lieu s'ouvre après un ou deux casses, la bijouterie vers le quinzième casse, dernier rang vers le quarantième, au bout de deux heures et demie de casses. Un robot va deux fois plus vite qu'un joueur.
 
+## À deux ou à trois
+
+Chacun sur son PC, sur le même réseau. Un joueur ouvre sa partie depuis le titre ou la planque ; les autres la voient apparaître et le rejoignent dans la planque.
+C'est l'hôte qui choisit le coup, le plan et l'équipe. Dans le casse, chacun a son arme, son sac et sa vie ; on se relève avec E.
+
+- **Plus à voler** : coffres et caisses plus pleins (+45 % par joueur en plus), un coffre à deux clés dès deux joueurs (les deux clés se tournent à moins de trois
+  secondes d'écart, à deux endroits de la pièce), un troisième coffre à trois. En tout, environ ×2 à deux et ×3 à trois, avec autant de sacs pour tout porter.
+- **Plus dur** : un client de plus par joueur, un vigile de plus à trois, un policier de plus par vague et par joueur ; des vagues plus fortes à la banque.
+- **Le partage** : parts égales entre ceux qui sortent. Chacun encaisse dans sa propre planque. Qui se fait arrêter n'a rien, mais ne perd rien si les autres s'en sortent.
+
 # La banque, en cinq actes
 
 ## Les cinq actes

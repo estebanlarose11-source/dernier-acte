@@ -345,6 +345,6 @@ func encaisser(res: Dictionary) -> Dictionary:
 		if garde > 0: C.stock[k] = int(C.stock.get(k, 0)) + garde; B.objets[k] = garde
 	var et: float = LIEUX[l].et; var nf := int(C.faits.get(l, 0)); B.xp = roundf((18 + 8 * et) * (1.6 if nf == 0 else maxf(0.45, 1.0 - 0.12 * nf)) + 8.0 * B.nouv); if nf == 0: C.points += 1; B.points = 1
 	B.rangs = gagner(B.xp); B.points += B.rangs
-	for id in engages(): if not id in B.pris and grade(id) < 5 and randf() < 0.45: C.exp[id] = grade(id) + 1; B.promus.append(id)
+	if not res.get("ami", false): for id in engages(): if not id in B.pris and grade(id) < 5 and randf() < 0.45: C.exp[id] = grade(id) + 1; B.promus.append(id)
 	C.faits[l] = nf + 1; C.casses += 1; C.records[l] = maxf(C.records.get(l, 0.0), B.brut); C.vigi[l] = mini(4, vigi(l) + (0 if res.get("propre", false) else (2 if res.get("bruit", false) else 1)))
 	garder(); return B

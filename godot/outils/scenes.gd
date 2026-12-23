@@ -21,18 +21,21 @@ func _ready() -> void:
 			jp.hud.conseil = {"txt": jp.GUIDE[0][0], "l": 6.0}; await RenderingServer.frame_post_draw; await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_png(dos + "/prologue.png"); print("CAPTURE prologue"); continue
 		var t0 := Time.get_ticks_msec(); var lieu: String = _lieu(v); var n := 14
 		if lieu == "planque":
-			if ici != "planque" or v == "titre" or j.etat == "titre": j = await main._monter("planque", "titre" if v == "titre" else "planque", {}, true); ici = lieu
-			if v == "bilan": j.bureau("bilan", {"lieu": "bijouterie", "ok": true, "why": "Au volant, sans se retourner.", "brut": 184300.0, "part": 21, "cash": 31200.0, "objets": {"bague": 12, "montre_or": 7, "diamants": 4}, "perdu": 0.0, "brade": 0.0, "caution": 0.0, "etoiles": 2, "nouv": 1, "bonus": 22500.0, "pris": [], "notes": ["L’enregistreur est avec toi : aucune image de vous."], "defis": [[true, "Sortir avec plus de 150 000 €"], [false, "Sans un coup de feu, sans un blessé"], [true, "Tous les coffres ouverts (hors annexe)"]], "t": 411.0, "xp": 74.0, "rangs": 1, "points": 2, "promus": ["enclume"]})
+			if ici != "planque" or v in ["titre", "plusieurs"] or j.etat == "titre": j = await main._monter("planque", "titre" if v in ["titre", "plusieurs"] else "planque", {}, true); ici = lieu
+			if v == "plusieurs": j.menus.plusieurs(); Reseau.parties["192.168.1.20"] = {"n": "Alba", "nj": 2, "v": Reseau.VERSION, "lieu": "planque", "t": 1 << 40}; Reseau.trouvees.emit()
+			elif v == "bilan": j.bureau("bilan", {"lieu": "bijouterie", "ok": true, "why": "Au volant, sans se retourner.", "brut": 184300.0, "part": 21, "cash": 31200.0, "objets": {"bague": 12, "montre_or": 7, "diamants": 4}, "perdu": 0.0, "brade": 0.0, "caution": 0.0, "etoiles": 2, "nouv": 1, "bonus": 22500.0, "pris": [], "notes": ["L’enregistreur est avec toi : aucune image de vous."], "defis": [[true, "Sortir avec plus de 150 000 €"], [false, "Sans un coup de feu, sans un blessé"], [true, "Tous les coffres ouverts (hors annexe)"]], "t": 411.0, "xp": 74.0, "rangs": 1, "points": 2, "promus": ["enclume"]})
 			elif v == "ville": j.bureau("plan"); j.menus.bureau.ouvrir("ville")
-			elif v != "titre" and v != "planque" and not v.begins_with("pl_"): j.bureau(v)
+			elif v != "titre" and v != "planque" and v != "plusieurs" and not v.begins_with("pl_"): j.bureau(v)
 			elif v.begins_with("pl_"):
 				if j.etat == "bureau": j.fermer_bureau()
 				var q: Array = {"pl_garage": [6.4, 4.6, 2.4, -0.05], "pl_coffres": [2.2, 1.0, 0.1, -0.08], "pl_pixel": [-4.6, 0.6, -2.3, -0.02], "pl_murs": [0.4, 2.2, PI, 0.0], "pl_masques": [-4.2, 2.6, 0.0, -0.05]}[v]; _va(j, q[0], q[1], q[2], q[3])
 		else:
 			C.cible = lieu; var o := Campagne.options(); o.arr = "derriere" if "arr" in v else "client"; o.graine = 7; for z in OS.get_cmdline_user_args(): if z.begins_with("--look="): o.look = {"tenue": z.get_slice("=", 1).get_slice("/", 0), "masque": z.get_slice("/", 1), "g": 0}
 			for z in OS.get_cmdline_user_args(): if z.begins_with("--arme="): C.poche = z.get_slice("=", 1); C.prises = []
+			if "coop" in v: o.nj = 3; Reseau.role = "hote"; Reseau.amis = {2: {"i": 1, "n": "Milo", "f": false, "pret": false, "q": []}, 3: {"i": 2, "n": "Zoé", "f": true, "pret": false, "q": []}}
 			if lieu != "epicerie": o.sor = "chauffeur" if riche else "voiture"
-			j = await main._monter(lieu, "casse", o, true); ici = lieu; await _casse(j, v); n = 10
+			if not ("coop" in v and ici == lieu and Reseau.role != ""): j = await main._monter(lieu, "casse", o, true)   # mêmes lieux : on déplace seulement la caméra
+			ici = lieu; await _casse(j, v); n = 6 if "coop" in v else 10
 		if v.ends_with("_mains"):   # chaque arme en main, à la hanche puis en visée : --armes=p38,deagle…
 			j.s.masquer(false); j.S.pl.arme = true; j.S.ot.clear(); var pz: Dictionary = Carte.d.zones[0]; _va(j, pz.x1 - 0.9, pz.z1 - 0.9, -PI * 0.75, -0.05); for z in OS.get_cmdline_user_args(): if z.begins_with("--armes="):
 				for w in z.substr(8).split(","):
@@ -75,6 +78,19 @@ func _casse(j: Jeu, v: String) -> void:
 			else: S.crew.append(c)
 			i += 1
 		_va(j, P.devant[0], P.devant[2] + 2.7, PI, -0.03); j.monde.temps = 3.0; await get_tree().process_frame; return
+	if k.begins_with("coop"):   # à trois : coopcle, coopclef (la clé au mur), cooppercer, cooptrio, coopdos
+		var A: Dictionary = s.joueur("pl1"); var B: Dictionary = s.joueur("pl2"); if A.is_empty(): A = s.arriver(1, "Milo", {}, {}); B = s.arriver(2, "Zoé", {}, {}); B.f = true; s.masquer(false)
+		if S.portes.has("arriere"): s.ouvrir_porte("arriere")
+		if S.portes.has("chambre"): s.ouvrir_porte("chambre")
+		for o in S.ot: o.st = "sol"; o.w = 99.0
+		for p in S.pls: p.arme = true; p.k = ["p38", "ak74", "spas12"][p.i]
+		var q: Dictionary = Carte.d.surs[-2 if k.begins_with("coopcle") else -1]; var w := s.devant(S.surs[S.surs.size() - (2 if k.begins_with("coopcle") else 1)], 1.7); var pose := func(p, x, z, l): p.x = x; p.z = z; p.yaw = l
+		if k == "coopcle": var c: Array = q.cle; pose.call(A, c[0] + sin(c[3]) * 0.6, c[2] + cos(c[3]) * 0.6, c[3] + PI); A.work = true; pose.call(B, P.devant[0], P.devant[2], 0.0); _va(j, w.x, w.z, q.r + PI, -0.1); S.pl.arme = false; j.hud.affiche = true
+		elif k == "coopclef": var c: Array = q.cle; for p in [A, B]: pose.call(p, P.devant[0], P.devant[2], 0.0)
+		elif k == "cooppercer": s._pose(S.surs.size() - 1, ""); pose.call(A, w.x + 0.9, w.z, q.r + PI); pose.call(B, P.devant[0], P.devant[2], 0.0); _va(j, w.x, w.z, q.r + PI, -0.1)
+		else: pose.call(A, P.devant[0] - 0.55, P.devant[2], 0.15); pose.call(B, P.devant[0] + 0.65, P.devant[2] + 0.25, -0.2); A.sacO = {"montre_or": 2}; A.sacC = 5200.0; B.sacC = 3100.0; B.hp = 62.0; _va(j, P.devant[0], P.devant[2] + 2.3, PI, -0.04)
+		if k == "coopclef": var c: Array = q.cle; _va(j, c[0] + sin(c[3]) * 0.95, c[2] + cos(c[3]) * 0.95, c[3] + PI, -0.25)
+		j.monde.temps = 3.0; await get_tree().process_frame; return
 	if k == "arr": _va(j, P.arriere[0], P.arriere[2] - 0.6, 0.0); return
 	s.masquer(false); j.j.prendre(j.j.sorties[-1]); for i in 40: s.pas(0.05)
 	s.crier()

@@ -49,7 +49,9 @@ func _batir() -> void:
 		var eclats := Node3D.new(); eclats.visible = false; g.add_child(eclats)
 		for i in 26: var e := _cube(Vector3(randf_range(0.03, 0.12), 0.006, randf_range(0.02, 0.09)), Vector3(randf_range(-x, x), 0.012 if i % 2 else -float(v.y) + 0.01, randf_range(-z, z) if i % 2 else z + randf_range(0.05, 0.45)), ve, eclats); e.rotation = Vector3(randf_range(-0.2, 0.2), randf() * TAU, 0); e.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		verres.append([gl, eclats])
-	for i in d.surs.size(): var q: Dictionary = d.surs[i]; _coffre(int(q.k), T(q.x, q.y, q.z, q.r), i)
+	for i in d.surs.size():
+		var q: Dictionary = d.surs[i]; _coffre(int(q.k), T(q.x, q.y, q.z, q.r), i)
+		if q.has("cle"): var c: Array = q.cle; _boitier(T(c[0], c[1], c[2], c[3]), i); _boitier(T(q.x, q.y + 1.28, q.z, q.r) * T(Casse.DIM[int(q.k)][0] / 2 - 0.17, 0, Casse.DIM[int(q.k)][2] / 2 + 0.055), i, 0.62)
 	for q in d.caisses: var o := pose("l_caisse_enr", q.x, q.y + 0.10, q.z, q.r); tiroirs.append(pose("l_tiroir", 0, -0.10, 0, 0, o))
 	for q in d.cams:
 		var o := pose("camera", q.x, q.y, q.z, q.r); o.rotation.x = 0.0; var l := MeshInstance3D.new(); var sp := SphereMesh.new(); sp.radius = 0.02; sp.height = 0.04; sp.material = _mat(Color(1, 0.1, 0.05), 0.5, 0, 6.0); l.mesh = sp; l.position = Vector3(sin(q.r) * 0.30 + q.x, q.y + 0.09, cos(q.r) * 0.30 + q.z); l.layers = 2; add_child(l); ledc.append(l)
@@ -74,6 +76,12 @@ func _voiture(k: String) -> Node3D:   # recentrée, roues au sol
 	var w := Node3D.new(); o.position = -Vector3(bb.get_center().x, bb.position.y, bb.get_center().z); w.add_child(o); w.set_meta("t", bb.size); add_child(w); return w
 func _coffre(k: int, t: Transform3D, i: int, par: Node = null) -> void:
 	var o: Node3D = decor.objet("l_coffre%d" % k); o.transform = t; (par if par else self).add_child(o); var c := Node3D.new(); var D: Array = Casse.DIM[k]; c.position = Vector3(-D[0] / 2, 0, D[2] / 2 + 0.05); o.add_child(c); c.add_child(decor.objet("l_coffre%d_porte" % k)); portesC.append([c, i])
+## la serrure murale du coffre à deux clés : boîtier d’acier, clé dorée, voyant rouge puis vert
+var cles_led: Array = []
+func _boitier(t: Transform3D, i: int, e := 1.0) -> void:
+	var g := Node3D.new(); g.transform = t.scaled_local(Vector3.ONE * e); add_child(g); _cube(Vector3(0.20, 0.28, 0.07), Vector3(0, 0, 0.035), _mat(Color(0.20, 0.22, 0.25), 0.4, 0.8), g); _cube(Vector3(0.16, 0.24, 0.012), Vector3(0, 0, 0.072), _mat(Color(0.62, 0.55, 0.12), 0.45, 0.6), g)
+	var o := _mat(Color(0.95, 0.72, 0.28), 0.25, 1.0); _cube(Vector3(0.055, 0.055, 0.02), Vector3(0, -0.03, 0.082), _mat(Color(0.05, 0.05, 0.05), 0.5), g); _cube(Vector3(0.012, 0.022, 0.05), Vector3(0, -0.03, 0.105), o, g); _cube(Vector3(0.016, 0.05, 0.05), Vector3(0, -0.03, 0.15), o, g)
+	var l := _cube(Vector3(0.03, 0.03, 0.01), Vector3(0, 0.07, 0.081), _mat(Color(1, 0.12, 0.05), 0.4, 0, 3.0), g); cles_led.append([l.mesh.material, i])
 func _facade(_m: Callable) -> void: pass
 func voiture_de(o: Dictionary) -> String: return ["berline", "pickup", "coupe"][int(o.niv.garage)]
 
@@ -102,6 +110,7 @@ func _toile(q: Dictionary) -> Node3D:   # tableau volable : la toile dans son ca
 func _butin(dt: float) -> void:
 	if S.get("lieu", "") == "planque": _planque(dt); return
 	if not s is Casse: return
+	for q in cles_led: var v := Color(0.1, 1, 0.25) if S.surs[q[1]].s == 2 else Color(1, 0.12, 0.05); q[0].albedo_color = v; q[0].emission = v
 	if ver != S.ver:
 		ver = S.ver; var n := {}
 		for q in S.but: if q.k != "toile": n[q.k] = n.get(q.k, 0) + 1
