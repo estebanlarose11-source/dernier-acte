@@ -50,6 +50,7 @@ lights_and_shadows/positional_shadow/atlas_size=2048
 lights_and_shadows/positional_shadow/atlas_16_bits=true
 reflections/reflection_atlas/reflection_count=40
 reflections/sky_reflections/roughness_layers=6
+occlusion_culling/use_occlusion_culling=true
 environment/ssao/quality=3
 environment/volumetric_fog/volume_size=96
 environment/volumetric_fog/volume_depth=96
@@ -60,4 +61,8 @@ textures/vram_compression/import_etc2_astc=false
 courant={
 "type": "float",
 "value": 1.0
+}
+gyro={
+"type": "vec4",
+"value": Vector4(0, 0, 32, 7)
 }

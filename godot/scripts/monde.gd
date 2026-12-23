@@ -21,6 +21,9 @@ var quai_o: Array
 var libres: Array
 var ombres: MultiMeshInstance3D
 var pivot: Node3D
+var corps_rue: StaticBody3D
+## ce que la police gare devant la banque : modèle, x, z, lacet
+const VOITURES := [["police", -8.5, 32.2, 1.25], ["police", 0.2, 33.6, 1.62], ["police", 9.0, 32.0, 1.95], ["suv", 16.5, 34.5, 2.5], ["police", -17.0, 34.0, 0.8], ["ambulance", -25.5, 39.5, 1.9]]
 var volet: Node3D
 var mur_tunnel: Node3D
 var ecm: Node3D
@@ -109,13 +112,12 @@ func _batir() -> void:
 	rideau.mesh = st.commit(); var rm := StandardMaterial3D.new(); rm.albedo_color = Color(0.40, 0.035, 0.05); rm.roughness = 0.78; rm.metallic_specular = 0.25; rm.rim_enabled = true; rm.rim = 0.55; rm.rim_tint = 0.9; rm.cull_mode = BaseMaterial3D.CULL_DISABLED; rideau.material_override = rm; rideau.layers = 2; rideau.visible = false; add_child(rideau)
 	# la rue : police, ambulance, barrières, hélicoptère
 	rue = Node3D.new(); add_child(rue); rue.visible = false
-	for q in [["police", -7, 33, 0.5], ["police", 5, 32, -0.6], ["police", 14, 36, 2.6], ["suv", -16, 35, 1.2], ["ambulance", -24, 43, 0.2], ["police", 0, 47, 1.7]]:
-		var o: Node3D = decor.objet(q[0]); var bb := AABB(); var un := true
-		for m: MeshInstance3D in o.get_children(): var a := m.transform * m.mesh.get_aabb(); bb = a if un else bb.merge(a); un = false
-		var w := Node3D.new(); o.position = -Vector3(bb.get_center().x, bb.position.y, bb.get_center().z); w.add_child(o); w.transform = T(q[1], 0, q[2], q[3]); rue.add_child(w)
-	for i in range(-4, 5): pose("barriere", i * 2.6, 0, 28.5, 0, rue)
+	corps_rue = StaticBody3D.new(); corps_rue.collision_layer = 0; add_child(corps_rue)
+	for q in VOITURES:
+		var w := Rue.voiture_posee(decor, q[0], T(q[1], 0, q[2], q[3])); rue.add_child(w); var o := Rue._ombre(w.get_meta("t")); o.position.y = 0.02; w.add_child(o); var c := CollisionShape3D.new(); var bx := BoxShape3D.new(); bx.size = w.get_meta("t"); c.shape = bx; c.transform = T(q[1], bx.size.y / 2, q[2], q[3]); corps_rue.add_child(c)
+	for i in range(-4, 5): if i: pose("barriere", i * 2.6 + signf(i) * 0.6, 0, 28.2, 0, rue)
 	helico = Node3D.new(); helico.transform = T(19, 9.5, 27, -1.2); add_child(helico); pose("helico", 0, 0, 0, 0, helico); pose("rotor", 0, 1.5, 0, 0, helico).name = "Rotor"; helico.visible = false
-	for q in [[Color(1, 0.08, 0.04), -8.0], [Color(0.06, 0.2, 1), 8.0]]: var l := OmniLight3D.new(); l.light_color = q[0]; l.omni_range = 42; l.omni_attenuation = 0.9; l.position = Vector3(q[1], 3, 24); l.light_volumetric_fog_energy = 2.5; l.visible = false; add_child(l); gyros.append(l)
+	for q in [[Color(0.05, 0.2, 1), -7.0], [Color(0.05, 0.2, 1), 7.0]]: var l := OmniLight3D.new(); l.light_color = q[0]; l.omni_range = 42; l.omni_attenuation = 0.9; l.position = Vector3(q[1], 3, 24); l.light_volumetric_fog_energy = 2.5; l.light_specular = 0.0; l.visible = false; add_child(l); gyros.append(l)
 	# statue de bronze de la fontaine
 	var st2 := Perso.new("Business_Female_02"); add_child(st2); st2.equiper(decor); st2.transform = T(0, 1.42, 9, 0, 1.12); st2.jouer("gestic_talk_angry_01"); st2.ap.seek(2.2, true); st2.bras("R", Vector3(-0.30, 2.05, 0.12), Vector3(-1, 0, -0.2)); st2.bras("L", Vector3(0.16, 1.05, 0.30), Vector3(1, -0.6, -0.3)); var br := StandardMaterial3D.new(); br.albedo_color = Color(0.55, 0.36, 0.16); br.metallic = 1; br.roughness = 0.34
 	for m: MeshInstance3D in st2.find_children("*", "MeshInstance3D", true, false): m.material_override = br
@@ -205,7 +207,7 @@ func pas(dt: float, cam: Camera3D, moi: Dictionary) -> void:
 		if p:
 			p.armer(decor, e.k); var l: Label3D = p.get_meta("nom"); l.position.y = 1.0 if q.down > 0 else (1.75 if q.crouch else 2.12); l.text = q.n + ("\nà terre" if q.down > 0 else ""); l.modulate = Color(1, 0.3, 0.2) if q.down > 0 else Reseau.COUL[q.i]
 	if not moi.is_empty(): var p: Perso = montre.call("moi", moi, func(): return habille(8, Reglages.v.femme, moi.k)); if p: p.visible = true; p.armer(decor, moi.k)
-	for k in P.keys(): if not vus.has(k): if k[0] == "p" and k != "pixel": P[k].queue_free(); P.erase(k)
+	for k in P.keys(): if not vus.has(k): if (k[0] == "p" or k[0] == "d") and k != "pixel": P[k].queue_free(); P.erase(k)
 	elif k == "moi": P[k].visible = false
 	elif k[0] == "=": P[k].queue_free(); P.erase(k)
 	ombres.multimesh.visible_instance_count = nb[0]
@@ -213,11 +215,14 @@ func pas(dt: float, cam: Camera3D, moi: Dictionary) -> void:
 	_perceuses(dt, c); _butin(dt); _rue(dt, c)
 	for q in traits_: if q[1] > 0: q[1] -= dt; q[0].visible = q[1] > 0
 	eclair.light_energy *= exp(-dt * 34); feu.pas(dt); fumee.pas(dt); secousse = maxf(0, secousse - dt * 1.6)
-	var zl: String = Carte.zone(c).l; var ex: float = {"hall": 0.86, "rue": 1.0, "coffre": 1.6, "tunnel": 1.3, "magasin": 0.92, "bijou": 0.95, "ruelle": 1.5, "reserve": 1.65, "planque": 1.35, "garage": 1.2}.get(zl, 1.3); decor.env.tonemap_exposure += (ex * expo - decor.env.tonemap_exposure) * minf(1, dt * 1.6)
+	var zl: String = Carte.zone(c).l; var ex: float = {"hall": 0.86, "rue": 1.35, "coffre": 1.6, "tunnel": 1.3, "magasin": 0.92, "bijou": 0.95, "ruelle": 1.5, "reserve": 1.65, "planque": 1.35, "garage": 1.2}.get(zl, 1.3); decor.env.tonemap_exposure += (ex * expo - decor.env.tonemap_exposure) * minf(1, dt * 1.6)
 	var L := lum_max if S.courant >= 1 else 0.32 * lum_max; lum += (L - lum) * minf(1, dt * 6); RenderingServer.global_shader_parameter_set("courant", lum * randf_range(0.9, 1.0) if S.courant < 1 else lum)
 
-func _facade(montre: Callable) -> void:
-	if S.siege: for q in [["v0", 1.2, 30.4, "Business_Female_02", "talk"], ["v1", -4, 31, "Police_Male_07", "aim"], ["v2", 8.5, 31, "Police_Male_02", "aim"], ["v3", -9.8, 34, "Police_Male_02", "aim"]]: montre.call(q[0], {"x": q[1], "y": 0.0, "z": q[2], "yaw": PI, "an": q[4], "arme": "m4a1" if q[4] == "aim" else "", "mv": 0.0}, func(): return perso(q[3], "m4a1" if q[4] == "aim" else ""))
+func _facade(montre: Callable) -> void:   # le cordon : Varga et ses hommes, derrière leurs voitures
+	if not S.siege or petit_(): return
+	var r: bool = S.rip > 0; montre.call("v0", {"x": 3.9, "y": 0.0, "z": 34.2, "yaw": PI, "an": "crouch" if r else "talk", "arme": "", "mv": 0.0}, func(): return perso("Business_Female_02", ""))
+	for q in S.get("deh", []): q.arme = "" if q.st == "hors" else q.k; montre.call("d%d" % q.id, q, func(): return perso(["Police_Male_07", "Police_Female_01", "Police_Male_02"][int(q.p) % 3], q.k, "", q.id))
+func petit_() -> bool: return Carte.lieu != "banque"
 func _perceuses(dt: float, c: Vector3) -> void:
 	var pres := 1e9
 	for i in S.drills.size():
@@ -265,9 +270,12 @@ func _butin(dt: float) -> void:
 	var v := 0.0 if S.portes.coffre else 1.0; pivot.set_meta("o", move_toward(pivot.get_meta("o", 0.0), v, dt * 0.22)); pivot.rotation.y = smoothstep(0, 1, pivot.get_meta("o")) * 1.75
 
 func _rue(dt: float, c: Vector3) -> void:
-	rue.visible = S.siege and c.y > -1.6; var on: bool = S.siege; var ph := temps * 5; helico.visible = S.helico and S.act == 5
+	rue.visible = S.siege and c.y > -1.6; corps_rue.collision_layer = 1 if S.siege else 0; var on: bool = S.siege; var ph := temps * 5; helico.visible = S.helico and S.act == 5
 	if helico.visible: helico.get_node("Rotor").rotate_y(dt * 30); helico.position.y = 9.5 + sin(temps) * 0.3
-	for i in 2: var l: OmniLight3D = gyros[i]; l.visible = on and c.y > -1.6; l.position = Vector3((-8 if i == 0 else 8) + (sin(ph) if i == 0 else cos(ph)) * 5, 3, 24); l.light_energy = (0.25 if S.occulte else 1.0) * maxf(0, sin(ph + i * PI)) * 7.0
+	var fo := [0.0, 0.0]
+	for i in 2:   # deux éclats brefs, puis un noir : le rythme des gyrophares bleus
+		var u := fposmod(temps * 1.15 + i * 0.5, 1.0); fo[i] = (maxf(0, 1 - absf(u - 0.10) * 14) + maxf(0, 1 - absf(u - 0.27) * 14)) if on and c.y > -1.6 else 0.0; var l: OmniLight3D = gyros[i]; l.visible = fo[i] > 0.01; l.position = Vector3(-7 if i == 0 else 7, 2.6, 30); l.light_energy = (0.25 if S.occulte else 1.0) * fo[i] * 7.0
+	RenderingServer.global_shader_parameter_set("gyro", Vector4(fo[0] * 1.6, fo[1] * 1.6, 32, 7))
 
 # ───── effets
 func etincelles(p: Vector3, n: int, v := 2.4, dx := 0.0, dz := 0.0) -> void:

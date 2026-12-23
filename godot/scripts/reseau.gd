@@ -158,9 +158,9 @@ func autres(S: Dictionary) -> Array:
 	return amis.values().filter(func(a): return a.has("x") and a.lieu == Carte.lieu)
 
 # ───── l'hôte envoie
-const MOBILES := ["pls", "crew", "ot", "pol"]
+const MOBILES := ["pls", "crew", "ot", "pol", "deh"]
 const MUETS := {"x": 1, "y": 1, "z": 1, "yaw": 1, "mv": 1, "hit": 1, "pit": 1, "w": 1, "cd": 1, "tt": 1, "vt": 1, "vx": 1, "vz": 1, "adv": 1, "nb": 1, "tir": 1, "sw": 1, "wt": 1, "eng": 1, "tr": 1, "lib": 1, "passe": 1, "go": 1, "but": 1, "dk": 1, "tg": 1, "regen": 1, "pt": 1, "bb": 1}
-const TUS := {"pl": 1, "opt": 1, "q": 1, "pid": 1, "t": 1, "reb": 1, "libT": 1, "porteT": 1}
+const TUS := {"pl": 1, "opt": 1, "q": 1, "pid": 1, "t": 1, "reb": 1, "libT": 1, "porteT": 1, "rip": 1}
 func brancher(s) -> void: s.net.connect(_net)
 func _net(n: String, d: Variant, p: Variant) -> void:
 	if role != "hote": return
@@ -182,7 +182,7 @@ func _hote(dt: float) -> void:
 func _flux() -> void:
 	var S: Dictionary = jeu.S; var tout := _plein > 1.0; if tout: _plein = 0
 	var A := PackedFloat32Array()
-	for g in 4:
+	for g in MOBILES.size():
 		var L: Array = S.get(MOBILES[g], [])
 		for n in L.size():
 			var e: Dictionary = L[n]; if e.get("st", "") in ["parti", "distance"]: continue
@@ -242,7 +242,7 @@ func _joue(n: String, d: Variant) -> void:
 	jeu.s.evt.emit(n, d)
 func suivre(dt: float) -> void:   # une image chez l'invité : tout glisse vers la dernière position connue
 	var S: Dictionary = jeu.S; S.t += dt; if S.fin != null: S.tFin += dt
-	for g in 4:
+	for g in MOBILES.size():
 		var L: Array = S.get(MOBILES[g], [])
 		for n in L.size():
 			var e: Dictionary = L[n]; if g == 0 and is_same(e, S.pl): continue
@@ -283,7 +283,8 @@ func coup(k: String, pts: Array, touches: Array, discret: bool) -> void:
 	tirs[q.i] = 0.0; aux_autres("tirj", {"i": q.i, "k": k, "p": pts.slice(0, 4)}, q.i)
 	s.avec(q, func():
 		for t in touches.slice(0, 12):
-			for e in (jeu.S.pol if t[0] == "p" else jeu.S.ot): if int(e.id) == int(t[1]): if not e.st in ["parti", "mort", "hors"]: s.touche(t[0], e, clampf(t[2], 0, 200), t[3])
+			for e in (jeu.S.pol if t[0] == "p" else (jeu.S.get("deh", []) if t[0] == "d" else jeu.S.ot)): if int(e.id) == int(t[1]): if not e.st in ["parti", "mort", "hors"]: s.touche(t[0], e, clampf(t[2], 0, 200), t[3])
+		for z in pts.slice(0, 12): if z is Vector3 and z.z > 22 and q.z < 21: s.vers_dehors(z); break
 		if discret: s.feutre()
 		else: s.bruit())
 

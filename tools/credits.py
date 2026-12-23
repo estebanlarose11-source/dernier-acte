@@ -6,8 +6,10 @@ S={'xd':('FPS pistol animations','Cransh','https://sketchfab.com/models/0d7a343d
 L=[]
 for f in sorted(glob.glob('assets/armes/*.glb'))+sorted(glob.glob('assets/meubles/*.glb')):
     k=os.path.basename(f)[:-4]; b=open(f,'rb').read(); j=json.loads(b[20:20+struct.unpack('<I',b[12:16])[0]]); x=j['asset'].get('extras',{})
+    if k in('police','ambulance'): continue
     if k in S: t,a,u=S[k]; lic='CC BY 4.0'
     elif x: t,a,u=x['title'],re.sub(r' \(http.*','',x['author']),x['source']; lic=re.sub(r' \(http.*','',x['license']).replace('CC-BY-','CC BY ')
+    elif k in('citadine','compacte','taxi','monospace','familiale','police','ambulance'): continue   # voir « Voitures de la rue »
     else: print('SANS CRÉDIT :',f); continue
     L.append((R.get(k,k),t,a,u,lic))
 K='https://sketchfab.com/models/'; L+=[
@@ -17,7 +19,7 @@ K='https://sketchfab.com/models/'; L+=[
  ('Saiga-9, course','FPS Arms saiga animations remake','Cransh',K+'74e30b71e4a049b2a82b9d18f58e623c','CC BY 4.0'),
  ('Carabine à lunette (fusil : Oleg Anufriev « Naches », bras : DJMaesen)','FPS animations sniper rifle','Cransh',K+'c15ae8393d824f5b929e3f69691cdd31','CC BY 4.0'),
  ('Walther P38','Service Pistol','Poly Haven','https://polyhaven.com/a/service_pistol','CC0')]
-A=[('Personnages et animations','Microsoft Rocketbox Avatar Library, Microsoft (licence MIT), https://github.com/microsoft/Microsoft-Rocketbox'),('Matières','béton, brique, métal, tôle et rideau de fer : Poly Haven (CC0), https://polyhaven.com. Les autres (marbre, bois, cuir, tapis, tableaux…) sont dessinées par le jeu.'),('Voix','synthèse vocale Piper avec sherpa-onnx. Voix « siwis » (corpus SIWIS, CC BY 4.0) et « upmc » Jessica et Pierre (CC BY-SA 4.0), retravaillées. Les répliques enregistrées avec « upmc » sont partagées sous CC BY-SA 4.0.'),('Polices','Bodoni Moda et Barlow Semi Condensed (SIL Open Font License)'),('Moteur','Godot Engine 4.8 (licence MIT), https://godotengine.org'),('Outils','Blender, Intel Open Image Denoise'),('Musique, bruitages, décor, éclairage, scénario','originaux, faits pour ce jeu')]
+A=[('Personnages et animations','Microsoft Rocketbox Avatar Library, Microsoft (licence MIT), https://github.com/microsoft/Microsoft-Rocketbox'),('Matières','béton, brique, métal, tôle et rideau de fer : Poly Haven (CC0), https://polyhaven.com. Les autres (marbre, bois, cuir, tapis, tableaux…) sont dessinées par le jeu.'),('Voix','synthèse vocale Supertonic 3 (Supertone Inc., code MIT, modèle OpenRAIL-M) avec sherpa-onnx (Apache 2.0), voix mélangées et retravaillées. Ce sont des voix de synthèse, pas des acteurs. Contrôle : Parakeet TDT 0.6b v3 (NVIDIA, CC BY 4.0).'),('Voitures de la rue','« Generic passenger car pack » (https://sketchfab.com/models/20f9af9b8a404d5cb022ac6fe87f21f5) et « Generic civil service vehicles pack » (https://sketchfab.com/models/8ff2a13f30914932a70c7950cfa58465), Comrade1280 (CC BY 4.0), modifiées : police aux couleurs françaises, tailles réduites.'),('Polices','Bodoni Moda et Barlow Semi Condensed (SIL Open Font License)'),('Moteur','Godot Engine 4.8 (licence MIT), https://godotengine.org'),('Outils','Blender, Intel Open Image Denoise'),('Musique, bruitages, décor, éclairage, scénario','originaux, faits pour ce jeu')]
 T='Une fiction. Valmère, sa banque et ses habitants n’existent pas.\n\nMODÈLES 3D (allégés pour le jeu)\n'+'\n'.join(f'•  {t}, par {a} : {r}. {lic}' for r,t,a,u,lic in L)+'\n\n'+'\n\n'.join(f'{k.upper()}\n{v}' for k,v in A)+'\n'
 open('godot/data/credits.txt','w').write(T)
 open('CREDITS.md','w').write('# Crédits\n\nModèles repris de Sketchfab (allégés, textures réduites) :\n\n| Dans le jeu | Œuvre | Auteur | Licence |\n|---|---|---|---|\n'+'\n'.join(f'| {r} | [{t}]({u}) | {a} | [{lic}](https://creativecommons.org/licenses/by/4.0/) |' for r,t,a,u,lic in L)+'\n\n'+'\n\n'.join(f'**{k}** : {v}' for k,v in A)+'\n')

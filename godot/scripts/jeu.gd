@@ -141,7 +141,11 @@ func partie(garde := {}) -> void:
 	if garde: j.mun = garde.mun; j.prendre(garde.arme)
 	hud.j = j; hud.affiche = true; hud.brancher(s); monde.brancher(s); sons.brancher(s, j.cam); Reseau.brancher(s); s.evt.connect(_evt); j.pied.connect(_pied); etat = "jeu"; gardT = 25; finT = 0; aide_vue = {}
 	menus.fermer(); capturer(true); j.cam.make_current()
-	if not garde: hud._evt("acte", 1); sons.jouer("sting"); _apres(6.0, func(): sons.dire("recit", "Une banque, trente-deux otages, soixante coffres. Et personne ne doit mourir."))
+	if garde: return
+	if Campagne.essai or robot or Reseau.a_plusieurs(): _lever(); return
+	etat = "intro"; hud.affiche = false; hud.queue_redraw(); sons.jouer("sting"); var o := Ouverture.new(self); o.finie.connect(_lever); add_child(o)
+func _lever() -> void:   # le rideau se lève : le joueur prend la main
+	etat = "jeu"; hud.affiche = true; j.cam.make_current(); hud._evt("acte", 1); sons.jouer("sting"); _apres(2.2, func(): if S.act == 1: s.dit("Le Ténor", "Tout le monde est en place. Le poste de sécurité d’abord, à l’est du hall. On marche, on sourit.", 6))
 ## le premier coup d'une carrière : la banque, avec quelques conseils au bon moment
 const GUIDE := [["Z Q S D pour marcher, Maj pour courir, la souris pour regarder. Les losanges dorés montrent où aller.", "t8"], ["E : agir. Reste appuyé devant une porte ou un objet jusqu’à ce que la barre soit pleine.", "t20"], ["Le poste de sécurité est à vous. Fais encore un tour, puis garde H appuyé : toute l’équipe met le masque.", "poste"],
 	["F : crier. Tout le monde se couche. Un regard et une voix ferme évitent bien des coups de feu.", "masque"], ["Tab : le plan. Donne un travail à chacun : percer, garder les otages, tenir les fenêtres.", "acte3"], ["Les perceuses travaillent seules, mais elles chauffent. Va voir celles qui clignotent.", "perce"], ["Prends les sacs avec E, lance-les avec G et pose-les au quai. Chaque sac compte.", "porte"], ["C’est l’heure. Suis le losange doré jusqu’à la sortie et ne te retourne pas.", "acte5"]]
@@ -275,7 +279,7 @@ func _feu() -> void:
 	var a: Dictionary = Donnees.arme(j.arme); if tirT > 0 or j.recharge > 0 or j.pret > 0.15 or j.mun[j.arme][0] <= 0: return
 	tirT = 60.0 / a.rpm; j.mun[j.arme][0] -= 1; j.jouer("fire", 0.0); mitraille += 1; var b := j.cam.global_basis; var o := j.cam.global_position; var m := j.bout()
 	if j.tiers: o += -b.z * 1.6
-	var e: float = a.spr * (0.4 if j.vise and a.pel == 1 else 1.0) * (1 + S.pl.mv * 0.14 + j.kick * 0.18) * (0.75 if S.pl.crouch else 1.0); var touche := ""; var pts := []; var tch := []
+	var e: float = a.spr * (0.12 if j.vise and a.pel == 1 else (0.75 if j.vise else 1.0)) * (1 + S.pl.mv * 0.14 + j.kick * 0.18) * (0.75 if S.pl.crouch else 1.0); var touche := ""; var pts := []; var tch := []
 	for i in int(a.pel):
 		var an := randf() * TAU; var r := sqrt(randf()) * e; var d := (-b.z + b.x * cos(an) * r + b.y * sin(an) * r).normalized(); var q := s.tirer(o, d, a.dmg); var p: Vector3 = o + d * float(q.t)
 		if i < 4: monde.trace(m, p); pts.append(p)
@@ -354,6 +358,8 @@ func _reperes() -> void:
 func _process(dt: float) -> void:
 	dt = minf(dt, 0.06); t += dt
 	if etat == "attente" or gele: return
+	if etat == "intro": j.image(dt, 0.0); if not camT.current: camT.make_current()
+	if etat == "intro": monde.pas(dt, camT, {}); return
 	if etat == "titre" and petit():
 		var x := sin(t * 0.07); camT.look_at_from_position(Vector3(1.6 + x * 1.1, 1.62 + 0.06 * sin(t * 0.11), 3.9), Vector3(0.9 + x * 0.5, 1.45, -5.5)); s.pas(dt); monde.pas(dt, camT, {}); return
 	if etat == "bureau":

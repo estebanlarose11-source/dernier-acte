@@ -69,7 +69,21 @@ func construire_murs(parent: Node3D) -> void:
 	for k in d.gates:
 		var p := StaticBody3D.new(); p.name = "Porte_" + k; p.collision_layer = 1; parent.add_child(p)
 		_boite(p, d.gates[k]); corps_portes[k] = p
-	ouvrir_tout_selon_etat()
+	_solides(parent, murs); ouvrir_tout_selon_etat()
+
+## Ce qui n'est pas dans les plans mais doit arrêter le joueur (vérifié par outils/murs.gd) : x0, y0, z0, x1, y1, z1. Les chaises : couche 4, pour le joueur seulement.
+const SOLIDES := {
+	"banque": [[-3.17, 0, 21.18, -2.33, 6, 22.02], [2.33, 0, 21.18, 3.17, 6, 22.02], [-13.05, 0, 22.3, -11.95, 1.9, 23.4], [-6.95, 0, 22.3, -5.85, 1.9, 23.4], [5.85, 0, 22.3, 6.95, 1.9, 23.4], [11.95, 0, 22.3, 13.05, 1.9, 23.4],
+		[-8.9, 0, -20.2, -7.1, 2.5, -19.8], [18.1, 0, -20.2, 19.9, 2.5, -19.8], [-8.85, 0, -19.75, -1.35, 2.5, -19.17], [23.2, 0, 11, 23.8, 0.82, 16.2], [3.8, -5, -44, 4.2, 0.4, -22], [19.8, -5, -44, 20.2, 0.4, -22], [0.55, -5, -19.65, 1.45, -4.1, -18.35],
+		[1.15, -5, 3.3, 2.0, -2.6, 6.7], [7.95, -5, -21.05, 8.25, -3.9, -20.75], [15.75, -5, -21.05, 16.05, -3.9, -20.75], [-2.0, 0, 18.7, -1.86, 3.2, 19.8], [1.86, 0, 18.7, 2.0, 3.2, 19.8], [-3.6, 0, 18.4, -2.3, 1.2, 19.4], [2.3, 0, 18.4, 3.6, 1.2, 19.4]],
+	"planque": [[11.5, 0, 0.35, 12.4, 1.2, 1.15]],
+	"laverie": [[0.4, 0, -6.35, 0.95, 0.95, -5.65]],
+	"change": [[-0.78, 0, -5.85, -0.62, 1.0, -2.3], [-3.8, 0, -6.8, -2.65, 1.3, -5.6], [-3.8, 0, -1.4, -2.65, 1.3, -0.1]]}
+const CHAISES := {"chaise": 0.27, "l_chaise_b": 0.2, "l_tabouret": 0.18, "l_gueridon": 0.3}
+func _solides(parent: Node3D, murs: StaticBody3D) -> void:
+	for q in SOLIDES.get(lieu, []): _boite(murs, {"x0": q[0], "y0": q[1], "z0": q[2], "x1": q[3], "y1": q[4], "z1": q[5]})
+	var ch := StaticBody3D.new(); ch.name = "Chaises"; ch.collision_layer = 8; parent.add_child(ch)
+	for q in d.props: if CHAISES.has(q.k): var r: float = CHAISES[q.k]; _boite(ch, {"x0": q.x - r, "x1": q.x + r, "z0": q.z - r, "z1": q.z + r, "y0": q.y, "y1": q.y + 1.0})
 
 func _boite(corps: Node, b: Dictionary) -> void:
 	var s := BoxShape3D.new(); s.size = Vector3(b.x1 - b.x0, b.y1 - b.y0, b.z1 - b.z0)

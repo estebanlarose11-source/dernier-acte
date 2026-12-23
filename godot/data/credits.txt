@@ -6,7 +6,6 @@ MODÈLES 3D (allégés pour le jeu)
 •  Scorpion | First Person Animations (2026 Remake), par 1Matzh : CZ Scorpion Evo 3 (arme : AlexFinsher, bras : Blue-Spirit). CC BY 4.0
 •  FPS Character Animation Pack Saps-12, par Cristian David Duque Camacho (DuqueCD7) : Franchi SPAS-12. CC BY 4.0
 •  FPS pistol animations, par Cransh : Springfield XD (pistolet : raimeiyonke, bras : DJMaesen). CC BY 4.0
-•  Generic civil service vehicles pack, par Comrade1280 : ambulance. CC BY 4.0
 •  Filing Cabinet - 6MB, par Mehdi Shahsavan : armoires. CC BY 4.0
 •  Server Rack, par Spellkaze : baies de serveurs. CC BY 4.0
 •  Generic passenger car pack, par Comrade1280 : berline. CC BY 4.0
@@ -25,7 +24,6 @@ MODÈLES 3D (allégés pour le jeu)
 •  Paper Stack, par Vivify Productions : papiers. CC BY 4.0
 •  Desktop Computer, par Tyler P Halterman : ordinateurs. CC BY 4.0
 •  Generic passenger car pack, par Comrade1280 : pickup. CC BY 4.0
-•  Generic civil service vehicles pack, par Comrade1280 : voiture de police. CC BY 4.0
 •  [CC0] Garbage Bin - Ready to Unity HDRP, par karlwirbelwind : poubelle. CC BY 4.0
 •  Generic passenger car pack, par Comrade1280 : 4x4. CC BY 4.0
 •  GAME READY POS-TERMINAL ASSET, par oxxycodone : terminal. CC BY 4.0
@@ -46,7 +44,10 @@ MATIÈRES
 béton, brique, métal, tôle et rideau de fer : Poly Haven (CC0), https://polyhaven.com. Les autres (marbre, bois, cuir, tapis, tableaux…) sont dessinées par le jeu.
 
 VOIX
-synthèse vocale Piper avec sherpa-onnx. Voix « siwis » (corpus SIWIS, CC BY 4.0) et « upmc » Jessica et Pierre (CC BY-SA 4.0), retravaillées. Les répliques enregistrées avec « upmc » sont partagées sous CC BY-SA 4.0.
+synthèse vocale Supertonic 3 (Supertone Inc., code MIT, modèle OpenRAIL-M) avec sherpa-onnx (Apache 2.0), voix mélangées et retravaillées. Ce sont des voix de synthèse, pas des acteurs. Contrôle : Parakeet TDT 0.6b v3 (NVIDIA, CC BY 4.0).
+
+VOITURES DE LA RUE
+« Generic passenger car pack » (https://sketchfab.com/models/20f9af9b8a404d5cb022ac6fe87f21f5) et « Generic civil service vehicles pack » (https://sketchfab.com/models/8ff2a13f30914932a70c7950cfa58465), Comrade1280 (CC BY 4.0), modifiées : police aux couleurs françaises, tailles réduites.
 
 POLICES
 Bodoni Moda et Barlow Semi Condensed (SIL Open Font License)

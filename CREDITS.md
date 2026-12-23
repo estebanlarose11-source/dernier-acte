@@ -9,7 +9,6 @@ Modèles repris de Sketchfab (allégés, textures réduites) :
 | CZ Scorpion Evo 3 (arme : AlexFinsher, bras : Blue-Spirit) | [Scorpion | First Person Animations (2026 Remake)](https://sketchfab.com/models/f2bdfac775344004ad38d0318f0664a4) | 1Matzh | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Franchi SPAS-12 | [FPS Character Animation Pack Saps-12](https://sketchfab.com/models/3e5ebbd4ace24f2e92eadb7252927b31) | Cristian David Duque Camacho (DuqueCD7) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Springfield XD (pistolet : raimeiyonke, bras : DJMaesen) | [FPS pistol animations](https://sketchfab.com/models/0d7a343dcb6f401197a73c91aee93f6d) | Cransh | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
-| ambulance | [Generic civil service vehicles pack](https://sketchfab.com/3d-models/generic-civil-service-vehicles-pack-8ff2a13f30914932a70c7950cfa58465) | Comrade1280 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | armoires | [Filing Cabinet - 6MB](https://sketchfab.com/3d-models/filing-cabinet-6mb-d217a4bbdfa2426eb32ebf3b1007a8c3) | Mehdi Shahsavan | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | baies de serveurs | [Server Rack](https://sketchfab.com/3d-models/server-rack-62f6779cb7e448b19aaf58544c3c7218) | Spellkaze | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | berline | [Generic passenger car pack](https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5) | Comrade1280 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
@@ -28,7 +27,6 @@ Modèles repris de Sketchfab (allégés, textures réduites) :
 | papiers | [Paper Stack](https://sketchfab.com/3d-models/paper-stack-e8b337d31a5a44eaa7265c2dbc63fc1c) | Vivify Productions | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | ordinateurs | [Desktop Computer](https://sketchfab.com/3d-models/desktop-computer-561abc2fc95941609fc7bc6f232895c2) | Tyler P Halterman | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | pickup | [Generic passenger car pack](https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5) | Comrade1280 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
-| voiture de police | [Generic civil service vehicles pack](https://sketchfab.com/3d-models/generic-civil-service-vehicles-pack-8ff2a13f30914932a70c7950cfa58465) | Comrade1280 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | poubelle | [[CC0] Garbage Bin - Ready to Unity HDRP](https://sketchfab.com/3d-models/cc0-garbage-bin-ready-to-unity-hdrp-27ae2319ba184d2588ba015f08058cbc) | karlwirbelwind | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | 4x4 | [Generic passenger car pack](https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5) | Comrade1280 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | terminal | [GAME READY POS-TERMINAL ASSET](https://sketchfab.com/3d-models/game-ready-pos-terminal-asset-0691a65af11f41008852691cfebefb1e) | oxxycodone | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
@@ -46,7 +44,9 @@ Modèles repris de Sketchfab (allégés, textures réduites) :
 
 **Matières** : béton, brique, métal, tôle et rideau de fer : Poly Haven (CC0), https://polyhaven.com. Les autres (marbre, bois, cuir, tapis, tableaux…) sont dessinées par le jeu.
 
-**Voix** : synthèse vocale Piper avec sherpa-onnx. Voix « siwis » (corpus SIWIS, CC BY 4.0) et « upmc » Jessica et Pierre (CC BY-SA 4.0), retravaillées. Les répliques enregistrées avec « upmc » sont partagées sous CC BY-SA 4.0.
+**Voix** : synthèse vocale Supertonic 3 (Supertone Inc., code MIT, modèle OpenRAIL-M) avec sherpa-onnx (Apache 2.0), voix mélangées et retravaillées. Ce sont des voix de synthèse, pas des acteurs. Contrôle : Parakeet TDT 0.6b v3 (NVIDIA, CC BY 4.0).
+
+**Voitures de la rue** : « Generic passenger car pack » (https://sketchfab.com/models/20f9af9b8a404d5cb022ac6fe87f21f5) et « Generic civil service vehicles pack » (https://sketchfab.com/models/8ff2a13f30914932a70c7950cfa58465), Comrade1280 (CC BY 4.0), modifiées : police aux couleurs françaises, tailles réduites.
 
 **Polices** : Bodoni Moda et Barlow Semi Condensed (SIL Open Font License)
 

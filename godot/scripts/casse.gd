@@ -325,7 +325,7 @@ func _ouvre(i: int) -> void:
 		var et := z / par; var c := z % par; var prof := 0.06 if par > 6 and c % 2 else -0.08
 		var p: Vector3 = Vector3(q.x, q.y + T[et] + 0.012, q.z) + u * ((c + 0.5) / par - 0.5) * (D_[0] - 0.2) + f * prof
 		S.but.append({"k": L2[z][0], "x": p.x, "y": p.y, "z": p.z, "r": q.r, "i": 0, "vit": -1, "v": L2[z][1], "s": i, "p": false})
-	S.ver += 1; dit("Pixel", ["Coffre ouvert. Prends tout ce qui brille.", "C’est ouvert. Vide-le et on file."][i % 2], 4)
+	S.ver += 1; dit("Pixel", ["Coffre ouvert. Prends tout ce qui brille.", "C’est ouvert. Prends tout, et on file."][i % 2], 4)
 func _pirate(k: String) -> void:
 	if k == "chambre": ouvrir_porte("chambre"); E("porte_l", "chambre"); info("La chambre forte est ouverte", "ok")
 	elif k == "caisse": S.caisse = 1; E("caisse", Carte.d.caisses[0])

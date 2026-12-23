@@ -69,11 +69,13 @@ func _batir() -> void:
 			_cube(Vector3(0.16, 0.025, 0.16), Vector3(w - 0.12, 1.02, 0), _mat(Color(0.7, 0.68, 0.6), 0.25, 1.0), ch)
 	# voitures de police : elles arrivent en glissant depuis le bout de la rue
 	for q in [["police", "police1", 1.35, -26.0], ["police", "police2", -1.9, 26.0]]: var w := _voiture(q[0]); w.visible = false; var p: Array = d.points[q[1]]; pol.append([w, Vector3(p[0], 0, d.get("deco", {}).get("zpol", 8.6)), q[2], q[3]])
-	for q in [Color(1, 0.08, 0.04), Color(0.06, 0.2, 1)]: var l := OmniLight3D.new(); l.light_color = q; l.omni_range = 26; l.omni_attenuation = 0.8; l.position = Vector3(0, 2.4, 7); l.light_volumetric_fog_energy = 2.0; l.visible = false; add_child(l); gyros.append(l)
+	for q in [Color(0.10, 0.22, 1), Color(0.06, 0.2, 1)]: var l := OmniLight3D.new(); l.light_color = q; l.omni_range = 26; l.omni_attenuation = 0.8; l.position = Vector3(0, 2.4, 7); l.light_volumetric_fog_energy = 2.0; l.visible = false; add_child(l); gyros.append(l)
 func _voiture(k: String) -> Node3D:   # recentrée, roues au sol
 	var o: Node3D = decor.objet(k); var bb := AABB(); var un := true
 	for m: MeshInstance3D in o.get_children(): var a := m.transform * m.mesh.get_aabb(); bb = a if un else bb.merge(a); un = false
 	var w := Node3D.new(); o.position = -Vector3(bb.get_center().x, bb.position.y, bb.get_center().z); w.add_child(o); w.set_meta("t", bb.size); add_child(w); return w
+func _corps(t: Vector3) -> StaticBody3D:   # une voiture ne se traverse pas
+	var c := StaticBody3D.new(); c.collision_layer = 1; var f := CollisionShape3D.new(); var b := BoxShape3D.new(); b.size = t; f.shape = b; f.position.y = t.y / 2; c.add_child(f); return c
 func _coffre(k: int, t: Transform3D, i: int, par: Node = null) -> void:
 	var o: Node3D = decor.objet("l_coffre%d" % k); o.transform = t; (par if par else self).add_child(o); var c := Node3D.new(); var D: Array = Casse.DIM[k]; c.position = Vector3(-D[0] / 2, 0, D[2] / 2 + 0.05); o.add_child(c); c.add_child(decor.objet("l_coffre%d_porte" % k)); portesC.append([c, i])
 ## la serrure murale du coffre à deux clés : boîtier d’acier, clé dorée, voyant rouge puis vert
@@ -90,7 +92,7 @@ func brancher(b: Braquage) -> void:
 	if not b is Casse: return
 	if auto_: auto_.queue_free(); auto_ = null
 	if b.opt.sor != "pied":
-		auto_ = _voiture(voiture_de(b.opt)); var t: Vector3 = auto_.get_meta("t"); var p: Array = b.sortie(); auto_.position = Vector3(p[0], 0, p[2] - 1.75); auto_.rotation.y = 0.0 if t.x > t.z else PI / 2
+		auto_ = _voiture(voiture_de(b.opt)); var t: Vector3 = auto_.get_meta("t"); var p: Array = b.sortie(); auto_.position = Vector3(p[0], 0, p[2] - 1.75); auto_.rotation.y = 0.0 if t.x > t.z else PI / 2; auto_.add_child(_corps(t))
 		if b.opt.sor == "chauffeur": for s_ in [-0.6, 0.6]: var l := SpotLight3D.new(); l.light_color = Color(1, 0.9, 0.7); l.light_energy = 5; l.spot_range = 12; l.spot_angle = 28; l.position = Vector3(p[0] + 2.2, 0.7, p[2] - 1.75 + s_); l.rotation = Vector3(-0.08, -PI / 2, 0); l.light_volumetric_fog_energy = 2.0; auto_.get_parent().add_child(l); planche.append(l)
 func _evt(n: String, d: Variant) -> void:
 	super._evt(n, d)
@@ -175,7 +177,7 @@ func amenager() -> void:
 	if N.perceuses >= 1: pose("perceuse", 11.9, 0, 1.7, -PI / 2 + 0.2, A)
 	for z in 1 + int(N.sac): pose("sac", 12.55 - (z % 2) * 0.1, 0.02 + (z / 3) * 0.3, 0.5 + (z % 3) * 0.5 - 3.8, PI / 2 + z * 0.3, A)
 	# la voiture
-	var w := _voiture(["berline", "pickup", "coupe"][int(N.garage)]); w.reparent(A); var t: Vector3 = w.get_meta("t"); w.position = Vector3(9.6, 0, -1.3 if t.x > t.z else -1.0); w.rotation.y = PI / 2 if t.x > t.z else 0.0
+	var w := _voiture(["berline", "pickup", "coupe"][int(N.garage)]); w.reparent(A); var t: Vector3 = w.get_meta("t"); w.position = Vector3(9.6, 0, -1.3 if t.x > t.z else -1.0); w.rotation.y = PI / 2 if t.x > t.z else 0.0; w.add_child(_corps(t))
 	Bu.clear(); ver = -1
 ## un gilet pare-balles accroché au mur : plastron, bretelles, poches, sangles
 func _gilet(p: Vector3, m: Material, A: Node3D) -> void:

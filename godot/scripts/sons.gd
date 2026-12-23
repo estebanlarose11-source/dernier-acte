@@ -82,7 +82,7 @@ func debrancher() -> void:
 	s = null
 	for n in L: L[n][0].stop(); L[n][0].queue_free()
 	L.clear(); voix.stop()
-const V := {"police": ["Police ! Lâchez vos armes !", "Contact ! Contact dans le hall !", "On avance ! Couvrez-moi !"], "civil": ["Ne tirez pas, je vous en supplie !", "Oh mon dieu…", "Laissez-nous partir !"], "moi": ["À terre ! Tout le monde à terre !", "Personne ne bouge !", "Les mains en l’air, maintenant !", "Assis ! Et on reste calme !", "Personne ne joue les héros !"]}
+const V := {"police": ["Police ! Lâchez vos armes !", "Contact ! Contact dans le hall !", "On avance ! Couvrez-moi !", "Dégagez les otages ! Vite !"], "dehors": ["Ils nous tirent dessus ! À couvert !", "Tireur derrière les vitrines ! Ripostez !", "Restez derrière les voitures !", "Un homme à terre devant la banque !"], "civil": ["Ne tirez pas, je vous en supplie !", "Oh mon dieu…", "Laissez-nous partir !", "J’ai deux enfants, pitié !", "Faites ce qu’ils disent, par pitié…"], "moi": ["À terre ! Tout le monde à terre !", "Personne ne bouge !", "Les mains en l’air, maintenant !", "Assis ! Et on reste calme !", "Personne ne joue les héros !", "Au sol ! Et tout ira bien !"]}
 func _evt(n: String, d: Variant) -> void:
 	match n:
 		"dit": if dire(d.who, d.txt) > 0 or d.who == "Radio": jouer("radio")
@@ -111,6 +111,7 @@ func _evt(n: String, d: Variant) -> void:
 		"jet": jouer("sac", d)
 		"barr", "barrKo", "quai": var q: Array = Donnees.BARR.get(d if d is String else "quai", Donnees.BARR.quai); jouer("boum" if n == "quai" else "barr", Vector3(q[0], q[1] + 1, q[2]))
 		"assaut": jouer("sting", null, 2); crier("police", V.police, Vector3(0, 2, 6 if petit else 24))
+		"dehors": crier("police", V.dehors, Vector3(d.x, 1.6, d.z)); get_tree().create_timer(3.2).timeout.connect(func(): if s: crier("police", V.dehors, Vector3(-6, 1.6, 34)))
 		"policier": if randf() < 0.3: dire("police", "Homme à terre ! Homme à terre !", d)
 		"aie": jouer("aie")
 		"masque": jouer("zip"); get_tree().create_timer(5.5).timeout.connect(func(): if s: crier("civil", V.civil, Vector3(0, 1.5, -4) if petit else Vector3(1, 1.5, 9)))

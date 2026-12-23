@@ -81,11 +81,15 @@ func _tourne(i: int, de: Vector3, a: Vector3) -> void:
 func bras(c: String, v: Vector3, pole: Vector3) -> void: ik(c + "UpperArm", c + "Forearm", c + "Hand", v, pole)
 
 const CLIPS := {"work": "work_mid", "table": "work_table", "phone": "cell_phone_talk_01", "crouch": "crouch_idle", "panic": "idle_nervous_01", "talk": "gestic_talk_angry_01"}
+var ombre := true
+func _ombre(o: bool) -> void:   # une ombre portée du soleil coûte un deuxième dessin du personnage : seulement là où le soleil arrive
+	ombre = o; for m: GeometryInstance3D in find_children("*", "GeometryInstance3D", true, false): m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if o else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 func vivre(e: Dictionary, dt: float, loin: bool) -> void:
+	var o: bool = not loin and e.y > -1.0 and (Carte.lieu != "banque" or e.z > 2.0); if o != ombre: _ombre(o)
 	var a: String = e.an if e.an else "idle"; var couche := a == "lie"; position = Vector3(e.x, e.y, e.z)
 	rotation.y = lerp_angle(rotation.y, e.yaw, minf(1, dt * 9)) if fige else float(e.yaw)
 	chute = clampf(chute + (dt * 2 if couche else -dt * 2.5), 0, 1); var f := smoothstep(0, 1, chute); var m: Node3D = get_child(0); m.rotation.x = -f * PI / 2; m.position.y = f * 0.16
-	if arme: arme.visible = e.get("arme", "") != "" and a in ["aim", "aimwalk", "run", "walk", "idle"] and not couche
+	if arme: arme.visible = e.get("arme", "") != "" and a in ["aim", "aimwalk", "run", "walk", "idle", "crouch"] and not couche
 	if masque and masque.visible != e.get("masque", false):   # la tête du modèle est repliée sous la capuche
 		masque.visible = e.get("masque", false); sq.set_bone_pose_scale(os.Head, Vector3.ONE * (0.01 if masque.visible else 1.0))
 	if etat == a and fige > (40 if couche else 14) and a in ["kneel", "lie", "panic"] and not e.mv: return

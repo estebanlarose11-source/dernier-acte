@@ -73,6 +73,7 @@ const DLG := {
 	"coince": {"who": "Radio","txt": "Je suis derrière la grille du poste de sécurité ! Ne partez pas sans moi !","o": [["On va le chercher","90 s, tout le monde attend","coinSauve"],["On part","Moral −40, il peut parler","coinPart"]],"t": 20,"def": 0},
 	"fin": {"who": "Commissaire Varga","txt": "C’est terminé. Mes hommes entrent dans trente secondes. Dites-leur de poser les armes.","o": [["Se rendre","Arrestation de toute la Troupe","finRend"],["Refuser","Assaut général","finRefus"]],"t": 30,"def": 1},
 	"tel": {"who": "Commissaire Varga","txt": "","o": [],"t": 40,"def": -1}}
+const RIPOSTE := ["Vous tirez sur mes hommes ? Alors on ne parle plus.", "Cessez le feu ! Vous venez de perdre ma patience."]
 const RECO := [
 	"Reconnaissance. Petite équipe. On regarde, on teste.",
 	"On y retourne. Doucement, je ne veux pas de héros.",

@@ -11,6 +11,13 @@ const VM := {
 	"kdw": {"k": 0.342, "eye": [0.16, 0.62, -0.1], "fov": 48, "rear": [-0.08, 0.42, 0.36], "front": [-0.08, 0.421, 0.84], "back": 0.45, "muzzle": [-0.08, 0.315, 1.22], "c": {"idle": "_Idle", "walk": "_Walk", "run": "_Run", "fire": "_Shot", "reload": "_Reload_fast", "empty": "_Reload_full", "draw": "_Draw"}},
 	"saiga": {"k": 0.342, "eye": [0.12, 0.62, -0.25], "fov": 48, "rear": [-0.14, 0.502, 0.70], "front": [-0.14, 0.505, 1.17], "back": 0.55, "muzzle": [-0.14, 0.385, 1.67], "c": {"idle": "_Idle", "walk": "_Walk", "run": "_Run", "fire": "_Fire", "reload": "_Reload_Fast", "empty": "_Reload_Full"}},
 	"sniper": {"k": 1.0, "eye": [0.05, 0.30, -0.1], "fov": 58, "rear": [-0.05, 0.257, 0.07], "front": [-0.05, 0.257, 0.25], "back": 0.08, "muzzle": [-0.05, 0.19, 0.69], "lunette": 1, "c": {"idle": "_Idle", "walk": "_Walk", "run": "_Run", "fire": "Shot_nosight", "reload": "_Reload", "empty": "_Reload_Full", "draw": "_Draw"}}}
+## Organes de visée, relevés sur chaque modèle : maillage et os de l'arme, cran arrière, guidon (repère de l'arme : +z vers le canon), recul de l'œil derrière le cran.
+const MIRE := {
+	"xd": ["Object_91", "PBody_058", [0, 0.0764, -0.082], [0, 0.0764, 0.081], 0.36], "p38": ["", "", [0, 0.0850, 0.043], [-0.0006, 0.0842, -0.128], 0.36],
+	"scorpion": ["Object_11", "Weapon_0725", [-0.002, 0.1378, 0.127], [-0.002, 0.1349, 0.369], 0.26], "spas12": ["Object_124", "Root_0106", [0, 0.2400, -0.28], [0, 0.2293, 0.814], 0.95],
+	"m4a1": ["Main_M4_D_0", "", [0.0034, 0.1134, -0.145], [0.0034, 0.1133, 0.263], 0.2], "ak74": ["Object_97", "PBody_058", [0.0272, 0.3800, 0.046], [0.0273, 0.3738, 1.117], 0.85],
+	"deagle": ["Object_1082", "Weapon_0726", [0.0017, 0.0826, -0.074], [0.0015, 0.0805, 0.137], 0.32], "kdw": ["Object_93", "PBody_058", [-0.0269, 0.3905, -0.252], [-0.0270, 0.3901, 0.246], 0.6],
+	"saiga": ["Object_93", "Saiga_058", [0.0082, 0.3335, 0.064], [0.0082, 0.3163, 0.538], 0.75]}
 var pl: Dictionary
 var cam := Camera3D.new()
 var lacet := PI
@@ -41,7 +48,7 @@ signal pied(court: bool)
 
 func _init(p: Dictionary) -> void: pl = p
 func _ready() -> void:
-	collision_layer = 0; collision_mask = 3; var c := CollisionShape3D.new(); var s := CylinderShape3D.new(); s.radius = 0.32; s.height = 1.2; c.shape = s; c.position.y = 1.05; add_child(c)
+	collision_layer = 0; collision_mask = 11; var c := CollisionShape3D.new(); var s := CylinderShape3D.new(); s.radius = 0.32; s.height = 1.2; c.shape = s; c.position.y = 1.05; add_child(c)
 	motion_mode = CharacterBody3D.MOTION_MODE_FLOATING; add_child(cam); cam.top_level = true; cam.near = 0.04; cam.far = 260; cam.make_current(); position = Vector3(pl.x, pl.y, pl.z); y = pl.y; lacet = pl.yaw; fov = Reglages.v.fov
 	for a in Donnees.ARMES: mun[a] = [int(Donnees.arme(a).mag), int(Donnees.arme(a).res)]
 	for a in sorties: charger(a)
@@ -75,10 +82,29 @@ func charger(id: String) -> void:
 	if corps:   # posé là où se trouvait l'autre, au repos
 		ap.play(A.idle[0]); ap.seek(0, true); var sk: Skeleton3D = g.find_children("*", "Skeleton3D", true, false)[0]; var t := Transform3D.IDENTITY; var p: Node = sk
 		while p != g: t = (p as Node3D).transform * t; p = p.get_parent()
-		corps.transform = (t * sk.get_bone_global_pose(sk.find_bone("PBody_058"))).affine_inverse() * Transform3D(Basis(Vector3.UP, PI), Vector3(-0.045, 0.056, 0.396))
+		var os := sk.find_bone("PBody_058"); var m: MeshInstance3D = g.find_children("Object_91", "MeshInstance3D", true, false)[0]; var po := t * sk.get_bone_global_pose(os); var pose := Transform3D.IDENTITY
+		for i in m.skin.get_bind_count(): if m.skin.get_bind_bone(i) == os or m.skin.get_bind_name(i) == "PBody_058": pose = m.skin.get_bind_pose(i)
+		corps.transform = po.affine_inverse() * _droit(po * pose) * Transform3D(Basis(Vector3.UP, PI), Vector3(0, -0.009, -0.0215))
 	var v := func(q: Array) -> Vector3: return Vector3(q[0], q[1], q[2])
 	var qh := Quaternion(Vector3.RIGHT, deg_to_rad(-3)) * Quaternion(Vector3.UP, PI); var r: Vector3 = v.call(C.rear); var f: Vector3 = v.call(C.front); var dd := (f - r).normalized(); var qy := Quaternion(Vector3.UP, PI); var qa := Quaternion(qy * dd, Vector3.FORWARD) * qy; var ea: Vector3 = r - dd * float(C.back)
 	W[id] = {"id": id, "h": h, "ap": ap, "A": A, "qh": qh, "qa": qa, "ph": qh * v.call(C.eye) * -float(C.k), "pa": qa * ea * -float(C.k), "k": C.k, "bout": v.call(C.muzzle), "nom": ""}
+	if id != "sniper": _mire(W[id], g, corps)
+## mémorise où est l'arme dans son os : la ligne de mire se recalcule ensuite à chaque image, animations comprises
+func _mire(w: Dictionary, g: Node3D, corps: Node3D) -> void:
+	var M: Array = MIRE[w.id]; w.cran = Vector3(M[2][0], M[2][1], M[2][2]); w.guidon = Vector3(M[3][0], M[3][1], M[3][2]); w.oeil = M[4]; w.g = g; w.pose = Transform3D.IDENTITY
+	if corps: w.corps = corps; return
+	var m: MeshInstance3D = g.find_children(M[0], "MeshInstance3D", true, false)[0]
+	if not m.skin: w.corps = m; return
+	w.sk = m.get_node(m.skeleton); w.os = w.sk.find_bone(M[1])
+	for b in m.skin.get_bind_count():
+		if m.skin.get_bind_bone(b) == w.os or m.skin.get_bind_name(b) == M[1]: w.pose = m.skin.get_bind_pose(b)
+func _droit(t: Transform3D) -> Transform3D: return Transform3D(t.basis.orthonormalized(), t.origin)
+## repère de l'arme (droit, sans échelle) vu depuis la racine du modèle
+func _arme_en_main() -> Transform3D:
+	var n: Node3D = cur.sk if cur.has("sk") else cur.corps; var t: Transform3D = n.get_bone_global_pose(cur.os) * cur.pose if cur.has("sk") else Transform3D.IDENTITY
+	while n != cur.g: t = (_attache(n) if n is BoneAttachment3D else n.transform) * t; n = n.get_parent()
+	return _droit(t)
+func _attache(b: BoneAttachment3D) -> Transform3D: var k: Skeleton3D = b.get_parent(); return k.get_bone_global_pose(k.find_bone(b.bone_name))
 
 func jouer(n: String, fondu := 0.12, duree := 0.0) -> void:
 	if cur.is_empty(): return
@@ -114,7 +140,7 @@ func bouger(dt: float, lent: float) -> void:
 
 func image(dt: float, secousse: float) -> void:
 	var cible := 0.35 if pl.down > 0 else (1.12 if pl.crouch else 1.64); haut += (cible - haut) * minf(1, dt * 10); recharge = maxf(0, recharge - dt); pret = maxf(0, pret - dt)
-	kick *= exp(-dt * 9); ads += ((1.0 if vise and not tiers else 0.0) - ads) * minf(1, dt * 13); var e := ads * ads * (3 - 2 * ads); bob += dt * pl.mv * 2.1; sway *= exp(-dt * 8); sway = sway.clamp(Vector2(-0.035, -0.035), Vector2(0.035, 0.035))
+	kick *= exp(-dt * 9); ads += ((1.0 if vise and not tiers and recharge <= 0 and pret <= 0.12 else 0.0) - ads) * minf(1, dt * 13); var e := ads * ads * (3 - 2 * ads); bob += dt * pl.mv * 2.1; sway *= exp(-dt * 8); sway = sway.clamp(Vector2(-0.035, -0.035), Vector2(0.035, 0.035))
 	var b := Basis(Vector3.UP, lacet + PI) * Basis(Vector3.RIGHT, pitch + kick * 0.012); if pl.down > 0: b = b * Basis(Vector3.BACK, 0.5)
 	if secousse > 0: b = b * Basis(Vector3.RIGHT, randf_range(-1, 1) * secousse * 0.012) * Basis(Vector3.BACK, randf_range(-1, 1) * secousse * 0.01)
 	var o := Vector3(position.x, y + haut + sin(bob * 2) * 0.012 * minf(1, pl.mv / 3), position.z)
@@ -124,7 +150,11 @@ func image(dt: float, secousse: float) -> void:
 	if cur.is_empty(): return
 	cur.h.visible = not tiers and not lunette() and pl.down <= 0 and dehors() and pl.sac <= 0; if not cur.h.visible: return
 	if recharge <= 0 and pret <= 0 and not (cur.nom == "fire" and cur.ap.is_playing()): jouer("run" if pl.mv > 4.4 else ("walk" if pl.mv > 0.6 and not vise and cur.A.has("walk") else "idle"))
-	var amp: float = pl.mv * 0.0016 * (1 - ads * 0.85); var q: Quaternion = cur.qh.slerp(cur.qa, e); var rq := Basis.from_euler(Vector3(kick * 0.05 * (1 - e * 0.6) + sway.y - bloc * 0.5, sway.x, sway.x * 1.5)); var p: Vector3 = cur.ph.lerp(cur.pa, e); p += Vector3(sin(bob) * amp + sway.x * 0.4, -absf(cos(bob)) * amp * 1.2 + sway.y * 0.3 - bloc * 0.12, kick * 0.035)
+	var qa: Quaternion = cur.qa; var pa: Vector3 = cur.pa
+	if e > 0 and cur.has("g"):   # la ligne cran → guidon passe par le centre de l'écran, l'arme bien droite
+		var t := _arme_en_main(); var r := t * (cur.cran as Vector3); var d := (t * (cur.guidon as Vector3) - r).normalized(); var x := t.basis.y.cross(d).normalized(); var B := Basis(x, d.cross(x), d)
+		qa = Quaternion(Basis(Vector3.LEFT, Vector3.UP, Vector3.FORWARD) * B.transposed()); pa = -(qa * r) * float(cur.k) + Vector3(0, 0, -float(cur.oeil) * float(cur.k))
+	var amp: float = pl.mv * 0.0016 * (1 - e * 0.94); var lib := 1 - e * 0.93; var q: Quaternion = cur.qh.slerp(qa, e); var rq := Basis.from_euler(Vector3(kick * 0.05 * (1 - e * 0.75) + sway.y * lib - bloc * 0.5, sway.x * lib, sway.x * 1.5 * lib)); var p: Vector3 = cur.ph.lerp(pa, e); p += Vector3(sin(bob) * amp + sway.x * 0.4 * lib, -absf(cos(bob)) * amp * 1.2 + sway.y * 0.3 * lib - bloc * 0.12, kick * 0.035)
 	cur.h.transform = Transform3D((rq * Basis(q)).scaled_local(Vector3.ONE * cur.k), p)
 
 func bout() -> Vector3:

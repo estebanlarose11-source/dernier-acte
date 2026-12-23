@@ -1,14 +1,14 @@
 extends Node3D
 ## Le décor d'un lieu (banque, planque, commerces) : matières, lumières, reflets, meubles, objets du braquage.
 const M := {  # matière : [texture, relief, rugosité, métal, brillant, teinte]
-	"marbre": ["marbre", 0.0, 1.0, 0.0, 0.55], "marbre_mur": ["marbre_mur", 0.0, 0.22, 0.0, 0.5], "colonne": ["marbre_mur", 0.0, 0.2, 0.0, 0.5], "marbre_blanc": ["", 0.0, 0.3, 0.0, 0.5, Color(0.80, 0.78, 0.74)], "plateau": ["marbre_noir", 0.0, 0.1, 0.0, 0.6],
+	"marbre": ["marbre", 0.0, 1.0, 0.0, 0.55, Color(0.67, 0.625, 0.56)], "marbre_mur": ["marbre_mur", 0.0, 0.22, 0.0, 0.5], "colonne": ["marbre_mur", 0.0, 0.2, 0.0, 0.5], "marbre_blanc": ["", 0.0, 0.3, 0.0, 0.5, Color(0.80, 0.78, 0.74)], "plateau": ["marbre_noir", 0.0, 0.1, 0.0, 0.6],
 	"comptoir": ["bois", 0.5, 1.0, 0.0, 0.5], "boiserie": ["boiserie", 0.9, 1.0, 0.0, 0.5], "pierre": ["pierre", 1.0, 0.85, 0.0, 0.4], "platre": ["platre", 0.6, 0.95, 0.0, 0.3], "cuir": ["cuir", 0.3, 1.0, 0.0, 0.5],
 	"moquette": ["moquette", 0.6, 1.0, 0.0, 0.1], "tapis": ["tapis", 0.6, 1.0, 0.0, 0.1], "technique": ["granit", 0.0, 1.0, 0.0, 0.5], "granit": ["granit", 0.0, 1.0, 0.0, 0.5], "granit_mur": ["granit", 0.0, 1.0, 0.0, 0.5], "coffre_sol": ["coffre_sol", 0.7, 1.0, 0.55, 0.5],
 	"beton": ["beton_sol", 1.0, 0.6, 0.0, 0.4], "beton_mur": ["beton", 1.0, 0.9, 0.0, 0.3], "beton_plafond": ["beton", 0.0, 1.0, 0.0, 0.2], "brique": ["brique", 1.2, 0.95, 0.0, 0.3],
-	"metal": ["metal", 0.7, 0.36, 0.8, 0.5], "blinde": ["blinde", 0.7, 0.36, 0.45, 0.5], "laiton": ["laiton", 0.0, 1.0, 1.0, 0.5], "plafond": ["plafond", 0.0, 1.0, 0.0, 0.2], "plafond_hall": ["plafond", 0.0, 1.0, 0.0, 0.2], "zinc": ["", 0.0, 0.42, 0.7, 0.5, Color(0.42, 0.45, 0.48)],
+	"metal": ["", 0.0, 0.42, 0.25, 0.5, Color(0.40, 0.43, 0.47)], "blinde": ["blinde", 0.7, 0.36, 0.45, 0.5], "laiton": ["laiton", 0.0, 1.0, 1.0, 0.5], "plafond": ["plafond", 0.0, 1.0, 0.0, 0.2], "plafond_hall": ["plafond", 0.0, 1.0, 0.0, 0.2], "zinc": ["", 0.0, 0.42, 0.7, 0.5, Color(0.42, 0.45, 0.48)],
 	"parquet": ["parquet", 0.7, 0.42, 0.0, 0.5], "carrelage": ["carrelage", 0.6, 0.34, 0.0, 0.5], "bois": ["bois", 0.5, 1.0, 0.0, 0.5], "rideau_fer": ["rideau_fer", 1.0, 0.5, 0.5, 0.5], "affiches": ["affiches", 0.0, 0.6, 0.0, 0.4], "tableau_plan": ["tableau_plan", 0.0, 0.85, 0.0, 0.3], "tableau_equipe": ["tableau_equipe", 0.0, 0.85, 0.0, 0.3], "plan_ville": ["plan_ville", 0.0, 0.8, 0.0, 0.3],
 	"brique_claire": ["brique_claire", 1.2, 0.95, 0.0, 0.3], "rideau_bleu": ["", 0.0, 0.92, 0.0, 0.25, Color(0.15, 0.21, 0.47)], "velours": ["", 0.0, 0.95, 0.0, 0.15, Color(0.09, 0.12, 0.26)], "blanc": ["", 0.0, 0.5, 0.0, 0.4, Color(0.83, 0.82, 0.80)], "vert_devanture": ["", 0.0, 0.32, 0.0, 0.5, Color(0.08, 0.29, 0.19)], "nuit": ["", 0.0, 0.22, 0.0, 0.55, Color(0.05, 0.065, 0.13)],
-	"asphalte": ["asphalte", 0.8, 1.0, 0.0, 0.5], "immeuble": ["immeuble", 0.0, 0.8, 0.0, 0.4], "noir": ["", 0.0, 0.45, 0.0, 0.4, Color(0.11, 0.11, 0.12)], "bande": ["", 0.0, 0.9, 0.0, 0.2, Color(0.79, 0.76, 0.7)], "jaune": ["", 0.0, 0.5, 0.0, 0.4, Color(0.83, 0.6, 0.06)], "bleu": ["", 0.0, 0.5, 0.0, 0.4, Color(0.08, 0.16, 0.36)], "rideau": ["rideau", 1.0, 1.0, 0.0, 0.2],
+	"asphalte": ["asphalte", 0.5, 1.0, 0.0, 0.18], "immeuble": ["immeuble", 0.0, 0.8, 0.0, 0.4], "noir": ["", 0.0, 0.45, 0.0, 0.4, Color(0.11, 0.11, 0.12)], "bande": ["", 0.0, 0.9, 0.0, 0.2, Color(0.79, 0.76, 0.7)], "jaune": ["", 0.0, 0.5, 0.0, 0.4, Color(0.83, 0.6, 0.06)], "bleu": ["", 0.0, 0.5, 0.0, 0.4, Color(0.08, 0.16, 0.36)], "rideau": ["rideau", 1.0, 1.0, 0.0, 0.2],
 	"livres": ["livres", 0.0, 0.7, 0.0, 0.3], "tableaux": ["tableaux", 0.0, 0.45, 0.0, 0.4], "cadran": ["cadran", 0.0, 0.25, 0.0, 0.5], "rosace": ["rosace", 0.0, 0.1, 0.0, 0.55], "etendard": ["etendard", 0.0, 0.85, 0.0, 0.3], "feuille": ["feuille", 0.0, 0.45, 0.0, 0.4], "buis": ["feuille", 0.0, 0.9, 0.0, 0.2, Color(0.75, 0.8, 0.7)], "danger": ["danger", 0.0, 0.7, 0.0, 0.3],
 	"eau": ["", 0.0, 0.02, 0.0, 0.7, Color(0.10, 0.15, 0.18)], "rouge": ["", 0.0, 0.5, 0.0, 0.4, Color(0.52, 0.09, 0.10)], "vert": ["", 0.0, 0.12, 0.0, 0.6, Color(0.05, 0.34, 0.24)], "carton": ["", 0.0, 0.95, 0.0, 0.2, Color(0.58, 0.48, 0.36)], "caoutchouc": ["", 0.0, 0.85, 0.0, 0.3, Color(0.12, 0.12, 0.12)],
 	"damier": ["damier", 0.5, 0.25, 0.0, 0.5], "tomettes": ["tomettes", 0.9, 0.55, 0.0, 0.45], "metro": ["metro", 0.9, 0.18, 0.0, 0.55], "lino": ["lino", 0.0, 0.38, 0.0, 0.45], "panneaux": ["panneaux", 0.0, 0.5, 0.0, 0.4], "chrome": ["", 0.0, 0.2, 0.9, 0.5, Color(0.78, 0.79, 0.81)],
@@ -29,20 +29,33 @@ func _ready() -> void:
 	if not blanc:
 		var i := Image.create(4, 4, false, Image.FORMAT_RGB8); i.fill(Color.WHITE); blanc = ImageTexture.create_from_image(i)
 	var t := Time.get_ticks_msec()
-	for f in [_ciel, _banque, _lumieres, _objets, _meubles, _vitres]: f.call(); print("décor ", f.get_method(), " ", Time.get_ticks_msec() - t, " ms")
+	for f in [_ciel, _banque, _lumieres, _objets, _meubles, _vitres, _dehors, _caches]: f.call(); print("décor ", f.get_method(), " ", Time.get_ticks_msec() - t, " ms")
 	Reglages.appliquer(env, soleil, get_viewport())
 
+## les murs pleins cachent ce qu'il y a derrière : rien de caché n'est envoyé à la carte graphique
+func _caches() -> void:
+	var P := PackedVector3Array(); var I := PackedInt32Array(); var L: Array = Carte.d.boxes.filter(func(b): return b.t == "mur" and b.m not in ["verre", "grille"])
+	for f in Carte.d.floors + Carte.d.ceils: L.append({"x0": f.x0, "x1": f.x1, "z0": f.z0, "z1": f.z1, "y0": f.y - (0.3 if f in Carte.d.floors else 0.0), "y1": f.y + (0.0 if f in Carte.d.floors else 0.3)})
+	for b in L:
+		var t := Vector3(b.x1 - b.x0, b.y1 - b.y0, b.z1 - b.z0); if t[t.min_axis_index()] < 0.08 or t.x * t.y + t.y * t.z + t.x * t.z < 2.0: continue
+		var a := Vector3(b.x0, b.y0, b.z0) + Vector3.ONE * 0.03; var c := Vector3(b.x1, b.y1, b.z1) - Vector3.ONE * 0.03; var n := P.size()
+		for k in 8: P.append(Vector3(c.x if k & 1 else a.x, c.y if k & 2 else a.y, c.z if k & 4 else a.z))
+		for q in [0, 2, 1, 1, 2, 3, 4, 5, 6, 5, 7, 6, 0, 1, 4, 1, 5, 4, 2, 6, 3, 3, 6, 7, 0, 4, 2, 2, 4, 6, 1, 3, 5, 3, 7, 5]: I.append(n + q)
+	var o := ArrayOccluder3D.new(); o.set_arrays(P, I); var i := OccluderInstance3D.new(); i.occluder = o; add_child(i)
+func _dehors() -> void: if lieu != "planque": add_child(Rue.new(self))
 func _tex(n: String) -> Texture2D:
 	return load("res://assets/tex/%s.webp" % n)
 
 func _banque() -> void:
 	var s: Node3D = load("res://assets/decor/%s.glb" % lieu).instantiate(); s.name = "Bati"; add_child(s)
-	var lum := []
+	var lum := []; var deja := {}
 	if lieu != "banque": lum = [load("res://assets/decor/%s_lum.webp" % lieu)]; dirs = [load("res://assets/decor/%s_dir.webp" % lieu)]
 	else: lum = [load("res://assets/decor/lum0.webp"), load("res://assets/decor/lum1.webp")]; dirs = [load("res://assets/decor/dir0.webp"), load("res://assets/decor/dir1.webp")]
 	for mi: MeshInstance3D in s.find_children("*", "MeshInstance3D", true, false):
 		var g := 1 if mi.name.begins_with("g1") else 0
 		mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED; mi.layers = 1
+		if mi.name == "ombres": mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY; var o := StandardMaterial3D.new(); o.cull_mode = BaseMaterial3D.CULL_DISABLED; mi.set_surface_override_material(0, o); continue
+		if lieu == "banque": mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # une seule maquette simplifiée fait toutes les ombres
 		for k in mi.mesh.get_surface_count():
 			var n: String = mi.mesh.surface_get_material(k).resource_name.get_slice(".", 0)
 			if n in LUMINEUX or n.begins_with("ens_") or n == "neon_t":
@@ -53,7 +66,8 @@ func _banque() -> void:
 				continue
 			if n == "verre_perle":
 				var c := StandardMaterial3D.new(); c.albedo_color = Color(0.95, 0.93, 0.9); c.metallic = 1.0; c.roughness = 0.06; c.emission_enabled = true; c.emission = Color(1, 0.8, 0.55); c.emission_energy_multiplier = 0.35; mi.set_surface_override_material(k, c); continue
-			mi.set_surface_override_material(k, matiere(n, lum[g], dirs[g]))
+			if not deja.has([n, g]): deja[[n, g]] = matiere(n, lum[g], dirs[g])
+			mi.set_surface_override_material(k, deja[[n, g]])
 
 func matiere(n: String, lum: Texture2D, dir: Texture2D) -> ShaderMaterial:
 	var q: Array = M.get(n, M["platre"]); var m := ShaderMaterial.new(); m.shader = load("res://shaders/decor2f.gdshader" if n in ["feuille", "vert", "etendard"] else "res://shaders/decor.gdshader")
@@ -65,6 +79,7 @@ func matiere(n: String, lum: Texture2D, dir: Texture2D) -> ShaderMaterial:
 	var te: Dictionary = Carte.d.get("teintes", {})
 	if te.has(n): m.set_shader_parameter("teinte", Color(te[n][0], te[n][1], te[n][2]))
 	if n == "immeuble": m.set_shader_parameter("fenetres", 0.5)
+	if n in ["asphalte", "pierre", "granit", "bande", "buis"] : m.set_shader_parameter("ciel", Vector3(0.20, 0.27, 0.46)); m.set_shader_parameter("dehors", 20.0 if lieu == "banque" else 0.24)   # dehors, la lueur du ciel
 	if n in ["feuille", "buis"]: m.set_shader_parameter("translucide", 0.35)
 	return m
 
@@ -104,7 +119,9 @@ func _lumieres() -> void:
 	# la rue : réverbères et lueur du ciel pour les voitures, la police et les passants
 	for x in [-21.0, -9.5, 9.5, 21.0]:
 		for z in [25.6, 54.0]: var o := OmniLight3D.new(); o.light_cull_mask = 2 | 4; o.position = Vector3(x, 3.7, z); o.light_color = Color(1, 0.68, 0.36).linear_to_srgb(); o.omni_range = 15; o.light_energy = 3.2; o.omni_attenuation = 1.0; o.light_volumetric_fog_energy = 0.4; o.distance_fade_enabled = true; o.distance_fade_begin = 45; o.distance_fade_length = 15; add_child(o)
-	var rue := ReflectionProbe.new(); rue.size = Vector3(110, 24, 60); rue.position = Vector3(0, 11.5, 51); rue.interior = false; rue.cull_mask = 1; rue.max_distance = 120; rue.update_mode = ReflectionProbe.UPDATE_ONCE; rue.reflection_mask = 2 | 4; rue.origin_offset = Vector3(0, -8.5, -12); rue.ambient_mode = ReflectionProbe.AMBIENT_COLOR; rue.ambient_color = Color(0.62, 0.56, 0.8); rue.ambient_color_energy = 0.5; rue.blend_distance = 1.0; add_child(rue)
+	for q in [[-13.0, 0.0], [13.0, 0.0], [0.0, 6.0], [-34.0, 2.0], [34.0, 2.0]]:   # la lueur du ciel sur les gens et les voitures de la place
+		var o := OmniLight3D.new(); o.light_cull_mask = 2 | 4; o.position = Vector3(q[0], 8.5, 41 + q[1]); o.light_color = Color(0.66, 0.72, 1.0); o.omni_range = 22; o.omni_attenuation = 0.35; o.light_energy = 0.75; o.light_specular = 0.2; o.light_volumetric_fog_energy = 0; add_child(o)
+	var rue := ReflectionProbe.new(); rue.size = Vector3(110, 24, 60); rue.position = Vector3(0, 11.5, 51); rue.interior = false; rue.cull_mask = 1; rue.max_distance = 120; rue.update_mode = ReflectionProbe.UPDATE_ONCE; rue.reflection_mask = 2 | 4; rue.origin_offset = Vector3(0, -8.5, -12); rue.ambient_mode = ReflectionProbe.AMBIENT_COLOR; rue.ambient_color = Color(0.56, 0.62, 0.85); rue.ambient_color_energy = 1.25; rue.blend_distance = 1.0; add_child(rue)
 	_sondes()
 func _sondes() -> void:
 	# reflets : une sonde par salle pour le décor, une pour ce qui bouge (avec la lumière ambiante de la salle)

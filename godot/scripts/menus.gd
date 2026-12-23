@@ -113,6 +113,7 @@ func reglages(retour: Callable) -> void:
 	if jeu.etat == "titre" or jeu.s is Repaire: _txt(v, "Difficulté", 25, Hud.T2, Hud.OR); _choix(v, [["facile", "Répétition (facile)"], ["normal", "Première (normal)"], ["dur", "Gala (difficile)"]], R.diff, func(k): R.diff = k, 21)
 	_txt(v, "Qualité de l’image", 25, Hud.T2, Hud.OR); var L := []; for i in 4: L.append([i, Reglages.NOMS[i]])
 	_choix(v, L, R.q, func(k): R.q = k; Reglages.garder(), 21)
+	_choix(v, [[true, "Fluidité automatique"], [false, "Image fixe, sans adaptation"]], R.fluide, func(k): R.fluide = k; Reglages.garder(), 21)
 	for q in [["Souris", "souris", 0.2, 3.0], ["Champ de vision", "fov", 60.0, 100.0], ["Musique", "musique", 0.0, 1.0], ["Sons et voix", "sons", 0.0, 1.0]]:
 		var h := HBoxContainer.new(); v.add_child(h); var l := _txt(h, q[0], 25, Hud.T2); l.custom_minimum_size.x = 260; var c := HSlider.new(); c.min_value = q[2]; c.max_value = q[3]; c.step = (q[3] - q[2]) / 40; c.value = R[q[1]]; c.custom_minimum_size = Vector2(420, 44); c.size_flags_vertical = Control.SIZE_SHRINK_CENTER; h.add_child(c)
 		var fmt := func(x: float) -> String: return "%d°" % x if q[1] == "fov" else "%d %%" % roundi(x * 100)

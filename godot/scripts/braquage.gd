@@ -41,7 +41,7 @@ func _nouveau(opt: Dictionary) -> void:
 	S = {"v": 1, "opt": opt, "t": 0.0, "act": 1, "tA": 0.0, "portes": {"coffre": true, "tunnel": true, "quai": true}, "masque": false, "alarme": false, "siege": false, "tSiege": 1e9, "tEnd": 1e9, "tFinal": 1e9, "tc": 0.0, "fin": null, "tFin": 0.0,
 		"conf": 30.0, "peur": 50.0, "press": 0.0, "susp": 0.0, "vu": 0.0, "badge": false, "ecm": 2, "pieces": 10, "bidons": 12, "eau": false, "rails": false, "occulte": false, "courant": 1.0, "curT": 0.0, "lignes": false, "phones": false, "videos": false, "poste": false,
 		"drills": [], "cof": [], "ouverts": 0, "porte": 0.0, "sacs": [], "quai": [], "prio": "proche", "mode": "normal", "barr": {}, "faille": "", "tunnel": 0.0, "eauT": 0.0, "eauE": 0, "delais": 0, "prom": [], "promOk": 0, "promKo": 0, "helico": false, "negT": 0.0, "negB": 0.0, "sonne": 0.0, "sonneOn": 0.0, "nAppels": 0,
-		"morts": {"otages": 0, "police": 0, "equipe": 0}, "blesses": 0, "vague": 0, "wa": -1, "vT": 1e9, "vOn": 0.0, "pol": [], "pid": 1, "sniper": 0.0, "reb": 120.0, "libT": 0.0, "exit": "", "ch": [], "chT": 0.0, "rappel": false, "dlg": null, "q": [], "fait": {}, "encre": null, "desobOr": 0.0, "mens": 0.0, "brouT": 0.0, "soinT": 0.0, "aide": null, "mal": -1, "coin": null, "final": false, "abandon": false, "pot": false,
+		"morts": {"otages": 0, "police": 0, "equipe": 0}, "blesses": 0, "vague": 0, "wa": -1, "vT": 1e9, "vOn": 0.0, "pol": [], "deh": [], "rip": 0.0, "pid": 1, "sniper": 0.0, "reb": 120.0, "libT": 0.0, "exit": "", "ch": [], "chT": 0.0, "rappel": false, "dlg": null, "q": [], "fait": {}, "encre": null, "desobOr": 0.0, "mens": 0.0, "brouT": 0.0, "soinT": 0.0, "aide": null, "mal": -1, "coin": null, "final": false, "abandon": false, "pot": false,
 		"stat": {"tirs": 0, "liberes": 0, "sacsMoi": 0, "reanim": 0}, "crew": [], "ot": [],
 		"pl": {"x": -3.5, "y": 0.0, "z": 16.0, "yaw": PI, "hp": 100.0, "arm": 100.0, "down": 0.0, "sac": 0.0, "regen": 0.0, "mv": 0.0, "crouch": false, "arme": false, "an": ""}}
 	for c in coffres: S.cof.append({"s": 0, "p": 0.0, "reste": 0, "v": 1.0})
@@ -682,6 +682,61 @@ func _policier(q, dt: float) -> void:
 				for d in S.drills: if d.st == "run" and ecart(d, q) < 14: d.st = "panne"; E("panne", d); info("La police a coupé une perceuse", "bad"); break
 	else: q.an = "run"
 
+# ───── le cordon : les policiers postés dehors, derrière leurs voitures. Ils ne tirent que si on leur tire dessus.
+const POSTES := [[-10.2, 34.9], [-7.6, 35.2], [-1.0, 35.7], [1.6, 35.8], [8.3, 35.0], [11.0, 34.4], [18.4, 36.6], [-16.0, 36.6]]
+func _cordon() -> void:
+	if Carte.lieu != "banque": return
+	S.deh = []
+	for i in POSTES.size(): _agent(i, true)
+func _agent(i: int, la: bool) -> void:
+	var p: Array = POSTES[i]; S.deh.append({"id": _id(), "p": i, "k": "m4a1" if i % 3 == 0 else ("xd" if i % 3 == 1 else "scorpion"), "st": "vise" if la else "arrive", "x": float(p[0]) if la else signf(p[0]) * 27.0, "y": 0.0, "z": float(p[1]) if la else 41.0, "yaw": PI, "hp": 80.0, "w": R(1, 6), "cd": 1.0, "nb": 0, "an": "aim", "mv": 0.0, "hit": 0.0, "pit": 0.0})
+## une balle est partie vers la place : tout le monde se couvre et riposte, et Varga coupe la négociation
+func vers_dehors(_p := Vector3.ZERO) -> void:
+	if not S.siege or Carte.lieu != "banque" or S.get("deh", []).is_empty(): return
+	if S.rip <= 0:
+		press(5); j("conf", -5); j("peur", 6); S.negB = maxf(S.negB, S.t + 80 / k); E("dehors", {"x": 0.0, "y": 1.6, "z": 34.0})
+		for q in S.deh: if q.st == "vise": q.st = "abri"; q.w = R(0.5, 2.4)
+		if S.t > S.fait.get("vd", -99.0): S.fait.vd = S.t + 70 / k; dit("Commissaire Varga", Donnees.RIPOSTE[int(S.fait.get("vn", 0)) % 2], 5); S.fait.vn = int(S.fait.get("vn", 0)) + 1
+	S.rip = 11.0
+func _touche_dehors(q, d: float, tete: bool) -> void:
+	if q.st == "hors": return
+	q.hp -= d; q.hit = 0.3
+	if q.hp > 0: q.st = "abri"; q.w = R(2, 4); return
+	q.st = "hors"; q.w = 30 / k; q.an = "lie"; q.mv = 0.0; E("policier", q)
+	if tete: S.morts.police += 1; press(22); j("peur", 12); moral(-8); S.negB = maxf(S.negB, S.t + 240 / k); info("Un policier est mort. La négociation est coupée.", "bad")
+	else: S.blesses += 1; press(4); info("Un policier est blessé devant la banque : Pression en hausse", "bad")
+func _dehors(dt: float) -> void:
+	if S.get("deh", []).is_empty(): return
+	S.rip = maxf(0.0, S.rip - dt); var feu := 0
+	for q in debout(): if q.z > 21.2 and q.y > -1: vers_dehors(); break   # sorti sur la place, masqué : ils tirent
+	for q in S.deh: if q.nb > 0: feu += 1
+	for q in S.deh:
+		q.hit = maxf(0, q.hit - dt); q.w -= dt; q.mv = 0.0
+		match q.st:
+			"hors":
+				if q.w <= 0: q.st = "parti"
+			"arrive":   # la relève rejoint son poste en courant, courbée derrière les voitures
+				var p: Array = POSTES[q.p]; var v := Vector2(p[0] - q.x, p[1] - q.z); var l := v.length(); var a := minf(l, 3.6 * dt)
+				if l < 0.1: q.st = "abri"; q.w = R(1, 3)
+				else: q.x += v.x / l * a; q.z += v.y / l * a; q.yaw = atan2(v.x, v.y); q.mv = 3.6; q.an = "run"
+			"abri":
+				q.an = "crouch"; q.yaw = PI
+				if q.w <= 0: q.st = "vise"; q.w = R(1.6, 3.0) if S.rip > 0 else R(4, 11); q.cd = R(0.35, 0.8); q.nb = 0
+			"vise":
+				q.an = "aim"; q.yaw = PI + sin(S.t * 0.4 + q.id) * 0.12
+				if S.rip > 0 and not S.occulte:
+					var t = null; var bs := 48.0
+					for z in cibles(): if absf(z.y) < 1 and z.z > -1 and ecart(z, q) < bs and voit(oeil(q), oeil(z)): bs = ecart(z, q); t = z
+					if t != null:
+						face(q, t); q.cd -= dt
+						if q.cd <= 0 and (q.nb > 0 or feu < 3):
+							if q.nb <= 0: q.nb = 4; feu += 1
+							q.nb -= 1; q.cd = 0.14 if q.nb > 0 else R(0.9, 1.6); E("tir", {"a": q, "b": t, "q": q.k}); var pr: float = clampf(0.30 - bs * 0.006, 0.05, 0.25) * D.aim
+							if est_joueur(t): pr *= (0.6 if t.mv > 3 else 1.0) * (0.7 if t.crouch else 1.0)
+							if h() < pr: blesser(t, 7 * D.dmg, q)
+				if q.w <= 0: q.st = "abri"; q.nb = 0; q.w = R(0.8, 2.2) if S.rip > 0 else R(1.5, 4)
+	for q in S.deh: if q.st == "parti": S.deh.erase(q); _agent(q.p, false); break
+
 # ───── la Troupe
 func _combat(c, dt: float) -> bool:
 	c.tir -= dt
@@ -773,7 +828,7 @@ func masquer(force: bool) -> void:
 	dit("Le Ténor", "Le rideau se lève plus tôt que prévu. À terre, tout le monde !" if force else "Mesdames, messieurs, ceci est un braquage. Asseyez-vous, tout se passera bien.", 6)
 func siege() -> void:
 	if S.siege: return
-	S.siege = true; S.fait.sg = S.t; S.vT = S.t + 100 / k; S.sonne = S.t + 25 / k; S.negT = 0.0; press(12); E("siege"); acte(4); dit("Le Balcon", "Gyrophares. Beaucoup. Ils bouclent tout le quartier.", 6)
+	S.siege = true; _cordon(); S.fait.sg = S.t; S.vT = S.t + 100 / k; S.sonne = S.t + 25 / k; S.negT = 0.0; press(12); E("siege"); acte(4); dit("Le Balcon", "Des gyrophares, beaucoup de gyrophares. Ils bouclent tout le quartier.", 6)
 func dernier_acte() -> void:
 	if S.act >= 5: return
 	acte(5); S.tFinal = S.t + 540 / k; dit("Le Ténor", "Dernier acte. On remballe. Dis-nous par où on sort.", 6)
@@ -937,6 +992,7 @@ func pas(dt: float) -> void:
 		else: _equipier(c, dt)
 	for o in S.ot: _otage(o, dt)
 	for q in S.pol: _policier(q, dt)
+	_dehors(dt)
 	if S.pol.size(): S.pol = S.pol.filter(func(q): return q.st != "parti" and not (q.st == "hors" and q.w <= 0))
 func _ambiance(m: float, dt: float) -> void:
 	var a: float = S.t - S.tc
@@ -1080,7 +1136,7 @@ func faire(id: String) -> void:
 	match a:
 		"badge": S.badge = true; info("Badge du directeur : porte blindée −60 s", "ok")
 		"poste":
-			S.poste = true; S.susp = maxf(0, S.susp - 40); info("Poste de sécurité pris : les caméras ne te voient plus", "ok")
+			S.poste = true; S.susp = maxf(0, S.susp - 40); info("Poste de sécurité pris : les caméras ne te voient plus", "ok"); if S.act == 1: dit("Le Ténor", "Le poste est à nous. À ton signal, on met les masques.")
 			if not S.ot[29].att: S.ot[29].att = true; S.ot[29].st = "marche" if S.masque else "sol"
 		"brouil": S.ecm -= 1; S.fait.brouil = 1; E("ecm"); info("Brouilleur posé : l’alarme attendra", "ok")
 		"volet": _ajoute_perceuse(); info("Une perceuse de plus à l’intérieur", "ok")
@@ -1125,19 +1181,21 @@ func tirer(o: Vector3, d: Vector3, degats: float, loin := 70.0) -> Dictionary:
 	var m := mur(o, d, loin); var best := loin if m.is_empty() else o.distance_to(m.position); var qui = null; var tete := false; var typ := ""
 	const H := [[1.62, 0.15, true], [1.25, 0.27, false], [0.85, 0.25, false], [0.4, 0.2, false]]
 	const L := [[1.05, 0.16, true], [0.65, 0.3, false], [0.25, 0.3, false]]
-	for g in [["p", S.pol], ["o", S.ot]]:
+	for g in [["p", S.pol], ["o", S.ot], ["d", S.get("deh", [])]]:
 		for a in g[1]:
 			if a.st in ["parti", "mort", "hors"]: continue
-			for z in (L if a.st in ["sol", "sol2", "malade"] else H):
+			for z in (L if a.st in ["sol", "sol2", "malade", "abri"] else H):
 				var v := Vector3(a.x - o.x, a.y + z[0] - o.y, a.z - o.z); var b := v.dot(d)
 				if b < 0 or b > best: continue
 				if v.length_squared() - b * b < z[1] * z[1]: best = b; qui = a; tete = z[2]; typ = g[0]
 	if qui != null and not miroir: touche(typ, qui, degats, tete)
+	if not miroir and o.z < 21 and o.z + d.z * best > 22: vers_dehors(o + d * best)
 	return {"t": best, "mur": m if qui == null else {}, "qui": qui, "tete": tete, "typ": typ}
 func touche(typ: String, qui: Dictionary, degats: float, tete: bool) -> void:
 	if typ == "p":
 		if qui.st == "attend": qui.st = "va"
 		toucher_policier(qui, degats * (3.0 if tete else 1.0), tete, true)
+	elif typ == "d": _touche_dehors(qui, degats * (3.0 if tete else 1.0), tete)
 	elif typ == "o":
 		qui.hp -= degats * (3.0 if tete else 1.0)
 		if qui.st == "arme" and not tete:

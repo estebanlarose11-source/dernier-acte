@@ -13,6 +13,9 @@ uniform float brillant = 0.5;
 uniform float relief_k = 0.0;
 uniform float translucide = 0.0;
 uniform float fenetres = 0.0;
+uniform float dehors = 20.0; uniform vec3 ciel = vec3(0.0); // dehors, au crépuscule : un peu de ciel en plus de la lumière calculée
+varying vec3 mp;
+void vertex() { mp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 global uniform float courant;
 void fragment() {
 	vec3 c = texture(matiere, UV).rgb * teinte;
@@ -29,6 +32,7 @@ void fragment() {
 	float r = max(ROUGHNESS, 0.16) + 0.06; float a2 = r * r * r * r; float nh = max(0.0, dot(n, normalize(VIEW + d))); float g = nh * nh * (a2 - 1.0) + 1.0; vec3 f0 = mix(vec3(0.08 * brillant), c, metal);
 	vec3 reflet = l * f0 * min(a2 / (g * g), 30.0) * 0.25 * net * net;
 	EMISSION = (c * l * (1.0 - metal * 0.55) + reflet) * courant;
+	if (ciel.b > 0.0 && mp.z > dehors) EMISSION += c * ciel * 1.0 * smoothstep(dehors, dehors + 1.5, mp.z);
 	if (translucide > 0.0) BACKLIGHT = c * translucide;
 	EMISSION += c * fenetres * smoothstep(0.45, 0.9, c.r) * smoothstep(0.02, 0.3, c.r - c.b) * vec3(1.0, 0.72, 0.4);
 }

@@ -65,7 +65,12 @@ Répondre au propriétaire en français simple et court, tutoiement, sans mots t
 - `godot --headless --path godot -- --braqueur=epicerie --n=9` (tous les lieux ; `--niv=1 --equipe=1` ; `carriere --graine=0`) : un robot joue les casses.
 - `godot --headless --path godot -- --robot=bon --n=2 [--camp=quai,force,fourgons,4,2]` : la banque ; `--parcours` : toute la boucle au clavier ; `--essai` : menus ; `--chemins` : déplacements.
 - `sh godot/outils/godot.sh 960x540 -- --scenes=planque,plan,tabac_rue,laverie_equipe --sortie=/tmp/cap` : captures (2 à la fois au plus, 4 Go chacune).
-- Nouvelles répliques : `python3 tools/art/voix.py` puis `--import`. Voix autorisées : siwis, upmc, gilles (pas `tom` : licence AGPL).
+- Autres contrôles sans image : `--siege` (policiers dehors, 12 points), `--murs=banque` ou `--murs=tabac,bar…` (objets et murs qu'on traverse), `--mires` (viseur de chaque arme à l'arrêt, en marchant, en tirant), `--mesure` (temps de calcul). Avec image : `--poids` (ce qui pèse dans l'image), `--ouverture=2,7,12 --sortie=/tmp/film`.
+- **Décor de la banque**, dans l'ordre : `tools/art/decor.py` (Blender), `sans_immeubles.py`, `decoupe.py` (morceaux + maquette des ombres `ombres`). **Rues** : `rue.py` → `assets/decor/rue.glb`, posées par `scripts/rue.gd`. `police_fr.py` : voiture de police française. `secours.py` : textes français des uniformes (une seule fois, sur les images d'origine).
+- **Fluidité** : `reglages.gd` baisse tout seul la résolution interne puis les effets quand une image dépasse 15 ms (réglage « Fluidité automatique ») ; `decor.gd` `_caches()` : ce qui est derrière un mur n'est pas dessiné ; seuls les personnages au soleil ont une ombre portée. Ne pas multiplier les morceaux du décor : chaque morceau coûte un dessin par matière.
+- **Meubles et colonnes solides** : `SOLIDES` / `CHAISES` dans `carte.gd`. Nouvel objet au sol : l'y ajouter, puis `--murs`.
+- **Ouverture de la banque** : `scripts/ouverture.gd` (3 plans, une touche la passe ; pas en coop ni dans les essais).
+- Nouvelles répliques : `python3 tools/art/voix.py` puis `--import`. Voix : Supertonic 3 (modèles dans `tools/voix/modeles/`, hors du dépôt), chaque phrase est réécoutée par Parakeet et refaite si elle est mal dite (`--controle`).
 - Nouvel objet 3D : licence vérifiée, puis `python3 tools/credits.py`.
 - **Mettre le jeu en ligne** (demande du propriétaire : « un dossier téléchargement avec le .exe directement », comme ZMBDLND) : après l'export,
   `cp dist/DernierActe.exe telechargement/`, commit, push. Le fichier passe par **Git LFS** (`.gitattributes`). Lien direct :
