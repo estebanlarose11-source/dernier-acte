@@ -87,7 +87,7 @@ func _casse(j: Jeu, v: String) -> void:
 	if k == "perce": var q: Dictionary = S.surs[S.drills[0].c]; var w := s.devant(q, 1.9); _va(j, w.x + 0.5, w.z, q.r + PI + 0.1, -0.12)
 	if k == "police": S.tSiege = S.t; s.siege(); for i in 60: s.pas(0.05)
 	if k == "police": S.pl.hp = 74.0; _va(j, 0.2, -3.0, 0.2 if S.lieu == "epicerie" else 0.0)
-	if k == "fuite": S.sacC = 3400.0; S.sacP = 9.5; S.sacO = {"montre_or": 5}; s.ouvrir_porte("arriere"); var q: Array = s.sortie(); _va(j, q[0] - 2.4, q[2] + 1.2, 2.2)
+	if k == "fuite": S.pl.sacC = 3400.0; S.pl.sacP = 9.5; S.pl.sacO = {"montre_or": 5}; s.ouvrir_porte("arriere"); var q: Array = s.sortie(); _va(j, q[0] - 2.4, q[2] + 1.2, 2.2)
 	if k == "tiers": j.j.tiers = true; _va(j, P.devant[0] - 0.4, P.devant[2] + 1.6, PI - 0.5)
 	j.monde.temps = 3.0
 	await get_tree().process_frame

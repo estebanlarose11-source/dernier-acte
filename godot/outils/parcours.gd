@@ -54,7 +54,7 @@ func _ready() -> void:
 	for i in 60:
 		if S.caisse == 1: break
 		await att(0.1)
-	verif("argent de la caisse", await fais("vider", P.devant[0], P.devant[2], Carte.d.caisses[0].x, Carte.d.caisses[0].z, 14.0, -0.12) and S.sacC > 0, S.sacC)
+	verif("argent de la caisse", await fais("vider", P.devant[0], P.devant[2], Carte.d.caisses[0].x, Carte.d.caisses[0].z, 14.0, -0.12) and S.pl.sacC > 0, S.pl.sacC)
 	S.code = 0; var w: Vector3 = j.s.devant(S.surs[0], 0.6); verif("coffre de l’arrière-boutique", await fais("ouvrir", w.x, w.z, S.surs[0].x, S.surs[0].z) and S.surs[0].s == 2)
 	var av: float = j.s.valeur_sac(); for i in 6: await fais("prendre", w.x, w.z, S.surs[0].x, S.surs[0].z, 3.0)
 	verif("butin du coffre", j.s.valeur_sac() > av, j.s.valeur_sac()); S.pl.hp = 9999.0

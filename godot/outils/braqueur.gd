@@ -72,7 +72,7 @@ func _quoi() -> Array:
 	for q in S.crew: if q.st == "down": return ["rea:" + q.id, q.x, q.z]
 	if (fini or rl < 0.5) and S.portes.get("arriere", false): return ["porte:arriere", P.porte[0], P.porte[2] + 0.85, P.porte[0], P.porte[2] - 1]
 	if fini or rl < 0.5:
-		if S.sacP > 0 and peut: return ["charger", so[0], so[2]]
+		if S.pl.sacP > 0 and peut: return ["charger", so[0], so[2]]
 		return ["partir", so[0], so[2]]
 	for q in S.ot: if q.st == "sol" and not q.att and s.ecart(q, p) < 7 and A.style != "bete" and not rate.has("lier:%d" % q.id) and not (q.key == "patron" and (not S.caisse or not S.demande)): L.append(["lier:%d" % q.id, q.x, q.z])
 	for q in S.ot: if q.key == "patron" and q.st in ["sol", "panique"] and not q.att:
@@ -102,7 +102,7 @@ func _quoi() -> Array:
 		return ["prendre:%d" % b[0], at.x, at.y, q.x, q.z]
 	if vi >= 0: var q: Dictionary = Carte.d.vitrines[vi]; return [("couper:%d" if s.N.verre >= 1 else "casser:%d") % vi, q.x, q.z]
 	if S.drills.any(func(d): return d.st == "run") or S.hacks.size(): return ["x", p.x, p.z]
-	if S.sacP > 0 and peut: return ["charger", so[0], so[2]]
+	if S.pl.sacP > 0 and peut: return ["charger", so[0], so[2]]
 	if S.portes.get("arriere", false): return ["porte:arriere", P.porte[0], P.porte[2] + 0.85, P.porte[0], P.porte[2] - 1]
 	return ["partir", so[0], so[2]]
 

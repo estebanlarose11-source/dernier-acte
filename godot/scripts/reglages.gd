@@ -7,9 +7,10 @@ const Q := [  # échelle, ombres, taille ombre, ssao, ssr, brouillard, lampes di
 	{"ech": 0.88, "omb": 2048, "msaa": 0, "ssao": 1, "ssr": false, "fog": true, "ssil": false, "lampes": 20.0, "loin": 24.0, "part": 0.75, "images": 0},
 	{"ech": 1.0, "omb": 4096, "msaa": 0, "ssao": 2, "ssr": true, "fog": true, "ssil": false, "lampes": 26.0, "loin": 34.0, "part": 1.0, "images": 0},
 	{"ech": 1.0, "omb": 4096, "msaa": 1, "ssao": 3, "ssr": true, "fog": true, "ssil": true, "lampes": 34.0, "loin": 60.0, "part": 1.0, "images": 0}]
-var v := {"q": -1, "souris": 1.0, "musique": 0.6, "sons": 0.9, "fov": 78.0, "plein": true, "diff": "normal", "court": false, "arme1": "m4a1", "arme2": "spas12", "tiers": false}
+var v := {"q": -1, "souris": 1.0, "musique": 0.6, "sons": 0.9, "fov": 78.0, "plein": true, "diff": "normal", "court": false, "arme1": "m4a1", "arme2": "spas12", "tiers": false, "pseudo": "", "hote": ""}
 const F := "user://reglages.cfg"
 
+func pseudo() -> String: return v.pseudo if v.pseudo != "" else "Joueur"
 func _ready() -> void:
 	var c := ConfigFile.new()
 	if c.load(F) == OK:

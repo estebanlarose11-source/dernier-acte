@@ -11,14 +11,19 @@ var k := 1.0
 var D: Dictionary
 var alea := RandomNumberGenerator.new()
 var espace: PhysicsDirectSpaceState3D
-var pl: Dictionary
+var pl: Dictionary      # le joueur dont on s’occupe : celui de cet écran, sauf pendant « avec » (S.pls : tous les joueurs)
+var miroir := false     # chez un invité : tout est calculé par l’hôte
+var marge := 0.0        # portée en plus pour un invité (le temps que son geste arrive)
+var dest = null         # événement destiné à un seul joueur
+signal net(n: String, d: Variant, p: Variant)
 var coffres: Array
 var places: Array = []
 var calme := 0.0
 var camp := false   # braquage lancé depuis la planque
 var _rq := PhysicsRayQueryParameters3D.new()
 
-func _init(opt: Dictionary, esp: PhysicsDirectSpaceState3D, garde := {}) -> void:
+func _init(opt: Dictionary, esp: PhysicsDirectSpaceState3D, garde := {}, mir := false) -> void:
+	miroir = mir
 	espace = esp; coffres = Carte.coffres; k = 2.0 if opt.get("court", false) else 1.0; D = Donnees.DIFF[opt.get("diff", "normal")]
 	if opt.has("graine"): alea.seed = opt.graine
 	else: alea.randomize()
@@ -26,7 +31,8 @@ func _init(opt: Dictionary, esp: PhysicsDirectSpaceState3D, garde := {}) -> void
 		for i in 4:
 			for j in 4: places.append(Vector2((3.2 if q else -7.4) + i * 1.35, 8.1 + j * 1.25))
 	if garde.is_empty(): _nouveau(opt)
-	else: S = garde
+	else: S = garde; _reprise(opt)
+	if not miroir: S.pls = [S.pl]; completer(S.pl, 0, Reglages.pseudo(), S.opt.get("tal", {}), Campagne.C.conso)
 	pl = S.pl; camp = S.opt.get("camp", false)
 	if camp and garde.is_empty(): _campagne()
 	for g in S.portes: Carte.porte(g, S.portes[g])
@@ -47,7 +53,7 @@ func _nouveau(opt: Dictionary) -> void:
 	for i in 32:
 		var v := i >= 26; var q: Array = vig[i - 26] if v else civ[i]; var y := float(q[2]) if q.size() > 2 else 0.0
 		S.ot.append({"id": i, "t": "v" if v else "c", "mod": 13 + i % 2 if v else i % 13, "key": {25: "directeur", 9: "medecin", 3: "fille"}.get(i, ""), "x": float(q[0]), "y": y, "z": float(q[1]), "hx": float(q[0]), "hz": float(q[1]), "hy": y, "yaw": R(0, 6), "st": "libre", "w": R(2, 9 if v else 14), "hp": 100.0 if v else 60.0, "an": "idle", "cd": 0.0, "att": false, "go": null, "mv": 0.0, "but": null})
-	for i in 3: _ajoute_perceuse(-2.0 + i * 1.1)
+	for i in 2 + int(opt.get("nj", 1)): _ajoute_perceuse(-2.0 + i * 1.1)   # à plusieurs, une perceuse de plus par joueur
 
 # ───── la banque préparée à la planque : le plan, les spécialistes engagés, et Pixel qui travaille à distance
 func niv_(c: String) -> int: return int(S.opt.niv.get(c, 0))
@@ -86,6 +92,69 @@ func _distance(dt: float) -> void:   # Pixel, depuis la planque : lignes, encre,
 			for t in ["r", "s", "o"]:
 				var l := range(coffres.size()).filter(func(i): return coffres[i].k == t and S.cof[i].s == 0 and not perceuse_sur(i))
 				if l.size(): ouvrir(l[alea.randi() % l.size()]); info("Pixel a ouvert un coffre à distance", "ok"); break
+# ───── à plusieurs : les joueurs de la partie
+func _reprise(_o: Dictionary) -> void: pass
+static func completer(p: Dictionary, i: int, nom: String, tal: Dictionary, conso: Dictionary) -> Dictionary:
+	p.id = "pl%d" % i if i else "pl"; p.i = i; p.n = nom; p.tal = tal; p.conso = conso
+	p.merge({"sacP": 0.0, "sacC": 0.0, "sacO": {}, "relevT": 0.0, "pris": false, "k": "p38", "pit": 0.0, "vise": false, "work": false, "sac": 0.0}); return p
+func arriver(i: int, nom: String, tal: Dictionary, conso: Dictionary) -> Dictionary:   # un ami entre dans la partie, à côté de l’hôte
+	var h0: Dictionary = S.pl; var a: float = h0.yaw + (2.4 if i == 1 else -2.4); var x: float = h0.x; var z: float = h0.z
+	for r: float in [1.3, 0.9, 0.5]: if mur(oeil(h0), Vector3(sin(a), 0, cos(a)), r + 0.35, 3).is_empty(): x += sin(a) * r; z += cos(a) * r; break
+	var p := {"x": x, "y": h0.y, "z": z, "yaw": h0.yaw, "hp": 100.0, "arm": h0.arm, "down": 0.0, "regen": 0.0, "mv": 0.0, "crouch": false, "arme": bool(S.masque), "an": ""}
+	S.pls.append(completer(p, i, nom, tal, conso)); return p
+func partir_ami(p: Dictionary) -> void:   # il s’en va : ce qu’il portait reste dans la partie
+	if p.sac > 0: avec(p, func(): lacher(0, 0))
+	S.pls.erase(p); if joueurs().is_empty() and S.fin == null: _tous_pris("Il ne reste personne.")
+func avec(p: Dictionary, f: Callable): var a := pl; pl = p; var r = f.call(); pl = a; return r
+func joueur(id: String) -> Dictionary:
+	for p in S.pls: if p.id == id: return p
+	return {}
+func est_joueur(t: Dictionary) -> bool: return t.has("conso")
+func joueurs() -> Array: return S.pls.filter(func(p): return not p.pris)
+func debout() -> Array: return S.pls.filter(func(p): return p.down <= 0)
+func proche(o) -> Dictionary:   # le joueur debout le plus près
+	if S.pls.size() == 1: return S.pl
+	var b: Dictionary = S.pl; var bs := 1e9
+	for p in S.pls: var e := ecart(p, o) + (500.0 if p.down > 0 else 0.0); if e < bs: bs = e; b = p
+	return b
+func a_terre(o):   # le joueur à relever le plus près, ou null
+	var b = null; var bs := 1e9
+	for p in S.pls: if p.down > 0 and not p.pris and ecart(p, o) < bs: bs = ecart(p, o); b = p
+	return b
+func _tous_pris(_why: String) -> void: finir("carnage" if S.press >= 100 and S.morts.otages + S.morts.police >= 2 else "echec", "Le Metteur en scène a été pris. Sans lui, la Troupe se rend." if S.pls.size() < 2 else "Toute l’équipe a été prise. Sans vous, la Troupe se rend.")
+func capturer(p: Dictionary, why: String) -> void:
+	if p.pris: return
+	p.pris = true; p.down = 1.0; if joueurs().is_empty(): _tous_pris(why)
+	else: info(p.n + " a été arrêté", "bad")
+func _gilet() -> float: return maxf(60, val_("gilet")) if camp else 100.0
+func _regen(dt: float) -> void:
+	pl.arm = minf(_gilet(), pl.arm + 14 * dt)
+	if pl.hp < 50: pl.hp = minf(50, pl.hp + 3 * dt)
+func _joueurs(dt: float) -> bool:   # blessures et repos de chacun ; vrai si tout est fini
+	for p in S.pls:
+		if p.pris: continue
+		pl = p
+		if p.down > 0:
+			p.down -= dt
+			if p.relevT > 0: p.relevT -= dt; if p.relevT <= 0: p.down = 0.0; p.hp = 60.0; p.arm = _gilet() * 0.5; E("fait", "rea"); E("debout"); continue
+			if p.down <= 0: capturer(p, "À terre, sans personne pour te relever.")
+		else:
+			p.regen -= dt; if p.regen <= 0: _regen(dt)
+	pl = S.pl
+	if S.pls.size() > 1 and ok().is_empty() and debout().is_empty(): for p in S.pls: if p.relevT <= 0: p.down = minf(p.down, 5.0)
+	return S.fin != null
+## un invité demande un geste : on vérifie qu’il est bien possible
+func demander_geste(p: Dictionary, id: String) -> bool:
+	return avec(p, func():
+		marge = 1.2; var bon := _possible(id); marge = 0.0
+		if bon: faire(id)
+		return bon)
+func _possible(id: String) -> bool: return actions().any(func(a): return a.id == id)
+func loin_de(q: Dictionary, r: float) -> Array: return joueurs().filter(func(p): return not is_same(p, pl) and (ecart(p, q) > r or p.down > 0))
+func _attendre(l: Array, ou: String) -> bool:   # on ne part pas sans prévenir ; un deuxième appui laisse les absents sur place
+	if l.is_empty() or S.t - S.fait.get("quitte", -99.0) < 12: return false
+	S.fait.quitte = S.t; info("%s n’est pas %s. Appuie encore pour partir sans attendre." % [" et ".join(l.map(func(p): return p.n)), ou], "warn"); return true
+
 func resultat() -> Dictionary:   # ce que la planque reçoit au retour de la banque
 	var f: Dictionary = S.fin; var bon: bool = not f.f in ["echec", "carnage"]; var m: float = f.m * 1e6 if bon else 0.0; var ob := {}; var pr := Campagne.cote("lingot")
 	var or_: float = S.ch.filter(func(x): return x >= 1.9).size() * 2e6; var n := mini(int(minf(or_, m) / pr), maxi(0, int((Campagne.val("ecrins") - Campagne.pieces()) / 0.45)))
@@ -102,7 +171,11 @@ func reperes() -> Array: return []
 # ───── petits outils
 func R(a: float, b: float) -> float: return a + alea.randf() * (b - a)
 func h() -> float: return alea.randf()
-func E(n: String, d: Variant = null) -> void: evt.emit(n, d)
+const PERSO := ["aie", "debout", "prend", "fait"]
+func E(n: String, d: Variant = null) -> void:
+	var p = dest if dest != null else (pl if n in PERSO else null)
+	if p == null or is_same(p, S.pl): evt.emit(n, d)
+	if not miroir and S.has("pls") and S.pls.size() > 1: net.emit(n, d, p)
 func dit(qui: String, txt: String, t := 5.0) -> void: E("dit", {"who": qui, "txt": txt, "t": t})
 func info(txt: String, cl := "") -> void: E("info", {"txt": txt, "cl": cl})
 func j(cle: String, v: float) -> void:
@@ -116,8 +189,8 @@ func voit(a: Vector3, b: Vector3) -> bool:
 	return espace.intersect_ray(_rq).is_empty()
 ## fumigènes : un nuage de 12 s ; personne ne voit au travers
 func fumiger(lacet: float) -> bool:
-	if S.fin != null or Campagne.C.conso.fumigene <= 0: return false
-	Campagne.C.conso.fumigene -= 1; var d := Vector3(sin(lacet), 0, cos(lacet)); var m := mur(oeil(pl), d, 6.0); var l: float = 6.0 if m.is_empty() else maxf(0.5, oeil(pl).distance_to(m.position) - 0.5)
+	if S.fin != null or pl.conso.get("fumigene", 0) <= 0: return false
+	pl.conso.fumigene -= 1; var d := Vector3(sin(lacet), 0, cos(lacet)); var m := mur(oeil(pl), d, 6.0); var l: float = 6.0 if m.is_empty() else maxf(0.5, oeil(pl).distance_to(m.position) - 0.5)
 	if not S.has("fum"): S.fum = []
 	S.fum.append({"x": pl.x + d.x * l, "y": pl.y, "z": pl.z + d.z * l, "t": 12.0}); E("fumigene", S.fum[-1]); return true
 func fumer(dt: float) -> void:
@@ -498,20 +571,19 @@ func _otage(o, dt: float) -> void:
 				if o.w < 0: o.st = "arme"; o.w = 0.0; o.cd = 1.5
 func cibles() -> Array:
 	var r := ok()
-	if pl.down <= 0: r.append(pl)
-	return r
+	r.append_array(debout()); return r
 func _cible(id):
 	if id == null: return null
-	if id is String and id == "pl": return pl if pl.down <= 0 else null
+	if id is String and id.begins_with("pl"): var p := joueur(id); if p: return p if p.down <= 0 else null
 	var c := crew(str(id)); return c if c and c.st == "ok" else null
 func blesser(t: Dictionary, d: float, par) -> void:
-	if is_same(t, pl):
-		if pl.down > 0: return
-		pl.regen = 6.0; var a: float = minf(pl.arm, d * 0.75); pl.arm -= a; pl.hp -= d - a; E("aie", {"d": d, "by": par})
-		if pl.hp <= 0:
-			pl.hp = 0.0; pl.down = 30.0
-			if pl.sac > 0: lacher(0, 0)
-			E("ko"); dit("Radio", "Le Metteur en scène est à terre ! Que quelqu’un aille le chercher !")
+	if est_joueur(t):
+		if t.down > 0: return
+		t.regen = 6.0; var a: float = minf(t.arm, d * 0.75); t.arm -= a; t.hp -= d - a; dest = t; E("aie", {"d": d, "by": par}); dest = null
+		if t.hp <= 0:
+			t.hp = 0.0; t.down = 30.0
+			if t.sac > 0: avec(t, func(): lacher(0, 0))
+			E("ko", t.id); dit("Radio", "Le Metteur en scène est à terre ! Que quelqu’un aille le chercher !" if S.pls.size() < 2 else t.n + " est à terre ! Que quelqu’un aille le relever !")
 		return
 	if t.st != "ok": return
 	t.hp -= d * 0.5; t.hit = 0.4
@@ -546,7 +618,7 @@ func alarme() -> void:
 
 # ───── police
 func _vague() -> void:
-	S.vague += 1; S.vOn = 90 / k; var cal: bool = S.press < 40; var n: int = 4 + mini(3, S.vague) if cal else [6, 10, 14][mini(2, S.vague - 1)]
+	S.vague += 1; S.vOn = 90 / k; var cal: bool = S.press < 40; var n: int = 4 + mini(3, S.vague) if cal else [6, 10, 14][mini(2, S.vague - 1)]; n = roundi(n * (1 + 0.3 * (joueurs().size() - 1)))
 	var ac: Array = [["hall"], ["hall", "nordA", "nordB"], ["hall", "nordA", "nordB", "etageA", "etageB", "quai"]][mini(2, S.vague - 1)].duplicate()
 	if S.faille != "": ac.push_front(S.faille); S.barr[S.faille] = 0.0; S.faille = ""
 	for i in n:
@@ -586,7 +658,7 @@ func _policier(q, dt: float) -> void:
 		var d := ecart(t, q); face(q, t); q.cd -= dt; q.adv += dt
 		if q.cd <= 0:
 			q.cd = 0.13 if q.nb > 0 else R(1.3, 2.4); q.nb = q.nb - 1 if q.nb > 0 else 3; E("tir", {"a": q, "b": t, "q": "m4a1"}); var pr: float = clampf(0.42 - d * 0.012, 0.06, 0.4) * D.aim
-			if is_same(t, pl): pr *= (0.6 if pl.mv > 3 else 1.0) * (0.75 if pl.crouch else 1.0)
+			if est_joueur(t): pr *= (0.6 if t.mv > 3 else 1.0) * (0.75 if t.crouch else 1.0)
 			if h() < pr: blesser(t, 8 * D.dmg, q)
 		if d > 8 and fmod(q.adv, 5) > 2.6: vers(q, t, 2.2, dt, 6)
 		q.an = "aimwalk" if q.mv > 0 else "aim"
@@ -638,15 +710,16 @@ func _equipier(c, dt: float) -> void:
 		else: c.fat = minf(100, c.fat + (2.25 if c.job == "percer" else 1.5) * dt * k / 60)
 	if c.sw > 0: c.sw -= dt; c.an = "idle"; return
 	# le plus proche lâche tout pour relever le Metteur en scène
-	if pl.down > 0 and c.id != "tenor":
+	var bl = a_terre(c)
+	if bl != null and c.id != "tenor":
 		var pr = null; var dm := 1e9
-		for q in ok(): if q.id != "tenor" and ecart(q, pl) + absf(q.y - pl.y) * 4 < dm: dm = ecart(q, pl) + absf(q.y - pl.y) * 4; pr = q
+		for q in ok(): if q.id != "tenor" and ecart(q, bl) + absf(q.y - bl.y) * 4 < dm: dm = ecart(q, bl) + absf(q.y - bl.y) * 4; pr = q
 		if pr != null and pr.id == c.id:
-			if vers(c, pl, 4.8, dt, 1.3) and travail(c, 4, dt): relever(pl)
+			if vers(c, bl, 4.8, dt, 1.3) and travail(c, 4, dt): relever(bl)
 			return
 	if S.masque and _combat(c, dt): c.an = "aim"; return
 	if c.id != "tenor":
-		var dn = pl if pl.down > 0 else null
+		var dn = bl
 		if dn == null: for q in S.crew: if q.st == "down": dn = q; break
 		if dn != null:
 			var m = null; var bs := 1e9
@@ -668,7 +741,7 @@ func _equipier(c, dt: float) -> void:
 	_job(c, dt)
 func relever(t: Dictionary) -> void:
 	S.stat.reanim += 1
-	if is_same(t, pl): pl.down = 0.0; pl.hp = 60.0; pl.arm = 30.0; E("debout")
+	if est_joueur(t): t.down = 0.0; t.hp = 60.0; t.arm = 30.0; t.regen = 6.0; dest = t; E("debout"); dest = null
 	else: t.st = "ok"; t.hp = 60.0; t.an = "idle"; t.w = 0.0
 func lacher(yaw: float, d: float) -> void:
 	var v: float = pl.sac; pl.sac = 0.0; var s := {"id": _id(), "v": v, "x": pl.x, "y": pl.y, "z": pl.z}
@@ -837,14 +910,7 @@ func pas(dt: float) -> void:
 		if S.dlg.left <= 0: choisir(S.dlg.def); return
 		dt *= 0.1
 	S.t += dt; var m := dt * k / 60.0
-	if pl.down > 0:
-		pl.down -= dt
-		if pl.down <= 0: finir("carnage" if S.press >= 100 and S.morts.otages + S.morts.police >= 2 else "echec", "Le Metteur en scène a été pris. Sans lui, la Troupe se rend."); return
-	else:
-		pl.regen -= dt
-		if pl.regen <= 0:
-			pl.arm = minf(maxf(60, val_("gilet")) if camp else 100.0, pl.arm + 14 * dt)
-			if pl.hp < 50: pl.hp = minf(50, pl.hp + 3 * dt)
+	if _joueurs(dt): return
 	if S.act == 1: _discret(dt)
 	if S.brouT > 0 and S.t > S.brouT:
 		S.brouT = 0.0
@@ -912,12 +978,13 @@ func _siege(dt: float) -> void:
 	if S.mens > 0 and S.t > S.mens: S.mens = 0.0; press(20); info("Le mensonge est découvert : Pression +20", "bad")
 	if S.press < 70 or S.occulte: S.sniper = 0.0
 	else:
-		var e := Vector3(-9 if pl.x > 0 else 9, 7.5, 47)
-		if pl.down <= 0 and pl.z > -1 and pl.y > -1 and pl.y < 3 and voit(e, oeil(pl)):
+		var v = null; var e := Vector3.ZERO
+		for p in debout(): if v == null and p.z > -1 and p.y > -1 and p.y < 3: e = Vector3(-9 if p.x > 0 else 9, 7.5, 47); if voit(e, oeil(p)): v = p
+		if v != null:
 			S.sniper += dt
 			if S.sniper > 2.4:
-				S.sniper = -2.0; E("tir", {"a": {"x": e.x, "y": e.y - 1.4, "z": e.z, "yaw": PI, "an": ""}, "b": pl, "q": "sniper"})
-				if pl.mv < 3.4 or h() < 0.35: blesser(pl, 48 * D.dmg, {"x": e.x, "y": e.y, "z": e.z})
+				S.sniper = -2.0; E("tir", {"a": {"x": e.x, "y": e.y - 1.4, "z": e.z, "yaw": PI, "an": ""}, "b": v, "q": "sniper"})
+				if v.mv < 3.4 or h() < 0.35: blesser(v, 48 * D.dmg, {"x": e.x, "y": e.y, "z": e.z})
 		else: S.sniper = maxf(0, S.sniper - dt)
 	if S.t > S.tEnd: dernier_acte()
 	if S.press >= 100 and fois("final"): S.final = true; S.q = []; S.dlg = null; demander("fin")
@@ -935,17 +1002,21 @@ func _exfiltration(dt: float) -> void:
 	if S.coin != null and S.coin.t > 0:
 		S.coin.t -= dt * k
 		if S.coin.t <= 0: S.coin = null; dit("Pixel", "Merci. Je vous revaudrai ça. Allez, on sort !"); moral(6)
-func _discret(dt: float) -> void:
+func _vue() -> float:   # à quel point ce joueur se fait remarquer
 	var z: String = Carte.zone(Vector3(pl.x, pl.y, pl.z)).n; var permis: bool = z in ["Hall", "Salon privé", "Escalier d’honneur", "Parvis"] and not pl.arme; var vu := 0.0
 	for o in S.ot:
 		if o.st != "libre": continue
 		var d := ecart(o, pl)
 		if d > (13 if o.t == "v" else 7): continue
 		if absf(angle_difference(o.yaw, atan2(pl.x - o.x, pl.z - o.z))) < 1 and voit(oeil(o), oeil(pl)): vu += (1.0 if o.t == "v" else 0.45) * (1.4 - d / 13) * (0.6 if pl.crouch else 1.0)
-	S.vu = 0.0 if permis else vu
-	if not permis and vu > 0: S.susp += vu * dt * 17 * D.aim * (1.0 - 0.1 * niv_("cameras") if camp else 1.0)
+	return 0.0 if permis else vu
+func _discret(dt: float) -> void:
+	var vu := 0.0; var ar := false
+	for p in S.pls: pl = p; var v := _vue(); vu = maxf(vu, v); ar = ar or p.arme and v > 0
+	pl = S.pl; S.vu = vu
+	if vu > 0: S.susp += vu * dt * 17 * D.aim * (1.0 - 0.1 * niv_("cameras") if camp else 1.0)
 	else: S.susp = maxf(0, S.susp - dt * 5)
-	if pl.arme and vu > 0: S.susp += dt * 60
+	if ar: S.susp += dt * 60
 	if S.susp >= 100: S.susp = 100.0; info("Repéré ! L’entrée est ratée.", "bad"); masquer(true); return
 	if S.t > 75 / k and fois("ronde"): demander("ronde")
 	if S.t > 160 / k and fois("portique"): demander("portique")
@@ -955,7 +1026,7 @@ func _discret(dt: float) -> void:
 var _r: Array
 func _a(id: String, q, txt: String, dur: float, portee := 2.3) -> void:
 	var d := Vector2(q[0] - pl.x, q[2] - pl.z).length()
-	if absf(q[1] - pl.y) < 1.8 and d < portee: _r.append({"id": id, "txt": txt, "dur": dur / (k if dur > 5 else 1.0), "x": float(q[0]), "y": q[1] + 1.0, "z": float(q[2]), "d": d})
+	if absf(q[1] - pl.y) < 1.8 and d < portee + marge: _r.append({"id": id, "txt": txt, "dur": dur / (k if dur > 5 else 1.0), "x": float(q[0]), "y": q[1] + 1.0, "z": float(q[2]), "d": d})
 func actions() -> Array:
 	_r = []
 	if pl.down > 0 or S.fin != null: return _r
@@ -963,7 +1034,7 @@ func actions() -> Array:
 	if not S.badge and S.porte < 1: _a("badge", P.badge, "Voler le badge du directeur", 5)
 	if not S.poste: _a("poste", P.poste, "Prendre le poste de sécurité", 6)
 	if S.act == 1 and not S.fait.has("brouil") and S.ecm > 0: _a("brouil", P.elec, "Poser le brouilleur sur l’alarme", 5)
-	if S.drills.size() < 4: _a("volet", P.volet, "Faire entrer la 4e perceuse par le quai", 7)
+	if S.drills.size() < 3 + int(S.opt.get("nj", 1)): _a("volet", P.volet, "Faire entrer une autre perceuse par le quai", 7)
 	if S.masque:
 		if not S.eau: _a("eau", P.eau, "Brancher l’eau du circuit incendie (chaleur −30 %)", 10)
 		if not S.rails: _a("rails", P.rails, "Poser les rails du chariot (+50 % de vitesse)", 12, 2.6)
@@ -994,10 +1065,12 @@ func actions() -> Array:
 	if pl.sac <= 0:
 		for s in S.sacs: _a("ram:%d" % s.id, [s.x, s.y, s.z], "Ramasser le sac", 0.6, 1.9)
 	for c in S.crew: if c.st == "down": _a("rea:" + c.id, [c.x, c.y, c.z], "Relever " + c.n, 4, 2.2)
+	_relevables()
 	if S.act == 5:
 		if S.exit != "": var e = Donnees.EXITS[S.exit]; _a("partir", [e.x, e.y, e.z], "PARTIR avec %d sacs" % S.ch.size(), 3, 4)
 		if not S.videos: _a("videos", P.videos, "Effacer les vidéos (Pression −10)", 8)
 	_r.sort_custom(func(a, b): return a.d < b.d); return _r
+func _relevables() -> void: for p in S.pls: if p.down > 0 and not p.pris and not is_same(p, pl): _a("rel:" + p.id, [p.x, p.y, p.z], "Relever " + p.n, 3.0, 2.2)
 func _apres(m: String) -> String: return {"doux": "normal", "normal": "force", "force": "doux"}[m]
 func faire(id: String) -> void:
 	var a := id.get_slice(":", 0); var b := id.get_slice(":", 1) if ":" in id else ""; E("fait", a)
@@ -1007,7 +1080,7 @@ func faire(id: String) -> void:
 			S.poste = true; S.susp = maxf(0, S.susp - 40); info("Poste de sécurité pris : les caméras ne te voient plus", "ok")
 			if not S.ot[29].att: S.ot[29].att = true; S.ot[29].st = "marche" if S.masque else "sol"
 		"brouil": S.ecm -= 1; S.fait.brouil = 1; E("ecm"); info("Brouilleur posé : l’alarme attendra", "ok")
-		"volet": _ajoute_perceuse(); info("4e perceuse à l’intérieur", "ok")
+		"volet": _ajoute_perceuse(); info("Une perceuse de plus à l’intérieur", "ok")
 		"eau": S.eau = true; info("Circuit incendie branché : chaleur −30 %", "ok")
 		"rails": S.rails = true; info("Rails posés : chariot plus rapide", "ok")
 		"occulte": S.occulte = true; E("occulte"); info("Façade occultée : les snipers ne voient plus rien", "ok")
@@ -1024,10 +1097,11 @@ func faire(id: String) -> void:
 		"att": attacher(S.ot[int(b)])
 		"soin": S.soinT = S.t + 110 / k; j("conf", 10); j("peur", -10); moral(3)
 		"rea": if crew(b).st == "down": relever(crew(b))
+		"rel": var am := joueur(b); if am and am.down > 0 and not am.pris: relever(am)
 		"videos": S.videos = true; press(-10)
 		"partir": _partir()
 func _partir() -> void:
-	var e = Donnees.EXITS[S.exit]
+	var e = Donnees.EXITS[S.exit]; if _attendre(loin_de({"x": e.x, "y": e.y, "z": e.z}, 14), "à la sortie"): return
 	for c in S.crew: if c.st == "down" or (c.st == "ok" and ecart(c, e) > 34 and not S.rappel): c.st = "capture"; S.abandon = true
 	if S.coin != null: crew(S.coin.id).st = "capture"; S.abandon = true
 	if S.exit == "fourgons" and S.press > 55: demander("tel", {"who": "Le Machiniste", "txt": "Barrage au bout de la rue. Le capitaine veut parler… argent.", "o": [["Payer", "20 % du butin", "barPaye"], ["Forcer le passage", ("%d" % int(25 + 25 * spe("conducteur")) if camp else "50") + " % : tout, ou un équipier et des sacs perdus", "barForce"]]}); return
@@ -1055,6 +1129,9 @@ func tirer(o: Vector3, d: Vector3, degats: float, loin := 70.0) -> Dictionary:
 				var v := Vector3(a.x - o.x, a.y + z[0] - o.y, a.z - o.z); var b := v.dot(d)
 				if b < 0 or b > best: continue
 				if v.length_squared() - b * b < z[1] * z[1]: best = b; qui = a; tete = z[2]; typ = g[0]
+	if qui != null and not miroir: touche(typ, qui, degats, tete)
+	return {"t": best, "mur": m if qui == null else {}, "qui": qui, "tete": tete, "typ": typ}
+func touche(typ: String, qui: Dictionary, degats: float, tete: bool) -> void:
 	if typ == "p":
 		if qui.st == "attend": qui.st = "va"
 		toucher_policier(qui, degats * (3.0 if tete else 1.0), tete, true)
@@ -1063,7 +1140,6 @@ func tirer(o: Vector3, d: Vector3, degats: float, loin := 70.0) -> Dictionary:
 		if qui.st == "arme" and not tete:
 			if qui.hp < 40: qui.st = "sol"; qui.w = 60.0; j("peur", 5); j("conf", -6)
 		elif qui.hp <= 0: tuer_otage(qui, true)
-	return {"t": best, "mur": m if qui == null else {}, "qui": qui, "tete": tete, "typ": typ}
 func feutre() -> void: S.stat.tirs += 1; if S.act == 1: masquer(true)   # arme silencieuse : on ne l’entend pas dehors
 func bruit() -> void:
 	S.stat.tirs += 1
