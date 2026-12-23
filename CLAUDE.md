@@ -67,3 +67,7 @@ Répondre au propriétaire en français simple et court, tutoiement, sans mots t
 - `sh godot/outils/godot.sh 960x540 -- --scenes=planque,plan,tabac_rue,laverie_equipe --sortie=/tmp/cap` : captures (2 à la fois au plus, 4 Go chacune).
 - Nouvelles répliques : `python3 tools/art/voix.py` puis `--import`. Voix autorisées : siwis, upmc, gilles (pas `tom` : licence AGPL).
 - Nouvel objet 3D : licence vérifiée, puis `python3 tools/credits.py`.
+- **Mettre le jeu en ligne** (demande du propriétaire : « un dossier téléchargement avec le .exe directement », comme ZMBDLND) : après l'export,
+  `cp dist/DernierActe.exe telechargement/`, commit, push. Le fichier passe par **Git LFS** (`.gitattributes`). Lien direct :
+  https://github.com/estebanlarose11-source/dernier-acte/raw/main/telechargement/DernierActe.exe . Ne pas le refaire à chaque petite modification :
+  chaque version compte dans la place et le trafic gratuits de GitHub.

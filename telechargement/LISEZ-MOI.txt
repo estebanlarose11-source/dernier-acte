@@ -1,0 +1,12 @@
+DERNIER ACTE
+
+Pour jouer : double-clique sur DernierActe.exe (Windows 64 bits, rien à installer).
+Si Windows affiche « Windows a protégé votre ordinateur » : Informations complémentaires, puis Exécuter quand même.
+
+JOUER À 2 OU 3 (même box ou même Wi-Fi)
+1. Tout le monde prend ce même fichier DernierActe.exe (même version).
+2. Celui qui invite : « Jouer à 2 ou 3 », puis « Ouvrir ma partie ».
+   La première fois, Windows demande une autorisation : clique « Autoriser l'accès ».
+3. Les autres : « Jouer à 2 ou 3 », puis cliquent sur la partie qui apparaît dans la liste.
+   Si elle n'apparaît pas : taper l'adresse affichée à droite de l'écran de celui qui invite.
+4. Dans la planque, celui qui invite choisit le coup et part par le garage : tout le monde suit.
