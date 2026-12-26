@@ -1,0 +1,1044 @@
+{
+"Sofa_01": {
+"t": [
+1.57,
+0.8,
+0.66
+]
+},
+"sofa_02": {
+"t": [
+1.81,
+0.71,
+0.82
+]
+},
+"sofa_03": {
+"t": [
+2.73,
+1.12,
+0.93
+]
+},
+"ArmChair_01": {
+"t": [
+0.85,
+1.07,
+0.77
+]
+},
+"modern_arm_chair_01": {
+"t": [
+0.82,
+1.02,
+0.99
+]
+},
+"mid_century_lounge_chair": {
+"t": [
+1.01,
+1.17,
+1.19
+]
+},
+"CoffeeTable_01": {
+"t": [
+1.54,
+0.52,
+0.97
+]
+},
+"modern_coffee_table_01": {
+"t": [
+0.6,
+0.39,
+1.2
+]
+},
+"WoodenTable_01": {
+"t": [
+1.8,
+0.55,
+0.66
+]
+},
+"WoodenTable_03": {
+"t": [
+1.33,
+0.83,
+0.58
+]
+},
+"dining_table": {
+"t": [
+2.26,
+0.88,
+1.39
+]
+},
+"dining_chair_02": {
+"t": [
+0.44,
+0.97,
+0.58
+]
+},
+"GothicBed_01": {
+"t": [
+1.49,
+1.53,
+2.04
+]
+},
+"ClassicNightstand_01": {
+"t": [
+0.57,
+0.7,
+0.42
+]
+},
+"painted_wooden_nightstand": {
+"t": [
+0.5,
+0.62,
+0.51
+]
+},
+"GothicCabinet_01": {
+"t": [
+1.72,
+2.36,
+1.12
+]
+},
+"GothicCommode_01": {
+"t": [
+1.2,
+1.21,
+0.58
+]
+},
+"vintage_cabinet_01": {
+"t": [
+2.02,
+2.24,
+0.67
+]
+},
+"modern_wooden_cabinet": {
+"t": [
+2.44,
+0.68,
+0.52
+]
+},
+"chinese_cabinet": {
+"t": [
+1.26,
+2.87,
+0.54
+]
+},
+"drawer_cabinet": {
+"t": [
+1.14,
+1.88,
+0.49
+]
+},
+"wooden_bookshelf_worn": {
+"t": [
+1.37,
+2.06,
+0.58
+]
+},
+"Shelf_01": {
+"t": [
+1.0,
+2.08,
+0.26
+]
+},
+"wooden_display_shelves_01": {
+"t": [
+0.37,
+1.56,
+1.08
+]
+},
+"metal_office_desk": {
+"t": [
+2.0,
+0.79,
+0.95
+]
+},
+"Television_01": {
+"t": [
+0.6,
+0.46,
+0.47
+]
+},
+"television_02": {
+"t": [
+0.4,
+0.41,
+0.35
+]
+},
+"classic_laptop": {
+"t": [
+0.65,
+0.55,
+0.49
+]
+},
+"boombox": {
+"t": [
+0.72,
+0.47,
+0.19
+]
+},
+"Camera_01": {
+"t": [
+0.21,
+0.08,
+0.27
+]
+},
+"desk_lamp_arm_01": {
+"t": [
+0.2,
+0.89,
+0.62
+]
+},
+"Chandelier_01": {
+"t": [
+0.75,
+0.8,
+0.82
+]
+},
+"modern_ceiling_lamp_01": {
+"t": [
+0.43,
+0.95,
+0.43
+]
+},
+"ornate_mirror_01": {
+"t": [
+0.49,
+0.74,
+0.03
+]
+},
+"fancy_picture_frame_01": {
+"t": [
+0.6,
+0.46,
+0.02
+]
+},
+"hanging_picture_frame_01": {
+"t": [
+0.59,
+0.84,
+0.02
+]
+},
+"potted_plant_04": {
+"t": [
+0.17,
+0.27,
+0.18
+]
+},
+"vintage_grandfather_clock_01": {
+"t": [
+0.63,
+2.19,
+0.43
+]
+},
+"electric_stove": {
+"t": [
+0.5,
+0.86,
+0.65
+]
+},
+"vintage_microwave": {
+"t": [
+1.07,
+0.53,
+0.75
+]
+},
+"cardboard_box_01": {
+"t": [
+0.39,
+0.34,
+0.51
+]
+},
+"wooden_crate_01": {
+"t": [
+0.82,
+0.35,
+0.41
+]
+},
+"barrel_03": {
+"t": [
+0.63,
+0.93,
+0.64
+]
+},
+"hand_truck": {
+"t": [
+0.59,
+1.41,
+0.69
+]
+},
+"marble_bust_01": {
+"t": [
+0.27,
+0.52,
+0.3
+]
+},
+"ceramic_vase_01": {
+"t": [
+0.21,
+0.4,
+0.21
+]
+},
+"fire_hydrant": {
+"t": [
+0.88,
+0.8,
+0.32
+]
+},
+"metal_trash_can": {
+"t": [
+1.78,
+0.91,
+0.56
+]
+},
+"concrete_road_barrier": {
+"t": [
+1.54,
+0.83,
+0.63
+]
+},
+"large_iron_gate": {
+"t": [
+2.95,
+2.93,
+0.1
+]
+},
+"covered_car": {
+"t": [
+1.8,
+1.41,
+4.37
+]
+},
+"wooden_picnic_table": {
+"t": [
+2.24,
+0.75,
+3.02
+]
+},
+"treasure_chest": {
+"t": [
+0.95,
+0.62,
+0.53
+]
+},
+"side_table_01": {
+"t": [
+0.55,
+0.55,
+0.45
+]
+},
+"gaming_console": {
+"t": [
+0.33,
+0.09,
+0.28
+]
+},
+"standing_picture_frame_01": {
+"t": [
+0.1,
+0.25,
+0.2
+]
+},
+"vintage_day_bed": {
+"t": [
+1.97,
+1.13,
+0.85
+]
+},
+"throw_pillows_01": {
+"t": [
+0.94,
+0.45,
+0.45
+]
+},
+"painted_wooden_bench": {
+"t": [
+1.16,
+0.89,
+0.5
+]
+},
+"tool_cart": {
+"t": [
+1.28,
+0.96,
+0.75
+]
+},
+"metal_tool_chest": {
+"t": [
+0.69,
+0.65,
+0.41
+]
+},
+"old_tyre": {
+"t": [
+0.6,
+0.6,
+0.17
+]
+},
+"ladder_sectioned_01": {
+"t": [
+0.66,
+2.13,
+0.18
+]
+},
+"horse_statue_01": {
+"t": [
+0.16,
+0.22,
+0.11
+]
+},
+"brass_vase_01": {
+"t": [
+0.23,
+0.69,
+0.23
+]
+},
+"planter_box_01": {
+"t": [
+0.91,
+0.43,
+0.41
+]
+},
+"biblio": {
+"t": [
+0.95,
+1.8,
+0.36
+]
+},
+"douche": {
+"t": [
+1.95,
+2.38,
+1.13
+]
+},
+"_mat": {
+"Sofa_01_0": {
+"n": 1,
+"r": 0.75,
+"m": 0.0,
+"trou": 0
+},
+"sofa_02_0": {
+"n": 1,
+"r": 0.54,
+"m": 0.0,
+"trou": 0
+},
+"sofa_03_0": {
+"n": 1,
+"r": 0.47,
+"m": 0.0,
+"trou": 0
+},
+"sofa_03_1": {
+"n": 1,
+"r": 0.47,
+"m": 0.0,
+"trou": 0
+},
+"ArmChair_01_0": {
+"n": 1,
+"r": 0.64,
+"m": 0.01,
+"trou": 0
+},
+"modern_arm_chair_01_0": {
+"n": 1,
+"r": 0.66,
+"m": 0.0,
+"trou": 0
+},
+"modern_arm_chair_01_1": {
+"n": 1,
+"r": 0.42,
+"m": 0.0,
+"trou": 0
+},
+"mid_century_lounge_chair_0": {
+"n": 1,
+"r": 0.43,
+"m": 0.13,
+"trou": 0
+},
+"CoffeeTable_01_0": {
+"n": 1,
+"r": 0.58,
+"m": 0.02,
+"trou": 0
+},
+"modern_coffee_table_01_0": {
+"n": 1,
+"r": 0.48,
+"m": 0.0,
+"trou": 0
+},
+"WoodenTable_01_0": {
+"n": 1,
+"r": 0.3,
+"m": 0.01,
+"trou": 0
+},
+"WoodenTable_03_0": {
+"n": 1,
+"r": 0.48,
+"m": 0.24,
+"trou": 0
+},
+"dining_table_0": {
+"n": 1,
+"r": 0.67,
+"m": 0.0,
+"trou": 0
+},
+"dining_chair_02_0": {
+"n": 1,
+"r": 0.62,
+"m": 0.01,
+"trou": 0
+},
+"GothicBed_01_0": {
+"n": 1,
+"r": 0.52,
+"m": 0.01,
+"trou": 0
+},
+"ClassicNightstand_01_0": {
+"n": 1,
+"r": 0.45,
+"m": 0.0,
+"trou": 0
+},
+"painted_wooden_nightstand_0": {
+"n": 1,
+"r": 0.72,
+"m": 0.0,
+"trou": 0
+},
+"GothicCabinet_01_0": {
+"n": 1,
+"r": 0.49,
+"m": 0.11,
+"trou": 0
+},
+"GothicCommode_01_0": {
+"n": 1,
+"r": 0.36,
+"m": 0.01,
+"trou": 0
+},
+"vintage_cabinet_01_0": {
+"n": 1,
+"r": 0.28,
+"m": 0.03,
+"trou": 0
+},
+"vintage_cabinet_01_1": {
+"n": 1,
+"r": 0.26,
+"m": 0.0,
+"trou": 0
+},
+"vintage_cabinet_01_2": {
+"n": 1,
+"r": 0.28,
+"m": 0.0,
+"trou": 0
+},
+"modern_wooden_cabinet_0": {
+"n": 1,
+"r": 0.57,
+"m": 0.0,
+"trou": 0
+},
+"chinese_cabinet_0": {
+"n": 1,
+"r": 0.45,
+"m": 0.1,
+"trou": 0
+},
+"drawer_cabinet_0": {
+"n": 1,
+"r": 0.39,
+"m": 0.1,
+"trou": 0
+},
+"wooden_bookshelf_worn_0": {
+"n": 1,
+"r": 0.72,
+"m": 0.01,
+"trou": 0
+},
+"Shelf_01_0": {
+"n": 1,
+"r": 0.62,
+"m": 0.01,
+"trou": 0
+},
+"wooden_display_shelves_01_0": {
+"n": 1,
+"r": 0.56,
+"m": 0.01,
+"trou": 0
+},
+"metal_office_desk_0": {
+"n": 1,
+"r": 0.27,
+"m": 0.1,
+"trou": 0
+},
+"Television_01_0": {
+"n": 1,
+"r": 0.45,
+"m": 0.1,
+"trou": 0
+},
+"television_02_0": {
+"n": 1,
+"r": 0.65,
+"m": 0.2,
+"trou": 0
+},
+"classic_laptop_0": {
+"n": 1,
+"r": 0.74,
+"m": 0.53,
+"trou": 0
+},
+"classic_laptop_1": {
+"n": 0,
+"r": 0.6,
+"m": 0.0,
+"trou": 0
+},
+"boombox_0": {
+"n": 1,
+"r": 0.48,
+"m": 0.94,
+"trou": 0
+},
+"boombox_1": {
+"n": 0,
+"r": 0.25,
+"m": 0.52,
+"trou": 0
+},
+"Camera_01_2": {
+"n": 1,
+"r": 0.44,
+"m": 0.11,
+"trou": 0
+},
+"Camera_01_1": {
+"n": 0,
+"r": 0.0,
+"m": 0.0,
+"trou": 0
+},
+"Camera_01_0": {
+"n": 1,
+"r": 0.32,
+"m": 0.15,
+"trou": 0
+},
+"Camera_01_3": {
+"n": 1,
+"r": 0.57,
+"m": 0.02,
+"trou": 0
+},
+"desk_lamp_arm_01_0": {
+"n": 1,
+"r": 0.34,
+"m": 0.36,
+"trou": 0
+},
+"desk_lamp_arm_01_1": {
+"n": 1,
+"r": 0.34,
+"m": 0.36,
+"trou": 0
+},
+"Chandelier_01_0": {
+"n": 1,
+"r": 0.4,
+"m": 0.63,
+"trou": 0
+},
+"Chandelier_01_1": {
+"n": 0,
+"r": 0.32,
+"m": 0.0,
+"trou": 0
+},
+"modern_ceiling_lamp_01_2": {
+"n": 1,
+"r": 0.32,
+"m": 0.31,
+"trou": 0
+},
+"modern_ceiling_lamp_01_1": {
+"n": 1,
+"r": 0.32,
+"m": 0.31,
+"trou": 0
+},
+"modern_ceiling_lamp_01_0": {
+"n": 1,
+"r": 0.32,
+"m": 0.31,
+"trou": 0
+},
+"ornate_mirror_01_0": {
+"n": 1,
+"r": 0.3,
+"m": 0.72,
+"trou": 0
+},
+"fancy_picture_frame_01_0": {
+"n": 1,
+"r": 0.54,
+"m": 0.0,
+"trou": 0
+},
+"fancy_picture_frame_01_1": {
+"n": 1,
+"r": 0.37,
+"m": 0.0,
+"trou": 0
+},
+"hanging_picture_frame_01_2": {
+"n": 1,
+"r": 0.46,
+"m": 0.06,
+"trou": 0
+},
+"hanging_picture_frame_01_1": {
+"n": 0,
+"r": 0.3,
+"m": 0.0,
+"trou": 0
+},
+"hanging_picture_frame_01_0": {
+"n": 1,
+"r": 0.46,
+"m": 0.06,
+"trou": 0
+},
+"potted_plant_04_0": {
+"n": 1,
+"r": 0.51,
+"m": 0.0,
+"trou": 0
+},
+"vintage_grandfather_clock_01_0": {
+"n": 1,
+"r": 0.57,
+"m": 0.13,
+"trou": 0
+},
+"vintage_grandfather_clock_01_1": {
+"n": 0,
+"r": 0.57,
+"m": 0.13,
+"trou": 0
+},
+"electric_stove_0": {
+"n": 1,
+"r": 0.39,
+"m": 0.34,
+"trou": 0
+},
+"electric_stove_1": {
+"n": 1,
+"r": 0.39,
+"m": 0.34,
+"trou": 0
+},
+"vintage_microwave_0": {
+"n": 1,
+"r": 0.37,
+"m": 0.15,
+"trou": 0
+},
+"vintage_microwave_1": {
+"n": 1,
+"r": 0.37,
+"m": 0.15,
+"trou": 0
+},
+"cardboard_box_01_0": {
+"n": 1,
+"r": 0.58,
+"m": 0.0,
+"trou": 0
+},
+"wooden_crate_01_0": {
+"n": 1,
+"r": 0.7,
+"m": 0.28,
+"trou": 0
+},
+"barrel_03_0": {
+"n": 1,
+"r": 0.47,
+"m": 0.04,
+"trou": 0
+},
+"hand_truck_0": {
+"n": 1,
+"r": 0.63,
+"m": 0.21,
+"trou": 0
+},
+"marble_bust_01_0": {
+"n": 1,
+"r": 0.32,
+"m": 0.0,
+"trou": 0
+},
+"ceramic_vase_01_0": {
+"n": 1,
+"r": 0.15,
+"m": 0.0,
+"trou": 0
+},
+"fire_hydrant_0": {
+"n": 1,
+"r": 0.58,
+"m": 0.03,
+"trou": 0
+},
+"fire_hydrant_1": {
+"n": 1,
+"r": 0.62,
+"m": 0.06,
+"trou": 0
+},
+"metal_trash_can_0": {
+"n": 1,
+"r": 0.8,
+"m": 0.42,
+"trou": 0
+},
+"metal_trash_can_1": {
+"n": 1,
+"r": 0.87,
+"m": 0.25,
+"trou": 0
+},
+"concrete_road_barrier_0": {
+"n": 1,
+"r": 0.81,
+"m": 0.0,
+"trou": 0
+},
+"large_iron_gate_0": {
+"n": 1,
+"r": 0.77,
+"m": 0.01,
+"trou": 0
+},
+"covered_car_0": {
+"n": 1,
+"r": 0.73,
+"m": 0.16,
+"trou": 0
+},
+"wooden_picnic_table_0": {
+"n": 1,
+"r": 0.66,
+"m": 0.0,
+"trou": 0
+},
+"wooden_picnic_table_1": {
+"n": 1,
+"r": 0.67,
+"m": 0.01,
+"trou": 0
+},
+"treasure_chest_0": {
+"n": 1,
+"r": 0.62,
+"m": 0.36,
+"trou": 0
+},
+"side_table_01_0": {
+"n": 1,
+"r": 0.51,
+"m": 0.03,
+"trou": 0
+},
+"gaming_console_0": {
+"n": 1,
+"r": 0.51,
+"m": 0.01,
+"trou": 0
+},
+"standing_picture_frame_01_2": {
+"n": 1,
+"r": 0.47,
+"m": 0.04,
+"trou": 0
+},
+"standing_picture_frame_01_1": {
+"n": 1,
+"r": 0.3,
+"m": 0.0,
+"trou": 0
+},
+"standing_picture_frame_01_0": {
+"n": 1,
+"r": 0.47,
+"m": 0.04,
+"trou": 0
+},
+"vintage_day_bed_0": {
+"n": 1,
+"r": 0.66,
+"m": 0.04,
+"trou": 0
+},
+"throw_pillows_01_0": {
+"n": 1,
+"r": 0.81,
+"m": 0.0,
+"trou": 0
+},
+"painted_wooden_bench_0": {
+"n": 1,
+"r": 0.71,
+"m": 0.0,
+"trou": 0
+},
+"tool_cart_0": {
+"n": 1,
+"r": 0.62,
+"m": 0.04,
+"trou": 0
+},
+"metal_tool_chest_0": {
+"n": 1,
+"r": 0.64,
+"m": 0.07,
+"trou": 0
+},
+"old_tyre_0": {
+"n": 1,
+"r": 0.81,
+"m": 0.0,
+"trou": 0
+},
+"ladder_sectioned_01_0": {
+"n": 1,
+"r": 0.49,
+"m": 0.73,
+"trou": 0
+},
+"horse_statue_01_0": {
+"n": 1,
+"r": 0.26,
+"m": 0.0,
+"trou": 0
+},
+"horse_statue_01_1": {
+"n": 1,
+"r": 0.26,
+"m": 0.0,
+"trou": 0
+},
+"brass_vase_01_0": {
+"n": 1,
+"r": 0.23,
+"m": 1,
+"trou": 0
+},
+"planter_box_01_0": {
+"n": 1,
+"r": 0.8,
+"m": 0.03,
+"trou": 0
+},
+"i_biblio_0": {
+"n": 1,
+"r": 0.59,
+"m": 0.0,
+"trou": 0
+},
+"i_bain_0": {
+"n": 1,
+"r": 0.4,
+"m": 0.19,
+"trou": 0
+},
+"i_bain_1": {
+"n": 1,
+"r": 0.13,
+"m": 0.0,
+"trou": 0
+}
+}
+}

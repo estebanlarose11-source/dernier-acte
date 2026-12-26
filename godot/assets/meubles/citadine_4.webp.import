@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://do3lnek8vxa4v"
-path="res://.godot/imported/citadine_4.webp-b8f4befb46d7fd8de809ece15ed1e950.ctex"
+path.s3tc="res://.godot/imported/citadine_4.webp-b8f4befb46d7fd8de809ece15ed1e950.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "3d903d07d80b9bf493ec406a76244202"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/meubles/citadine_4.webp"
-dest_files=["res://.godot/imported/citadine_4.webp-b8f4befb46d7fd8de809ece15ed1e950.ctex"]
+dest_files=["res://.godot/imported/citadine_4.webp-b8f4befb46d7fd8de809ece15ed1e950.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

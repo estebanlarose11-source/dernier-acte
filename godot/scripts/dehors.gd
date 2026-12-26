@@ -1,0 +1,207 @@
+class_name Dehors extends Node3D
+## La campagne autour de Valmère : relief, routes, champs, forêts, mer, et les endroits où l'on va (tools/art/campagne.py en fabrique les données).
+const PAS := 8.0
+const NX := 641
+const NZ := 481
+const X0 := -2560.0
+const Z0 := -1920.0
+const LARG := 3.9          # demi-largeur d'une route
+## l'autoroute qui fait le tour est deux fois plus large
+static func larg(n: String) -> float: return 7.6 if n.begins_with("ceinture") else LARG
+static var H := PackedFloat32Array()
+static var D := {}
+static var cases := {}     # carrés de 64 m -> morceaux de route [route, point]
+static var MES := {}
+static var T := {}
+var v: Ville
+var caisses: Array = []    # [zone, position, sorte de marchandise]
+var gardes: Array = []     # [zone, x, z, cap]
+var avion: Node3D
+var helice := 0.0
+
+static func charger() -> void:
+	if D: return
+	D = JSON.parse_string(FileAccess.get_file_as_string("res://data/campagne.json")); H = FileAccess.get_file_as_bytes("res://data/campagne_h.bin").to_float32_array()
+	for n in D.routes:
+		var p: Array = D.routes[n].p
+		for i in p.size() - 1: for d in [Vector2.ZERO, Vector2(8, 8), Vector2(-8, 8), Vector2(8, -8), Vector2(-8, -8)]:
+			var k := Vector2i(int(floor((p[i][0] + d.x) / 64.0)), int(floor((p[i][2] + d.y) / 64.0)))
+			if not cases.has(k): cases[k] = []
+			if not [n, i] in cases[k]: cases[k].append([n, i])
+	T = JSON.parse_string(FileAccess.get_file_as_string("res://data/ville_campagne.json")); var M := Ville.matieres(T._mat); var s: Node3D = load("res://assets/ville/campagne.glb").instantiate()
+	for n: MeshInstance3D in s.find_children("*", "MeshInstance3D", true, false):
+		var m := n.mesh; for k in m.get_surface_count(): m.surface_set_material(k, M[str(m.surface_get_material(k).resource_name).get_slice(".", 0)])
+		MES[str(n.name)] = m; Ville.MES[str(n.name)] = m; Ville.T[str(n.name)] = T[str(n.name)]
+	s.free()
+static func dedans(x: float, z: float) -> bool: return absf(x) < Ville.HX + 40.0 and z > Ville.OZ - 36.0 and z < Ville.ZS + 36.0
+static func terrain(x: float, z: float) -> float:
+	var u := clampf((x - X0) / PAS, 0, NX - 1.001); var w := clampf((z - Z0) / PAS, 0, NZ - 1.001); var i := int(u); var j := int(w); var f := u - i; var g := w - j; var k := j * NX + i
+	return H[k] + f * (H[k + 1] - H[k]) + g * (H[k + NX] - H[k]) if f + g < 1.0 else H[k + NX + 1] + (1 - f) * (H[k + NX] - H[k + NX + 1]) + (1 - g) * (H[k + 1] - H[k + NX + 1])
+## la route la plus proche : [distance, hauteur, nom, point, cap] ou vide
+static func route(x: float, z: float, loin := 60.0) -> Array:
+	var r := []; var b := loin; var kx := int(floor(x / 64.0)); var kz := int(floor(z / 64.0)); var n := 0 if loin < 9.0 else 1
+	for dx in range(-n, n + 1): for dz in range(-n, n + 1):
+		for q in cases.get(Vector2i(kx + dx, kz + dz), []):
+			var P: Array = D.routes[q[0]].p; var a: Array = P[q[1]]; var c: Array = P[q[1] + 1]; var ux: float = c[0] - a[0]; var uz: float = c[2] - a[2]; var t := clampf(((x - a[0]) * ux + (z - a[2]) * uz) / maxf(0.01, ux * ux + uz * uz), 0, 1); var d := Vector2(x - a[0] - ux * t, z - a[2] - uz * t).length()
+			if d < b: b = d; r = [d, lerpf(a[1], c[1], t), q[0], q[1], atan2(ux, uz)]
+	return r
+static func sol(x: float, z: float) -> float:
+	var h := terrain(x, z); var r := route(x, z, 8.9); return maxf(h, r[1]) if r and r[0] < larg(r[2]) + 1.3 else h
+static func mouille(x: float, z: float) -> bool: return not dedans(x, z) and sol(x, z) < -2.6
+
+func _init(ville: Ville) -> void: v = ville; charger(); name = "Dehors"
+func _ready() -> void: _terrain(); _routes(); _arbres(); _lieux()
+var msol := ShaderMaterial.new()
+func _terrain() -> void:
+	var im := Image.create_from_data(NX, NZ, false, Image.FORMAT_RF, H.to_byte_array()); var th := ImageTexture.create_from_image(im); msol.shader = load("res://shaders/campagne_sol.gdshader"); var tc: Texture2D = load("res://assets/ville/tex/campagne_sol.webp")
+	for q in [["hauteurs", th], ["couleur", tc], ["herbe", load("res://assets/ville/tex/s_herbe.webp")], ["herbe_n", load("res://assets/ville/tex/s_herbe_n.webp")], ["gravier", load("res://assets/ville/tex/s_gravier.webp")]]: msol.set_shader_parameter(q[0], q[1])
+	var pm := PlaneMesh.new(); pm.size = Vector2(256, 256); pm.subdivide_width = 31; pm.subdivide_depth = 31
+	for i in 20: for j in 15:
+		var c := Vector3(X0 + 128 + i * 256, 0, Z0 + 128 + j * 256); if absf(c.x) + 128 < Ville.HX + 37 and c.z - 128 > Ville.OZ - 33 and c.z + 128 < Ville.ZS + 33: continue
+		var lo := 1e9; var hi := -1e9
+		for a in range(0, 33, 4): for b in range(0, 33, 4): var h := H[mini(j * 32 + b, NZ - 1) * NX + mini(i * 32 + a, NX - 1)]; lo = minf(lo, h); hi = maxf(hi, h)
+		if hi < -7.0: continue
+		var m := MeshInstance3D.new(); m.mesh = pm; m.position = c; m.material_override = msol; m.custom_aabb = AABB(Vector3(-128, lo - 6, -128), Vector3(256, hi - lo + 12, 256)); m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.visibility_range_end = 2300; add_child(m)
+	# la mer
+	var e := MeshInstance3D.new(); var p := PlaneMesh.new(); p.size = Vector2(3000, 5200); e.mesh = p; var me := ShaderMaterial.new(); me.shader = load("res://shaders/ville_eau.gdshader"); e.material_override = me; e.position = Vector3(3560, -3.38, 0); e.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(e)
+	# l'herbe haute, autour de la caméra
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for k in 7: var a := k * TAU / 7; var o := Vector3(cos(a), 0, sin(a)) * 0.16; var l := Vector3(-sin(a), 0, cos(a)) * 0.022; var s := Vector3(cos(a * 2.3) * 0.12, 0.34 + 0.12 * sin(k * 2.1), sin(a * 2.3) * 0.12); for q in [[o - l, 0.0], [o + l, 0.0], [o + s, 1.0]]: st.set_uv(Vector2(0, q[1])); st.set_normal(Vector3.UP); st.add_vertex(q[0])
+	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = st.commit(); mm.instance_count = 9000 if Reglages.v.q > 0 else 5000; var g := RandomNumberGenerator.new(); g.seed = 4
+	for i in mm.instance_count: mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, g.randf() * TAU).scaled(Vector3.ONE * g.randf_range(0.7, 1.5)), Vector3(g.randf_range(0, 56), 0, g.randf_range(0, 56))))
+	var h := MultiMeshInstance3D.new(); h.multimesh = mm; h.custom_aabb = AABB(Vector3(-4000, -100, -4000), Vector3(8000, 400, 8000)); var mh := ShaderMaterial.new(); mh.shader = load("res://shaders/campagne_herbe.gdshader"); mh.set_shader_parameter("hauteurs", th); mh.set_shader_parameter("couleur", tc); h.material_override = mh; h.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(h); herbe = h
+var herbe: MultiMeshInstance3D
+func _process(dt: float) -> void:
+	var c := get_viewport().get_camera_3d(); if c: herbe.visible = not dedans(c.global_position.x, c.global_position.z) and c.global_position.y < 200
+	if avion and helice > 0: avion.get_child(1).rotation.z += dt * helice
+static var mroute := {}
+static func matroute(s: float, demi: float) -> ShaderMaterial:
+	var k := "%s_%s" % [s, demi]; if mroute.has(k): return mroute[k]
+	var m := ShaderMaterial.new(); m.shader = load("res://shaders/campagne_route.gdshader"); m.set_shader_parameter("goudron", load("res://assets/ville/tex/s_goudron.webp")); m.set_shader_parameter("goudron_n", load("res://assets/ville/tex/s_goudron_n.webp")); m.set_shader_parameter("sorte", s); m.set_shader_parameter("demi", demi); mroute[k] = m; return m
+func _routes() -> void:
+	var pierre := StandardMaterial3D.new(); pierre.albedo_texture = load("res://assets/tex/pierre.webp"); pierre.uv1_triplanar = true; pierre.uv1_world_triplanar = true; pierre.uv1_scale = Vector3.ONE * 0.4; pierre.albedo_color = Color(0.8, 0.77, 0.72)
+	for n in D.routes:
+		var P: Array = D.routes[n].p; var s := 0.0; var i := 0
+		while i < P.size() - 1:   # des morceaux d'une centaine de mètres
+			var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var f := mini(i + 18, P.size() - 1); var no := 0; var o := Vector3(P[i][0], P[i][1], P[i][2])
+			for k in range(i, f + 1):
+				var p := Vector3(P[k][0], P[k][1] + 0.05, P[k][2]); var a: Array = P[maxi(0, k - 1)]; var b: Array = P[mini(P.size() - 1, k + 1)]; var d := Vector3(b[0] - a[0], 0, b[2] - a[2]).normalized(); var c := Vector3(d.z, 0, -d.x) * larg(n)
+				if k > i: s += Vector2(P[k][0] - P[k - 1][0], P[k][2] - P[k - 1][2]).length()
+				for q in [-1.0, 0.0, 1.0]: st.set_uv(Vector2(q, s)); st.set_normal(Vector3.UP); st.set_tangent(Plane(1, 0, 0, 1)); st.add_vertex(p + c * q + (Vector3(0, 0.04, 0) if q == 0 else Vector3.ZERO) - o)
+				if k > i: for q in 2: for w in [0, 1, 3, 1, 4, 3]: st.add_index(no - 3 + q + w)
+				no += 3
+			var m := MeshInstance3D.new(); m.mesh = st.commit(); m.position = o; var mr := matroute(2.0 if larg(n) > 5 else 0.0, larg(n)); m.material_override = mr; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED if false else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.visibility_range_end = 1500; add_child(m); i = f
+		var po: Array = D.routes[n].pont
+		if po:
+			for k in range(int(po[0]) - 1, int(po[1]) + 1):
+				var a := Vector3(P[k][0], P[k][1], P[k][2]); var b := Vector3(P[k + 1][0], P[k + 1][1], P[k + 1][2]); var c := (a + b) / 2; var L := a.distance_to(b) + 0.3; var r := atan2(b.x - a.x, b.z - a.z); var B := Basis(Vector3.UP, r); v.boite(self, c - Vector3(0, 0.65, 0), Vector3(larg(n) * 2 + 1.2, 1.3, L), pierre, r)
+				for q in [-1.0, 1.0]: v.boite(self, c + B * Vector3(q * (larg(n) + 0.35), 0.45, 0), Vector3(0.35, 1.0, L), pierre, r); v.mur(c + B * Vector3(q * (larg(n) + 0.6), 1.2, 0), Vector3(0.8, 5, L), r)
+			for z in [77.0, 109.0]: var m: Array = P[(int(po[0]) + int(po[1])) / 2]; v.boite(self, Vector3(m[0], -3.6, z), Vector3(larg(n) * 2 + 2, 9, 2.6), pierre)
+func _arbres() -> void:
+	var A := FileAccess.get_file_as_bytes("res://data/campagne_arbres.bin").to_float32_array(); var C := {}; var g := RandomNumberGenerator.new(); g.seed = 9
+	for i in A.size() / 4:
+		var k := Vector3i(int(floor(A[i * 4] / 200.0)), int(floor(A[i * 4 + 2] / 200.0)), g.randi() % 2)
+		if not C.has(k): C[k] = []
+		C[k].append(Transform3D(Basis(Vector3.UP, g.randf() * TAU).scaled(Vector3(1, g.randf_range(0.9, 1.25), 1) * A[i * 4 + 3]), Vector3(A[i * 4], A[i * 4 + 1], A[i * 4 + 2])))
+	for k in C: _serie(Ville.RUE["arbre%d" % k.z], C[k], 720.0, true)
+	for i in A.size() / 4:
+		var k := Vector2i(int(floor(A[i * 4] / 12.0)), int(floor(A[i * 4 + 2] / 12.0)))
+		if not troncs.has(k): troncs[k] = []
+		troncs[k].append(Vector2(A[i * 4], A[i * 4 + 2]))
+static var troncs := {}
+## un tronc touché ? renvoie de combien il faut s'écarter
+static func tronc(x: float, z: float, r: float) -> Vector2:
+	var k := Vector2i(int(floor(x / 12.0)), int(floor(z / 12.0)))
+	for i in range(-1, 2): for j in range(-1, 2): for t: Vector2 in troncs.get(k + Vector2i(i, j), []): var d := Vector2(x, z) - t; var l := d.length(); if l < r + 0.25: return d / maxf(l, 0.01) * (r + 0.25 - l)
+	return Vector2.ZERO
+func _serie(m: Mesh, L: Array, loin: float, ombre := false) -> void:
+	if L.is_empty(): return
+	var o: Vector3 = L[0].origin; var x := MultiMesh.new(); x.transform_format = MultiMesh.TRANSFORM_3D; x.mesh = m; x.instance_count = L.size(); for i in L.size(): x.set_instance_transform(i, Transform3D(L[i].basis, L[i].origin - o))
+	var n := MultiMeshInstance3D.new(); n.multimesh = x; n.position = o; n.visibility_range_end = loin; n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if ombre else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(n)
+
+# ───── les endroits
+func pose(n: String, x: float, z: float, r := 0.0, e := 1.0, plein := true, y := -99.0) -> MeshInstance3D:
+	var m := MeshInstance3D.new(); m.mesh = MES[n] if MES.has(n) else Maison.mesh(n); var p := Vector3(x, terrain(x, z) if y < -90 else y, z); m.transform = Transform3D(Basis(Vector3.UP, r).scaled(Vector3.ONE * e), p); m.visibility_range_end = 900.0; add_child(m)
+	if plein: var b := m.mesh.get_aabb(); v.mur(p + Basis(Vector3.UP, r) * b.get_center() * e, b.size * e, r)
+	return m
+func maisonnette(m: String, x: float, z: float, r: float, nom: String, genre := "maison", e := 1.0) -> Dictionary:
+	var o := v.batir(m, Vector3(x, terrain(x, z) + 0.05, z), r, genre, e, e, e); o.nom = nom; return o
+func _bois(c: Color) -> StandardMaterial3D: var m := StandardMaterial3D.new(); m.albedo_texture = load("res://assets/tex/bois.webp"); m.albedo_color = c; m.uv1_triplanar = true; m.uv1_scale = Vector3.ONE * 0.7; m.roughness = 0.9; return m
+func cloture(L: Array, haut := 1.1, grillage := false) -> void:   # suite de points [x, z]
+	var bois := _bois(Color(0.75, 0.62, 0.48)); var gr := StandardMaterial3D.new(); gr.albedo_color = Color(0.5, 0.53, 0.55, 0.30); gr.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; gr.metallic = 0.6; gr.roughness = 0.4; gr.cull_mode = BaseMaterial3D.CULL_DISABLED
+	for i in L.size() - 1:
+		var a := Vector2(L[i][0], L[i][1]); var b := Vector2(L[i + 1][0], L[i + 1][1]); var n := maxi(1, int(a.distance_to(b) / 3.0)); var r := atan2(b.x - a.x, b.y - a.y)
+		for k in n:
+			var p := a.lerp(b, float(k) / n); var q := a.lerp(b, float(k + 1) / n); var c := (p + q) / 2; var y := terrain(c.x, c.y); v.boite(self, Vector3(p.x, terrain(p.x, p.y) + haut / 2, p.y), Vector3(0.12, haut, 0.12), bois if not grillage else gr)
+			if grillage: v.boite(self, Vector3(c.x, y + haut / 2, c.y), Vector3(0.03, haut, p.distance_to(q)), gr, r)
+			else: for h in [0.45, 0.9]: v.boite(self, Vector3(c.x, y + haut * h, c.y), Vector3(0.05, 0.12, p.distance_to(q)), bois, r)
+		var m := (a + b) / 2; v.mur(Vector3(m.x, terrain(m.x, m.y) + 1, m.y), Vector3(0.3, 6, a.distance_to(b)), r)
+func _lieux() -> void:
+	var S: Dictionary = D.sites; _ferme(S.ferme); _piste(S.piste); _usine(S.usine); _divers(S)
+func _serre(x: float, z: float, r: float, L: float) -> void:   # tunnel de culture : arceaux, bâche, plants dedans
+	var y := terrain(x, z); var B := Basis(Vector3.UP, r); var o := Vector3(x, y, z); var fer := StandardMaterial3D.new(); fer.albedo_color = Color(0.75, 0.77, 0.78); fer.metallic = 0.7; fer.roughness = 0.4
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var N := 12
+	for i in N:
+		var a := PI * i / N; var b := PI * (i + 1) / N; var P := Vector3(cos(a) * 3.6, sin(a) * 3.0, 0); var Q := Vector3(cos(b) * 3.6, sin(b) * 3.0, 0); var n := Vector3(cos((a + b) / 2), sin((a + b) / 2), 0); var h := Vector3(0, 0, L / 2)
+		for q in [P - h, Q - h, P + h, P + h, Q - h, Q + h]: st.set_normal(n); st.add_vertex(q)
+	var m := MeshInstance3D.new(); m.mesh = st.commit(); m.transform = Transform3D(B, o); var ba := StandardMaterial3D.new(); ba.albedo_color = Color(0.92, 0.95, 0.93, 0.34); ba.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; ba.cull_mode = BaseMaterial3D.CULL_DISABLED; ba.roughness = 0.25; ba.emission_enabled = true; ba.emission = Color(0.55, 0.25, 0.75); ba.emission_energy_multiplier = 0.12; m.material_override = ba; add_child(m)
+	var k := -L / 2
+	while k <= L / 2 + 0.1:
+		for i in N: var a := PI * i / N; var b := PI * (i + 1) / N; var P := Vector3(cos(a) * 3.6, sin(a) * 3.0, k); var Q := Vector3(cos(b) * 3.6, sin(b) * 3.0, k); var t := v.boite(self, o + B * ((P + Q) / 2), Vector3(0.06, P.distance_to(Q), 0.06), fer); t.basis = B * Basis(Vector3.BACK, (a + b) / 2)
+		k += 4.0
+	var A := []; for i in int(L / 1.5): for q in [-2.3, -0.95, 0.95, 2.3]: A.append(Transform3D(Basis(Vector3.UP, i * 1.7 + q), o + B * Vector3(q, 0.0, -L / 2 + 1.0 + i * 1.5)))
+	_serie(MES.plant1, A, 160.0); for s in [-1.0, 1.0]: v.mur(o + B * Vector3(s * 3.6, 1, 0), Vector3(0.3, 4, L), r)
+	for i in int(L / 8): var l := OmniLight3D.new(); l.position = o + B * Vector3(0, 2.5, -L / 2 + 4 + i * 8); l.light_color = Color(0.8, 0.45, 1.0); l.light_energy = 1.2; l.omni_range = 7; l.distance_fade_enabled = true; l.distance_fade_begin = 60; l.distance_fade_length = 20; add_child(l)
+func _ferme(s: Array) -> void:   # l'herbe
+	var x: float = s[0]; var z: float = s[2]; var A := []
+	for i in 14: for j in 26: A.append(Transform3D(Basis(Vector3.UP, i * 2.3 + j).scaled(Vector3.ONE * (0.8 + 0.4 * fposmod(sin(i * 12.9 + j * 78.2) * 43758.5, 1.0))), Vector3(x - 78 + i * 2.6, terrain(x - 78 + i * 2.6, z - 40 + j * 2.6), z - 40 + j * 2.6)))
+	_serie(MES.plant2, A, 260.0)
+	for i in 3: _serre(x - 20 + i * 10.5, z - 48, 0, 28)
+	pose("grange", x + 14, z + 22, PI, 1.0); pose("silo", x + 34, z + 26); pose("silo", x + 40.5, z + 26); pose("chateau_eau", x - 32, z + 34); pose("tracteur", x + 2, z + 4, 0.6); pose("caravane", x + 46, z - 14, 0.4); pose("cabane", x - 36, z + 6, PI / 2); pose("epouvantail", x - 60, z - 6, 2.0, 1, false); pose("van", x + 30, z + 2, 2.2); pose("chien", x + 9, z + 8, 2.0, 1, false)
+	maisonnette("ferme", x + 52, z + 34, PI, "FERME DES GARRIGUES", "maison", 0.8)
+	for i in 14: pose("foin", x + 24 + (i % 4) * 1.75, z + 9 + (i / 4) * 0.95, PI / 2, 1, i < 4, terrain(x + 24, z + 9) + (0.0 if i < 8 else 0.82))
+	cloture([[x + 62, z - 66], [x - 86, z - 66], [x - 86, z + 46], [x + 62, z + 46], [x + 62, z + 34]]); cloture([[x + 62, z + 18], [x + 62, z - 66]])
+	for q in [[14, 14], [16.5, 14], [12, 14.5], [-20, -31], [-9.5, -31], [1, -31]]: caisses.append(["ferme", Vector3(x + q[0], terrain(x + q[0], z + q[1]), z + q[1]), "herbe"])
+	for q in [[6, 0, 0.0], [-30, -20, 1.5], [40, 12, 3.0], [20, -40, 0.5], [-10, 20, 2.0]]: gardes.append(["ferme", x + q[0], z + q[1], q[2]])
+func _piste(s: Array) -> void:   # la cocaïne
+	var x: float = s[0]; var z: float = s[2]; var y: float = s[1]; var m := MeshInstance3D.new(); var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for q in [[-1, 0], [-1, 1], [1, 0], [1, 0], [-1, 1], [1, 1]]: st.set_uv(Vector2(q[0], q[1] * 520.0)); st.set_normal(Vector3.UP); st.set_tangent(Plane(0, 0, 1, 1)); st.add_vertex(Vector3(-260 + q[1] * 520.0, 0.06, q[0] * 11.0))
+	m.mesh = st.commit(); m.position = Vector3(x, y, z); m.material_override = matroute(1.0, 11.0); add_child(m)
+	for i in 14: for q in [-1.0, 1.0]: var b := v.boite(self, Vector3(x - 255 + i * 39, y + 0.2, z + q * 11.8), Vector3(0.25, 0.4, 0.25), _lum(Color(1, 0.75, 0.3))); b.visibility_range_end = 700
+	avion = Node3D.new(); avion.position = Vector3(x + 90, y, z + 3); avion.rotation.y = -PI / 2; add_child(avion); var a := MeshInstance3D.new(); a.mesh = MES.avion; avion.add_child(a); var he := MeshInstance3D.new(); var hb := BoxMesh.new(); hb.size = Vector3(1.9, 0.13, 0.05); he.mesh = hb; he.position = Vector3(0, 1.25, 3.7); avion.add_child(he)
+	for i in 3: pose("hangar", x - 60 + i * 24, z - 34, 0); 
+	pose("navire", 2330, z + 60, 0.15, 1.0, false, -5.0)
+	var g := 0; for q in [[-22, -20], [-18.5, -20], [-15, -20], [30, -24], [33.5, -24], [40, 20]]: g += 1; pose("conteneur%d" % (g % 4), x + q[0], z + q[1], 0)
+	pose("conteneur1", x - 18.5, z - 20, 0, 1, true, y + 2.6); pose("van", x + 10, z - 16, 1.2); pose("caravane", x - 80, z - 20, 1.0); pose("chien", x + 20, z - 12, 1.0, 1, false)
+	for i in 8: pose("bidon", x + 52 + (i % 4) * 0.7, z - 24 + (i / 4) * 0.7, i, 1, i < 1)
+	cloture([[x - 130, z - 46], [x + 130, z - 46], [x + 130, z - 16]], 2.4, true); cloture([[x - 130, z - 46], [x - 130, z - 16]], 2.4, true)
+	for q in [[86, 6.5], [88, 7], [84, 7], [-60, -26], [-36, -26], [-12, -26]]: caisses.append(["piste", Vector3(x + q[0], y, z + q[1]), "cocaine"])
+	for q in [[80, 0, 0.0], [95, -8, 2.0], [10, -10, 1.0], [-50, -14, 0.0], [40, -14, 3.0], [-90, -8, 1.5]]: gardes.append(["piste", x + q[0], z + q[1], q[2]])
+func _lum(c: Color) -> StandardMaterial3D: var m := StandardMaterial3D.new(); m.albedo_color = c; m.emission_enabled = true; m.emission = c; m.emission_energy_multiplier = 3.0; return m
+func _usine(s: Array) -> void:   # l'ecstasy
+	var x: float = s[0]; var z: float = s[2]; var y: float = s[1]
+	pose("usine", x - 34, z + 20, 0, 1.1); pose("usine", x + 36, z + 34, PI / 2, 0.9); pose("hangar", x - 4, z + 40, PI, 1.3); pose("hangar", x + 30, z - 10, -PI / 2, 1.0)
+	for q in [[-14, -10, 0.0, 1], [-10.5, -10, 0.0, 2], [8, 12, 1.57, 0], [8, 15.5, 1.57, 3], [-50, -14, 0.3, 2]]: pose("conteneur%d" % q[3], x + q[0], z + q[1], q[2])
+	for i in 22: pose("bidon", x + [12.0, -20.0, 26.0][i % 3] + (i / 3 % 4) * 0.68, z + [-4.0, 4.0, 18.0][i % 3] + (i / 12) * 0.7, i * 1.3, 1, i < 3)
+	pose("van", x - 2, z - 24, 0.4); pose("caravane", x + 52, z - 20, 2.0); pose("chien", x + 2, z - 4, 0.0, 1, false)
+	cloture([[x - 8, z - 58], [x - 74, z - 58], [x - 74, z + 60], [x + 74, z + 60], [x + 74, z - 58], [x + 8, z - 58]], 2.4, true)
+	for q in [[-4, 28], [-1.5, 28], [1, 28], [24, -10], [24, -7.5], [-12, 3]]: caisses.append(["usine", Vector3(x + q[0], y, z + q[1]), "ecstasy"])
+	for q in [[0, -30, PI], [-20, -6, 1.0], [18, 4, 2.0], [0, 24, 0.0], [44, 14, 3.0], [-48, 6, 1.2]]: gardes.append(["usine", x + q[0], z + q[1], q[2]])
+	for q in [[0, -20], [-22, 14], [18, 26]]: var l := OmniLight3D.new(); l.position = Vector3(x + q[0], y + 5.5, z + q[1]); l.light_color = Color(0.75, 1.0, 0.7); l.light_energy = 2.5; l.omni_range = 18; l.distance_fade_enabled = true; l.distance_fade_begin = 120; add_child(l); v.boite(self, Vector3(x + q[0], y + 2.8, z + q[1]), Vector3(0.12, 5.6, 0.12), _bois(Color(0.5, 0.45, 0.4)))
+func _divers(S: Dictionary) -> void:
+	var p: Array = S.phare; pose("phare", p[0] + 20, p[2] - 6); maisonnette("cott", p[0] - 6, p[2] + 24, PI, "MAISON DU PHARE", "maison", 0.9)
+	p = S.port; for i in 5: pose("barque", p[0] + 62 + (i % 2) * 5, p[2] - 30 + i * 11, i * 0.4, 1, false, -3.75)
+	var bois := _bois(Color(0.6, 0.52, 0.44)); v.boite(self, Vector3(p[0] + 55, 0.5, p[2] + 4), Vector3(64, 0.3, 4), bois); for i in 8: for q in [-1.8, 1.8]: v.boite(self, Vector3(p[0] + 26 + i * 8, -2.4, p[2] + 4 + q), Vector3(0.35, 6.4, 0.35), bois)
+	for q in [["cott", -34, -14, 0.0], ["lemc", -14, -16, 0.0], ["niv1", 8, -15, 0.0], ["cabane", -30, 26, PI], ["cabane", -18, 27, PI]]:
+		if q[0] == "cabane": pose("cabane", p[0] + q[1], p[2] + q[2], q[3])
+		else: maisonnette(q[0], p[0] + q[1], p[2] + q[2], q[3], "MAISON DE PÊCHEUR")
+	p = S.domaine; var o := maisonnette("palais", p[0], p[2] + 10, 0, "CHÂTEAU DE MONTREVEL", "villa", 1.0); o.riche = 2; cloture([[p[0] - 40, p[2] + 60], [p[0] - 46, p[2] - 40], [p[0] + 46, p[2] - 40], [p[0] + 40, p[2] + 60]], 1.6); for i in 6: for q in [-1.0, 1.0]: _un_arbre(p[0] + q * 9, p[2] + 18 + i * 9)
+	p = S.casse; for i in 10: pose("conteneur%d" % (i % 4), p[0] - 30 + (i % 5) * 9, p[2] + 24 + (i / 5) * 7, 1.57)
+	pose("hangar", p[0], p[2] - 10, 0, 1.2); pose("tracteur", p[0] + 20, p[2] + 4, 1.0); pose("caravane", p[0] - 24, p[2] - 2, 0.5)
+	p = S.station; pose("hangar", p[0], p[2] - 26, 0, 0.8); var blanc := StandardMaterial3D.new(); blanc.albedo_color = Color(0.9, 0.9, 0.88); v.boite(self, Vector3(p[0], p[1] + 4.6, p[2] - 13), Vector3(16, 0.6, 8), blanc); v.boite(self, Vector3(p[0], p[1] + 4.6, p[2] - 8.9), Vector3(16, 0.6, 0.1), _lum(Color(0.85, 0.25, 0.12)))
+	for q in [-6.0, 6.0]: v.boite(self, Vector3(p[0] + q, p[1] + 2.3, p[2] - 13), Vector3(0.4, 4.6, 0.4), blanc); v.boite(self, Vector3(p[0] + q * 0.5, p[1] + 0.9, p[2] - 13), Vector3(0.7, 1.8, 1.1), _rouge()); v.mur(Vector3(p[0] + q * 0.5, p[1] + 1, p[2] - 13), Vector3(0.7, 2, 1.1))
+	for n in ["hameau1", "hameau2", "hameau3"]:
+		p = S[n]; var M := ["cott", "lemc", "niv1", "tro3", "cott", "niv2"]; for i in 6: var a := i * TAU / 6 + 0.3; var x: float = p[0] + cos(a) * 34; var z: float = p[2] + sin(a) * 34; maisonnette(M[(i + n.length() + int(p[0])) % 6], x + cos(a) * 6, z + sin(a) * 6, atan2(-cos(a), -sin(a)), "MAISON DE CAMPAGNE"); _un_arbre(x + 9, z + 5)
+		pose("tracteur", p[0], p[2] + 6, 1.2); for i in 5: pose("foin", p[0] - 8 + i * 1.8, p[2] - 6, 1.57)
+func _rouge() -> StandardMaterial3D: var m := StandardMaterial3D.new(); m.albedo_color = Color(0.75, 0.16, 0.10); m.roughness = 0.4; return m
+func _un_arbre(x: float, z: float) -> void: var m := MeshInstance3D.new(); m.mesh = Ville.RUE["arbre%d" % (int(absf(x)) % 2)]; m.position = Vector3(x, terrain(x, z) - 0.1, z); m.visibility_range_end = 600; add_child(m); v.mur(m.position + Vector3.UP, Vector3(0.5, 3, 0.5))

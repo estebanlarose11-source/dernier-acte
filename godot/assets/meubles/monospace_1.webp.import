@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://0aeajdy5lm5y"
-path="res://.godot/imported/monospace_1.webp-137fb305f4e199db49671a529610c1cc.ctex"
+path.s3tc="res://.godot/imported/monospace_1.webp-137fb305f4e199db49671a529610c1cc.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "34c65263384100d773f68e1ba268b57c"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/meubles/monospace_1.webp"
-dest_files=["res://.godot/imported/monospace_1.webp-137fb305f4e199db49671a529610c1cc.ctex"]
+dest_files=["res://.godot/imported/monospace_1.webp-137fb305f4e199db49671a529610c1cc.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

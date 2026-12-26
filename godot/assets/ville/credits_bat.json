@@ -1,0 +1,290 @@
+{
+"ang1": {
+"uid": "ec891e10fe26403aa072173bb89861bb",
+"titre": "Angers Shop 1 [France]",
+"auteur": "Lost Gecko",
+"lic": "CC Attribution",
+"url": "https://sketchfab.com/3d-models/angers-shop-1-france-ec891e10fe26403aa072173bb89861bb",
+"faces": 1146
+},
+"ang2": {
+"uid": "bbed1d3fdae3493b8f1872c9a9e7e8d4",
+"titre": "Angers Shop 2 [France]",
+"auteur": "Lost Gecko",
+"lic": "CC Attribution",
+"url": "https://sketchfab.com/3d-models/angers-shop-2-france-bbed1d3fdae3493b8f1872c9a9e7e8d4",
+"faces": 1359
+},
+"bdx1": {
+"uid": "cde0ef76b4ab482bad79d29fe5fb7a88",
+"titre": "Bordeaux Flat 1 corner [France]",
+"auteur": "Lost Gecko",
+"lic": "CC Attribution",
+"url": "https://sketchfab.com/3d-models/bordeaux-flat-1-corner-france-cde0ef76b4ab482bad79d29fe5fb7a88",
+"faces": 4521
+},
+"bdx2": {
+"uid": "d390f8d7c3064060b03a753ec02c1da1",
+"titre": "Bordeaux Flat 2 corner [France]",
+"auteur": "Lost Gecko",
+"lic": "CC Attribution",
+"url": "https://sketchfab.com/3d-models/bordeaux-flat-2-corner-france-d390f8d7c3064060b03a753ec02c1da1",
+"faces": 2408
+},
+"gui1": {
+"uid": "8bf9f75a6aeb4b77b195cbc55f21edb8",
+"titre": "Guingamp Shop 1 [France]",
+"auteur": "Lost Gecko",
+"lic": "CC Attribution",
+"url": "https://sketchfab.com/3d-models/guingamp-shop-1-france-8bf9f75a6aeb4b77b195cbc55f21edb8",
+"faces": 542
+},
+"niv1": {
+"uid": "592cc5891ef34ab98abdeaa8b9b1fba8",
+"titre": "Nivelles House 1 [Belgium]",
+"auteur": "Lost Gecko",
+"lic": "CC Attribution",
+"url": "https://sketchfab.com/3d-models/nivelles-house-1-belgium-592cc5891ef34ab98abdeaa8b9b1fba8",
+"faces": 590
+},
+"niv2": {
+"uid": "65523e6f1e3c46d9930aa727a457cf0f",
+"titre": "Nivelles House 2 [Belgium]",
+"auteur": "Lost Gecko",
+"lic": "CC Attribution",
+"url": "https://sketchfab.com/3d-models/nivelles-house-2-belgium-65523e6f1e3c46d9930aa727a457cf0f",
+"faces": 691
+},
+"niv9": {
+"uid": "9a6bbcb6da704592b368e29b87cac11d",
+"titre": "Nivelles House 9 [Belgium]",
+"auteur": "Lost Gecko",
+"lic": "CC Attribution",
+"url": "https://sketchfab.com/3d-models/nivelles-house-9-belgium-9a6bbcb6da704592b368e29b87cac11d",
+"faces": 3458
+},
+"tro1": {
+"uid": "772b15c392ed48b480562b72a660fadd",
+"titre": "Troyes House 1 [France]",
+"auteur": "Lost Gecko",
+"lic": "CC Attribution",
+"url": "https://sketchfab.com/3d-models/troyes-house-1-france-772b15c392ed48b480562b72a660fadd",
+"faces": 803
+},
+"tro2": {
+"uid": "33fdc227c3f445aeb4e04ceda2c44eb6",
+"titre": "Troyes House 2 [France]",
+"auteur": "Lost Gecko",
+"lic": "CC Attribution",
+"url": "https://sketchfab.com/3d-models/troyes-house-2-france-33fdc227c3f445aeb4e04ceda2c44eb6",
+"faces": 520
+},
+"tro3": {
+"uid": "0bbe8284b4db4c60970dd4ebb01ea6f2",
+"titre": "Troyes House 3 [France]",
+"auteur": "Lost Gecko",
+"lic": "CC Attribution",
+"url": "https://sketchfab.com/3d-models/troyes-house-3-france-0bbe8284b4db4c60970dd4ebb01ea6f2",
+"faces": 792
+},
+"tro6": {
+"uid": "e02bb836aa7d4bc5be71ecd1392a0d10",
+"titre": "Troyes Shop 6 [France]",
+"auteur": "Lost Gecko",
+"lic": "CC Attribution",
+"url": "https://sketchfab.com/3d-models/troyes-shop-6-france-e02bb836aa7d4bc5be71ecd1392a0d10",
+"faces": 586
+},
+"tro8": {
+"uid": "cf3825e1799e4b22af58f4938879d588",
+"titre": "Troyes Shop 8 [France]",
+"auteur": "Lost Gecko",
+"lic": "CC Attribution",
+"url": "https://sketchfab.com/3d-models/troyes-shop-8-france-cf3825e1799e4b22af58f4938879d588",
+"faces": 2950
+},
+"tram": {
+"uid": "ba987b3d4a1e4b96822048f5cc32c4ec",
+"titre": "Tramain House 1 [France]",
+"auteur": "Lost Gecko",
+"lic": "CC Attribution",
+"url": "https://sketchfab.com/3d-models/tramain-house-1-france-ba987b3d4a1e4b96822048f5cc32c4ec",
+"faces": 712
+},
+"lem2": {
+"uid": "e4243d45b981443f9042a2a48e2f7040",
+"titre": "Le Mans House 2 [France]",
+"auteur": "Lost Gecko",
+"lic": "CC Attribution",
+"url": "https://sketchfab.com/3d-models/le-mans-house-2-france-e4243d45b981443f9042a2a48e2f7040",
+"faces": 1332
+},
+"lemc": {
+"uid": "57c557e5881d4268a62b985de51372a8",
+"titre": "Le Mans Corner",
+"auteur": "Lost Gecko",
+"lic": "CC Attribution",
+"url": "https://sketchfab.com/3d-models/le-mans-corner-57c557e5881d4268a62b985de51372a8",
+"faces": 1433
+},
+"bouc": {
+"uid": "63b23c3e5cd2461f8e3426b35fec72d9",
+"titre": "Bourges Corner Shop 1 [France]",
+"auteur": "Lost Gecko",
+"lic": "CC Attribution",
+"url": "https://sketchfab.com/3d-models/bourges-corner-shop-1-france-63b23c3e5cd2461f8e3426b35fec72d9",
+"faces": 1305
+},
+"monc": {
+"uid": "0589263b712f4d7d86161213bc38ac62",
+"titre": "Moncontour House 1 [France]",
+"auteur": "Lost Gecko",
+"lic": "CC Attribution",
+"url": "https://sketchfab.com/3d-models/moncontour-house-1-france-0589263b712f4d7d86161213bc38ac62",
+"faces": 968
+},
+"troc": {
+"uid": "af2cdfc8987f437c859ca84d587bfd33",
+"titre": "Troyes Corner Shop 1 [France]",
+"auteur": "Lost Gecko",
+"lic": "CC Attribution",
+"url": "https://sketchfab.com/3d-models/troyes-corner-shop-1-france-af2cdfc8987f437c859ca84d587bfd33",
+"faces": 596
+},
+"villa1": {
+"uid": "ba52e385eaf6407481fed1b1ede4649e",
+"titre": "Modern House Villa | Game Ready | 4K",
+"auteur": "bralunit",
+"lic": "CC Attribution",
+"url": "https://sketchfab.com/3d-models/modern-house-villa-game-ready-4k-ba52e385eaf6407481fed1b1ede4649e",
+"faces": 2364
+},
+"cott": {
+"uid": "9203e8f4b67b4d9e8b32c10b2d5e6a57",
+"titre": "GameReady Cottage FREE",
+"auteur": "Gerhald",
+"lic": "CC Attribution",
+"url": "https://sketchfab.com/3d-models/gameready-cottage-free-9203e8f4b67b4d9e8b32c10b2d5e6a57",
+"faces": 4281
+},
+"apt2": {
+"uid": "ace3194d157447548dbdb87d14122b18",
+"titre": "Modern Mid-rise Flats",
+"auteur": "Lost Gecko",
+"lic": "CC Attribution",
+"url": "https://sketchfab.com/3d-models/modern-mid-rise-flats-ace3194d157447548dbdb87d14122b18",
+"faces": 1933
+},
+"apt3": {
+"uid": "0542fa5076ca4e5499e9cb0fbfeb00f7",
+"titre": "Astergea Flats 1",
+"auteur": "Lost Gecko",
+"lic": "CC Attribution",
+"url": "https://sketchfab.com/3d-models/astergea-flats-1-0542fa5076ca4e5499e9cb0fbfeb00f7",
+"faces": 4552
+},
+"hlm": {
+"uid": "05229ac1d1f94e6c8cacaad91110c602",
+"titre": "LOW POLY - SOVIET  APARTMENT BUILDING 8K",
+"auteur": "Colin.Greenall",
+"lic": "CC Attribution",
+"url": "https://sketchfab.com/3d-models/low-poly-soviet-apartment-building-8k-05229ac1d1f94e6c8cacaad91110c602",
+"faces": 10392
+},
+"tour2": {
+"uid": "2305f0fe03ba44229a1f768dcb48bd8f",
+"titre": "Singapore Office Skyscraper [FREE]",
+"auteur": "99.Miles",
+"lic": "CC Attribution",
+"url": "https://sketchfab.com/3d-models/singapore-office-skyscraper-free-2305f0fe03ba44229a1f768dcb48bd8f",
+"faces": 26396
+},
+"entrepot1": {
+"uid": "e6049139a2dd412a88d127541808e1e2",
+"titre": "Industrial Warehouse",
+"auteur": "VertexForge",
+"lic": "CC Attribution",
+"url": "https://sketchfab.com/3d-models/industrial-warehouse-e6049139a2dd412a88d127541808e1e2",
+"faces": 1924
+},
+"eglise": {
+"uid": "b5eaf6f238b1490a80c682ed238a7230",
+"titre": "Low Poly Medieval Gothic Church",
+"auteur": "AlexFerrart3D",
+"lic": "CC Attribution",
+"url": "https://sketchfab.com/3d-models/low-poly-medieval-gothic-church-b5eaf6f238b1490a80c682ed238a7230",
+"faces": 9548
+},
+"gare1": {
+"uid": "a8c64b5719564007838493cf12960f31",
+"titre": "Train Station - Nieborowice, Poland",
+"auteur": "Balaclava3DStudio",
+"lic": "CC Attribution",
+"url": "https://sketchfab.com/3d-models/train-station-nieborowice-poland-a8c64b5719564007838493cf12960f31",
+"faces": 7744
+},
+"palais": {
+"uid": "7fd0bc0039fa40589dcc119c69000103",
+"titre": "Gothic City Palace - \"Het Markiezenhof\"",
+"auteur": "3DBuilder",
+"lic": "CC Attribution",
+"url": "https://sketchfab.com/3d-models/gothic-city-palace-het-markiezenhof-7fd0bc0039fa40589dcc119c69000103",
+"faces": 8783
+},
+"galerie": {
+"uid": "5546323923cf4b539071809d87a3e3b8",
+"titre": "Modern Building - Gallery - Office",
+"auteur": "cjmitchell",
+"lic": "CC Attribution",
+"url": "https://sketchfab.com/3d-models/modern-building-gallery-office-5546323923cf4b539071809d87a3e3b8",
+"faces": 4995
+},
+"usine": {
+"uid": "4e033f90eaaa4e68931af60f0309f537",
+"titre": "LOW POLY - DERELICT FACTORY",
+"auteur": "Colin.Greenall",
+"lic": "CC Attribution",
+"url": "https://sketchfab.com/3d-models/low-poly-derelict-factory-4e033f90eaaa4e68931af60f0309f537",
+"faces": 1302
+},
+"abribus": {
+"uid": "977fe8fc309548299cbc537f382e1a03",
+"titre": "Bus Stop - low",
+"auteur": "Milionna",
+"lic": "CC Attribution",
+"url": "https://sketchfab.com/3d-models/bus-stop-low-977fe8fc309548299cbc537f382e1a03",
+"faces": 520
+},
+"mons2": {
+"uid": "7397096856d3452fa15ae074f460ad36",
+"titre": "Mons Shop 2 [Belgium]",
+"auteur": "Lost Gecko",
+"lic": "CC Attribution",
+"url": "https://sketchfab.com/3d-models/mons-shop-2-belgium-7397096856d3452fa15ae074f460ad36",
+"faces": 3114
+},
+"tro7": {
+"uid": "8fb84880b9234a8a8cbc8b92b46e38a6",
+"titre": "Troyes Shop 7 [France]",
+"auteur": "Lost Gecko",
+"lic": "CC Attribution",
+"url": "https://sketchfab.com/3d-models/troyes-shop-7-france-8fb84880b9234a8a8cbc8b92b46e38a6",
+"faces": 2763
+},
+"halle": {
+"uid": "3053db2e4f454ed5954628b210edaae5",
+"titre": "Medieval Market Hall",
+"auteur": "Lost Gecko",
+"lic": "CC Attribution",
+"url": "https://sketchfab.com/3d-models/medieval-market-hall-3053db2e4f454ed5954628b210edaae5",
+"faces": 798
+},
+"couvent": {
+"uid": "3ae37297e7df4d3c9d2a8410579e1d03",
+"titre": "Couvent des Récollets, Nivelles [Belgium]",
+"auteur": "Lost Gecko",
+"lic": "CC Attribution",
+"url": "https://sketchfab.com/3d-models/couvent-des-recollets-nivelles-belgium-3ae37297e7df4d3c9d2a8410579e1d03",
+"faces": 12598
+}
+}

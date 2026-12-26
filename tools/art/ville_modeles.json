@@ -1,0 +1,596 @@
+{
+"bat": {
+"ang1": {
+"porte": 1.6
+},
+"ang2": {
+"porte": 3.9
+},
+"bdx1": {
+"porte": 1.1,
+"coin": 1
+},
+"bdx2": {
+"t": 9000,
+"porte": -7,
+"coin": 1
+},
+"gui1": {
+"porte": 1.7
+},
+"niv1": {
+"porte": -3.6
+},
+"niv2": {
+"porte": 0.5
+},
+"niv9": {
+"porte": -1.1
+},
+"tro1": {
+"porte": 2.75
+},
+"tro2": {
+"porte": 1.7,
+"coin": 1
+},
+"tro3": {
+"porte": 3
+},
+"tro6": {
+"porte": -0.3
+},
+"tro8": {
+"porte": 2.8
+},
+"tram": {
+"porte": 1.6
+},
+"lem2": {
+"porte": -5.5
+},
+"lemc": {
+"coin": 1,
+"porte": 2.5
+},
+"bouc": {
+"coin": 1,
+"porte": -1.5
+},
+"monc": {
+"s": 0.045,
+"porte": -1.9
+},
+"troc": {
+"porte": -2.6
+},
+"villa1": {
+"porte": -2.6
+},
+"cott": {
+"porte": -1.2
+},
+"apt2": {
+"porte": 0.4
+},
+"apt3": {
+"t": 9000,
+"porte": 0
+},
+"hlm": {
+"s": 20,
+"r": 90,
+"t": 4000,
+"porte": 0
+},
+"tour2": {
+"t": 12000,
+"px": 2048,
+"porte": 0
+},
+"entrepot1": {
+"s": 4.4,
+"r": 90,
+"porte": -11.5
+},
+"eglise": {
+"s": 1.75,
+"r": 90,
+"t": 9000,
+"px": 2048,
+"porte": 0
+},
+"gare1": {
+"s": 0.014,
+"r": 90,
+"porte": -2.3
+},
+"palais": {
+"s": 0.66,
+"porte": -8
+},
+"galerie": {
+"t": 5000,
+"porte": 3.7
+},
+"usine": {
+"s": 1.3,
+"porte": -1
+},
+"abribus": {
+"s": 0.14,
+"r": 90
+},
+"mons2a": {
+"de": "mons2",
+"boite": [
+-99,
+-99,
+0.5,
+99
+],
+"porte": -3.1
+},
+"mons2b": {
+"de": "mons2",
+"boite": [
+0.5,
+-99,
+99,
+99
+],
+"porte": 0,
+"coin": 1
+},
+"tro7a": {
+"de": "tro7",
+"s": 0.01,
+"boite": [
+-9999,
+-9999,
+422,
+9999
+],
+"porte": -0.2
+},
+"tro7b": {
+"de": "tro7",
+"s": 0.01,
+"boite": [
+422,
+-9999,
+9999,
+9999
+],
+"porte": -3.1,
+"coin": 1
+},
+"halle": {
+"porte": 0
+},
+"couvent": {
+"s": 0.7,
+"porte": 0,
+"t": 9000
+}
+},
+"meubles": {
+"Sofa_01": {
+"facade": 0,
+"t": 6000
+},
+"sofa_02": {
+"facade": 0,
+"t": 6000
+},
+"sofa_03": {
+"facade": 0,
+"t": 6000
+},
+"ArmChair_01": {
+"facade": 0,
+"t": 6000
+},
+"modern_arm_chair_01": {
+"facade": 0,
+"t": 3000
+},
+"mid_century_lounge_chair": {
+"facade": 0,
+"t": 6000
+},
+"CoffeeTable_01": {
+"facade": 0,
+"t": 3000
+},
+"modern_coffee_table_01": {
+"facade": 0,
+"t": 6000
+},
+"WoodenTable_01": {
+"facade": 0,
+"t": 6000
+},
+"WoodenTable_03": {
+"facade": 0,
+"t": 6000
+},
+"dining_table": {
+"facade": 0,
+"t": 6000
+},
+"dining_chair_02": {
+"facade": 0,
+"t": 1500
+},
+"GothicBed_01": {
+"facade": 0,
+"t": 6000
+},
+"ClassicNightstand_01": {
+"facade": 0,
+"t": 6000
+},
+"painted_wooden_nightstand": {
+"facade": 0,
+"t": 6000
+},
+"GothicCabinet_01": {
+"facade": 0,
+"t": 5000
+},
+"GothicCommode_01": {
+"facade": 0,
+"t": 6000
+},
+"vintage_cabinet_01": {
+"facade": 0,
+"t": 6000
+},
+"modern_wooden_cabinet": {
+"facade": 0,
+"t": 4000
+},
+"chinese_cabinet": {
+"facade": 0,
+"t": 5000
+},
+"drawer_cabinet": {
+"facade": 0,
+"t": 4000
+},
+"wooden_bookshelf_worn": {
+"facade": 0,
+"t": 5000
+},
+"Shelf_01": {
+"facade": 0,
+"t": 6000
+},
+"wooden_display_shelves_01": {
+"facade": 0,
+"t": 6000
+},
+"metal_office_desk": {
+"facade": 0,
+"t": 4000
+},
+"Television_01": {
+"facade": 0,
+"t": 6000
+},
+"television_02": {
+"facade": 0,
+"t": 6000
+},
+"classic_laptop": {
+"facade": 0,
+"t": 2500
+},
+"boombox": {
+"facade": 0,
+"t": 2500
+},
+"Camera_01": {
+"facade": 0,
+"t": 2500
+},
+"desk_lamp_arm_01": {
+"facade": 0,
+"t": 2500
+},
+"Chandelier_01": {
+"facade": 0,
+"t": 7000
+},
+"modern_ceiling_lamp_01": {
+"facade": 0,
+"t": 2500
+},
+"ornate_mirror_01": {
+"facade": 0,
+"t": 3500
+},
+"fancy_picture_frame_01": {
+"facade": 0,
+"t": 6000
+},
+"hanging_picture_frame_01": {
+"facade": 0,
+"t": 6000
+},
+"potted_plant_04": {
+"facade": 0,
+"t": 5000
+},
+"vintage_grandfather_clock_01": {
+"facade": 0,
+"t": 5000
+},
+"electric_stove": {
+"facade": 0,
+"t": 4000
+},
+"vintage_microwave": {
+"facade": 0,
+"t": 2500
+},
+"cardboard_box_01": {
+"facade": 0,
+"t": 900
+},
+"wooden_crate_01": {
+"facade": 0,
+"t": 1500
+},
+"barrel_03": {
+"facade": 0,
+"t": 6000
+},
+"hand_truck": {
+"facade": 0,
+"t": 3000
+},
+"marble_bust_01": {
+"facade": 0,
+"t": 3500
+},
+"ceramic_vase_01": {
+"facade": 0,
+"t": 1500
+},
+"fire_hydrant": {
+"facade": 0,
+"t": 2500
+},
+"metal_trash_can": {
+"facade": 0,
+"t": 2500
+},
+"concrete_road_barrier": {
+"facade": 0,
+"t": 1200
+},
+"large_iron_gate": {
+"facade": 0,
+"t": 5000
+},
+"covered_car": {
+"facade": 0,
+"t": 5000
+},
+"wooden_picnic_table": {
+"facade": 0,
+"t": 3000
+},
+"treasure_chest": {
+"facade": 0,
+"t": 4000
+},
+"side_table_01": {
+"facade": 0,
+"t": 6000
+},
+"gaming_console": {
+"facade": 0,
+"t": 2000
+},
+"standing_picture_frame_01": {
+"facade": 0,
+"t": 6000
+},
+"vintage_day_bed": {
+"facade": 0,
+"t": 6000
+},
+"throw_pillows_01": {
+"facade": 0,
+"t": 2500
+},
+"painted_wooden_bench": {
+"facade": 0,
+"t": 6000
+},
+"tool_cart": {
+"facade": 0,
+"t": 5000
+},
+"metal_tool_chest": {
+"facade": 0,
+"t": 4000
+},
+"old_tyre": {
+"facade": 0,
+"t": 1200
+},
+"ladder_sectioned_01": {
+"facade": 0,
+"t": 2500
+},
+"horse_statue_01": {
+"facade": 0,
+"t": 4000
+},
+"brass_vase_01": {
+"facade": 0,
+"t": 2000
+},
+"planter_box_01": {
+"facade": 0,
+"t": 2500
+},
+"biblio": {
+"de": "i_biblio",
+"garde": "Tall_Vic|Tall Books|Tall Corner",
+"facade": 0,
+"t": 3500
+},
+"douche": {
+"de": "i_bain",
+"sans": "3_0",
+"facade": 0,
+"t": 5000
+}
+},
+"campagne": {
+"grange": {
+"de": "c_grange",
+"l": 19,
+"facade": 0,
+"t": 7000
+},
+"ferme": {
+"de": "c_ferme",
+"l": 17,
+"t": 2600,
+"porte": 0
+},
+"silo": {
+"de": "c_silo",
+"h": 11,
+"facade": 0
+},
+"chateau_eau": {
+"de": "c_chateau_eau",
+"h": 13,
+"facade": 0
+},
+"tracteur": {
+"de": "c_tracteur",
+"l": 4.1,
+"facade": 0,
+"t": 7000
+},
+"foin": {
+"de": "c_foin",
+"h": 0.85,
+"facade": 0,
+"t": 700
+},
+"phare": {
+"de": "c_phare",
+"h": 46,
+"facade": 0
+},
+"avion": {
+"de": "c_avion",
+"l": 11,
+"facade": 0,
+"deux": 1
+},
+"barque": {
+"de": "c_bateau",
+"l": 2.1,
+"facade": 0,
+"t": 3000
+},
+"caravane": {
+"de": "c_caravane",
+"h": 3.0,
+"facade": 0
+},
+"cabane": {
+"de": "c_cabane",
+"h": 4.2,
+"t": 5000
+},
+"bidon": {
+"de": "c_bidon",
+"h": 0.95,
+"facade": 0
+},
+"sac": {
+"de": "c_sac",
+"l": 0.95,
+"facade": 0,
+"t": 1500
+},
+"billets": {
+"de": "c_argent",
+"l": 1.2,
+"facade": 0
+},
+"chien": {
+"de": "c_chien",
+"h": 0.78,
+"facade": 0,
+"t": 6000,
+"garde": "Object_(7|8|10|12|14)$"
+},
+"plant1": {
+"de": "c_plant1",
+"h": 1.9,
+"facade": 0,
+"t": 2400,
+"deux": 1
+},
+"plant2": {
+"de": "c_plant2",
+"h": 1.6,
+"facade": 0,
+"t": 900,
+"deux": 1
+},
+"epouvantail": {
+"de": "c_epouvantail",
+"h": 2.2,
+"facade": 0,
+"t": 2500
+},
+"pont_auto": {
+"de": "c_pont",
+"l": 4.6,
+"facade": 0
+},
+"hangar": {
+"de": "c_hangar",
+"boite": [
+-27.5,
+-6,
+-12.6,
+6
+],
+"l": 17,
+"t": 600
+},
+"van": {
+"de": "c_van",
+"r": 0,
+"h": 1.95,
+"facade": 0,
+"sans": "Ground|Plane.008",
+"t": 9000
+},
+"navire": {
+"de": "navire",
+"facade": 0,
+"t": 9000,
+"h": 22
+},
+"usine": {
+"de": "usine",
+"facade": 0,
+"t": 4000
+}
+}
+}

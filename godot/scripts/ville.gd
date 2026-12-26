@@ -1,0 +1,364 @@
+class_name Ville extends Node3D
+## La ville de Valmère, 26 × 20 pâtés de maisons (2,2 × 1,2 km) : bâtiments, rues, fleuve, ciel, heure du jour. Aucune règle du jeu ici (voir jeu_ville.gd).
+## Modèles : tools/art/ville_modeles.py ; tout le reste est posé ici, toujours pareil (hasard fixe).
+const NX := 26
+const NZ := 20
+const PX := 84.0
+const PZ := 62.0
+const OX := -1092.0
+const OZ := -558.0
+const HX := 1092.0       # demi-largeur ; la ville va de OZ (nord) à ZS (sud)
+const ZS := 682.0
+const BX := 33.0       # demi-îlot, sans son trottoir
+const BZ := 22.0
+const TR := 3.5        # trottoir
+const RIV := 10         # la rangée du fleuve
+const PONTS := [2, 6, 9, 12, 15, 18, 21, 24]
+## R pavillons, V villas, H vieille ville, T tours, L grands ensembles, P parc, I usines et entrepôts, K casino, M musée, C église, G gare, N quartier de la nuit
+const PLAN := ["LLLRRRRRRRRRRRRRRRRRVVVVVV",
+	"LPLLRRRRRRPRRRRRRRRRVVVPVV",
+	"LLLLRRCRRRRRRRHHRRRRVVVVVV",
+	"LLPLLRRRRRRRRRRVVVVVVVVVVV",
+	"LLLLLLRRMHHHHHHHVVPVVVPVVV",
+	"LCLLHLRLHHPHHTHHHHVVTTHVVV",
+	"LLLLHHLLHHHHHTTHPHHVTTTHHV",
+	"LLHHHHLPHHCHHTHHHHHHTTPTHH",
+	"LPHHHHHHHHHHPHHHHPHHTTTTHH",
+	"HHHHHHHHHHHHHHHHHHHHHTTHHH",
+	"~~~~~~~~~~~~~~~~~~~~~~~~~~",
+	"IIIIIIIIKHHPHHHHHHHHHHNNHH",
+	"IIIIIIIIHHHHHHLHHHHGHNNNHH",
+	"IIIIIIIIHHHHLHHHLHHLLHNNLL",
+	"IIIIIIIIIIRRRRRRRRRRRRLLLL",
+	"IIIIIIIIRRRRRRLLRRRRRRLPLL",
+	"IIIIIIILLLRRRRPRRRRRRLLLLL",
+	"IIIIIPILLPLRRRRRRRRRRRLCLL",
+	"IIIIIIILLLLRRRRRRCRRRRLLLL",
+	"IIIIIIIRRRRRRRRRRRRRRRRRRR"]
+const LIEUX := {"laverie": [8, 6], "boulangerie": [11, 4], "epicerie": [8, 8], "tabac": [8, 13], "friperie": [11, 6], "station": [18, 11], "pharmacie": [14, 5], "bar": [11, 13], "caviste": [14, 7], "telephonie": [14, 13], "preteur": [14, 11], "change": [17, 5], "bijouterie": [17, 7], "banque": [17, 12], "planque": [13, 8], "garage": [7, 12], "tailleur": [15, 8], "concession": [16, 9], "neon": [22, 11], "velvet": [22, 12], "c_comptoir": [20, 11], "c_lavage": [3, 12], "c_resto": [11, 8], "c_salon": [9, 8], "c_auto": [4, 13], "c_mode": [18, 9], "c_jeux": [21, 13], "c_hotel": [24, 8], "hangar": [3, 16], "avocat": [19, 7]}
+const ENS := {"laverie": ["LAVOMATIQUE", "2f6f9a"], "boulangerie": ["AU BON LEVAIN", "8a4b1d"], "epicerie": ["ÉPICERIE DES HALLES", "2d6a3c"], "tabac": ["TABAC DU PORT", "9c2a22"], "friperie": ["DEUXIÈME MAIN", "7a3f78"], "station": ["STATION DE L’EST", "b0441c"], "pharmacie": ["PHARMACIE ROYALE", "1f7a4d"], "bar": ["LE ZINC", "3a2f28"], "caviste": ["LA CAVE DU PALAIS", "5b1626"], "telephonie": ["PHONÉO", "1c3f8f"], "preteur": ["CRÉDIT DU PONT", "6b5a1e"], "change": ["CHANGE ROYAL", "123a5c"], "bijouterie": ["AURÈLE & FILS", "14202e"], "banque": ["BANQUE CENTRALE", "20242c"], "planque": ["ATELIER FERMÉ", "33363b"], "garage": ["GARAGE MIRKO", "c0721c"], "tailleur": ["CHEZ LISON, TAILLEUR", "5a2446"], "concession": ["PRESTIGE AUTOMOBILES", "101418"],
+	"neon": ["NÉON", "c2188f"], "velvet": ["LE VELVET", "5a1030"], "c_comptoir": ["LE COMPTOIR", "4a2c18"], "c_lavage": ["LAVAGE EXPRESS", "1d6fa5"], "c_resto": ["CHEZ MARIUS", "7c1f24"], "c_salon": ["BARBER 21", "1b1b20"], "c_auto": ["GARAGE DU CANAL", "a8581c"], "c_mode": ["MAISON ROZE", "2b2b33"], "c_jeux": ["SALLE DE JEUX LUCKY", "6a1d7a"], "c_hotel": ["HÔTEL TERMINUS", "1f3550"], "hangar": ["HANGAR 9", "33363b"], "avocat": ["CABINET FERRAND", "1c2b3a"]}
+const ENS2 := [["COIFFURE", "7a2d4a"], ["LIBRAIRIE", "2c4a35"], ["PRESSING", "2b5d86"], ["OPTIQUE", "23303f"], ["FLEURS", "45703a"], ["ANTIQUITÉS", "5a4326"], ["JOUETS", "a8481f"], ["PHOTO", "3a3a42"], ["CHAUSSURES", "6a3a24"], ["MUSIQUE", "54306e"], ["VÉLOS", "2f6e6a"], ["CRÊPERIE", "9a7420"], ["TRAITEUR", "7c1f24"], ["MERCERIE", "6d4a63"], ["QUINCAILLERIE", "3d4c58"], ["PRIMEUR", "4d7a26"]]
+const FASCIA := {"ang2": [0.0, 3.33, 9.9, 0.92, 0.10], "gui1": [-0.05, 3.18, 6.4, 0.62, 0.24]}   # où va l'enseigne : x, y, largeur, hauteur, avancée
+const VIEUX := ["tro1", "tro2", "tro3", "tro6", "tro8", "ang1", "niv1", "monc", "tro7a", "troc", "gui1"]
+const PIERRE := ["bdx1", "mons2a", "niv9", "ang2", "gui1", "troc", "bdx2", "niv2", "mons2b", "monc"]
+const COINV := ["tro7b", "bouc", "tro2", "mons2b"]
+const COINP := ["bdx1", "bdx1", "mons2b", "bdx2"]
+static var MES := {}     # modèle -> Mesh
+static var MAT := {}     # matière -> ShaderMaterial
+static var T := {}       # ville_bat.json
+static var RUE := {}
+var bats: Array = []
+var lieux := {}          # nom du lieu -> bâtiment
+var places: Array = []   # places de stationnement : [x, z, cap, îlot]
+var g := RandomNumberGenerator.new()
+var env: Environment
+var soleil := DirectionalLight3D.new()
+var ciel := ShaderMaterial.new()
+var heure := 17.6
+var jour := 1
+var _series := {}
+var ou: Node3D            # le morceau de ville en cours de construction
+var blocs := {}           # îlot -> {n: nœud, c: centre, loin}
+var _num := 0
+func _aj(n: Node) -> void: (ou if ou else self).add_child(n)
+var _murs := {}
+var _t_ciel := 0.0
+var corps_murs: Array = []
+
+static func col(x: float) -> int: return int(floor((x - OX) / PX))
+static func rang(z: float) -> int: return int(floor((z - OZ) / PZ))
+static func centre(c: int, r: int) -> Vector3: return Vector3(OX + (c + 0.5) * PX, 0, OZ + (r + 0.5) * PZ)
+static func ilot(x: float, z: float) -> String:   # la lettre du pâté de maisons
+	var c := col(x); var r := rang(z); return PLAN[r][c] if c >= 0 and c < NX and r >= 0 and r < NZ else ""
+## hauteur du sol : chaussée 0, trottoirs et îlots 0,13
+static func sol(x: float, z: float) -> float:
+	if absf(x) > HX + 33.0 or z < OZ - 33.0 or z > ZS + 33.0 or absf(x) > HX + 9.0 and absf(z + 62.0) < 6.5 or z > ZS + 9.0 and absf(x) < 6.5: return Dehors.sol(x, z)
+	var qx := absf(fposmod(x - OX, PX) - PX / 2); var qz := absf(fposmod(z - OZ, PZ) - PZ / 2)
+	if rang(z) == RIV and qz < 22.0: var pr := fposmod(x - OX + PX / 2, PX) - PX / 2; return 0.13 if absf(pr) > 5.5 else 0.0
+	return 0.13 if qx < BX + TR and qz < BZ + TR else 0.0
+
+func _ready() -> void:
+	name = "Ville"; _charger(); _ciel(); _sols()
+	for r in NZ: for c in NX: g.seed = hash("valmere %d %d" % [c, r]); _num = (r * NX + c) * 100; ou = Node3D.new(); add_child(ou); blocs[Vector2i(c, r)] = {"n": ou, "c": centre(c, r), "loin": 620.0 if PLAN[r][c] in "RIP" else 900.0}; _ilot(c, r, PLAN[r][c])
+	g.seed = 1912; _pourtour(); ou = null; _lointain()
+	for k in _series: _semer(k)
+	_series.clear(); regler_heure(heure)
+func quartier(x: float, z: float) -> String:
+	if not Dehors.dedans(x, z): return "La campagne"
+	var r := rang(z); var c := col(x); var k := ilot(x, z)
+	return "Le fleuve" if r == RIV else ("Quartier de la nuit" if k == "N" else ("Zone industrielle" if k == "I" else ("Les Hauts" if k == "V" else ("Centre d’affaires" if k == "T" or c >= 20 and r in [5, 6, 7, 8, 9] else ("Cité des Peupliers" if c < 6 and r < 10 else ("Les Acacias" if r < 4 else ("Vieille ville" if r < 10 else ("Rive sud" if r < 15 else "Les Jardins"))))))))
+func _charger() -> void:
+	if T: return
+	T = JSON.parse_string(FileAccess.get_file_as_string("res://data/ville_bat.json"))
+	MAT = matieres(T._mat); var s: Node3D = load("res://assets/ville/batiments.glb").instantiate()
+	for n: MeshInstance3D in s.find_children("*", "MeshInstance3D", true, false):
+		var m := n.mesh; for k in m.get_surface_count(): m.surface_set_material(k, MAT[str(m.surface_get_material(k).resource_name).get_slice(".", 0)])
+		MES[str(n.name)] = m
+	s.free(); s = load("res://assets/decor/rue.glb").instantiate(); var pl := _mrue(false); var de := _mrue(true)
+	for n in s.get_children(): if n is MeshInstance3D:
+		var m: Mesh = (n as MeshInstance3D).mesh.duplicate(); for k in m.get_surface_count(): m.surface_set_material(k, de if "rue_d" in str(m.surface_get_material(k).resource_name) or m.surface_get_material(k) is ShaderMaterial and "rue_d" in m.surface_get_material(k).shader.resource_path else pl)
+		RUE[str(n.name)] = m
+	s.free()
+static func matieres(J: Dictionary) -> Dictionary:
+	var r := {}
+	for n in J:
+		var q: Dictionary = J[n]; var m := ShaderMaterial.new(); m.shader = load("res://shaders/ville_bat%s.gdshader" % ("_t" if q.trou else "")); m.set_shader_parameter("image", load("res://assets/ville/tex/%s.webp" % n)); m.set_shader_parameter("rugosite", q.r); m.set_shader_parameter("metal", q.m)
+		if q.n: m.set_shader_parameter("relief", load("res://assets/ville/tex/%s_n.webp" % n)); m.set_shader_parameter("relief_k", 0.9)
+		r[n] = m
+	return r
+func _mrue(d: bool) -> ShaderMaterial:
+	var m := ShaderMaterial.new(); m.shader = load("res://shaders/ville_rue.gdshader"); m.set_shader_parameter("decoupe", d)
+	for q in [["enseignes", "rue_ens"], ["affiches", "affiches"], ["feuille", "rue_feuilles"]]: m.set_shader_parameter(q[0], load("res://assets/tex/%s.webp" % q[1]))
+	return m
+
+# ───── sols, quais, ponts, eau
+var _msol: ShaderMaterial
+func _sols() -> void:
+	_msol = ShaderMaterial.new(); _msol.shader = load("res://shaders/ville_sol.gdshader")
+	for n in ["goudron", "dalles", "paves", "herbe", "gravier"]:
+		_msol.set_shader_parameter(n, load("res://assets/ville/tex/s_%s.webp" % n)); if n != "gravier": _msol.set_shader_parameter(n + "_n", load("res://assets/ville/tex/s_%s_n.webp" % n))
+	var zr := OZ + RIV * PZ + PZ / 2; var L := HX * 2 + 88.0; var ha := OZ - 40.0; var ba := ZS + 40.0
+	_plan(Vector3(0, 0, (zr - 22 + ha) / 2), Vector2(L, zr - 22 - ha)); _plan(Vector3(0, 0, (zr + 22 + ba) / 2), Vector2(L, ba - zr - 22))
+	var e := MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = Vector2(5200, 74); e.mesh = pm; var me := ShaderMaterial.new(); me.shader = load("res://shaders/ville_eau.gdshader"); e.material_override = me; e.position = Vector3(0, -3.4, zr); e.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(e)
+	var pierre := StandardMaterial3D.new(); pierre.albedo_texture = load("res://assets/tex/pierre.webp"); pierre.albedo_color = Color(0.8, 0.78, 0.74); pierre.uv1_triplanar = true; pierre.uv1_world_triplanar = true; pierre.uv1_scale = Vector3.ONE * 0.45; pierre.roughness = 0.9
+	for s in [-1.0, 1.0]:
+		_boite(Vector3(0, -2.5, zr + s * 22.25), Vector3(L, 5.0, 0.5), pierre); _boite(Vector3(0, 0.03, zr + s * 23.75), Vector3(L, 0.2, 3.5), _msol, 5.0)
+		var a := -L / 2
+		for i in PONTS + [99]: var b: float = OX + i * PX - 9.0 if i < 99 else L / 2; _boite(Vector3((a + b) / 2, 0.62, zr + s * 22.2), Vector3(b - a, 1.0, 0.4), pierre); mur(Vector3((a + b) / 2, 2, zr + s * 21.9), Vector3(b - a, 6, 1.2)); a = b + 18.0
+	for i in PONTS:
+		var x: float = OX + i * PX; _plan(Vector3(x, 0.0, zr), Vector2(11.2, 46)); _boite(Vector3(x, -0.75, zr), Vector3(18, 1.45, 44), pierre)
+		for s in [-1.0, 1.0]:
+			_boite(Vector3(x + s * 7.25, 0.03, zr), Vector3(3.5, 0.2, 51), _msol, 1.0); _boite(Vector3(x + s * 9.0, 0.62, zr), Vector3(0.4, 1.0, 44.6), pierre); mur(Vector3(x + s * 9.2, 2, zr), Vector3(0.6, 6, 45)); 
+			for z in [-22.0, -7.4, 7.4, 22.0]: _boite(Vector3(x + s * 9.0, 0.85, zr + z), Vector3(0.75, 1.7, 0.75), pierre)
+		for z in [-7.4, 7.4]: _boite(Vector3(x, -2.6, zr + z), Vector3(20, 3.6, 2.4), pierre)
+	for z in [[OZ - 20.0, -69.0], [-55.0, ZS + 20.0]]: for q in [-1.0, 1.0]: mur(Vector3(q * (HX + 9.3), 4, (z[0] + z[1]) / 2), Vector3(1, 12, z[1] - z[0]))
+	mur(Vector3(0, 4, OZ - 9.3), Vector3(HX * 2 + 54, 12, 1)); for q in [-1.0, 1.0]: mur(Vector3(q * (HX / 2 + 17.0), 4, ZS + 9.3), Vector3(HX + 20.0, 12, 1))
+func _plan(c: Vector3, t: Vector2) -> void:
+	var m := MeshInstance3D.new(); var p := PlaneMesh.new(); p.size = t; m.mesh = p; m.position = c; m.material_override = _msol; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.set_instance_shader_parameter("sorte", 0.0); add_child(m)
+func boite(ou: Node3D, c: Vector3, t: Vector3, mat: Material, r := 0.0) -> MeshInstance3D: var m := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = t; m.mesh = b; m.position = c; m.rotation.y = r; m.material_override = mat; m.visibility_range_end = 700.0; _aj(m); return m
+func _boite(c: Vector3, t: Vector3, mat: Material, sorte := -1.0) -> MeshInstance3D:
+	var m := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = t; m.mesh = b; m.position = c; m.material_override = mat; if sorte >= 0: m.set_instance_shader_parameter("sorte", sorte)
+	(ou if ou else self).add_child(m); return m
+## un mur invisible (les murs sont rangés par pâté de maisons)
+func mur(c: Vector3, t: Vector3, r := 0.0) -> void:
+	var k := Vector2i(int(floor(c.x / 84.0)), int(floor(c.z / 84.0)))
+	if not _murs.has(k): var b := StaticBody3D.new(); b.collision_layer = 1; b.collision_mask = 0; add_child(b); _murs[k] = b
+	var s := CollisionShape3D.new(); var x := BoxShape3D.new(); x.size = t; s.shape = x; s.transform = Transform3D(Basis(Vector3.UP, r), c); _murs[k].add_child(s)
+static var _dalle: ArrayMesh
+func _socle(c: Vector3, sorte: float) -> void:   # l'îlot : coins arrondis, 13 cm au-dessus de la rue
+	if not _dalle:
+		var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var P := []
+		for k in 4:
+			var sx: float = [1, -1, -1, 1][k]; var sz: float = [1, 1, -1, -1][k]
+			for i in 7: var a := k * PI / 2 + i * PI / 12; P.append(Vector3(sx * (BX + TR - 3.0) + cos(a) * 3.0, 0.13, sz * (BZ + TR - 3.0) + sin(a) * 3.0))
+		for i in P.size():
+			var a: Vector3 = P[i]; var b: Vector3 = P[(i + 1) % P.size()]; var n := Vector3(a.z - b.z, 0, b.x - a.x).normalized(); n = n if n.dot(a) > 0 else -n
+			for v in [Vector3(0, 0.13, 0), a, b]: st.set_normal(Vector3.UP); st.set_tangent(Plane(1, 0, 0, 1)); st.add_vertex(v)
+			for v in [a, a - Vector3(0, 0.2, 0), b, b, a - Vector3(0, 0.2, 0), b - Vector3(0, 0.2, 0)]: st.set_normal(n); st.set_tangent(Plane(1, 0, 0, 1)); st.add_vertex(v)
+		_dalle = st.commit()
+	var m := MeshInstance3D.new(); m.mesh = _dalle; m.position = c; m.material_override = _msol; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.set_instance_shader_parameter("sorte", sorte); _aj(m)
+
+# ───── bâtiments
+## pose un bâtiment : p = milieu de la façade au sol, r = côté vers lequel il regarde
+func batir(m: String, p: Vector3, r: float, genre: String, sx := 1.0, sy := 1.0, sz := 1.0, plein := true) -> Dictionary:
+	var q: Dictionary = T[m]; var t := Vector3(q.t[0] * sx, q.t[1] * sy, q.t[2] * sz); var b := Basis(Vector3.UP, r); var i := MeshInstance3D.new(); i.mesh = MES[m]; i.transform = Transform3D(b * Basis.from_scale(Vector3(sx, sy, sz)), p); i.layers = 1
+	var h := g.randf(); var c := Color(1, 1, 1).lerp([Color(1.1, 1.0, 0.86), Color(0.9, 0.96, 1.08), Color(1.1, 0.95, 0.9), Color(0.95, 1.05, 0.92)][g.randi() % 4], g.randf() * 0.8); var l := g.randf_range(1.05, 1.35) if m not in ["eglise", "hlm", "usine", "tour2", "entrepot1"] else 0.95
+	i.set_instance_shader_parameter("genre", Vector4(c.r * l, c.g * l, c.b * l, h)); i.set_instance_shader_parameter("eclairees", {"bureau": 0.25, "entrepot": 0.05, "eglise": 0.0}.get(genre, 0.5)); i.visibility_range_end = 900.0; _aj(i)
+	_num += 1; var o := {"id": _num, "m": m, "p": p, "r": r, "t": t, "genre": genre, "nom": "", "porte": p + b * Vector3(q.porte * sx, 0.0, 0.0), "dir": b * Vector3(0, 0, 1), "noeud": i}
+	bats.append(o); if plein: mur(p + b * Vector3(0, minf(t.y, 14.0) / 2, -t.z / 2), Vector3(t.x, minf(t.y, 14.0), t.z - 0.1), r)
+	var oc := OccluderInstance3D.new(); var bo := BoxOccluder3D.new(); bo.size = Vector3(t.x - 0.4, t.y * 0.62, t.z * 0.7); oc.occluder = bo; oc.transform = Transform3D(b, p + b * Vector3(0, t.y * 0.31, -t.z / 2)); if t.x * t.y > 60 and m not in ["halle", "galerie", "entrepot1"]: _aj(oc)
+	return o
+static var _lettres := {}
+func enseigne(o: Dictionary, txt: String, coul: String, x := 0.0, y := 3.4, w := 8.0, h := 0.9, av := 0.12) -> void:
+	var n := Node3D.new(); n.transform = Transform3D(Basis(Vector3.UP, o.r), o.p); _aj(n); var c := Color(coul); o.nom = txt
+	var f := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = Vector3(w, h, 0.16); f.mesh = b; f.position = Vector3(x, y, av); var a := StandardMaterial3D.new(); a.albedo_color = c; a.roughness = 0.45; f.material_override = a; n.add_child(f)
+	if not _lettres.has(txt): var tm := TextMesh.new(); tm.text = txt; tm.font = load("res://assets/polices/barlow-semi-condensed-latin-600-normal.woff2"); tm.font_size = 64; tm.pixel_size = 0.0085 * h; tm.depth = 0.03; _lettres[txt] = tm
+	var l := MeshInstance3D.new(); l.mesh = _lettres[txt]; var la: float = l.mesh.get_aabb().size.x; if la > w * 0.92: l.scale = Vector3.ONE * (w * 0.92 / la)
+	l.position = Vector3(x, y, av + 0.1); var e := StandardMaterial3D.new(); e.albedo_color = Color(0.98, 0.93, 0.82); e.emission_enabled = true; e.emission = Color(1.0, 0.86, 0.62); e.emission_energy_multiplier = 0.9; l.material_override = e; n.add_child(l)
+	for m: GeometryInstance3D in [f, l]: m.visibility_range_end = 220.0; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if h < 1.4:   # le store, au-dessus du trottoir
+		var s := MeshInstance3D.new(); var p := PrismMesh.new(); p.size = Vector3(1.15, 0.5, w * 0.94); p.left_to_right = 0.0; s.mesh = p; s.rotation.y = -PI / 2; s.position = Vector3(x, y - h / 2 - 0.22, av + 0.62); var d := StandardMaterial3D.new(); d.albedo_color = c.lightened(0.12); d.roughness = 0.95; d.cull_mode = BaseMaterial3D.CULL_DISABLED; s.material_override = d; s.visibility_range_end = 220.0; n.add_child(s)
+func _nommer(o: Dictionary, k := "") -> void:   # une boutique : son enseigne
+	var e: Array = ENS[k] if k else ENS2[g.randi() % ENS2.size()]; var f: Array = FASCIA[o.m]; enseigne(o, e[0], e[1], f[0], f[1], f[2], f[3], f[4])
+	o.genre = "boutique"; if k: o.genre = "lieu"; o.lieu = k; lieux[k] = o
+
+## la ville vue de très loin : une boîte par bâtiment, un seul dessin par grand carré
+func _lointain() -> void:
+	var L := {}; var bm := BoxMesh.new(); bm.size = Vector3.ONE; var a := StandardMaterial3D.new(); a.vertex_color_use_as_albedo = true; a.roughness = 0.95; bm.material = a
+	for o in bats:
+		if o.t.y < 5.0: continue
+		var k := Vector2i(int(floor(o.p.x / 336.0)), int(floor(o.p.z / 310.0))); if not L.has(k): L[k] = []
+		L[k].append(o)
+	for k in L:
+		var c := Vector3((k.x + 0.5) * 336.0, 0, (k.y + 0.5) * 310.0); var m := MultiMesh.new(); m.transform_format = MultiMesh.TRANSFORM_3D; m.use_colors = true; m.mesh = bm; m.instance_count = L[k].size()
+		for i in L[k].size(): var o: Dictionary = L[k][i]; var B := Basis(Vector3.UP, o.r); m.set_instance_transform(i, Transform3D(B * Basis.from_scale(o.t * 0.96), o.p - c + B * Vector3(0, o.t.y * 0.48, -o.t.z / 2))); m.set_instance_color(i, Color(0.62, 0.56, 0.48).lerp(Color(0.5, 0.42, 0.36), fposmod(o.id * 0.37, 1.0)))
+		var n := MultiMeshInstance3D.new(); n.multimesh = m; n.position = c; n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; n.visible = false; add_child(n); lointains.append(n)
+var lointains: Array = []
+## découpage à la demande : autour du joueur, tout est là (murs compris) ; au loin, il ne reste que les boîtes. Appelé par Jeu de la ville, quelques fois par seconde.
+var _actifs := {}
+func autour(p: Vector3, tout := false) -> void:
+	for k in blocs:
+		var b: Dictionary = blocs[k]; var d := Vector2(p.x - b.c.x, p.z - b.c.z).length(); var o: bool = d < b.loin + (40.0 if b.n.visible else 0.0); if b.n.visible != o: b.n.visible = o
+	for n in lointains: var d := Vector2(absf(p.x - n.position.x) - 168.0, absf(p.z - n.position.z) - 155.0); n.visible = maxf(d.x, d.y) > 640.0
+	var cx := int(floor(p.x / 84.0)); var cz := int(floor(p.z / 84.0))
+	for k in _murs:
+		var o: bool = tout or absi(k.x - cx) <= 3 and absi(k.y - cz) <= 3
+		if _actifs.get(k, true) != o: _actifs[k] = o; PhysicsServer3D.body_set_space(_murs[k].get_rid(), get_world_3d().space if o else RID())
+func semer(k: String, p: Vector3, r := 0.0, e := 1.0) -> void:
+	var q := [k, col(p.x) / 2, rang(p.z) / 2]; if not _series.has(q): _series[q] = []
+	_series[q].append(Transform3D(Basis(Vector3.UP, r).scaled(Vector3.ONE * e), p))
+func _semer(q: Array) -> void:
+	var L: Array = _series[q]; var m := MultiMesh.new(); m.transform_format = MultiMesh.TRANSFORM_3D; m.mesh = RUE[q[0]] if RUE.has(q[0]) else Maison.mesh(q[0]); m.instance_count = L.size()
+	for i in L.size(): m.set_instance_transform(i, L[i])
+	var i := MultiMeshInstance3D.new(); i.multimesh = m; i.layers = 1; var arbre: bool = "arbre" in q[0]; i.visibility_range_end = 520.0 if arbre else (330.0 if q[0] == "lampadaire" else 150.0); i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if arbre else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; _aj(i)
+func arbre(p: Vector3, e := 1.0) -> void: semer("arbre%d" % (g.randi() % 2), p, g.randf() * TAU, e * g.randf_range(0.85, 1.15)); mur(p + Vector3.UP, Vector3(0.4, 2.4, 0.4))
+
+func _ilot(c: int, r: int, k: String) -> void:
+	var C := centre(c, r)
+	for s in [-1.0, 1.0]:
+		for x in [-22.0, 22.0]: semer("lampadaire", C + Vector3(x, 0.13, s * 25.0)); mur(C + Vector3(x, 1.5, s * 25.0), Vector3(0.22, 3, 0.22))
+		if k != "~": for z in [-9.0, 9.0]: semer("lampadaire", C + Vector3(s * 36.0, 0.13, z)); mur(C + Vector3(s * 36.0, 1.5, z), Vector3(0.22, 3, 0.22))
+	if k == "~": return
+	_socle(C, {"N": 1.0, "R": 2.0, "V": 2.0, "L": 2.0, "P": 4.0, "I": 3.0, "T": 1.0, "M": 4.0, "C": 1.0, "K": 4.0, "G": 1.0}.get(k, 1.0))
+	for s in [-1.0, 1.0]:
+		for i in 9: places.append([C.x - 27.0 + i * 6.1, C.z + s * 26.6, -s * PI / 2, Vector2i(c, r)])
+		for i in 5: places.append([C.x + s * 37.6, C.z - 12.6 + i * 6.1, 0.0 if s < 0 else PI, Vector2i(c, r)])
+	var av := (r in [3, 4, 6, 8]) or k in ["L", "T", "K"]
+	if av: for s in [-1.0, 1.0]: for x in [-29.0, -13.0, 0.0, 13.0, 29.0]: arbre(C + Vector3(x, 0.13, s * 24.6), 0.8)
+	if g.randf() < 0.8: semer("corbeille", C + Vector3(20.6, 0.13, 24.9)); semer("banc", C + Vector3(-17.5, 0.13, 24.6), PI)
+	if g.randf() < 0.16: semer("morris", C + Vector3(17.0, 0.13, -24.0)); mur(C + Vector3(17, 1.5, -24), Vector3(1.2, 3, 1.2))
+	match k:
+		"H", "N": _vieille(c, r, C)
+		"R": _pavillons(C, c, r)
+		"V": _villas(C)
+		"T":
+			if (c + r) % 2 == 0:
+				var o := batir("tour2", C + Vector3(0, 0.13, 20.0), 0, "bureau", 0.74, 0.74 * g.randf_range(0.9, 1.25), 0.74); o.nom = "TOUR VALMÈRE"
+				for x in [-28.0, 28.0]: for z in [-14.0, 0.0, 14.0]: arbre(C + Vector3(x, 0.13, z))
+			else: for s in [0.0, PI]: batir("apt3", C + Basis(Vector3.UP, s) * Vector3(0, 0.13, 20.5), s, "appart", 1.1, 1.35, 1.0)
+		"L":
+			for s in [0.0, PI]: for x in [-16.4, 16.4]: batir("hlm" if (c + r) % 3 else ("apt2" if x > 0 else "hlm"), C + Basis(Vector3.UP, s) * Vector3(x, 0.13, 20.0), s, "appart", 0.95 if (c + r) % 3 or x < 0 else 1.25, [1.0, 1.35, 1.7][g.randi() % 3])
+			for x in [-20.0, -7.0, 7.0, 20.0]: arbre(C + Vector3(x, 0.13, 0), 0.9)
+		"I": _zone(C, c, r)
+		"P": _parc(C)
+		"C":
+			var o := batir("eglise", C + Vector3(4, 0.13, 20), 0, "eglise", 0.95, 1.1, 0.86); o.nom = "SAINT-AUBIN"
+			for z in [-16.0, -6.0, 4.0, 14.0]: arbre(C + Vector3(-27, 0.13, z)); arbre(C + Vector3(27, 0.13, z))
+			for z in [-10.0, 0.0, 10.0]: semer("banc", C + Vector3(-22, 0.13, z), PI / 2)
+		"K": var o := batir("palais", C + Vector3(0, 0.13, 17), 0, "musee", 1.5, 1.3, 0.95); o.nom = "LE CASINO DU LAC"; enseigne(o, "LE CASINO DU LAC", "6e1420", 0, 7.2, 13, 1.5, 0.35)
+		"M":
+			var o := batir("couvent" if T.has("couvent") else "palais", C + Vector3(0, 0.13, 17), 0, "musee"); o.nom = "GALERIE MONTCLAR"; enseigne(o, "GALERIE MONTCLAR", "1c1f26", T[o.m].porte, 5.2, 9, 1.5, 0.35)
+			for x in [-30.0, 30.0]: for z in [-14.0, 0.0, 14.0]: arbre(C + Vector3(x, 0.13, z))
+		"G":
+			var o := batir("gare1", C + Vector3(0, 0.13, 8), 0, "musee", 1.5, 1.5, 1.1); o.nom = "GARE DE VALMÈRE"; enseigne(o, "GARE DE VALMÈRE", "16324a", 9.5, 5.0, 11, 1.5, 0.4)
+			for x in [-28.0, -20.0, 14.0, 22.0, 30.0]: arbre(C + Vector3(x, 0.13, 18))
+func _vieille(c: int, r: int, C: Vector3) -> void:
+	var pi := (c * 7 + r * 5) % 3 != 0; var K: Array = COINP if pi else COINV; var M: Array = PIERRE if pi else VIEUX; var co := []; var ici := ""
+	for l in LIEUX: if LIEUX[l] == [c, r]: ici = l
+	for k in 4: co.append(K[g.randi() % K.size()] if k % 2 == 0 else [("bdx1" if pi else "bouc"), ("mons2b" if pi else "tro7b")][g.randi() % 2])
+	for k in 4:
+		var a := k * PI / 2; var B := Basis(Vector3.UP, a); var bu := BX if k % 2 == 0 else BZ; var bf := BZ if k % 2 == 0 else BX; var w: float = T[co[k]].t[0]; var d: float = T[co[(k + 3) % 4]].t[2]
+		batir(co[k], C + B * Vector3(bu - w / 2, 0.13, bf), a, "appart")
+		var L := 2 * bu - w - d; if L < 3.0: continue
+		var S := []; var s := 0.0; var der := ""
+		if k == 0 and ici: S = [["ang2", "gui1"][LIEUX.keys().find(ici) % 2]]; s = T[S[0]].t[0]
+		while s < L - 3.5:
+			var m := ""; var es := 0
+			while es < 14: es += 1; m = M[g.randi() % M.size()]; if m != der and s + T[m].t[0] < L + 2.0 and (k % 2 == 0 or T[m].t[2] < 14.0): break
+			if s + T[m].t[0] > L + 3.0: break
+			if ici and k == 0 and g.randf() < 0.5: S.push_front(m)
+			else: S.append(m)
+			s += T[m].t[0]; der = m
+		if S.is_empty(): continue
+		var f := L / s; var x := -bu + d
+		for m in S:
+			var l: float = T[m].t[0] * f; var o := batir(m, C + B * Vector3(x + l / 2, 0.13, bf), a, "bureau" if m in ["bdx2", "mons2a"] and g.randf() < 0.3 else "appart", f, g.randf_range(0.94, 1.07)); x += l
+			if m in FASCIA:
+				var ouvert: bool = ici != "" and k == 0 and not lieux.has(ici); _nommer(o, ici if ouvert else "")
+	for i in 3: arbre(C + Vector3(-9 + i * 9, 0.13, 0), 0.8)
+func _pavillons(C: Vector3, c: int, r: int) -> void:
+	var M := ["cott", "tram", "niv9", "tro3", "niv2", "lemc", "niv1", "cott", "tram"]
+	for s in [0.0, PI]:
+		var B := Basis(Vector3.UP, s); var der := ""
+		for i in 3:
+			var m: String = M[g.randi() % M.size()]; while m == der: m = M[g.randi() % M.size()]
+			der = m; var x := -22.0 + i * 22.0; var e := g.randf_range(0.92, 1.02) * minf(1.0, 17.5 / T[m].t[0]); batir(m, C + B * Vector3(x + g.randf_range(-0.8, 0.8), 0.13, 22.0 - g.randf_range(3.5, 5.5)), s, "maison", e, e, minf(e, 14.0 / T[m].t[2]))
+			if i: _haie(C + B * Vector3(x - 11.0, 0.13, 11.5), Vector3(0.7, 1.5, 21), s)
+			var po: float = T[m].porte * e + x; var a := x - 11.0; for q in [[a + 0.4, po - 1.3], [po + 1.3, a + 21.6]]: if q[1] - q[0] > 1.0: _haie(C + B * Vector3((q[0] + q[1]) / 2, 0.13, 21.4), Vector3(q[1] - q[0], 1.0, 0.6), s)
+			if g.randf() < 0.7: arbre(C + B * Vector3(x + 9.0, 0.13, 18.5), 0.7)
+			if g.randf() < 0.6: arbre(C + B * Vector3(x - 5.0, 0.13, 3.0), 0.8)
+	_haie(C + Vector3(0, 0.13, 0), Vector3(66, 1.7, 0.8), 0); for s in [-1.0, 1.0]: _haie(C + Vector3(s * 32.6, 0.13, 0), Vector3(0.7, 1.5, 43), 0)
+var _buis: StandardMaterial3D
+func _haie(p: Vector3, t: Vector3, r: float) -> void:
+	if not _buis: _buis = StandardMaterial3D.new(); _buis.albedo_texture = load("res://assets/ville/tex/s_herbe.webp"); _buis.normal_enabled = true; _buis.normal_texture = load("res://assets/ville/tex/s_herbe_n.webp"); _buis.normal_scale = 2.0; _buis.albedo_color = Color(0.36, 0.60, 0.26); _buis.uv1_triplanar = true; _buis.uv1_world_triplanar = true; _buis.uv1_scale = Vector3.ONE * 0.8; _buis.roughness = 1.0
+	var m := _boite(p + Vector3(0, t.y / 2, 0), t, _buis); m.rotation.y = r; m.visibility_range_end = 260.0; mur(p + Vector3(0, 1.2, 0), Vector3(t.x, 2.4, t.z), r)
+func _villas(C: Vector3) -> void:
+	for s in [0.0, PI]:
+		var B := Basis(Vector3.UP, s)
+		for x in [-16.5, 16.5]:
+			var m: String = ["villa1", "lemc", "galerie", "cott", "niv9"][g.randi() % 5]; var e := 1.15 if m != "galerie" else 1.0; var y := 22.0 - g.randf_range(6.0, 7.5); var o := batir(m, C + B * Vector3(x - 2, 0.13, y), s, "villa", e, e, minf(1.0, 13.5 / T[m].t[2])); o.nom = "VILLA"
+			var po: float = x - 2 + T[m].porte * e; for q in [[x - 16.2, po - 2.0], [po + 2.0, x + 16.2]]: if q[1] - q[0] > 1.0: _haie(C + B * Vector3((q[0] + q[1]) / 2, 0.13, 21.3), Vector3(q[1] - q[0], 1.9, 0.8), s)
+			_haie(C + B * Vector3(x + 16.2 * signf(x), 0.13, 11), Vector3(0.8, 1.9, 21), s)
+			for i in 3: arbre(C + B * Vector3(x + [12.5, -14.0, 13.0][i], 0.13, [18.0, 17.0, 4.0][i]), [0.9, 0.7, 1.05][i])
+			_piscine(C + B * Vector3(x + 9.5 if m != "villa1" else x - 14.0, 0.13, 6.5), s)
+	_haie(C + Vector3(0, 0.13, 0), Vector3(65, 2.1, 0.9), 0); _haie(C + Vector3(0, 0.13, 0), Vector3(0.9, 2.1, 42), 0)
+var _mp: ShaderMaterial
+func _piscine(p: Vector3, r: float) -> void:
+	var bo := StandardMaterial3D.new(); bo.albedo_color = Color(0.78, 0.74, 0.66); bo.roughness = 0.8; var m := _boite(p + Vector3(0, 0.03, 0), Vector3(5.2, 0.1, 8.2), bo); m.rotation.y = r
+	var e := StandardMaterial3D.new(); e.albedo_color = Color(0.10, 0.52, 0.62); e.roughness = 0.04; e.metallic_specular = 0.9; e.emission_enabled = true; e.emission = Color(0.05, 0.4, 0.5); e.emission_energy_multiplier = 0.35; var q := _boite(p + Vector3(0, 0.05, 0), Vector3(4, 0.08, 7), e); q.rotation.y = r
+func _zone(C: Vector3, c: int, r: int) -> void:
+	for l in LIEUX: if LIEUX[l] == [c, r]:
+		var o := batir("entrepot1", C + Vector3(-12, 0.13, 13), 0, "lieu"); enseigne(o, ENS[l][0], ENS[l][1], -3.5, 7.9, 12, 1.6, -0.6); o.lieu = l; lieux[l] = o; o.porte = o.p + Vector3(-7, 0, 0); batir("entrepot1", C + Vector3(10, 0.13, -20), PI, "entrepot"); _conteneurs(C + Vector3(23, 0.13, 6)); return
+	if g.randf() < 0.45: batir("usine", C + Vector3(-18, 0.13, 20), 0, "entrepot"); batir("entrepot1", C + Vector3(14, 0.13, 19), 0, "entrepot"); batir("entrepot1", C + Vector3(14, 0.13, -20), PI, "entrepot"); _conteneurs(C + Vector3(-16, 0.13, -15))
+	else: for s in [0.0, PI]: var B := Basis(Vector3.UP, s); batir("entrepot1", C + B * Vector3(-14, 0.13, 18), s, "entrepot"); _conteneurs(C + B * Vector3(17, 0.13, 11))
+func _conteneurs(p: Vector3) -> void:
+	for i in 5:
+		var q := p + Vector3((i % 3) * 3.0 - 3.0, 0, (i / 3) * 0.4); var h := g.randi() % 2; semer("conteneur%d" % (g.randi() % 4), q); mur(q + Vector3(0, 1.3, 0), Vector3(2.5, 2.6, 6.1)); if h: semer("conteneur%d" % (g.randi() % 4), q + Vector3(0, 2.6, 0))
+func _parc(C: Vector3) -> void:
+	for i in 34:
+		var p := Vector3(g.randf_range(-31, 31), 0.13, g.randf_range(-20, 20)); if Vector2(p.x, p.z).length() < 14 or absf(absf(p.x) / 33 - absf(p.z) / 22) < 0.12 or absf(p.x) < 3: continue
+		arbre(C + p, g.randf_range(0.9, 1.4))
+	for i in 8: var a := i * TAU / 8 + 0.39; semer("banc", C + Vector3(cos(a) * 13.0, 0.13, sin(a) * 13.0), -a - PI / 2)
+	if (int(C.x) + int(C.z)) % 3 == 0: semer("kiosque", C + Vector3(0, 0.13, 0)); mur(C + Vector3.UP, Vector3(3, 3, 2.5))
+	else: _fontaine(C)
+	for s in [-1.0, 1.0]: for x in [-24.0, 24.0]: _haie(C + Vector3(x, 0.13, s * 21.4), Vector3(16, 0.9, 0.7), 0)
+func _fontaine(C: Vector3) -> void:
+	var pi := StandardMaterial3D.new(); pi.albedo_texture = load("res://assets/tex/pierre.webp"); pi.uv1_triplanar = true; pi.uv1_scale = Vector3.ONE * 0.6; pi.roughness = 0.85; var e := StandardMaterial3D.new(); e.albedo_color = Color(0.08, 0.16, 0.17); e.roughness = 0.05
+	for q in [[4.0, 4.2, 0.6, 0.3, pi], [3.6, 3.6, 0.62, 0.32, e], [0.5, 0.8, 1.7, 0.85, pi], [1.7, 1.0, 0.25, 1.8, pi], [1.5, 1.5, 0.05, 1.93, e], [0.25, 0.4, 1.0, 2.4, pi], [0.7, 0.3, 0.16, 2.9, pi]]:
+		var m := MeshInstance3D.new(); var y := CylinderMesh.new(); y.top_radius = q[0]; y.bottom_radius = q[1]; y.height = q[2]; m.mesh = y; m.position = C + Vector3(0, 0.13 + q[3], 0); m.material_override = q[4]; _aj(m)
+	mur(C + Vector3.UP, Vector3(7.4, 2, 7.4))
+## les rangées de maisons qui ferment la ville
+func _pourtour() -> void:
+	for q in [[0, 0.0, -1.0], [2, 0.0, 1.0], [1, -1.0, 0.0], [3, 1.0, 0.0]]:
+		var r: float = q[0] * PI / 2; var B := Basis(Vector3.UP, r); var L := HX if q[0] % 2 == 0 else (ZS - OZ) / 2; var F: float = [-OZ, HX, ZS, HX][q[0]] + 9.0; var dec := Vector3(0, 0, (OZ + ZS) / 2) if q[0] % 2 else Vector3.ZERO; var x := -L - 6.0; ou = Node3D.new(); add_child(ou); blocs["bord%d" % q[0]] = {"n": ou, "c": Vector3.ZERO, "loin": 9e9}; _num = 60000 + q[0] * 1000
+		while x < L + 6.0:
+			var m: String = (VIEUX + PIERRE)[g.randi() % 21]; var w: float = T[m].t[0]; var p := B * Vector3(x + w / 2, 0.13, -F) + dec
+			if (rang(p.z) == RIV and absf(p.z - 93.0) < 32.0 or absf(p.z + 62.0) < w / 2 + 8.0) and q[0] % 2 or q[0] == 2 and absf(p.x) < w / 2 + 8.0: x += 1.0; continue
+			var o := batir(m, p, r, "appart"); if m in FASCIA: _nommer(o)
+			x += w
+		var Z := [[-HX - 44, HX + 44]] if q[0] == 0 else ([[-HX - 44, -6.5], [6.5, HX + 44]] if q[0] == 2 else [[OZ - 20, -68.5], [-55.5, 67.0], [119.0, ZS + 20]])
+		for z in Z: var c: float = (z[0] + z[1]) / 2; _boite(Vector3(c, 0.03, q[2] * (F + 8.0)) if q[0] % 2 == 0 else Vector3(q[1] * (F + 8.0), 0.03, c), Vector3(z[1] - z[0], 0.2, 23) if q[0] % 2 == 0 else Vector3(23, 0.2, z[1] - z[0]), _msol, 1.0)
+
+# ───── ciel et heure
+const HEURES := [  # heure, zénith, horizon, côté soleil, nuages, soleil (couleur, force), ambiance, nuit
+	[0.0, "05070f", "101626", "0c1220", "1a2030", "8fa6d8", 0.16, 0.55, 1.0], [5.2, "070b18", "1c2338", "2a2838", "232838", "8fa6d8", 0.14, 0.55, 1.0], [6.6, "24406e", "d99a72", "ff9a55", "e8a888", "ffb070", 1.0, 0.75, 0.55], [8.0, "2f63ad", "bcd0e6", "ffd9a8", "f5efe8", "ffdcb4", 2.1, 0.9, 0.0], [13.0, "2a64b8", "b9d2ea", "eaf2ff", "ffffff", "fff1dc", 2.7, 1.0, 0.0],
+	[17.2, "2c5da4", "d6cdb8", "ffd49a", "ffeede", "ffd3a0", 2.4, 0.95, 0.0], [19.4, "25406f", "f0a267", "ff8a3c", "ffb48a", "ff9450", 1.7, 0.8, 0.35], [20.6, "141d3c", "8a5560", "d0603c", "7a5a68", "ff7a48", 0.35, 0.7, 0.85], [21.8, "070a16", "171d32", "1c1c2c", "202638", "8fa6d8", 0.15, 0.55, 1.0], [24.0, "05070f", "101626", "0c1220", "1a2030", "8fa6d8", 0.16, 0.55, 1.0]]
+func _ciel() -> void:
+	env = Environment.new(); var s := Sky.new(); ciel.shader = load("res://shaders/ville_ciel.gdshader"); s.sky_material = ciel; s.radiance_size = Sky.RADIANCE_SIZE_128; s.process_mode = Sky.PROCESS_MODE_INCREMENTAL
+	env.background_mode = Environment.BG_SKY; env.sky = s; env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY; env.tonemap_mode = Environment.TONE_MAPPER_AGX; env.tonemap_exposure = 1.15; env.tonemap_white = 8.0
+	env.ssao_enabled = true; env.ssao_radius = 1.2; env.ssao_intensity = 2.0; env.glow_enabled = true; env.glow_intensity = 0.5; env.glow_bloom = 0.03; env.glow_hdr_threshold = 1.2; env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
+	env.fog_enabled = true; env.fog_mode = Environment.FOG_MODE_EXPONENTIAL; env.fog_density = 0.00075; env.fog_sky_affect = 0.0; env.fog_aerial_perspective = 0.35; env.adjustment_enabled = true; env.adjustment_contrast = 1.06; env.adjustment_saturation = 1.08
+	var w := WorldEnvironment.new(); w.environment = env; add_child(w); soleil.shadow_enabled = true; soleil.directional_shadow_max_distance = 170.0; soleil.directional_shadow_blend_splits = true; soleil.shadow_normal_bias = 1.2; soleil.shadow_bias = 0.05; add_child(soleil)
+	Reglages.appliquer(env, soleil, get_viewport()); env.volumetric_fog_enabled = false; env.ssil_enabled = false
+var nuit := 0.0
+func regler_heure(h: float) -> void:
+	heure = fposmod(h, 24.0); var i := 0; while HEURES[i + 1][0] < heure: i += 1
+	var a: Array = HEURES[i]; var b: Array = HEURES[i + 1]; var k: float = (heure - a[0]) / (b[0] - a[0]); var m := func(j: int) -> Color: return Color(a[j]).lerp(Color(b[j]), k); nuit = lerpf(a[8], b[8], k)
+	var de := heure > 5.6 and heure < 20.9; var e := (heure - 5.6) / 15.3; var dir := Vector3(cos(e * PI) * 1.0, maxf(0.06, sin(e * PI) * 0.95), 0.42).normalized() if de else Vector3(0.35, 0.55, -0.5).normalized()
+	soleil.look_at_from_position(Vector3.ZERO, -dir); soleil.light_color = m.call(5); soleil.light_energy = lerpf(a[6], b[6], k) * (smoothstep(5.6, 6.2, heure) * smoothstep(20.9, 20.3, heure) if de else smoothstep(0.0, 0.7, fposmod(heure - 20.9, 24.0)) * smoothstep(0.0, 0.5, fposmod(5.6 - heure, 24.0)))
+	ciel.set_shader_parameter("haut", m.call(1)); ciel.set_shader_parameter("bas", m.call(2)); ciel.set_shader_parameter("lueur", m.call(3)); ciel.set_shader_parameter("nuage", m.call(4)); ciel.set_shader_parameter("soleil", dir if de else Vector3(0, -1, 0)); ciel.set_shader_parameter("etoiles", smoothstep(0.8, 1.0, nuit)); ciel.set_shader_parameter("derive", (jour * 24 + heure) * 0.35)
+	env.ambient_light_energy = lerpf(a[7], b[7], k) * (1.0 + nuit * 1.1); env.fog_light_color = m.call(2); env.fog_light_energy = 0.8; RenderingServer.global_shader_parameter_set("nuit", nuit)
+func avancer(dh: float) -> void:
+	var h := heure + dh; if h >= 24.0: jour += 1; h -= 24.0
+	heure = h; _t_ciel += dh; if _t_ciel > 0.03: _t_ciel = 0.0; regler_heure(h)
