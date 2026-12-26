@@ -21,11 +21,11 @@ const SEUILS := [0, 150, 400, 800, 1500]
 const BRANCHES := {
 	"trafic": {"n": "Drogue et trafic", "niv": ["Les bases", "Découpe et emballage 15 % plus rapides, en prison aussi", "+10 % sur les ventes : rue, clubs, techno", "En rupture, les clients partent 20 % moins vite", "+20 % de volume à la coupe, moins de contrôles et de balances"]},
 	"braquage": {"n": "Braquages et action", "niv": ["Les bases", "Serrures et coffres ouverts 15 % plus vite", "Moins de bruit dans les maisons", "+5 secondes avant l’alarme", "Ton sac porte 15 % de plus"]},
-	"conduite": {"n": "Conduite et fuite", "niv": ["Les bases", "Voitures volées 15 % plus vite", "+10 % sur les voitures revendues et les livraisons en voiture", "La police te perd 20 % plus facilement", "Convois et livraisons 40 % moins risqués"]}}
+	"conduite": {"n": "Business, auto et logistique", "niv": ["Les bases", "Voitures volées 15 % plus vite, revendues 10 % plus cher", "L’argent se blanchit 20 % plus vite", "La police te perd 20 % plus facilement, avocat 15 % moins cher", "Convois et livraisons 40 % moins risqués"]}}
 
 # ───── d'où vient l'expérience : [gang au moins, gang au plus, branche, points de spécialité]
 const SOURCES := {
-	"detail": [10, 25, "trafic", 6], "livraison": [10, 25, "trafic", 10], "club": [40, 80, "trafic", 22], "techno": [40, 80, "trafic", 22], "vip": [60, 80, "trafic", 30], "cartel": [60, 80, "trafic", 30], "recette": [50, 50, "trafic", 14], "blanchiment": [60, 60, "trafic", 10],
+	"detail": [10, 25, "trafic", 6], "livraison": [10, 25, "trafic", 10], "club": [40, 80, "trafic", 22], "techno": [40, 80, "trafic", 22], "vip": [60, 80, "trafic", 30], "cartel": [60, 80, "trafic", 30], "recette": [50, 50, "trafic", 14], "blanchiment": [60, 60, "conduite", 16],
 	"taule": [15, 15, "trafic", 10], "maison": [30, 60, "braquage", 28],
 	# gestes : rien pour le gang, un peu pour celui qui les fait
 	"coupe": [0, 0, "trafic", 5], "emballage": [0, 0, "trafic", 2], "serrure": [0, 0, "braquage", 5], "coffre": [0, 0, "braquage", 9], "vol_voiture": [0, 0, "conduite", 10], "voiture_vendue": [0, 0, "conduite", 14], "fuite": [0, 0, "conduite", 22], "semer": [0, 0, "conduite", 18]}
@@ -87,7 +87,9 @@ func bruit(p = "") -> float: return 0.60 if a("braquage", 3, p) else 1.0
 func alarme(L: Array) -> float: return 5.0 if meilleur("braquage", L) >= 4 else 0.0
 func sac(p = "") -> float: return 1.15 if a("braquage", 5, p) else 1.0
 func duree_vol(p = "") -> float: return 0.85 if a("conduite", 2, p) else 1.0
-func livreur(p = "") -> float: return 1.10 if a("conduite", 3, p) else 1.0
+func livreur(p = "") -> float: return 1.10 if a("conduite", 2, p) else 1.0
+func blanchir(p = "") -> float: return 1.20 if a("conduite", 3, p) else 1.0
+func avocat(p = "") -> float: return 0.85 if a("conduite", 4, p) else 1.0
 func fuite(p = "") -> float: return 0.80 if a("conduite", 4, p) else 1.0
 func convoi(p = "") -> float: return 0.60 if a("conduite", 5, p) else 1.0
 

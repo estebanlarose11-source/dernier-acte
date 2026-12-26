@@ -1,0 +1,225 @@
+class_name Vie extends Node3D
+## La rue : circulation, voitures garées, passants, et la police quand elle te cherche. Tout vit autour du joueur et disparaît au loin.
+signal evt(n: String, d: Variant)      # "renverse", "repere", "perdu", "arrete", "sirene"
+const VOIE := 1.95                     # écart à l'axe de la rue, à droite
+const GENS := ["Female_Adult_01", "Male_Adult_05", "Female_Adult_04", "Male_Adult_13", "Business_Male_02", "Female_Adult_08", "Male_Adult_01", "Business_Female_03", "Female_Adult_11", "Male_Adult_18", "Male_Adult_08", "Female_Adult_15"]
+var v: Ville
+var moi := Vector3.ZERO                # où est le joueur
+var auto: Auto                         # la voiture qu'il conduit, ou null
+var circ: Array = []                   # {a, n: carrefour visé, d: direction, v, pts, arret}
+var garees := {}                       # numéro de place -> voiture
+var parties := {}                      # places vidées (voiture volée)
+var gens: Array = []                   # {n: Perso, b: îlot, k: coin visé, s: sens, v, terre, fuit}
+var flics: Array = []                  # {a, but, bloc, perdu, agents}
+var agents: Array = []                 # à pied : {n, x, z, y, yaw, mv}
+var etoiles := 0
+var vus := false                       # la police te voit en ce moment
+var cache := 0.0                       # depuis combien de temps elle t'a perdu
+var prise := 0.0                       # 0 à 1 : l'arrestation en cours
+var der := Vector3.ZERO                # dernier endroit où elle t'a vu
+var fuite := 1.0                       # bonus de spécialité
+var dens := 1.0
+var t := 0.0
+var g := RandomNumberGenerator.new()
+var _t := 0.0
+var _parc: Array = []
+var _pool: Array = []
+
+func _init(ville: Ville) -> void: v = ville; g.randomize(); name = "Vie"
+static func carref(n: Vector2i) -> Vector3: return Vector3(Ville.OX + n.x * Ville.PX, 0, Ville.OZ + n.y * Ville.PZ)
+static func libre(a: Vector2i, d: Vector2i) -> bool:   # peut-on rouler de a vers a + d ?
+	var b := a + d; if b.x < 0 or b.y < 0 or b.x > Ville.NX or b.y > Ville.NZ: return false
+	return a.x in Ville.PONTS if d.y != 0 and mini(a.y, b.y) == Ville.RIV else true
+static func pres(p: Vector3) -> Vector2i: return Vector2i(clampi(roundi((p.x - Ville.OX) / Ville.PX), 0, Ville.NX), clampi(roundi((p.z - Ville.OZ) / Ville.PZ), 0, Ville.NZ))
+static func droite(d: Vector2i) -> Vector3: return Vector3(-d.y, 0, d.x)
+func _nb(q: Array) -> int: return int(q[clampi(Reglages.v.q, 0, 2)] * dens * (0.45 if v.heure < 6.0 else 1.0))
+func dist(p: Vector3) -> float: return Vector2(p.x - moi.x, p.z - moi.z).length()
+
+func pas(dt: float) -> void:
+	t += dt; _t -= dt; if _t <= 0: _t = 0.35; _peupler(); _garer()
+	for c in circ.duplicate(): _rouler(c, dt)
+	for q in gens.duplicate(): _marcher(q, dt)
+	_police(dt)
+
+# ───── circulation
+func _peupler() -> void:
+	if not Dehors.dedans(moi.x, moi.z):
+		for c in circ: c.a.queue_free()
+		for q in gens: q.n.queue_free()
+		circ.clear(); gens.clear(); return
+	if circ.size() < _nb([9, 14, 18]): _naitre(g.randf_range(95, 190) if circ.size() > 5 else g.randf_range(45, 170))
+	var j := _nb([7, 12, 16]); if v.heure > 22.5 or v.heure < 6.5: j = j / 2
+	for i in 2: if gens.size() < j: _passant()
+func _naitre(loin: float) -> void:
+	var a := g.randf() * TAU; var p := moi + Vector3(sin(a), 0, cos(a)) * loin; var n := pres(p); var D := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)].filter(func(d): return libre(n, d)); if D.is_empty(): return
+	var d: Vector2i = D[g.randi() % D.size()]; var L := Ville.PX if d.x else Ville.PZ; var q := carref(n) + Vector3(d.x, 0, d.y) * g.randf_range(12, L - 14) + droite(d) * VOIE
+	if dist(q) < 40 or circ.any(func(c): return c.a.position.distance_to(q) < 14) or flics.any(func(c): return c.a.position.distance_to(q) < 14): return
+	var riche := Ville.ilot(q.x, q.z) in ["V", "T"]; var m: String = "taxi" if g.randf() < 0.10 else Auto.au_hasard(riche, g); var au := Auto.new(m, Color(Auto.TEINTES[g.randi() % Auto.TEINTES.size()])); add_child(au); au.poser(q + Vector3(0, 0.02, 0), atan2(d.x, d.y)); au.eclairer(v.nuit > 0.4)
+	circ.append({"a": au, "n": n + d, "d": d, "v": 7.0, "vm": g.randf_range(8.5, 12.0), "suite": Vector2i.ZERO, "arret": 0.0, "peur": 0.0})
+func _oter(c: Dictionary) -> void: circ.erase(c); c.a.queue_free()
+## feux invisibles : un axe passe, puis l'autre, décalés d'un carrefour à l'autre
+func feu(n: Vector2i, d: Vector2i) -> bool: var k := fposmod(t + (n.x * 5 + n.y * 7) % 18, 18.0); return k < 8.0 if d.x != 0 else (k > 9.0 and k < 17.0)
+func _rouler(c: Dictionary, dt: float) -> void:
+	var a: Auto = c.a; var e := dist(a.position); if e > 250 or a.volee: circ.erase(c); if not a.volee: a.queue_free()
+	if not circ.has(c): return
+	var but := carref(c.n); var d := Vector3(c.d.x, 0, c.d.y); var reste: float = (but - a.position).dot(d); var vv: float = c.vm * (1.35 if c.peur > 0 else 1.0); c.peur = maxf(0, c.peur - dt)
+	if c.suite == Vector2i.ZERO:
+		var D := [c.d, c.d, Vector2i(c.d.y, -c.d.x), Vector2i(-c.d.y, c.d.x)].filter(func(q): return libre(c.n, q)); c.suite = D[g.randi() % D.size()] if D.size() else -c.d
+	var tourne: bool = c.suite != c.d; if reste < 24 and tourne: vv = minf(vv, 5.2)
+	if reste > 7.0 and reste < 20.0 and not feu(c.n, c.d) and c.peur <= 0: vv = clampf((reste - 8.5) * 0.9, 0, vv)
+	if reste < (5.8 if tourne else 0.0): c.d = c.suite; c.n += c.d; c.suite = Vector2i.ZERO; d = Vector3(c.d.x, 0, c.d.y); but = carref(c.n)
+	# ce qu'il y a devant
+	var f := a.avant(); var L := 4.0 + a.vit.length() * 1.1
+	for o in circ: if o != c and e < 160: vv = _devant(a, f, o.a.position, o.a.avant(), L, vv)
+	for o in flics: if o.a.sirene and o.a.position.distance_to(a.position) < 34: vv = minf(vv, 3.0)
+	if auto: vv = _devant(a, f, auto.position, auto.avant(), L, vv)
+	elif e < 14: vv = _devant(a, f, moi, f, L, vv, 1.3)
+	if e < 45: for q in gens: if q.terre <= 0: vv = _devant(a, f, q.n.position, f, L, vv, 1.1)
+	if vv < 0.3 and c.arret < 40: c.arret += dt
+	else: c.arret = 0.0
+	if c.arret > 9 and e > 60: _oter(c); return
+	if c.arret > 3 and c.arret - dt <= 3 and auto and e < 16: evt.emit("klaxon", a.position)
+	c.v = move_toward(c.v, vv, dt * (3.4 if vv > c.v else 9.0))
+	# viser un point devant, sur sa voie
+	var base := but - d * ((but - a.position).dot(d)); var ligne := base + droite(c.d) * VOIE; var cible := ligne + d * clampf(3.5 + c.v * 0.45, 4, 8); var veut := atan2(cible.x - a.position.x, cible.z - a.position.z)
+	var cap := a.cap + clampf(wrapf(veut - a.cap, -PI, PI), -dt * (0.25 + c.v * 0.30), dt * (0.25 + c.v * 0.30)); var p = a.position + Vector3(sin(cap), 0, cos(cap)) * c.v * dt + Vector3(a.elan.x, 0, a.elan.y) * dt; a.elan *= exp(-dt * 3)
+	if a.elan.length() > 2.5: c.peur = 8.0
+	p.y = Ville.sol(p.x, p.z) + 0.02; a.suivre(p, wrapf(cap, -PI, PI), c.v, dt); a.eclairer(v.nuit > 0.4)
+func _devant(a: Auto, f: Vector3, p: Vector3, fo: Vector3, L: float, vv: float, large := 1.7) -> float:
+	var r := p - a.position; r.y = 0; var z := r.dot(f); if z < 0.5 or z > L + 5.0 or f.dot(fo) < -0.5: return vv
+	return minf(vv, maxf(0.0, (z - 6.0) * 0.9)) if absf(r.x * f.z - r.z * f.x) < large else vv
+
+# ───── voitures garées : toujours les mêmes à la même place, le même jour
+func _garer() -> void:
+	if _parc.size() != v.places.size(): _parc = v.places
+	var mx := _nb([14, 22, 30]); var cx := Ville.col(moi.x); var cz := Ville.rang(moi.z)
+	for k in garees.keys():
+		var a = garees[k]; if not is_instance_valid(a) or a.volee: parties[k] = true; garees.erase(k); continue
+		if dist(a.position) > 135: a.queue_free(); garees.erase(k)
+	if garees.size() >= mx: return
+	var n := 0
+	for i in _parc.size():
+		var q: Array = _parc[i]; if absi(q[3].x - cx) > 1 or absi(q[3].y - cz) > 1 or garees.has(i) or parties.has(i): continue
+		var h := hash("%d-%d" % [i, v.jour]); if h % 100 > 38 or dist(Vector3(q[0], 0, q[1])) > 105: continue
+		if dist(Vector3(q[0], 0, q[1])) < 22 and t > 3.0 and n == 0 and garees.size() > 4: continue   # pas sous les yeux du joueur
+		var r := RandomNumberGenerator.new(); r.seed = h; var a := Auto.new(Auto.au_hasard(Ville.ilot(q[0], q[1]) in ["V", "T"], r), Color(Auto.TEINTES[r.randi() % Auto.TEINTES.size()])); add_child(a); a.poser(Vector3(q[0], 0.02, q[1]), q[2]); garees[i] = a; n += 1
+		if n >= (3 if t > 3.0 else 40) or garees.size() >= mx: return
+func autos() -> Array: return garees.values().filter(func(a): return is_instance_valid(a)) + circ.map(func(c): return c.a)
+
+# ───── passants : ils font le tour de leur pâté de maisons
+func _coin(b: Vector2i, k: int) -> Vector3: var c := Ville.centre(b.x, b.y); return c + Vector3([1, 1, -1, -1][k % 4] * 34.4, 0.13, [1, -1, -1, 1][k % 4] * 23.3)
+func _passant() -> void:
+	var b := Vector2i(Ville.col(moi.x) + g.randi_range(-1, 1), Ville.rang(moi.z) + g.randi_range(-1, 1)); if b.x < 0 or b.y < 0 or b.x >= Ville.NX or b.y >= Ville.NZ or b.y == Ville.RIV: return
+	var k := g.randi() % 4; var s := 1 if g.randf() < 0.5 else -1; var p := _coin(b, k).lerp(_coin(b, k + s + 4), g.randf()); var e := dist(p); if e < (28.0 if t > 3 else 5.0) or e > 90: return
+	var n: Perso = _pool.pop_back() if _pool.size() > 5 else null
+	if not n: n = Perso.new(GENS[g.randi() % GENS.size()]); n.equiper(null); add_child(n)
+	n.visible = true; n.position = p; gens.append({"n": n, "b": b, "k": (k + s + 4) % 4, "s": s, "v": g.randf_range(1.05, 1.5), "terre": 0.0, "fuit": 0.0, "yaw": 0.0, "dec": g.randf_range(-0.6, 0.6), "tel": g.randf() < 0.0, "id": g.randi()})
+func _ranger(q: Dictionary) -> void: gens.erase(q); q.n.visible = false; _pool.append(q.n)
+func _marcher(q: Dictionary, dt: float) -> void:
+	var n: Perso = q.n; var e := dist(n.position); if e > 105: _ranger(q); return
+	var p := n.position
+	if q.terre > 0:
+		q.terre -= dt; n.vivre({"x": p.x, "y": Ville.sol(p.x, p.z), "z": p.z, "yaw": q.yaw, "an": "lie", "mv": 0.0}, dt, false); if q.terre <= 0: q.fuit = 12.0
+		return
+	var but := _coin(q.b, q.k) + Vector3(q.dec, 0, q.dec); var vm: float = q.v
+	if q.fuit > 0: q.fuit -= dt; vm = 4.4
+	var d := Vector3(but.x - p.x, 0, but.z - p.z); if d.length() < 0.7: q.k = (q.k + q.s + 4) % 4; return
+	d = d.normalized(); q.yaw = lerp_angle(q.yaw, atan2(d.x, d.z), 1 - exp(-dt * 6)); p += Vector3(sin(q.yaw), 0, cos(q.yaw)) * vm * dt
+	if auto and e < 9 and auto.vit.length() > 3.0:
+		var r := p - auto.position; var f := auto.avant(); var z := r.dot(f); var l := r.x * f.z - r.z * f.x
+		if absf(z) < auto.t().z / 2 + 0.35 and absf(l) < auto.t().x / 2 + 0.25: q.terre = 9.0; p += Vector3(auto.vit.x, 0, auto.vit.y) * 0.12; evt.emit("renverse", {"v": auto.vit.length(), "p": p})
+		elif z * signf(auto.vit.dot(Vector2(f.x, f.z))) > 0 and absf(l) < 2.4: p += Vector3(f.z, 0, -f.x) * signf(l) * dt * 4.0
+	var loin := e > 45
+	if loin and (Engine.get_process_frames() + q.id) % 3: n.position = Vector3(p.x, n.position.y, p.z); return
+	n.vivre({"x": p.x, "y": lerpf(n.position.y, Ville.sol(p.x, p.z), 0.3), "z": p.z, "yaw": q.yaw, "an": "", "mv": vm}, dt * (3.0 if loin else 1.0), loin)
+func effrayer(p: Vector3, r: float) -> void: for q in gens: if q.n.position.distance_to(p) < r: q.fuit = maxf(q.fuit, 7.0)
+## quelqu'un a-t-il vu ? (passant debout, à portée, sans mur entre)
+func temoin(p: Vector3, r := 26.0) -> bool:
+	for q in gens: if q.terre <= 0 and q.n.position.distance_to(p) < r * (0.6 if v.nuit > 0.7 else 1.0) and _voit(q.n.position + Vector3.UP * 1.6, p + Vector3.UP * 1.2): return true
+	return false
+func _voit(a: Vector3, b: Vector3) -> bool: var q := PhysicsRayQueryParameters3D.create(a, b, 1); return get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+
+# ───── police
+func chercher(n: int) -> void:   # au moins n étoiles
+	if n > etoiles: evt.emit("repere", n)
+	etoiles = clampi(maxi(etoiles, n), 0, 5); cache = 0.0; der = moi
+func calmer() -> void:
+	etoiles = 0; prise = 0; vus = false; cache = 0
+	for f in flics: f.a.queue_free()
+	for q in agents: q.n.queue_free()
+	flics.clear(); agents.clear()
+func temps_fuite() -> float: return (13.0 + 6.0 * etoiles) * fuite * (1.0 - 0.5 * (Auto.puissance(auto.modele) if auto else 0.0))
+func _police(dt: float) -> void:
+	for f in flics: f.a.sirene = etoiles > 0; f.a.gyro(t)
+	if etoiles == 0:
+		for f in flics.duplicate():
+			if dist(f.a.position) > 120: f.a.queue_free(); flics.erase(f)
+			else: _conduire_flic(f, dt, f.a.position + f.a.avant() * 60.0, 7.0)
+		for q in agents: q.n.queue_free()
+		agents.clear(); return
+	var nb := [0, 1, 2, 3, 4, 5][etoiles] as int; if flics.size() < nb: _arriver()
+	vus = false; var oeil := moi + Vector3.UP * 1.3; var porte := 58.0 * (0.75 if v.nuit > 0.7 and not (auto and auto.phares) else 1.0)
+	for f in flics:
+		var a: Auto = f.a; var e := dist(a.position); var voit := e < porte and _voit(a.position + Vector3.UP * 1.5, oeil); if voit: vus = true; der = moi
+		var but := der if voit and e < 48 else _chemin(a, der); var vm := 30.0 + etoiles * 2.0
+		if voit and not auto and e < 13: vm = 0.0
+		elif voit and auto and e < 12: vm = maxf(8.0, auto.vit.length() + 4.0)
+		_conduire_flic(f, dt, but, vm)
+		if voit and e < 17 and (not auto or auto.vit.length() < 2.0) and f.agents < 2 and agents.size() < 6: _descendre(f)
+		if e > 210: f.perdu += dt
+		else: f.perdu = 0.0
+		if f.perdu > 4.0: _placer(f)
+	for q in agents.duplicate(): _courir(q, dt)
+	if vus: cache = 0.0
+	else: cache += dt
+	if cache > temps_fuite(): var n := etoiles; calmer(); evt.emit("perdu", n); return
+	var tient := agents.any(func(q): return dist(q.n.position) < 2.0) and (not auto or auto.vit.length() < 2.5); prise = clampf(prise + (dt / 1.7 if tient else -dt * 0.6), 0, 1); if prise >= 1.0: prise = 0.0; evt.emit("arrete", etoiles)
+func _arriver() -> void:
+	var a := Auto.new("police"); add_child(a); a.lisse = 1.25; var f := {"a": a, "bloc": 0.0, "rec": 0.0, "perdu": 0.0, "agents": 0}; flics.append(f); _placer(f); evt.emit("sirene", a.position)
+func _placer(f: Dictionary) -> void:   # au bout d'une rue, hors de vue
+	f.perdu = 0.0; f.agents = 0
+	if not Dehors.dedans(moi.x, moi.z):
+		var ang := g.randf() * TAU; for i in 12: var p := moi + Vector3(sin(ang + i), 0, cos(ang + i)) * 130.0; var r := Dehors.route(p.x, p.z, 60.0); if r: f.a.poser(Vector3(p.x, r[1], p.z), r[4]); return
+		f.a.poser(moi + Vector3(130, 0, 0), 0); return
+	for i in 24:
+		var an := g.randf() * TAU; var n := pres(moi + Vector3(sin(an), 0, cos(an)) * g.randf_range(110, 165)); var p := carref(n); if dist(p) < 80 or flics.any(func(o): return o != f and o.a.position.distance_to(p) < 12): continue
+		if i < 16 and dist(p) < 140 and _voit(p + Vector3.UP * 1.5, moi + Vector3.UP * 1.5): continue
+		f.a.poser(p + Vector3(0, 0.02, 0), atan2(moi.x - p.x, moi.z - p.z)); return
+## de carrefour en carrefour vers le but
+func _chemin(a: Auto, but: Vector3) -> Vector3:
+	if not Dehors.dedans(a.position.x, a.position.z) or not Dehors.dedans(but.x, but.z):
+		return but
+	var p := a.position; var u := absf(fposmod(p.x - Ville.OX + 42.0, 84.0) - 42.0); var w := absf(fposmod(p.z - Ville.OZ + 31.0, 62.0) - 31.0); var n := pres(p); var c := carref(n); var ici := u < 9.0 and w < 9.0
+	if not ici and (u < 9.0 or w < 9.0):   # au milieu d'une rue : vers le bout le plus proche du but
+		var d := Vector2i(0, 1) if u < w else Vector2i(1, 0); var A := Vector2i(n.x, int(floor((p.z - Ville.OZ) / 62.0))) if u < w else Vector2i(int(floor((p.x - Ville.OX) / 84.0)), n.y); var B := A + d; var ca := carref(A); var cb := carref(B); var lb := but - ca
+		if (absf(but.x - ca.x) if u < w else absf(but.z - ca.z)) < 9.0 and (lb.z if u < w else lb.x) > 0 and (lb.z if u < w else lb.x) < (62.0 if u < w else 84.0): return but
+		var sa := ca.distance_to(but) + ca.distance_to(p); var sb := cb.distance_to(but) + cb.distance_to(p); return (cb if sb < sa else ca) if libre(A, d) else ca
+	if not ici: return c
+	var m := 1e9; var r := but
+	for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		if not libre(n, d): continue
+		var q := carref(n + d); var e := absf(q.x - but.x) + absf(q.z - but.z) - a.avant().dot((q - p).normalized()) * 14.0; if e < m: m = e; r = q
+	return r if c.distance_to(but) > 30 else but
+func _conduire_flic(f: Dictionary, dt: float, but: Vector3, vm: float) -> void:
+	var a: Auto = f.a; var d := but - a.position; d.y = 0; var ec := wrapf(atan2(d.x, d.z) - a.cap, -PI, PI); var s := a.vit.length(); var vir := absf(ec); a.frein_main = false
+	if f.rec > 0: f.rec -= dt; a.gaz = 0; a.frein = 1.0; a.volant = -signf(ec); a.conduire(dt); return
+	var veut := minf(vm, lerpf(vm, 7.5, clampf(vir / 0.9, 0, 1))); if d.length() < 30 and vm > 12 and dist(but) > 20: veut = minf(veut, maxf(9.0, d.length() * 0.85))
+	a.volant = clampf(ec * 2.2, -1, 1); a.gaz = clampf((veut - s) * 0.5, 0, 1); a.frein = clampf((s - veut) * 0.25, 0, 1) if s > veut + 1.0 else 0.0; if vm <= 0.1: a.frein = 1.0 if s > 0.4 else 0.0; a.gaz = 0.0
+	a.eclairer(v.nuit > 0.4); a.conduire(dt); f.bloc = f.bloc + dt if s < 0.8 and vm > 3 else 0.0; if f.bloc > 1.1: f.bloc = 0.0; f.rec = 1.1
+func _descendre(f: Dictionary) -> void:
+	f.agents += 1; var n := Perso.new(["Police_Male_02", "Police_Female_01", "Police_Male_07"][g.randi() % 3]); n.equiper(null); add_child(n); var a: Auto = f.a; var p := a.position + Basis(Vector3.UP, a.cap) * Vector3(1.5 * (1 if f.agents == 1 else -1), 0, 0.4); n.position = p; agents.append({"n": n, "yaw": a.cap, "f": f, "bloc": 0.0, "der": p, "sens": 1.0})
+func _courir(q: Dictionary, dt: float) -> void:
+	var n: Perso = q.n; var p := n.position; var e := dist(p)
+	if e > 75 or auto and auto.vit.length() > 6.0 and e > 9: q.f.agents = maxi(0, q.f.agents - 1); n.queue_free(); agents.erase(q); return
+	var but := moi if vus else der; var d := Vector3(but.x - p.x, 0, but.z - p.z); var l := d.length(); var veut := atan2(d.x, d.z)
+	var vm := 0.0 if l < 1.3 else (5.0 if l > 3 else 3.6); q.bloc -= dt
+	if vm > 0:   # contourner : le premier passage libre, d'abord du côté déjà choisi
+		var E := get_world_3d().direct_space_state; var libre_ := false; var c := p + Vector3.UP * 0.7
+		for k in ([0.0, 0.6, 1.2, 1.75, 2.3, -0.6, -1.2, -1.75] if q.bloc <= 0 else [0.9, 0.45, 1.35, 1.8, 2.3]):
+			var h: float = veut + k * q.sens; var o := c + Vector3(sin(h), 0, cos(h)) * minf(1.1, l); if not E.intersect_ray(PhysicsRayQueryParameters3D.create(c, o, 17)).is_empty(): continue
+			if k < 0: q.sens = -q.sens
+			if absf(k) > 0.5 and q.bloc <= 0: q.bloc = 0.7
+			veut = h; libre_ = true; break
+		q.yaw = lerp_angle(q.yaw, veut, 1 - exp(-dt * 12)); if libre_: p += Vector3(sin(veut), 0, cos(veut)) * vm * dt
+	else: q.yaw = lerp_angle(q.yaw, veut, 1 - exp(-dt * 7))
+	n.vivre({"x": p.x, "y": lerpf(p.y, Ville.sol(p.x, p.z), 0.3), "z": p.z, "yaw": q.yaw, "an": "", "mv": vm}, dt, false)

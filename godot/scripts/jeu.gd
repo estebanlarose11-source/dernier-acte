@@ -115,8 +115,9 @@ func _regarde(dt: float) -> void:   # arrêté : on regarde la suite par-dessus 
 func rentrer(res: Dictionary) -> void: var b := Campagne.encaisser(res); b.defis = res.get("defis", []); b.t = res.get("t", 0.0); voyage.emit("planque", "planque", {"ou": "voiture", "bilan": b})
 
 # ───── les postes de la planque : la caméra se pose devant, le menu s'ouvre à droite
-const VUES := {"briefing": [-0.45, 1.78, -2.55, 0.0, 0.0], "debrief": [3.75, 1.78, -2.95, 0.0, 0.0], "canape": [-5.6, 1.55, 3.4, 78.0, -14.0], "plan": [-0.45, 1.78, -2.55, 0.0, 0.0], "equipe": [3.75, 1.78, -2.95, 0.0, 0.0], "pixel": [-5.75, 1.62, -3.85, 90.0, -6.0], "telephone": [-1.05, 1.42, 3.75, 180.0, -12.0], "argent": [0.75, 1.25, 3.45, 180.0, -5.0], "bijoux": [2.70, 1.35, 3.25, 180.0, -5.0], "etabli": [9.9, 1.62, -0.55, -90.0, -9.0], "armes": [12.0, 1.72, -2.75, 0.0, 0.0], "voiture": [10.9, 1.45, 4.6, 8.0, -7.0], "penderie": [-5.0, 1.62, 3.35, 180.0, -6.0], "bilan": [4.6, 1.8, 2.6, 62.0, -5.0]}
+const VUES := {"reserve": [6.2, 1.7, -2.9, 0.2, -0.12], "briefing": [-0.45, 1.78, -2.55, 0.0, 0.0], "debrief": [3.75, 1.78, -2.95, 0.0, 0.0], "canape": [-5.6, 1.55, 3.4, 78.0, -14.0], "plan": [-0.45, 1.78, -2.55, 0.0, 0.0], "equipe": [3.75, 1.78, -2.95, 0.0, 0.0], "pixel": [-5.75, 1.62, -3.85, 90.0, -6.0], "telephone": [-1.05, 1.42, 3.75, 180.0, -12.0], "argent": [0.75, 1.25, 3.45, 180.0, -5.0], "bijoux": [2.70, 1.35, 3.25, 180.0, -5.0], "etabli": [9.9, 1.62, -0.55, -90.0, -9.0], "armes": [12.0, 1.72, -2.75, 0.0, 0.0], "voiture": [10.9, 1.45, 4.6, 8.0, -7.0], "penderie": [-5.0, 1.62, 3.35, 180.0, -6.0], "bilan": [4.6, 1.8, 2.6, 62.0, -5.0]}
 func bureau(k: String, x = null) -> void:
+	if k == "ville": voyage.emit("ville", "ville", {"ou": "planque"}); return
 	if k == "sortie" or k == "plan" and Reseau.role == "invite": partir(); return
 	if ouvre == "": vise0 = j.cam.global_transform; camT.global_transform = vise0; camT.fov = j.cam.fov; viseT = 0.0
 	else: vise0 = camT.global_transform; viseT = 0.0

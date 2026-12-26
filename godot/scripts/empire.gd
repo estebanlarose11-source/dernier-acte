@@ -194,7 +194,7 @@ func _club(id: String) -> void:   # le barman de confiance vend pour toi quand l
 
 # ───── commerces et blanchiment
 func ouvert(id: String) -> bool: var c: Dictionary = COMMERCES[id]; var h: float = V().heure; return h >= c.de and h < c.a or c.a > 24 and h < c.a - 24
-func vitesse(id: String) -> float: return COMMERCES[id].h * AMELIO[V().commerces[id].niv][2] * (1.5 if Progression.acces("blanchir_max") else 1.0)
+func vitesse(id: String) -> float: return COMMERCES[id].h * Progression.blanchir() * AMELIO[V().commerces[id].niv][2] * (1.5 if Progression.acces("blanchir_max") else 1.0)
 func plafond(id: String) -> float: return COMMERCES[id].max * AMELIO[V().commerces[id].niv][2] * (1.5 if Progression.acces("blanchir_max") else 1.0)
 func a_moi() -> int: return V().commerces.values().filter(func(c): return c.a_moi).size()
 func bloque_commerce() -> String:
@@ -253,7 +253,7 @@ func amende(etoiles: int) -> float: return roundf(clampf(Campagne.C.argent * 0.0
 func peine(etoiles: int) -> int: return clampi(2 + etoiles * 2 + V().casier / 2, 3, 14)   # en jours
 func saisir(qui = "") -> Dictionary:   # ce qu'on a sur soi : la drogue part, un peu d'argent aussi, on garde de quoi repartir
 	var v := V(); var g := total(v.sac); v.sac = {}; var x := roundf(clampf((Campagne.C.argent - 400.0) * 0.06, 0, 15000)); Campagne.C.argent -= x; v.casier += 1; return {"doses": g, "argent": x}
-func honoraires() -> float: var p = V().prison; return roundf((250.0 + 160.0 * (p.reste if p else 3) + 60.0 * V().casier) * (1.0 + clampf(Campagne.C.gagne / 400000.0, 0, 9)) * (0.8 if Progression.acces("avocat") else 1.0))
+func honoraires() -> float: var p = V().prison; return roundf((250.0 + 160.0 * (p.reste if p else 3) + 60.0 * V().casier) * (1.0 + clampf(Campagne.C.gagne / 400000.0, 0, 9)) * (0.8 if Progression.acces("avocat") else 1.0) * Progression.avocat())
 
 # ───── contrats VIP : une livraison de nuit, à forte marge (palier 5)
 const VIP := ["Un joueur de football", "Un animateur de télé", "Une héritière", "Un ministre, dit-on", "Un DJ en tournée", "Un acteur"]
@@ -275,6 +275,14 @@ func acheter_fourn(q: float) -> bool:
 	q = minf(q, minf(fourn_reste(), place())); if q < 1 or not payer(q * FOURN[1], false, "sale"): return false
 	var f: Dictionary = V().fourn; if f.jour != V().jour: f.jour = V().jour; f.g = 0.0
 	f.g += q; melanger(V().drogue, "cocaine", q, FOURN[2]); Campagne.garder(); return true
+## le semi-grossiste du quartier : de quoi commencer, cher et moyen, en petite quantité chaque jour
+const NADIR := {"herbe": 200.0, "ecstasy": 80.0, "cocaine": 15.0}
+func prix_nadir(d: String) -> float: return DROGUES[d].prix * 0.55
+func reste_nadir(d: String) -> float: var n: Dictionary = V().get_or_add("nadir", {"jour": 0}); return NADIR[d] if n.jour != V().jour else NADIR[d] - n.get(d, 0.0)
+func acheter_nadir(d: String, q: float, D: Dictionary) -> bool:
+	q = minf(q, reste_nadir(d)); if q < 1 or not payer(roundf(q * prix_nadir(d)), false, "sale"): return false
+	var n: Dictionary = V().nadir; if n.jour != V().jour: V().nadir = {"jour": V().jour}; n = V().nadir
+	n[d] = n.get(d, 0.0) + q; melanger(D, d, q, 0.52); Campagne.garder(); return true
 ## un codétenu content parle : une adresse riche, un acheteur, ou un coin à prendre
 const TUYAUX := {"villa": "« La villa des Hauts, volet gauche. Ils sont au ski. »", "acheteur": "« Dis que tu viens de ma part : on te reprendra tes bijoux 10 % plus cher. »", "coin": "« La bande du Canal se dispute. C’est le moment d’y aller. »"}
 func tuyau(qui: String) -> String:

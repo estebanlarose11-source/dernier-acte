@@ -27,6 +27,8 @@ func actions() -> Array:
 	_a("telephone", P.telephone, "Appeler le bijoutier" if Campagne.pieces() else "Téléphoner", 0.12, 1.6); _a("argent", P.argent, "Coffre-fort   %s" % Campagne.gros(C.argent), 0.12, 1.4); _a("bijoux", P.bijoux, "Coffre à bijoux   %d / %d" % [Campagne.pieces(), int(Campagne.val("ecrins"))], 0.12, 1.4)
 	_a("etabli", P.etabli, "Outils et sacs", 0.12, 2.0); _a("armes", P.armes, "Arsenal", 0.12, 2.1); _a("penderie", P.penderie, "Tenues, masques et talents" if C.points else "Tenues et masques", 0.12, 1.6); _a("voiture", P.voiture, "La voiture", 0.12, 2.2)
 	_a("canape", [-7.3, 0, 2.7], "Dormir jusqu’à %s" % Empire.prochain()[1], 0.12, 1.6)
+	if not Reseau.actif(): _a("ville", [7.0, 0, 5.2], "Sortir en ville", 0.5, 1.7)
+	_a("reserve", [7.0, 0, -4.4], "La réserve : %d doses" % int(Empire.total(Empire.V().drogue)), 0.12, 1.6)
 	var m := Campagne.manque() if Reseau.role != "invite" else "C’est l’hôte qui donne le départ"; _a("sortie", P.sortie, "Partir%s : " % (" à %d" % Reseau.nb() if Reseau.nb() > 1 else "") + Campagne.LIEUX[C.cible].n if m == "" else m, 0.9 if m == "" else 0.3, 2.3)
 	_r.sort_custom(func(a, b): return a.d < b.d); return _r
 func faire(id: String) -> void: E("bureau", id)
@@ -46,6 +48,6 @@ static func conseil() -> String:   # l'amélioration la moins chère qu'on peut 
 	return b
 func reperes() -> Array:
 	var P: Dictionary = Carte.d.points; var r := []
-	for q in [["canape", "Dormir", [-8.4, 0, 2.7], 1.3], ["plan", "Le plan", [-1.7, 0, -5.6], 2.75], ["equipe", "L’équipe", [2.75, 0, -5.6], 2.75], ["pixel", "Pixel", [-8.4, 0, -3.0], 2.0], ["telephone", "Téléphone", [-0.42, 0, 5.6], 1.3], ["argent", "Argent", [1.68, 0, 5.4], 2.0], ["bijoux", "Bijoux", [3.72, 0, 5.4], 2.0], ["etabli", "Établi", [12.4, 0, -1.4], 1.6], ["armes", "Arsenal", [10.7, 0, -5.7], 2.4], ["penderie", "Penderie", [-4.2, 0, 5.4], 1.5], ["voiture", "Voiture", [9.6, 0, -0.6], 1.7], ["sortie", "Sortir", P.sortie, 2.2]]:
+	for q in [["ville", "Sortir en ville", [7.0, 0, 5.9], 1.9], ["reserve", "Réserve", [7.0, 0, -5.5], 1.6], ["canape", "Dormir", [-8.4, 0, 2.7], 1.3], ["plan", "Le plan", [-1.7, 0, -5.6], 2.75], ["equipe", "L’équipe", [2.75, 0, -5.6], 2.75], ["pixel", "Pixel", [-8.4, 0, -3.0], 2.0], ["telephone", "Téléphone", [-0.42, 0, 5.6], 1.3], ["argent", "Argent", [1.68, 0, 5.4], 2.0], ["bijoux", "Bijoux", [3.72, 0, 5.4], 2.0], ["etabli", "Établi", [12.4, 0, -1.4], 1.6], ["armes", "Arsenal", [10.7, 0, -5.7], 2.4], ["penderie", "Penderie", [-4.2, 0, 5.4], 1.5], ["voiture", "Voiture", [9.6, 0, -0.6], 1.7], ["sortie", "Sortir", P.sortie, 2.2]]:
 		r.append([q[2], q[1], "or" if q[0] in ["plan", "sortie"] else "clair", q[3]])
 	return r

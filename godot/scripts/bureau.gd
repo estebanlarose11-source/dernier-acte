@@ -25,7 +25,8 @@ func _page(titre: String, sous := "") -> VBoxContainer:
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 9); v.custom_minimum_size.x = L - 20; sc.add_child(v)
 	if sous: m._txt(v, sous, 22, Hud.T3, Color(Hud.IVOIRE, 0.82), L - 20)
 	return v
-func _pied(L2: Array) -> void:   # boutons du bas : [texte, action, actif]
+func _pied(L2: Array) -> void:
+	# boutons du bas : [texte, action, actif]
 	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 12); m.racine.add_child(h); h.anchor_left = 1; h.anchor_right = 1; h.anchor_top = 1; h.anchor_bottom = 1; h.offset_left = -L - 40; h.offset_right = -50; h.offset_top = -92; h.offset_bottom = -34; var un: Button = null
 	for q in L2 + [["Fermer  (Échap)", m.jeu.fermer_bureau, true]]: var b := m._bouton(h, q[0], q[1], 26); b.disabled = not q[2]; if not un and q[2]: un = b
 	if un: m._premier(un)
@@ -33,7 +34,8 @@ func _boite(p: Node, c := Color(1, 0.95, 0.85, 0.05)) -> VBoxContainer:
 	var a := PanelContainer.new(); var s := StyleBoxFlat.new(); s.bg_color = c; s.content_margin_left = 20; s.content_margin_right = 20; s.content_margin_top = 13; s.content_margin_bottom = 14; a.add_theme_stylebox_override("panel", s); p.add_child(a); a.size_flags_horizontal = Control.SIZE_EXPAND_FILL; var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 5); a.add_child(v); return v
 func _ligne(p: Node) -> HBoxContainer: var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 14); p.add_child(h); return h
 func _etire(l: Control) -> void: l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-func _achat(p: Node, t: String, prix: float, f: Callable) -> Button:   # bouton doré : le prix, ou ce qui manque
+func _achat(p: Node, t: String, prix: float, f: Callable) -> Button:
+	# bouton doré : le prix, ou ce qui manque
 	var ok: bool = Campagne.C.argent >= prix; var b := Button.new(); b.text = "%s   %s" % [t, Campagne.gros(prix)]; b.add_theme_font_override("font", Hud.T2); b.add_theme_font_size_override("font_size", 23); b.disabled = not ok; b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	if ok: for q in [["normal", 0.88], ["hover", 1.0], ["pressed", 0.7]]: var s := StyleBoxFlat.new(); s.bg_color = Color(Hud.OR, 1).darkened(1 - q[1]); s.content_margin_left = 20; s.content_margin_right = 20; s.content_margin_top = 9; s.content_margin_bottom = 9; b.add_theme_stylebox_override(q[0], s)
 	if ok: for q in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]: b.add_theme_color_override(q, Color("10131f"))
@@ -53,7 +55,8 @@ func _titre(p: Node, t: String, d := "") -> void:
 static func _rang(n: int) -> String: return "Palier %d du gang : %s" % [n + 1, Campagne.RANGS[n][0]]
 func _barre(p: Node, x: float, c := Hud.OR) -> void:
 	var f := ColorRect.new(); f.color = Color(Hud.IVOIRE, 0.14); f.custom_minimum_size = Vector2(0, 12); f.size_flags_horizontal = Control.SIZE_EXPAND_FILL; p.add_child(f); var b := ColorRect.new(); b.color = c; f.add_child(b); b.anchor_right = clampf(x, 0, 1); b.anchor_bottom = 1
-func _carte(p: Node, titre: String, txt: String, actif: bool, f: Callable, grise := "", haut := 118.0) -> void:   # une des trois cartes d'un choix
+func _carte(p: Node, titre: String, txt: String, actif: bool, f: Callable, grise := "", haut := 118.0) -> void:
+	# une des trois cartes d'un choix
 	var b := Button.new(); b.toggle_mode = true; b.set_pressed_no_signal(actif); b.disabled = grise != ""; b.custom_minimum_size = Vector2((L - 20 - 20) / 3, haut); b.clip_contents = true; p.add_child(b); var v := VBoxContainer.new(); v.mouse_filter = Control.MOUSE_FILTER_IGNORE; v.add_theme_constant_override("separation", 1); b.add_child(v); v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); v.offset_left = 16; v.offset_right = -10; v.offset_top = 9; var c := Color("10131f") if actif else (Color(Hud.IVOIRE, 0.62) if grise else Hud.IVOIRE); m._txt(v, titre, 25, Hud.T2, c); m._txt(v, grise if grise else txt, 18, Hud.T3, Color(c, c.a * 0.85), (L - 40) / 3 - 28); b.pressed.connect(func(): m.jeu.sons.jouer("clic"); f.call())
 static func etoiles(n: int, t := 5) -> String: return "★".repeat(n) + "☆".repeat(t - n)
 
@@ -161,7 +164,8 @@ func _penderie() -> void:
 			var T: Dictionary = q[2][k]; var a: bool = k in C[q[1]]; var pr := "" if a else "\nAcheter : " + Campagne.eur(T.prix)
 			_carte(g, T.n, T.d + pr, C[q[0]] == k, func(): var neuf: bool = not k in C[q[1]]; if Campagne.habiller(q[0], k): m.jeu.sons.jouer("ok" if neuf else "zip"); refaire(), T.d + "\nIl te faut " + Campagne.eur(T.prix) if not a and C.argent < T.prix else "", 122)
 	_pied([["Réputation", func(): m.jeu.bureau("talents"), true]])
-func _talents() -> void:   # le gang, les spécialités de chacun, puis les talents
+func _talents() -> void:
+	# le gang, les spécialités de chacun, puis les talents
 	var C: Dictionary = Campagne.C; var r := Progression.palier(); var v := _page("Réputation"); var b := _boite(v); var h0 := _ligne(b); _etire(m._txt(h0, Progression.titre(), 50, Hud.T1, Hud.OR)); m._txt(h0, "Palier %d sur 5" % (r + 1), 24, Hud.T2).size_flags_vertical = Control.SIZE_SHRINK_CENTER; _barre(b, Progression.avance())
 	m._txt(b, "Au sommet. Toute la ville te connaît." if r > 3 else "%d XP de gang sur %d   ·   ensuite : « %s »" % [Progression.xp(), Progression.PALIERS[r + 1].xp, Progression.PALIERS[r + 1].n], 22, Hud.T3)
 	if Progression.chez_un_ami(): m._txt(b, "C’est le gang de l’hôte. Tes spécialités sont gardées chez lui, à ton nom.", 20, Hud.T3, Color(Hud.IVOIRE, 0.7))
@@ -192,6 +196,23 @@ func _briefing() -> void:
 		if D[q[0]].is_empty(): continue
 		var b := _boite(v); m._txt(b, q[1], 26, Hud.T2, q[2]); for t in D[q[0]]: m._txt(b, "·  " + t, 22, Hud.T3, Hud.IVOIRE, L - 70)
 	_pied([["Réputation", func(): m.jeu.bureau("talents"), true]])
+func _reserve() -> void:
+	# la marchandise : ce qu'on garde, ce qu'on coupe, ce qu'on emporte
+	var V := Empire.V(); var v := _page("La réserve", "%s : %d doses sur %d." % [Empire.RESERVE[V.reserve][2], int(Empire.total(V.drogue)), Empire.RESERVE[V.reserve][1]]); if V.drogue.is_empty() and V.sac.is_empty(): m._txt(v, "Vide. Nadir en vend un peu à chaque coin de vente ; les grosses caisses sont à la campagne.", 23, Hud.T4, Hud.OR, L - 30)
+	for d in Empire.DROGUES:
+		var D: Dictionary = Empire.DROGUES[d]; var ici: Dictionary = V.drogue.get(d, {}); var sac: Dictionary = V.sac.get(d, {}); if ici.is_empty() and sac.is_empty(): continue
+		var b := _boite(v); m._txt(b, D.n, 28, Hud.T2, Color(D.coul))
+		if ici: var h := _ligne(b); _etire(m._txt(h, "Ici : %d %s, %s" % [int(ici.g), D.u, Empire.qualite(ici.pur)], 22)); for q in [50.0, 200.0]: m._bouton(h, "Emporter %d" % int(q), _bouger.bind(V.drogue, V.sac, d, q), 21).disabled = Empire.total(V.sac) >= 600
+		if sac: var h := _ligne(b); _etire(m._txt(h, "Dans ton sac : %d %s, %s" % [int(sac.g), D.u, Empire.qualite(sac.pur)], 22)); m._bouton(h, "Tout poser", _bouger.bind(V.sac, V.drogue, d, Empire.place()), 21)
+		if ici: var h := _ligne(b); m._txt(h, "Couper", 22, Hud.T2, Hud.OR); for k in [1.15, 1.35, 1.6]: m._bouton(h, "+ %d %% de doses" % roundi((k - 1) * 100), _couper.bind(d, k), 21)
+	if V.reserve + 1 < Empire.RESERVE.size(): var R: Array = Empire.RESERVE[V.reserve + 1]; var b := _boite(v); var h := _ligne(b); _etire(m._txt(h, "%s : %d doses" % [R[2], R[1]], 24, Hud.T2)); _achat(h, "Aménager", R[0], func(): if Empire.payer(R[0], false, "sale"): V.reserve += 1; Campagne.garder(); m.jeu.sons.jouer("ok"); refaire())
+	_pied([])
+func _bouger(A: Dictionary, B: Dictionary, d: String, q: float) -> void:
+	var pur: float = A[d].pur; if is_same(B, Empire.V().sac): q = minf(q, 600.0 - Empire.total(B))
+	Empire.melanger(B, d, Empire.retirer(A, d, q), pur); m.jeu.sons.jouer("sac"); Campagne.garder(); refaire()
+func _couper(d: String, k: float) -> void:
+	if Empire.couper(d, k): m.jeu.sons.jouer("zip")
+	refaire()
 func _canape() -> void:
 	var v := _page("Le canapé", quand()); var b := _boite(v); m._txt(b, "Dormir jusqu’à %s" % Empire.prochain()[1], 34, Hud.T1, Hud.OR); m._txt(b, "Pendant ce temps, tes vendeurs vendent, tes commerces blanchissent, et les soucis continuent aussi.", 22, Hud.T3, Color(Hud.IVOIRE, 0.85), L - 70)
 	if Reseau.a_plusieurs(): m._txt(b, "Il faut que tout le monde s’allonge : %d sur %d." % [Reseau.couches.size(), 1 + Reseau.amis.size()], 23, Hud.T2)
