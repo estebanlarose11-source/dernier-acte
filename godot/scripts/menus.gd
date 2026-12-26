@@ -85,14 +85,14 @@ func plusieurs(mot := "") -> void:
 	if mot: _txt(v, mot, 25, Hud.T2, Hud.ROUGE.lightened(0.25), 820)
 	_vide(v, 4); var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 14); v.add_child(h); _txt(h, "Ton nom", 25, Hud.T2, Hud.OR).custom_minimum_size.x = 170; var nom := _champ(h, R.pseudo, "Joueur", 300); nom.max_length = 14; nom.text_changed.connect(func(t: String): R.pseudo = t.strip_edges())
 	var h2 := HBoxContainer.new(); h2.add_theme_constant_override("separation", 14); v.add_child(h2); _txt(h2, "Personnage", 25, Hud.T2, Hud.OR).custom_minimum_size.x = 170; _choix(h2, [[false, "Homme"], [true, "Femme"]], R.femme, func(k): R.femme = k, 22); h2.get_child(1).custom_minimum_size.x = 300; _vide(v, 8)
-	_txt(v, "Tu invites", 28, Hud.T4, Hud.OR); var b := _bouton(v, "Ouvrir ma partie et entrer dans la planque", func(): Reglages.garder(); heberger(), 28); _premier(b); _txt(v, "Tes amis te rejoignent dans la planque, puis tu choisis le coup et vous partez ensemble.", 21, Hud.T3, Color(Hud.IVOIRE, 0.7), 820); _vide(v, 8)
+	_txt(v, "Tu invites", 28, Hud.T4, Hud.OR); var b := _bouton(v, "Ouvrir ma partie et entrer dans la planque", func(): Reglages.garder(); heberger(), 28); _premier(b); _txt(v, "Ton code s’affiche en haut de l’écran : donne-le à tes amis. Ils te rejoignent dans la planque, puis tu choisis le coup et vous partez ensemble.", 21, Hud.T3, Color(Hud.IVOIRE, 0.7), 820); _vide(v, 8)
 	_txt(v, "Tu rejoins", 28, Hud.T4, Hud.OR); var L := VBoxContainer.new(); L.add_theme_constant_override("separation", 8); v.add_child(L); var att := _txt(v, "", 22, Hud.T3, Color(Hud.IVOIRE, 0.8), 820)
 	var liste := func():
 		if ou != "plusieurs": return
 		for c in L.get_children(): c.queue_free()
 		for a in Reseau.parties: var q: Dictionary = Reseau.parties[a]; var x := _bouton(L, "Partie de %s   (%d sur 3)%s" % [q.n, q.nj, "" if q.v == Reseau.VERSION else "   autre version du jeu"], func(): aller_chez(a, att), 27); x.disabled = q.nj >= 3 or q.v != Reseau.VERSION
 		if Reseau.role == "": att.text = "Recherche des parties ouvertes sur ton réseau…" if Reseau.parties.is_empty() else ""
-	var h3 := HBoxContainer.new(); h3.add_theme_constant_override("separation", 14); v.add_child(h3); _txt(h3, "ou son adresse", 23, Hud.T3).custom_minimum_size.x = 170; var ad := _champ(h3, R.hote, "192.168.1.20", 300); _bouton(h3, "Rejoindre", func(): R.hote = ad.text.strip_edges(); aller_chez(ad.text, att), 24)
+	var h3 := HBoxContainer.new(); h3.add_theme_constant_override("separation", 14); v.add_child(h3); _txt(h3, "Son code", 25, Hud.T2, Hud.OR).custom_minimum_size.x = 170; var ad := _champ(h3, R.hote, "4 lettres", 300); ad.max_length = 21; _bouton(h3, "Rejoindre", func(): R.hote = ad.text.strip_edges(); aller_chez(ad.text, att), 24)
 	_vide(v, 8); var re := _bouton(v, "Retour", func(): Reseau.chercher(false); Reseau.fermer(); Reglages.garder(); titre()); re.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	for q in [[Reseau.trouvees, liste], [Reseau.echec, func(w: String): if ou == "plusieurs": plusieurs(w)]]:
 		for c in q[0].get_connections(): q[0].disconnect(c.callable)
@@ -134,6 +134,7 @@ func pause() -> void:
 	if cs and not Reseau.a_plusieurs(): _bouton(v, "Abandonner et rentrer à la planque", func(): get_tree().paused = false; jeu.s.finir("arrete" if jeu.S.masque else "rate", "Tu as abandonné en plein casse." if jeu.S.masque else "Tu as préféré repartir."); jeu.rentrer(jeu.s.resultat()))
 	if Reseau.actif(): racine.get_child(1).get_child(1).text = "La partie continue pendant que ce menu est ouvert."
 	elif jeu.s is Repaire: _bouton(v, "Ouvrir la partie à des amis", heberger)
+	if jeu.s is Repaire and Reseau.role != "invite": _bouton(v, "Finir la soirée", func(): jeu.pause(false); jeu.finir_soiree())
 	if jeu.S.opt.get("prologue", false): _bouton(v, "Passer la banque, aller à la planque", func(): get_tree().paused = false; jeu.oublier(); jeu.apres_prologue(false))
 	if cs and Reseau.role == "hote" and Reseau.a_plusieurs(): _bouton(v, "Abandonner : tout le monde rentre", func(): jeu.pause(false); jeu.s.finir("arrete" if jeu.S.masque else "rate", "Le coup est abandonné."))
 	_bouton(v, "Quitter la partie de mes amis" if Reseau.role == "invite" else ("Fermer la partie et revenir au titre" if Reseau.actif() else "Revenir au titre"), func(): jeu.garder(); Reseau.fermer(); jeu.vers_titre())

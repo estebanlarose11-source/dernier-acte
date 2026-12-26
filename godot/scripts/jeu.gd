@@ -92,15 +92,20 @@ func _entrer(armes: Array) -> void:
 func partir() -> void:
 	if Reseau.role == "invite": hud._evt("info", {"txt": "C’est l’hôte de la partie qui choisit le coup et donne le départ", "cl": "aide"}); return
 	if Campagne.manque() != "": hud._evt("info", {"txt": Campagne.manque(), "cl": "bad"}); sons.jouer("non"); return
-	Campagne.partir(); var o := Campagne.options()
+	Campagne.partir(); var o := Campagne.options(); if o.badge: Empire.V().badges -= 1
 	if o.lieu == "banque": o.court = Reglages.v.court; o.camp = true; oublier(); voyage.emit("banque", "banque", {"opt": o})
 	else: voyage.emit(o.lieu, "casse", o)
 ## à plusieurs : l’hôte partage le butin, chacun rentre avec sa part
 func _retour() -> void:
-	if not s.miroir: rentrer(Reseau.partager(s.resultat())); return
+	if not s.miroir: var r: Dictionary = s.resultat(); _specialites(r); rentrer(Reseau.partager(r)); return
 	var t0 := Time.get_ticks_msec(); while Reseau.bilan.is_empty() and Reseau.role == "invite" and Time.get_ticks_msec() - t0 < 45000: await get_tree().process_frame
 	var b := Reseau.bilan; Reseau.bilan = {}; if b: rentrer(b)
 	elif Reseau.role == "invite": voyage.emit("planque", "planque", {})
+## ce que chacun a appris pendant le coup : tous ceux qui sont sortis, et celui qui conduisait
+func _specialites(r: Dictionary) -> void:
+	if not r.ok or not Campagne.LIEUX.has(r.get("lieu", "")) or not S.opt.has("tal"): return
+	for p in s.joueurs(): Progression.perso("braquage", 20.0 + 10.0 * Campagne.LIEUX[r.lieu].rang, p); Empire.stat("butin", (r.cash + Casse._cote(r.objets)) / s.joueurs().size(), p)
+	if S.opt.get("sor", "") == "voiture" and S.has("volant"): Progression.gain("fuite", s.joueur(S.volant), 1.0)
 var suivi := 0.0
 func _regarde(dt: float) -> void:   # arrêté : on regarde la suite par-dessus l’épaule d’un ami
 	var L: Array = s.joueurs(); if L.is_empty(): return
@@ -110,7 +115,7 @@ func _regarde(dt: float) -> void:   # arrêté : on regarde la suite par-dessus 
 func rentrer(res: Dictionary) -> void: var b := Campagne.encaisser(res); b.defis = res.get("defis", []); b.t = res.get("t", 0.0); voyage.emit("planque", "planque", {"ou": "voiture", "bilan": b})
 
 # ───── les postes de la planque : la caméra se pose devant, le menu s'ouvre à droite
-const VUES := {"plan": [-0.45, 1.78, -2.55, 0.0, 0.0], "equipe": [3.75, 1.78, -2.95, 0.0, 0.0], "pixel": [-5.75, 1.62, -3.85, 90.0, -6.0], "telephone": [-1.05, 1.42, 3.75, 180.0, -12.0], "argent": [0.75, 1.25, 3.45, 180.0, -5.0], "bijoux": [2.70, 1.35, 3.25, 180.0, -5.0], "etabli": [9.9, 1.62, -0.55, -90.0, -9.0], "armes": [12.0, 1.72, -2.75, 0.0, 0.0], "voiture": [10.9, 1.45, 4.6, 8.0, -7.0], "penderie": [-5.0, 1.62, 3.35, 180.0, -6.0], "bilan": [4.6, 1.8, 2.6, 62.0, -5.0]}
+const VUES := {"briefing": [-0.45, 1.78, -2.55, 0.0, 0.0], "debrief": [3.75, 1.78, -2.95, 0.0, 0.0], "canape": [-5.6, 1.55, 3.4, 78.0, -14.0], "plan": [-0.45, 1.78, -2.55, 0.0, 0.0], "equipe": [3.75, 1.78, -2.95, 0.0, 0.0], "pixel": [-5.75, 1.62, -3.85, 90.0, -6.0], "telephone": [-1.05, 1.42, 3.75, 180.0, -12.0], "argent": [0.75, 1.25, 3.45, 180.0, -5.0], "bijoux": [2.70, 1.35, 3.25, 180.0, -5.0], "etabli": [9.9, 1.62, -0.55, -90.0, -9.0], "armes": [12.0, 1.72, -2.75, 0.0, 0.0], "voiture": [10.9, 1.45, 4.6, 8.0, -7.0], "penderie": [-5.0, 1.62, 3.35, 180.0, -6.0], "bilan": [4.6, 1.8, 2.6, 62.0, -5.0]}
 func bureau(k: String, x = null) -> void:
 	if k == "sortie" or k == "plan" and Reseau.role == "invite": partir(); return
 	if ouvre == "": vise0 = j.cam.global_transform; camT.global_transform = vise0; camT.fov = j.cam.fov; viseT = 0.0
@@ -118,6 +123,9 @@ func bureau(k: String, x = null) -> void:
 	ouvre = k; etat = "bureau"; capturer(false); hud.affiche = false; hud.queue_redraw(); S.ouvert = [k]; if VUES.has(k): var q: Array = VUES[k]; vise1 = Transform3D(Basis.from_euler(Vector3(deg_to_rad(q[4]), deg_to_rad(q[3]), 0)), Vector3(q[0], q[1], q[2])); camT.make_current()
 	if k != "bilan" and not Campagne.C.vu.has(k): Campagne.C.vu[k] = 1; Campagne.garder()
 	sons.jouer({"pixel": "radio", "telephone": "radio", "argent": "coffre", "bijoux": "coffre", "armes": "meca", "etabli": "meca", "penderie": "zip"}.get(k, "clic"), null, -4); menus.bureau.ouvrir(k, x)
+## la soirée : le briefing quand un ami arrive, le débrief avant de fermer
+func finir_soiree() -> void: Reseau.montrer("debrief", Empire.debrief())
+func fermer_soiree() -> void: Empire.V().soiree = {}; Campagne.garder(); fermer_bureau(); Reseau.fermer(); vers_titre()
 func fermer_bureau() -> void:
 	ouvre = ""; menus.bureau.id = ""; S.ouvert = []; etat = "jeu"; menus.fermer(); hud.affiche = true; capturer(true); j.cam.make_current(); if s is Repaire: s.equipe(); monde.renouer()
 

@@ -27,7 +27,21 @@ Répondre au propriétaire en français simple et court, tutoiement, sans mots t
   sans rien, et il faut **s'améliorer pour devenir un braqueur compétent**. La banque, refaite pour de bon, est le grand but.
 - **Tout s'améliore, à fond** : équipes plus fortes, perceuses plus rapides, coffres, sacs, voiture, planque, le joueur lui-même.
 
-**Fait** : douze petits lieux + bijouterie, `tenues.gd` (14 tenues, 9 familles de masques), dix armes, rangs et talents, prologue
+### Progression, ville et drogue (décembre 2026)
+
+- **Deux niveaux** (`scripts/progression.gd`, autoload `Progression`, tous les nombres en tête) : le **gang** (5 paliers, 0 / 500 / 1 500 / 3 500 / 7 000 XP, `Campagne.C.xp`)
+  ouvre des accès (`ACCES`) ; les **spécialités** (3 branches × 5 niveaux, par pseudo, `Campagne.C.perso`) donnent des bonus. **L'argent seul décide des voitures,
+  tenues et armes : jamais de niveau dessus.** Tout gain passe par `Progression.gain("source", joueur, qualité)`, tout bonus par une fonction de ce fichier.
+  À plusieurs, c'est la sauvegarde de l'hôte qui compte ; l'invité lit `Progression.recu`.
+- Branche « Conduite et fuite » et niveau 5 des braquages : **proposés par Claude** (le message du propriétaire était coupé), à changer s'il le demande.
+- `scripts/empire.gd` (autoload `Empire`) : drogue, points de deal, clubs, techno, commerces, fisc, racket, cartel, justice, contrats VIP, briefing, débrief, sommeil.
+  Que des règles, état dans `Campagne.C.ville`. `taule.gd` : règles de la prison ; `prison.gd`, `club.gd`, `maison.gd` (base `piece.gd`) : intérieurs fabriqués par le jeu.
+- `ville.gd`, `dehors.gd`, `auto.gd` : la grande ville, la campagne, les voitures. **Demande du propriétaire : d'abord un quartier test complet, ensuite seulement étendre.**
+- Rejoindre une partie : un **code** de 4 lettres (`Reseau.coder` / `decoder`), même box seulement. Soirée : briefing à l'arrivée des amis, canapé (tout le monde
+  doit s'allonger), « Finir la soirée » dans le menu Échap.
+- Essais : `--progression`, `--empire`, `--coop=hote|invite --cas=soiree` ; images : `--vueville=…`, `--vueint=cellule,nef,cour,club_neon,techno,villa`.
+
+**Fait** : douze petits lieux + bijouterie, `tenues.gd` (14 tenues, 9 familles de masques), dix armes, talents, prologue
 (`jeu.gd` : `GUIDE`, `apres_prologue`), penderie et page Réputation dans la planque.
 
 ### Jouer à 2 ou 3 (décembre 2026)

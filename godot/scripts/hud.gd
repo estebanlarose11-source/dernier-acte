@@ -209,7 +209,7 @@ func _casse(W: float, H: float, M: float) -> void:
 	var k0 := M
 	for q in [["fumigene", "X", "fumigène"], ["brouilleur", "B", "brouilleur"], ["explosif", "E", "charge"]]: var n: int = S.pl.conso.get(q[0], 0); if n > 0: draw_rect(Rect2(k0, H - M - 132, 28, 28), Color(IVOIRE, 0.9), true); _tx(T2, k0 + 14, H - M - 111, q[1], 21, Color("10131f"), 1, -1, false); _tx(T3, k0 + 36, H - M - 112, "%d %s%s" % [n, q[2], "s" if n > 1 else ""], 19, Color(IVOIRE, 0.85)); k0 += 175
 	if S.brou > 0: _tx(T2, W / 2, 172, "Brouilleur : %d s" % ceili(S.brou), 21, Color("a9d2ff"), 1)
-	var cap: float = s.niv("sac"); y = H - M; var pl_: bool = S.pl.sacP > cap - 0.5; _tx(T1, M, y - 34, Campagne.eur(s.valeur_sac()), 46, OR); _barre(M, y - 18, 300, 9, S.pl.sacP / cap, ROUGE if pl_ else IVOIRE); _tx(T3, M, y + 14, "Sac  %s / %d kg" % [str(snappedf(S.pl.sacP, 0.1)).replace(".", ",").trim_suffix(",0"), int(cap)] + ("   ·   plein" if pl_ else ""), 20, ROUGE if pl_ else Color(IVOIRE, 0.85))
+	var cap: float = s.sac_max(); y = H - M; var pl_: bool = S.pl.sacP > cap - 0.5; _tx(T1, M, y - 34, Campagne.eur(s.valeur_sac()), 46, OR); _barre(M, y - 18, 300, 9, S.pl.sacP / cap, ROUGE if pl_ else IVOIRE); _tx(T3, M, y + 14, "Sac  %s / %d kg" % [str(snappedf(S.pl.sacP, 0.1)).replace(".", ",").trim_suffix(",0"), int(cap)] + ("   ·   plein" if pl_ else ""), 20, ROUGE if pl_ else Color(IVOIRE, 0.85))
 	if S.chP: _tx(T3, M + 340, y + 14, "Dans la voiture : %d sac%s, %s" % [S.chP, "s" if S.chP > 1 else "", Campagne.eur(S.chC + Casse._cote(S.chO))], 20, Color(OR, 0.95))
 func _planque(W: float, H: float, M: float) -> void:
 	_tx(T1, M, 74, "La planque", 30, OR); _objectifs(M, 108); var C: Dictionary = Campagne.C; var cap := Campagne.val("coffre")
@@ -218,7 +218,7 @@ func _planque(W: float, H: float, M: float) -> void:
 	if Reseau.actif():
 		var y := 206.0; _tx(T2, W - M, y, "Partie à plusieurs : %d sur 3" % (1 + Reseau.amis.size()), 23, OR, 2); y += 30
 		for a in Reseau.amis.values(): _tx(T2, W - M, y, a.n + ("  (hôte)" if a.i == 0 else ""), 21, Reseau.COUL[a.i], 2); y += 27
-		if Reseau.role == "hote" and Reseau.amis.size() < 2: _tx(T3, W - M, y, "Tes amis : « Jouer à 2 ou 3 », adresse %s" % Reseau.adresse(), 19, Color(IVOIRE, 0.8), 2)
+		if Reseau.role == "hote" and Reseau.amis.size() < 2: _tx(T3, W - M, y + 4, "Code pour tes amis", 19, Color(IVOIRE, 0.8), 2); _tx(T1, W - M, y + 50, Reseau.code(), 46, OR, 2)
 		elif Reseau.role == "invite": _tx(T3, W - M, y, "L’hôte choisit le coup et donne le départ", 19, Color(IVOIRE, 0.8), 2)
 	_tx(T3, W - M, H - M + 6, "E : agir   ·   Tab : le plan   ·   V : changer de vue", 19, Color(IVOIRE, 0.7), 2)
 

@@ -72,7 +72,7 @@ func _ready() -> void:
 	var vus := {}; C.masque = ""; for i in 20: var lk := Tenues.tirer(C); vus[lk.tenue + lk.masque] = 1
 	verif("jamais la même tenue", vus.size() >= 5, vus.keys())
 	# chaque petit lieu s'ouvre, on peut y mettre le masque et en repartir
-	C.xp = 5000.0
+	C.xp = 8000.0
 	for l in ["laverie", "boulangerie", "tabac", "friperie", "station", "pharmacie", "bar", "caviste", "telephonie", "preteur", "change"]:
 		C.cible = l; for m in C.equipe: C.equipe[m] = ""
 		C.equipe.perceur = "ferraille"; C.argent = 90000.0; C.plan.petit.sor = "voiture"; jeu().partir(); verif("arrivé : " + l, await dans(l, "jeu") and Campagne.manque() == "", Campagne.manque()); jeu().s.masquer(false); await att(1.5); jeu().s.finir("rate", "Essai.")

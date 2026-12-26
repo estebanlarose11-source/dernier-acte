@@ -26,7 +26,7 @@ func jusqua(n: String, f: Callable, t := 30.0) -> bool:
 		await get_tree().process_frame
 	ok(n, false, "(trop long)"); return false
 func _ready() -> void:
-	moi = arg("coop"); lieu = arg("lieu", lieu); nb = int(arg("nb", "2")); dos = arg("sortie"); qui = arg("nom", moi); Campagne.C = Campagne.neuve(); Campagne.C.vu.accueil = 1; Campagne.C.xp = 5000.0; Campagne.C.argent = 400000.0; Campagne.C.cible = lieu; if lieu == "banque": Campagne.C.etoiles.epicerie = 3; Campagne.C.conso.fumigene = 2; Campagne.C.plan.petit.arr = "client"; Campagne.C.etoiles.bijouterie = 2
+	moi = arg("coop"); lieu = arg("lieu", lieu); nb = int(arg("nb", "2")); dos = arg("sortie"); qui = arg("nom", moi); Campagne.C = Campagne.neuve(); Campagne.C.vu.accueil = 1; Campagne.C.xp = 8000.0; Campagne.C.argent = 400000.0; Campagne.C.cible = lieu; if lieu == "banque": Campagne.C.etoiles.epicerie = 3; Campagne.C.conso.fumigene = 2; Campagne.C.plan.petit.arr = "client"; Campagne.C.etoiles.bijouterie = 2
 	if Campagne.LIEUX[lieu].equipe > 0: Campagne.C.equipe.perceur = "ferraille"; Campagne.C.equipe.conducteur = "machiniste" if Campagne.GENS.has("machiniste") else ""; Campagne.C.equipe.tireur = "rempart"
 	Reglages.v.pseudo = qui; await get_tree().process_frame
 	if moi == "hote": await hote()
@@ -42,6 +42,7 @@ func photo(n: String) -> void:
 func hote() -> void:
 	ok("ouvrir", Reseau.ouvrir()); main.aller("planque", "planque", {}); await jusqua("dans la planque", func(): return jeu() and jeu().s is Repaire and not main.occupe)
 	await jusqua("les amis arrivent", func(): return Reseau.amis.size() == nb - 1 and Reseau.amis.values().all(func(a): return a.has("x")), 60); await va(0.5, 1.0, 0.0)
+	if arg("cas") == "soiree": await soiree_h(); return
 	await att(1.5); await photo("planque"); jeu().partir()
 	await jusqua("arrivé au casse", func(): return jeu() and jeu().mode in ["casse", "banque"] and jeu().s and not main.occupe, 90)
 	if lieu == "banque": await banque_h(); return
@@ -64,6 +65,7 @@ func hote() -> void:
 func invite() -> void:
 	await att(float(arg("attend", "2"))); Reseau.chercher(true); if DisplayServer.get_name() == "headless": await jusqua("partie trouvée", func(): return not Reseau.parties.is_empty(), 25)
 	Reseau.rejoindre("127.0.0.1"); await jusqua("dans la planque", func(): return Reseau.role == "invite" and jeu() and jeu().s is Repaire and not main.occupe and not Reseau.amis.is_empty(), 60); if not Reseau.actif(): return
+	if arg("cas") == "soiree": await soiree_i(); return
 	await va(1.6 * Reseau.moi_i - 1.5, 2.6, PI); await jusqua("arrivé au casse", func(): return jeu() and jeu().mode in ["casse", "banque"] and jeu().s and not main.occupe, 120)
 	if lieu == "banque": await banque_i(); return
 	if arg("cas") != "": await cas_i(); return
@@ -105,3 +107,15 @@ func cas_i() -> void:
 	await att(6.0)
 	if Reseau.moi_i == 1: jeu().menus.jeu.garder(); Reseau.fermer(); jeu().vers_titre(); await att(4.0); Reseau.rejoindre("127.0.0.1"); await jusqua("revenu dans le casse", func(): return jeu() and jeu().s is Casse and jeu().etat == "jeu" and not main.occupe, 40); ok("masqué", jeu().S.masque); ok("arme en main", jeu().S.pl.arme)
 	await jusqua("rentré", func(): return jeu() and jeu().s is Repaire and not main.occupe, 60)
+
+# ───── une soirée à la planque : --cas=soiree (code, briefing, sommeil ensemble, niveaux gardés chez l’hôte, débrief)
+func soiree_h() -> void:
+	print("CODE ", Reseau.code(), " pour ", Reseau.adresse()); var V := Empire.V(); V.heure = 14.0; V.points.peupliers.equipe = 1
+	await jusqua("briefing chez moi", func(): return jeu().menus.bureau.id == "briefing", 15); await photo("briefing"); await att(2.0); jeu().fermer_bureau()
+	Reseau.dormir(true); await att(0.5); ok("on ne dort pas sans les autres", V.heure < 15.0, V.heure); await jusqua("tout le monde dort", func(): return V.heure >= 21.0, 15); var a := {"i": 1, "n": Reseau.amis.values()[0].n}
+	Progression.gain("club", a, 1.0); Progression.perso("trafic", 400, a); await att(3.0); ok("la fiche de l’ami est chez moi", Campagne.C.perso.has(Progression.cle(a.n)), Campagne.C.perso.keys()); Empire.stat("ventes", 1200, a); jeu().finir_soiree(); ok("débrief", jeu().menus.bureau.id == "debrief"); await att(3.0); jeu().fermer_soiree(); await jusqua("partie fermée", func(): return not Reseau.actif() and jeu() and jeu().etat == "titre", 40)
+func soiree_i() -> void:
+	await jusqua("briefing chez l’invité", func(): return jeu().menus.bureau.id == "briefing", 20); ok("il vient de l’hôte", jeu().menus.bureau.arg.manque.any(func(t): return "Peupliers" in t), jeu().menus.bureau.arg); await att(3.5); if jeu().etat == "bureau": jeu().fermer_bureau()
+	Campagne.C.xp = 0.0; Reseau.dormir(true); await jusqua("il fait nuit pour tous", func(): return "21 h" in str(jeu().hud.carton.get("n", "")), 15)
+	await jusqua("mes niveaux viennent de l’hôte", func(): return Progression.niveau("trafic") == 3, 10); ok("le gang est celui de l’hôte", Progression.palier() == 4 and Campagne.C.xp == 0, [Progression.xp(), Campagne.C.xp]); ok("ma sauvegarde n’a rien pris", Campagne.C.perso.is_empty(), Campagne.C.perso)
+	await jusqua("débrief chez moi", func(): return jeu() and jeu().menus.bureau.id == "debrief", 15); await jusqua("l’hôte a fermé", func(): return not Reseau.actif(), 20)

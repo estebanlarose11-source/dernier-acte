@@ -3,7 +3,7 @@ extends Node
 ## demandent leurs gestes à l'hôte et recopient ce qu'il leur envoie : positions 20 fois par seconde, changements d'état et événements par la voie sûre.
 const PORT := 47664
 const PORTD := 47665
-const VERSION := 1
+const VERSION := 2
 const INVITES := 2
 const COUL := [Color("d9a653"), Color("7fb2ea"), Color("9fd89f")]
 signal trouvees            # la liste des parties ouvertes a changé
@@ -33,7 +33,7 @@ var _vise := {}            # invité : clé -> [x, y, z, yaw]
 var _essai := 0.0
 
 func _ready() -> void:
-	process_mode = Node.PROCESS_MODE_ALWAYS; process_priority = -10
+	process_mode = Node.PROCESS_MODE_ALWAYS; process_priority = -10; Progression.change.connect(func(): _prog = true)
 	multiplayer.peer_connected.connect(func(_p): pass); multiplayer.peer_disconnected.connect(_perdu); multiplayer.connected_to_server.connect(_connecte); multiplayer.connection_failed.connect(func(): _rate("Personne n’a répondu à cette adresse.")); multiplayer.server_disconnected.connect(func(): if role == "invite": fermer("L’hôte a quitté la partie."))
 func actif() -> bool: return role != ""
 func a_plusieurs() -> bool: return role == "invite" or role == "hote" and not amis.is_empty()
@@ -41,6 +41,67 @@ func nb() -> int: return 1 + amis.size() if role == "hote" else 1
 func adresses() -> Array:   # les adresses de ce PC sur le réseau de la maison
 	var r := Array(IP.get_local_addresses()).filter(func(a): return a.count(".") == 3 and not a.begins_with("127.") and not a.begins_with("169.254."))
 	r.sort_custom(func(a, b): return a.begins_with("192.168.") and not b.begins_with("192.168.")); return r
+## le code de la partie : l'adresse de l'hôte, en 4 lettres ou chiffres sur une box ordinaire (7 sinon), avec de quoi repérer une faute de frappe
+const ABC := "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+static func coder(ip: String) -> String:
+	var o := Array(ip.split(".")).map(func(z): return int(z)); if o.size() != 4: return ""
+	var court: bool = o[0] == 192 and o[1] == 168; var n: int = o[2] << 8 | o[3] if court else o[0] << 24 | o[1] << 16 | o[2] << 8 | o[3]
+	n |= (_cle(n) & (15 if court else 7)) << (16 if court else 32); var r := ""
+	for i in (4 if court else 7): r = ABC[n & 31] + r; n >>= 5
+	return r
+static func _cle(n: int) -> int:
+	var r := 0
+	for i in 8: r = (r * 3 + (n >> i * 4 & 15) + 5) % 16
+	return r
+static func decoder(c: String) -> String:   # "" si le code est faux
+	c = c.to_upper().replace(" ", "").replace("-", "").replace("O", "Q").replace("0", "Q").replace("1", "L").replace("I", "L"); if not c.length() in [4, 7]: return ""
+	var n := 0
+	for z in c:
+		var k := ABC.find(z); if k < 0: return ""
+		n = n << 5 | k
+	var b := 16 if c.length() == 4 else 32; var v := n & ((1 << b) - 1); if n >> b != _cle(v) & (15 if b == 16 else 7): return ""
+	return "192.168.%d.%d" % [v >> 8, v & 255] if b == 16 else "%d.%d.%d.%d" % [v >> 24, v >> 16 & 255, v >> 8 & 255, v & 255]
+func code() -> String: return coder(adresse())
+func _nom_libre(n: String) -> String:   # deux joueurs ne partagent jamais la même fiche
+	if n == "": n = "Ami"
+	var pris := [Progression.cle(Reglages.pseudo())] + amis.values().map(func(a): return Progression.cle(a.n)); var r := n; var i := 2
+	while Progression.cle(r) in pris: r = "%s %d" % [n.left(14), i]; i += 1
+	return r
+## une page montrée à tout le monde en même temps (briefing, débrief)
+func montrer(page: String, d: Variant) -> void:
+	_page(page, d); if role == "hote": for p in amis: page_.rpc_id(p, page, d)
+func _page(page: String, d: Variant) -> void: if is_instance_valid(jeu) and jeu != null and jeu.s is Repaire and jeu.etat in ["jeu", "bureau"]: jeu.bureau(page, d)
+@rpc("authority", "reliable") func page_(page: String, d: Variant) -> void: _page(page, d)
+var _brief := -1.0
+func _briefing(dt: float) -> void:   # quelques secondes après la dernière arrivée, quand tout le monde est debout dans la planque
+	if role != "hote" or _brief < 0: return
+	if not (is_instance_valid(jeu) and jeu != null and jeu.s is Repaire and jeu.etat == "jeu" and amis.values().all(func(a): return a.has("x") and a.lieu == "planque")): return
+	_brief -= dt; if _brief < 0: _brief = -1.0; montrer("briefing", Empire.briefing().merged({"quand": Bureau.quand()}))
+## dormir ensemble : le temps ne saute que si tout le monde est allongé
+var couches := []
+func dormir(o: bool) -> void:
+	if role == "invite": je_dors.rpc_id(1, o)
+	else: _couche(0, o)
+@rpc("any_peer", "reliable") func je_dors(o: bool) -> void: var p := multiplayer.get_remote_sender_id(); if role == "hote" and amis.has(p): _couche(amis[p].i, o)
+func _couche(i: int, o: bool) -> void:
+	couches.erase(i); if o: couches.append(i)
+	var L := [0] + amis.values().map(func(a): return a.i); couches = couches.filter(func(z): return z in L); var mot := ""
+	if couches.size() >= L.size(): couches = []; Empire.dormir(); mot = Bureau.quand()
+	_lits(couches, mot); for p in amis: lits.rpc_id(p, couches, mot)
+@rpc("authority", "reliable") func lits(c: Array, mot: String) -> void: _lits(c, mot)
+func _lits(c: Array, mot: String) -> void:
+	couches = c; if not is_instance_valid(jeu) or jeu == null or not jeu.s is Repaire: return
+	if mot == "":
+		if jeu.etat == "bureau" and jeu.menus.bureau.id == "canape": jeu.menus.bureau.refaire()
+	else:
+		if jeu.etat == "bureau": jeu.fermer_bureau()
+		jeu.hud.carton = {"h": "Le temps passe", "n": mot, "s": "", "t": 4.0}
+		if role != "invite": _brief = 4.5 if role == "hote" else -1.0
+## la progression du gang et de chacun : l'hôte la garde et la montre à tous
+var _prog := false
+var _progT := 0.0
+@rpc("authority", "reliable") func progres(x: float, perso: Dictionary) -> void: Progression.recu = {"xp": x, "perso": perso, "moi": Progression.cle(mon_nom)}; Progression.change.emit()
+var mon_nom := ""
 func adresse() -> String: var a := adresses(); return a[0] if a else "?"
 
 # ───── ouvrir, chercher, rejoindre, quitter
@@ -55,12 +116,14 @@ func chercher(o: bool) -> void:
 	_cherche = PacketPeerUDP.new(); _cherche.set_broadcast_enabled(true); if _cherche.bind(0) != OK: _cherche = null
 	_ch = 0.0
 func rejoindre(a: String) -> void:
-	fermer(); a = a.strip_edges(); if a == "": _rate("Écris l’adresse affichée chez l’hôte."); return
+	fermer(); a = a.strip_edges(); if a == "": _rate("Écris le code affiché chez l’hôte."); return
+	if not "." in a:
+		a = decoder(a); if a == "": _rate("Ce code n’est pas bon. Vérifie-le chez l’hôte."); return
 	_enet = ENetMultiplayerPeer.new(); if _enet.create_client(a, PORT) != OK: _enet = null; _rate("Cette adresse n’est pas bonne."); return
 	multiplayer.multiplayer_peer = _enet; role = "invite"; _essai = 8.0
 func _rate(why: String) -> void: fermer(); echec.emit(why)
 func fermer(why := "") -> void:
-	var r := role; role = ""; amis = {}; voyage = []; bilan = {}; ou = {}; tirs = {}; _vise = {}; _essai = 0.0
+	var r := role; role = ""; moi_i = 0; Progression.recu = {}; couches = []; _brief = -1.0; amis = {}; voyage = []; bilan = {}; ou = {}; tirs = {}; _vise = {}; _essai = 0.0
 	if _enet: _enet.close(); _enet = null
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 	if _ecoute: _ecoute.close(); _ecoute = null
@@ -69,6 +132,7 @@ func _connecte() -> void: _essai = 0.0; bonjour.rpc_id(1, {"v": VERSION, "n": Re
 func _perdu(p: int) -> void:
 	if role != "hote" or not amis.has(p): return
 	var a: Dictionary = amis[p]; amis.erase(p); _noms(); if _sim(): var q := _joueur(a.i); if q: jeu.s.partir_ami(q)
+	if couches: _couche(-1, false)
 	_dire(a.n + " a quitté la partie", "warn")
 func _dire(t: String, cl := "") -> void:   # un mot pour tout le monde
 	if jeu and is_instance_valid(jeu) and jeu.s: jeu.hud._evt("info", {"txt": t, "cl": cl})
@@ -84,8 +148,8 @@ func _noms() -> void:
 	if int(d.get("v", 0)) != VERSION: refus.rpc_id(p, "Vous n’avez pas la même version du jeu. Prenez tous le même fichier."); return
 	if amis.size() >= INVITES: refus.rpc_id(p, "La partie est déjà complète (3 joueurs)."); return
 	var i := 1; if amis.values().any(func(a): return a.i == 1): i = 2
-	amis[p] = {"i": i, "n": str(d.get("n", "Ami")).left(16), "f": bool(d.get("f", false)), "tal": d.get("tal", {}), "conso": d.get("conso", {}), "pret": false, "lieu": "", "q": []}
-	bienvenue.rpc_id(p, i, ou); _noms(); _dire(amis[p].n + " rejoint la partie", "ok")
+	amis[p] = {"i": i, "n": _nom_libre(str(d.get("n", "Ami")).strip_edges().left(16)), "f": bool(d.get("f", false)), "tal": d.get("tal", {}), "conso": d.get("conso", {}), "pret": false, "lieu": "", "q": []}
+	bienvenue.rpc_id(p, i, ou); _noms(); _prog = true; _brief = 3.0; _dire(amis[p].n + " rejoint la partie", "ok")
 @rpc("authority", "reliable") func refus(why: String) -> void: _rate(why)
 @rpc("authority", "reliable") func bienvenue(i: int, o: Dictionary) -> void:
 	moi_i = i; if not Campagne.commencee(): Campagne.fin_prologue(false)
@@ -93,7 +157,7 @@ func _noms() -> void:
 @rpc("authority", "reliable") func les_noms(L: Array) -> void:
 	var v := amis; amis = {}
 	for q in L:
-		if int(q.i) == moi_i: continue
+		if int(q.i) == moi_i: mon_nom = str(q.n); continue
 		var a := {}; for k in v: if v[k].i == q.i: a = v[k]
 		a.merge({"i": int(q.i), "n": q.n, "f": q.f, "lieu": a.get("lieu", ""), "q": []}, true); amis[1 if q.i == 0 else 100 + int(q.i)] = a
 
@@ -119,7 +183,8 @@ func _sim() -> bool: return is_instance_valid(jeu) and jeu != null and jeu.s != 
 func _joueur(i: int) -> Dictionary: return jeu.s.joueur("pl%d" % i if i else "pl")
 func _process(dt: float) -> void:
 	if voyage and main and not main.occupe: var v := voyage; voyage = []; main.aller(v[0], v[1], v[2])
-	_annonces(dt)
+	_annonces(dt); _briefing(dt); _progT += dt
+	if _prog and _progT > 0.5 and role == "hote": _prog = false; _progT = 0.0; for p in amis: progres.rpc_id(p, Campagne.C.xp, Campagne.C.perso)
 	if _essai > 0: _essai -= dt; if _essai <= 0 and role == "invite": _rate("Personne n’a répondu à cette adresse.")
 	for i in tirs: tirs[i] += dt
 	if role == "" or not is_instance_valid(jeu) or jeu.s == null: return

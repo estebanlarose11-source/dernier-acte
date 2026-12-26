@@ -34,6 +34,7 @@ func niv(k: String) -> float: return float(Campagne.AM[k].lv[int(N.get(k, 0))][1
 func tal(k: String) -> int: return int(pl.get("tal", opt.get("tal", {})).get(k, 0))
 func nj() -> int: return int(opt.get("nj", 1))   # combien on était en partant
 func rapide() -> float: return (1.4 if opt.man == "eclair" else 1.0) * (1.0 + 0.09 * tal("doigts"))
+func serrure() -> float: return Progression.duree_serrure(pl)   # spécialité braquage
 func lotk() -> String: return Carte.d.get("deco", {}).get("lot", "produit")
 func qui(o: Dictionary) -> String: return "le vigile" if o.key == "vigile" else (L.patron.to_lower() if o.key == "patron" else "avec un serre-câble")
 func inter(a: Array) -> int: return int(a[0]) + alea.randi() % (int(a[1]) - int(a[0]) + 1)
@@ -101,6 +102,7 @@ func alerte(sonore: bool, why: String) -> void:
 		if sonore and S.tSiege - S.t > 60 and not S.fait.has("son2"): S.fait.son2 = 1; S.tSiege = maxf(S.t + 40, S.tSiege - 20)
 		return
 	var d: float = L.pol * (1.0 - 0.09 * mini(4, int(opt.vigi))) * (0.68 if opt.man == "eclair" else 1.0) * (0.88 if opt.arr == "force" else 1.0) * D.press ** -0.4; var r: float = niv("antenne") * (1.5 if opt.man == "discret" else 1.0); var gu: String = opt.equipe.get("guetteur", ""); if gu: d += 20.0 * Campagne.qualite(gu)
+	r += Progression.alarme(joueurs()) + (10.0 if opt.get("hack", false) else 0.0) + (12.0 if opt.get("badge", false) else 0.0)   # spécialité braquage, et la hackeuse, badge trouvé en cambriolant
 	S.tSiege = S.t + d + r; S.retenu = S.t + r; info(why, "bad"); dit("Pixel", "L’alerte est partie. Je la retiens autant que je peux.", 4)
 func feutre() -> void:   # arme silencieuse : les gens dans la pièce ont peur, la rue n’entend rien
 	S.stat.tirs += 1; if not S.masque: masquer(true)
@@ -201,7 +203,7 @@ func _cameras(dt: float) -> void:
 	_scan = 0.25; S.film = -1; for p in S.pls: S.film = maxi(S.film, _filme(p))
 	if S.film < 0 or S.camT > 0 or S.brou > 0 or S.tSiege < 1e8: S.vuT = maxf(0, S.vuT - 0.1); return
 	S.vuT += 0.25
-	if S.vuT > 3.5 + 0.8 * tal("ombre"): S.vuT = 0.0; alerte(false, "La télésurveillance t’a vu masqué")
+	if S.vuT > 3.5 + 0.8 * tal("ombre") + (2.0 if opt.get("hack", false) else 0.0): S.vuT = 0.0; alerte(false, "La télésurveillance t’a vu masqué")
 
 # ───── les gens
 func _personne(o: Dictionary, dt: float) -> void:
@@ -304,12 +306,12 @@ func _perceur(c: Dictionary, dt: float) -> bool:
 	return true
 func _pose(i: int, qui: String) -> void:
 	var q: Dictionary = S.surs[i]; var v := devant(q, 0.62); q.s = 1
-	S.drills.append({"id": S.drills.size(), "st": "run", "x": v.x, "y": -0.42 + q.y * 0.9 if q.k == 1 else 0.0, "z": v.z, "r": q.r + PI, "c": i, "by": qui, "h": 20.0, "mode": "normal", "port": 0, "chk": R(10, 22)}); E("pose", S.drills[-1])
+	S.drills.append({"id": S.drills.size(), "st": "run", "x": v.x, "y": -0.42 + q.y * 0.9 if q.k == 1 else 0.0, "z": v.z, "r": q.r + PI, "c": i, "by": qui, "h": 20.0, "mode": "normal", "port": 0, "chk": R(10, 22), "sv": 1.0 if qui != "" else 1.0 / serrure()}); E("pose", S.drills[-1])
 func _perce(dt: float) -> void:
 	for d in S.drills:
 		if d.st != "run": continue
 		var q: Dictionary = S.surs[d.c]; var g: float = Campagne.qualite(d.by) if d.by != "" else 0.75
-		q.p += dt * niv("outils") * g * vite / duree_coffre(q); d.chk -= dt
+		q.p += dt * niv("outils") * g * vite * float(d.get("sv", 1.0)) / duree_coffre(q); d.chk -= dt
 		if d.chk <= 0: d.chk = R(16, 30); if h() < 0.34 / g / (1.0 + 0.3 * N.outils): d.st = "panne"; E("panne", d); info("La perceuse s’est bloquée", "bad")
 		if q.p >= 1: d.st = "fini"; _ouvre(d.c)
 func _ouvre(i: int) -> void:
@@ -370,7 +372,8 @@ func toucher_policier(q, d: float, tete: bool, _moi: bool) -> void:   # à terre
 	if q.hp <= 0: q.st = "hors"; q.w = 14.0; q.an = "lie"; S.blesses += 1; E("policier", q)
 
 # ───── ce que le joueur peut faire
-func reste() -> float: return niv("sac") - pl.sacP
+func sac_max() -> float: return niv("sac") * Progression.sac(pl)
+func reste() -> float: return sac_max() - pl.sacP
 func valeur_sac() -> float: return pl.sacC + _cote(pl.sacO)
 static func _cote(o: Dictionary) -> float:
 	var s := 0.0
@@ -387,10 +390,10 @@ func actions() -> Array:
 	if pl.down > 0 or S.fin != null: return _r
 	var z: String = Carte.zone(Vector3(pl.x, 0, pl.z)).l
 	if S.portes.get("arriere", false):
-		var dedans: bool = pl.z > P.porte[2]; _a("porte:arriere", P.porte, "Ouvrir la porte de la ruelle" if dedans else "Crocheter la serrure", (0.8 if dedans else 6.5 / niv("crochets")) / vite, 1.7)
+		var dedans: bool = pl.z > P.porte[2]; _a("porte:arriere", P.porte, "Ouvrir la porte de la ruelle" if dedans else "Crocheter la serrure", (0.8 if dedans else 6.5 / niv("crochets") * serrure()) / vite, 1.7)
 	if S.portes.get("chambre", false):
 		if int(N.decodeur) >= 1 and not S.hacks.any(func(q): return q.k == "chambre"): _a("hack:chambre", P.chambre, "Brancher le décodeur sur la chambre forte", 2.0 / vite, 1.9)
-		elif int(N.decodeur) < 1: _a("porte:chambre", P.chambre, "Forcer la grille au pied-de-biche (bruyant)", 14.0 / niv("crochets") / vite, 1.9)
+		elif int(N.decodeur) < 1: _a("porte:chambre", P.chambre, "Forcer la grille au pied-de-biche (bruyant)", 14.0 / niv("crochets") * serrure() / vite, 1.9)
 	var pat = null
 	for o in S.ot:
 		if o.st in PARTIS: continue
@@ -401,20 +404,20 @@ func actions() -> Array:
 		if not S.caisse and not pat.att: _a("caisse", a, "« Ouvre la caisse. »", 1.0, 3.2)
 		elif not S.demande: _a("code", a, "« Le code du coffre. Maintenant. »", 2.6 / vite, 2.4)
 	var c: Dictionary = Carte.d.caisses[0]; var cq := [c.x, c.y - 1.0, c.z]
-	if S.caisse == 0 and S.masque: _a("forcer", cq, "Forcer la caisse", 5.0 / niv("crochets") / vite, 1.8)
+	if S.caisse == 0 and S.masque: _a("forcer", cq, "Forcer la caisse", 5.0 / niv("crochets") * serrure() / vite, 1.8)
 	elif S.caisse == 1: _a("vider", cq, "Prendre l’argent de la caisse (%s)" % Campagne.eur(S.cais), 0.8, 1.9)
 	if S.masque: for i in S.surs.size():
 		var q: Dictionary = S.surs[i]; var v := devant(q); var qq := [v.x, 0, v.z]
 		if q.s == 2: continue
 		if q.t == "jumele" and joueurs().size() > 1:
 			var b: Array = Carte.d.surs[i].cle; _a("cle:%da" % i, qq, "Tourner la clé   (à deux, en même temps)", 0.8, 1.6); _a("cle:%db" % i, [b[0], b[1] - 1.0, b[2]], "Tourner la deuxième clé   (à deux, en même temps)", 0.8, 1.6); continue
-		if S.code == i: _a("ouvrir:%d" % i, qq, "Composer le code", 2.2 / vite, 1.6); continue
+		if S.code == i: _a("ouvrir:%d" % i, qq, "Composer le code", 2.2 * serrure() / vite, 1.6); continue
 		var dc := int(N.decodeur); var libre: bool = not S.hacks.any(func(w): return w.k == str(i))
 		if q.t == "annexe":
 			if dc >= 3 and libre: _a("hack:%d" % i, qq, "Laisser Pixel ouvrir le coffre annexe", 2.0 / vite, 1.6)
 			elif dc < 3: _a("non:3", qq, "Coffre annexe : il faut le décodeur niveau 3", 0.1, 1.5)
 		elif q.t == "electronique" and dc >= 2 and libre: _a("hack:%d" % i, qq, "Laisser Pixel ouvrir le coffre", 2.0 / vite, 1.6)
-		if percable(q) and q.s == 0 and libre and S.drills.filter(func(d): return d.by == "" and d.st != "fini").size() < int(niv("perceuses")) and not (q.t == "electronique" and dc >= 2): _a("percer:%d" % i, qq, "Poser la perceuse", 3.0 / vite, 1.6)
+		if percable(q) and q.s == 0 and libre and S.drills.filter(func(d): return d.by == "" and d.st != "fini").size() < int(niv("perceuses")) and not (q.t == "electronique" and dc >= 2): _a("percer:%d" % i, qq, "Poser la perceuse", 3.0 * serrure() / vite, 1.6)
 		if q.t == "mecanique" and q.s < 2 and pl.conso.get("explosif", 0) > 0 and not S.charges.any(func(w): return w.c == i): _a("charge:%d" % i, qq, "Poser une charge explosive (bruyant)", 2.0 / vite, 1.75)
 	for d in S.drills: if d.st == "panne": _a("rep:%d" % d.id, [d.x, 0, d.z], "Débloquer la perceuse", 2.4 / vite, 1.9)
 	if S.sonore and not S.lignes: _a("sirene", P.alarme, "Couper la sirène", 4.0 / vite, 1.8)
@@ -447,7 +450,9 @@ func _met(k: String, n := 1) -> void: pl.sacO[k] = int(pl.sacO.get(k, 0)) + n; p
 func faire(id: String) -> void:
 	var a := id.get_slice(":", 0); var b := id.get_slice(":", 1) if ":" in id else ""; if not a in ["prendre", "lot", "plein", "non"]: E("fait", a)
 	match a:
-		"porte": ouvrir_porte(b); E("porte_l", b); if b == "chambre": alerte(true, "La grille forcée a déclenché l’alarme")
+		"porte":
+			if b != "arriere" or pl.z <= P.porte[2]: Progression.gain("serrure", pl)
+			ouvrir_porte(b); E("porte_l", b); if b == "chambre": alerte(true, "La grille forcée a déclenché l’alarme")
 		"hack": pirater(b, 24.0 if b == "chambre" else (30.0 if S.surs[int(b)].t == "electronique" else 40.0))
 		"non": info("Améliore le décodeur de Pixel à la planque, puis reviens", "warn")
 		"lier": var o: Dictionary = S.ot[int(b)]; o.att = true; o.st = "sol"
@@ -457,15 +462,15 @@ func faire(id: String) -> void:
 			for z in S.surs.size(): if S.surs[z].t == "mecanique" and S.surs[z].s == 0 and i < 0: i = z
 			if h() < pr + 0.05 * tal("voix") and i >= 0: S.code = i; info("Il t’a donné le code du coffre", "ok"); dit(L.patron, "D’accord, d’accord ! C’est l’année de naissance de ma fille !", 4)
 			else: info("Il ne parlera pas : perce le coffre", "warn"); dit(L.patron, "Je ne le connais pas ! C’est le patron qui l’a, je le jure !", 4)
-		"forcer": S.caisse = 1; E("caisse", Carte.d.caisses[0]); if S.tSiege > 1e8 and h() < 0.4: alerte(false, "La caisse forcée a envoyé un signal")
+		"forcer": Progression.gain("serrure", pl); S.caisse = 1; E("caisse", Carte.d.caisses[0]); if S.tSiege > 1e8 and h() < 0.4: alerte(false, "La caisse forcée a envoyé un signal")
 		"vider": S.caisse = 2; pl.sacC += S.cais; E("prend", "liasse")
-		"ouvrir": _ouvre(int(b))
-		"percer": _pose(int(b), "")
+		"ouvrir": Progression.gain("coffre", pl); _ouvre(int(b))
+		"percer": Progression.gain("coffre", pl); _pose(int(b), "")
 		"charge": pl.conso.explosif -= 1; S.charges.append({"c": int(b), "t": 5.0}); info("Écarte-toi !", "warn")
 		"rep": S.drills[int(b)].st = "run"; E("repare", S.drills[int(b)])
 		"sirene": S.lignes = true; info("Sirène coupée", "ok"); if S.tSiege > S.t + 5 and not S.siege: S.tSiege += 15
 		"video": S.video = true; _met("enregistreur"); for q in S.cams.size(): S.cams[q] = 0; info("Plus d’images : la police cherchera longtemps", "ok"); S.ver += 1
-		"couper": S.vit[int(b)] = 2; S.ver += 1; info("Vitrine ouverte sans un bruit", "ok")
+		"couper": Progression.gain("serrure", pl); S.vit[int(b)] = 2; S.ver += 1; info("Vitrine ouverte sans un bruit", "ok")
 		"casser": S.vit[int(b)] = 1; S.ver += 1; S.verre = true; E("verre_l", int(b)); alerte(true, "Vitrine brisée : l’alarme hurle")
 		"prendre":
 			var q: Dictionary = S.but[int(b)]; if q.p: return
@@ -485,7 +490,9 @@ func faire(id: String) -> void:
 const CLE_T := 3.0   # les deux clés à moins de 3 secondes d’écart, par deux personnes
 func _cle(i: int, c: String) -> void:
 	var q: Dictionary = S.cles.get(i, {}); q[c] = [S.t, pl.id]; S.cles[i] = q; var o = q.get("b" if c == "a" else "a"); E("repare", {"x": pl.x, "y": 1.0, "z": pl.z})
-	if o != null and S.t - o[0] < CLE_T and o[1] != pl.id: _ouvre(i); return
+	if o != null and S.t - o[0] < CLE_T and o[1] != pl.id:
+		for p in S.pls: if p.id in [o[1], pl.id]: Progression.gain("coffre", p)
+		_ouvre(i); return
 	info(pl.n + " tourne une clé : tournez l’autre maintenant !", "aide")
 func _possible(id: String) -> bool:   # le ramassage va vite : on vérifie seulement la distance et la place
 	var a := id.get_slice(":", 0); var i := id.get_slice(":", 1).to_int()
@@ -506,11 +513,12 @@ func _filer() -> void:
 	if S.siege:   # la fuite : le conducteur et la voiture comptent
 		var r: float = {"pied": 0.22, "voiture": 0.34 - 0.13 * N.garage, "chauffeur": 0.26 / Campagne.qualite(opt.equipe.conducteur) - 0.08 * N.garage if opt.equipe.conducteur else 0.3}[opt.sor]
 		if S.pol.any(func(q): return q.st == "va" and ecart(q, pl) < 12): r += 0.12
+		if opt.sor == "voiture": r *= Progression.fuite(pl)   # celui qui part au volant
 		if h() < r:
 			cash = roundf(cash * 0.65); for k in ob.keys(): ob[k] = int(ceilf(ob[k] * 0.65)); if ob[k] <= 0: ob.erase(k)
 			notes.append("La police t’a serré de près : un tiers du butin a fini sur la route.")
 		else: notes.append("La police était là. Elle ne t’a pas suivi longtemps.")
-	S.butin_final = {"cash": cash, "objets": ob}; S.notes = notes; finir("reussi", {"pied": "Disparu dans les ruelles de Valmère.", "voiture": "Au volant, sans se retourner.", "chauffeur": "Le moteur tournait déjà."}[opt.sor])
+	S.volant = pl.id; S.butin_final = {"cash": cash, "objets": ob}; S.notes = notes; finir("reussi", {"pied": "Disparu dans les ruelles de Valmère.", "voiture": "Au volant, sans se retourner.", "chauffeur": "Le moteur tournait déjà."}[opt.sor])
 func finir(f: String, why: String) -> void:
 	if S.fin != null: return
 	S.fin = {"f": f, "why": why, "m": 0.0, "libres": 1, "t": S.t}; E("fin", S.fin)

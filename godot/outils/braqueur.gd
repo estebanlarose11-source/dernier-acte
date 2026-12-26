@@ -137,5 +137,5 @@ func _carriere() -> void:
 			if not r.ok: rate_[ici] = tour + 3
 			var pr := "" if vus.has(ici) else "  NOUVEAU LIEU"; vus[ici] = 1
 			print("%2d  %-11s %-7s %9s  coffre %-11s rang %d  %s niv %s  arme %s %3d min%s" % [tour + 1, ici, S.fin.f, Campagne.gros(B.brut), Campagne.gros(C.argent), Campagne.rang(), "*".repeat(r.etoiles).rpad(3), "".join(C.niv.values().map(func(x): return str(x))), "+".join(C.armes.slice(-1)), T / 60, pr])
-			if Campagne.rang() >= 9 and C.argent > 1e6: break
+			if Campagne.rang() >= 4 and C.argent > 1e6: break
 		mars.queue_free()

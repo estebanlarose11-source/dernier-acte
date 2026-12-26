@@ -14,6 +14,8 @@ func _ready() -> void:
 	Reseau.main = self
 	var A := Array(OS.get_cmdline_user_args()); var arg := func(k: String) -> bool: return A.any(func(a): return a.begins_with(k))
 	if arg.call("--regard="): add_child(load("res://outils/regard.gd").new()); return
+	if "--progression" in OS.get_cmdline_user_args(): add_child(load("res://outils/essai_progression.gd").new()); return
+	if "--empire" in OS.get_cmdline_user_args(): add_child(load("res://outils/essai_empire.gd").new()); return
 	if "--chemins" in OS.get_cmdline_user_args(): Carte.charger("banque"); Carte.construire_murs(self); add_child(load("res://outils/chemins.gd").new()); return
 	if arg.call("--inventaire="): add_child(load("res://outils/inventaire.gd").new()); return
 	if arg.call("--robot="): Carte.charger("banque"); Carte.construire_murs(self); add_child(load("res://outils/robot.gd").new()); return
@@ -25,6 +27,7 @@ func _ready() -> void:
 	if "--siege" in OS.get_cmdline_user_args(): Campagne.essai = true; add_child(load("res://outils/siege.gd").new(self)); return
 	if arg.call("--ouverture="): add_child(load("res://outils/film.gd").new(self)); return
 	if "--mesure" in OS.get_cmdline_user_args(): Campagne.essai = true; add_child(load("res://outils/mesure.gd").new(self)); return
+	if arg.call("--vueint="): add_child(load("res://outils/vue_int.gd").new(self)); return
 	if arg.call("--vueville="): add_child(load("res://outils/vue_ville.gd").new(self)); return
 	if "--poids" in OS.get_cmdline_user_args(): Campagne.essai = true; add_child(load("res://outils/poids.gd").new(self)); return
 	if "--mires" in OS.get_cmdline_user_args(): Campagne.essai = true; add_child(load("res://outils/mires.gd").new(self)); return

@@ -24,6 +24,12 @@ func _ready() -> void:
 			if ici != "planque" or v in ["titre", "plusieurs"] or j.etat == "titre": j = await main._monter("planque", "titre" if v in ["titre", "plusieurs"] else "planque", {}, true); ici = lieu
 			if v == "plusieurs": j.menus.plusieurs(); Reseau.parties["192.168.1.20"] = {"n": "Alba", "nj": 2, "v": Reseau.VERSION, "lieu": "planque", "t": 1 << 40}; Reseau.trouvees.emit()
 			elif v == "bilan": j.bureau("bilan", {"lieu": "bijouterie", "ok": true, "why": "Au volant, sans se retourner.", "brut": 184300.0, "part": 21, "cash": 31200.0, "objets": {"bague": 12, "montre_or": 7, "diamants": 4}, "perdu": 0.0, "brade": 0.0, "caution": 0.0, "etoiles": 2, "nouv": 1, "bonus": 22500.0, "pris": [], "notes": ["L’enregistreur est avec toi : aucune image de vous."], "defis": [[true, "Sortir avec plus de 150 000 €"], [false, "Sans un coup de feu, sans un blessé"], [true, "Tous les coffres ouverts (hors annexe)"]], "t": 411.0, "xp": 74.0, "rangs": 1, "points": 2, "promus": ["enclume"]})
+			elif v == "talents":
+				C.xp = 1980.0; C.perso = {"patron": {"n": "Patron", "trafic": 460.0, "braquage": 900.0, "conduite": 90.0}}; C.hote_n = "patron"; Reglages.v.pseudo = "Patron"; j.bureau("talents")
+			elif v == "briefing":
+				var E := Empire.V(); C.xp = 1980.0; E.heure = 20.5; E.jour = 5; E.points.peupliers.equipe = 1; E.points.halles.equipe = 1; Empire.melanger(E.points.halles.stock, "herbe", 600, 0.6); E.points.halles.caisse = 2140.0; E.points.halles.chaud = 60.0; Empire.melanger(E.drogue, "cocaine", 120, 0.8); j.bureau("briefing")
+			elif v == "debrief": j.bureau("debrief", [["Meilleur dealer", "Alba", "12 400 € vendus"], ["Abonné à la prison", "Milo", "9 jours"], ["Plus gros carton au volant", "Patron", "137 km/h dans le mur"], ["Fléau des serrures", "Alba", "6 cambriolages"]])
+			elif v == "code": Reseau.role = "hote"; Reseau.amis = {2: {"i": 1, "n": "Alba", "f": true, "pret": false, "q": [], "lieu": "planque"}}
 			elif v == "ville": j.bureau("plan"); j.menus.bureau.ouvrir("ville")
 			elif v != "titre" and v != "planque" and v != "plusieurs" and not v.begins_with("pl_"): j.bureau(v)
 			elif v.begins_with("pl_"):

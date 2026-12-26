@@ -199,6 +199,29 @@ def mus_rideau():
     for i,(b,a) in enumerate(AC): m=i*4; [p.met(m+.02*k,piano(q,5,.7),.4,-.3+.2*k,.8) for k,q in enumerate((b,b+12)+a)]; p.met(m,archet(b+12,4*p.b),.3,.3,.6); [p.met(m,nappe(q,4*p.b,900,1),.14,rng.uniform(-.6,.6),.7) for q in a]
     for t,n,d in TH: p.met(t,archet(n,d*p.b*1.02),.55,0,.7)
     p.fini('rideau',.7,1.)
+@son
+def moteur():   # une boucle courte : le jeu en change la hauteur avec le régime
+    d=1.0; t=T(d); f=lambda q:round(q*d)/d; s=sum(((t*f(q)*h)%1-.5)*g*(1+.25*np.sin(TAU*f(13)*t+p)) for q,h,g,p in((55,1,.6,0),(55,2,.45,1),(110,1.0,.35,2),(27,1,.5,.5),(165,1,.18,3)))
+    ecrit('b_moteur',f_(np.tanh(s*1.6),1500)+bcl(d,[90,400])*.25,.7); d=1.2; t=T(d); ecrit('b_crisse',bcl(d,[1500,3800])*.7+np.sin(TAU*1870*t+3*np.sin(TAU*20*t))*.10,.5)
+    ecrit('klaxon',f_(sum(np.sign(np.sin(TAU*q*T(.55))) for q in(392,494))*np.minimum(1,T(.55)/.01)*np.minimum(1,(.55-T(.55))/.05)*.3,3500),.6)
+    ecrit('tole',mix(.9,(0,f_(nz(.9),[200,3200],'band')*ex(.9,.001,.09)*3,1),(0,ch(180,60,.4,.05)*ex(.4,.001,.09)*1.5,1),(.05,f_(nz(.5),[2500,7000],'band')*ex(.5,.001,.05),.6)),.9)
+    ecrit('coup',mix(.3,(0,ch(160,60,.2,.03)*ex(.2,.001,.05)*1.6,1),(0,f_(nz(.08),[300,1800],'band')*ex(.08,.001,.02)*2,1)),.8)
+def _boite(bpm,mes,nom,ac,acide,dur):
+    p=Piste(bpm,mes); b=p.b
+    for i in range(mes*4):
+        p.met(i*b,gc(.38 if dur else .32),1.0 if dur else .85)
+        ch_=f_(nz(.07),6500,'high')*ex(.07,.0005,.018); p.met((i+.5)*b,f_(nz(.22),7500,'high')*ex(.22,.001,.06),.45,.15)
+        for q in(.25,.75): p.met((i+q)*b,ch_,.28,-.2)
+        if i%2==1: p.met(i*b,f_(nz(.25),[900,5200],'band')*ex(.25,.001,.06),.55,0,.5)
+        r=ac[(i//8)%len(ac)][0]
+        for q in(.25,.5,.75): p.met((i+q)*b,basse(r-12 if q!=.5 else r,b*.24),.6)
+        if acide and (i//32)%2==1:
+            for q in range(4): n=ac[(i//8)%len(ac)][(i*3+q*5)%len(ac[0])]; p.met((i+q/4)*b,f_(np.tanh((((T(b*.24)*hz(n+12))%1)-.5)*3),900+1500*abs(np.sin(i*.19)))*ex(b*.24,.003,b*.09),.24,.3*np.sin(i),.3)
+        elif not acide and i%2==0: [p.met((i+.5)*b,piano(n,b*.9,.5),.30,-.3+.2*k,.4) for k,n in enumerate(ac[(i//8)%len(ac)][1:])]
+    for i in range(mes//2): [p.met(i*8*b,nappe(n,8*b,1100,.6),.07,rng.uniform(-.7,.7),.6) for n in ac[i%len(ac)][1:]]
+    p.fini(nom,.72,1.4)
+def mus_club(): _boite(122,32,'club',[(45,57,60,64),(41,57,60,65),(48,55,60,64),(43,55,59,62)],False,False)
+def mus_techno(): _boite(138,32,'techno',[(43,55,58,62),(43,55,58,63),(41,53,56,60),(43,55,60,62)],True,True)
 if __name__=='__main__':
     k=sys.argv[1] if len(sys.argv)>1 else 'sons'; L=sys.argv[2:]
     if k=='sons': [f() for n,f in SONS.items() if not L or n in L]

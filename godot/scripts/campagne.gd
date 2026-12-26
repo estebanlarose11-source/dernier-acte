@@ -16,7 +16,7 @@ const OBJ := {
 	"monnaie": {"n": "Sac de pièces", "f": "divers", "v": 150, "p": 2.0}, "bidon": {"n": "Bidon", "f": "divers", "v": 30, "p": 1.5}, "petrin": {"n": "Pétrin", "f": "divers", "v": 260, "p": 4.0}, "gateau": {"n": "Pièce montée", "f": "divers", "v": 42, "p": 1.0}, "guitare": {"n": "Guitare de collection", "f": "divers", "v": 950, "p": 3.0}, "toile": {"n": "Tableau de maître", "f": "divers", "v": 16000, "p": 5.0},
 	"bouteille": {"n": "Vin fin", "f": "cave", "v": 24, "p": 0.5}, "champagne": {"n": "Champagne", "f": "cave", "v": 45, "p": 0.5}, "whisky": {"n": "Whisky", "f": "cave", "v": 78, "p": 0.5}, "grand_cru": {"n": "Grand cru", "f": "cave", "v": 460, "p": 0.5},
 	"baskets": {"n": "Baskets de collection", "f": "mode", "v": 75, "p": 0.75}, "blouson": {"n": "Blouson en cuir", "f": "mode", "v": 140, "p": 1.0}, "sac_luxe": {"n": "Sac de créateur", "f": "mode", "v": 210, "p": 0.75}, "parfum": {"n": "Parfum", "f": "mode", "v": 72, "p": 0.25},
-	"mobile": {"n": "Téléphone", "f": "tech", "v": 340, "p": 0.2}, "tablette": {"n": "Tablette", "f": "tech", "v": 430, "p": 0.4}, "ordinateur": {"n": "Ordinateur portable", "f": "tech", "v": 790, "p": 0.8}, "casque": {"n": "Casque audio", "f": "tech", "v": 110, "p": 0.3}, "console": {"n": "Console de jeux", "f": "tech", "v": 260, "p": 1.0}, "photo": {"n": "Appareil photo", "f": "tech", "v": 520, "p": 0.6},
+	"mobile": {"n": "Téléphone", "f": "tech", "v": 340, "p": 0.2}, "tablette": {"n": "Tablette", "f": "tech", "v": 430, "p": 0.4}, "ordinateur": {"n": "Ordinateur portable", "f": "tech", "v": 790, "p": 0.8}, "casque": {"n": "Casque audio", "f": "tech", "v": 110, "p": 0.3}, "console": {"n": "Console de jeux", "f": "tech", "v": 260, "p": 1.0}, "acces": {"n": "Lot d’accès volés", "f": "tech", "v": 620, "p": 0.1}, "photo": {"n": "Appareil photo", "f": "tech", "v": 520, "p": 0.6},
 	"terminal": {"n": "Terminal de paiement", "f": "tech", "v": 90, "p": 0.5}, "enregistreur": {"n": "Enregistreur vidéo", "f": "tech", "v": 140, "p": 1.0}}
 const FAM := {"bagues": "Bagues", "colliers": "Colliers", "montres": "Montres", "diamants": "Diamants", "lingots": "Or", "devises": "Devises", "tech": "High-tech", "mode": "Mode et luxe", "cave": "Vins et alcools", "divers": "Marchandises"}
 const BIJOUX := ["bagues", "colliers", "montres", "diamants", "lingots"]      # dans le coffre à bijoux
@@ -40,19 +40,21 @@ const AM := {
 	"salle": {"n": "Salle d’entraînement", "d": "Toute l’équipe devient meilleure, chacun dans son métier.", "lv": [[0, 0.0, "Trois haltères"], [6000, 0.08, "Équipe +8 %"], [48000, 0.17, "Équipe +17 %"], [280000, 0.28, "Équipe +28 %"], [1600000, 0.42, "Équipe +42 %"]]},
 	"contacts": {"n": "Carnet d’adresses", "d": "De meilleurs acheteurs pour tout ce que tu voles.", "lv": [[0, 0.0, "Prix de base"], [5000, 0.08, "Reventes +8 %"], [32000, 0.16, "Reventes +16 %"], [170000, 0.25, "Reventes +25 %"], [900000, 0.36, "Reventes +36 %"], [4000000, 0.5, "Reventes +50 %"]]}}
 
-# ───── les armes : [prix, rang nécessaire]. Une de poche, deux longues au plus.
-const ARSENAL := {"p38": [0, 0], "xd": [900, 0], "kdw": [3800, 1], "saiga": [9500, 2], "deagle": [15000, 3], "scorpion": [24000, 4], "spas12": [42000, 5], "ak74": [80000, 6], "m4a1": [130000, 7], "sniper": [280000, 8]}
+# ───── les armes : [prix, palier : toujours 0, seul l'argent décide]. Une de poche, deux longues au plus.
+const ARSENAL := {"p38": [0, 0], "xd": [900, 0], "kdw": [3800, 0], "saiga": [9500, 0], "deagle": [15000, 0], "scorpion": [24000, 0], "spas12": [42000, 0], "ak74": [80000, 0], "m4a1": [130000, 0], "sniper": [280000, 0]}
 const POCHE := ["p38", "xd", "deagle"]
 const MODS := [["D’origine", 0.0], ["Chargeur allongé", 0.45], ["Compensateur", 0.8], ["Mécanisme de compétition", 1.6]]   # niveaux : [nom, prix en part du prix de l'arme]
 # ───── ce qu'on emporte et qui se consomme
 const CONSO := {
-	"fumigene": {"n": "Fumigène", "prix": 220, "max": 3, "rang": 1, "d": "X : un nuage de fumée. La police ne te voit plus pendant 12 s."},
-	"brouilleur": {"n": "Brouilleur portable", "prix": 550, "max": 2, "rang": 2, "d": "B : pendant 40 s, aucune alerte ne part et les caméras ne voient rien."},
-	"explosif": {"n": "Charge explosive", "prix": 1400, "max": 2, "rang": 3, "d": "Devant un coffre mécanique : il s’ouvre en 5 s. Tout le quartier l’entend."}}
+	"fumigene": {"n": "Fumigène", "prix": 220, "max": 3, "rang": 0, "d": "X : un nuage de fumée. La police ne te voit plus pendant 12 s."},
+	"brouilleur": {"n": "Brouilleur portable", "prix": 550, "max": 2, "rang": 0, "d": "B : pendant 40 s, aucune alerte ne part et les caméras ne voient rien."},
+	"explosif": {"n": "Charge explosive", "prix": 1400, "max": 2, "rang": 0, "d": "Devant un coffre mécanique : il s’ouvre en 5 s. Tout le quartier l’entend."}}
 
-# ───── la réputation : elle ouvre les lieux, les gens et les armes
-const RANGS := [["Inconnu", 0], ["Petite frappe", 50], ["Voleur de quartier", 130], ["Casseur", 240], ["Braqueur", 390], ["Braqueur respecté", 570], ["Professionnel", 790], ["Tête de bande", 1050], ["Cerveau", 1350], ["Légende", 1700]]
-## tes talents : un point à chaque rang gagné et à chaque nouveau lieu réussi
+# ───── la notoriété du gang : cinq paliers (voir progression.gd). Elle ouvre des lieux et des contacts, jamais un achat.
+const RANGS := [["Petite frappe", 0], ["Équipe de rue", 500], ["Réseau installé", 1500], ["Organisation", 3500], ["Gros bonnet", 7000]]
+const ANCIENS := [0, 50, 130, 240, 390, 570, 790, 1050, 1350, 1700]   # les dix rangs d'avant, et le palier qui les remplace
+const DEVIENT := [0, 0, 0, 1, 1, 2, 2, 3, 3, 4]
+## tes talents : deux points à chaque palier du gang, un à chaque nouveau lieu réussi
 const TALENTS := {
 	"doigts": {"n": "Doigts agiles", "d": "Tous tes gestes vont plus vite", "v": "+%d %% de vitesse", "p": 9},
 	"voix": {"n": "Autorité", "d": "On t’entend de plus loin et on t’obéit plus longtemps", "v": "+%d %% de peur", "p": 22},
@@ -63,25 +65,25 @@ const TALENTS := {
 
 # ───── l'équipe : part du butin, avance à payer à chaque casse, qualité, rang où on les rencontre
 const GENS := {
-	"ferraille": {"n": "Ferraille", "m": "perceur", "rang": 1, "part": 6, "avance": 100, "q": 0.75, "mod": "Male_Adult_08", "arme": "xd", "d": "Lent, mais il ne coûte presque rien."},
-	"goujon": {"n": "Goujon", "m": "perceur", "rang": 3, "part": 8, "avance": 700, "q": 1.0, "mod": "Female_Adult_01", "arme": "xd", "d": "Ancienne mécano. Régulière, sans surprise."},
-	"enclume": {"n": "Enclume", "m": "perceur", "rang": 5, "part": 11, "avance": 2800, "q": 1.35, "mod": "Male_Adult_17", "arme": "saiga", "d": "Vingt ans de serrures. Sa perceuse tombe rarement en panne."},
-	"dynamo": {"n": "Dynamo", "m": "perceur", "rang": 7, "part": 14, "avance": 9000, "q": 1.7, "mod": "Female_Adult_11", "arme": "scorpion", "d": "Ingénieure. Elle écoute l’acier avant de percer."},
-	"marteau": {"n": "Marteau", "m": "perceur", "rang": 8, "part": 18, "avance": 24000, "q": 2.1, "mod": "Male_Adult_20", "arme": "spas12", "d": "Le meilleur. Deux fois plus vite, presque jamais de panne."},
-	"bitume": {"n": "Bitume", "m": "conducteur", "rang": 1, "part": 5, "avance": 100, "q": 0.75, "mod": "Male_Adult_02", "arme": "xd", "sacs": 2, "d": "Ancien livreur. 2 sacs dans la voiture."},
-	"virage": {"n": "Virage", "m": "conducteur", "rang": 3, "part": 7, "avance": 700, "q": 1.0, "mod": "Male_Adult_05", "arme": "xd", "sacs": 2, "d": "Chauffeur de taxi. 2 sacs, et tous les sens interdits."},
-	"machiniste": {"n": "Le Machiniste", "m": "conducteur", "rang": 5, "part": 10, "avance": 2800, "q": 1.35, "mod": "Male_Adult_01", "arme": "xd", "sacs": 3, "d": "Connaît chaque ruelle de Valmère. 3 sacs."},
-	"turbine": {"n": "Turbine", "m": "conducteur", "rang": 7, "part": 13, "avance": 9000, "q": 1.7, "mod": "Female_Adult_13", "arme": "xd", "sacs": 4, "d": "Courses de rue, zéro accident. 4 sacs."},
-	"mistral": {"n": "Mistral", "m": "conducteur", "rang": 8, "part": 17, "avance": 24000, "q": 2.1, "mod": "Female_Adult_05", "arme": "xd", "sacs": 5, "d": "Pilote de rallye. Personne ne l’a jamais rattrapée. 5 sacs."},
-	"meche": {"n": "Mèche", "m": "tireur", "rang": 1, "part": 5, "avance": 100, "q": 0.7, "mod": "Female_Adult_08", "arme": "xd", "d": "Débutante. Elle fait surtout peur aux clients."},
-	"cran": {"n": "Cran", "m": "tireur", "rang": 3, "part": 7, "avance": 700, "q": 0.9, "mod": "Male_Adult_11", "arme": "kdw", "d": "Videur de boîte de nuit. On l’écoute."},
-	"rempart": {"n": "Rempart", "m": "tireur", "rang": 5, "part": 10, "avance": 2800, "q": 1.15, "mod": "Business_Male_03", "arme": "ak74", "d": "Ancien garde du corps. Il encaisse et il couvre."},
-	"vipere": {"n": "Vipère", "m": "tireur", "rang": 7, "part": 13, "avance": 9000, "q": 1.4, "mod": "Business_Female_04", "arme": "scorpion", "d": "Rapide, froide, précise. Elle vise toujours les jambes."},
-	"balcon": {"n": "Le Balcon", "m": "tireur", "rang": 8, "part": 17, "avance": 24000, "q": 1.75, "mod": "Female_Adult_15", "arme": "m4a1", "d": "Tireuse d’élite. La police recule quand elle est là."},
-	"moineau": {"n": "Moineau", "m": "guetteur", "rang": 2, "part": 3, "avance": 80, "q": 0.6, "mod": "Male_Adult_14", "arme": "", "d": "Un gamin du quartier. La police perd 12 s."},
-	"jumelle": {"n": "Jumelle", "m": "guetteur", "rang": 4, "part": 5, "avance": 900, "q": 1.1, "mod": "Female_Adult_02", "arme": "", "d": "Rien ne lui échappe. La police perd 22 s."},
-	"radar": {"n": "Radar", "m": "guetteur", "rang": 6, "part": 7, "avance": 5000, "q": 1.7, "mod": "Business_Male_06", "arme": "", "d": "Il écoute leur fréquence. La police perd 34 s."},
-	"chouette": {"n": "La Chouette", "m": "guetteur", "rang": 8, "part": 10, "avance": 18000, "q": 2.5, "mod": "Business_Female_02", "arme": "", "d": "Ancienne de la maison. La police perd 50 s."}}
+	"ferraille": {"n": "Ferraille", "m": "perceur", "rang": 0, "part": 6, "avance": 100, "q": 0.75, "mod": "Male_Adult_08", "arme": "xd", "d": "Lent, mais il ne coûte presque rien."},
+	"goujon": {"n": "Goujon", "m": "perceur", "rang": 1, "part": 8, "avance": 700, "q": 1.0, "mod": "Female_Adult_01", "arme": "xd", "d": "Ancienne mécano. Régulière, sans surprise."},
+	"enclume": {"n": "Enclume", "m": "perceur", "rang": 2, "part": 11, "avance": 2800, "q": 1.35, "mod": "Male_Adult_17", "arme": "saiga", "d": "Vingt ans de serrures. Sa perceuse tombe rarement en panne."},
+	"dynamo": {"n": "Dynamo", "m": "perceur", "rang": 3, "part": 14, "avance": 9000, "q": 1.7, "mod": "Female_Adult_11", "arme": "scorpion", "d": "Ingénieure. Elle écoute l’acier avant de percer."},
+	"marteau": {"n": "Marteau", "m": "perceur", "rang": 3, "part": 18, "avance": 24000, "q": 2.1, "mod": "Male_Adult_20", "arme": "spas12", "d": "Le meilleur. Deux fois plus vite, presque jamais de panne."},
+	"bitume": {"n": "Bitume", "m": "conducteur", "rang": 0, "part": 5, "avance": 100, "q": 0.75, "mod": "Male_Adult_02", "arme": "xd", "sacs": 2, "d": "Ancien livreur. 2 sacs dans la voiture."},
+	"virage": {"n": "Virage", "m": "conducteur", "rang": 1, "part": 7, "avance": 700, "q": 1.0, "mod": "Male_Adult_05", "arme": "xd", "sacs": 2, "d": "Chauffeur de taxi. 2 sacs, et tous les sens interdits."},
+	"machiniste": {"n": "Le Machiniste", "m": "conducteur", "rang": 2, "part": 10, "avance": 2800, "q": 1.35, "mod": "Male_Adult_01", "arme": "xd", "sacs": 3, "d": "Connaît chaque ruelle de Valmère. 3 sacs."},
+	"turbine": {"n": "Turbine", "m": "conducteur", "rang": 3, "part": 13, "avance": 9000, "q": 1.7, "mod": "Female_Adult_13", "arme": "xd", "sacs": 4, "d": "Courses de rue, zéro accident. 4 sacs."},
+	"mistral": {"n": "Mistral", "m": "conducteur", "rang": 3, "part": 17, "avance": 24000, "q": 2.1, "mod": "Female_Adult_05", "arme": "xd", "sacs": 5, "d": "Pilote de rallye. Personne ne l’a jamais rattrapée. 5 sacs."},
+	"meche": {"n": "Mèche", "m": "tireur", "rang": 0, "part": 5, "avance": 100, "q": 0.7, "mod": "Female_Adult_08", "arme": "xd", "d": "Débutante. Elle fait surtout peur aux clients."},
+	"cran": {"n": "Cran", "m": "tireur", "rang": 1, "part": 7, "avance": 700, "q": 0.9, "mod": "Male_Adult_11", "arme": "kdw", "d": "Videur de boîte de nuit. On l’écoute."},
+	"rempart": {"n": "Rempart", "m": "tireur", "rang": 2, "part": 10, "avance": 2800, "q": 1.15, "mod": "Business_Male_03", "arme": "ak74", "d": "Ancien garde du corps. Il encaisse et il couvre."},
+	"vipere": {"n": "Vipère", "m": "tireur", "rang": 3, "part": 13, "avance": 9000, "q": 1.4, "mod": "Business_Female_04", "arme": "scorpion", "d": "Rapide, froide, précise. Elle vise toujours les jambes."},
+	"balcon": {"n": "Le Balcon", "m": "tireur", "rang": 3, "part": 17, "avance": 24000, "q": 1.75, "mod": "Female_Adult_15", "arme": "m4a1", "d": "Tireuse d’élite. La police recule quand elle est là."},
+	"moineau": {"n": "Moineau", "m": "guetteur", "rang": 0, "part": 3, "avance": 80, "q": 0.6, "mod": "Male_Adult_14", "arme": "", "d": "Un gamin du quartier. La police perd 12 s."},
+	"jumelle": {"n": "Jumelle", "m": "guetteur", "rang": 1, "part": 5, "avance": 900, "q": 1.1, "mod": "Female_Adult_02", "arme": "", "d": "Rien ne lui échappe. La police perd 22 s."},
+	"radar": {"n": "Radar", "m": "guetteur", "rang": 2, "part": 7, "avance": 5000, "q": 1.7, "mod": "Business_Male_06", "arme": "", "d": "Il écoute leur fréquence. La police perd 34 s."},
+	"chouette": {"n": "La Chouette", "m": "guetteur", "rang": 3, "part": 10, "avance": 18000, "q": 2.5, "mod": "Business_Female_02", "arme": "", "d": "Ancienne de la maison. La police perd 50 s."}}
 const METIERS := {"perceur": ["Perceur", "Perce les coffres pendant que tu t’occupes du reste"], "conducteur": ["Conducteur", "T’attend moteur tournant et sème la police"], "tireur": ["Tireur", "Tient les gens et te couvre contre la police"], "guetteur": ["Guetteur", "Surveille la rue et envoie la police au mauvais endroit"]}
 
 # ───── les lieux
@@ -89,17 +91,17 @@ const LIEUX := {
 	"laverie": {"n": "Laverie Lavomatique", "et": 1, "rang": 0, "but": "700 à 2 500 €", "prep": 0, "equipe": 0, "x": 0.16, "y": 0.27, "d": "Des machines à pièces, une gérante qui lit son magazine, un petit coffre dans l’arrière-boutique. Parfait pour se refaire la main.", "seuils": 1500},
 	"boulangerie": {"n": "Boulangerie Au Bon Levain", "et": 1, "rang": 0, "but": "1 000 à 3 000 €", "prep": 0, "equipe": 0, "x": 0.375, "y": 0.13, "d": "La caisse est pleine le matin. L’odeur est bonne, le butin est maigre.", "seuils": 1900},
 	"epicerie": {"n": "Épicerie des Halles", "et": 1, "rang": 0, "but": "2 000 à 15 000 €", "prep": 0, "equipe": 0, "x": 0.155, "y": 0.43, "d": "Un comptoir, une caisse, un petit coffre dans la réserve, et un coffre annexe que personne n’a jamais ouvert.", "seuils": 3500},
-	"tabac": {"n": "Tabac du Port", "et": 1, "rang": 1, "but": "2 000 à 7 000 €", "prep": 0, "equipe": 0, "x": 0.17, "y": 0.86, "d": "Cartouches, tickets à gratter, cigares sous vitrine. Tout tient dans un sac.", "seuils": 4500},
-	"friperie": {"n": "Friperie Deuxième Main", "et": 2, "rang": 1, "but": "2 500 à 9 000 €", "prep": 0, "equipe": 0, "x": 0.395, "y": 0.31, "d": "Des sacs de créateur entre deux vieux manteaux. Il faut savoir quoi prendre.", "seuils": 5000},
-	"station": {"n": "Station Essence de l’Est", "et": 2, "rang": 2, "but": "4 000 à 12 000 €", "prep": 0, "equipe": 0, "x": 0.90, "y": 0.58, "d": "Ouverte toute la nuit, loin de tout. Loin du commissariat aussi.", "seuils": 6500},
-	"pharmacie": {"n": "Pharmacie Royale", "et": 2, "rang": 2, "but": "4 000 à 14 000 €", "prep": 0, "equipe": 0, "x": 0.60, "y": 0.16, "d": "Parfums, boîtes chères et petite vitrine fermée. Le bouton d’alarme est juste sous le comptoir.", "seuils": 8000},
-	"bar": {"n": "Bar Le Zinc", "et": 2, "rang": 3, "but": "6 000 à 18 000 €", "prep": 0, "equipe": 0, "x": 0.39, "y": 0.86, "d": "Une recette de samedi soir, un patron costaud, des clients qui n’ont pas envie de se coucher.", "seuils": 10500},
-	"caviste": {"n": "Caviste La Cave du Palais", "et": 3, "rang": 3, "but": "9 000 à 30 000 €", "prep": 0, "equipe": 0, "x": 0.60, "y": 0.34, "d": "Quelques bouteilles valent plus que ta voiture. Cherche les grands crus.", "seuils": 16000},
-	"telephonie": {"n": "Boutique Phonéo", "et": 3, "rang": 4, "but": "15 000 à 55 000 €", "prep": 500, "equipe": 0, "x": 0.61, "y": 0.86, "d": "Tout est petit, tout est cher. Un vigile à l’entrée et la police à deux rues.", "seuils": 30000},
-	"preteur": {"n": "Prêteur Crédit du Pont", "et": 3, "rang": 5, "but": "120 000 à 330 000 €", "prep": 2500, "equipe": 1, "x": 0.615, "y": 0.69, "d": "Les trésors de toute une ville, au rabais. Le patron est armé et il n’aime pas perdre.", "seuils": 60000},
-	"change": {"n": "Bureau Change Royal", "et": 4, "rang": 6, "but": "200 000 à 580 000 €", "prep": 9000, "equipe": 1, "x": 0.84, "y": 0.21, "d": "Des devises de vingt pays derrière une vitre. Le gros coffre est électronique.", "seuils": 130000},
-	"bijouterie": {"n": "Aurèle & Fils, joailliers", "et": 4, "rang": 7, "but": "80 000 € à 1,4 million", "prep": 20000, "equipe": 1, "x": 0.84, "y": 0.39, "d": "Huit vitrines, un vigile armé, une chambre forte. C’est ici qu’on devient quelqu’un.", "seuils": 260000},
-	"banque": {"n": "Banque Centrale de Valmère", "et": 5, "rang": 9, "but": "jusqu’à 104 millions", "prep": 250000, "equipe": 3, "x": 0.84, "y": 0.77, "d": "Là où tout a commencé, et là où tout a mal fini. Cette fois, tu y retournes avec ton équipe.", "seuils": 40000000},
+	"tabac": {"n": "Tabac du Port", "et": 1, "rang": 0, "but": "2 000 à 7 000 €", "prep": 0, "equipe": 0, "x": 0.17, "y": 0.86, "d": "Cartouches, tickets à gratter, cigares sous vitrine. Tout tient dans un sac.", "seuils": 4500},
+	"friperie": {"n": "Friperie Deuxième Main", "et": 2, "rang": 0, "but": "2 500 à 9 000 €", "prep": 0, "equipe": 0, "x": 0.395, "y": 0.31, "d": "Des sacs de créateur entre deux vieux manteaux. Il faut savoir quoi prendre.", "seuils": 5000},
+	"station": {"n": "Station Essence de l’Est", "et": 2, "rang": 0, "but": "4 000 à 12 000 €", "prep": 0, "equipe": 0, "x": 0.90, "y": 0.58, "d": "Ouverte toute la nuit, loin de tout. Loin du commissariat aussi.", "seuils": 6500},
+	"pharmacie": {"n": "Pharmacie Royale", "et": 2, "rang": 0, "but": "4 000 à 14 000 €", "prep": 0, "equipe": 0, "x": 0.60, "y": 0.16, "d": "Parfums, boîtes chères et petite vitrine fermée. Le bouton d’alarme est juste sous le comptoir.", "seuils": 8000},
+	"bar": {"n": "Bar Le Zinc", "et": 2, "rang": 1, "but": "6 000 à 18 000 €", "prep": 0, "equipe": 0, "x": 0.39, "y": 0.86, "d": "Une recette de samedi soir, un patron costaud, des clients qui n’ont pas envie de se coucher.", "seuils": 10500},
+	"caviste": {"n": "Caviste La Cave du Palais", "et": 3, "rang": 1, "but": "9 000 à 30 000 €", "prep": 0, "equipe": 0, "x": 0.60, "y": 0.34, "d": "Quelques bouteilles valent plus que ta voiture. Cherche les grands crus.", "seuils": 16000},
+	"telephonie": {"n": "Boutique Phonéo", "et": 3, "rang": 1, "but": "15 000 à 55 000 €", "prep": 500, "equipe": 0, "x": 0.61, "y": 0.86, "d": "Tout est petit, tout est cher. Un vigile à l’entrée et la police à deux rues.", "seuils": 30000},
+	"preteur": {"n": "Prêteur Crédit du Pont", "et": 3, "rang": 2, "but": "120 000 à 330 000 €", "prep": 2500, "equipe": 1, "x": 0.615, "y": 0.69, "d": "Les trésors de toute une ville, au rabais. Le patron est armé et il n’aime pas perdre.", "seuils": 60000},
+	"change": {"n": "Bureau Change Royal", "et": 4, "rang": 2, "but": "200 000 à 580 000 €", "prep": 9000, "equipe": 1, "x": 0.84, "y": 0.21, "d": "Des devises de vingt pays derrière une vitre. Le gros coffre est électronique.", "seuils": 130000},
+	"bijouterie": {"n": "Aurèle & Fils, joailliers", "et": 4, "rang": 3, "but": "80 000 € à 1,4 million", "prep": 20000, "equipe": 1, "x": 0.84, "y": 0.39, "d": "Huit vitrines, un vigile armé, une chambre forte. C’est ici qu’on devient quelqu’un.", "seuils": 260000},
+	"banque": {"n": "Banque Centrale de Valmère", "et": 5, "rang": 4, "but": "jusqu’à 104 millions", "prep": 250000, "equipe": 3, "x": 0.84, "y": 0.77, "d": "Là où tout a commencé, et là où tout a mal fini. Cette fois, tu y retournes avec ton équipe.", "seuils": 40000000},
 	"galerie": {"n": "Galerie Montclar", "et": 4, "rang": 0, "x": 0.17, "y": 0.10, "bientot": true}, "casino": {"n": "Le Casino du Lac", "et": 5, "rang": 0, "x": 0.17, "y": 0.70, "bientot": true}}
 ## les trois décisions, trois choix chacune
 const PLAN := {
@@ -125,7 +127,7 @@ func neuve() -> Dictionary:
 	return {"v": 1, "argent": 300, "stock": {}, "niv": ni, "armes": ["p38"], "prises": [], "poche": "p38", "mods": {}, "conso": {"fumigene": 0, "brouilleur": 0, "explosif": 0},
 		"xp": 0.0, "points": 0, "talents": ta, "exp": {}, "tenues": Tenues.DEBUT.duplicate(), "masques": Tenues.MDEBUT.duplicate(), "tenue": "", "masque": "", "der": ["", ""], "prologue": 0,
 		"cible": "laverie", "plan": {"petit": {"arr": "client", "man": "menace", "sor": "pied"}, "banque": {"arr": "client", "man": "discret", "sor": "tunnel"}}, "equipe": {"perceur": "", "conducteur": "", "tireur": "", "guetteur": ""}, "prison": {}, "faits": {}, "vigi": {}, "etoiles": {}, "records": {},
-		"cours": co, "nego": false, "jour": 1, "gagne": 0.0, "casses": 0, "rates": 0, "vu": {}}
+		"cours": co, "nego": false, "jour": 1, "gagne": 0.0, "casses": 0, "rates": 0, "vu": {}, "ville": {}, "perso": {}, "hote_n": ""}
 func charger() -> void:
 	if not FileAccess.file_exists(F): return
 	var f := FileAccess.open(F, FileAccess.READ); var d = f.get_var() if f else null
@@ -138,8 +140,9 @@ static func _fond(a: Dictionary, b: Dictionary) -> Dictionary:   # complète une
 func reprendre(d: Dictionary) -> Dictionary:
 	var vieux: bool = not d.has("xp"); var n := _fond(d.duplicate(true), neuve())
 	if vieux:   # partie d'avant la réputation : le rang correspond à ce qui a été fait
-		n.prologue = 1; n.poche = "xd" if "xd" in n.armes else "p38"; n.xp = float(RANGS[clampi(1 + n.faits.size() * 2 + n.casses / 3, 0, 9)][1]); n.points = rang_de(n.xp) + n.faits.size()
+		n.prologue = 1; n.poche = "xd" if "xd" in n.armes else "p38"; var ar := clampi(1 + n.faits.size() * 2 + n.casses / 3, 0, 9); n.xp = float(ANCIENS[ar]); n.points = ar + n.faits.size()
 		if n.niv.outils >= 2: n.niv.verre = 1
+	if not d.has("perso"): n.xp = maxf(convertir(n.xp), 500.0 if n.casses > 0 else 0.0)   # et le bijoutier répond encore
 	for k in n.niv.keys(): if AM.has(k): n.niv[k] = clampi(int(n.niv[k]), 0, AM[k].lv.size() - 1)
 	n.stock = n.stock.duplicate(); for k in n.stock.keys(): if not OBJ.has(k): n.stock.erase(k)
 	for m in n.equipe: if n.equipe[m] != "" and not GENS.has(n.equipe[m]): n.equipe[m] = ""
@@ -160,11 +163,17 @@ static func rang_de(x: float) -> int:
 	var r := 0
 	for i in RANGS.size(): if x >= RANGS[i][1]: r = i
 	return r
+static func convertir(x: float) -> float:   # une réputation d'avant les paliers : on garde tous les accès déjà gagnés
+	var r := 0
+	for i in ANCIENS.size(): if x >= ANCIENS[i]: r = i
+	var p: int = DEVIENT[r]; var debut := DEVIENT.find(p); var fin := DEVIENT.rfind(p); if p + 1 >= RANGS.size(): return float(RANGS[p][1])
+	return RANGS[p][1] + (RANGS[p + 1][1] - RANGS[p][1]) * clampf((x - ANCIENS[debut]) / float(ANCIENS[fin + 1] - ANCIENS[debut]), 0, 0.95)
 func rang() -> int: return rang_de(C.xp)
+func palier() -> int: return maxi(rang(), Progression.palier())   # chez un ami, ses contacts servent aussi
 func progres() -> float:   # avancement vers le rang suivant, de 0 à 1
 	var r := rang(); return 1.0 if r + 1 >= RANGS.size() else (C.xp - RANGS[r][1]) / float(RANGS[r + 1][1] - RANGS[r][1])
 func gagner(x: float) -> int:   # renvoie le nombre de rangs gagnés
-	var a := rang(); C.xp += x; var n := rang() - a; C.points += n
+	var a := rang(); C.xp += x; var n := rang() - a; C.points += n * 2
 	if n > 0: rang_gagne.emit(rang())
 	return n
 func tal(k: String) -> int: return int(C.talents.get(k, 0))
@@ -192,7 +201,7 @@ func arme(a: String) -> Dictionary:
 	if m >= 3: A.dmg *= 1.2; A.rel *= 0.85
 	A.rec *= 1.0 - 0.14 * tal("sang"); A.spr *= 1.0 - 0.08 * tal("sang"); return A
 func acheter_conso(k: String) -> bool:
-	if C.conso[k] >= CONSO[k].max or C.argent < CONSO[k].prix or rang() < CONSO[k].rang: return false
+	if C.conso[k] >= CONSO[k].max or C.argent < CONSO[k].prix: return false
 	C.argent -= CONSO[k].prix; C.conso[k] += 1; garder(); return true
 
 ## tenues et masques : on achète une fois, on choisit autant qu'on veut
@@ -204,11 +213,9 @@ func habiller(q: String, k: String) -> bool:
 	C[q] = k; garder(); return true
 ## ce qu'un rang ouvre : lieux, gens, armes, objets
 static func ouvre(r: int) -> Array:
-	var o := []
+	var o: Array = Progression.PALIERS[r].ouvre.duplicate()
 	for k in LIEUX: if LIEUX[k].rang == r and r > 0 and not LIEUX[k].get("bientot", false): o.append(LIEUX[k].n)
 	for k in GENS: if GENS[k].rang == r: o.append("%s (%s)" % [GENS[k].n, METIERS[GENS[k].m][0].to_lower()])
-	for k in ARSENAL: if ARSENAL[k][1] == r and r > 0: o.append(Donnees.ARMES[k].n)
-	for k in CONSO: if CONSO[k].rang == r: o.append(CONSO[k].n.to_lower())
 	return o
 
 # ───── petits outils
@@ -228,7 +235,7 @@ func ameliorer(k: String) -> bool:
 	if p < 0 or C.argent < p: return false
 	C.argent -= p; C.niv[k] += 1; garder(); return true
 func acheter(a: String) -> bool:
-	if a in C.armes or C.argent < ARSENAL[a][0] or rang() < ARSENAL[a][1]: return false
+	if a in C.armes or C.argent < ARSENAL[a][0]: return false
 	C.argent -= ARSENAL[a][0]; C.armes.append(a); if a in POCHE: C.poche = a
 	else: prendre(a)
 	garder(); return true
@@ -242,7 +249,7 @@ func pieces() -> int:
 	var n := 0
 	for k in C.stock: if bijou(k): n += int(C.stock[k])
 	return n
-func cote(k: String) -> float: return OBJ[k].v * C.cours[OBJ[k].f] * (1.0 + val("contacts") + 0.05 * tal("bagout"))
+func cote(k: String) -> float: return OBJ[k].v * C.cours[OBJ[k].f] * (1.0 + val("contacts") + 0.05 * tal("bagout") + (0.10 if OBJ[k].f in BIJOUX and "acheteur" in Empire.V().tuyaux else 0.0))
 func valeur(f := "") -> float:   # ce que rapporterait la vente d'une famille (ou de tout)
 	var s := 0.0
 	for k in C.stock: if f == "" or OBJ[k].f == f: s += C.stock[k] * cote(k)
@@ -258,8 +265,9 @@ func marchandises() -> int:
 func place() -> float: return maxf(0, val("coffre") - C.argent)
 
 ## vendre une famille : l'argent entre dans le coffre, jamais plus que sa capacité (on garde le reste des pièces)
+func vendable(f: String) -> bool: return not f in BIJOUX or palier() >= Progression.ACCES.receleur   # le receleur ne parle pas aux inconnus
 func vendre(f: String) -> Dictionary:
-	var t := 0.0; var n := 0
+	var t := 0.0; var n := 0; if not vendable(f): return {"n": 0, "t": 0.0, "reste": combien(f)}
 	for k in C.stock.keys():
 		if OBJ[k].f != f: continue
 		var c := cote(k); var peut := mini(int(C.stock[k]), int(floorf((place() - t) / c)) if c > 0 else 0)
@@ -276,7 +284,7 @@ func negocier(qui: String) -> bool:   # une seule tentative par coup de fil : +1
 # ───── l'équipe
 func membre(m: String) -> Dictionary: var id: String = C.equipe[m]; return GENS[id] if id else {}
 func engages() -> Array: return C.equipe.values().filter(func(i): return i != "")
-func dispo(id: String) -> bool: return rang() >= GENS[id].rang
+func dispo(id: String) -> bool: return palier() >= GENS[id].rang
 func engager(id: String) -> void:
 	var m: String = GENS[id].m; C.equipe[m] = "" if C.equipe[m] == id else id
 	if m == "conducteur" and C.equipe[m] == "" and C.plan.petit.sor == "chauffeur": C.plan.petit.sor = "voiture"
@@ -304,18 +312,18 @@ func vigi(l: String) -> int: return int(C.vigi.get(l, 0))
 func manque() -> String:   # pourquoi on ne peut pas partir
 	var l: Dictionary = LIEUX[C.cible]
 	if l.get("bientot", false): return "Ce lieu n’est pas encore prêt"
-	if rang() < l.rang: return "Il faut être « %s » pour ce lieu" % RANGS[l.rang][0]
+	if rang() < l.rang: return "Palier %d du gang nécessaire : « %s »" % [l.rang + 1, RANGS[l.rang][0]]
 	var n := engages().filter(func(i): return GENS[i].m != "guetteur").size()
 	if n < l.equipe: return "Il faut engager %s" % ("au moins un équipier" if l.equipe == 1 else "un perceur, un conducteur et un tireur")
 	if C.cible == "banque" and int(C.etoiles.get("bijouterie", 0)) < 1: return "Réussis d’abord la bijouterie"
 	if C.argent < avance(): return "Il manque %s pour préparer le coup" % eur(avance() - C.argent)
 	return ""
 func partir() -> void:
-	C.argent -= avance(); garder()
+	C.argent -= avance(); garder()   # le badge volé sert une fois, voir options()
 ## tout ce que le casse doit savoir de la planque
 func options() -> Dictionary:
 	var p: Dictionary = C.plan[genre()]
-	return {"lieu": C.cible, "arr": p.arr, "man": p.man, "sor": p.sor, "equipe": C.equipe.duplicate(), "niv": C.niv.duplicate(), "tal": C.talents.duplicate(), "vigi": vigi(C.cible), "fait": int(C.faits.get(C.cible, 0)), "diff": Reglages.v.diff, "court": false, "look": Tenues.tirer(C)}
+	return {"lieu": C.cible, "arr": p.arr, "man": p.man, "sor": p.sor, "equipe": C.equipe.duplicate(), "niv": C.niv.duplicate(), "tal": C.talents.duplicate(), "vigi": vigi(C.cible), "fait": int(C.faits.get(C.cible, 0)), "diff": Reglages.v.diff, "court": false, "hack": Progression.acces("hacker"), "badge": Empire.V().badges > 0, "look": Tenues.tirer(C)}
 
 # ───── retour de braquage
 ## res = {lieu, ok, cash, objets:{k:n}, etoiles, pris:[ids], bruit, video, reste}
@@ -330,7 +338,6 @@ func encaisser(res: Dictionary) -> Dictionary:
 	B.arrete = res.get("arrete", true)
 	if not res.ok and not B.arrete: garder(); return B
 	if not res.ok:
-		B.rangs = gagner(5.0); B.xp = 5.0
 		B.caution = roundf(clampf(C.argent * 0.12, minf(C.argent, 150), 400000)); C.argent -= B.caution; C.rates += 1; C.vigi[l] = mini(4, vigi(l) + 1); garder(); return B
 	var p := part() if not res.has("part") else int(res.part); B.part = p; var g := 1.0 - p / 100.0; B.brut = res.cash
 	for k in res.objets: B.brut += res.objets[k] * cote(k)
@@ -343,8 +350,8 @@ func encaisser(res: Dictionary) -> Dictionary:
 		if bijou(k):
 			var peut := mini(garde, maxi(0, libre)); B.trop += garde - peut; B.perdu += (garde - peut) * cote(k); garde = peut; libre -= peut
 		if garde > 0: C.stock[k] = int(C.stock.get(k, 0)) + garde; B.objets[k] = garde
-	var et: float = LIEUX[l].et; var nf := int(C.faits.get(l, 0)); B.xp = roundf((18 + 8 * et) * (1.6 if nf == 0 else maxf(0.45, 1.0 - 0.12 * nf)) + 8.0 * B.nouv); if nf == 0: C.points += 1; B.points = 1
-	B.rangs = gagner(B.xp); B.points += B.rangs
+	var nf := int(C.faits.get(l, 0)); var r0 := rang(); if nf == 0: C.points += 1; B.points = 1
+	if Reseau.role != "invite": B.xp = Progression.gang(Progression.braquage(LIEUX[l].rang, B.etoiles, nf == 0)); B.rangs = rang() - r0; B.points += B.rangs * 2   # chez un ami, c'est son gang qui monte
 	if not res.get("ami", false): for id in engages(): if not id in B.pris and grade(id) < 5 and randf() < 0.45: C.exp[id] = grade(id) + 1; B.promus.append(id)
 	C.faits[l] = nf + 1; C.casses += 1; C.records[l] = maxf(C.records.get(l, 0.0), B.brut); C.vigi[l] = mini(4, vigi(l) + (0 if res.get("propre", false) else (2 if res.get("bruit", false) else 1)))
 	garder(); return B
