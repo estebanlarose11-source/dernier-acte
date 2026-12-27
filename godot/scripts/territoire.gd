@@ -64,7 +64,7 @@ static func heure() -> void:
 		if k and Bandes.tient(k) and not t.a_moi: t.x = minf(t.x, 45.0)   # tant qu'une bande est au coin, on ne va pas plus loin
 		if t.a_moi and t.x < PERTE: perdre(q)
 static func matin() -> void:
-	var x := roundf(TRIBUT * nb() * (1 + Progression.palier()) * (2.0 if Histoire.a(4, "b") else 1.0)); if x > 0: Empire.sale(x); Empire.dire("Tes quartiers", "%d quartier%s à toi : %s ce matin." % [nb(), "s" if nb() > 1 else "", Campagne.eur(x)])
+	var x := roundf(TRIBUT * nb() * (1 + Progression.palier()) * (2.0 if Histoire.a(4, "b") else 1.0) * Domaine.tribut()); if x > 0: Empire.sale(x); Empire.dire("Tes quartiers", "%d quartier%s à toi : %s ce matin." % [nb(), "s" if nb() > 1 else "", Campagne.eur(x)])
 
 # ───── prendre, perdre
 static func prix(q: String) -> float: return roundf(3500.0 * (1.0 + Progression.palier()) * (1.0 + 0.35 * nb()) / 100.0) * 100.0

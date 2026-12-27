@@ -1,6 +1,9 @@
 extends Node
 ## Captures des intérieurs fabriqués par le jeu : --vueint=cellule,nef,cour,club_neon,club_velvet,techno,villa,maison,appart… --sortie=dossier
-const V := {"cellule": ["prison", -1.4, 1.62, -4.45, 0.5, -0.12], "cellule2": ["prison", -5.4, 1.7, -8.0, -2.6, -0.15], "nef": ["prison", 6.8, 1.65, 0.9, 1.45, 0.10], "nef2": ["prison", -31.5, 4.9, -3.2, -1.95, -0.12], "coursive": ["prison", 14.0, 4.8, 3.2, 1.15, -0.12], "escalier": ["prison", 5.5, 1.7, 2.0, -1.25, 0.28], "haut": ["prison", 8.2, 7.9, -0.6, 1.35, -0.28],
+const V := {"expo_bleu": ["expo-bleu", 0.0, 7.0, 15.5, 0.0, -0.46], "expo_moto": ["expo-moto", 0.0, 2.0, 5.6, 0.0, -0.20], "expo_motog": ["expo-motog", 0.0, 1.5, 4.4, 0.0, -0.14], "expo_tun": ["expo-tun", 0.0, 4.2, 11.5, 0.0, -0.33], "expo_dos": ["expo-dos", 0.0, 4.2, 11.5, 0.0, -0.33], "expo_ail": ["expo-ail", 0.0, 4.2, 11.5, 0.0, -0.33], "expo_ga": ["expo-ga", 0.0, 1.7, 4.6, 0.0, -0.18], "expo_gb": ["expo-gb", 0.0, 1.7, 4.6, 0.0, -0.18], "expo_gc": ["expo-gc", 0.0, 1.7, 4.6, 0.0, -0.18],
+	"dess": ["dessous-3", 0.0, 1.65, 7.6, 0.0, -0.04], "dess_h": ["dessous-3", -2.5, 1.7, 8.0, 0.85, -0.12], "dess_h1": ["dessous-1", -2.5, 1.7, 8.0, 0.85, -0.12], "dess_h2": ["dessous-2", -2.5, 1.7, 8.0, 0.85, -0.12], "dess_l": ["dessous-3", -2.6, 1.7, -1.0, 0.75, -0.14], "dess_l1": ["dessous-1", -2.6, 1.7, -1.0, 0.75, -0.14], "dess_t": ["dessous-3", 2.7, 1.75, -0.4, -0.75, -0.08], "dess_b": ["dessous-3", 0.9, 1.7, -13.9, 0.12, -0.06], "dess_b1": ["dessous-1", 0.9, 1.7, -13.9, 0.12, -0.06], "dess_b2": ["dessous-2", 0.9, 1.7, -13.9, 0.12, -0.06],
+	"park1": ["parking-1-4", 5.2, 1.8, 6.6, 0.72, -0.10], "park2": ["parking-2-8", 5.6, 1.9, 9.2, 0.60, -0.10], "park3": ["parking-3-14", 5.6, 1.9, 13.8, 0.52, -0.08], "park2b": ["parking-2-8", -3.0, 1.8, -3.0, -2.45, -0.08], "park3b": ["parking-3-14", 0.0, 1.8, 6.0, 0.0, -0.08],
+	"cellule": ["prison", -1.4, 1.62, -4.45, 0.5, -0.12], "cellule2": ["prison", -5.4, 1.7, -8.0, -2.6, -0.15], "nef": ["prison", 6.8, 1.65, 0.9, 1.45, 0.10], "nef2": ["prison", -31.5, 4.9, -3.2, -1.95, -0.12], "coursive": ["prison", 14.0, 4.8, 3.2, 1.15, -0.12], "escalier": ["prison", 5.5, 1.7, 2.0, -1.25, 0.28], "haut": ["prison", 8.2, 7.9, -0.6, 1.35, -0.28],
 	"cour": ["prison", 2.5, 1.7, 42.5, 2.75, 0.02], "cour2": ["prison", -21, 1.7, 79, -0.75, 0.05], "cour3": ["prison", 9.0, 1.7, 60.5, -0.55, 0.02], "cour4": ["prison", -1.5, 1.8, 50.5, 1.05, 0.0], "courhaut": ["prison", 25, 15, 83, 0.72, -0.42], "refec": ["prison", 0.5, 1.75, -44.2, 0.55, -0.1], "trou": ["prison", 1.05, 1.7, -78.4, 0.5, -0.2],
 	"club_neon": ["neon", 5.0, 1.75, 10.5, 0.35, 0.0], "club_velvet": ["velvet", -4.0, 1.7, 8.5, -0.3, 0.0], "techno": ["techno", 3.0, 1.75, 11.0, 0.2, 0.06],
 	"usine": ["usine", 1.4, 1.75, 11.0, 0.12, -0.06], "usine_h": ["usine", -2.9, 1.8, 2.6, 0.75, -0.12], "usine_c": ["usine", 3.0, 1.8, -1.2, -0.75, -0.16], "usine_e": ["usine", 3.2, 1.8, 7.6, -0.95, -0.14], "usine_b": ["usine", -2.6, 1.8, 5.2, 2.5, -0.1], "usine_r": ["usine", 0.6, 1.7, -5.8, 0.0, -0.05], "usine0": ["usine0", 1.4, 1.75, 11.0, -0.35, -0.06], "labo": ["b_studio-0-labo", 1.2, 1.65, 1.6, 0.42, -0.14]}
@@ -21,11 +24,14 @@ func _ready() -> void:
 		var sa: String = n.get_slice("-", 0); var v: Array = [n, 1.2, 1.65, Salle.LIEUX[sa].L / 2 - 0.7, 0.12, -0.08] if n.begins_with("a_") else V.get(n, [n, 1.2 if Salle.LIEUX.has(n) else 0.0, 1.65, Salle.LIEUX[n].L / 2 - 0.7, 0.12, -0.08] if Salle.LIEUX.has(n) else (_logis(n) if n.begins_with("b_") else ["_".join(n.split("_").slice(0, 2)), 0.0, 1.65, 0.0, 0.0, -0.1] if n.begins_with("s_") else [n.get_slice("_", 0) if Acces.BOITES.has(n.get_slice("_", 0)) else n, 0.0, 1.65, 0.0, 0.0, -0.1])); if quoi != v[0]:
 			if P: P.queue_free()
 			quoi = v[0]
-			if quoi == "prison": P = Prison.new(); P.montrer({"vrac": {"herbe": {"g": 60.0}}, "doses": {"herbe": {"n": 8}}, "pochons": {"cocaine": {"n": 10}}}); P.television(true)
+			if quoi.begins_with("expo"): P = Expo.new(quoi)
+			elif quoi == "prison": P = Prison.new(); P.montrer({"vrac": {"herbe": {"g": 60.0}}, "doses": {"herbe": {"n": 8}}, "pochons": {"cocaine": {"n": 10}}}); P.television(true)
 			elif quoi.begins_with("s_"): var N: Array = Magasin.NOMS[quoi.get_slice("-", 0)]; P = Magasin.new({"nom": N[int(quoi.get_slice("-", 1))][0], "id": 40 + int(quoi.get_slice("-", 1)), "salle": quoi.get_slice("-", 0)}, nuit)
 			elif quoi.begins_with("a_"): var ka: String = quoi.get_slice("-", 0); var ia := int(quoi.get_slice("-", 1)); P = Salle.new(ka, nuit, false, {"nom": Salle.ADRESSES[ka][ia][0], "id": 40 + ia})
 			elif Salle.LIEUX.has(quoi): P = Salle.new(quoi, nuit)
 			elif quoi in ["neon", "velvet", "techno"]: P = Club.new(quoi)
+			elif quoi.begins_with("dessous"): P = _dessous(int(quoi.get_slice("-", 1)))
+			elif quoi.begins_with("parking"): P = _parking(int(quoi.get_slice("-", 1)), int(quoi.get_slice("-", 2)))
 			elif quoi.begins_with("usine"): P = Fabrique.new(_usine(quoi == "usine"))
 			elif quoi.begins_with("b_"): P = _bien(quoi, nuit)
 			elif Acces.BOITES.has(quoi): P = Locaux.new({"id": 412, "m": "x", "genre": "bureau", "nom": quoi, "boite": quoi}, nuit)
@@ -59,3 +65,30 @@ func _usine(plein: bool) -> Dictionary:
 	for i in 20: X.bacs[str(i)] = {"t": 0.25 + 0.75 * fposmod(i * 0.37, 1.0), "eau": 1.0, "soin": 1.0}
 	var n := 0; for d in 4: for q in Usine.candidats(): if n < 5 and not X.gens.has(q.id + str(d)): q.poste = Usine.POSTES.keys()[n % 4]; X.gens[q.id + str(d)] = q; n += 1; break
 	return X
+
+func _dessous(n: int) -> Dessous:
+	Empire.V().domaine = {"dortoir": n, "labo": n, "bureau": n, "garage": n}; for k in Empire.POINTS: Empire.V().points[k].equipe = n
+	Campagne.C.casses = 12; Campagne.C.gagne = 2e6; for k in ["bijouterie", "banque"]: Campagne.C.faits[k] = 1
+	Blason.changer("Les Frangins", "crane", "Bordeaux"); return Dessous.new(Empire.V().domaine)
+func _parking(n: int, nb: int) -> Parking:
+	var P := Parking.new("planque", nb, n); var M := ["twingo2", "e46", "mini", "911", "golf", "mustang", "a110", "720s", "gtr", "aventador", "classeg", "e30", "one", "r34"]; var L := []; var T := ["3f73a0", "14315e", "7d1414", "c79a1c", "3f4a3a", "1a1b1e", "20456b", "b5541c", "8b8f94", "0f3b32", "1a1b1e", "7d1414", "d8d8d6", "14315e"]
+	for i in nb: if i % 5 != 4: L.append([{"m": M[i % 14], "c": T[i % 14]}, i])
+	P.garnir(L, {"m": ["golf", "e30", "720s"][n - 1], "c": "7d1414"}); P._pont_leve(0.9 if n > 1 else 0.0); return P
+## un plateau de photo : motos et voitures transformées côte à côte
+class Expo extends Piece:
+	func _init(q: String) -> void:
+		super._init(); Maison.charger(); o = Vector3(0, -1000, 0); position = o; b(Vector3(0, -0.05, 0), Vector3(40, 0.1, 40), mat("beton_sol", Color(0.8, 0.8, 0.82), 0.3, 0.5)); b(Vector3(0, 5, -9), Vector3(40, 10, 0.1), mat("", Color(0.32, 0.34, 0.38), 1, 0.9))
+		finir(); env.ambient_light_energy = 1.0; for x in [-6.0, 0.0, 6.0]: lampe(Vector3(x, 4.5, 3.5), Color(1, 0.96, 0.9), 3.0, 12.0, x == 0.0); lampe(Vector3(x, 4.0, -4.0), Color(0.85, 0.92, 1), 2.0, 12.0, false)
+		var k := q.get_slice("-", 1); var MO := Auto.POSTE.keys()
+		if k.begins_with("moto"):
+			var L := MO if k == "moto" else ["naked", "sport"]
+			for i in L.size(): var a := Auto.de({"m": L[i], "c": ["46b4e6", "c79a1c", "c0161a", "e2561a", "14315e", "c0161a"][MO.find(L[i])]}); add_child(a); a.poser(Vector3((i % 3 - 1) * 2.5, 0, -2.2 + (i / 3) * 3.3) if k == "moto" else Vector3(i * 2.4 - 1.2, 0, 0.6), 0.9 if k == "moto" or i == 0 else -1.2); a.piloter(["Male_Adult_05", "Female_Adult_13", "Male_Adult_08"][i % 3]) if i != 3 or k != "moto" else null; a.vit = Vector2(sin(a.cap), cos(a.cap)) * 12.0
+		elif k == "bleu":
+			var L := Auto.CAT.keys(); for i in L.size(): var a := Auto.de({"m": L[i], "c": "2a5fd0", "tun": {"peint": true, "kit": 2}}); add_child(a); a.poser(Vector3((i % 7 - 3) * 3.6, 0, -6.0 + (i / 7) * 4.4), 0.7)
+		else:
+			var M := ["golf", "e46", "911", "gtr", "mustang", "twingo2", "720s", "duster"]; var S: int = {"ga": 2, "gb": 2, "gc": 2}.get(k, 8)
+			for i in S:
+				var T: Array = Tuning.TOUT[[1, 2, 5, 0, 3, 4, 2, 5][i] if not k.begins_with("g") else [[1, 2], [5, 4], [2, 1]]["abc".find(k[1])][i]]; var m: String = M[i] if not k.begins_with("g") else [["e30", "gtr"], ["golf", "classeg"], ["911", "720s"]]["abc".find(k[1])][i]; var t := Tuning.compris(m, T[1]); t.c2 = T[3]
+				if k == "ail": t = {"ail": 1 + i % 5, "capot": i % 4, "echap": 1 + i % 4, "kit": i % 4, "deco": i, "c2": "f4f1e6"}
+				var a := Auto.de({"m": m, "c": T[2], "tun": t}); add_child(a); a.poser((Vector3((i % 4 - 1.5) * 4.0, 0, -3.4 + (i / 4) * 5.6) if S > 2 else Vector3(i * 4.6 - 2.3, 0, 0)), 0.55 if k != "dos" and k != "ail" and not (S == 2 and i == 1) else PI - 0.6)
+	func _process(_d: float) -> void: for a in get_children(): if a is Auto: a._tourner()

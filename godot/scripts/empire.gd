@@ -51,7 +51,7 @@ func neuf() -> Dictionary:
 		"badges": 0, "fourn": {"ouvert": false, "jour": 0, "g": 0.0}, "tuyaux": [], "vip": null, "soiree": {}, "acces": {}, "chantages": {},
 		"fourgon": {"sem": "", "vus": [], "libre": 1, "pris": 0}, "fonds": [], "balise": false, "sacs_planque": [], "chaleur": {}, "arrose": 0, "reperes": {}, "butin_chaud": {}, "pieces": 0, "premiere": false,
 		"scenes": [], "scene": "", "feu": 0.0, "dedans": {"amis": 0, "jour": -1, "colis": 0.0}, "repas": 0.0, "encas": 0, "trousse": 0, "defis": {}, "rayons": {}, "tickets": [0, 0], "force": 0.0, "cardio": 0.0, "sport": {"jour": 0, "force": 0, "cardio": 0}, "look": "", "tournee": 0, "basket": [0, 0], "manifeste": 0, "cargo": [0, 0],
-		"gangs": Bandes.neuf(), "attaque": null, "biens": Immo.neuf(), "usine": Usine.neuf(), "labo": Usine.neuf(), "territoire": Territoire.neuf(), "roles": {}, "missions": {}, "coup": null, "coup_j": 0, "blason": Blason.neuf(), "histoire": Histoire.neuf(), "memoire": {}, "rencontre": null, "recents": {}, "temoin_j": 0, "fouille_j": 0, "mandat": 0, "enquete": {"x": 0.0, "notes": []}, "points_moi": [], "planque": true, "chez": "", "repos": 0.0, "frigo": 0.0}
+		"gangs": Bandes.neuf(), "attaque": null, "biens": Immo.neuf(), "usine": Usine.neuf(), "labo": Usine.neuf(), "territoire": Territoire.neuf(), "roles": {}, "missions": {}, "coup": null, "coup_j": 0, "blason": Blason.neuf(), "domaine": Domaine.neuf(), "garages": Garages.neuf(), "histoire": Histoire.neuf(), "memoire": {}, "rencontre": null, "recents": {}, "temoin_j": 0, "fouille_j": 0, "mandat": 0, "enquete": {"x": 0.0, "notes": []}, "points_moi": [], "planque": true, "chez": "", "repos": 0.0, "frigo": 0.0}
 func V() -> Dictionary:
 	if not Campagne.C.get("ville") is Dictionary or Campagne.C.ville.is_empty(): Campagne.C.ville = neuf()
 	elif not is_same(_ok, Campagne.C.ville): _completer(Campagne.C.ville, neuf()); _ok = Campagne.C.ville
@@ -60,7 +60,7 @@ var _ok = null
 static func _completer(a: Dictionary, b: Dictionary) -> void:
 	for k in b:
 		if not a.has(k): a[k] = b[k]
-		elif a[k] is Dictionary and b[k] is Dictionary and k in ["points", "clubs", "commerces", "techno", "biens", "usine", "labo", "mat", "territoire", "histoire", "blason"] + POINTS.keys() + CLUBS.keys() + COMMERCES.keys() + Immo.BIENS.keys(): _completer(a[k], b[k])
+		elif a[k] is Dictionary and b[k] is Dictionary and k in ["points", "clubs", "commerces", "techno", "biens", "usine", "labo", "mat", "territoire", "histoire", "blason", "domaine", "garages"] + POINTS.keys() + CLUBS.keys() + COMMERCES.keys() + Immo.BIENS.keys(): _completer(a[k], b[k])
 func dire(t: String, x: String, g := "or") -> void:
 	var v := V(); v.journal.push_front([v.jour, v.heure, t, x, g]); if v.journal.size() > 40: v.journal.resize(40)
 	nouvelle.emit(t, x, g)
@@ -371,9 +371,9 @@ func heure() -> void:
 	for q in h.keys():
 		h[q] = float(h[q]) - REFROIDIT; if h[q] <= 0: h.erase(q)
 func matin() -> void:
-	_fisc(); _rackets(); Acces.matin(); Immo.matin(); Usine.matin(); Territoire.matin(); Histoire.matin(); var v := V(); var s := 0.0
+	_fisc(); _rackets(); Acces.matin(); Immo.matin(); Usine.matin(); Territoire.matin(); Histoire.matin(); Domaine.matin(); var v := V(); var s := 0.0
 	for k in POINTS: s += EQUIPES[v.points[k].equipe][2]
-	s = roundf(s * Territoire.salaires())
+	s = roundf(s * Territoire.salaires() * Domaine.salaires())
 	if s > 0 and Campagne.C.argent >= s: Campagne.C.argent -= s
 	elif s > 0:
 		dire("Salaires", "Tu n’as pas pu payer tout le monde. Des hommes sont partis.", "bad")

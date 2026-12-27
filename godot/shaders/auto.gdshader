@@ -9,14 +9,36 @@ uniform vec3 base = vec3(0.5);          // couleur de peinture d'origine
 instance uniform vec4 peinture = vec4(1.0, 1.0, 1.0, 0.0);   // a = 1 : repeinte
 instance uniform vec2 feux = vec2(0.0);                       // phares, freins
 instance uniform float sale = 0.0;
+instance uniform vec4 style = vec4(0.0);                       // finition, décoration, vitres, jantes teintées
+instance uniform vec4 deux = vec4(1.0);                        // deuxième couleur, ou celle des jantes
+uniform vec3 taille = vec3(1.8, 1.4, 4.2);
+varying vec3 lp; varying vec3 ln;
 varying vec3 mp; varying vec3 mn;
-void vertex() { mp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; mn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz); }
+float hs(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
+float br(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hs(i), hs(i + vec2(1, 0)), f.x), mix(hs(i + vec2(0, 1)), hs(i + vec2(1, 1)), f.x), f.y); }
+// la décoration : 0 = première couleur, 1 = deuxième
+float motif(int d, vec3 p, vec3 n) {
+	float a = abs(p.x) / taille.x; float e = fwidth(p.x / taille.x) + 0.0015; float y = p.y / taille.y; float z = p.z / taille.z;
+	if (d == 1) return smoothstep(0.045 - e, 0.045 + e, a) * smoothstep(0.155 + e, 0.155 - e, a) * smoothstep(0.25, 0.45, max(n.y, abs(n.z)));
+	if (d == 2) { float x = p.x / taille.x; return max(smoothstep(0.10 - e, 0.10 + e, x) * smoothstep(0.25 + e, 0.25 - e, x), smoothstep(0.27 - e, 0.27 + e, x) * smoothstep(0.285 + e, 0.285 - e, x)) * smoothstep(0.25, 0.45, max(n.y, abs(n.z))); }
+	float f = fwidth(y) + 0.002; if (d == 3) return smoothstep(0.80 - f, 0.80 + f, y);
+	if (d == 4) return smoothstep(0.40 + f, 0.40 - f, y);
+	if (d == 5) { float c = smoothstep(0.45, 0.6, abs(n.x)); float k = fract(z * 5.0 + 0.25) ; float w = 0.45 + 0.13 * (k < 0.55 ? k / 0.55 : (1.0 - k) / 0.45) - 0.25 * z; return c * smoothstep(w - f, w + f, y) * smoothstep(w + 0.13 + f, w + 0.13 - f, y) * step(-0.40, z) * step(z, 0.38); }
+	if (d == 6) return smoothstep(-0.30, 0.34, z + (br(p.zy * 7.0) - 0.5) * 0.10);
+	return step(0.54, br(p.zy * vec2(2.6, 3.6) + p.x * 1.7) * 0.7 + br(p.zx * 5.0 + 9.0) * 0.3);
+}
+void vertex() { lp = VERTEX; ln = NORMAL; mp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; mn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz); }
 void fragment() {
 	float k = COLOR.a; vec3 c = pow(COLOR.rgb, vec3(2.2)); if (imagee) { vec4 t = texture(image, UV); if (decoupe && t.a < 0.5) discard; c *= t.rgb; } float ro = 0.6; float me = 0.0; float pe = 0.0;
 	if (k > 0.9 || (tout && k > 0.7)) {
 		pe = 1.0; if (imagee) { vec3 b = pow(base, vec3(2.2)); float lb = max(0.02, max(b.r, max(b.g, b.b))); float lc = max(0.004, max(c.r, max(c.g, c.b))); vec3 e = c / lc - b / lb; float sb = 1.0 - min(b.r, min(b.g, b.b)) / lb; pe = smoothstep(0.55, 0.25, length(e)) * (sb > 0.25 ? 1.0 : smoothstep(0.35, 0.6, lc / lb) * smoothstep(3.5, 2.5, lc / lb)); c = mix(c, peinture.rgb * clamp(lc / lb, 0.0, 1.5), pe * peinture.a); } else c = mix(c, peinture.rgb, peinture.a);
+		int fi = int(style.x + 0.5); int de = int(style.y + 0.5); if (de > 0) { float q = motif(de, lp, normalize(ln)); c = mix(c, de == 7 ? mix(deux.rgb, deux.rgb * 0.35, step(0.62, br(lp.zy * 4.5 + 3.0))) : deux.rgb, q * pe); }
 		ro = mix(0.45, 0.22, pe); me = 0.25 * pe; CLEARCOAT = pe * 0.9; CLEARCOAT_ROUGHNESS = 0.06;
-	} else if (k > 0.7) ro = 0.7; else if (k > 0.5) { ro = 0.22; me = 0.95; c = max(c, vec3(0.35)); } else if (k > 0.3) { c = vec3(0.015, 0.02, 0.022); ro = 0.05; } 
+		if (fi == 1) { float g = hs(floor(lp.zy * 700.0) + floor(lp.x * 700.0)); me = 0.62 * pe; ro = mix(ro, 0.30, pe); c *= mix(1.0, 0.82 + 0.5 * g, pe * smoothstep(9.0, 2.5, length(VERTEX))); }
+		else if (fi == 2) { ro = mix(ro, 0.78, pe); me = 0.0; CLEARCOAT = 0.0; }
+		else if (fi == 3) { float fr = pow(1.0 - abs(dot(normalize(NORMAL), normalize(VIEW))), 1.4); vec3 t2 = mix(deux.rgb, c.gbr, 0.35); c = mix(c, t2, fr * pe); me = 0.45 * pe; }
+		else if (fi == 4) { c = mix(c, mix(vec3(0.92), c * 1.6 + 0.10, 0.55), pe); me = pe; ro = mix(ro, 0.06, pe); CLEARCOAT = 0.0; }
+	} else if (k > 0.7) { ro = 0.7; if (style.w > 0.5 && max(c.r, max(c.g, c.b)) > 0.06) { c = deux.rgb; ro = 0.28; me = 0.5; } } else if (k > 0.5) { ro = 0.22; me = 0.95; c = max(c, vec3(0.35)); if (style.w > 0.5) { c = deux.rgb; me = 0.6; } } else if (k > 0.3) { c = vec3(0.015, 0.02, 0.022); ro = 0.05; int vi = int(style.z + 0.5); if (vi > 0) { me = 0.85; c = vi == 1 ? vec3(0.62) : (vi == 2 ? vec3(0.05, 0.16, 0.42) : (vi == 3 ? vec3(0.70, 0.42, 0.10) : vec3(0.45, 0.02, 0.02))); } } 
 	else if (k > 0.1) { c = max(c, vec3(0.6)); ro = 0.1; EMISSION += vec3(1.0, 0.93, 0.78) * feux.x * 5.0; } else { c = vec3(0.35, 0.01, 0.01); ro = 0.15; EMISSION += vec3(1.0, 0.05, 0.02) * (feux.x * 1.2 + feux.y * 5.0); }
 	c = mix(c, vec3(0.16, 0.13, 0.10), sale * smoothstep(1.3, 0.1, mp.y) * 0.6); ALBEDO = c; ROUGHNESS = mix(ro, 0.9, sale * 0.5); METALLIC = me; SPECULAR = 0.55; EMISSION += c * reverberes(mp, normalize(mn));
 }

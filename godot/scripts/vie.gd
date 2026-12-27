@@ -76,7 +76,8 @@ func _naitre(loin: float) -> void:
 	var a := g.randf() * TAU; var p := moi + Vector3(sin(a), 0, cos(a)) * loin; var n := pres(p); var D := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)].filter(func(d): return libre(n, d)); if D.is_empty(): return
 	var d: Vector2i = D[g.randi() % D.size()]; var L := Ville.PX if d.x else Ville.PZ; var q := carref(n) + Vector3(d.x, 0, d.y) * g.randf_range(12, L - 14) + droite(d) * VOIE
 	if dist(q) < 40 or _sous_les_yeux(q, 38.0) or circ.any(func(c): return c.a.position.distance_to(q) < 14) or flics.any(func(c): return c.a.position.distance_to(q) < 14): return
-	var riche := Ville.ilot(q.x, q.z) in ["V", "T"]; var m: String = "taxi" if g.randf() < 0.10 else "police" if g.randf() < 0.07 + 0.25 * chaud else Auto.au_hasard(riche, g); var au := Auto.new(m, Color(Auto.TEINTES[g.randi() % Auto.TEINTES.size()])); add_child(au); au.poser(q + Vector3(0, 0.02, 0), atan2(d.x, d.y)); au.eclairer(v.nuit > 0.4)
+	var riche := Ville.ilot(q.x, q.z) in ["V", "T"]; var m: String = "taxi" if g.randf() < 0.10 else "police" if g.randf() < 0.07 + 0.25 * chaud else Auto.au_hasard(riche, g); var au := Auto.new(m, Color(Auto.TEINTES[g.randi() % Auto.TEINTES.size()])); add_child(au); if au.est_moto(): au.piloter(PILOTES[g.randi() % PILOTES.size()])
+	au.poser(q + Vector3(0, 0.02, 0), atan2(d.x, d.y)); au.eclairer(v.nuit > 0.4)
 	circ.append({"a": au, "n": n + d, "d": d, "v": 7.0, "vm": g.randf_range(8.5, 12.0), "suite": Vector2i.ZERO, "arret": 0.0, "peur": 0.0})
 func _oter(c: Dictionary) -> void: circ.erase(c); c.a.queue_free()
 ## feux invisibles : un axe passe, puis l'autre, décalés d'un carrefour à l'autre
@@ -129,6 +130,7 @@ func _garer() -> void:
 		if dist(Vector3(q[0], 0, q[1])) < 22 and t > 3.0 and n == 0 and garees.size() > 4: continue   # pas sous les yeux du joueur
 		var r := RandomNumberGenerator.new(); r.seed = h; var a := Auto.new(Auto.au_hasard(Ville.ilot(q[0], q[1]) in ["V", "T"], r), Color(Auto.TEINTES[r.randi() % Auto.TEINTES.size()])); add_child(a); a.poser(Vector3(q[0], 0.02, q[1]), q[2]); garees[i] = a; n += 1
 		if n >= (3 if t > 3.0 else 40) or garees.size() >= mx: return
+const PILOTES := ["Male_Adult_05", "Male_Adult_08", "Male_Adult_11", "Female_Adult_13"]
 func autos() -> Array: return garees.values().filter(func(a): return is_instance_valid(a)) + circ.map(func(c): return c.a)
 
 # ───── passants : ils font le tour de leur pâté de maisons
@@ -229,7 +231,7 @@ func calmer() -> void:
 	for f in flics: f.a.queue_free()
 	for q in agents + tombes: q.n.queue_free()
 	flics.clear(); agents.clear(); tombes.clear(); tues = 0
-func temps_fuite() -> float: return (13.0 + 6.0 * etoiles) * (1.0 + 0.5 * chaud) * fuite * Acces.fuite() * (1.0 - 0.5 * (Auto.puissance(auto.modele) if auto else 0.0))
+func temps_fuite() -> float: return (13.0 + 6.0 * etoiles) * (1.0 + 0.5 * chaud) * fuite * Acces.fuite() * (1.0 - 0.5 * (auto.force() if auto else 0.0))
 func _police(dt: float) -> void:
 	for f in flics: f.a.sirene = etoiles > 0; f.a.gyro(t)
 	for q in tombes.duplicate():
@@ -356,8 +358,8 @@ func tirer(o: Vector3, d: Vector3, dmg: float, sauf: Auto = null) -> Dictionary:
 ## une balle dans une voiture. l : où, dans son repère. Une roue se crève, une vitre laisse passer la balle, le moteur souffre plus que le reste.
 func percer(a: Auto, l: Vector3, dmg: float) -> void:
 	var T := a.t(); var C: Array = Auto.MOD[a.modele].c; var roue := false; var dedans := l.y > T.y * 0.62 and absf(l.z) < T.z * 0.34 and g.randf() < dmg / 90.0
-	for i in 4: if not roue and l.y < 0.72 and absf(l.z - C[i].z) < 0.46 and l.x * C[i].x > 0: roue = true; if a.crever(i): evt.emit("pneu", a)
-	a.etat = maxf(0.0, a.etat - dmg / 1100.0 * (0.5 if a.modele == "fourgon" else (2.4 if l.z > T.z * 0.22 else 1.4)))
+	for i in C.size(): if not roue and l.y < 0.72 and absf(l.z - C[i].z) < 0.46 and l.x * C[i].x > 0: roue = true; if a.crever(i): evt.emit("pneu", a)
+	a.etat = maxf(0.0, a.etat - dmg / 1100.0 * a.kd * (0.5 if a.modele == "fourgon" else (2.4 if l.z > T.z * 0.22 else 1.4)))
 	var hs := a.etat < 0.35 or a.creves() >= 2
 	for f in flics:
 		if f.a != a: continue

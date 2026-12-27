@@ -163,7 +163,7 @@ static func descente() -> void:
 	Empire.V().casier += 1; Empire.dossier(10.0, "La descente à l’usine"); Empire.dire("Descente à l’usine", "%d doses saisies, des bacs arrachés. Des filtres ou un gardien l’auraient évité." % int(n), "bad")
 static func matin() -> void:
 	if not a_moi(): return
-	var X := U("usine"); var G := gens(); var du := 0.0; for q in G.values(): du += roundf(q.paye * Territoire.salaires())
+	var X := U("usine"); var G := gens(); var du := 0.0; for q in G.values(): du += roundf(q.paye * Territoire.salaires() * Domaine.salaires())
 	if du > 0:
 		if Campagne.C.argent >= du:
 			Campagne.C.argent -= du; for id in G: G[id].retards = 0; bouger(id, 3.0 if G[id].moral < 78 else 0.0)

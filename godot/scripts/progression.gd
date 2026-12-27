@@ -80,7 +80,7 @@ func meilleur(b: String, L: Array) -> int:
 func duree_drogue(p = "") -> float: return (0.85 if a("trafic", 2, p) else 1.0) * (1.0 - 0.25 * Roles.force("chimiste", p))
 func marge(p = "") -> float: return (1.10 if a("trafic", 3, p) else 1.0) * Territoire.marge()
 func usure(p = "") -> float: return 0.80 if a("trafic", 4, p) else 1.0
-func rendement(p = "") -> float: return 1.20 if a("trafic", 5, p) else 1.0
+func rendement(p = "") -> float: return (1.20 if a("trafic", 5, p) else 1.0) * Domaine.coupe()
 func risque(p = "") -> float: return 0.65 if a("trafic", 5, p) else 1.0
 func duree_serrure(p = "") -> float: return (0.85 if a("braquage", 2, p) else 1.0) * Territoire.porte()
 func bruit(p = "") -> float: return 0.60 if a("braquage", 3, p) else 1.0

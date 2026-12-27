@@ -55,3 +55,12 @@ func cloison(a: Vector2, z: Vector2, y: float, h: float, m: Material, trous := [
 		if t.size() > 3: bl.call(t[0] - t[1] / 2, t[0] + t[1] / 2, 0.0, t[3])
 		s = t[0] + t[1] / 2
 	bl.call(s, L, 0.0, h)
+## un objet des braquages (assets/decor/<fichier>.glb), posé dans un intérieur fabriqué
+static var _objets := {}
+static func bibelot(f: String, n: String) -> Mesh:
+	if not _objets.has(f):
+		_objets[f] = {}; var s: Node = load("res://assets/decor/%s.glb" % f).instantiate(); for c in s.find_children("*", "MeshInstance3D", true, false): _objets[f][str(c.name)] = (c as MeshInstance3D).mesh
+		s.free()
+	return _objets[f].get(n)
+func poser(f: String, n: String, p: Vector3, r := 0.0, e := 1.0, bas := Basis.IDENTITY) -> MeshInstance3D: var m := MeshInstance3D.new(); m.mesh = Piece.bibelot(f, n); m.transform = Transform3D((Basis(Vector3.UP, r) * bas).scaled(Vector3.ONE * e), p); add_child(m); return m
+func sonde(c: Vector3, t: Vector3, a: Color, f := 0.4) -> void: var r := ReflectionProbe.new(); r.size = t; r.position = c; r.interior = true; r.box_projection = true; r.update_mode = ReflectionProbe.UPDATE_ONCE; r.ambient_mode = ReflectionProbe.AMBIENT_COLOR; r.ambient_color = a; r.ambient_color_energy = f; add_child(r)

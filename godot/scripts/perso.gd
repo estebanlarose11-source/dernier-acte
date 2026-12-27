@@ -246,3 +246,33 @@ func _objet(a: String) -> void:
 	var o: Node3D = _objets[a]; o.visible = true; var T := global_transform.affine_inverse() * sq.global_transform; var ma: Vector3 = T * sq.get_bone_global_pose(os.RHand).origin; var co: Vector3 = T * sq.get_bone_global_pose(os.RForearm).origin; var d := (ma - co).normalized()
 	if a == "fume": o.position = ma + d * 0.10 + Vector3(0.01, 0.01, 0.03); o.basis = Basis(Vector3.RIGHT, 1.35)
 	else: o.position = ma + d * 0.05 + Vector3(0.02, 0.06, 0.03); o.basis = Basis(Vector3.RIGHT, -2.2)
+
+# ───── à moto : assis sur la selle, les mains au guidon, les pieds sur les cale-pieds
+var _pied := 0.0
+func conduire(P: Dictionary, v: float, braq: float, dt: float) -> void:
+	ap.play("idle_neutral_01"); ap.advance(dt); var bp: Node3D = sq.get_parent(); var T := global_transform.affine_inverse() * sq.global_transform; var s: Vector3 = P.selle
+	bp.position += s + Vector3(0, 0.10, 0) - T * sq.get_bone_global_pose(os.Pelvis).origin; var vite := clampf(v / 30.0, 0, 1); var dos: float = P.dos + 0.16 * vite
+	plier("Bip01 Spine", Vector3.RIGHT, 0.06 + dos * 0.75); plier("Bip01 Spine1", Vector3.RIGHT, dos * 0.35); plier("Bip01 Neck", Vector3.RIGHT, -dos * 0.55); plier("Bip01 Head", Vector3.RIGHT, -dos * 0.35); plier("Bip01 Neck", Vector3.UP, braq * 0.6)
+	_pied = move_toward(_pied, 1.0 if v < 1.2 else 0.0, dt * 3.5); var g: Vector3 = P.guidon; var pi: Vector3 = P.pied; var dx: float = P.get("dx", 0.0)
+	for c in [["L", 1.0], ["R", -1.0]]:
+		var bas := Vector3(c[1] * 0.34, 0.08, s.z + 0.30); var z := Vector3(c[1] * pi.x, pi.y + 0.07, pi.z).lerp(bas, smoothstep(0, 1, _pied) if c[1] > 0 else 0.0); ik(c[0] + "Thigh", c[0] + "Calf", c[0] + "Foot", z, Vector3(c[1] * 0.45, 0.5, 1.0))
+	poings(true, 0.85, 0.7)
+	for c in [["L", 1.0], ["R", -1.0]]: var q := Vector3(c[1] * g.x + dx, g.y, g.z); q = Basis(Vector3.UP, braq * 0.5) * (q - Vector3(0, 0, g.z)) + Vector3(0, 0, g.z); saisir(c[0], q, Vector3(c[1] * -0.05, -0.25, 1), Vector3(0, -1, -0.25), Vector3(c[1] * 0.8, -0.35, -0.5))
+## le casque intégral : une coque et sa visière
+static var _casq: ArrayMesh
+func casque(c: Color) -> void:
+	if _casq == null:
+		var S := [SurfaceTool.new(), SurfaceTool.new()]; for x in S: x.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var pt := func(u: float, v: float, vis: bool) -> Vector3:
+			var n := Vector3(sin(u) * cos(v), sin(v), cos(u) * cos(v)); var r := Vector3(0.122, 0.143, 0.141); var p := n * r; if n.z > 0: p.z += 0.020 * n.z * n.z * (1.4 if v < -0.15 else 1.0)
+			return p * (0.985 if vis else 1.0)
+		for i in 56: for j in 30:
+			var u := (float(i) / 56 - 0.5) * TAU; var v := -1.02 + (PI / 2 + 1.02) * float(j) / 30; var du := TAU / 56; var dv := (PI / 2 + 1.02) / 30; var um := u + du / 2; var vm := v + dv / 2; var vi := absf(um) < 1.35 and vm > -0.22 and vm < 0.62 - 0.14 * absf(um); var s: SurfaceTool = S[1 if vi else 0]
+			for q in [[0, 0], [0, 1], [1, 0], [1, 0], [0, 1], [1, 1]]: s.set_smooth_group(0); s.add_vertex(pt.call(u + du * q[0], v + dv * q[1], vi))
+		_casq = ArrayMesh.new(); for x in S: x.index(); x.generate_normals(); x.commit(_casq)
+	var b := BoneAttachment3D.new(); sq.add_child(b); b.bone_name = "Bip01 Head"; var o := MeshInstance3D.new(); o.mesh = _casq; b.add_child(o); o.layers = 2
+	var m := StandardMaterial3D.new(); m.albedo_color = c.lerp(Color("15161a"), 0.35); m.roughness = 0.18; m.clearcoat_enabled = true; m.cull_mode = BaseMaterial3D.CULL_DISABLED; o.set_surface_override_material(0, m)
+	var w := StandardMaterial3D.new(); w.albedo_color = Color(0.02, 0.02, 0.025); w.roughness = 0.04; w.metallic = 0.5; w.cull_mode = BaseMaterial3D.CULL_DISABLED; o.set_surface_override_material(1, w)
+	var t := Transform3D.IDENTITY; var n: Node = sq
+	while n != self: t = (n as Node3D).transform * t; n = n.get_parent()
+	var g := t * sq.get_bone_global_rest(os.Head); o.transform = g.affine_inverse() * Transform3D(Basis.IDENTITY, g.origin + Vector3(0, 0.085, 0.028))
