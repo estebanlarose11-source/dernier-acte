@@ -1,0 +1,89 @@
+class_name Foyer extends Node
+## Chez toi, en ville : visiter un logement à vendre, y entrer, dormir, manger, s'asseoir, ouvrir la cache. Les règles sont dans Immo, le décor dans Logis.
+var jv: JeuVille
+var _vu := []                  # ce que montre l'intérieur, pour le refaire quand un ami ou un menu change quelque chose
+var _t := 0.0
+var _panneaux := {}            # logement -> la pancarte « À vendre »
+
+func _init(v: JeuVille) -> void: jv = v; name = "Foyer"
+func _ready() -> void:
+	Immo.placer(jv.ville)
+	for k in Immo.BIENS: if jv.ville.lieux.has(k): _panneaux[k] = _pancarte(jv.ville.lieux[k])
+	_afficher()
+func logis() -> Logis: return jv.piece as Logis
+static func est(k: String) -> bool: return Immo.BIENS.has(k)
+func _pancarte(o: Dictionary) -> Node3D:
+	var n := Node3D.new(); jv.ville.add_child(n); n.transform = Transform3D(Basis(Vector3.UP, atan2(o.dir.x, o.dir.z)), o.porte + o.dir * 0.42 + Basis(Vector3.UP, atan2(o.dir.x, o.dir.z)) * Vector3(1.5, 0, 0))
+	for q in [[Vector3(0, 1.0, 0), Vector3(0.06, 2.0, 0.06), Color(0.86, 0.85, 0.82)], [Vector3(0, 1.75, 0.05), Vector3(1.0, 0.62, 0.03), Color(0.72, 0.10, 0.08)], [Vector3(0, 1.53, 0.068), Vector3(1.0, 0.18, 0.01), Color(0.95, 0.94, 0.90)]]:
+		var m := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = q[1]; m.mesh = b; m.position = q[0]; m.material_override = Piece.mat("", q[2], 1, 0.5); m.visibility_range_end = 120.0; n.add_child(m)
+	Hud.polices()
+	for q in [["À VENDRE", 0.21, 1.86, Color.WHITE], ["VALMÈRE IMMOBILIER", 0.085, 1.53, Color(0.15, 0.15, 0.17)]]:
+		var l := Label3D.new(); l.text = q[0]; l.font = Hud.T2; l.font_size = 72; l.pixel_size = q[1] / 72.0; l.outline_size = 0; l.modulate = q[3]; l.position = Vector3(0, q[2], 0.08); l.double_sided = false; l.visibility_range_end = 60.0; n.add_child(l)
+	return n
+func _afficher() -> void: for k in _panneaux: _panneaux[k].visible = not Immo.B(k).a_moi
+
+# ───── la porte
+func porte(k: String, e: float) -> Dictionary:
+	var C: Dictionary = Immo.BIENS[k]; var b := Immo.B(k)
+	if not b.a_moi: return JeuVille._a(k, "Visiter : %s, %s" % [C.n, Campagne.eur(C.prix)], e, 0.35, visiter.bind(k))
+	if b.role == "location": return JeuVille._a(k, "%s, loué : voir les comptes" % C.n, e, 0.3, func(): jv.ouvrir("bien", k))
+	return JeuVille._a(k, "Rentrer chez toi" if b.role == "logement" else "Entrer : " + C.n, e, 0.35, entrer.bind(k))
+func visiter(k: String) -> void:
+	if jv.vie.etoiles: jv.dire("L’agence ne fait pas visiter avec la police aux trousses", "bad"); return
+	jv.noir(func(): _dedans(k, true); jv.hud.carte(Immo.BIENS[k].n, "À vendre", Campagne.eur(Immo.BIENS[k].prix)))
+func entrer(k: String) -> void:
+	var n: int = jv.vie.etoiles
+	if n and jv.vie.vus: jv.dire("La police te voit : disparais d’abord de sa vue", "bad"); return
+	if jv.V.balise and jv.V.fonds: jv.dire("Il y a une balise dans les sacs : trouve-la avant de rentrer", "bad"); jv.fourgon.balise = 0.0; return
+	if n: jv.vie.calmer(); Immo.mefier(k, 7.0 * n)
+	elif Empire.nuit(): Immo.mefier(k, 1.5)
+	if Empire.total(jv.V.sac) > 100 or jv.poids() > 15: Immo.mefier(k, 2.0)
+	jv.noir(func(): _dedans(k, false); jv.hud.carte(Immo.BIENS[k].n, "", "La police a perdu ta trace" if n else Immo.humeur(k)))
+func _dedans(k: String, vis: bool) -> void:
+	jv.bat = jv.ville.lieux[k]; var L := Logis.new(k, jv.ville.nuit, Immo.B(k), vis); jv._dedans(L, L.pts.entree, PI); _vu = _etat(k, vis)
+func _etat(k: String, vis: bool) -> Array: var b := Immo.B(k); return [b.deco, b.role, b.a_moi, vis, b.porte, b.drogue.hash(), b.butin.hash(), b.cash]
+func quitter() -> void: jv.sorties.lever(); jv.sortir()
+func _process(dt: float) -> void:
+	_t -= dt; if _t > 0: return
+	_t = 0.4; _afficher(); var L := logis(); if L == null or jv.etat == "noir": return
+	if jv.sorties.mode == "assis" and jv.V.sante < 100.0: jv.V.sante = minf(100.0, jv.V.sante + 1.6)
+	var b := Immo.B(L.k); var n := _etat(L.k, L.visite); if n == _vu: return
+	if not L.visite and (not b.a_moi or b.role == "location"):
+		if jv.etat == "menu": jv.fermer()
+		jv.dire("Ce logement n’est plus à toi" if not b.a_moi else "Le locataire emménage", "aide"); quitter(); return
+	if n.slice(0, 4) == _vu.slice(0, 4) and not (L.visite and b.a_moi): _vu = n; L.ranger(b)
+	else: refaire()
+## refaire la pièce sans en sortir : travaux, nouveau rôle, clés remises, ou le jour qui s'est levé
+func refaire() -> void:
+	var L := logis(); var k := L.k; var vis: bool = L.visite and not Immo.B(k).a_moi; jv.sorties.lever(); var p: Vector3 = jv.j.position; var cap: float = jv.j.lacet; jv.piece = null; L.queue_free()
+	jv.ville.regler_heure(jv.V.heure); _dedans(k, vis); if (p - logis().o - logis().pts.gerer).length() < 2.5: jv.j.poser(p, cap)
+
+# ───── ce qu'on peut faire dedans
+func dedans(p: Vector3) -> Array:
+	var S := logis(); var q := p - S.o; var L := []; var k := S.k; var b := Immo.B(k); var A := func(id: String, t: String, d: float, dur: float, f: Callable) -> void: L.append(JeuVille._a(id, t, d, dur, f))
+	if jv.sorties.mode: return jv.sorties.gestes()
+	var e := q.distance_to(S.pts.sortie); if e < 1.5: A.call("sortie", "Sortir", e, 0.35, quitter)
+	e = q.distance_to(S.pts.gerer); if e < 1.1: A.call("bien", "Le dossier de vente" if S.visite else "Gérer le logement", e, 0.3, func(): jv.ouvrir("bien", k))
+	if S.visite:
+		e = q.distance_to(S.agent.position); if e < 2.2: A.call("agent", "Parler à l’agent immobilier", e, 0.3, func(): jv.ouvrir("bien", k))
+		return L
+	e = q.distance_to(S.pts.cache); if e < 1.8: A.call("cache", "Ouvrir la cache", e, 0.3, func(): jv.ouvrir("cache", k))
+	e = q.distance_to(S.pts.canape + Vector3(-0.2, 0, 0)); if e < 1.7: A.call("canape", "S’asseoir", e, 0.4, asseoir)
+	if b.role == "atelier": e = q.distance_to(S.pts.table); if e < 1.6: A.call("table", "Couper la marchandise", e, 0.3, func(): jv.ouvrir("atelier", k))
+	if b.role == "logement":
+		e = q.distance_to(S.pts.lit); if e < 1.5: A.call("lit", "Dormir jusqu’%s" % ("au soir" if Empire.prochain()[0] > 12.0 else "au matin") if not Reseau.a_plusieurs() else "S’allonger un moment", e, 0.6, dormir)
+		e = q.distance_to(S.pts.penderie); if e < 1.2: A.call("penderie", "Changer de tenue", e, 0.3, func(): jv.ouvrir("penderie"))
+		e = q.distance_to(S.pts.frigo); if e < 1.2: A.call("frigo", "Manger un morceau" if Empire.temps() >= jv.V.frigo else "Le frigo est vide pour l’instant", e, 0.6, manger)
+	return L
+func asseoir() -> void: var S := logis(); jv.sorties._fixer(S.o + S.pts.canape + Vector3(-0.12, 0, 0), -PI / 2, "assis", 1.18); jv.sorties.mode = "assis"
+func manger() -> void:
+	if Empire.temps() < jv.V.frigo: jv.dire("Rien de frais avant quelques heures", "aide"); return
+	jv.V.frigo = Empire.temps() + 8.0; jv.sorties._manger(["Chez toi", 0, 30, 8.0])
+## seul, on dort jusqu'au soir ou au matin ; à plusieurs, on se repose sans faire avancer l'heure des autres
+func dormir() -> void:
+	jv.noir(_sommeil, 0.9)
+func _sommeil() -> void:
+	var V: Dictionary = jv.V; var h := 0.0; if not Reseau.a_plusieurs(): h = Empire.dormir()
+	V.sante = 100.0; V.repos = Empire.temps() + 14.0; var L := logis(); if L == null: return
+	if not Immo.B(L.k).a_moi: _vu = []; return   # l'huissier est passé pendant la nuit
+	refaire(); L = logis(); jv.j.poser(L.o + L.pts.lit, PI); jv.hud.carte(Empire.jour_nom().capitalize() + ", " + jv.heure_txt() if h > 0 else "Un peu de repos", "", "Reposé : tu cours plus longtemps aujourd’hui"); jv.garder()

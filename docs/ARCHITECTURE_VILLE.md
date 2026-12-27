@@ -17,6 +17,9 @@ Les règles (`empire.gd`, `progression.gd`, `taule.gd`, `casse.gd`, `braquage.gd
 | `salle.gd` | restos, café, barbier, salle de sport (base `piece.gd`) ; miroirs `_glace` : une seconde caméra, éteinte quand on ne voit pas la glace |
 | `places.gd` | décor du port, de la fourrière, du basket et du skatepark |
 | `sorties.gd` | règles : repas, coupe, sport, basket, conteneurs, cargo, fourrière ; gens à poste fixe (`poste` dans `vie.gens`) |
+| `immo.gd` | règles des logements (achat, crédit, huissier, rôles, cache, voisins, perquisition) ; état `V().biens`, commun au gang ; `placer` choisit le bâtiment libre le plus proche de l’îlot |
+| `logis.gd` | l’intérieur d’un logement (base `piece.gd`) : `PLANS`, trois états de travaux, cache qui se remplit ; photos de Valmère aux fenêtres (`assets/tex/ville_*`, `toits_*`, `jardin_*`) |
+| `foyer.gd` | ce qu’on y fait : visiter, entrer, dormir, manger, s’asseoir ; refait la pièce quand un menu ou un ami change quelque chose |
 | `auto.gd`, `pieton.gd` | conduire, marcher |
 | `bagarre.gd` | ce qui se passe avec un passant : parler, embrouiller, poches, coups, colère, appel à la police (appelé par `vie.gd` `_marcher`) |
 | `fourgon.gd` | le fourgon blindé : tournée de la semaine, arrêts, convoyeurs, attaque, sacs, balise. Loin du joueur il avance sans être dessiné ; près, c’est une voiture de `vie.circ` avec la clé `plan`. Modèle : `tools/art/fourgon.py` |

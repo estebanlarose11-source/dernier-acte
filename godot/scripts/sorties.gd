@@ -44,7 +44,7 @@ static func juste(j: Dictionary) -> float: return clampf(1.0 - maxf(0, absf(j.a 
 # ───── ce que ça change
 ## bien nourri : on récupère plus vite et on court plus longtemps
 func repu() -> bool: return Empire.temps() < float(V().repas)
-func souffle() -> float: return (1.0 + 0.05 * float(V().cardio)) * (1.25 if repu() else 1.0)
+func souffle() -> float: return (1.0 + 0.05 * float(V().cardio)) * (1.25 if repu() else 1.0) * (1.15 if Empire.temps() < float(V().repos) else 1.0)
 func poing() -> float: return 1.0 + 0.06 * float(V().force)
 func gagner(k: String, x: float) -> void:
 	if int(V().sport[k]) == int(V().jour): jv.dire("Tu as déjà travaillé ça aujourd’hui : le corps a besoin de repos", "aide"); return
@@ -101,7 +101,9 @@ func _fixer(p: Vector3, cap: float, an := "", oeil := 0.0) -> void:
 	var j = jv.j; jv.armes.ranger(); j.poser(p, cap); j.cloue = true; j.an = an; j.oeil = oeil; j.collision_mask = 0; j.bas = false; j.lev = 0.0; j.hausse = 0.0
 func lever() -> void:
 	var j = jv.j; var m := mode; mode = ""; jauge = null; _plat = null; if not j.cloue: return
-	j.cloue = false; j.an = ""; j.oeil = 0.0; j.hausse = 0.0; j.collision_mask = 17; var S := salle(); if S == null: return
+	j.cloue = false; j.an = ""; j.oeil = 0.0; j.hausse = 0.0; j.collision_mask = 17; var S := salle()
+	if jv.piece is Logis: j.poser(jv.piece.o + jv.piece.pts.debout, j.lacet)
+	if S == null: return
 	var p = j.position - S.o; p.y = 0.0
 	match m:
 		"assis": if _place: _place.pris = false; p.x -= signf(p.x if absf(p.x) > 0.1 else 1.0) * 0.85; if absf(p.x) > S.W / 2 - 0.5: p.x = 0.0

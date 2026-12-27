@@ -1,7 +1,7 @@
 extends Node
 ## Le quartier test joué tout seul : --essaiville (contrôles, sans image) ou --jeuville=rue,volant,… --sortie=dossier (captures).
 var main: Node
-const INT := ["villa", "maison", "appart", "club", "techno", "cellule", "cour", "nef", "repas", "coupe", "banc", "sac"]
+const INT := ["villa", "maison", "appart", "club", "techno", "cellule", "cour", "nef", "vente", "chezmoi", "stock", "repas", "coupe", "banc", "sac"]
 var jv: JeuVille
 var bon := 0
 var rate := 0
@@ -38,7 +38,7 @@ func _ready() -> void:
 	else: await _essai()
 	get_tree().quit(1 if rate else 0)
 func _essai() -> void:
-	for q in [["rue", _marche], ["police", _police], ["prison", _prison], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port]]:
+	for q in [["rue", _marche], ["police", _police], ["prison", _prison], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["immo", _immo]]:
 		if part in ["", q[0]]: seed(5); await neuf({"ou": "planque", "V": {"heure": 15.0}}); await q[1].call()
 	print("BILAN ville : %d bons, %d ratés" % [bon, rate])
 func _marche() -> void:
@@ -239,6 +239,34 @@ func _pages() -> void:
 	for q in [["pause"], ["telephone"], ["carte"], ["lieu", "bijouterie"], ["lieu", "banque"], ["gerant", b], ["point", "halles"], ["commerce", "c_auto"], ["garage"], ["concession"], ["tailleur"], ["club", "neon"], ["avocat"], ["arrete", 2]]: jv.ouvrir(q[0], q[1] if q.size() > 1 else null); await att(0.05); v(jv.menu.racine.get_child_count() >= 3, "page " + q[0]); jv.fermer()
 	Empire.acheter_commerce("c_auto"); Empire.recruter("halles"); jv.ouvrir("commerce", "c_auto"); jv.fermer(); jv.ouvrir("point", "halles"); jv.fermer(); jv.garder(); v(jv.V.pos.size() == 4, "position gardée")
 
+func _immo() -> void:
+	var V: Dictionary = jv.V; var C: Dictionary = Campagne.C; var k := "b_studio"; var F := jv.foyer; Campagne.C.niv.coffre = 5; jv.vie.calmer()
+	v(Immo.BIENS.keys().all(func(z): return jv.ville.lieux.has(z)) and not jv.fourgon.A.any(func(z): return Foyer.est(z.k)), "six logements en ville, et le fourgon ne s’y arrête pas")
+	var q := jv.place_de(k); jv.poser(q[0], q[1]); await att(0.3); v(await faire(k) and jv.piece is Logis and jv.piece.visite, "visiter avant d’acheter")
+	jv.j.poser(jv.piece.o + jv.piece.pts.gerer, 0); v(await faire("bien") and jv.menu.id == "bien", "le dossier de vente"); C.argent = 100.0; V.propre = 0.0; v(not Immo.acheter(k), "sans argent, pas de clés")
+	C.argent = 5000.0; v(Immo.acheter(k, true) and Immo.B(k).dette > 0 and C.argent < 1000, "acheté à crédit : reste %d €" % int(Immo.B(k).dette)); jv.fermer(); await att(0.6); v(not jv.piece.visite and jv.piece.agent == null, "les clés : l’agent s’en va"); v(Immo.chez() == k, "c’est chez moi")
+	var P: Dictionary = jv.piece.pts
+	for z in P: if z != "oreiller" and z != "assise" and z != "canape": var p: Vector3 = P[z]; v(absf(p.x) < jv.piece.W / 2 - 0.2 and absf(p.z) < jv.piece.L / 2, "%s est dans la pièce" % z) if not (absf(p.x) < jv.piece.W / 2 - 0.2 and absf(p.z) < jv.piece.L / 2) else null
+	var va := func(z: String) -> void: jv.j.poser(jv.piece.o + jv.piece.pts[z], 0)
+	V.sante = 40.0; va.call("frigo"); v(await faire("frigo") and V.sante > 60, "manger"); va.call("canape"); v(await faire("canape") and jv.sorties.mode == "assis", "s’asseoir"); v(await faire("lever") and not jv.j.cloue, "se lever")
+	va.call("penderie"); v(await faire("penderie") and jv.menu.id == "penderie", "la penderie"); jv.fermer(); C.argent = 9000.0; V.heure = 15.0; va.call("lit"); v(await faire("lit") and V.heure >= 20.9 and V.sante == 100 and jv.piece is Logis, "dormir jusqu’au soir"); var d0: float = Immo.B(k).dette; await att(0.5); va.call("lit"); v(await faire("lit") and Immo.B(k).dette < d0 and int(V.jour) == 2, "au matin, le crédit est payé")
+	# la cache
+	V.sac = {"herbe": {"g": 300.0, "pur": 0.8}}; V.butin = {"montre": 4}; va.call("cache"); v(await faire("cache") and jv.menu.id == "cache", "ouvrir la cache"); Immo.changer(k, "cache"); v(Immo.cacher(k, "herbe", 1e6, V.sac) == 300.0 and V.sac.is_empty(), "300 doses à l’abri"); v(Immo.poser_butin(k, V.butin) == 4 and V.butin.is_empty(), "le butin aussi"); C.argent = 8000.0; v(Immo.deposer(k, 1e9) == 8000.0 and C.argent == 0, "et les billets"); jv.menu.refaire(); jv.fermer(); await att(0.6); v(jv.piece is Logis and jv.piece.role == "cache", "la pièce a changé"); C.argent = 0.0; v(Immo.retirer(k, 1e9) > 0, "reprendre les billets")
+	Immo.changer(k, "atelier"); await att(0.6); va.call("table"); v(await faire("table") and jv.menu.id == "atelier", "la table de coupe"); jv.fermer(); var g: float = Immo.B(k).drogue.herbe.g; v(not Immo.couper(k, "herbe", 1.6) and Immo.couper(k, "herbe", 1.15) and Immo.B(k).drogue.herbe.g > g * 1.15, "couper : 10 % de mieux, si la place suffit"); v(Immo.bloque_role(k, "location") != "", "pas de locataire avec le stock")
+	# les voisins, la perquisition
+	Immo.B(k).voisins = 80.0; v(Immo.apero(k) and Immo.B(k).voisins == 45.0 and not Immo.apero(k), "un apéro par jour"); Immo.B(k).porte = true; g = Immo.B(k).drogue.herbe.g; var cas: int = V.casier; Immo.perquisition(k); v(absf(Immo.B(k).drogue.herbe.g - g * 0.6) < 2 and V.casier == cas + 1, "perquisition : la porte blindée sauve le reste")
+	Immo.reprendre(k, "herbe", 1e6, V.sac); V.sac = {}; Immo.prendre_butin(k, V.butin, 1e6); V.butin = {}; C.argent = 0.0; Immo.retirer(k, 1e9); v(Immo.vide(k) and Immo.bloque_vente(k) != "", "vide, mais trop tôt pour vendre"); C.argent = 9000.0; v(Immo.decorer(k), "meubler"); await att(0.6); v(jv.piece.deco == 1, "les meubles sont là")
+	# louer : on ne reste pas chez le locataire
+	Immo.changer(k, "location"); await att(0.8); v(jv.piece == null, "le locataire emménage, je sors"); await att(0.3); v(await faire(k) and jv.menu.id == "bien", "voir les comptes"); jv.fermer(); seed(3); V.propre = 0.0; Immo.matin(); v(Immo.B(k).gagne > 0, "un loyer propre : %d €" % int(Immo.B(k).gagne))
+	# l'huissier
+	Immo.changer(k, "logement"); V.propre = 0.0; C.argent = 0.0; for i in 3: Immo.matin()
+	v(not Immo.B(k).a_moi and Immo.chez() == "planque", "trois oublis : l’huissier saisit tout")
+	# semer la police chez soi, se réveiller chez soi, revendre
+	C.argent = 60000.0; Immo.acheter("b_deux"); q = jv.place_de("b_deux"); jv.poser(q[0], q[1]); jv.vie.chercher(2); await att(0.2); jv.vie.vus = false; F.entrer("b_deux"); v(jv.piece is Logis and jv.vie.etoiles == 0 and Immo.B("b_deux").voisins > 5, "semer la police en rentrant, les voisins ont vu"); jv._dehors(jv.bat); jv.V.sante = 1.0; jv.V.gilet = 0.0; jv.blesser(400.0); await att(0.3); v(jv.j.position.distance_to(q[0]) < 4.0, "se réveiller chez soi")
+	V.jour += 6; var m := V.propre as float; v(Immo.vendre("b_deux") and V.propre > m + 20000, "revendre"); C.argent = 9e6; for z in Immo.BIENS: v(Immo.acheter(z), "acheter " + z); Immo.B(z).deco = 2; F._dedans(z, false); await att(0.1); v(jv.piece.pts.size() >= 9, "entrer " + z); jv._dehors(jv.bat)
+	for z in ["agence", "telephone"]: jv.ouvrir(z); await att(0.05); v(jv.menu.racine.get_child_count() >= 3, "page " + z); jv.fermer()
+	for r in Immo.ROLES: Immo.B("b_pent").role = r; for z in ["bien", "cache", "atelier"]: jv.ouvrir(z, "b_pent"); await att(0.05); v(jv.menu.racine.get_child_count() >= 3, "page %s, %s" % [z, r]); jv.fermer()
+
 # ───── captures
 var _fige_bagarre := {}
 func _vue(n: String) -> void:
@@ -248,12 +276,18 @@ func _vue(n: String) -> void:
 		"volant", "police", "poursuite", "vitesse", "nuit", "blinde", "blindear", "blindepris", "ronde", "observer", "atelier", "cartechaude", "twingo", "foule", "bagarre", "poings", "skate", "tir": x.ou = "planque"
 		"port", "garde", "cargo": x.ou = "port"; x.V.heure = 23.6 if n == "garde" else 16.5
 		"repas", "coupe", "banc", "sac": x.ou = {"repas": "kebab", "coupe": "c_salon"}.get(n, "sport")
+		"vente", "agence", "pancarte": x.ou = "b_deux"
 		"file", "club": x.ou = "neon"
 		"garage": x.ou = "garage"
 	# rien n'est dessiné pendant l'attente : bien plus rapide, mais il faut lancer avec --fixed-fps 60 (à enlever si le jeu reçoit des particules)
 	DirAccess.make_dir_recursive_absolute(dos); 	RenderingServer.render_loop_enabled = not n in INT   # en ville, la première image demande que tout soit déjà dessiné
 	await neuf(x, 48200.0, 1800.0); jv.V.sac = {"herbe": {"g": 85.0, "pur": 0.62}}; jv.set_process(true)
 	match n:
+		"vente": jv.foyer._dedans("b_bourg", true); jv.j.poser(jv.piece.o + Vector3(0.6, 0, jv.piece.L / 2 - 1.0), PI + 0.35); await att(0.6); jv.ouvrir("bien", "b_bourg"); await att(0.3)
+		"chezmoi": Immo.B("b_pent").merge({"a_moi": true, "deco": 2}, true); jv.foyer._dedans("b_pent", false); jv.j.poser(jv.piece.o + Vector3(2.6, 0, 2.2), PI - 0.45); await att(0.6)
+		"stock": Immo.B("b_loft").merge({"a_moi": true, "deco": 1, "role": "atelier", "drogue": {"herbe": {"g": 1800.0, "pur": 0.8}, "cocaine": {"g": 900.0, "pur": 0.7}}, "cash": 40000.0, "butin": {"montre_or": 60}}, true); jv.foyer._dedans("b_loft", false); jv.j.poser(jv.piece.o + jv.piece.pts.table + Vector3(-1.3, 0, 1.6), PI - 0.9); await att(0.6)
+		"agence": Immo.B("b_studio").a_moi = true; jv.ouvrir("agence"); await att(0.4)
+		"pancarte": var q0 := jv.place_de("b_deux"); jv.poser(q0[0] + Basis(Vector3.UP, q0[1]) * Vector3(-1.5, 0, 3.6), q0[1] + PI + 0.45); await att(1.0)
 		"skate": jv.vie.gens.map(func(q): return 0); jv.poser(jv.ville.skate + Vector3(-6.0, 0, 9.5), PI * 0.80); await att(1.6)
 		"tir": jv.poser(jv.ville.basket.tir, 0); await att(1.2); jv.sorties.jouer(100.0); await att(0.5); jv.sorties.jauge.a = jv.sorties.jauge.z; jv.sorties.valider(); jv.j.lacet += 0.35; await att(0.62)
 		"port": jv.poser(Ville.centre(4, 11) + Vector3(20, 0, 14), PI * 0.86); await att(2.0)

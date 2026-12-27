@@ -13,12 +13,13 @@ func _ready() -> void:
 		if a == "--jour": nuit = 0.0
 	DirAccess.make_dir_recursive_absolute(dos); var W := WorldEnvironment.new(); add_child(W); var c := Camera3D.new(); c.fov = 78; add_child(c); c.make_current(); var P: Node3D; var quoi := ""
 	for n: String in L:
-		var v: Array = V.get(n, [n, 1.2 if Salle.LIEUX.has(n) else 0.0, 1.65, Salle.LIEUX[n].L / 2 - 0.7, 0.12, -0.08] if Salle.LIEUX.has(n) else [n, 0.0, 1.65, 0.0, 0.0, -0.1]); if quoi != v[0]:
+		var v: Array = V.get(n, [n, 1.2 if Salle.LIEUX.has(n) else 0.0, 1.65, Salle.LIEUX[n].L / 2 - 0.7, 0.12, -0.08] if Salle.LIEUX.has(n) else (_logis(n) if n.begins_with("b_") else [n, 0.0, 1.65, 0.0, 0.0, -0.1])); if quoi != v[0]:
 			if P: P.queue_free()
 			quoi = v[0]
 			if quoi == "prison": P = Prison.new(); P.montrer({"vrac": {"herbe": {"g": 60.0}}, "doses": {"herbe": {"n": 8}}, "pochons": {"cocaine": {"n": 10}}}); P.television(true)
 			elif Salle.LIEUX.has(quoi): P = Salle.new(quoi, nuit)
 			elif quoi in ["neon", "velvet", "techno"]: P = Club.new(quoi)
+			elif quoi.begins_with("b_"): P = _bien(quoi, nuit)
 			else: P = Maison.new({"id": 412, "m": "x", "genre": quoi.get_slice("-", 0), "nom": quoi}, nuit)
 			add_child(P)
 		if P is Prison: P.soleil.light_energy = 2.4 if v[3] > 20 else 0.0; P.env.ambient_light_energy = 0.9 if v[3] > 20 else 0.42; for i in 40: P.porte(i, true, 5.0)
@@ -29,3 +30,13 @@ func _ready() -> void:
 		for i in 6: await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dos, n]); print("CAPTURE ", n, " dessins ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
 	get_tree().quit()
+## un logement : b_loft-2 (état des travaux), b_loft-1-cache, b_loft-1-atelier, et -s ou -c à la fin pour regarder vers la porte ou vers la cuisine
+func _logis(n: String) -> Array:
+	var C: Dictionary = Logis.PLANS[n.get_slice("-", 0)]; var q := n.trim_suffix("-s").trim_suffix("-c")
+	if n.ends_with("-s"): return [q, -C.W * 0.10, 1.65, -C.L / 2 + 1.0, PI + 0.25, -0.12]
+	if n.ends_with("-c"): return [q, -C.W / 2 + 0.8, 1.65, -C.L / 2 + 1.2, -2.2, -0.12]
+	return [q, C.W * 0.10, 1.65, C.L / 2 - 0.9, 0.12, -0.08]
+func _bien(n: String, nuit: float) -> Logis:
+	var S := n.split("-"); var B: Dictionary = Immo.B(S[0]); B.deco = int(S[1]) if S.size() > 1 else 1; B.role = S[2] if S.size() > 2 and S[2] != "visite" else "logement"; B.a_moi = true
+	if S.size() > 2 and S[2] != "visite": B.drogue = {"herbe": {"g": Immo.BIENS[S[0]].doses * 0.4, "pur": 0.8}, "cocaine": {"g": Immo.BIENS[S[0]].doses * 0.3, "pur": 0.7}}; B.cash = Immo.BIENS[S[0]].cash * 0.4; B.butin = {"montre_or": 40}; B.porte = true
+	return Logis.new(S[0], nuit, B, "visite" in S)

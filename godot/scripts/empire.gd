@@ -50,7 +50,8 @@ func neuf() -> Dictionary:
 		"rackets": {}, "garage": [], "auto": -1, "vides": {}, "casier": 0, "avocat": 0.0, "prison": null, "rep": 0.0, "cartel": 0.0, "convoi": null, "journal": [], "gilet": 100.0, "commande": "", "etoiles": 0, "dab": {}, "vu": {}, "sante": 100.0,
 		"badges": 0, "fourn": {"ouvert": false, "jour": 0, "g": 0.0}, "tuyaux": [], "vip": null, "soiree": {},
 		"fourgon": {"sem": "", "vus": [], "libre": 1, "pris": 0}, "fonds": [], "balise": false, "sacs_planque": [], "chaleur": {}, "arrose": 0, "reperes": {}, "butin_chaud": {}, "pieces": 0, "premiere": false,
-		"repas": 0.0, "encas": 0, "force": 0.0, "cardio": 0.0, "sport": {"jour": 0, "force": 0, "cardio": 0}, "look": "", "tournee": 0, "basket": [0, 0], "manifeste": 0, "cargo": [0, 0]}
+		"repas": 0.0, "encas": 0, "force": 0.0, "cardio": 0.0, "sport": {"jour": 0, "force": 0, "cardio": 0}, "look": "", "tournee": 0, "basket": [0, 0], "manifeste": 0, "cargo": [0, 0],
+		"biens": Immo.neuf(), "chez": "", "repos": 0.0, "frigo": 0.0}
 func V() -> Dictionary:
 	if not Campagne.C.get("ville") is Dictionary or Campagne.C.ville.is_empty(): Campagne.C.ville = neuf()
 	elif not is_same(_ok, Campagne.C.ville): _completer(Campagne.C.ville, neuf()); _ok = Campagne.C.ville
@@ -59,7 +60,7 @@ var _ok = null
 static func _completer(a: Dictionary, b: Dictionary) -> void:
 	for k in b:
 		if not a.has(k): a[k] = b[k]
-		elif a[k] is Dictionary and b[k] is Dictionary and k in ["points", "clubs", "commerces", "techno"] + POINTS.keys() + CLUBS.keys() + COMMERCES.keys(): _completer(a[k], b[k])
+		elif a[k] is Dictionary and b[k] is Dictionary and k in ["points", "clubs", "commerces", "techno", "biens"] + POINTS.keys() + CLUBS.keys() + COMMERCES.keys() + Immo.BIENS.keys(): _completer(a[k], b[k])
 func dire(t: String, x: String, g := "or") -> void:
 	var v := V(); v.journal.push_front([v.jour, v.heure, t, x, g]); if v.journal.size() > 40: v.journal.resize(40)
 	nouvelle.emit(t, x, g)
@@ -310,6 +311,7 @@ func briefing() -> Dictionary:   # {tourne: [], manque: [], chaud: [], ce_soir: 
 		if p.chaud > 45: r.chaud.append("%s attire la police" % n)
 		if p.bande > 60: r.chaud.append("%s : une autre bande tourne autour" % n)
 	for k in COMMERCES: var c: Dictionary = v.commerces[k]; if c.a_moi: (r.tourne if c.sale > 0 else r.manque).append("%s blanchit encore %s" % [COMMERCES[k].n, Campagne.eur(c.sale)] if c.sale > 0 else "%s n’a plus rien à blanchir" % COMMERCES[k].n)
+	Immo.resume(r)
 	for d in DROGUES: if v.drogue.has(d): r.tourne.append("À la planque : %d %s de %s, %s" % [int(v.drogue[d].g), DROGUES[d].u, DROGUES[d].n.to_lower(), qualite(v.drogue[d].pur)])
 	if v.drogue.is_empty() and tenus() > 0: r.manque.append("Plus rien en réserve à la planque")
 	for q in v.chaleur: if degre(q): r.chaud.append("%s : quartier %s" % [q, degre(q)])
@@ -358,7 +360,7 @@ func heure() -> void:
 	for q in h.keys():
 		h[q] = float(h[q]) - REFROIDIT; if h[q] <= 0: h.erase(q)
 func matin() -> void:
-	_fisc(); _rackets(); var v := V(); var s := 0.0
+	_fisc(); _rackets(); Immo.matin(); var v := V(); var s := 0.0
 	for k in POINTS: s += EQUIPES[v.points[k].equipe][2]
 	if s > 0 and Campagne.C.argent >= s: Campagne.C.argent -= s
 	elif s > 0:

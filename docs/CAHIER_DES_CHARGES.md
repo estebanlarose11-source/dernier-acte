@@ -40,7 +40,7 @@ Messages coupés à l'envoi : fin de « Braquages », branche « Business, Auto 
 | Points de deal, équipes, stock qui tourne | ✅ |
 | Boîtes de nuit et soirées techno | ✅ |
 | Bandes rivales, cartel, convois | 🟡 règles faites ; convois et représailles à jouer dans la ville |
-| Appartements de coupe, box | ⬜ |
+| Appartements de coupe, box | ✅ `immo.gd` : un logement en « atelier de coupe » ou en « cache » (drogue, butin, billets) |
 
 ## 4. Braquages
 | Point | État |
@@ -71,7 +71,7 @@ Messages coupés à l'envoi : fin de « Braquages », branche « Business, Auto 
 | Argent sale et blanchi, commerces, fisc | ✅ |
 | Racket, représailles | 🟡 règles faites ; scènes dans la ville à faire |
 | Accès volés, bureaux à cambrioler | 🟡 règles faites ; bureaux à construire |
-| Immobilier, du studio au penthouse : rôles, dettes et saisies, gardien, voisins, partage | ⬜ |
+| Immobilier, du studio au penthouse : rôles, dettes et saisies, gardien, voisins, partage | ✅ six logements visitables (14 000 € → 1 500 000 €), comptant ou crédit, huissier au 3ᵉ oubli, quatre rôles, travaux, porte blindée, voisins et perquisition, communs au gang. Aucun niveau demandé. Reste : d’autres adresses |
 
 ## 7. Ville
 | Point | État |

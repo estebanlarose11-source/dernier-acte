@@ -2,8 +2,8 @@ class_name GangReseau extends Node
 ## Ce que tout le gang partage pendant une partie à plusieurs : l'heure, les stocks, les coins de vente, les commerces, la chaleur des quartiers…
 ## L'hôte tient les comptes. Un ami change les choses chez lui tout de suite, envoie la différence (« 800 € de moins dans cette caisse ») et l'hôte l'applique :
 ## deux amis peuvent agir en même temps sans s'effacer l'un l'autre. Ce nœud est toujours là ; les messages de la rue passent par lui jusqu'à VilleReseau.
-const PARTAGE := ["propre", "declare", "fisc", "luxe", "drogue", "reserve", "points", "clubs", "techno", "commerces", "rackets", "vides", "rep", "cartel", "convoi", "commande", "fourn", "nadir", "tuyaux", "vip", "fourgon", "chaleur", "arrose", "dab", "sacs_planque", "reperes"]
-const ABSOLU := {"jour": 1, "der": 1, "libre": 1, "arrose": 1, "fin": 1, "vides": 1, "nadir": 1}      # des dates : on les remplace, on ne les additionne pas
+const PARTAGE := ["propre", "declare", "fisc", "luxe", "drogue", "reserve", "points", "clubs", "techno", "commerces", "biens", "rackets", "vides", "rep", "cartel", "convoi", "commande", "fourn", "nadir", "tuyaux", "vip", "fourgon", "chaleur", "arrose", "dab", "sacs_planque", "reperes"]
+const ABSOLU := {"jour": 1, "der": 1, "libre": 1, "arrose": 1, "fin": 1, "vides": 1, "nadir": 1, "garde_j": 1, "apero_j": 1, "achat_j": 1}      # des dates : on les remplace, on ne les additionne pas
 var ref := {}              # ami : l'état du gang tel qu'on l'a envoyé ou reçu la dernière fois
 var attente: Array = []    # ami : [numéro, différences] pas encore confirmées
 var num := 0
@@ -21,7 +21,7 @@ func photo() -> Dictionary:
 static func ecart(a: Dictionary, b: Dictionary, ch := [], R := []) -> Array:
 	for k in b:
 		var c := ch + [k]; var y = b[k]
-		if not a.has(k): R.append([c, "=", y]); continue
+		if not a.has(k): R.append([c, "=" if ABSOLU.has(k) or ABSOLU.has(ch[0] if ch else "") else "n", y]); continue
 		var x = a[k]
 		if x is Dictionary and y is Dictionary: ecart(x, y, c, R)
 		elif (x is int or x is float) and (y is int or y is float):
@@ -46,6 +46,11 @@ static func appliquer(V: Dictionary, R: Array) -> void:
 		var k = c[-1]
 		match q[1]:
 			"-": d.erase(k)
+			"n":   # une chose nouvelle : si un autre ami l'a créée au même instant, on ajoute au lieu d'effacer la sienne
+				var x = d.get(k); var y = q[2]
+				if x is Dictionary and y is Dictionary and x.has("g") and y.has("g"): Empire.melanger(d, k, float(y.g), float(y.get("pur", 0.5)))
+				elif c.size() > 1 and (x is int or x is float) and (y is int or y is float): d[k] = x + y
+				else: d[k] = y.duplicate(true) if y is Dictionary or y is Array else y
 			"+":
 				var x = d.get(k, 0); if not (x is int or x is float) or not (q[2] is int or q[2] is float): continue
 				d[k] = maxf(0, x + q[2]) if x >= 0 and not (x is int and q[2] is int) else (maxi(0, x + q[2]) if x is int and q[2] is int and x >= 0 else x + q[2])

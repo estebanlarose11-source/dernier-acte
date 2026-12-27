@@ -190,6 +190,13 @@ func ville2(jv: JeuVille, hote_: bool, o: Vector3) -> void:
 	else: await jusqua("ce qu’il prend disparaît chez moi", func(): return b0.get("pris", false) or not C.maisons.is_empty() and C._fiche_maison(int(m.id)).pris.size() > 0, 8); await att(1.5)
 	await etape(2)
 	if jv.piece: jv._dehors(jv.bat)
+	# un logement pour tout le gang
+	if hote_: Campagne.C.argent += 60000.0; ok("j’achète le studio", Immo.acheter("b_studio")); Immo.changer("b_studio", "cache")
+	await jusqua("le studio est au gang", func(): return Immo.B("b_studio").a_moi and Immo.B("b_studio").role == "cache", 10); await att(1.0); jv.vie.calmer(); jv.foyer.entrer("b_studio")
+	await jusqua("ensemble dans le studio", func(): return jv.piece is Logis and C.A.values().all(func(a): return a.dans == int(jv.ville.lieux.b_studio.id)), 12)
+	if not hote_: jv.V.sac = {"herbe": {"g": 50.0, "pur": 0.8}}; ok("je pose 50 doses", Immo.cacher("b_studio", "herbe", 50.0, jv.V.sac) == 50.0)
+	await jusqua("chacun voit la cache pleine", func(): return absf(Empire.total(Immo.B("b_studio").drogue) - 50.0 * (nb - 1)) < 0.6, 10); await photo("studio"); await att(1.0)
+	if jv.piece: jv._dehors(jv.bat)
 	jv.vie.calmer(); await att(2.0); await etape(3); await fourgon_v(jv, hote_, o)
 	# le coup part pour tout le monde depuis la rue
 	await etape(4); jv.vie.calmer()
@@ -217,7 +224,9 @@ func ville2(jv: JeuVille, hote_: bool, o: Vector3) -> void:
 func fourgon_v(jv: JeuVille, hote_: bool, o: Vector3) -> void:
 	var F := jv.fourgon
 	if hote_: jv.V.heure = 11.0; jv.V.jour = 2; F._force = true
-	await jusqua("quelqu’un tient le fourgon", func(): return F.chef >= 0, 12); if hote_: ok("je le tiens", F.a_moi(), F.chef)
+	await jusqua("quelqu’un tient le fourgon", func(): return F.chef >= 0, 12); await att(0.5)
+	if hote_ and not F.a_moi(): F.chef = Reseau.moi_i; F._des = {}; if F.a: F.a.queue_free(); F.a = null   # un ami sorti le premier l'a pris, c'est permis : pour l'essai, l'hôte le reprend
+	if hote_: await att(1.0); ok("je le tiens", F.a_moi(), F.chef)
 	await att(1.5); jv.poser(o + Vector3(30 + 2 * Reseau.moi_i, 0, 0), PI / 2); await att(0.5)
 	if hote_:
 		if F.etat == "absent": F._depart()

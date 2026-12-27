@@ -59,7 +59,7 @@ func preparer() -> void:
 	var s := "%d-%d" % [(int(jv.V.jour) - 1) / 7, V().pris]; if s == sem: return
 	sem = s; if V().sem != s: V().sem = s; V().vus = []
 	var g := RandomNumberGenerator.new(); g.seed = hash("fourgon " + s); var L := []; A = []
-	for n in jv.ville.lieux: if n != "banque" and not n in HORS and Dehors.dedans(jv.ville.lieux[n].porte.x, jv.ville.lieux[n].porte.z): L.append(n)
+	for n in jv.ville.lieux: if n != "banque" and not n in HORS and not Foyer.est(n) and Dehors.dedans(jv.ville.lieux[n].porte.x, jv.ville.lieux[n].porte.z): L.append(n)
 	L.sort(); for i in L.size(): var j := g.randi_range(i, L.size() - 1); var x = L[i]; L[i] = L[j]; L[j] = x
 	L = L.slice(0, NB - 1); A.append(arret_de("banque"))
 	while L: var p: Vector3 = A[-1].p; L.sort_custom(func(x, y): return jv.ville.lieux[x].porte.distance_to(p) < jv.ville.lieux[y].porte.distance_to(p)); A.append(arret_de(L.pop_front()))

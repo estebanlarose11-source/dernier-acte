@@ -15,7 +15,7 @@ func fermer() -> void:
 func _vider() -> void:
 	for c in racine.get_children(): racine.remove_child(c); c.queue_free()
 func ouvrir(k: String, a = null) -> void:
-	if k != id: mot = ""
+	if k != id: mot = ""; _sur = ""
 	id = k; arg = a; fermable = not k in ["arrete", "caid"]; _vider(); call("_" + k)
 func refaire() -> void: if id: ouvrir(id, arg)
 
@@ -65,8 +65,10 @@ func _telephone() -> void:
 			var h2 := _ligne(b); var la: Dictionary = jv.coop.A.get(a.i, {}); var ou := "à la planque" if la.is_empty() else ("dans un bâtiment" if la.dans != -1 else "%s, à %d m" % [Ville.quartier(la.p.x, la.p.z), int(la.p.distance_to(jv.ici()))]); _etire(_txt(h2, "%s : %s" % [a.n, ou], 22, null, Reseau.COUL[a.i]))
 			_b(h2, "Le rejoindre", func(): jv.gps = la.p; jv.coop.suivi = a.i; jv.fermer(), not la.is_empty() and la.dans == -1, 20)
 			for x in [100.0, 1000.0]: _b(h2, "Donner %d €" % int(x), func(): if Reseau.gang.donner(a.i, x): jv.sons.jouer("billets"); mot = "%s a reçu %s." % [a.n, Campagne.eur(x)]; refaire(), Campagne.C.argent >= x, 20)
+	b = _boite(v); var hi := _ligne(b); var ci := VBoxContainer.new(); _etire(ci); hi.add_child(ci); _txt(ci, "Valmère Immobilier", 25, Hud.T2, Hud.OR); _txt(ci, "%d logement%s à toi, %d à vendre en ville." % [Immo.a_moi().size(), "s" if Immo.a_moi().size() > 1 else "", Immo.BIENS.size() - Immo.a_moi().size()], 20, null, Color(Hud.IVOIRE, 0.75), 520); _b(hi, "Voir les logements", func(): ouvrir("agence"))
 	b = _boite(v); _txt(b, "Taxi", 25, Hud.T2, Hud.OR); var g := GridContainer.new(); g.columns = 2; g.add_theme_constant_override("h_separation", 10); g.add_theme_constant_override("v_separation", 8); b.add_child(g)
 	for k in ["planque", "garage", "bijouterie", "neon", "velvet", "avocat", "concession", "tailleur", "kebab", "sport", "port", "fourriere"]: var p: Vector3 = jv.place_de(k)[0]; _b(g, "%s   %s" % [CarteVille.nom(k), Campagne.eur(jv.prix_taxi(p))], func(): jv.taxi(p, CarteVille.nom(k)), jv.vie.etoiles == 0 and Empire.peut(jv.prix_taxi(p)), 21)
+	for k in Immo.a_moi(): var p: Vector3 = jv.place_de(k)[0]; _b(g, "%s   %s" % [Immo.BIENS[k].n, Campagne.eur(jv.prix_taxi(p))], func(): jv.taxi(p, Immo.BIENS[k].n), jv.vie.etoiles == 0 and Empire.peut(jv.prix_taxi(p)), 21)
 	for k in Empire.POINTS: if V.points[k].equipe or k == "halles": var p = jv.point(k); _b(g, "%s   %s" % [Empire.POINTS[k].n, Campagne.eur(jv.prix_taxi(p))], func(): jv.taxi(p, Empire.POINTS[k].n), jv.vie.etoiles == 0 and Empire.peut(jv.prix_taxi(p)), 21)
 	b = _boite(v); var h := _ligne(b); var c := VBoxContainer.new(); _etire(c); h.add_child(c); _txt(c, "Une voiture du gang", 25, Hud.T2, Hud.OR); _txt(c, "Une Dacia Logan sans histoire, garée au coin de la rue." if Progression.acces("equipe") else Progression.manque("equipe"), 20, null, Color(Hud.IVOIRE, 0.75), 520); _b(h, "Appeler", _fonction, Progression.acces("equipe") and jv.auto == null and jv.piece == null)
 	var qq := Ville.quartier(jv.ici().x, jv.ici().z)
@@ -162,6 +164,59 @@ func _tailleur() -> void:
 func _tenue(h: Node, k: String, x: float) -> void:
 	if k in Campagne.C.tenues: _b(h, "Portée" if Campagne.C.tenue == k else "Mettre", func(): Campagne.habiller("tenue", k); jv.habit(); refaire(), Campagne.C.tenue != k)
 	else: _achat(h, "Acheter", x, func(): return Campagne.habiller("tenue", k))
+# ───── l'immobilier
+func _agence() -> void:
+	var v := _page("Valmère Immobilier", "Du studio au penthouse. Comptant ou à crédit, sans question. Chaque logement se visite avant.", [["Retour au téléphone", func(): ouvrir("telephone")]])
+	for k in Immo.BIENS:
+		var C: Dictionary = Immo.BIENS[k]; var a: bool = Immo.B(k).a_moi; var b := _boite(v, Color(Hud.OR, 0.12) if a else Color(1, 0.95, 0.85, 0.05)); var h := _ligne(b); _etire(_txt(h, C.n, 27, Hud.T2)); _txt(h, "À toi" if a else Campagne.eur(C.prix), 25, Hud.T2, Hud.OR)
+		_txt(b, C.d, 21, null, Color(Hud.IVOIRE, 0.8), L - 70); var p: Vector3 = jv.place_de(k)[0]; h = _ligne(b); _etire(_txt(h, "%s, à %d m" % [Ville.quartier(p.x, p.z), int(p.distance_to(jv.ici()))], 20, null, Color(Hud.IVOIRE, 0.6)))
+		if a: _b(h, "Gérer", func(): ouvrir("bien", k), true, 21)
+		_b(h, "Itinéraire", func(): jv.gps = p; jv.fermer(), jv.piece == null, 21); _b(h, "Taxi   %s" % Campagne.eur(jv.prix_taxi(p)), func(): jv.taxi(p, C.n), jv.vie.etoiles == 0 and jv.piece == null and Empire.peut(jv.prix_taxi(p)), 21)
+var _sur := ""                 # vendre demande un second clic
+func _bien() -> void:
+	var k: String = arg; var C: Dictionary = Immo.BIENS[k]; var B := Immo.B(k); var v := _page(C.n, C.d)
+	if not B.a_moi:
+		var b := _boite(v); _couple(b, "Prix", Campagne.eur(C.prix), Hud.OR); _couple(b, "Loyer si tu le loues", "%s par jour" % Campagne.eur(C.loyer)); _couple(b, "En faire une cache", "%d doses, %d kg, %s" % [C.doses, C.kg, Campagne.eur(C.cash)])
+		_couple(b, "Voisins", "Presque personne" if C.vois < 0.5 else ("Tranquilles" if C.vois <= 0.8 else ("Normaux" if C.vois <= 1.1 else "Très curieux"))); _couple(b, "Gardien", "Oui : il voit tout, mais il s’achète" if C.gardien else "Non")
+		b = _boite(v); _txt(b, "Comptant", 25, Hud.T2, Hud.OR); _achat(_ligne(b), "Acheter", C.prix, Immo.acheter.bind(k))
+		b = _boite(v); _txt(b, "À crédit", 25, Hud.T2, Hud.OR); _txt(b, "%s tout de suite, puis %s chaque matin pendant %d jours. Au troisième oubli, l’huissier prend tout." % [Campagne.eur(Immo.apport(k)), Campagne.eur(Immo.mensualite(k)), Immo.JOURS], 21, null, Color(Hud.IVOIRE, 0.88), L - 70); _achat(_ligne(b), "Signer", Immo.apport(k), Immo.acheter.bind(k, true)); return
+	var b := _boite(v); _txt(b, "À quoi il sert", 25, Hud.T2, Hud.OR)
+	for r in Immo.ROLES: var R: Array = Immo.ROLES[r]; var h := _ligne(b); var c := VBoxContainer.new(); _etire(c); h.add_child(c); _txt(c, R[0], 23, Hud.T2); _txt(c, R[1] if B.role == r or Immo.bloque_role(k, r) == "" else Immo.bloque_role(k, r), 19, null, Color(Hud.IVOIRE, 0.7), 520); _b(h, "En ce moment" if B.role == r else "Choisir", func(): Immo.changer(k, r); refaire(), B.role != r and Immo.bloque_role(k, r) == "", 21)
+	if B.role == "logement": _b(b, "Tu te réveilles ici après un coup dur" if Immo.chez() == k else "Me réveiller ici après un coup dur", func(): jv.V.chez = k; jv.garder(); refaire(), Immo.chez() != k, 21)
+	if B.role == "location": _couple(b, "Loyer", "%s par jour, %s touchés" % [Campagne.eur(Immo.loyer(k)), Campagne.eur(B.gagne)], Hud.OR)
+	b = _boite(v); _txt(b, "Les voisins", 25, Hud.T2, Hud.OR); _txt(b, Immo.humeur(k), 21); _jauge(b, B.voisins / 100.0, Hud.ROUGE if B.voisins >= 50 else Hud.OR); var h := _ligne(b); var jour := int(jv.V.jour)
+	_achat(h, "Apéro offert aujourd’hui" if int(B.apero_j) == jour else "Offrir l’apéro", Immo.prix_apero(k), Immo.apero.bind(k), int(B.apero_j) != jour)
+	if C.gardien: _achat(h, "Gardien payé, %d j" % (int(B.garde_j) - jour) if Immo.garde_paye(k) else "Payer le gardien", Immo.prix_gardien(k), Immo.payer_gardien.bind(k), not Immo.garde_paye(k))
+	b = _boite(v); _txt(b, "Les travaux", 25, Hud.T2, Hud.OR); _couple(b, "État", Immo.DECO[Immo.deco(k)][0]); h = _ligne(b); var x := Immo.prix_deco(k); if x > 0: _achat(h, ["Meubler", "Tout refaire à neuf"][Immo.deco(k)], x, Immo.decorer.bind(k))
+	if B.porte: _txt(h, "Porte blindée posée", 21)
+	else: _achat(h, "Porte blindée", Immo.prix_porte(k), Immo.blinder.bind(k))
+	if B.dette > 0: b = _boite(v); _txt(b, "Le crédit", 25, Hud.T2, Hud.OR); _couple(b, "Reste à payer", "%s, %s chaque matin" % [Campagne.eur(B.dette), Campagne.eur(B.mens)], Hud.ROUGE.lightened(0.2) if B.retard else Hud.IVOIRE); if B.retard: _txt(b, "%d paiement(s) en retard sur %d" % [B.retard, Immo.RETARDS], 21, null, Hud.ROUGE.lightened(0.3))
+	if B.dette > 0: _achat(_ligne(b), "Tout rembourser", B.dette, Immo.solder.bind(k))
+	b = _boite(v); var non := Immo.bloque_vente(k); _couple(b, "Revendre", non if non else Campagne.eur(maxf(0, Immo.valeur(k))))
+	if non == "": _b(b, "Oui, vendre pour de bon" if _sur == k else "Vendre", _revendre.bind(k), true, 21)
+func _revendre(k: String) -> void:
+	if _sur != k: _sur = k; refaire(); return
+	_sur = ""; Immo.vendre(k); jv.fermer()
+func _cache() -> void:
+	var k: String = arg; var B := Immo.B(k); var V = jv.V; var v := _page("La cache", "%s : %d doses sur %d, %d kg sur %d." % [Immo.BIENS[k].n, int(Empire.total(B.drogue)), int(Immo.cap(k, "doses")), int(Immo.poids(k)), int(Immo.cap(k, "kg"))])
+	if B.role == "logement": _txt(v, "Tu habites ici : peu de place. En faire une vraie cache la multiplie par quatre.", 21, Hud.T4, Hud.OR, L - 30)
+	for d in Empire.DROGUES:
+		var D: Dictionary = Empire.DROGUES[d]; var ici: Dictionary = B.drogue.get(d, {}); var sac: Dictionary = V.sac.get(d, {}); if ici.is_empty() and sac.is_empty(): continue
+		var b := _boite(v); _txt(b, D.n, 26, Hud.T2, Color(D.coul))
+		if ici: var h := _ligne(b); _etire(_txt(h, "Ici : %d %s, %s" % [int(ici.g), D.u, Empire.qualite(ici.pur)], 22)); for q in [50.0, 600.0]: _b(h, "Prendre %d" % int(q) if q < 100 else "Prendre tout", func(): Immo.reprendre(k, d, minf(q, 600.0 - Empire.total(V.sac)), V.sac); jv.sons.jouer("sac"); refaire(), Empire.total(V.sac) < 600, 21)
+		if sac: var h := _ligne(b); _etire(_txt(h, "Dans ton sac : %d %s, %s" % [int(sac.g), D.u, Empire.qualite(sac.pur)], 22)); _b(h, "Tout poser", func(): Immo.cacher(k, d, 1e6, V.sac); jv.sons.jouer("sac"); refaire(), Immo.place(k) >= 1, 21)
+	var b := _boite(v); _txt(b, "Le butin", 26, Hud.T2, Hud.OR); var n := 0; for z in B.butin: n += int(B.butin[z])
+	_txt(b, "%d objet%s ici, %.1f kg dans ton sac" % [n, "s" if n > 1 else "", jv.poids()], 22); var h := _ligne(b); _b(h, "Tout poser", func(): Immo.poser_butin(k, V.butin); jv.sons.jouer("sac"); refaire(), not V.butin.is_empty(), 21); _b(h, "Reprendre", func(): Immo.prendre_butin(k, V.butin, jv.sac_max() - jv.poids()); jv.sons.jouer("sac"); refaire(), n > 0, 21)
+	b = _boite(v); _txt(b, "Les billets", 26, Hud.T2, Hud.OR); _txt(b, "%s ici, sur %s possibles. Ce qui est ici, un coffre plein ne l’arrête pas." % [Campagne.eur(B.cash), Campagne.eur(Immo.cap(k, "cash"))], 22, null, Hud.IVOIRE, L - 70); h = _ligne(b)
+	for q in [1000.0, 10000.0, 1e9]: _b(h, "Poser %s" % Campagne.gros(q) if q < 1e8 else "Poser tout", func(): Immo.deposer(k, q); jv.sons.jouer("billets"); refaire(), Campagne.C.argent >= minf(q, 1.0) and B.cash < Immo.cap(k, "cash"), 21)
+	_b(h, "Reprendre", func(): Immo.retirer(k, 1e9); jv.sons.jouer("billets"); refaire(), B.cash >= 1, 21)
+func _atelier() -> void:
+	var k: String = arg; var B := Immo.B(k); var v := _page("L’atelier de coupe", "Couper ici donne 10 % de doses en plus. Trop coupée, elle se vend moins cher.")
+	if B.drogue.is_empty(): _txt(v, "Rien à couper. Pose d’abord ta marchandise dans la cache.", 23, Hud.T4, Hud.OR, L - 30)
+	for d in B.drogue: var D: Dictionary = Empire.DROGUES[d]; var q: Dictionary = B.drogue[d]; var b := _boite(v); _txt(b, D.n, 26, Hud.T2, Color(D.coul)); _txt(b, "%d %s, %s. Place libre : %d" % [int(q.g), D.u, Empire.qualite(q.pur), int(Immo.place(k))], 22); var h := _ligne(b); for f in [1.15, 1.35, 1.6]: _b(h, "+ %d %% de doses" % roundi((f - 1) * 110), func(): jv.sons.jouer("zip" if Immo.couper(k, d, f, Progression.moi()) else "non"); refaire(), true, 21)
+func _penderie() -> void:
+	var v := _page("La penderie", "Les tenues que tu as déjà. Lison en vend d’autres."); var C: Dictionary = Campagne.C
+	for k in C.tenues: var T: Dictionary = Tenues.TENUES[k]; var h := _ligne(_boite(v, Color(Hud.OR, 0.12) if C.tenue == k else Color(1, 0.95, 0.85, 0.05))); var c := VBoxContainer.new(); _etire(c); h.add_child(c); _txt(c, T.n, 25, Hud.T2); _txt(c, T.d, 19, null, Color(Hud.IVOIRE, 0.7), 470); _tenue(h, k, T.prix)
 # ───── restaurants, coiffeur, basket, docks, fourrière
 func _manger() -> void:
 	var S: Salle = jv.piece; var o = jv.sorties; var a_moi: bool = jv.V.commerces.has(S.k) and jv.V.commerces[S.k].a_moi; var v := _page(Salle.LIEUX[S.k].n, "La maison t’invite, patron." if a_moi else "Manger soigne et donne du souffle : tu cours plus longtemps et tu récupères plus vite.")
