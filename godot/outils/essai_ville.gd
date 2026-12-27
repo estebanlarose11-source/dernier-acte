@@ -1,7 +1,7 @@
 extends Node
 ## Le quartier test joué tout seul : --essaiville (contrôles, sans image) ou --jeuville=rue,volant,… --sortie=dossier (captures).
 var main: Node
-const INT := ["villa", "maison", "appart", "club", "techno", "cellule", "cour", "nef", "vente", "chezmoi", "stock", "repas", "coupe", "banc", "sac"]
+const INT := ["villa", "maison", "appart", "club", "techno", "velvet", "docks", "epaves", "vip", "descente", "danser", "bar", "cellule", "cour", "nef", "vente", "chezmoi", "stock", "repas", "coupe", "banc", "sac"]
 var jv: JeuVille
 var bon := 0
 var rate := 0
@@ -38,7 +38,7 @@ func _ready() -> void:
 	else: await _essai()
 	get_tree().quit(1 if rate else 0)
 func _essai() -> void:
-	for q in [["rue", _marche], ["police", _police], ["prison", _prison], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel]]:
+	for q in [["rue", _marche], ["police", _police], ["prison", _prison], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit]]:
 		if part in ["", q[0]]: seed(5); await neuf({"ou": "planque", "V": {"heure": 15.0}}); await q[1].call()
 	print("BILAN ville : %d bons, %d ratés" % [bon, rate])
 func _marche() -> void:
@@ -85,7 +85,10 @@ func _affaires() -> void:
 	Campagne.C.xp = 1600.0; jv.V.heure = 23.6; jv.poser(jv.place_de("neon")[0], 0); await att(0.6); v(jv.figurants.has("f_neon"), "la file devant le Néon"); jv.V.sac = {"cocaine": {"g": 30.0, "pur": 0.7}}; seed(3); v(await faire("neon"), "entrer au Néon")
 	if jv.piece is Club:
 		var C := jv.piece as Club; var x := 0; Campagne.C.argent = 100.0; m = 100.0
-		for f in C.foule: if f.role == "" and x < 6 and jv.piece: jv.j.poser(C.o + f.p + Vector3(0.8, 0, 0), 0); if await faire("fete"): x += 1
+		for f in C.foule:
+			if f.veut and x < 4 and jv.piece:
+				jv.j.poser(C.o + f.p + Vector3(0.8, 0, 0), 0); await att(0.1)
+				if await faire("fete"): x += 1
 		v(x > 0 and Campagne.C.argent > m, "vendre sur la piste : %d fois, %d €" % [x, int(Campagne.C.argent - m)]); if jv.piece: jv.j.poser(C.o + C.pts.bar, 0); v(action("bar").is_valid(), "le barman"); jv.j.poser(C.o + C.pts.sortie, 0); v(await faire("sortie"), "quitter la boîte")
 	jv.vie.calmer(); Campagne.C.argent = 500000; Campagne.C.xp = 0.0; v(jv.menu._acheter_auto("i8" if Auto.CAT.has("i8") else Auto.CAT.keys()[0]) and jv.mienne != null, "acheter une voiture sans aucun niveau"); print("ville : taxi ", jv.vie.etoiles, jv.etat, Campagne.C.argent); jv.taxi(jv.place_de("bijouterie")[0], "x"); v(jv.j.position.distance_to(jv.ville.lieux.bijouterie.porte) < 6, "taxi jusqu’à la bijouterie"); v(action("lieu").is_valid(), "la porte de la bijouterie")
 func _armes() -> void:
@@ -302,6 +305,37 @@ func _bandes() -> void:
 		V.rackets["ESSAI"] = {"pct": 15, "peur": 50.0, "jours": 1, "vu": V.jour, "plainte": 0}; Bandes.racket("ESSAI", sh.porte); v(V.rackets.ESSAI.get("clan", "") == "loups", "c’est leur rue"); V.rackets.ESSAI.garde = true; jv.poser(sh.porte + sh.dir * 6.0, atan2(-sh.dir.x, -sh.dir.z)); await att(1.6); v(G.miens("porte", "ESSAI").size() == 2, "deux hommes devant la porte")
 		for z in G.miens("porte", "ESSAI").duplicate(): jv.bagarre.encaisser(z, 500.0); await att(0.15)
 		v(not V.rackets.ESSAI.garde, "le commerce paie de nouveau"); jv.vie.calmer()
+## une soirée pour les captures : la salle, puis où l'on se tient
+func _soiree(n: String) -> void:
+	var tech := n in ["techno", "docks", "epaves", "descente"]; var g0 := "techno" if tech else ("velvet" if n in ["velvet", "vip"] else "neon"); jv.V.heure = 1.0 if tech else 23.8; if tech: jv.V.jour = 6
+	jv.bat = jv.ville.lieux.neon; var c := Club.new(g0, {"docks": "port", "epaves": "casse"}.get(n, "hangar")); c.temps = {"docks": 40.0, "epaves": 33.0, "velvet": 18.0, "club": 36.0}.get(n, 5.0); jv._dedans(c, c.pts.entree, PI); Empire.melanger(jv.V.sac, "ecstasy", 40, 0.7); Empire.melanger(jv.V.sac, "cocaine", 30, 0.7); jv.nuit.mefiance = 0.3
+	var P: Array = {"club": [0.6, 4.6, PI - 0.1], "velvet": [-1.0, 5.8, PI + 0.1], "techno": [2.0, 4.5, PI + 0.1], "docks": [-3.0, 5.0, PI - 0.15], "epaves": [2.5, 6.0, PI + 0.15], "vip": [4.4, 0.6, PI - 0.9], "descente": [-1.0, 1.0, 0.1], "danser": [0.3, 1.2, PI], "bar": [-4.6, 2.2, PI + 1.1]}[n]
+	if n == "vip": jv.nuit.vip = 3
+	jv.j.poser(c.o + Vector3(P[0], 0, P[1]), P[2]); jv.j.tiers = n != "bar"; await att(0.6); if n == "danser": jv.nuit.danser(true); c.monter(30.0); jv.j.lacet = PI + 0.5
+	if n == "descente": jv.nuit.lancer_descente()
+## boîtes et fêtes : entrer, vendre à l'abri, se faire voir, boire, danser, le DJ, la table VIP, la descente
+func _nuit() -> void:
+	var N := jv.nuit; var V: Dictionary = jv.V; var C0: Dictionary = Campagne.C; C0.xp = 1600.0; C0.argent = 20000.0; C0.niv.coffre = 4; V.heure = 23.9; V.jour = 3; Empire.melanger(V.sac, "cocaine", 120, 0.8); V.clubs.neon.contact = true
+	v(N.soirees() == ["neon", "velvet"], "en semaine : deux boîtes, pas de fête"); var o := N.porte("neon"); jv.poser(o.porte + o.dir * 1.2, 0); await att(0.3); v(await faire("neon"), "la porte du Néon"); await att(1.2); v(jv.piece is Club, "entrer au Néon"); var c: Club = jv.piece
+	v(c.foule.size() >= 30 and Perso.biblio.has_animation("nuit_saut"), "%d personnes dans la salle" % c.foule.size()); var p0: Vector3 = c.foule.filter(func(f): return f.role == "ronde")[0].p; await att(14.0); v(c.foule.filter(func(f): return f.role == "ronde")[0].p.distance_to(p0) > 0.8, "un videur fait sa ronde"); v(absf(fposmod(c.temps, 128.0)) > 0.0, "la musique donne le rythme")
+	var t0 := Time.get_ticks_usec(); for i in 60: c._process(0.016); N.pas(0.016)
+	print("ESSAI durée d’une image de boîte : %.2f ms" % ((Time.get_ticks_usec() - t0) / 60000.0)); var bon_: Array = c.foule.filter(func(f): return f.veut); v(bon_.size() >= 3, "%d clients intéressés" % bon_.size()); var f: Dictionary = bon_[0]; N.regard = 0.0; var a0: float = C0.argent; jv.j.poser(c.o + f.p + Vector3(0.7, 0, 0.7), 0); await att(0.2); v(action("fete").is_valid(), "on peut lui proposer"); N.regard = 0.0; N.mefiance = 0.0; N.vendre(f); v(C0.argent > a0 and N.mefiance < 0.15, "vendu à l’abri : + %d €" % int(C0.argent - a0))
+	var g0: Dictionary = c.foule.filter(func(z): return z.role == "videur")[0]; jv.j.poser(c.o + g0.p + Vector3(sin(g0.n.rotation.y), 0, cos(g0.n.rotation.y)) * 1.6, 0); await att(0.8); v(N.regard > 0.4, "devant un videur : il te voit (%.1f)" % N.regard); var m0 := N.mefiance; c.foule[0].veut = true; N.vendre(c.foule[0]); v(N.mefiance > m0 + 0.15, "vendre sous ses yeux : méfiance %.2f" % N.mefiance)
+	N.mefiance = 0.6; v(N.boire() and N.mefiance < 0.3, "un verre calme le jeu"); jv.j.poser(c.o + c.pj, 0); await att(0.2); N.danser(true); await att(1.0); v(jv.j.an == "danse" and jv.j.corps.ap.current_animation == "nuit_pas", "danser"); jv.j.bouge = Vector2(0, 1); await att(0.2); jv.j.bouge = Vector2.ZERO; v(not N.danse and jv.j.an == "", "bouger arrête la danse")
+	jv.j.poser(c.o + c.pts.dj, 0); await att(0.2); v(await faire("dj") and c.fete > 30, "le DJ fait monter la salle"); jv.j.poser(c.o + c.pts.vip, 0); await att(0.2); v(await faire("bouteille") and N.vip == 3, "une bouteille au carré VIP"); jv.j.poser(c.o + c.pts.vip + Vector3(2.2, 0.16, 0), 0); await att(0.2); a0 = C0.argent; v(await faire("vip") and C0.argent > a0 + 500, "la table VIP achète : + %d €" % int(C0.argent - a0))
+	jv.j.poser(c.o + c.pts.bar, 0); await att(0.2); v(await faire("bar") and jv.menu.id == "club", "parler au barman"); jv.menu._barman(V.clubs.neon, "cocaine"); v(V.clubs.neon.stock.has("cocaine") and V.fourn.ouvert, "lui laisser le stock : il présente un fournisseur"); jv.fermer()
+	N.mefiance = 0.98; N.regard = 1.0; Empire.melanger(V.sac, "cocaine", 20, 0.8); c.foule[1].veut = true; N.vendre(c.foule[1]); await att(1.2); v(jv.piece == null and V.clubs.neon.grille > 0, "trop voyant : dehors, et interdit de séjour")
+	# les fêtes : chacune a sa porte
+	V.sac = {}
+	for j in range(1, 60):
+		V.jour = j; V.heure = 1.0; if not Empire.techno().ouvert: continue
+		var k := N.site(); if k in vus_: continue
+		vus_.append(k); jv.vie.calmer(); V.techno.grille = 0; var oo := N.porte("techno"); jv.poser(oo.porte + oo.dir * 1.2, 0); await att(0.4); v(action("techno").is_valid(), "la porte de la fête : " + Empire.techno().T.n); await faire("techno"); await att(1.2); v(jv.piece is Club and (jv.piece as Club).site == k, "entrer : " + k)
+		if jv.piece == null: continue
+		N.lancer_descente(); await att(6.0); var reste := (jv.piece as Club).foule.filter(func(z): return z.n.visible).size(); v(reste < (jv.piece as Club).foule.size(), "la foule s’enfuit, reste %d" % reste); if vus_.size() < 3: jv.j.poser(jv.piece.o + (jv.piece as Club).pts.issue, 0); await att(0.2); v(await faire("issue"), "la porte de secours"); await att(1.0); v(jv.piece == null and jv.vie.etoiles >= 1, "dehors avant la police")
+		else: N.file = 0.05; await att(0.6); v(jv.menu.id == "arrete" and jv.etat == "menu", "trop tard : arrêté")
+	v(vus_.size() == 3, "trois fêtes différentes")
+var vus_ := []
 ## le convoi du cartel, de la planque au rendez-vous
 func _cartel() -> void:
 	var G := jv.gangs; var V: Dictionary = jv.V; var C: Dictionary = Campagne.C; jv.vie.dens = 0.0; C.xp = 0.0; Empire.melanger(V.drogue, "cocaine", 800, 0.85); v(not G.charger("cocaine", 300), "sans réputation, le cartel n’écoute pas"); C.xp = 1600.0; jv.ouvrir("cartel"); await att(0.1); v(jv.menu.racine.get_child_count() >= 3, "page du cartel"); jv.fermer()
@@ -352,7 +386,7 @@ func _vue(n: String) -> void:
 			await att(2.0); if n in ["police", "poursuite"]: jv.vie.chercher(2 if n == "police" else 4); await att(3.0)
 		"halles", "vendeurs": jv.poser(jv.point("halles") + Vector3(2.6, 0, 3.0), -2.6); if n == "vendeurs": jv.V.points.halles.equipe = 2
 		"file": var q: Array = jv.place_de("neon"); jv.poser(q[0] + (jv.ville.lieux.neon.dir as Vector3) * 5.0, q[1] + PI + 0.5)
-		"club", "techno": jv.bat = jv.ville.lieux.neon; var C := Club.new("neon" if n == "club" else "techno"); jv._dedans(C, C.pts.entree + Vector3(0, 0, -2.5), PI)
+		"club", "techno", "velvet", "docks", "epaves", "vip", "descente", "danser", "bar": jv.bat = jv.ville.lieux.neon; _soiree(n)
 		"villa", "maison", "appart": jv.entrer_maison(jv.ville.bats.filter(func(b): return b.genre == ("villa" if n == "villa" else "immeuble" if n == "appart" else "maison") or n == "maison" and b.genre == "pavillon")[2]); jv.bruit = 24; jv.V.butin = {"montre": 1}
 		"arme", "viser", "fusillade":
 			Campagne.C.armes = ["p38", "deagle", "m4a1"]; Campagne.C.poche = "deagle"; Campagne.C.prises = ["m4a1"]; for k in Campagne.C.armes: Donnees.mienne[k] = Campagne.arme(k)

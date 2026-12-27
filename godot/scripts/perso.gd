@@ -91,7 +91,7 @@ func poings(oui: bool) -> void:
 		var i := sq.find_bone("Bip01 %s Finger%d%s" % [c, d, x]); if i < 0: continue
 		var r := sq.get_bone_rest(i).basis.get_rotation_quaternion(); sq.set_bone_pose_rotation(i, r * Quaternion(Vector3.BACK, POING * (0.35 if d == 0 else 1.0)) if oui else r)
 const POING := 1.45
-const CLIPS := {"work": "work_mid", "table": "work_table", "phone": "cell_phone_talk_01", "crouch": "crouch_idle", "panic": "idle_nervous_01", "talk": "gestic_talk_angry_01", "ecoute": "gestic_listen_nervous_01"}
+const CLIPS := {"danse": "nuit_pas", "work": "work_mid", "table": "work_table", "phone": "cell_phone_talk_01", "crouch": "crouch_idle", "panic": "idle_nervous_01", "talk": "gestic_talk_angry_01", "ecoute": "gestic_listen_nervous_01"}
 var ombre := true
 func _ombre(o: bool) -> void:   # une ombre portée du soleil coûte un deuxième dessin du personnage : seulement là où le soleil arrive
 	ombre = o; for m: GeometryInstance3D in find_children("*", "GeometryInstance3D", true, false): m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if o else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -114,6 +114,7 @@ func vivre(e: Dictionary, dt: float, loin: bool) -> void:
 	if ap.current_animation != c:
 		ap.play(c)
 		if mv <= 0.2: ap.seek(randf() * ap.current_animation_length)
+	if a == "danse": k = 2.1
 	ap.speed_scale = k; ap.advance(dt)
 	if loin: return
 	if a == "kneel":

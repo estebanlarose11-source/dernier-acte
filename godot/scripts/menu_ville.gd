@@ -279,6 +279,7 @@ func _sortir_four(i: int) -> bool:
 	jv.sortir_auto(i, "fourriere"); return true
 func _club() -> void:
 	var k: String = arg; var C: Dictionary = Empire.CLUBS[k]; var c: Dictionary = jv.V.clubs[k]; var v := _page("Au bar du %s" % C.n, "Vendre soi-même sur la piste rapporte, mais les videurs regardent. Le barman, lui, vend toute la nuit sans bouger."); var b := _boite(v); _couple(b, "Ta réputation ici", ""); _jauge(b, c.rep / 100.0)
+	_achat(b, "Boire un verre", Nuit.VERRE, jv.nuit.boire)
 	if not c.contact: _txt(b, "Il prend %d %% de ce qu’il vend. Avec lui, plus de fouille à l’entrée." % int(C.part * 100) if Progression.acces("club") else Progression.manque("club"), 21, null, Hud.IVOIRE, L - 70); _achat(b, "Se faire un ami", C.contact, func(): return Empire.contact(k), Progression.acces("club")); return
 	for d in c.stock: _couple(b, "Derrière le bar : " + Empire.DROGUES[d].n, "%d %s" % [int(c.stock[d].g), Empire.DROGUES[d].u])
 	for d in jv.V.sac: if C.gout.has(d): var h := _ligne(b); _etire(_txt(h, "Tu as %d %s de %s, %s" % [int(jv.V.sac[d].g), Empire.DROGUES[d].u, Empire.DROGUES[d].n.to_lower(), Empire.qualite(jv.V.sac[d].pur)], 21)); _b(h, "Tout lui laisser", _barman.bind(c, d))

@@ -62,3 +62,10 @@ Les règles (`empire.gd`, `progression.gd`, `taule.gd`, `casse.gd`, `braquage.gd
 - **Le fourgon** a un seul chef (le plus proche) ; il passe en entier à un autre (`confier` / `prendre_main`).
 - **La police** : chacun a ses étoiles ; le passager prend celles du conducteur. Tirer sur un passant d'un ami met la police sur le tireur.
 - Message d'un joueur à l'autre : `jv.coop.dit("nom", [...])` (tous) ou `envoyer(i, …)`, reçu dans `VilleReseau.recu`.
+
+## Boîtes et fêtes
+
+- `club.gd` : la salle (`neon`, `velvet`, `techno` au hangar, aux docks ou à la casse). Chaque personne de `foule` a un rôle (danse, table, bar, vip, videur, ronde…).
+- `danse.gd` : danses calculées une fois, jouées au tempo de la musique ; `Nuit.pas` recale `Club.temps` sur la musique.
+- `nuit.gd` : entrée et fouille, vente, méfiance des videurs (nombres en tête), verre, DJ, table VIP, descente de police. `Nuit.porte(k)` donne la porte de la soirée du jour.
+- À plusieurs, chacun a sa propre foule ; l'argent et la réputation suivent les règles du gang.

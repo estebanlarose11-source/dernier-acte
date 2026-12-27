@@ -38,7 +38,7 @@ Messages coupés à l'envoi : fin de « Braquages », branche « Business, Auto 
 | Trois zones hors de la ville, une par produit | 🟡 en place ; défauts de décor à corriger |
 | Qualité et coupe, vente lente ou gros coup | ✅ |
 | Points de deal, équipes, stock qui tourne | ✅ |
-| Boîtes de nuit et soirées techno | ✅ |
+| Boîtes de nuit et soirées techno : deux boîtes, trois fêtes (hangar, docks, casse), videurs qui surveillent, danse, DJ, table VIP, descente de police | ✅ |
 | Bandes rivales, cartel, convois | ✅ trois bandes (Loups, Fratrie, Cercle) visibles sur leurs coins, attaques des tiens, voiture qui te cherche, trêve, rachat ; convoi du cartel à conduire, avec embuscade |
 | Appartements de coupe, box | ✅ `immo.gd` : un logement en « atelier de coupe » ou en « cache » (drogue, butin, billets) |
 
@@ -99,7 +99,7 @@ Messages coupés à l'envoi : fin de « Braquages », branche « Business, Auto 
 ## 8. Liens entre les systèmes
 | Point | État |
 |---|---|
-| Livrer un club rapproche d'un contact moins cher | 🟡 règles faites ; à vérifier en jeu |
+| Livrer un club rapproche d'un contact moins cher | ✅ |
 | Un détenu donne un bon plan pour dehors | ✅ |
 | Un badge volé coupe une alarme | ✅ bureaux et musée ; retarde celle d’un braquage |
 

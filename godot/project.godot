@@ -64,6 +64,10 @@ textures/vram_compression/import_etc2_astc=false
 
 [shader_globals]
 
+club_temps={
+"type": "float",
+"value": 0.0
+}
 courant={
 "type": "float",
 "value": 1.0

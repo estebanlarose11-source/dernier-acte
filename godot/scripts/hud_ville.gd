@@ -67,6 +67,9 @@ func _draw() -> void:
 		_tx(T2, W / 2, 62, "Bruit", 20, Hud.IVOIRE, 1); _barre(W / 2 - 150, 74, 300, 9, jv.bruit / 60.0, Hud.ROUGE if jv.bruit > 42 else Hud.OR)
 		if jv.alerte > 0: _tx(T1, W / 2, 142, "%d s" % ceili(jv.alerte), 50, Hud.ROUGE.lightened(0.2), 1); _tx(T3, W / 2, 168, "avant l’appel à la police" if jv.reveil else "avant l’alarme", 20, Hud.IVOIRE, 1)
 		elif jv.alerte == -2.0: _tx(T1, W / 2, 142, "La police est en route : sors", 42, Hud.ROUGE.lightened(0.2), 1)
+	if jv.piece is Club:
+		var N := jv.nuit; if N.file >= 0: _tx(T1, W / 2, 128, "%d s" % ceili(N.file), 54, Hud.ROUGE.lightened(0.2), 1); _tx(T3, W / 2, 156, "avant que la police bloque les portes", 22, Hud.IVOIRE, 1)
+		elif N.mefiance > 0.02 or N.regard > 0.25: _tx(T2, W / 2, 54, "Un videur te regarde" if N.regard > 0.25 else "Méfiance des videurs", 22, Hud.ROUGE.lightened(0.35) if N.regard > 0.25 else Hud.IVOIRE, 1); _barre(W / 2 - 130, 66, 260, 8, N.mefiance, Hud.ROUGE if N.mefiance > 0.6 else Hud.OR)
 	if jv.vie.prise > 0 and jv.piece == null: _tx(T1, W / 2, H * 0.36, "Ils vont t’arrêter", 46, Hud.ROUGE.lightened(0.2), 1); _barre(W / 2 - 170, H * 0.36 + 18, 340, 9, jv.vie.prise, Hud.ROUGE)
 	# l'action sous la main, et la voiture
 	var yy := H * 0.66; if jv.sorties.jauge: _aiguille(W / 2 - 220, H * 0.56, jv.sorties.jauge)
@@ -83,6 +86,7 @@ func _draw() -> void:
 	if jv.piece == null:
 		for q in jv.gangs.reperes(): _repere(q[0] + Vector3.UP * (2.9 if q[3] == "!" else 0.0), q[1], q[2])
 		for q in jv.vie.gens: if q.has("clan") and not q.clan.hs and jv.vie.dist(q.n.position) < 40.0: _repere(q.n.position + Vector3.UP * 2.12, "", Color("ff3a2a") if q.get("rage", 0.0) > 0 else Color(Bandes.GANGS[q.clan.g].coul))
+	if jv.piece is Club: for q in jv.nuit.reperes(): _repere(q[0], q[1], q[2])
 	if jv.detenu: for q in jv.detenu.reperes(): _repere(q[0], q[1], q[2])
 
 # ───── en haut à droite : l'argent, la marchandise, le quartier

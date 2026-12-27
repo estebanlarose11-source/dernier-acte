@@ -22,6 +22,7 @@ func reperes() -> Array:
 	var L := []; for k in jv.ville.lieux: var i: Array = ICONES.get(k, ["€" if Empire.COMMERCES.has(k) else "·", "7fbf8a" if Empire.COMMERCES.has(k) else "c8b48a"]); L.append([jv.ville.lieux[k].porte, i[0], Color("7fd08a") if Foyer.est(k) and Immo.B(k).a_moi else Color(i[1]), nom(k), k])
 	for k in Empire.POINTS: L.append([jv.point(k), "D", Color("7fbf5a") if jv.V.points[k].equipe else Color("8a9a78"), Empire.POINTS[k].n + (" (à toi)" if jv.V.points[k].equipe else (" (%s)" % Bandes.GANGS[Bandes.de(k)].n if Bandes.tient(k) else "")), "p_" + k, Color(Bandes.GANGS[Bandes.de(k)].coul) if Bandes.tient(k) else Color("e2473d")])
 	for k in Empire.ZONES: var s: Array = Dehors.D.sites[k]; L.append([Vector3(s[0], 0, s[2]), "C", Color("d07a50"), Empire.ZONES[k].n, "z_" + k])
+	if Progression.acces("techno") and Empire.techno().ce_soir and (jv.V.commerces.c_comptoir.a_moi or Empire.techno().ouvert): L.append([jv.nuit.porte("techno").porte, "♪", Color("5af07a"), "Soirée techno : %s" % Empire.techno().T.n, "g_techno"])
 	for q in jv.gangs.reperes(): L.append([q[0], q[3], q[2], q[1], "g_" + q[1]])
 	for i in jv.fourgon.A.size(): var z: Dictionary = jv.fourgon.A[i]; if jv.fourgon.connu(z.k): L.append([z.p, str(i + 1), Color("e8b030"), "Arrêt %d du fourgon : %s" % [i + 1, nom(z.k)], "f_" + z.k])
 	return L
