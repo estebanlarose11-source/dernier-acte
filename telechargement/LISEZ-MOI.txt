@@ -10,3 +10,9 @@ JOUER À 2 OU 3 (même box ou même Wi-Fi)
 3. Les autres : « Jouer à 2 ou 3 », puis cliquent sur la partie qui apparaît dans la liste.
    Si elle n'apparaît pas : taper l'adresse affichée à droite de l'écran de celui qui invite.
 4. Dans la planque, celui qui invite choisit le coup et part par le garage : tout le monde suit.
+
+DANS LA VILLE
+Z Q S D : marcher ou conduire      Maj : courir      E : agir
+F : monter en voiture, forcer une portière, descendre
+1, 2, 3 : sortir ou ranger une arme      Clic droit : viser      Clic gauche : tirer      R : recharger
+T : téléphone      M : carte      V : changer de vue      C : s'accroupir      Échap : menu
