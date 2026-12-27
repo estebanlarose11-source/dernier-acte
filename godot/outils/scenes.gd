@@ -97,6 +97,7 @@ func _casse(j: Jeu, v: String) -> void:
 		else: pose.call(A, P.devant[0] - 0.55, P.devant[2], 0.15); pose.call(B, P.devant[0] + 0.65, P.devant[2] + 0.25, -0.2); A.sacO = {"montre_or": 2}; A.sacC = 5200.0; B.sacC = 3100.0; B.hp = 62.0; _va(j, P.devant[0], P.devant[2] + 2.3, PI, -0.04)
 		if k == "coopclef": var c: Array = q.cle; _va(j, c[0] + sin(c[3]) * 0.95, c[2] + cos(c[3]) * 0.95, c[3] + PI, -0.25)
 		j.monde.temps = 3.0; await get_tree().process_frame; return
+	if k == "salle": var z: Dictionary = Carte.d.zones[0]; _va(j, z.x0 + 0.9, z.z1 - 0.8, PI * 0.78, -0.08); return
 	if k == "arr": _va(j, P.arriere[0], P.arriere[2] - 0.6, 0.0); return
 	s.masquer(false); j.j.prendre(j.j.sorties[-1]); for i in 40: s.pas(0.05)
 	s.crier()
@@ -109,6 +110,17 @@ func _casse(j: Jeu, v: String) -> void:
 	if k == "perce": var q: Dictionary = S.surs[S.drills[0].c]; var w := s.devant(q, 1.9); _va(j, w.x + 0.5, w.z, q.r + PI + 0.1, -0.12)
 	if k == "police": S.tSiege = S.t; s.siege(); for i in 60: s.pas(0.05)
 	if k == "police": S.pl.hp = 74.0; _va(j, 0.2, -3.0, 0.2 if S.lieu == "epicerie" else 0.0)
+	if k in ["nego", "mots", "otage", "dehors"]:   # les pourparlers : la jauge, le téléphone, l’otage qu’on emmène, la police postée
+		for o in S.ot: if o.st == "sol": o.att = true
+		S.tSiege = S.t; s.siege(); for i in 100: s.pas(0.05)
+		S.pl.arme = true; _va(j, P.devant[0] - 0.6, P.devant[2] - 2.6, 0.15, -0.08); j.hud.affiche = true
+		if k == "mots": s.appeler()
+		if k == "otage":
+			var l := Pourparlers.tenus(s).filter(func(o): return o.key == ""); s.faire("emmener:%d" % l[0].id); j.j.tiers = true; l[0].x = P.devant[0] - 0.9; l[0].z = P.devant[2] - 1.2
+		if k == "dehors": j.hud.affiche = false; _va(j, P.entree[0] - 1.5, 1.6, atan2(P.police1[0] + 2.0 - P.entree[0], 8.0), 0.0)
+		if k == "dehors":   # les voitures de police sont déjà arrivées
+			for i in 3: await get_tree().process_frame
+			for q in j.monde.pol: q[0].position = q[1]
 	if k == "fuite": S.pl.sacC = 3400.0; S.pl.sacP = 9.5; S.pl.sacO = {"montre_or": 5}; s.ouvrir_porte("arriere"); var q: Array = s.sortie(); _va(j, q[0] - 2.4, q[2] + 1.2, 2.2)
 	if k == "tiers": j.j.tiers = true; _va(j, P.devant[0] - 0.4, P.devant[2] + 1.6, PI - 0.5)
 	j.monde.temps = 3.0

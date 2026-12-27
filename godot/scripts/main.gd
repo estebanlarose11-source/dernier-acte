@@ -26,6 +26,7 @@ func _ready() -> void:
 	if "--parcours" in OS.get_cmdline_user_args(): Campagne.essai = true; add_child(load("res://outils/parcours.gd").new(self)); return
 	if arg.call("--coop="): Campagne.essai = true; add_child(load("res://outils/essai_coop.gd").new(self)); return
 	if arg.call("--essaiville") or arg.call("--jeuville="): add_child(load("res://outils/essai_ville.gd").new(self)); return
+	if "--otages" in OS.get_cmdline_user_args(): add_child(load("res://outils/essai_otages.gd").new()); return
 	if "--siege" in OS.get_cmdline_user_args(): Campagne.essai = true; add_child(load("res://outils/siege.gd").new(self)); return
 	if arg.call("--ouverture="): add_child(load("res://outils/film.gd").new(self)); return
 	if "--mesure" in OS.get_cmdline_user_args(): Campagne.essai = true; add_child(load("res://outils/mesure.gd").new(self)); return

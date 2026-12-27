@@ -102,10 +102,21 @@ func banque_i() -> void:
 # ───── les départs : --cas=ami (un ami quitte), --cas=hote (l’hôte quitte)
 func cas_h() -> void:
 	var s := jeu().s; var S := jeu().S; await att(4.0)
+	if arg("cas") == "otages":   # la police encercle, un ami négocie et emmène quelqu’un
+		s.masquer(false); for o in S.ot: o.st = "sol"; o.att = true; o.w = 999.0
+		S.malT = 1e9; S.tSiege = S.t; await jusqua("encerclés", func(): return S.talk, 5); var n0 := Pourparlers.tenus(s).size(); await jusqua("un ami a négocié", func(): return S.lib == 2, 30); ok("deux otages en moins", Pourparlers.tenus(s).size() == n0 - 2)
+		await jusqua("un ami emmène un otage", func(): return not Pourparlers.suivi(s, s.joueur("pl1")).is_empty(), 30); await att(3.0); Pourparlers.rompre(s, "essai"); await att(4.0); ok("l’assaut", S.nV >= 1); await att(3.0); return
 	if arg("cas") == "hote": Reseau.fermer(); ok("je continue seul", jeu().s == s); await att(2.0); return
 	s.masquer(false); s.joueur("pl1").sacC = 500.0; s.joueur("pl1").sacP = 1.0; await jusqua("l’ami est parti", func(): return S.pls.size() == nb - 1 and Reseau.amis.size() == nb - 2, 30); ok("son sac reste", S.chC >= 500.0, S.chC); await jusqua("il revient en cours de route", func(): return S.pls.size() == nb and Reseau.amis.values().all(func(a): return a.pret), 40); await att(3.0); s.finir("rate", "Essai."); await jusqua("rentré", func(): return jeu() and jeu().s is Repaire and not main.occupe, 40); await att(5.0)
 func cas_i() -> void:
 	if arg("cas") == "hote": await jusqua("ramené chez moi", func(): return Reseau.role == "" and jeu() and jeu().s is Repaire and not main.occupe, 40); return
+	if arg("cas") == "otages":
+		await jusqua("je vois la négociation", func(): return jeu().S.get("talk", false) and jeu().S.tens > 0, 30); var S := jeu().S; var s := jeu().s; ok("je vois les policiers postés", S.pol.any(func(q): return q.st == "poste"), S.pol.size()); await jusqua("ça sonne chez moi", func(): return S.sonneOn > 0, 15)
+		if Reseau.moi_i == 1: Reseau.agir(s, "appeler"); await jusqua("j’ai la capitaine", func(): return S.dlg != null and S.dlg.who == Pourparlers.QUI, 8)
+		if Reseau.moi_i == 1: await photo("nego"); Reseau.agir(s, "choisir", [S.dlg.o.map(func(q): return q[2]).find("p_deux")])
+		await jusqua("deux relâchés", func(): return S.lib == 2, 15)
+		if Reseau.moi_i == 1: var o: Dictionary = S.ot.filter(func(q): return q.st == "sol")[0]; await va(o.x + 0.9, o.z + 0.3); await att(0.6); Reseau.agir(s, "faire", ["emmener:%d" % o.id]); await jusqua("il me suit", func(): return S.ot[o.id].st == "suit", 8)
+		await jusqua("l’assaut chez moi", func(): return S.nV >= 1 and not S.talk, 40); return
 	await att(6.0)
 	if Reseau.moi_i == 1: jeu().menus.jeu.garder(); Reseau.fermer(); jeu().vers_titre(); await att(4.0); Reseau.rejoindre("127.0.0.1"); await jusqua("revenu dans le casse", func(): return jeu() and jeu().s is Casse and jeu().etat == "jeu" and not main.occupe, 40); ok("masqué", jeu().S.masque); ok("arme en main", jeu().S.pl.arme)
 	await jusqua("rentré", func(): return jeu() and jeu().s is Repaire and not main.occupe, 60)

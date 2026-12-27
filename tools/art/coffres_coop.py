@@ -2,13 +2,13 @@
 python3 tools/art/coffres_coop.py   (à relancer si un lieu change ; lit data/<lieu>.json)"""
 import json, math, os
 D=os.path.join(os.path.dirname(__file__),'../../godot/data/'); DIM={1:(.56,.6,.5),2:(.82,1.35,.62),3:(1.25,1.98,.78)}
-LIEUX='laverie boulangerie epicerie tabac friperie station pharmacie bar caviste telephonie preteur change agence bijouterie'.split()
+LIEUX='laverie boulangerie epicerie tabac friperie station pharmacie bar caviste telephonie preteur change agence faubourg boreale delorme bijouterie'.split()
 def emprise(k,x,z,r): w,h,d=DIM[k]; c,s=abs(math.cos(r)),abs(math.sin(r)); a,b=(w*c+d*s)/2,(w*s+d*c)/2; return (x-a,z-b,x+a,z+b)
 def coupe(a,b,m=0.): return a[0]<b[2]+m and a[2]>b[0]-m and a[1]<b[3]+m and a[3]>b[1]-m
 def dist(p,a): return math.hypot(max(a[0]-p[0],0,p[0]-a[2]),max(a[1]-p[1],0,p[1]-a[3]))
 PAS=.1
 def marche(d,plus):   # cases où l'on tient debout, reliées à la porte de derrière
-    b0=[(b['x0'],b['z0'],b['x1'],b['z1']) for b in d['boxes'] if b['y0']<1.6 and b['y1']>.45]+plus; x0,z0=-13.,-18.; W,H=260,240; plein=set()
+    b0=[(b['x0'],b['z0'],b['x1'],b['z1']) for b in d['boxes'] if b['y0']<1.6 and b['y1']>.45]+plus; x0,z0=-13.,-20.; W,H=260,260; plein=set()
     for a in b0:
         for i in range(max(0,int((a[0]-.4-x0)/PAS)),min(W,int((a[2]+.4-x0)/PAS)+1)):
             for j in range(max(0,int((a[1]-.4-z0)/PAS)),min(H,int((a[3]+.4-z0)/PAS)+1)):

@@ -50,7 +50,7 @@ Répondre au propriétaire en français simple et court, tutoiement, sans mots t
 - `bagarre.gd` : les passants (parler, embrouiller, faire les poches, frapper au clic ou X, ils rendent les coups ou appellent la police). Le caractère d’un passant : `Bagarre.courage`. Voler une voiture doit rester **rapide** (demande du propriétaire : `duree_serrure`).
 - Jouer en ville : `--essaiville[=rue,police,prison,maison,affaires,pages,armes,fourgon,chaleur,reperage,mecano,passants,sorties,port,immo]` ; images : `--jeuville=police,poursuite,viser,fusillade,vitesse,club,cellule,blinde,blindear,blindepris,ronde,cartechaude,observer,atelier,twingo,foule,bagarre,poings,skate,tir,port,garde,cargo,repas,coupe,banc,sac,vente,chezmoi,stock,agence,pancarte --sortie=/tmp/cap`.
 
-**Fait** : douze petits lieux + une petite banque (`agence`) + bijouterie, `tenues.gd` (14 tenues, 9 familles de masques), dix armes, talents, prologue
+**Fait** : douze petits lieux + quatre petites banques (`agence`, `faubourg`, `boreale`, `delorme`) + bijouterie, `tenues.gd` (14 tenues, 9 familles de masques), dix armes, talents, prologue
 (`jeu.gd` : `GUIDE`, `apres_prologue`), penderie et page Réputation dans la planque.
 
 ### Jouer à 2 ou 3 (décembre 2026)
@@ -78,7 +78,7 @@ Répondre au propriétaire en français simple et court, tutoiement, sans mots t
 - Petits commerces : `tools/art/lieu_commerce.py` (une fonction par lieu, `REG` des dimensions en tête).
 
 - `scripts/campagne.gd` (autoload `Campagne`) : argent, stock, améliorations (`AM`), équipe (`GENS`), lieux (`LIEUX`), plan (`PLAN`), sauvegarde.
-- `scripts/braquage.gd` : la banque en cinq actes ; `casse.gd` : règles des petits lieux ; `repaire.gd` : la planque. Aucun affichage dedans.
+- `scripts/braquage.gd` : la banque en cinq actes ; `casse.gd` : règles des petits lieux ; `pourparlers.gd` : otages et négociation des petits lieux (capitaine Morel, touche T ; nombres en tête ; essai `--otages`, à plusieurs `--lieu=faubourg --cas=otages`, images `--scenes=faubourg_mots,faubourg_otage,boreale_dehors`) ; `repaire.gd` : la planque. Aucun affichage dedans.
 - `scripts/monde.gd` / `monde_lieu.gd` : ce qui se voit ; `decor.gd`, `carte.gd` : décor, lumières, murs, chemins ; `bureau.gd` : menus de la planque.
 - Un lieu = `data/<lieu>.json` + `assets/decor/<lieu>*`, fabriqués par `tools/art/lieu_<lieu>.py`.
   Refaire : `python3 -W ignore tools/art/lieux.py <lieu> 2048 32`, `sh tools/lieu.sh <lieu>`, puis `godot --headless --path godot --import`.

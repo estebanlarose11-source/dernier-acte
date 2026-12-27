@@ -137,8 +137,9 @@ func _process(dt: float) -> void:
 	boucle("alarme", (0.10 if sous else 0.22) if S.get("alarme", false) and not S.siege and not S.get("lignes", false) else 0.0, null, dt)
 	if petit:
 		boucle("salle", 0.14, null, dt); boucle("rue", 0.22 if p.z > -1 or p.z < Carte.d.points.arriere[2] else 0.07, null, dt); boucle("coeur", 0.9 if p.down > 0 else (0.5 if p.hp < 35 else 0.0), null, dt)
+		var ca: Array = Carte.d.points.get("caissier", [0, 0, 0]); boucle("telephone", 0.8 if S.get("sonneOn", 0.0) > 0 and S.dlg == null else 0.0, Vector3(ca[0], 1.1, ca[2]), dt)
 		if S.fin != null: musique("rideau")
-		else: musique("infiltration" if not S.masque else ("assaut" if S.siege else ("percee" if S.tSiege < 1e8 or S.sonore else "infiltration")))
+		else: musique("infiltration" if not S.masque else ("percee" if S.get("talk", false) else "assaut" if S.siege else ("percee" if S.tSiege < 1e8 or S.sonore else "infiltration")))
 		return
 	boucle("salle", 0.0 if sous else 0.16, null, dt); boucle("tunnel", 0.3 if sous else 0.0, null, dt); boucle("rue", 0.2 if p.z > 12 and not sous else 0.05, null, dt)
 	boucle("foule", 0.0 if S.act > 4 else (0.55 if S.masque else 0.4), Vector3(0, 1.4, 9), dt); boucle("telephone", 0.7 if S.sonneOn > 0 and S.dlg == null else 0.0, Vector3(0, 1.2, 11.6), dt)

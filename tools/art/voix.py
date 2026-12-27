@@ -9,13 +9,14 @@ D='tools/voix/modeles/supertonic-3/'; A='tools/voix/modeles/parakeet-v3/'
 R={'Commissaire Varga':({2:.75,4:.25},1.02,.5),'Pixel':({3:.8,0:.2},1.10,.3),'Velours':({4:1},.98,0),'Odette':({2:.45,1:.55},.93,.4),'Le Balcon':({1:.8,3:.2},1.10,1),'Radio':({0:1},1.10,1),
  'Le Metteur en scène':({5:.6,7:.4},1.02,0),'moi':({5:.5,7:.5},1.10,0),'Le Ténor':({6:.55,8:.45},.95,0),'Marteau':({9:1},1.02,0),'Enclume':({6:1},.96,0),'Ferraille':({8:.6,9:.4},1.08,0),'Le Machiniste':({7:.75,8:.25},1.08,.35),
  'Monsieur Anselme':({6:.5,5:.5},.92,.4),'Un vigile':({8:1},1.0,0),'police':({9:.6,7:.4},1.12,.55),'civil':({1:.5,0:.5},1.10,0),'recit':({6:.8,9:.2},.90,0),
+ 'Capitaine Morel':({4:.6,2:.4},1.04,.5),'Un otage':({1:.7,0:.3},1.08,0),'Le receveur':({6:.7,9:.3},.95,0),'La conseillère':({0:.7,3:.3},1.10,0),'Le banquier':({5:.6,6:.4},.95,0),'La directrice':({2:.6,4:.4},1.03,0),
  'Le caissier':({7:1},1.12,0),'Le joaillier':({5:1},1.05,0),'Le buraliste':({9:.7,8:.3},1.05,0),'Le pompiste':({8:.5,7:.5},1.08,0),'Le barman':({6:.6,9:.4},1.03,0),'Le caviste':({5:.7,9:.3},1.0,0),'Le vendeur':({7:.6,5:.4},1.15,0),'Le prêteur':({9:.5,6:.5},.97,0),'Le guichetier':({8:.7,5:.3},1.1,0),
  'La gérante':({4:.6,0:.4},1.05,0),'La boulangère':({1:1},1.05,0),'La vendeuse':({3:1},1.12,0),'La pharmacienne':({0:.6,2:.4},1.08,0)}
 VAR={'civil':[({1:.5,0:.5},1.10),({4:1},1.05),({5:.6,8:.4},1.10),({3:1},1.12),({9:.5,5:.5},1.08)],'police':[({9:.6,7:.4},1.12),({8:.6,6:.4},1.12),({7:1},1.14),({4:.7,2:.3},1.10)]}   # les anonymes : une voix par phrase
 def melange(w,x):
     if w in VAR: q=VAR[w][int(hashlib.md5(x.encode()).hexdigest(),16)%len(VAR[w])]; return q[0],q[1],R[w][2]
     return R.get(w,R['Marteau'])
-PATRONS=['Le caissier','Le joaillier']+[k for k in R if k in('Le buraliste','Le pompiste','Le barman','Le caviste','Le vendeur','Le prêteur','Le guichetier','La gérante','La boulangère','La vendeuse','La pharmacienne')]
+PATRONS=['Le caissier','Le joaillier']+[k for k in R if k in('Le buraliste','Le pompiste','Le barman','Le caviste','Le vendeur','Le prêteur','Le guichetier','La gérante','La boulangère','La vendeuse','La pharmacienne','Le receveur','La conseillère','Le banquier','La directrice')]
 CRIS={'Monsieur Anselme':['Monsieur Anselme, bijoutier. J’aurais bien racheté ces bijoux… Qu’est-ce que tu me proposes ?','Monsieur Anselme, bijoutier. Rappelle-moi quand tu auras quelque chose qui brille.','Bon… Tu as l’œil. Je monte un peu.','Tu exagères. Pour la peine, je baisse.','Marché conclu. Mon coursier passe dans l’heure.'],'Odette':['Bon… Tu as l’œil. Je monte un peu.','Tu exagères. Pour la peine, je baisse.','Marché conclu. Mon coursier passe dans l’heure.'],'recit':['Un seul braquage. Neuf masques. Quarante-cinq minutes.','Une banque, trente-deux otages, soixante coffres. Et personne ne doit mourir.']}
 def textes():
     b=open('godot/scripts/braquage.gd').read(); d=open('godot/scripts/donnees.gd').read(); L=set()
@@ -40,6 +41,9 @@ def textes():
             while n and j<len(t):
                 c=t[j]; g=g!=(c=='"'); n+=0 if g else (c in '([')-(c in ')]'); j+=1
             for w in (PATRONS if m[1][0]=='L' else [m[1].strip('"')]): L|={(w,x) for x in re.findall(r'"([^"]{8,})"',t[i:j]) if '%' not in x and w in R}
+    t=open('godot/scripts/pourparlers.gd').read(); q=t[t.index('const REPLIQUES'):]; q=q[:q.index(']')]; L|={('Capitaine Morel',x) for x in re.findall(r'"([^"]+)"',q)}   # la négociation des petits lieux
+    for m in re.finditer(r'dit\((QUI|"Pixel"), (\[[^\]]+\]|"[^"]+")',t): L|={('Capitaine Morel' if m[1]=='QUI' else 'Pixel',x) for x in re.findall(r'"([^"]+)"',m[2])}
+    for m in re.finditer(r'"who": "([^"]+)", "txt": "([^"]+)"',t): L.add((m[1],m[2]))
     L|={('Pixel',x) for x in re.findall(r'_pixel_dit\([\d.]+, "([^"]+)"',open('godot/scripts/jeu.gd').read())}
     v=open('godot/scripts/sons.gd').read(); v=v[v.index('const V := {'):]; v=v[:v.index('\n')]
     for m in re.finditer(r'"(\w+)": \[([^\]]+)\]',v): L|={({'dehors':'police'}.get(m[1],m[1]),x) for x in re.findall(r'"([^"]+)"',m[2])}

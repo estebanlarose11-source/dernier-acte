@@ -13,6 +13,9 @@ CFG={  # L demi-largeur, P profondeur de la boutique, R réserve, H plafond, xd 
  'telephonie':dict(L=4.6,P=7.6,R=4.4,H=3.2,xd=-.6,sol='lino',mur=('platre_t','#f7f8fa'),bas=None,facade='#f4f6fa',store=None,lum=(1,.98,.96),e=72,neon='#ff7a3d'),
  'preteur':dict(L=4.6,P=8.6,R=4.8,H=3.3,xd=-1.2,miroir=1,sol='parquet',mur=('papier_t','#8a9a6a'),bas='boiserie',facade='#26211a',store='#8c6a1e',lum=(1,.80,.55),e=34),
  'change':dict(L=3.8,P=6.8,R=4.8,H=3.2,xd=-.8,sol='marbre',mur=('platre_t','#dfe6f2'),bas='boiserie',facade='#12407c',store=None,lum=(.98,.98,1),e=52,neon='#ffd76a'),
+ 'faubourg':dict(L=4.4,P=8.4,R=5.0,H=3.5,xd=-1.4,miroir=1,sol='damier',mur=('papier_t','#d8c48e'),bas='boiserie',facade='#6b2a1c',store='#8f3a20',lum=(1,.80,.54),e=36),
+ 'boreale':dict(L=6.4,P=10.8,R=5.8,H=3.9,xd=0.0,sol='lino',mur=('platre_t','#eef3f8'),bas=None,facade='#3474a6',store=None,lum=(.90,.96,1),e=64,neon='#46c8ff'),
+ 'delorme':dict(L=5.4,P=9.8,R=6.4,H=4.2,xd=-1.6,miroir=1,sol='parquet',mur=('papier_t','#3f6a55'),bas='boiserie',facade='#12100e',store=None,lum=(1,.80,.56),e=30,neon='#ffd9a0'),
  'agence':dict(L=5.6,P=9.6,R=5.8,H=3.5,xd=-1.8,sol='marbre',mur=('platre_t','#e4ebe6'),bas='boiserie',facade='#17362d',store=None,lum=(1,.96,.90),e=58,neon='#ffdf9e')}
 c=CFG[LIEU]; L,P,R,H,xd=c['L'],c['P'],c['R'],c['H'],c['xd']; Zf=P+R; TE={}
 def teinte(n,tex,h,k=1): TX[n]=(tex,k,lin(h)); TE[n]=[int(h.lstrip('#')[i:i+2],16)/255 for i in(0,2,4)]
@@ -127,7 +130,7 @@ def butin(k,x,y,z,r=0): M['butin'].append(dict(k=k,x=round(x,3),y=round(y,3),z=r
 def tableau_mur(i,x,y,z,r,w=1.5,h=1.5):
     cs,sn=math.cos(r),math.sin(r); q=lambda a,b,p:(x+a*cs+p*sn,y+b,z-a*sn+p*cs); quad(0,'panneaux',[q(-w/2,-h/2,.03),q(w/2,-h/2,.03),q(w/2,h/2,.03),q(-w/2,h/2,.03)],[(i/4+.002,0),((i+1)/4-.002,0),((i+1)/4-.002,1),(i/4+.002,1)]); k0=compte(0); cube(0,'noir',-w/2-.03,-h/2-.03,0,w/2+.03,h/2+.03,.028); Repere(0,x,y,z,r).fin(k0)
 def clients(*l): [M['pnj'].append([a,b]) for a,b in l]
-CN={'tabac':'Tabac du Port','laverie':'Lavomatique','boulangerie':'Au Bon Levain','friperie':'Deuxième Main','station':'Essence de l’Est','pharmacie':'Pharmacie Royale','bar':'Le Zinc','caviste':'La Cave du Palais','telephonie':'Phonéo','preteur':'Crédit du Pont','change':'Change Royal','agence':'Crédit Valmère'}[LIEU]
+CN={'tabac':'Tabac du Port','laverie':'Lavomatique','boulangerie':'Au Bon Levain','friperie':'Deuxième Main','station':'Essence de l’Est','pharmacie':'Pharmacie Royale','bar':'Le Zinc','caviste':'La Cave du Palais','telephonie':'Phonéo','preteur':'Crédit du Pont','change':'Change Royal','agence':'Crédit Valmère','faubourg':'Caisse du Faubourg','boreale':'Banque Boréale','delorme':'Maison Delorme'}[LIEU]
 # ───── chaque commerce
 def f_tabac():
     coque(); y=comptoir(1.75,-5.6,-1.6,caisse=.40); [butin('grattage',1.95,y,z,-pi/2) for z in(-5.2,-4.85,-2.3,-1.95)]; objet('bonbons',1.45,-1.2,.3,0,(.3,1,.3))
@@ -241,6 +244,68 @@ def f_agence():   # la petite banque de quartier : deux guichets vitrés, un con
         for j in range(6): a=-1.0+i*.46-1.9; b=.12+j*.33; fini('blinde',a,b,-P-.32,a+.44,b+.31,-P-.12); fini('laiton',a+.33,b+.13,-P-.335,a+.37,b+.19,-P-.32)
     bloc(-2.95,0,-P-.36,-.55,2.15,-P-.1); [butin('pieces_or',-2.7+i*.7,.0,-P-.55,.3*i) for i in range(3)]
     pt('garde',xd+1.7,-1.0,pi); clients((-2.4,-2.0),(1.2,-2.6),(1.5,-4.8),(-1.6,-4.4),(1.4,-6.8),(-3.8,-5.9),(-1.4,-7.4))
+def f_faubourg():   # la vieille caisse d'épargne : guichet de bois à barreaux, poêle, horloge, mur de tiroirs numérotés
+    c.update(k1=2,t1='mecanique',annexe=2,palette=False,susp=1); coque(); y=comptoir(1.7,-6.8,-1.8,m='boiserie',top='plateau',caisse=.30,p=.6,h=1.04)
+    for z in np.arange(-6.7,-1.8,.13):
+        if not(-3.72<z<-2.88 or -5.95<z<-5.05): tube(0,'laiton',[(2.0,y,z),(2.0,y+1.05,z)],.008,5)
+    [fini('boiserie',1.95,y,z-.05,2.05,y+1.25,z+.05) for z in(-6.78,-5.98,-5.02,-3.75,-2.85,-1.82)]; fini('boiserie',1.92,y+1.05,-6.84,2.08,y+1.25,-1.76); [fini('blanc',1.915,y+1.09,z-.30,1.922,y+1.21,z+.30) for z in(-5.5,-3.3)]
+    casier(L-.02,-4.3,4.8,-pi/2,2.3,[(.42,['monnaie',None,'monnaie'],.36),(.92,['devises',None,'monnaie',None],.34),(1.42,['devises',None,None],.30),(1.90,[None],.5)])
+    # le mur des tiroirs d'épargne, numérotés
+    for j in range(7):
+        for i in range(9): a=-7.7+i*.36; b=.16+j*.30; fini('comptoir' if (i+j)%2 else 'boiserie',-L,b,a,-L+.30,b+.285,a+.345); fini('laiton',-L+.30,b+.10,a+.13,-L+.325,b+.15,a+.215)
+    fini('boiserie',-L,0,-7.78,-L+.34,.15,-4.42); fini('boiserie',-L,2.27,-7.78,-L+.36,2.36,-4.42); bloc(-L,0,-7.78,-L+.34,2.36,-4.42)
+    # le banc d'attente, le poêle et son tuyau, l'horloge
+    fini('comptoir',-L+.06,.42,-3.6,-L+.52,.47,-1.5); fini('comptoir',-L+.04,.47,-3.6,-L+.09,.95,-1.5); [fini('comptoir',-L+.08,0,z-.03,-L+.50,.42,z+.03) for z in(-3.5,-2.55,-1.6)]; bloc(-L,0,-3.65,-L+.55,.95,-1.45)
+    tour(0,'noir',(-1.1,0,-P+.50),[(.0,.10),(.24,.10),(.27,.16),(.25,.22),(.25,.86),(.29,.90),(.20,1.0),(.08,1.06),(.07,1.06)],22); [fini('noir',-1.1+a*.17-.02,0,-P+.5+b*.17-.02,-1.1+a*.17+.02,.14,-P+.5+b*.17+.02) for a in(-1,1) for b in(-1,1)]; tuyau([(-1.1,1.04,-P+.5),(-1.1,2.75,-P+.5),(-1.1,2.75,-P-.02)],.065,'noir'); quad(0,'globe',[(-1.21,.42,-P+.758),(-.99,.42,-P+.758),(-.99,.60,-P+.758),(-1.21,.60,-P+.758)]); lueur(-1.1,.5,-P+1.0,16,(1,.42,.14),.06); bloc(-1.4,0,-P,-.8,1.05,-P+.8)
+    tour(0,'boiserie',(.45,2.55,-P+.02),[(0,0),(.32,0),(.32,.05),(.27,.07),(.27,.05),(0,.05)],30,'z'); tour(0,'blanc',(.45,2.55,-P+.02),[(0,.055),(.265,.055),(.265,.05)],30,'z'); fini('noir',.44,2.55,-P+.08,.46,2.74,-P+.085); fini('noir',.45,2.54,-P+.08,.58,2.56,-P+.085); [fini('noir',.45+.23*sin(q*pi/6)-.008,2.55+.23*cos(q*pi/6)-.012,-P+.077,.45+.23*sin(q*pi/6)+.008,2.55+.23*cos(q*pi/6)+.012,-P+.081) for q in range(12)]
+    affiche(1,(-2.3,1.95,-P+.03),(0,0,1),.62,.93); affiche(3,(-L+.03,1.95,-2.0),(1,0,0),.62,.93); tableau(0,(-L+.02,1.95,-3.1),(1,0,0),.75,.95,4); objet('gueridon',-1.4,-4.6,0,0,(.62,.75,.62)); M['props'].append(dict(k='papiers',x=-1.4,y=.75,z=-4.6,r=.4)); bouquet('plante',-L+.55,-.62); bloc(-L,0,-1.1,-L+1.0,1.3,-.1); objet('bonbons',1.25,-1.25,.3,0,(.3,1,.3))
+    [suspension(x,z,H,.95,54,(1,.74,.44),.26,'vert') for x,z in((-2.2,-1.9),(-2.2,-4.7),(.4,-2.4),(.4,-5.4),(-.6,-7.4))]; [suspension(3.0,z,H,.95,40,(1,.74,.44),.2,'laiton') for z in(-2.9,-5.6)]
+    pt('garde',xd+1.5,-1.0,pi); clients((-2.7,-2.6),(.9,-3.3),(.8,-5.5),(-2.6,-5.4),(-.3,-3.8),(-3.0,-4.0),(.2,-6.9))
+def f_boreale():   # la banque neuve : tout est blanc, bleu et vitré ; distributeurs, îlots de conseil, bureau de verre
+    c.update(k1=3,t1='electronique',annexe=2,palette=False); coque(); y=comptoir(3.4,-7.4,-3.4,m='blanc',top='marbre_blanc',p=.72,h=.98,caisse=.4)
+    fini('neon_t',3.36,.10,-7.36,3.385,.14,-3.44); fini('neon_t',3.36,y-.10,-7.36,3.385,y-.07,-3.44); [boite('verre',3.70,y,a,3.73,y+.75,b,'verre') for a,b in((-7.3,-6.3),(-5.4,-4.5))]; [butin('devises',3.92,y,z,-pi/2) for z in(-7.1,-6.8,-6.5,-4.0,-3.7)]; M['props'].append(dict(k='pc',x=3.86,y=y,z=-5.85,r=-pi/2))
+    casier(L-.02,-5.4,4.4,-pi/2,2.3,[(.55,['devises',None,None],.28),(1.0,['pieces_or',None,'devises',None],.30),(1.45,['devises',None,'tablette',None],.34)],m='blanc',dos='facade')
+    # le mur des distributeurs
+    fini('facade',-L,0,-5.3,-L+.16,2.5,-1.0); fini('neon_t',-L+.16,2.34,-5.2,-L+.175,2.38,-1.1); bloc(-L,0,-5.3,-L+.62,2.5,-1.0)
+    for z in(-1.55,-2.55,-3.55,-4.55): objet('changeur',-L+.38,z,pi/2); lueur(-L+1.0,2.1,z,7,(.45,.80,1),.05,False)
+    # deux îlots de conseil
+    for x,z in((-1.5,-3.6),(1.2,-6.4)):
+        etal(x,z,1.9,.85,.76,[('ordinateur',-.45,.05,.15),('tablette',.40,.10,-.2)],m='blanc',top='blanc',pied=False); fini('neon_t',x-.95,.70,z+.425,x+.95,.715,z+.432); [objet('tabouret',x+a,z+.75,0,0) for a in(-.45,.45)]; M['props'].append(dict(k='chaise',x=x,y=0,z=z-.85,r=0))
+    # le bureau de verre du directeur, au fond à gauche
+    x0,z1=-2.7,-7.3; [boite('verre',a,.05,z1-.02,b,2.6,z1+.02,'verre') for a,b in((-L,-4.4),(-3.4,x0))]; boite('verre',x0-.02,.05,-P,x0+.02,2.6,z1,'verre'); fini('chrome',-L,2.6,z1-.03,x0+.03,2.66,z1+.03); fini('chrome',x0-.03,2.6,-P,x0+.03,2.66,z1); [fini('chrome',x-.025,0,z1-.025,x+.025,2.6,z1+.025) for x in(-4.4,-3.4,x0)]
+    fini('blanc',-5.6,0,-9.6,-3.8,.72,-9.0,'d'); fini('plateau',-5.7,.72,-9.7,-3.7,.77,-8.9); bloc(-5.7,0,-9.7,-3.7,.77,-8.9); M['props']+=[dict(k='pc',x=-5.1,y=.77,z=-9.35,r=pi),dict(k='papiers',x=-4.1,y=.77,z=-9.2,r=.3),dict(k='chaise',x=-4.7,y=0,z=-10.2,r=0),dict(k='chaise',x=-5.1,y=0,z=-8.3,r=pi),dict(k='chaise',x=-4.2,y=0,z=-8.3,r=pi)]; butin('ordinateur',-4.5,.77,-9.2,.2); bouquet('plante',-L+.5,-P+.5); bloc(-L,0,-P,-L+.95,1.3,-P+.95)
+    # l'attente : tapis bleu, canapé, plantes ; les écrans et les bandeaux de lumière
+    fini('facade',-1.9,0,-1.0+.0,-.0,.012,-.9) if 0 else None; fini('store_t',.9,0,-4.4,3.0,.012,-1.2,'d'); bouquet('canape',2.6,-2.1,-pi/2,L=2.0); bloc(2.2,0,-3.15,3.1,.84,-1.05); bouquet('plante',L-.55,-.65); bloc(L-1.05,0,-1.15,L,1.3,-.1); bouquet('plante',-2.1,-P+.55); bloc(-2.6,0,-P,-1.6,1.3,-P+1.05)
+    tableau_mur(0,-.4,2.1,-P+.01,0,2.3,2.3); tableau_mur(0,2.4,2.1,-P+.01,0,2.3,2.3); [fini('neon_t',a,H-.05,-9.6,a+.05,H-.02,-1.2) for a in(-L*.5-.55,-L*.5+.5,L*.5-.55,L*.5+.5)]; fini('neon_t',-L+.02,.10,-10.6,-L+.04,.13,-7.5)
+    surete(2,L-.38,-Zf+3.75,-pi/2,type='electronique')
+    for i in range(6):
+        for j in range(6): a=-3.35+i*.46; b=.12+j*.33; fini('blinde',a,b,-P-.32,a+.44,b+.31,-P-.12); fini('chrome',a+.33,b+.13,-P-.335,a+.37,b+.19,-P-.32)
+    bloc(-3.4,0,-P-.36,-.55,2.15,-P-.1); [butin('pieces_or',-3.0+i*.7,.0,-P-.55,.3*i) for i in range(3)]
+    pt('garde',xd+1.7,-1.0,pi); clients((-4.9,-2.5),(-4.8,-4.0),(2.4,-5.0),(-.4,-1.9),(.2,-5.2),(-3.0,-6.2),(2.6,-7.8),(-.8,-8.6))
+def f_delorme():   # la banque privée : salon, cheminée, tableaux de maître, vitrines des clients
+    c.update(k1=3,t1='electronique',annexe=2,palette=False,susp=1); coque(); y=comptoir(2.8,-5.6,-3.0,m='boiserie',top='marbre_blanc',p=.62,h=.92,caisse=.45,av='boiserie'); poser('lampe_bureau',3.05,y,-5.2,-pi/2,0); lueur(3.0,y+.25,-5.2,12,(1,.76,.44),.05)
+    casier(L-.02,-4.4,4.0,-pi/2,2.6,[(.55,['devises',None,None],.32),(1.0,['pieces_or',None,None],.34),(1.45,['cigares',None],.42),(1.90,['grand_cru',None],.40)],m='boiserie',dos='boiserie')
+    vitrine(.4,-7.6,2.2,0,[(['montre_or','collier_rubis','bague_emeraude'][i%3],-.8+.4*i,0) for i in range(5)],base='boiserie'); vitrine(-L+.45,-7.5,2.0,pi/2,[(['montre_or','bague_saphir','pieces_or'][i%3],-.7+.35*i,0) for i in range(5)],base='boiserie')
+    # le salon devant la cheminée
+    zc=-3.5; fini('rouge',-4.5,0,zc-1.5,-1.0,.012,zc+1.5,'d'); fini('laiton',-4.42,.012,zc-1.42,-1.08,.014,zc+1.42,'d'); fini('rouge',-4.36,.014,zc-1.36,-1.14,.016,zc+1.36,'d')
+    fini('marbre_blanc',-L,0,zc-.95,-L+.32,1.15,zc-.55); fini('marbre_blanc',-L,0,zc+.55,-L+.32,1.15,zc+.95); fini('marbre_blanc',-L,.95,zc-.95,-L+.32,1.18,zc+.95); fini('marbre_blanc',-L,1.18,zc-1.08,-L+.42,1.25,zc+1.08); fini('noir',-L,0,zc-.55,-L+.04,.95,zc+.55); fini('granit',-L,0,zc-.9,-L+.65,.03,zc+.9); bloc(-L,0,zc-1.08,-L+.42,1.25,zc+1.08)
+    for a in(-.22,0,.2): tour(0,'comptoir',(-L+.18,.10,zc+a),[(0,-.18),(.05,-.18),(.05,.18),(0,.18)],10,'z')
+    for a in(-.18,-.05,.08,.2): quad(0,'globe',[(-L+.19,.14,zc+a-.05),(-L+.19,.14,zc+a+.05),(-L+.19,.34+.3*abs(a),zc+a+.01),(-L+.19,.34+.3*abs(a),zc+a-.01)])
+    lueur(-L+.55,.45,zc,34,(1,.46,.16),.10); butin('toile',-L+.03,2.42,zc,pi/2); M['butin'][-1]['i']=0
+    bouquet('canape',-1.5,zc,-pi/2,L=2.2); bloc(-1.95,0,zc-1.15,-1.05,.84,zc+1.15); [(bouquet('fauteuil',-3.4,zc+s*1.35,(pi if s>0 else 0)),bloc(-3.85,0,zc+s*1.35-.45,-2.95,.6,zc+s*1.35+.45)) for s in(-1,1)]; objet('gueridon',-3.0,zc,0,0,(.62,.75,.62))
+    # tableaux de maître, pilastres, corniche dorée, buste
+    for i,(x,z,r) in enumerate(((-3.3,-P+.03,0),(-1.4,-P+.03,0),(2.4,-P+.03,0))): M['butin'].append(dict(k='toile',x=x,y=2.0,z=z,r=r,i=[2,5,6][i]))
+    for z in(-.35,-2.05,-5.0,-6.4,-8.8): fini('boiserie',-L,0,z-.14,-L+.10,H,z+.14); fini('laiton',-L,H-.5,z-.17,-L+.12,H-.44,z+.17)
+    for z in(-.35,-2.0,-6.9,-8.6): fini('boiserie',L-.10,0,z-.14,L,H,z+.14); fini('laiton',L-.12,H-.5,z-.17,L,H-.44,z+.17)
+    fini('laiton',-L,H-.22,-P+.0,L,H-.16,-P+.05); fini('laiton',-L,H-.22,-P,-L+.05,H-.16,0); fini('laiton',L-.05,H-.22,-P,L,H-.16,0)
+    tour(0,'marbre_blanc',(1.9,0,-.75),[(0,0),(.22,0),(.22,.08),(.15,.14),(.14,.95),(.20,1.02),(.20,1.08),(0,1.08)],22); tour(0,'laiton',(1.9,1.08,-.75),[(0,0),(.09,0),(.06,.04),(.11,.16),(.15,.30),(.13,.42),(.07,.50),(.11,.57),(.09,.57),(0,.50)],26); bloc(1.65,0,-1.0,2.15,1.7,-.5)
+    bouquet('plante',L-.55,-.7); bloc(L-1.05,0,-1.2,L,1.3,-.15); bouquet('plante',-L+.6,-.95) if 0 else None
+    [suspension(x,z,H,1.25,e,(1,.76,.48),r,'laiton') for x,z,e,r in((-2.7,zc,105,.34),(.7,-2.6,80,.28),(.7,-5.4,80,.28),(-2.4,-7.6,80,.28),(3.9,-4.3,46,.2),(2.6,-7.8,60,.24))]
+    surete(2,L-.38,-Zf+3.95,-pi/2,type='mecanique')
+    for i in range(5):
+        for j in range(6): a=-2.9+i*.46; b=.12+j*.33; fini('blinde',a,b,-P-.32,a+.44,b+.31,-P-.12); fini('laiton',a+.33,b+.13,-P-.335,a+.37,b+.19,-P-.32)
+    bloc(-2.95,0,-P-.36,-.55,2.15,-P-.1); [butin('lingot',-2.6+i*.8,.0,-P-.55,.3*i) for i in range(2)]
+    pt('garde',xd+1.6,-1.0,pi); clients((-.4,-3.0),(1.9,-4.1),(-2.6,-5.9),(.4,-6.5),(-3.6,-6.0),(1.6,-8.6))
 def miroir():
     TXT=('panneaux','affiches','tableaux','ens_'+LIEU)
     for m,l in geo[0].items():

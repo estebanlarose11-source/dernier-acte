@@ -185,11 +185,17 @@ func _casse(W: float, H: float, M: float) -> void:
 	if not S.masque:
 		_tx(T3, W / 2, 56, "Visage découvert" if s.opt.arr == "client" else "Personne ne t’a vu", 21, Color(IVOIRE, 0.85), 1)
 		if S.susp > 1: _tx(T2, W / 2, 92, "On t’observe" if S.vu > 0 else "Soupçons", 22, ROUGE if S.vu > 0 else IVOIRE, 1); _barre(W / 2 - 110, 104, 220, 7, S.susp / 100, ROUGE if S.susp > 60 else OR)
+	elif S.talk:
+		var te: float = S.tens; var cc := OR if te < 60 else ROUGE.lerp(Color.WHITE, (0.3 + 0.3 * sin(t * 8)) if te > 85 else 0.0)
+		_tx(T3, W / 2, 56, "Le lieu est encerclé : ils n’osent pas entrer", 21, Color(IVOIRE, 0.85), 1); _tx(T2, W / 2 - 190, 88, "Tension", 22, cc); _tx(T2, W / 2 + 190, 88, "%d otage%s" % [Pourparlers.tenus(s).size(), "s" if Pourparlers.tenus(s).size() > 1 else ""], 22, IVOIRE, 2); _barre(W / 2 - 190, 97, 380, 11, te / 100, cc)
+		if S.sonneOn > 0 and S.dlg == null: _tx(T2, W / 2, 142, "Le téléphone sonne  ·  T pour décrocher", 24, OR.lerp(Color.WHITE, 0.5 + 0.5 * sin(t * 12)), 1)
+		elif S.dlg == null: _tx(T2, W / 2, 142, "T : appeler la capitaine" if S.t > S.negT else "Elle parle à ses hommes", 20, OR if S.t > S.negT else Color(IVOIRE, 0.6), 1)
+		if S.route > 0: _tx(T2, W / 2, 172, "Ruelle libre : %s" % mmss(maxf(0, S.routeT - S.t)), 24, Color("bfe3c0"), 1)
 	elif S.siege: _tx(T3, W / 2, 56, "La police est là", 21, Color(IVOIRE, 0.85), 1); _tx(T1, W / 2, 104, "Pars !", 50, ROUGE.lerp(Color.WHITE, 0.25 + 0.25 * sin(t * 7)), 1)
 	elif S.tSiege < 1e8: var r: float = S.retenu - S.t; _tx(T3, W / 2, 56, "La police arrive" if r <= 0 else "Pixel retient l’appel", 21, Color(IVOIRE, 0.85), 1); _tx(T1, W / 2, 104, mmss(S.tSiege - S.t), 50, ROUGE if S.tSiege - S.t < 30 else IVOIRE, 1)
 	else: _tx(T3, W / 2, 56, "Personne n’a donné l’alerte", 21, Color("bfe3c0"), 1); _tx(T1, W / 2, 104, mmss(S.t - S.tc), 50, IVOIRE, 1)
 	# caméras : ce que Pixel voit et fait
-	if not S.video:
+	if not S.video and not S.siege:
 		var x := "Pixel : caméras en boucle  %s" % mmss(S.camT) if S.camT > 0 else ("Pixel : prochaine boucle dans %d s" % ceili(S.camR) if S.camR > 0 else "T : Pixel coupe les caméras")
 		_tx(T2, W / 2, 142, x, 20, Color("a9d2ff") if S.camT > 0 else (Color(IVOIRE, 0.65) if S.camR > 0 else OR), 1)
 		if S.masque and S.camT <= 0 and S.get("film", -1) >= 0 and S.tSiege > 1e8: _tx(T2, W / 2, 172, "Une caméra te filme !", 23, ROUGE.lerp(Color.WHITE, 0.5 + 0.5 * sin(t * 14)), 1)

@@ -195,7 +195,9 @@ func _evt(n: String, d: Variant) -> void:
 		"masque": S.pl.arme = true; j.prendre(j.sorties[0]); astuce("combat", "Clic gauche : tirer  ·  Clic droit : viser  ·  1 2 3 : armes  ·  F : crier")
 		"ko": if d == S.pl.id: j.vise = false; tenu = 0
 		"non": sons.jouer("non")
-		"siege": if not petit(): astuce("tel", "T pour répondre à Varga ou l’appeler. Une bonne réponse peut acheter deux minutes.")
+		"siege":
+			if petit() and S.talk: astuce("nego", "Tant que tu tiens des otages, la police attend. T : parler à la capitaine. E sur un otage attaché : l’emmener devant toi.")
+			if not petit(): astuce("tel", "T pour répondre à Varga ou l’appeler. Une bonne réponse peut acheter deux minutes.")
 		"porte": if not petit(): astuce("sacs", "Prends des sacs avec E, lance-les avec G, et dépose-les au quai.")
 		"panne": astuce("panne", "Une perceuse bloquée ne repart pas seule. Va la débloquer avec E." if petit() else "Une perceuse en panne ne repart pas seule. Va la réparer, ou laisse Marteau et Enclume s’en charger.")
 		"fin": finT = 0.01; if not petit(): oublier()

@@ -20,6 +20,8 @@ Sans arme : Clic gauche : frapper      E près de quelqu'un : lui parler, l'embr
 1, 2, 3 : sortir ou ranger une arme      Clic droit : viser      Clic gauche : tirer      R : recharger
 T : téléphone      M : carte      V : changer de vue      C : s'accroupir      Échap : menu
 H : manger ce que tu as acheté à emporter
+Braquage avec des otages : attache-les (E). S'ils sont au moins deux, la police encercle sans entrer.
+   T : parler à la capitaine. E sur un otage attaché : l'emmener devant toi. Tension à 100 : ils entrent.
 Restos, café, barbier, salle de sport : entre par la porte (E). Sport et basket : appuie sur E quand l'aiguille passe dans le vert.
 Port (la nuit) : force les conteneurs sans te faire voir par les gardiens et leur lampe.
 Logements : pancarte « À vendre » ou T puis « Voir les logements ». Visite, achète comptant ou à crédit ; le meuble de l'entrée sert à tout régler.

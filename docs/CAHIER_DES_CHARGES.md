@@ -49,11 +49,11 @@ Messages coupés à l'envoi : fin de « Braquages », branche « Business, Auto 
 | Maisons, villas, appartements de la ville | ✅ cambriolage ; pièces à varier |
 | Fourgons blindés et leurs itinéraires | ✅ tournée de 8 arrêts par semaine, à repérer ; à l’arrêt, bloqué par une voiture ou pneus crevés ; clé, perceuse ou explosif |
 | Repérage avant le coup, outils à prévoir | ✅ plan et outils ; on observe le fourgon et les bâtiments depuis le trottoir : occupants, alarme, coffre (`jeu_ville.gd` `reperer`) |
-| Otages et pression | 🟡 banque et petits lieux ; négociation à approfondir |
+| Otages et pression | ✅ banque (Varga) et tous les petits lieux (`pourparlers.gd`) : dès deux otages tenus, la police encercle au lieu d’entrer ; tension 0 à 100, téléphone (relâcher, promettre, preuve, menacer, médecin, exiger la ruelle libre, piège possible), otage emmené comme bouclier, malaise, blessé, assaut |
 | Chaleur par quartier | ✅ 0 à 100 par quartier, retombe de 30 par jour : patrouilles, rondes à pied et contrôles, alarmes plus courtes, grande carte teintée, commissaire à payer (`empire.gd` `chauffer`, `vie.gd` `_ronde`) |
 | Dégâts sur le butin, objets traçables | ✅ fourgon : argent brûlé, balise ; bijoux signalés cinq jours, à démonter (`campagne.gd` `tracer`) ; un choc en voiture casse ce qui est fragile |
 | Partage entre joueurs | ✅ |
-| Petites banques et centrale | ✅ centrale ; 🟡 une petite banque (`agence`, Crédit Valmère) ; d’autres agences à ajouter |
+| Petites banques et centrale | ✅ centrale ; quatre petites banques : `faubourg` (vieille caisse d’épargne, sans équipe), `agence` (Crédit Valmère), `boreale` (moderne, électronique), `delorme` (banque privée) |
 
 ## 5. Prison
 | Point | État |
