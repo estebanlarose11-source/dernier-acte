@@ -66,7 +66,7 @@ func _telephone() -> void:
 			_b(h2, "Le rejoindre", func(): jv.gps = la.p; jv.coop.suivi = a.i; jv.fermer(), not la.is_empty() and la.dans == -1, 20)
 			for x in [100.0, 1000.0]: _b(h2, "Donner %d €" % int(x), func(): if Reseau.gang.donner(a.i, x): jv.sons.jouer("billets"); mot = "%s a reçu %s." % [a.n, Campagne.eur(x)]; refaire(), Campagne.C.argent >= x, 20)
 	b = _boite(v); _txt(b, "Taxi", 25, Hud.T2, Hud.OR); var g := GridContainer.new(); g.columns = 2; g.add_theme_constant_override("h_separation", 10); g.add_theme_constant_override("v_separation", 8); b.add_child(g)
-	for k in ["planque", "garage", "bijouterie", "neon", "velvet", "avocat", "concession", "tailleur"]: var p: Vector3 = jv.place_de(k)[0]; _b(g, "%s   %s" % [CarteVille.nom(k), Campagne.eur(jv.prix_taxi(p))], func(): jv.taxi(p, CarteVille.nom(k)), jv.vie.etoiles == 0 and Empire.peut(jv.prix_taxi(p)), 21)
+	for k in ["planque", "garage", "bijouterie", "neon", "velvet", "avocat", "concession", "tailleur", "kebab", "sport", "port", "fourriere"]: var p: Vector3 = jv.place_de(k)[0]; _b(g, "%s   %s" % [CarteVille.nom(k), Campagne.eur(jv.prix_taxi(p))], func(): jv.taxi(p, CarteVille.nom(k)), jv.vie.etoiles == 0 and Empire.peut(jv.prix_taxi(p)), 21)
 	for k in Empire.POINTS: if V.points[k].equipe or k == "halles": var p = jv.point(k); _b(g, "%s   %s" % [Empire.POINTS[k].n, Campagne.eur(jv.prix_taxi(p))], func(): jv.taxi(p, Empire.POINTS[k].n), jv.vie.etoiles == 0 and Empire.peut(jv.prix_taxi(p)), 21)
 	b = _boite(v); var h := _ligne(b); var c := VBoxContainer.new(); _etire(c); h.add_child(c); _txt(c, "Une voiture du gang", 25, Hud.T2, Hud.OR); _txt(c, "Une Dacia Logan sans histoire, garée au coin de la rue." if Progression.acces("equipe") else Progression.manque("equipe"), 20, null, Color(Hud.IVOIRE, 0.75), 520); _b(h, "Appeler", _fonction, Progression.acces("equipe") and jv.auto == null and jv.piece == null)
 	var qq := Ville.quartier(jv.ici().x, jv.ici().z)
@@ -162,6 +162,33 @@ func _tailleur() -> void:
 func _tenue(h: Node, k: String, x: float) -> void:
 	if k in Campagne.C.tenues: _b(h, "Portée" if Campagne.C.tenue == k else "Mettre", func(): Campagne.habiller("tenue", k); jv.habit(); refaire(), Campagne.C.tenue != k)
 	else: _achat(h, "Acheter", x, func(): return Campagne.habiller("tenue", k))
+# ───── restaurants, coiffeur, basket, docks, fourrière
+func _manger() -> void:
+	var S: Salle = jv.piece; var o = jv.sorties; var a_moi: bool = jv.V.commerces.has(S.k) and jv.V.commerces[S.k].a_moi; var v := _page(Salle.LIEUX[S.k].n, "La maison t’invite, patron." if a_moi else "Manger soigne et donne du souffle : tu cours plus longtemps et tu récupères plus vite.")
+	for i in Sorties.CARTES[S.type].size(): var P: Array = Sorties.CARTES[S.type][i]; var h := _ligne(_boite(v)); var c := VBoxContainer.new(); _etire(c); h.add_child(c); _txt(c, P[0], 25, Hud.T2); _txt(c, "+ %d santé, en forme %d h" % [int(P[2]), int(P[3])], 20, null, Color(Hud.IVOIRE, 0.75)); _achat(h, "Sur place", 0.0 if a_moi else float(P[1]), o.commander.bind(i))
+	var b := _boite(v); var h := _ligne(b); _etire(_txt(h, "À emporter : %d / %d dans ta poche. Touche H pour manger, n’importe où." % [int(jv.V.encas), Sorties.POCHE], 21, null, Hud.IVOIRE, 460)); _achat(h, "Un de plus", Sorties.EMPORTER, o.commander.bind(0, true), int(jv.V.encas) < Sorties.POCHE)
+	if S.type == "cafe": b = _boite(v, Color(Hud.OR, 0.1)); _txt(b, "Une tournée pour tout le monde", 25, Hud.T2, Hud.OR); _txt(b, "Les langues se délient : un arrêt du fourgon blindé, ou une belle maison à visiter.", 21, null, Hud.IVOIRE, L - 70); _achat(b, "Offrir la tournée" if int(jv.V.tournee) != int(jv.V.jour) else "Déjà fait aujourd’hui", Sorties.TOURNEE, o.tournee, int(jv.V.tournee) != int(jv.V.jour))
+	if not a_moi: b = _boite(v, Color(Hud.ROUGE, 0.12)); _txt(b, "La caisse", 25, Hud.T2, Hud.ROUGE.lightened(0.3)); _txt(b, "Quelques centaines d’euros, et la police dans la minute. Tu ne pourras plus revenir pendant trois jours.", 21, null, Hud.IVOIRE, L - 70); _b(b, "« Vide ta caisse. »", o.braquer_caisse)
+func _salon() -> void:
+	var o = jv.sorties; var v := _page("Barber 21", "« Assieds-toi. Quand tu te lèves, même ta mère hésite. » Une nouvelle tête fait oublier la tienne : videurs, patrouilles, voisins."); var F: bool = Reglages.v.get("femme", false); var L0: Array = Sorties.TETES[F]; var vu: String = arg if arg is String else ""
+	var g := GridContainer.new(); g.columns = 2; g.add_theme_constant_override("h_separation", 10); g.add_theme_constant_override("v_separation", 8); v.add_child(g)
+	for i in L0.size(): var m: String = L0[i]; _b(g, "Tête %d%s" % [i + 1, " (la tienne)" if jv.V.look == m else ""], func(): o.essayer(m); ouvrir("salon", m), vu != m, 24)
+	if vu: var b := _boite(v, Color(Hud.OR, 0.1)); _txt(b, "Regarde-toi dans le miroir.", 23); _achat(b, "Garder cette tête", o.prix_coupe(), o.coiffer.bind(vu), jv.V.look != vu)
+func _basket() -> void:
+	var o = jv.sorties; var v := _page("Le terrain", "Malik tire cinq fois, tu tires cinq fois. Le meilleur prend tout."); var b := _boite(v); _couple(b, "Parties aujourd’hui", "encore %d" % o.parties()); for x in Sorties.MISES: _b(b, "Miser %s" % Campagne.eur(x), func(): o.jouer(x), Campagne.C.argent >= x and o.parties() > 0)
+func _docks() -> void:
+	var o = jv.sorties; var v := _page("Les docks", "Basile, docker depuis trente ans : « Moi, je ne vois rien. Mais je sais lire un bordereau. »"); var b := _boite(v); var su: bool = int(jv.V.manifeste) == int(jv.V.jour); _txt(b, "Les arrivages du jour", 25, Hud.T2, Hud.OR)
+	if su:
+		for c in o.meilleurs(): var h := _ligne(b); _etire(_txt(h, o.contenu(c.i)[0], 23)); _b(h, "Me guider", func(): jv.gps = c.p; jv.fermer(), true, 21)
+	else: _txt(b, "Il te dit ce qu’il y a dans chaque conteneur. Sans lui, plus d’un sur trois est vide.", 21, null, Hud.IVOIRE, L - 70); _achat(b, "Lire les bordereaux", Sorties.MANIFESTE, o.manifeste)
+	_txt(b, "La nuit, trois gardiens tournent avec une lampe. Accroupi, ils te voient de bien moins loin. Le jour, les dockers voient tout.", 20, null, Color(Hud.IVOIRE, 0.75), L - 70)
+	b = _boite(v); _txt(b, "Le cargo", 25, Hud.T2, Hud.OR); _txt(b, "Amène une voiture volée devant l’entrepôt : elle part à l’étranger, payée 35 % de plus que chez Mirko.", 21, null, Hud.IVOIRE, L - 70); _couple(b, "Places à bord aujourd’hui", str(o.cales()))
+func _fourriere() -> void:
+	var o = jv.sorties; var v := _page("Fourrière municipale", "« Carte grise, pièce d’identité, et le sourire. » La nuit, il n’y a personne au guichet."); var A0: Array = o.a_sortir(); if A0.is_empty(): _txt(_boite(v), "Aucune voiture à toi ici.", 23)
+	for i in A0: var h := _ligne(_boite(v)); _etire(_txt(h, Auto.CAT[jv.V.garage[i].m][0], 25, Hud.T2)); _achat(h, "La reprendre", jv.prix_fourriere(i), _sortir_four.bind(i))
+func _sortir_four(i: int) -> bool:
+	if not jv.recuperer(i): return false
+	jv.sortir_auto(i, "fourriere"); return true
 func _club() -> void:
 	var k: String = arg; var C: Dictionary = Empire.CLUBS[k]; var c: Dictionary = jv.V.clubs[k]; var v := _page("Au bar du %s" % C.n, "Vendre soi-même sur la piste rapporte, mais les videurs regardent. Le barman, lui, vend toute la nuit sans bouger."); var b := _boite(v); _couple(b, "Ta réputation ici", ""); _jauge(b, c.rep / 100.0)
 	if not c.contact: _txt(b, "Il prend %d %% de ce qu’il vend. Avec lui, plus de fouille à l’entrée." % int(C.part * 100) if Progression.acces("club") else Progression.manque("club"), 21, null, Hud.IVOIRE, L - 70); _achat(b, "Se faire un ami", C.contact, func(): return Empire.contact(k), Progression.acces("club")); return

@@ -69,7 +69,8 @@ func _draw() -> void:
 		elif jv.alerte == -2.0: _tx(T1, W / 2, 142, "La police est en route : sors", 42, Hud.ROUGE.lightened(0.2), 1)
 	if jv.vie.prise > 0 and jv.piece == null: _tx(T1, W / 2, H * 0.36, "Ils vont t’arrêter", 46, Hud.ROUGE.lightened(0.2), 1); _barre(W / 2 - 170, H * 0.36 + 18, 340, 9, jv.vie.prise, Hud.ROUGE)
 	# l'action sous la main, et la voiture
-	var yy := H * 0.66
+	var yy := H * 0.66; if jv.sorties.jauge: _aiguille(W / 2 - 220, H * 0.56, jv.sorties.jauge)
+	if jv.piece == null and jv.auto == null and jv.sorties.vu() > 0.05: _tx(T2, W / 2, H * 0.30, "Un gardien regarde vers toi", 24, Hud.IVOIRE, 1); _barre(W / 2 - 110, H * 0.30 + 12, 220, 7, jv.sorties.vu(), Hud.ROUGE)
 	if jv.act: var tx: String = jv.act.t; _touche(W / 2, yy, "E", tx, jv.tenu / jv.act.dur if jv.act.dur > 0 else 0.0); yy += 56
 	if jv.auto == null and jv.piece == null and jv.passe < 0 and jv.bord >= 0: _touche(W / 2, yy, "F", "Monter avec " + jv.coop.nom(jv.bord), 0.0)
 	elif jv.auto == null and jv.piece == null and jv.passe < 0 and is_instance_valid(jv.cible) and jv.cible and jv.cible.modele != "police": _touche(W / 2, yy, "F", ("Monter : " if jv.a_soi(jv.cible) else "Voler : ") + Auto.CAT[jv.cible.modele][0], jv.vole / jv.duree_serrure(jv.cible) if jv.vole > 0 else 0.0)
@@ -153,6 +154,8 @@ static func _couper(x: String, z: int, w: float) -> Array:
 		if L[-1] != "" and Hud.T2.get_string_size(L[-1] + " " + m, 0, -1, z).x > w: L.append(m)
 		else: L[-1] = (L[-1] + " " + m).strip_edges()
 	return L
+func _aiguille(x: float, y: float, g: Dictionary) -> void:
+	_tx(Hud.T2, x + 220, y - 18, g.t, 24, Hud.IVOIRE, 1); draw_rect(Rect2(x, y, 440, 26), Color(0, 0, 0, 0.7)); draw_rect(Rect2(x + (g.z - 0.14) * 440, y, 0.28 * 440, 26), Color(0.8, 0.7, 0.2, 0.5)); draw_rect(Rect2(x + (g.z - 0.05) * 440, y, 0.10 * 440, 26), Color(0.3, 0.85, 0.4, 0.85)); draw_rect(Rect2(x + g.a * 440 - 2, y - 6, 4, 38), Color.WHITE)
 func _touche(x: float, y: float, k: String, tx: String, a: float) -> void:
 	var l := Hud.T2.get_string_size(tx, 0, -1, 27).x + 74; _boite(x - l / 2, y - 24, l, 46); if a > 0: draw_rect(Rect2(x - l / 2, y - 24, l * clampf(a, 0, 1), 46), Color(CIEL, 0.40))
 	draw_rect(Rect2(x - l / 2 + 8, y - 16, 32, 30), Hud.IVOIRE); draw_string(Hud.T2, Vector2(x - l / 2 + 8, y + 8), k, HORIZONTAL_ALIGNMENT_CENTER, 32, 24, Color("10131f")); draw_string(Hud.T2, Vector2(x - l / 2 + 52, y + 8), tx, 0, -1, 27, Hud.IVOIRE)

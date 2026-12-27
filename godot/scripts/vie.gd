@@ -160,6 +160,7 @@ func _ronde() -> void:
 	var q: Dictionary = gens[-1]; var p: Vector3 = q.n.position; _ranger(q)
 	for i in 2:
 		var n := Perso.new(["Police_Male_02", "Police_Female_01"][i]); n.equiper(null); add_child(n); n.position = p + Vector3(0.45 - i * 0.9, 0, 0.45 - i * 0.9); var r := q.duplicate(); r.n = n; r.v = 1.25; r.dec = 0.45 - i * 0.9; r.ronde = true; r.erase("pose"); r.mains = 0.0; r.id = neuf(); gens.append(r)
+var sorties: Sorties                   # ceux du port et du terrain de basket
 var controle := {}                     # {q, t} : un agent te demande de t'arrêter
 func _surveiller(q: Dictionary, dt: float) -> bool:   # vrai : il s'occupe du joueur
 	if etoiles or not porte or auto or q.has("vu"): return false
@@ -175,7 +176,7 @@ func _surveiller(q: Dictionary, dt: float) -> bool:   # vrai : il s'occupe du jo
 		for r in gens.filter(func(x): return x.has("ronde")): r.vu = true
 	return true
 func _ranger(q: Dictionary) -> void:
-	if q.has("ronde"): gens.erase(q); q.n.queue_free(); return
+	if q.has("ronde") or q.has("poste"): gens.erase(q); q.n.queue_free(); return
 	gens.erase(q); var bu = q.n.get_node_or_null("bulle"); if bu: bu.visible = false
 	q.n.chute = 0.0; q.n.visible = false; _pool.append(q.n)
 func _marcher(q: Dictionary, dt: float) -> void:
@@ -186,6 +187,7 @@ func _marcher(q: Dictionary, dt: float) -> void:
 		if _surveiller(q, dt): return
 		q.fuit = 0.0
 	if q.terre <= 0 and q.get("mains", 0.0) <= 0 and bagarre and bagarre.vivre(q, dt): return
+	if q.has("poste") and q.terre <= 0 and q.get("mains", 0.0) <= 0 and sorties and sorties.poste(q, dt): return
 	if q.get("mains", 0.0) > 0:   # braqué : il ne bouge plus, les mains en l'air
 		q.mains -= dt; var ve := atan2(moi.x - p.x, moi.z - p.z); q.yaw = lerp_angle(q.yaw, ve, 1 - exp(-dt * 8)); n.vivre({"x": p.x, "y": Ville.sol(p.x, p.z), "z": p.z, "yaw": q.yaw, "an": "panic", "mv": 0.0}, dt, false); if q.mains <= 0: q.fuit = 14.0
 		return

@@ -35,9 +35,11 @@ const PLAN := ["LLLRRRRRRRRRRRRRRRRRVVVVVV",
 	"IIIIIPILLPLRRRRRRRRRRRLCLL",
 	"IIIIIIILLLLRRRRRRCRRRRLLLL",
 	"IIIIIIIRRRRRRRRRRRRRRRRRRR"]
-const LIEUX := {"laverie": [8, 6], "boulangerie": [11, 4], "epicerie": [8, 8], "tabac": [8, 13], "friperie": [11, 6], "station": [18, 11], "pharmacie": [14, 5], "bar": [11, 13], "caviste": [14, 7], "telephonie": [14, 13], "preteur": [14, 11], "change": [17, 5], "agence": [10, 9], "bijouterie": [17, 7], "banque": [17, 12], "planque": [13, 8], "garage": [7, 12], "tailleur": [15, 8], "concession": [16, 9], "neon": [22, 11], "velvet": [22, 12], "c_comptoir": [20, 11], "c_lavage": [3, 12], "c_resto": [11, 8], "c_salon": [9, 8], "c_auto": [4, 13], "c_mode": [18, 9], "c_jeux": [21, 13], "c_hotel": [24, 8], "hangar": [3, 16], "avocat": [19, 7]}
+const LIEUX := {"laverie": [8, 6], "boulangerie": [11, 4], "epicerie": [8, 8], "tabac": [8, 13], "friperie": [11, 6], "station": [18, 11], "pharmacie": [14, 5], "bar": [11, 13], "caviste": [14, 7], "telephonie": [14, 13], "preteur": [14, 11], "change": [17, 5], "agence": [10, 9], "bijouterie": [17, 7], "banque": [17, 12], "planque": [13, 8], "garage": [7, 12], "tailleur": [15, 8], "concession": [16, 9], "neon": [22, 11], "velvet": [22, 12], "c_comptoir": [20, 11], "c_lavage": [3, 12], "c_resto": [11, 8], "c_salon": [9, 8], "c_auto": [4, 13], "c_mode": [18, 9], "c_jeux": [21, 13], "c_hotel": [24, 8], "hangar": [3, 16], "avocat": [19, 7],
+	"kebab": [10, 8], "burger": [14, 8], "cafe": [12, 7], "sport": [14, 9], "port": [4, 11], "fourriere": [5, 12]}
 const ENS := {"laverie": ["LAVOMATIQUE", "2f6f9a"], "boulangerie": ["AU BON LEVAIN", "8a4b1d"], "epicerie": ["ÉPICERIE DES HALLES", "2d6a3c"], "tabac": ["TABAC DU PORT", "9c2a22"], "friperie": ["DEUXIÈME MAIN", "7a3f78"], "station": ["STATION DE L’EST", "b0441c"], "pharmacie": ["PHARMACIE ROYALE", "1f7a4d"], "bar": ["LE ZINC", "3a2f28"], "caviste": ["LA CAVE DU PALAIS", "5b1626"], "telephonie": ["PHONÉO", "1c3f8f"], "preteur": ["CRÉDIT DU PONT", "6b5a1e"], "change": ["CHANGE ROYAL", "123a5c"], "agence": ["CRÉDIT VALMÈRE", "0e3b30"], "bijouterie": ["AURÈLE & FILS", "14202e"], "banque": ["BANQUE CENTRALE", "20242c"], "planque": ["ATELIER FERMÉ", "33363b"], "garage": ["GARAGE MIRKO", "c0721c"], "tailleur": ["CHEZ LISON, TAILLEUR", "5a2446"], "concession": ["PRESTIGE AUTOMOBILES", "101418"],
-	"neon": ["NÉON", "c2188f"], "velvet": ["LE VELVET", "5a1030"], "c_comptoir": ["LE COMPTOIR", "4a2c18"], "c_lavage": ["LAVAGE EXPRESS", "1d6fa5"], "c_resto": ["CHEZ MARIUS", "7c1f24"], "c_salon": ["BARBER 21", "1b1b20"], "c_auto": ["GARAGE DU CANAL", "a8581c"], "c_mode": ["MAISON ROZE", "2b2b33"], "c_jeux": ["SALLE DE JEUX LUCKY", "6a1d7a"], "c_hotel": ["HÔTEL TERMINUS", "1f3550"], "hangar": ["HANGAR 9", "33363b"], "avocat": ["CABINET FERRAND", "1c2b3a"]}
+	"neon": ["NÉON", "c2188f"], "velvet": ["LE VELVET", "5a1030"], "c_comptoir": ["LE COMPTOIR", "4a2c18"], "c_lavage": ["LAVAGE EXPRESS", "1d6fa5"], "c_resto": ["CHEZ MARIUS", "7c1f24"], "c_salon": ["BARBER 21", "1b1b20"], "c_auto": ["GARAGE DU CANAL", "a8581c"], "c_mode": ["MAISON ROZE", "2b2b33"], "c_jeux": ["SALLE DE JEUX LUCKY", "6a1d7a"], "c_hotel": ["HÔTEL TERMINUS", "1f3550"], "hangar": ["HANGAR 9", "33363b"], "avocat": ["CABINET FERRAND", "1c2b3a"],
+	"kebab": ["ISTANBUL GRILL", "8a1a12"], "burger": ["BURGER ROYAL", "c07a12"], "cafe": ["CAFÉ DU MARCHÉ", "1f4a36"], "sport": ["LA FORGE, SPORT", "26262b"], "port": ["DOCKS DE VALMÈRE", "14384f"], "fourriere": ["FOURRIÈRE MUNICIPALE", "1d3f7a"]}
 const ENS2 := [["COIFFURE", "7a2d4a"], ["LIBRAIRIE", "2c4a35"], ["PRESSING", "2b5d86"], ["OPTIQUE", "23303f"], ["FLEURS", "45703a"], ["ANTIQUITÉS", "5a4326"], ["JOUETS", "a8481f"], ["PHOTO", "3a3a42"], ["CHAUSSURES", "6a3a24"], ["MUSIQUE", "54306e"], ["VÉLOS", "2f6e6a"], ["CRÊPERIE", "9a7420"], ["TRAITEUR", "7c1f24"], ["MERCERIE", "6d4a63"], ["QUINCAILLERIE", "3d4c58"], ["PRIMEUR", "4d7a26"]]
 const FASCIA := {"ang2": [0.0, 3.33, 9.9, 0.92, 0.10], "gui1": [-0.05, 3.18, 6.4, 0.62, 0.24]}   # où va l'enseigne : x, y, largeur, hauteur, avancée
 const VIEUX := ["tro1", "tro2", "tro3", "tro6", "tro8", "ang1", "niv1", "monc", "tro7a", "troc", "gui1"]
@@ -51,6 +53,10 @@ static var RUE := {}
 var bats: Array = []
 var lieux := {}          # nom du lieu -> bâtiment
 var places: Array = []   # places de stationnement : [x, z, cap, îlot]
+var conteneurs: Array = []   # ceux qu'on peut ouvrir : {i, p}
+var projecteurs: Array = []  # allumés la nuit
+var basket := {}             # {tir, panier, cap}
+var skate := Vector3.ZERO
 var g := RandomNumberGenerator.new()
 var env: Environment
 var soleil := DirectionalLight3D.new()
@@ -311,14 +317,18 @@ func _piscine(p: Vector3, r: float) -> void:
 	var bo := StandardMaterial3D.new(); bo.albedo_color = Color(0.78, 0.74, 0.66); bo.roughness = 0.8; var m := _boite(p + Vector3(0, 0.03, 0), Vector3(5.2, 0.1, 8.2), bo); m.rotation.y = r
 	var e := StandardMaterial3D.new(); e.albedo_color = Color(0.10, 0.52, 0.62); e.roughness = 0.04; e.metallic_specular = 0.9; e.emission_enabled = true; e.emission = Color(0.05, 0.4, 0.5); e.emission_energy_multiplier = 0.35; var q := _boite(p + Vector3(0, 0.05, 0), Vector3(4, 0.08, 7), e); q.rotation.y = r
 func _zone(C: Vector3, c: int, r: int) -> void:
+	if Vector2i(c, r) in Places.PORT: Places.port(self, C, c, r); return
+	if LIEUX.fourriere == [c, r]: Places.fourriere(self, C)
 	for l in LIEUX: if LIEUX[l] == [c, r]:
-		var o := batir("entrepot1", C + Vector3(-12, 0.13, 13), 0, "lieu"); enseigne(o, ENS[l][0], ENS[l][1], -3.5, 7.9, 12, 1.6, -0.6); o.lieu = l; lieux[l] = o; o.porte = o.p + Vector3(-7, 0, 0); batir("entrepot1", C + Vector3(10, 0.13, -20), PI, "entrepot"); _conteneurs(C + Vector3(23, 0.13, 6)); return
+		var o := batir("entrepot1", C + Vector3(-12, 0.13, 13), 0, "lieu"); enseigne(o, ENS[l][0], ENS[l][1], -3.5, 7.9, 12, 1.6, -0.6); o.lieu = l; lieux[l] = o; o.porte = o.p + Vector3(-7, 0, 0); batir("entrepot1", C + Vector3(10, 0.13, -20), PI, "entrepot"); if l != "fourriere": _conteneurs(C + Vector3(23, 0.13, 6))
+		return
 	if g.randf() < 0.45: batir("usine", C + Vector3(-18, 0.13, 20), 0, "entrepot"); batir("entrepot1", C + Vector3(14, 0.13, 19), 0, "entrepot"); batir("entrepot1", C + Vector3(14, 0.13, -20), PI, "entrepot"); _conteneurs(C + Vector3(-16, 0.13, -15))
 	else: for s in [0.0, PI]: var B := Basis(Vector3.UP, s); batir("entrepot1", C + B * Vector3(-14, 0.13, 18), s, "entrepot"); _conteneurs(C + B * Vector3(17, 0.13, 11))
 func _conteneurs(p: Vector3) -> void:
 	for i in 5:
 		var q := p + Vector3((i % 3) * 3.0 - 3.0, 0, (i / 3) * 0.4); var h := g.randi() % 2; semer("conteneur%d" % (g.randi() % 4), q); mur(q + Vector3(0, 1.3, 0), Vector3(2.5, 2.6, 6.1)); if h: semer("conteneur%d" % (g.randi() % 4), q + Vector3(0, 2.6, 0))
 func _parc(C: Vector3) -> void:
+	if C == centre(Places.JEUX.x, Places.JEUX.y): Places.jeux(self, C); return
 	for i in 34:
 		var p := Vector3(g.randf_range(-31, 31), 0.13, g.randf_range(-20, 20)); if Vector2(p.x, p.z).length() < 14 or absf(absf(p.x) / 33 - absf(p.z) / 22) < 0.12 or absf(p.x) < 3: continue
 		arbre(C + p, g.randf_range(0.9, 1.4))
@@ -345,8 +355,8 @@ func _pourtour() -> void:
 
 # ───── ciel et heure
 const HEURES := [  # heure, zénith, horizon, côté soleil, nuages, soleil (couleur, force), ambiance, nuit
-	[0.0, "05070f", "101626", "0c1220", "1a2030", "8fa6d8", 0.16, 0.55, 1.0], [5.2, "070b18", "1c2338", "2a2838", "232838", "8fa6d8", 0.14, 0.55, 1.0], [6.6, "24406e", "d99a72", "ff9a55", "e8a888", "ffb070", 1.0, 0.75, 0.55], [8.0, "2f63ad", "bcd0e6", "ffd9a8", "f5efe8", "ffdcb4", 2.1, 0.9, 0.0], [13.0, "2a64b8", "b9d2ea", "eaf2ff", "ffffff", "fff1dc", 2.7, 1.0, 0.0],
-	[17.2, "2c5da4", "d6cdb8", "ffd49a", "ffeede", "ffd3a0", 2.4, 0.95, 0.0], [19.4, "25406f", "f0a267", "ff8a3c", "ffb48a", "ff9450", 1.7, 0.8, 0.35], [20.6, "141d3c", "8a5560", "d0603c", "7a5a68", "ff7a48", 0.35, 0.7, 0.85], [21.8, "070a16", "171d32", "1c1c2c", "202638", "8fa6d8", 0.15, 0.55, 1.0], [24.0, "05070f", "101626", "0c1220", "1a2030", "8fa6d8", 0.16, 0.55, 1.0]]
+	[0.0, "05070f", "101626", "0c1220", "1a2030", "8fa6d8", 0.42, 0.55, 1.0], [5.2, "070b18", "1c2338", "2a2838", "232838", "8fa6d8", 0.38, 0.55, 1.0], [6.6, "24406e", "d99a72", "ff9a55", "e8a888", "ffb070", 1.0, 0.75, 0.55], [8.0, "2f63ad", "bcd0e6", "ffd9a8", "f5efe8", "ffdcb4", 2.1, 0.9, 0.0], [13.0, "2a64b8", "b9d2ea", "eaf2ff", "ffffff", "fff1dc", 2.7, 1.0, 0.0],
+	[17.2, "2c5da4", "d6cdb8", "ffd49a", "ffeede", "ffd3a0", 2.4, 0.95, 0.0], [19.4, "25406f", "f0a267", "ff8a3c", "ffb48a", "ff9450", 1.7, 0.8, 0.35], [20.6, "141d3c", "8a5560", "d0603c", "7a5a68", "ff7a48", 0.35, 0.7, 0.85], [21.8, "070a16", "171d32", "1c1c2c", "202638", "8fa6d8", 0.15, 0.55, 1.0], [24.0, "05070f", "101626", "0c1220", "1a2030", "8fa6d8", 0.42, 0.55, 1.0]]
 func _ciel() -> void:
 	env = Environment.new(); var s := Sky.new(); ciel.shader = load("res://shaders/ville_ciel.gdshader"); s.sky_material = ciel; s.radiance_size = Sky.RADIANCE_SIZE_128; s.process_mode = Sky.PROCESS_MODE_INCREMENTAL
 	env.background_mode = Environment.BG_SKY; env.sky = s; env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY; env.tonemap_mode = Environment.TONE_MAPPER_AGX; env.tonemap_exposure = 1.15; env.tonemap_white = 8.0
@@ -357,11 +367,13 @@ func _ciel() -> void:
 var nuit := 0.0
 func regler_heure(h: float) -> void:
 	heure = fposmod(h, 24.0); var i := 0; while HEURES[i + 1][0] < heure: i += 1
-	var a: Array = HEURES[i]; var b: Array = HEURES[i + 1]; var k: float = (heure - a[0]) / (b[0] - a[0]); var m := func(j: int) -> Color: return Color(a[j]).lerp(Color(b[j]), k); nuit = lerpf(a[8], b[8], k)
+	var a: Array = HEURES[i]; var b: Array = HEURES[i + 1]; var k: float = (heure - a[0]) / (b[0] - a[0]); var m := func(j: int) -> Color: return Color(a[j]).lerp(Color(b[j]), k)
+	nuit = lerpf(a[8], b[8], k)
 	var de := heure > 5.6 and heure < 20.9; var e := (heure - 5.6) / 15.3; var dir := Vector3(cos(e * PI) * 1.0, maxf(0.06, sin(e * PI) * 0.95), 0.42).normalized() if de else Vector3(0.35, 0.55, -0.5).normalized()
 	soleil.look_at_from_position(Vector3.ZERO, -dir); soleil.light_color = m.call(5); soleil.light_energy = lerpf(a[6], b[6], k) * (smoothstep(5.6, 6.2, heure) * smoothstep(20.9, 20.3, heure) if de else smoothstep(0.0, 0.7, fposmod(heure - 20.9, 24.0)) * smoothstep(0.0, 0.5, fposmod(5.6 - heure, 24.0)))
 	ciel.set_shader_parameter("haut", m.call(1)); ciel.set_shader_parameter("bas", m.call(2)); ciel.set_shader_parameter("lueur", m.call(3)); ciel.set_shader_parameter("nuage", m.call(4)); ciel.set_shader_parameter("soleil", dir if de else Vector3(0, -1, 0)); ciel.set_shader_parameter("etoiles", smoothstep(0.8, 1.0, nuit)); ciel.set_shader_parameter("derive", (jour * 24 + heure) * 0.35)
-	env.ambient_light_energy = lerpf(a[7], b[7], k) * (1.0 + nuit * 1.1); env.fog_light_color = m.call(2); env.fog_light_energy = 0.8; RenderingServer.global_shader_parameter_set("nuit", nuit)
+	env.ambient_light_energy = lerpf(a[7], b[7], k) * (1.0 + nuit * 3.2); env.fog_light_color = m.call(2); env.fog_light_energy = 0.8; env.ambient_light_color = Color(0.42, 0.52, 0.80); env.ambient_light_sky_contribution = lerpf(1.0, 0.86, nuit); RenderingServer.global_shader_parameter_set("nuit", nuit)
+	for l in projecteurs: if is_instance_valid(l): l.visible = nuit > 0.3; l.light_energy = 40.0 * nuit
 func avancer(dh: float) -> void:
 	var h := heure + dh; if h >= 24.0: jour += 1; h -= 24.0
 	heure = h; _t_ciel += dh; if _t_ciel > 0.03: _t_ciel = 0.0; regler_heure(h)

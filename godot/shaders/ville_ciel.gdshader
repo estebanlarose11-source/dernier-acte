@@ -14,7 +14,7 @@ void sky() {
 	vec3 d = EYEDIR; float y = max(d.y, 0.0); float s = max(0.0, dot(d, normalize(soleil)));
 	vec3 c = mix(bas, haut, pow(y, 0.48)); c = mix(c, lueur, pow(s, 5.0) * 0.75 * (1.0 - y) + pow(s, 40.0) * 0.25);
 	if (d.y > 0.015) {
-		if (etoiles > 0.01 && !AT_CUBEMAP_PASS) { vec3 g = floor(d * 190.0); float e = h2(g.xy + g.z * 7.7); c += step(0.9965, e) * etoiles * (0.3 + 0.7 * fract(e * 971.0)) * smoothstep(0.05, 0.3, y); }
+		if (etoiles > 0.01 && !AT_CUBEMAP_PASS) { vec3 k = d * 260.0; vec3 g = floor(k); float e = h2(g.xy + g.z * 7.7); c += step(0.9972, e) * smoothstep(0.42, 0.05, length(fract(k) - 0.5)) * etoiles * (0.3 + 0.9 * fract(e * 971.0)) * smoothstep(0.05, 0.3, y); }
 		vec2 p = d.xz / (d.y + 0.12) * 0.9 + derive; float n = fbm(p); float o = fbm(p + normalize(soleil).xz * 0.25); float k = smoothstep(1.0 - couvert, 1.25 - couvert, n + 0.18) * smoothstep(0.015, 0.16, d.y);
 		vec3 w = nuage * mix(0.55, 1.15, clamp((n - o) * 3.0 + 0.5, 0.0, 1.0)); w = mix(w, lueur * 1.3, pow(s, 6.0) * 0.6); c = mix(c, w, k * 0.85);
 	}

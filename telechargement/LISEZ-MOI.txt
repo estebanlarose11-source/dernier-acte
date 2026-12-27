@@ -19,3 +19,6 @@ F : monter en voiture, forcer une portière, descendre
 Sans arme : Clic gauche : frapper      E près de quelqu'un : lui parler, l'embrouiller, ou lui faire les poches dans son dos
 1, 2, 3 : sortir ou ranger une arme      Clic droit : viser      Clic gauche : tirer      R : recharger
 T : téléphone      M : carte      V : changer de vue      C : s'accroupir      Échap : menu
+H : manger ce que tu as acheté à emporter
+Restos, café, barbier, salle de sport : entre par la porte (E). Sport et basket : appuie sur E quand l'aiguille passe dans le vert.
+Port (la nuit) : force les conteneurs sans te faire voir par les gardiens et leur lampe.

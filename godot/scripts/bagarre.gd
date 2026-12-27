@@ -88,7 +88,7 @@ func frapper() -> bool:
 		if q.get("terre", 0.0) > 0 or not q.n.visible: continue
 		var d: Vector3 = q.n.position - p; d.y = 0; var e: float = d.length(); if e < m and (e < 0.5 or f.dot(d / e) > 0.45): m = e; b = q
 	if b.is_empty(): return false
-	jv.sons.jouer("coup", b.n.position); jv.hud.secousse = maxf(jv.hud.secousse, 0.18); encaisser(b, FORCE * randf_range(0.85, 1.2) * (1.0 + 0.06 * Progression.palier())); return true
+	jv.sons.jouer("coup", b.n.position); jv.hud.secousse = maxf(jv.hud.secousse, 0.18); encaisser(b, FORCE * randf_range(0.85, 1.2) * (1.0 + 0.06 * Progression.palier()) * jv.sorties.poing()); return true
 func encaisser(q: Dictionary, x: float) -> void:
 	q.pv = q.get("pv", 100.0) - x; q.choc = 1.0; q.erase("pose"); var p: Vector3 = q.n.position; var de = p - jv.j.position; de.y = 0; q.recul = de.normalized() * 1.6
 	if vie.agents.has(q) or q.has("ronde"):

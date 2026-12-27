@@ -1,6 +1,7 @@
 class_name CarteVille extends Control
 ## Le plan de Valmère, en petit au coin de l'écran ou en grand (touche M).
-const ICONES := {"planque": ["P", "d9a653"], "garage": ["G", "c0721c"], "tailleur": ["T", "a4508a"], "concession": ["A", "5a7fd0"], "avocat": ["F", "8fb0d0"], "neon": ["N", "e0308f"], "velvet": ["V", "c02040"], "hangar": ["H", "50c070"], "bijouterie": ["B", "6fd0e0"], "banque": ["€", "e8e2c8"]}
+const ICONES := {"planque": ["P", "d9a653"], "garage": ["G", "c0721c"], "tailleur": ["T", "a4508a"], "concession": ["A", "5a7fd0"], "avocat": ["F", "8fb0d0"], "neon": ["N", "e0308f"], "velvet": ["V", "c02040"], "hangar": ["H", "50c070"], "bijouterie": ["B", "6fd0e0"], "banque": ["€", "e8e2c8"],
+	"kebab": ["R", "e07040"], "burger": ["R", "e07040"], "cafe": ["R", "e07040"], "sport": ["S", "e0a030"], "port": ["Q", "4aa0c0"], "fourriere": ["X", "6a88c8"]}
 const TEINTE := {"~": "2a4a66", "P": "1c3a33", "V": "182a2e", "T": "15243a", "I": "1d2428", "N": "2a1e3a", "L": "18222a"}
 var jv: JeuVille
 var grand := false
@@ -22,7 +23,7 @@ func reperes() -> Array:
 	for k in Empire.ZONES: var s: Array = Dehors.D.sites[k]; L.append([Vector3(s[0], 0, s[2]), "C", Color("d07a50"), Empire.ZONES[k].n, "z_" + k])
 	for i in jv.fourgon.A.size(): var z: Dictionary = jv.fourgon.A[i]; if jv.fourgon.connu(z.k): L.append([z.p, str(i + 1), Color("e8b030"), "Arrêt %d du fourgon : %s" % [i + 1, nom(z.k)], "f_" + z.k])
 	return L
-static func nom(k: String) -> String: return Campagne.LIEUX[k].n if Campagne.LIEUX.has(k) else (Empire.COMMERCES[k].n if Empire.COMMERCES.has(k) else {"planque": "La planque", "garage": "Garage Mirko", "tailleur": "Lison, tailleur", "concession": "Prestige Automobiles", "avocat": "Maître Ferrand, avocat", "neon": "Néon, boîte de nuit", "velvet": "Le Velvet, boîte de nuit", "hangar": "Hangar 9"}.get(k, k))
+static func nom(k: String) -> String: return Campagne.LIEUX[k].n if Campagne.LIEUX.has(k) else (Empire.COMMERCES[k].n if Empire.COMMERCES.has(k) else {"planque": "La planque", "garage": "Garage Mirko", "tailleur": "Lison, tailleur", "concession": "Prestige Automobiles", "avocat": "Maître Ferrand, avocat", "neon": "Néon, boîte de nuit", "velvet": "Le Velvet, boîte de nuit", "hangar": "Hangar 9", "kebab": "Istanbul Grill", "burger": "Burger Royal", "cafe": "Café du Marché", "sport": "La Forge, sport", "port": "Les docks", "fourriere": "La fourrière"}.get(k, k))
 func _c() -> Vector3: return Vector3(0, 0, 62) if grand else jv.ici()
 func pos(p: Vector3) -> Vector2: var c := _c(); return size / 2 + Vector2(p.x - c.x, p.z - c.z) * ech
 func _draw() -> void:

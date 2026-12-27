@@ -223,7 +223,7 @@ func fourgon_v(jv: JeuVille, hote_: bool, o: Vector3) -> void:
 		if F.etat == "absent": F._depart()
 		if F.a == null: F.apparaitre()
 		F.a.poser(o + Vector3(37, 0, 6.5), PI / 2); F.etat = "route"; F._bloc = 0.0; F.bloquer(); F.gardes.clear(); F._renfort = -1.0; F.attaque = true; F.chrono = -1.0
-	await jusqua("tout le monde voit le fourgon", func(): return F.a != null and is_instance_valid(F.a) and F.etat == "bloque", 10); await photo("fourgon")
+	await jusqua("tout le monde voit le fourgon", func(): return F.a != null and is_instance_valid(F.a) and F.etat == "bloque" and F.a.position.distance_to(o + Vector3(37, 0, 6.5)) < 3.0, 10); await photo("fourgon")
 	if Reseau.moi_i == 1: jv.poser(F.arriere(0.6), 0.0); await att(1.5); F.ouvrir(false)
 	await jusqua("il est ouvert chez tous", func(): return F.etat == "ouvert" and F.sacs.size() > 0, 8); var n := F.sacs.size(); await att(1.0)
 	if Reseau.moi_i == 1: F.prendre(); await jusqua("j’ai un sac", func(): return jv.V.fonds.size() == 1, 5)

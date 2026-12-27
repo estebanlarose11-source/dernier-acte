@@ -98,7 +98,7 @@ func _ombre(o: bool) -> void:   # une ombre portée du soleil coûte un deuxièm
 func vivre(e: Dictionary, dt: float, loin: bool) -> void:
 	vu = e
 	var o: bool = not loin and e.y > -1.0 and (Carte.lieu != "banque" or e.z > 2.0); if o != ombre: _ombre(o)
-	var a: String = e.an if e.an else "idle"; var couche := a == "lie"; position = Vector3(e.x, e.y, e.z)
+	var a: String = e.an if e.an else "idle"; var couche := a in ["lie", "developpe"]; position = Vector3(e.x, e.y, e.z)
 	rotation.y = lerp_angle(rotation.y, e.yaw, minf(1, dt * 9)) if fige else float(e.yaw)
 	chute = clampf(chute + (dt * 2 if couche else -dt * 2.5), 0, 1); var f := smoothstep(0, 1, chute); var m: Node3D = get_child(0); m.rotation.x = -f * PI / 2 - 0.30 * float(e.get("choc", 0.0)); m.position.y = f * 0.16
 	if arme: arme.visible = e.get("arme", "") != "" and a in ["aim", "aimwalk", "run", "walk", "idle", "crouch"] and not couche
@@ -119,6 +119,17 @@ func vivre(e: Dictionary, dt: float, loin: bool) -> void:
 	if a == "kneel":
 		var bp: Node3D = sq.get_parent(); bp.position.y *= 0.47 / 0.96
 		for s in [["L", 1.0], ["R", -1.0]]: ik(s[0] + "Thigh", s[0] + "Calf", s[0] + "Foot", Vector3(s[1] * 0.10, 0.10, -0.36), Vector3(s[1] * 0.1, -0.4, 1)); bras(s[0], Vector3(s[1] * 0.10, 1.17, -0.07), Vector3(s[1], 0.2, 0.15))
+	elif a in ["assis", "assis_bas"]:   # sur une chaise, les mains sur la table ou sur les genoux
+		var bp: Node3D = sq.get_parent(); bp.position.y *= 0.57; var ta := a == "assis"
+		for s in [["L", 1.0], ["R", -1.0]]: ik(s[0] + "Thigh", s[0] + "Calf", s[0] + "Foot", Vector3(s[1] * 0.13, 0.09, 0.42), Vector3(s[1] * 0.12, 0.5, 1)); bras(s[0], Vector3(s[1] * 0.17, 0.79, 0.36) if ta else Vector3(s[1] * 0.17, 0.60, 0.30), Vector3(s[1], -0.5, -0.5))
+	elif a == "developpe":   # couché sur le banc, la barre monte et descend (« lev » de 0 à 1)
+		for s in [["L", 1.0], ["R", -1.0]]: ik(s[0] + "Thigh", s[0] + "Calf", s[0] + "Foot", Vector3(s[1] * 0.26, -0.33, -0.42), Vector3(s[1] * 0.3, 1, 0.6)); bras(s[0], Vector3(s[1] * 0.36, lerpf(0.36, 0.72, e.get("lev", 0.0)), -1.38), Vector3(s[1], -0.8, 0))
+	elif a == "dribble": var h := absf(sin(Time.get_ticks_msec() * 0.0058)); bras("R", Vector3(-0.30, 0.84 + 0.18 * h, 0.40), Vector3(-1, 0, -0.5))
+	elif a == "tir": bras("R", Vector3(-0.10, 1.95, 0.26), Vector3(-1, 0.2, 0)); bras("L", Vector3(0.12, 1.88, 0.24), Vector3(1, 0.2, 0))
+	elif a == "skate":   # de profil sur la planche, genoux pliés, bras écartés
+		var bp: Node3D = sq.get_parent(); bp.position.y *= 0.86; var x := sin(Time.get_ticks_msec() * 0.003 + variante) * 0.06
+		for s in [["L", 1.0], ["R", -1.0]]: ik(s[0] + "Thigh", s[0] + "Calf", s[0] + "Foot", Vector3(s[1] * 0.27, 0.09, 0.0), Vector3(s[1] * 0.6, 0.4, 1)); bras(s[0], Vector3(s[1] * 0.58, 1.10 + x * s[1], 0.10), Vector3(0, -1, -0.3))
+	elif a == "coiffe": var x := sin(Time.get_ticks_msec() * 0.006) * 0.03; bras("R", Vector3(-0.10, 1.32 + x, 0.42), Vector3(-1, -0.5, 0)); bras("L", Vector3(0.12, 1.30, 0.42), Vector3(1, -0.5, 0))
 	elif a == "panic": bras("L", Vector3(0.27, 1.78, 0.16), Vector3(1, -0.4, 0)); bras("R", Vector3(-0.27, 1.78, 0.16), Vector3(-1, -0.4, 0))
 	elif a == "boxe":   # les poings levés ; « coup » de 0 à 1 : le bras se tend
 		var x: float = e.get("coup", 0.0)

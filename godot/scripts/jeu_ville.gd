@@ -12,6 +12,7 @@ var armes: ArmesVille
 var hud: HudVille
 var fourgon: Fourgon
 var bagarre: Bagarre
+var sorties: Sorties
 var coop: VilleReseau            # les amis dans la rue
 var passe := -1                  # l'ami qui conduit, quand on est son passager
 var a_terre := false             # à terre, un ami peut encore venir
@@ -59,7 +60,7 @@ func _init(x := {}) -> void: _x = x
 var _x := {}
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE; V = Empire.V(); add_child(sons); Maison.charger()
-	ville = Ville.new(); ville.heure = V.heure; ville.jour = int(V.jour); add_child(ville); dehors = Dehors.new(ville); ville.add_child(dehors); vie = Vie.new(ville); add_child(vie); vie.evt.connect(_evt); armes = ArmesVille.new(self); add_child(armes); j.decor = armes; vie.decor = armes; fourgon = Fourgon.new(self); add_child(fourgon); bagarre = Bagarre.new(self); add_child(bagarre); vie.bagarre = bagarre; coop = VilleReseau.new(self); add_child(coop); Reseau.rue = coop
+	ville = Ville.new(); ville.heure = V.heure; ville.jour = int(V.jour); add_child(ville); dehors = Dehors.new(ville); ville.add_child(dehors); vie = Vie.new(ville); add_child(vie); vie.evt.connect(_evt); armes = ArmesVille.new(self); add_child(armes); j.decor = armes; vie.decor = armes; fourgon = Fourgon.new(self); add_child(fourgon); bagarre = Bagarre.new(self); add_child(bagarre); vie.bagarre = bagarre; sorties = Sorties.new(self); add_child(sorties); vie.sorties = sorties; coop = VilleReseau.new(self); add_child(coop); Reseau.rue = coop
 	for w in ville.find_children("*", "WorldEnvironment", true, false): monde = w
 	for o in ville.bats: var k := Vector2i(int(floor(o.porte.x / 40.0)), int(floor(o.porte.z / 40.0))); _grille.get_or_add(k, []).append(o)
 	add_child(j); j.sol = _sol; j.tiers = Reglages.v.get("tiers_ville", true); habit(); j.pied.connect(func(c): sons.jouer("pas_beton" if piece == null or piece is Prison else "pas_marbre", null, 3 if c else -4))
@@ -90,6 +91,7 @@ func objectif() -> Array:
 		if Taule.nb(P.poche) + Taule.nb(P.pochons) > 0: return [ou, "Vends tes pochons, de cellule en cellule ou dans la cour (14 h à 17 h)"]
 		return [ou, "Commande un colis au téléphone, ou appelle l’avocat (%s)" % Campagne.eur(Empire.honoraires())]
 	if piece is Maison: return ["Chez quelqu’un", "Remplis ton sac sans bruit et ressors par la porte"]
+	if piece is Salle: return [Salle.LIEUX[piece.k].n, "Force la caisse derrière le comptoir et sors" if piece.ferme else {"coiffeur": "Change de tête : on ne te reconnaîtra plus", "sport": "Paie ta séance à l’accueil, puis choisis un appareil"}.get(piece.type, "Commande au comptoir : bien manger rend plus endurant")]
 	if piece is Club: return ["En soirée", "Propose ta marchandise aux clients, loin des videurs"]
 	if vie.etoiles: return ["Recherché", "Sème la police : disparais de sa vue et ne bouge plus" if not auto else "Sème la police : tourne aux carrefours, sors de sa vue"]
 	if auto and auto.essence < 0.12: return [ou, "Presque plus d’essence : passe à la station"]
@@ -112,12 +114,14 @@ func capturer(o: bool) -> void: if not robot and DisplayServer.get_name() != "he
 ## la tenue choisie dans la penderie se voit dans la rue
 func habit() -> void:
 	if V.prison: j.habiller("Male_Adult_17" if not Reglages.v.get("femme", false) else "Female_Adult_13", ""); return
-	var t: String = Campagne.C.tenue if Campagne.C.tenue in Campagne.C.tenues else "rue"; var h := Tenues.habit({"tenue": t, "masque": "cagoules", "g": 0}, Reseau.moi_i, Reglages.v.get("femme", false)); j.habiller(h[0], h[1])
+	var t: String = Campagne.C.tenue if Campagne.C.tenue in Campagne.C.tenues else "rue"; if t == "rue" and V.look: j.habiller(V.look, ""); return
+	var h := Tenues.habit({"tenue": t, "masque": "cagoules", "g": 0}, Reseau.moi_i, Reglages.v.get("femme", false)); j.habiller(h[0], h[1])
 func _sol(x: float, y: float, z: float) -> float:
 	if piece == null: return Ville.sol(x, z)
 	return piece.o.y + ((piece as Prison).sol(x - piece.o.x, z - piece.o.z, y - piece.o.y) if piece is Prison else 0.0)
 func poser(p: Vector3, c: float) -> void: p.y = Ville.sol(p.x, p.z); j.poser(p, c); vie.moi = p; vie.t = 0.0; vie._t = 0.0; ville.autour(p)
 func place_de(k: String) -> Array: var o: Dictionary = ville.lieux[k]; return [o.porte + o.dir * 1.6, atan2(o.dir.x, o.dir.z)]
+func chauffe_en(p: Vector3, x: float) -> void: Empire.chauffer(Ville.quartier(p.x, p.z), x)
 func chauffe(x: float) -> void: Empire.chauffer(Ville.quartier(ici().x, ici().z), x)
 func _debout() -> String: return "auto" if auto else ("passager" if passe >= 0 else "pied")
 func ici() -> Vector3: return auto.position if auto else j.position
@@ -139,10 +143,11 @@ func _process(dt: float) -> void:
 		V.etoiles = vie.etoiles
 	if etat == "pied": j.image(dt)
 	elif etat == "auto": _camera(dt, auto)
+	elif etat == "menu" and sorties.mode == "coupe": j.image(dt)   # on se voit dans le fauteuil
 	elif passe >= 0: var a := coop.auto_de(passe); if a: _camera(dt, a)
 	armes.pas(dt)
 	if not fige:
-		fourgon.pas(dt); if piece == null: bagarre.pas(dt)
+		fourgon.pas(dt); sorties.pas(dt); if piece == null: bagarre.pas(dt)
 	_ambiance(dt); _tg += dt; if _tg > 45.0: _tg = 0.0; garder()
 func _temps(dt: float) -> void:
 	var dh := dt * 24.0 / JOUR * vite; var dp := dt * 0.021 * vite
@@ -217,7 +222,7 @@ func _ambiance(dt: float) -> void:
 	sons.boucle("crisse", clampf(auto.glisse - 0.25, 0, 0.6) if auto else 0.0, null, dt); sons.boucle("rue", (0.16 if ville.nuit < 0.7 else 0.07) if piece == null else 0.02, null, dt); sons.boucle("salle", 0.12 if piece is Prison else 0.0, null, dt)
 	var f = null; for q in vie.flics: if q.a.sirene and (f == null or vie.dist(q.a.position) < vie.dist(f)): f = q.a.position
 	sons.boucle("sirene", 0.5 if f != null and piece == null else (0.05 if vie.etoiles else 0.0), f if f != null else j.position, dt); sons.boucle("alarme", 0.35 if piece is Maison and alerte > 0 and piece.alarme and not reveil else 0.0, null, dt)
-	var m: String = ("techno" if piece.tech else "club") if piece is Club else (RADIOS[radio][1] if auto else ("infiltration" if piece is Maison else ("percee" if vie.etoiles >= 3 else ""))); if m != sons.mus: sons.musique(m)
+	var m: String = {"cafe": "planque", "resto": "planque", "sport": "techno", "coiffeur": "club"}.get(piece.type, "") if piece is Salle else ("techno" if piece.tech else "club") if piece is Club else (RADIOS[radio][1] if auto else ("infiltration" if piece is Maison else ("percee" if vie.etoiles >= 3 else ""))); if m != sons.mus: sons.musique(m)
 	# les basses à travers les murs
 	var k := ""; var b := 75.0
 	if piece == null: for n in ["neon", "velvet", "hangar"]: if ouvert_nuit(n) and ville.lieux.has(n): var e: float = ville.lieux[n].porte.distance_to(ici()); if e < b: b = e; k = n
@@ -316,12 +321,15 @@ func actions() -> Array:
 		if auto.vit.length() < 3.0:
 			for k in ["garage", "c_auto"]: if ville.lieux.has(k) and ville.lieux[k].porte.distance_to(auto.position) < 16.0 and auto != mienne and (k == "garage" or V.commerces.c_auto.a_moi): L.append(_a("vendre", "Vendre la voiture à Mirko : %s" % Campagne.eur(prix_volee(auto)), 0.0, 0.9, vendre_auto))
 			for k in ["station", "c_lavage"]: if ville.lieux.has(k) and ville.lieux[k].porte.distance_to(auto.position) < 18.0 and auto.essence < 0.95: L.append(_a("plein", "Faire le plein : %s" % Campagne.eur(prix_plein()), 0.4, 1.4, faire_le_plein))
+			sorties.au_volant(auto, L)
 			if auto == mienne and ville.lieux.garage.porte.distance_to(auto.position) < 16.0: L.append(_a("rentrer", "Rentrer la voiture au garage", 0.0, 0.6, rentrer_auto))
 		return L
 	if j.terre > 0 or passe >= 0: return L
 	coop.actions(L, p); if L: return L
 	if detenu: return detenu.actions(p)
 	if piece is Club: return _actions_club(p)
+	if piece is Salle: return sorties.dedans(p)
+	if sorties.mode: return sorties.gestes()
 	if piece is Maison: return _actions_maison(p)
 	for o in _portes(p): L.append_array(_porte(o, p))
 	for k in Empire.POINTS: var q := point(k); var e := q.distance_to(p); if e < 4.0: L.append(_a("point", "%s : %s" % [Empire.POINTS[k].n, "gérer le coin" if V.points[k].equipe else "ton coin de vente"], e + 0.5, 0.25, func(): ouvrir("point", k)))
@@ -331,7 +339,7 @@ func actions() -> Array:
 		var q := vie.vise_par(armes.jr.cam.global_position, -armes.jr.cam.global_basis.z); if q.has("garde"): L.append_array(fourgon.menace(q))
 		elif q: q.mains = 2.5; if not q.get("vide", false): L.append(_a("passant", "Prendre son portefeuille", 0.1, 0.7, depouiller.bind(q)))
 	else: bagarre.actions(L)
-	L.append_array(fourgon.actions(p))
+	L.append_array(fourgon.actions(p)); sorties.dehors(p, L)
 	for i in dehors.caisses.size(): var c: Array = dehors.caisses[i]; if c[1].distance_to(p) < 2.2 and not V.vides.has("caisse%d" % i): L.append(_a("caisse", "Charger la caisse : %s" % Empire.DROGUES[c[2]].n.to_lower(), c[1].distance_to(p), 2.2, prendre_caisse.bind(i)))
 	return L
 static func _a(id: String, t: String, d: float, dur: float, f: Callable) -> Dictionary: return {"id": id, "t": t, "d": d, "dur": dur, "f": f}
@@ -346,6 +354,9 @@ func _porte(o: Dictionary, p: Vector3) -> Array:
 	var e: float = o.porte.distance_to(p); var L := []; var k: String = o.get("lieu", "")
 	if k == "planque": return [_a("planque", "Entrer dans la planque", e, 0.4, entrer_planque)]
 	if k in ["garage", "tailleur", "concession", "avocat"]: return [_a(k, {"garage": "Parler à Mirko", "tailleur": "Entrer chez Lison", "concession": "Regarder les voitures", "avocat": "Voir maître Ferrand"}[k], e, 0.3, func(): ouvrir(k))]
+	if k == "port": return [_a(k, "Parler à Basile, le docker", e, 0.3, func(): ouvrir("docks"))]
+	if k == "fourriere": return [sorties.porte_four(e)]
+	if Salle.LIEUX.has(k): return [sorties.porte(k, e)]
 	if Empire.COMMERCES.has(k): return [_a(k, Empire.COMMERCES[k].n + (" : ton commerce" if V.commerces[k].a_moi else ""), e, 0.3, func(): ouvrir("commerce", k))]
 	if k in ["neon", "velvet"]: return [_a(k, ("Entrer au %s : %s" % [Empire.CLUBS[k].n, Campagne.eur(Empire.CLUBS[k].entree)]) if Empire.club_ouvert() else "Fermé. Ouvre à 23 h", e, 0.4, entrer_club.bind(k))]
 	if k == "hangar": return [_a(k, "Entrer dans la soirée" if ouvert_nuit(k) else "Un hangar vide. Une fête s’y prépare, le week-end", e, 0.4, entrer_club.bind("techno"))]
@@ -434,11 +445,14 @@ func touche(k: int) -> void:
 			if armes.sortie: armes.recharger()
 			elif auto: radio = (radio + 1) % RADIOS.size(); dire(RADIOS[radio][0], "aide")
 		KEY_X: bagarre.frapper()
+		KEY_H: if not detenu and sorties.mode == "": sorties.encas()
 		KEY_K: if auto: sons.jouer("klaxon", auto.position); vie.effrayer(auto.position, 12.0)
 func ouvrir(k: String, a = null) -> void:
 	if etat != "menu": avant_menu = etat
 	etat = "menu"; act = null; capturer(false); menu.ouvrir(k, a)
-func fermer() -> void: menu.fermer(); etat = _debout(); relache = false; relF = false; capturer(true); habit()
+func fermer() -> void:
+	menu.fermer(); if sorties.mode == "coupe": sorties.lever()
+	etat = _debout(); relache = false; relF = false; capturer(true); habit()
 ## un fondu au noir pendant qu'on change d'endroit
 func noir(f: Callable, d := 0.35) -> void:
 	etat = "noir"; act = null; if menu.id: menu.fermer()

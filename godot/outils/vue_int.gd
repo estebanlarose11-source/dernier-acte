@@ -13,10 +13,11 @@ func _ready() -> void:
 		if a == "--jour": nuit = 0.0
 	DirAccess.make_dir_recursive_absolute(dos); var W := WorldEnvironment.new(); add_child(W); var c := Camera3D.new(); c.fov = 78; add_child(c); c.make_current(); var P: Node3D; var quoi := ""
 	for n: String in L:
-		var v: Array = V.get(n, [n, 0.0, 1.65, 0.0, 0.0, -0.1]); if quoi != v[0]:
+		var v: Array = V.get(n, [n, 1.2 if Salle.LIEUX.has(n) else 0.0, 1.65, Salle.LIEUX[n].L / 2 - 0.7, 0.12, -0.08] if Salle.LIEUX.has(n) else [n, 0.0, 1.65, 0.0, 0.0, -0.1]); if quoi != v[0]:
 			if P: P.queue_free()
 			quoi = v[0]
 			if quoi == "prison": P = Prison.new(); P.montrer({"vrac": {"herbe": {"g": 60.0}}, "doses": {"herbe": {"n": 8}}, "pochons": {"cocaine": {"n": 10}}}); P.television(true)
+			elif Salle.LIEUX.has(quoi): P = Salle.new(quoi, nuit)
 			elif quoi in ["neon", "velvet", "techno"]: P = Club.new(quoi)
 			else: P = Maison.new({"id": 412, "m": "x", "genre": quoi.get_slice("-", 0), "nom": quoi}, nuit)
 			add_child(P)

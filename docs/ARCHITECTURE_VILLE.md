@@ -14,6 +14,9 @@ Les règles (`empire.gd`, `progression.gd`, `taule.gd`, `casse.gd`, `braquage.gd
 | `ville.gd`, `dehors.gd` | la ville par morceaux, la campagne |
 | `jeu_ville.gd` | ce que le joueur fait dans la ville |
 | `vie.gd` | circulation, passants, police |
+| `salle.gd` | restos, café, barbier, salle de sport (base `piece.gd`) ; miroirs `_glace` : une seconde caméra, éteinte quand on ne voit pas la glace |
+| `places.gd` | décor du port, de la fourrière, du basket et du skatepark |
+| `sorties.gd` | règles : repas, coupe, sport, basket, conteneurs, cargo, fourrière ; gens à poste fixe (`poste` dans `vie.gens`) |
 | `auto.gd`, `pieton.gd` | conduire, marcher |
 | `bagarre.gd` | ce qui se passe avec un passant : parler, embrouiller, poches, coups, colère, appel à la police (appelé par `vie.gd` `_marcher`) |
 | `fourgon.gd` | le fourgon blindé : tournée de la semaine, arrêts, convoyeurs, attaque, sacs, balise. Loin du joueur il avance sans être dessiné ; près, c’est une voiture de `vie.circ` avec la clé `plan`. Modèle : `tools/art/fourgon.py` |
@@ -38,7 +41,7 @@ Les règles (`empire.gd`, `progression.gd`, `taule.gd`, `casse.gd`, `braquage.gd
 ## Contrôles de chaque étape
 | Étape | Commande (après `godot --headless --path godot --`) | Réussi si |
 |---|---|---|
-| Ville, police, prison, maisons, affaires, menus | `--essaiville[=rue,police,prison,maison,affaires,pages,armes]` | 0 raté |
+| Ville, police, prison, maisons, affaires, menus | `--essaiville[=rue,police,prison,maison,affaires,pages,armes,fourgon,chaleur,reperage,mecano,passants,sorties,port]` | 0 raté |
 | Sauvegardes | `--sauvegarde` | 0 raté |
 | Progression, économie | `--progression`, `--empire` | 0 ratée |
 | À plusieurs | `--coop=hote --nb=3 --lieu=bijouterie` et `--coop=invite` | 0 raté de chaque côté |

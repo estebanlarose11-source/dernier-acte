@@ -45,8 +45,9 @@ Répondre au propriétaire en français simple et court, tutoiement, sans mots t
 - `scripts/sauvegarde.gd` (autoload `Sauvegarde`) : carrière solo et campagne du gang **séparées**. Ne jamais écrire un fichier de partie ailleurs. Essai : `--sauvegarde`.
 - F10 : panneau de l'hôte (`panneau_hote.gd`). `flou.gd` : flou de mouvement, posé par `Reglages.flouter`, **éteint par défaut : le propriétaire n’en veut pas, l’image doit rester nette**. L'arme est portée par des ressorts (`joueur.gd` `_ressorts`) : après un changement, `--mires`.
 - **Première voiture : la Renault Twingo 2** (demande du propriétaire), offerte et garée devant la planque (`jeu_ville.gd` `_ma_voiture`, `V.premiere`). Modèle fait maison : `python3 -W ignore tools/art/twingo2.py`.
+- `salle.gd` (restos, café, barbier, sport), `places.gd` (port, fourrière, basket, skatepark), `sorties.gd` (leurs règles). Images : `--vueint=kebab,burger,cafe,c_resto,c_salon,sport`.
 - `bagarre.gd` : les passants (parler, embrouiller, faire les poches, frapper au clic ou X, ils rendent les coups ou appellent la police). Le caractère d’un passant : `Bagarre.courage`. Voler une voiture doit rester **rapide** (demande du propriétaire : `duree_serrure`).
-- Jouer en ville : `--essaiville[=rue,police,prison,maison,affaires,pages,armes,fourgon,chaleur,reperage,mecano,passants]` ; images : `--jeuville=police,poursuite,viser,fusillade,vitesse,club,cellule,blinde,blindear,blindepris,ronde,cartechaude,observer,atelier,twingo,foule,bagarre,poings --sortie=/tmp/cap`.
+- Jouer en ville : `--essaiville[=rue,police,prison,maison,affaires,pages,armes,fourgon,chaleur,reperage,mecano,passants,sorties,port]` ; images : `--jeuville=police,poursuite,viser,fusillade,vitesse,club,cellule,blinde,blindear,blindepris,ronde,cartechaude,observer,atelier,twingo,foule,bagarre,poings,skate,tir,port,garde,cargo,repas,coupe,banc,sac --sortie=/tmp/cap`.
 
 **Fait** : douze petits lieux + une petite banque (`agence`) + bijouterie, `tenues.gd` (14 tenues, 9 familles de masques), dix armes, talents, prologue
 (`jeu.gd` : `GUIDE`, `apres_prologue`), penderie et page Réputation dans la planque.

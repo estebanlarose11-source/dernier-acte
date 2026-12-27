@@ -88,7 +88,7 @@ func tourner() -> Vector2i:   # au prochain carrefour
 	return route.pop_front()
 func _depart() -> void:
 	preparer(); k = posmod(hash("%d %s" % [int(jv.V.jour), sem]), NB); var z: Dictionary = A[k]; c = {"a": null, "n": z.n, "d": z.d, "v": 0.0, "vm": 9.5, "suite": Vector2i.ZERO, "arret": 0.0, "peur": 0.0, "plan": self, "r": z.r + 20.0}; route = []; etat = "route"; ta = 0.0; charge = 3 + k; attaque = false; cle = false; chrono = -1; pneus = {}; tole = 1.0; pris = 0; sacs = []; _bloc = 0; meche = -1; _renfort = -1
-func ici() -> Vector3: return a.position if a else (Vie.carref(c.n) - Vector3(c.d.x, 0, c.d.y) * float(c.r) + Vie.droite(c.d) * Vie.VOIE if c else Vector3(1e6, 0, 0))
+func ici() -> Vector3: return a.position if a else (Vie.carref(c.n) - Vector3(c.d.x, 0, c.d.y) * float(c.r) + Vie.droite(c.d) * Vie.VOIE if c.has("n") else Vector3(1e6, 0, 0))
 func _servi() -> void:
 	var n: String = A[k].k; charge = 3 if n == "banque" else mini(charge + 1, 10); k = (k + 1) % NB; ta = 0.0; etat = "route"
 
