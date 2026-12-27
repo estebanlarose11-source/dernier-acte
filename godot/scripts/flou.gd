@@ -49,7 +49,7 @@ func _preparer() -> void:
 	sh = rd.shader_create_from_spirv(b); pipe = rd.compute_pipeline_create(sh); var e := RDSamplerState.new(); e.min_filter = RenderingDevice.SAMPLER_FILTER_LINEAR; e.mag_filter = RenderingDevice.SAMPLER_FILTER_LINEAR; ech = rd.sampler_create(e)
 func _notification(q: int) -> void: if q == NOTIFICATION_PREDELETE and sh.is_valid(): RenderingServer.free_rid(sh); RenderingServer.free_rid(ech)
 func _render_callback(_e: int, d: RenderData) -> void:
-	var f: float = Reglages.v.flou; var t := Time.get_ticks_usec(); var dt := clampf((t - _t) / 1000000.0, 0.004, 0.1); _t = t; if dt_fixe > 0: dt = dt_fixe
+	var f: float = Reglages.v.flou_mvt * 0.5; var t := Time.get_ticks_usec(); var dt := clampf((t - _t) / 1000000.0, 0.004, 0.1); _t = t; if dt_fixe > 0: dt = dt_fixe
 	var S := d.get_render_scene_data(); var ct := S.get_cam_transform(); var vp := S.get_cam_projection() * Projection(ct.affine_inverse()); var M := _avant * vp.inverse(); _avant = vp; var saut := _der.distance_to(ct.origin) > 6.0; _der = ct.origin; if saut: return   # changement de plan : rien à étaler
 	if not pipe.is_valid() or f < 0.03 or Reglages.allege >= 3: return
 	var B: RenderSceneBuffersRD = d.get_render_scene_buffers(); if B == null: return

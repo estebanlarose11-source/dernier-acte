@@ -101,7 +101,7 @@ Messages coupés à l'envoi : fin de « Braquages », branche « Business, Auto 
 ## 9. Finition
 | Point | État |
 |---|---|
-| Flou de mouvement réglable | ✅ |
+| Flou de mouvement : **éteint par défaut** (demande du propriétaire, il y en avait beaucoup trop), réglable | ✅ |
 | Poids de l'arme : inertie, recul, respiration, atterrissage | ✅ |
 | Résolution et effets qui s'adaptent tout seuls | ✅ ; à mesurer sur un vrai PC |
 | Chargement en avance, aucune saccade | ⬜ |

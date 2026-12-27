@@ -43,7 +43,7 @@ Répondre au propriétaire en français simple et court, tutoiement, sans mots t
 
 - **Référence complète** : `docs/CAHIER_DES_CHARGES.md` (état de chaque point, à tenir à jour) et `docs/ARCHITECTURE_VILLE.md`.
 - `scripts/sauvegarde.gd` (autoload `Sauvegarde`) : carrière solo et campagne du gang **séparées**. Ne jamais écrire un fichier de partie ailleurs. Essai : `--sauvegarde`.
-- F10 : panneau de l'hôte (`panneau_hote.gd`). `flou.gd` : flou de mouvement, posé par `Reglages.flouter`. L'arme est portée par des ressorts (`joueur.gd` `_ressorts`) : après un changement, `--mires`.
+- F10 : panneau de l'hôte (`panneau_hote.gd`). `flou.gd` : flou de mouvement, posé par `Reglages.flouter`, **éteint par défaut : le propriétaire n’en veut pas, l’image doit rester nette**. L'arme est portée par des ressorts (`joueur.gd` `_ressorts`) : après un changement, `--mires`.
 - Jouer en ville : `--essaiville[=rue,police,prison,maison,affaires,pages,armes,fourgon,chaleur,reperage,mecano]` ; images : `--jeuville=police,poursuite,viser,fusillade,vitesse,club,cellule,blinde,blindear,blindepris,ronde,cartechaude,observer,atelier --sortie=/tmp/cap`.
 
 **Fait** : douze petits lieux + une petite banque (`agence`) + bijouterie, `tenues.gd` (14 tenues, 9 familles de masques), dix armes, talents, prologue
@@ -86,7 +86,7 @@ Répondre au propriétaire en français simple et court, tutoiement, sans mots t
 - `sh godot/outils/godot.sh 960x540 -- --scenes=planque,plan,tabac_rue,laverie_equipe --sortie=/tmp/cap` : captures (2 à la fois au plus, 4 Go chacune).
 - Autres contrôles sans image : `--siege` (policiers dehors, 12 points), `--murs=banque` ou `--murs=tabac,bar…` (objets et murs qu'on traverse), `--mires` (viseur de chaque arme à l'arrêt, en marchant, en tirant), `--mesure` (temps de calcul). Avec image : `--poids` (ce qui pèse dans l'image), `--ouverture=2,7,12 --sortie=/tmp/film`.
 - **Décor de la banque**, dans l'ordre : `tools/art/decor.py` (Blender), `sans_immeubles.py`, `decoupe.py` (morceaux + maquette des ombres `ombres`). **Rues** : `rue.py` → `assets/decor/rue.glb`, posées par `scripts/rue.gd`. `police_fr.py` : voiture de police française. `secours.py` : textes français des uniformes (une seule fois, sur les images d'origine).
-- **Fluidité** : `reglages.gd` baisse tout seul la résolution interne puis les effets quand une image dépasse 15 ms (réglage « Fluidité automatique ») ; `decor.gd` `_caches()` : ce qui est derrière un mur n'est pas dessiné ; seuls les personnages au soleil ont une ombre portée. Ne pas multiplier les morceaux du décor : chaque morceau coûte un dessin par matière.
+- **Fluidité** : `reglages.gd` coupe tout seul les effets puis baisse la résolution interne (jamais sous 67 %, sinon l’image est floue) quand une image dépasse 15 ms (réglage « Fluidité automatique ») ; `decor.gd` `_caches()` : ce qui est derrière un mur n'est pas dessiné ; seuls les personnages au soleil ont une ombre portée. Ne pas multiplier les morceaux du décor : chaque morceau coûte un dessin par matière.
 - **Meubles et colonnes solides** : `SOLIDES` / `CHAISES` dans `carte.gd`. Nouvel objet au sol : l'y ajouter, puis `--murs`.
 - **Ouverture de la banque** : `scripts/ouverture.gd` (3 plans, une touche la passe ; pas en coop ni dans les essais).
 - Nouvelles répliques : `python3 tools/art/voix.py` puis `--import`. Voix : Supertonic 3 (modèles dans `tools/voix/modeles/`, hors du dépôt), chaque phrase est réécoutée par Parakeet et refaite si elle est mal dite (`--controle`).
