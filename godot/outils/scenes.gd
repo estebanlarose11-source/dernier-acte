@@ -22,8 +22,12 @@ func _ready() -> void:
 		var t0 := Time.get_ticks_msec(); var lieu: String = _lieu(v); var n := 14
 		if lieu == "planque":
 			if ici != "planque" or v in ["titre", "plusieurs"] or j.etat == "titre": j = await main._monter("planque", "titre" if v in ["titre", "plusieurs"] else "planque", {}, true); ici = lieu
+			if v == "titre": Empire.V().journal = [[3, 21.0, "Tabac du Port", "2 480 € en liquide, personne à terre"], [3, 14.0, "Coin des Halles", "Milo a vendu 40 g, 360 €"], [2, 23.0, "Police", "Semée sur les quais après quatre minutes"], [2, 11.0, "Mirko", "Une Clio revendue 640 €"]]; j.menus.titre()
 			if v == "plusieurs": j.menus.plusieurs(); Reseau.parties["192.168.1.20"] = {"n": "Alba", "nj": 2, "v": Reseau.VERSION, "lieu": "planque", "t": 1 << 40}; Reseau.trouvees.emit()
 			elif v == "bilan": j.bureau("bilan", {"lieu": "bijouterie", "ok": true, "why": "Au volant, sans se retourner.", "brut": 184300.0, "part": 21, "cash": 31200.0, "objets": {"bague": 12, "montre_or": 7, "diamants": 4}, "perdu": 0.0, "brade": 0.0, "caution": 0.0, "etoiles": 2, "nouv": 1, "bonus": 22500.0, "pris": [], "notes": ["L’enregistreur est avec toi : aucune image de vous."], "defis": [[true, "Sortir avec plus de 150 000 €"], [false, "Sans un coup de feu, sans un blessé"], [true, "Tous les coffres ouverts (hors annexe)"]], "t": 411.0, "xp": 74.0, "rangs": 1, "points": 2, "promus": ["enclume"]})
+			elif v == "reserve":
+				var E := Empire.V(); C.stock = {"champagne": 46, "produit": 30, "terminal": 14}; for d in Empire.DROGUES: Empire.melanger(E.drogue, d, 1500, 0.7)
+				E.sacs_planque = [1, 2, 3, 4, 5]; _va(j, 9.3, 0.2, 0.0, -0.2)
 			elif v == "talents":
 				C.xp = 1980.0; C.perso = {"patron": {"n": "Patron", "trafic": 460.0, "braquage": 900.0, "conduite": 90.0}}; C.hote_n = "patron"; Reglages.v.pseudo = "Patron"; j.bureau("talents")
 			elif v == "briefing":

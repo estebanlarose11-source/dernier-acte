@@ -124,6 +124,10 @@ func _hangars() -> void:
 	v(await faire("parloir") and Campagne.C.argent == 1000.0 - Geole.MANDAT and int(jv.V.dedans.amis) == 1, "déposer un mandat"); v(Taule.neuve(3).rep > 5.0, "respecté dès l’arrivée"); await faire("parloir"); v(Campagne.C.argent == 1000.0 - Geole.MANDAT, "un seul mandat par jour")
 	jv.V.sac = {"herbe": {"g": 30.0, "pur": 0.6}}; jv.poser(G.lieu_lancer(-1.0), 0); await att(0.2); seed(3); var m: float = Campagne.C.argent; v(await faire("lancer") and Campagne.C.argent > m and jv.V.sac.herbe.g == 10.0, "lancer un colis : %d €" % int(Campagne.C.argent - m)); m = Campagne.C.argent; await faire("lancer"); v(Campagne.C.argent == m, "il faut attendre avant le suivant")
 	jv.V.heure = 23.0; jv.vie.calmer(); v(await fin(func(): return jv.vie.etoiles >= 2, 3000), "resté sous la lumière : la police"); jv.vie.calmer()
+	# ce qui se voit de loin : police après un casse, incendie, armes devant le cordon
+	jv.V.scene = "tabac"; jv.V.scenes = []; jv.V.feu = 1.0; var si: Signaux = jv.signaux; await fin(func(): return si.actifs.size() >= 2, 400); v(jv.V.scenes.size() == 2 and si.actifs.size() == 2, "la police devant le tabac, un incendie en ville : %s" % [jv.V.scenes.map(func(s): return s.nom)])
+	var sc: Dictionary = jv.V.scenes.filter(func(s): return s.k == "braquage")[0]; jv.poser(Vector3(sc.x + 12.0, 0, sc.z + 6.0), 0); await fin(func(): return si.actifs.values().any(func(a): return a.autos.size() > 5), 300); v(si.actifs.values().any(func(a): return a.autos.size() > 5), "de près : voitures, ruban et agents"); jv.vie.calmer(); jv.armes.prendre(0); await att(0.3); v(jv.vie.etoiles >= 2, "une arme devant le cordon"); jv.armes.ranger(); jv.vie.calmer()
+	jv.V.feu = 1e9; jv.V.jour += 1; await att(1.6); v(si.actifs.is_empty() and jv.V.scenes.is_empty(), "le lendemain, tout est parti")
 	jv.aller_en_prison(1); await att(0.2); Campagne.C.argent = 90000.0; jv.liberer(true); await att(0.2); v(jv.piece == null and jv.j.position.distance_to(G.porte().porte) < 4.0, "libéré devant la prison")
 func _magasins() -> void:
 	var V: Dictionary = jv.V; var o: Sorties = jv.sorties; jv.vie.calmer(); jv.vie.dens = 0.0; V.heure = 15.0; jv.ville.regler_heure(15.0); Campagne.C.argent = 3000.0; var K := {}; var pres := {}; var pl: Vector3 = jv.ville.lieux.planque.porte
@@ -478,7 +482,7 @@ func _cartel() -> void:
 # ───── captures
 var _fige_bagarre := {}
 func _vue(n: String) -> void:
-	var h: float = {"nuit": 23.6, "file": 23.7, "club": 23.8, "techno": 1.0, "cellule": 15.0, "cour": 15.0, "blinde": 10.0, "blindear": 11.0, "blindepris": 15.0, "bureau": 2.0, "plateau": 2.0, "relais": 2.0, "bureaujour": 11.0, "zinc": 21.0, "billard": 21.0, "flech": 21.0, "chemist": 3.0, "geolenuit": 22.6, "geolemur": 22.6, "geolehaut": 18.6}.get(n, 16.5); var x: Dictionary = {"V": {"heure": h, "vu": {"rue": 1, "volant": 1, "maison": 1, "taule": 1, "bureaux": 1, "oreille": 1}}}; seed(4)
+	var h: float = {"nuit": 23.6, "file": 23.7, "club": 23.8, "techno": 1.0, "cellule": 15.0, "cour": 15.0, "blinde": 10.0, "blindear": 11.0, "blindepris": 15.0, "bureau": 2.0, "plateau": 2.0, "relais": 2.0, "bureaujour": 11.0, "zinc": 21.0, "billard": 21.0, "flech": 21.0, "chemist": 3.0, "geolenuit": 22.6, "geolemur": 22.6, "geolehaut": 18.6, "gyros": 22.5}.get(n, 16.5); var x: Dictionary = {"V": {"heure": h, "vu": {"rue": 1, "volant": 1, "maison": 1, "taule": 1, "bureaux": 1, "oreille": 1}}}; seed(4)
 	match n:
 		"rue": x.ou = "bijouterie"
 		"volant", "police", "poursuite", "vitesse", "nuit", "blinde", "blindear", "blindepris", "ronde", "observer", "atelier", "cartechaude", "twingo", "foule", "bagarre", "poings", "skate", "tir", "coin_bande", "coin_feu", "attaque", "suivi", "rdv", "clan", "cartel", "protege", "drive", "drivevise", "riposte", "crevee": x.ou = "planque"
@@ -527,9 +531,12 @@ func _vue(n: String) -> void:
 		"file": var q: Array = jv.place_de("neon"); jv.poser(q[0] + (jv.ville.lieux.neon.dir as Vector3) * 5.0, q[1] + PI + 0.5)
 		"club", "techno", "velvet", "docks", "epaves", "vip", "descente", "danser", "bar": jv.bat = jv.ville.lieux.neon; _soiree(n)
 		"acces": jv.V.acces = {"codes": 3, "dossiers": 1, "freq": 1}; jv.V.chantages = {"credit": {"x": 4400.0, "jour": 4, "fois": 3, "ras": 0.0}}; jv.ouvrir("acces"); await att(0.4)
+		"fumee", "gyros":
+			var o1: Dictionary = jv.ville.lieux.planque; jv.V.feu = 1e9; jv.V.scenes = []; var dd: Vector3 = jv.ville.lieux.neon.porte - o1.porte; dd = Vector3(1, 0, 0) if absf(dd.x) > absf(dd.z) else Vector3(0, 0, 1)
+			var cen := Vector3(Ville.OX + roundf((o1.porte.x - Ville.OX) / Ville.PX) * Ville.PX, 0, Ville.OZ + roundf((o1.porte.z - Ville.OZ) / Ville.PZ) * Ville.PZ); jv.poser(cen, atan2(-dd.x, -dd.z)); Signaux.ajouter("feu", cen + dd * 330 + Vector3(25, 0, 25), "Incendie"); Signaux.ajouter("braquage", cen + dd * 110, "Police"); jv.j.lacet = atan2(dd.x, dd.z); jv.j.cap = jv.j.lacet; await att(2.0)
 		"geole", "geolenuit", "geolemur", "geolehaut":
 			var G: Geole = jv.geole; jv.poser(G.monde(Vector3(-9.0, 0, G.Z + 17.0)), PI / 2 + 0.28); jv.hud.carton.t = 0.0
-			if n == "geolemur": jv.poser(G.lieu_lancer(1.0) + Vector3(0, 0, 0), 0); jv.j.lacet = 0.6; G.t = 0.0; for i in 200: G.t += 0.1; if absf(G.balaye(1.0) - 34.0) < 2.0: break
+			if n == "geolemur": jv.poser(G.lieu_lancer(1.0) + Vector3(0, 0, 0), 0); jv.j.lacet = 0.6 + PI; jv.j.cap = jv.j.lacet; G.t = 0.0; for i in 200: G.t += 0.1; if absf(G.balaye(1.0) - 34.0) < 2.0: break
 			if n == "geolehaut": jv.hud.affiche = false; var c := Camera3D.new(); jv.add_child(c); c.far = 2600; c.global_position = G.monde(Vector3(74, 42, 108)); c.look_at(G.monde(Vector3(0, 2, 0))); jv.set_meta("camx", c)
 			await att(0.6); if jv.has_meta("camx"): jv.get_meta("camx").make_current()
 		"zinc", "billard", "flech", "vol", "soin", "chemist":

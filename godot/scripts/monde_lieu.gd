@@ -187,10 +187,16 @@ func _gilet(p: Vector3, m: Material, A: Node3D) -> void:
 	for x: float in [-0.10, 0.0, 0.10]: _cube(Vector3(0.085, 0.13, 0.035), p + Vector3(x, -0.10, 0.06), m, A); _cube(Vector3(0.05, 0.02, 0.04), p + Vector3(x, -0.045, 0.062), noir, A)
 	for y: float in [0.04, 0.09]: _cube(Vector3(0.28, 0.012, 0.012), p + Vector3(0, y, 0.048), noir, A)
 var _sig2 := ""
+var _tas: StaticBody3D
+func _obstacle(a: Vector3, b: Vector3) -> void: var c := CollisionShape3D.new(); var f := BoxShape3D.new(); f.size = b - a; c.shape = f; c.position = (a + b) / 2; _tas.add_child(c)
+func _ballot(p: Vector3, c: Color) -> void:
+	var g := Node3D.new(); g.position = p; g.rotation.y = 0.04 * (int(p.z * 13) % 3 - 1); amen.add_child(g); planche.append(g); var m := _mat(Color(0.30, 0.22, 0.13), 0.35); m.clearcoat_enabled = true; m.clearcoat = 0.7; _cube(Vector3(0.42, 0.22, 0.56), Vector3.ZERO, m, g)
+	for z: float in [-0.14, 0.14]: _cube(Vector3(0.426, 0.226, 0.05), Vector3(0, 0, z), _mat(Color(0.55, 0.42, 0.25), 0.4), g)
+	_cube(Vector3(0.18, 0.004, 0.12), Vector3(0, 0.113, 0), _mat(c, 0.7), g); _cube(Vector3(0.004, 0.10, 0.16), Vector3(-0.213, 0, 0), _mat(c, 0.7), g)
 func _planque(dt: float) -> void:
 	amenager(); var C: Dictionary = Campagne.C; var ou: Array = S.get("ouvert", [])
 	for q in portesC: q[0].rotation.y = lerpf(q[0].rotation.y, -2.0 if "argent" in ou else -0.95, 1 - exp(-dt * 4))
-	var sg := "%s%s%d%s%s" % [_niv, C.stock, int(C.argent), C.equipe, str(C.plan) + C.cible]; if sg == _sig2: return
+	var sg := "%s%s%d%s%s" % [_niv, C.stock, int(C.argent), C.equipe, str(C.plan) + C.cible + str(Empire.V().drogue) + str(Empire.V().sacs_planque.size())]; if sg == _sig2: return
 	_sig2 = sg
 	for c in planche: if is_instance_valid(c): c.queue_free()
 	planche.clear()
@@ -208,7 +214,22 @@ func _planque(dt: float) -> void:
 	for i in mini(L2.size(), pr * rg * 2):
 		var r := i / (pr * 2); var c := i % pr; var pf := i / pr % 2; var o := pose("l_" + L2[i], b.x + ((c + 0.5) / pr - 0.5) * W, b.y + 0.42 + r * 0.30 + 0.05 + 0.012 * pf, b.z - 0.10 + pf * 0.16, PI, amen); planche.append(o)
 	for i in mini(12, int(C.stock.get("lingot", 0))): planche.append(pose("lingot", b.x - 0.28 + (i % 3) * 0.28, b.y + 0.02 + (i / 3) * 0.07, b.z - 0.45, PI / 2, amen))
-	for i in mini(10, ceili(Campagne.marchandises() / 5.0)): planche.append(pose("caisse", 6.2 + (i % 2) * 0.72, 0.0 + (i / 4) * 0.5, 2.0 + (i / 2 % 2) * 0.7, 0.2 * (i % 3), amen))
+	# la marchandise s'entasse : la pile grimpe, puis déborde vers la porte du garage
+	var nm := mini(24, ceili(Campagne.marchandises() / 4.0))
+	for i in nm: planche.append(pose("caisse", 5.75 + (i % 2) * 0.74, (i / 6) * 0.5, 1.7 + (i / 2 % 3) * 0.72, 0.13 * ((i * 7) % 3 - 1), amen))
+	# la drogue : des ballots filmés, une couleur par produit, sur une palette
+	var V := Empire.V(); var nb2 := 0
+	for d in Empire.DROGUES:
+		if not V.drogue.has(d): continue
+		for i in mini(12, ceili(float(V.drogue[d].g) / (float(Empire.DROGUES[d].caisse) * 0.35))): if nb2 < 24: _ballot(Vector3(12.55 - (nb2 % 2) * 0.46, 0.24 + (nb2 / 8) * 0.24, 2.6 + (nb2 / 2 % 4) * 0.62), Color(Empire.DROGUES[d].coul)); nb2 += 1
+	if nb2: var bo := _mat(Color(0.42, 0.29, 0.17), 0.9); for x: float in [12.0, 12.32, 12.64]: planche.append(_cube(Vector3(0.24, 0.03, 2.7), Vector3(x, 0.105, 3.53), bo, amen))
+	if nb2: for z: float in [2.3, 3.53, 4.76]: planche.append(_cube(Vector3(0.95, 0.09, 0.12), Vector3(12.32, 0.045, z), _mat(Color(0.36, 0.25, 0.15), 0.9), amen))
+	for i in mini(8, V.sacs_planque.size()): planche.append(pose("sac", 0.35 - (i % 2) * 0.5, 0.02 + (i / 4) * 0.28, 5.5 - (i / 2 % 2) * 0.5, 0.4 * i, amen))
+	# ce qui est posé arrête le joueur
+	if is_instance_valid(_tas): _tas.queue_free()
+	_tas = StaticBody3D.new(); _tas.collision_layer = 1; add_child(_tas)
+	if nm: _obstacle(Vector3(5.36, 0, 1.33), Vector3(6.85, 0.5 * ceilf(nm / 6.0), 1.33 + 0.74 * ceilf(mini(nm, 6) / 2.0)))
+	if nb2: _obstacle(Vector3(11.85, 0, 2.2), Vector3(12.85, 0.9, 4.85))
 	_tableaux(C)
 func _papier(x: float, y: float, w: float, h: float, titre: String, txt: String, c: Color, rot := 0.0) -> void:
 	var g := Node3D.new(); g.position = Vector3(x, y, -5.915); g.rotation.z = rot; amen.add_child(g); planche.append(g); var m := _mat(c, 0.9); m.emission_enabled = true; m.emission = c; m.emission_energy_multiplier = 0.10; _cube(Vector3(w, h, 0.004), Vector3.ZERO, m, g); _cube(Vector3(0.022, 0.022, 0.022), Vector3(0, h / 2 - 0.03, 0.01), _mat(Color(0.75, 0.08, 0.06), 0.3), g)

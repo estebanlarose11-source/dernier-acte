@@ -19,11 +19,15 @@ static func charger() -> void:
 		for i in N: a.position_track_insert_key(p, c.dur * i / (N - 1), Vector3(0, c.p[i * 3 + 1], 0))
 		biblio.add_animation(n, a)
 
+static var _sc := {}
+static func scene(m: String) -> PackedScene:   # gardée en mémoire : sans ça, le disque est relu à chaque passant
+	if not _sc.has(m): _sc[m] = load("res://assets/persos/%s.glb" % m)
+	return _sc[m]
 var modele := ""
 var vu := {}                   # la dernière pose : ce qu'un ami doit voir chez lui
 func _init(m: String) -> void:
 	modele = m; charger()
-	var s: Node3D = load("res://assets/persos/%s.glb" % modele).instantiate(); add_child(s)
+	var s: Node3D = scene(modele).instantiate(); add_child(s)
 	sq = s.find_children("*", "Skeleton3D", true, false)[0]; sq.name = "S"
 	for mi: MeshInstance3D in s.find_children("*", "MeshInstance3D", true, false): mi.layers = 2
 	ap = AnimationPlayer.new(); add_child(ap); ap.root_node = ap.get_path_to(sq.get_parent()) if false else NodePath("../" + str(get_path_to(sq.get_parent())))

@@ -104,6 +104,10 @@ func importer(p: String, forcer := false) -> String:
 func noter(t: String) -> void:
 	if slot != "gang" or gang.is_empty(): return
 	gang.journal.push_front([Time.get_unix_time_from_system(), t]); if gang.journal.size() > 120: gang.journal.resize(120)
+func dernier(n := 6) -> Array:   # à l'écran titre : [date, texte, gang ?], sans ouvrir la campagne
+	var d = en_gang(); if d != null and d.get("journal", []): return d.journal.slice(0, n).map(func(q): return [date(q[0]), q[1], true])
+	var V = Campagne.C.get("ville", {}); if not V is Dictionary or not V.get("journal", []): return []
+	return V.journal.slice(0, n).map(func(q): return ["%s, %d h" % [Empire.jour_nom(q[0]), int(q[1])], "%s : %s" % [q[2], q[3]], false])
 func journal(n := 8) -> Array:   # [[date, texte]…]
 	var J: Array = gang.get("journal", []) if slot == "gang" else []
 	if J: return J.slice(0, n).map(func(q): return [date(q[0]), q[1]])

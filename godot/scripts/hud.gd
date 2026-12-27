@@ -65,16 +65,14 @@ func _tx(f: Font, x: float, y: float, v: String, z: int, c := IVOIRE, al := 0, w
 	if ombre: draw_string_outline(f, Vector2(x, y), v, HORIZONTAL_ALIGNMENT_LEFT, -1, z, maxi(4, z / 5), Color(0, 0, 0, 0.55 * c.a))
 	draw_string(f, Vector2(x, y), v, HORIZONTAL_ALIGNMENT_LEFT, -1, z, c); return l
 func _barre(x: float, y: float, w: float, h: float, v: float, c: Color) -> void: draw_rect(Rect2(x, y, w, h), Color(0, 0, 0, 0.55)); draw_rect(Rect2(x, y, w * clampf(v, 0, 1), h), c)
-func _bloc(x: float, y: float, w: float, h: float, al := 1.0) -> void: draw_rect(Rect2(x, y, w, h), Color(NUIT, NUIT.a * al))
+func _bloc(x: float, y: float, w: float, h: float, al := 1.0) -> void: Cadre.boite(self, x, y, w, h, minf(1.0, al))
 
 func _draw() -> void:
 	if not s or not affiche or S.fin != null: return
 	var W := size.x; var H := size.y; var p: Dictionary = S.pl; var M := 48.0
 	# voiles sombres derrière les textes, pour les lire même devant le marbre blanc
 	if not voile: voile = Hud._voile()
-	draw_texture_rect(voile, Rect2(-420, -330, 1240, 860), false, Color(0, 0, 0, 0.62)); draw_texture_rect(voile, Rect2(W / 2 - 330, -190, 660, 400), false, Color(0, 0, 0, 0.55))
-	if S.masque: draw_texture_rect(voile, Rect2(W - 700, -300, 1100, 900), false, Color(0, 0, 0, 0.6)); draw_texture_rect(voile, Rect2(-420, H - 330, 1240, 640), false, Color(0, 0, 0, 0.62))
-	draw_texture_rect(voile, Rect2(W - 620, H - 300, 940, 560), false, Color(0, 0, 0, 0.6))
+	if S.masque and not s is Casse and not s is Repaire: draw_texture_rect(voile, Rect2(W - 700, -300, 1100, 900), false, Color(0, 0, 0, 0.5)); draw_texture_rect(voile, Rect2(-420, H - 330, 1240, 640), false, Color(0, 0, 0, 0.5))
 	# vignette rouge des blessures
 	var bl := clampf((1 - p.hp / 100.0) * 0.75 + coup * 0.35, 0, 0.9)
 	if bl > 0.02: for i in 14: var e := i * 9.0; draw_rect(Rect2(e, e, W - 2 * e, H - 2 * e), Color(0.45, 0.02, 0.02, bl * (1 - i / 14.0) * 0.5), false, 10)
@@ -93,7 +91,7 @@ func _draw() -> void:
 		elif not j.vise: draw_circle(c, 2.6, Color(1, 1, 1, 0.8))
 	if touche_ > 0: var cc := Color(1, 0.3, 0.2, touche_) if touche_k == "tete" else Color(1, 1, 1, touche_); for qq: Vector2 in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]: draw_line(c + qq * 9, c + qq * 18, cc, 3)
 	if act != null and (S.dlg == null or Reseau.a_plusieurs()):
-		var w: float = T2.get_string_size(act.txt, 0, -1, 24).x + 74; var x := W / 2 - w / 2; y = H * 0.62; _bloc(x, y, w, 46); draw_rect(Rect2(x, y, w * tenu, 46), Color(OR, 0.35)); draw_rect(Rect2(x + 10, y + 9, 28, 28), IVOIRE, true); _tx(T2, x + 24, y + 31, act.get("k", "E"), 23, Color("10131f"), 1, -1, false); _tx(T2, x + 52, y + 31, act.txt, 24, IVOIRE, 0, -1, false)
+		var w: float = T2.get_string_size(act.txt, 0, -1, 24).x + 74; var x := W / 2 - w / 2; y = H * 0.62; _bloc(x, y, w, 46); draw_rect(Rect2(x + 2, y + 2, (w - 4) * tenu, 42), Color(OR, 0.35)); draw_rect(Rect2(x + 10, y + 9, 28, 28), IVOIRE, true); _tx(T2, x + 24, y + 31, act.get("k", "E"), 23, Color("10131f"), 1, -1, false); _tx(T2, x + 52, y + 31, act.txt, 24, IVOIRE, 0, -1, false)
 	if p.get("pris", false): var L: Array = s.joueurs(); _tx(T1, W / 2, H * 0.20, "Arrêté", 60, ROUGE, 1); _tx(T3, W / 2, H * 0.20 + 40, "Tu suis %s. Il faut qu’il s’en sorte pour deux." % L[0].n if L else "", 25, IVOIRE, 1)
 	elif p.down > 0: _tx(T1, W / 2, H * 0.44, "À terre", 66, ROUGE, 1); _tx(T3, W / 2, H * 0.44 + 42, "Tes amis peuvent te relever avec E. Encore %d s." % ceili(p.down) if s.debout().size() else ("Un équipier arrive. Tiens encore %d s." if s.ok().size() else "Tu es seul. Encore %d s.") % ceili(p.down), 26, IVOIRE, 1)
 	if S.sniper > 0.3: _tx(T2, W / 2, H * 0.36, "SNIPER : quitte la fenêtre", 30, ROUGE.lerp(Color.WHITE, 0.5 + 0.5 * sin(t * 20)), 1)
@@ -106,8 +104,8 @@ func _draw() -> void:
 	if dit and S.dlg == null:
 		var o: float = minf(1, dit.l * 2); var lg := 1000.0; var ts := T3.get_multiline_string_size(dit.txt, HORIZONTAL_ALIGNMENT_CENTER, lg, 27); y = H - M - ts.y - 30; _bloc(W / 2 - minf(lg, ts.x) / 2 - 26, y - 38, minf(lg, ts.x) + 52, ts.y + 58, o * 0.8); _tx(T4, W / 2, y, dit.who, 25, Color(OR, o), 1); draw_multiline_string(T3, Vector2(W / 2 - lg / 2, y + 32), dit.txt, HORIZONTAL_ALIGNMENT_CENTER, lg, 27, -1, Color(IVOIRE, o))
 	if conseil and S.dlg == null:
-		var ow: float = clampf(minf(conseil.l, (9.0 - conseil.l) * 2.0), 0, 1); var tw := T2.get_multiline_string_size(conseil.txt, HORIZONTAL_ALIGNMENT_CENTER, 780, 28); var cy := H * 0.60; draw_rect(Rect2(W / 2 - 420, cy, 840, tw.y + 66), Color(0.03, 0.04, 0.08, 0.78 * ow)); draw_rect(Rect2(W / 2 - 420, cy, 840, 3), Color(OR, ow))
-		_tx(T4, W / 2, cy + 36, "Conseil", 25, Color(OR, ow), 1); draw_multiline_string(T2, Vector2(W / 2 - 390, cy + 72), conseil.txt, HORIZONTAL_ALIGNMENT_CENTER, 780, 28, -1, Color(IVOIRE, ow))
+		var ow: float = clampf(minf(conseil.l, (9.0 - conseil.l) * 2.0), 0, 1); var tw := T2.get_multiline_string_size(conseil.txt, HORIZONTAL_ALIGNMENT_CENTER, 780, 28); var cy := H * 0.60; Cadre.boite(self, W / 2 - 420, cy, 840, tw.y + 72, ow); Cadre.tete(self, W / 2 - 420, cy, 840, ow)
+		_tx(T2, W / 2 - 398, cy + 31, "CONSEIL", 24, Color(1, 1, 1, ow)); draw_multiline_string(T2, Vector2(W / 2 - 390, cy + 76), conseil.txt, HORIZONTAL_ALIGNMENT_CENTER, 780, 28, -1, Color(IVOIRE, ow))
 	if S.dlg != null: _dialogue(W, H)
 	if carton.t > 0:
 		var o: float = clampf(carton.t, 0, 1) * clampf((5 - carton.t) * 2, 0, 1); draw_rect(Rect2(0, H * 0.30, W, 250), Color(0.01, 0.015, 0.03, 0.55 * o)); _tx(T4, W / 2, H * 0.30 + 66, carton.h, 38, Color(OR, o), 1); _tx(T1, W / 2, H * 0.30 + 156, carton.n, 96, Color(IVOIRE, o), 1, W - 200); _tx(T3, W / 2, H * 0.30 + 208, carton.s, 28, Color(IVOIRE, o * 0.85), 1)
@@ -124,6 +122,10 @@ func _amis(W: float, M: float, y: float) -> float:
 		_tx(T2, W - M, y, q.n, 21, c, 2); _tx(T3, W - M - 158, y, t2, 18, Color(c, c.a * 0.85), 2); if not q.pris: _barre(W - M - 130, y + 6, 130, 4, q.hp / 100.0, c)
 		y += 33
 	return y + 6
+func _panneau_objectifs(M: float, t0: String) -> void:   # en haut à gauche : où l'on est, ce qu'il reste à faire
+	var h := 0.0; var w := T1.get_string_size(t0, 0, -1, 28).x
+	for o in s.objectifs(): if not (o.sec and o.ok): h += 27.0 if o.sec else 31.0; w = maxf(w, 24 + (T3 if o.sec else T2).get_string_size(o.t, 0, -1, 19 if o.sec else 22).x)
+	_bloc(M - 18, 28, w + 40, 58 + h + (6 if h else 0)); Cadre.tete(self, M - 18, 28, w + 40); _tx(T1, M, 59, t0, 28, OR, 0, -1, false); _objectifs(M, 98)
 func _objectifs(M: float, y: float) -> float:
 	for o in s.objectifs():
 		if o.sec and o.ok: continue
@@ -173,15 +175,16 @@ func _banque(W: float, H: float, M: float) -> void:
 		if S.porte >= 1: _tx(T1, M + 280, H - M - 6, "%s M€" % Braquage.nb(s.somme(S.quai) + s.somme(S.ch)), 44, OR); _tx(T3, M + 280, H - M + 18, "à l’abri  ·  %d pièces  ·  %d bidons" % [S.pieces, S.bidons], 18, Color(IVOIRE, 0.8))
 func _sante(W: float, H: float, M: float) -> void:
 	var p: Dictionary = S.pl
-	# santé, arme
-	var a: Dictionary = Donnees.arme(j.arme); var mu: Array = j.mun[j.arme]; var bx := W - M - 270
-	if j.dehors() and p.sac <= 0: _tx(T1, W - M - 76, H - M - 34, str(mu[0]), 62, ROUGE if mu[0] <= a.mag * 0.2 else IVOIRE, 2); _tx(T2, W - M, H - M - 34, str(mu[1]), 28, Color(IVOIRE, 0.75), 2); _tx(T3, W - M, H - M - 92, a.n, 20, Color(IVOIRE, 0.85), 2)
-	elif p.sac > 0: _tx(T1, W - M, H - M - 44, "Sac d’or" if p.sac >= 1.9 else "Sac de billets", 34, OR, 2); _tx(T3, W - M, H - M - 18, "G pour le lancer", 20, IVOIRE, 2)
-	_barre(bx, H - M - 8, 270, 9, p.hp / 100, ROUGE if p.hp < 35 else IVOIRE); _barre(bx, H - M + 7, 270, 5, p.arm / 100, Color("7fa6d9"))
+	# santé et arme, dans leur cadre
+	var a: Dictionary = Donnees.arme(j.arme); var mu: Array = j.mun[j.arme]; var x := W - M - 270.0; var y := H - M - 152.0; _bloc(x, y, 270, 160)
+	if j.dehors() and p.sac <= 0: Cadre.icone(self, "arme", x + 18, y + 8, 58, Color("d5dbe0")); _tx(T1, x + 196, y + 60, str(mu[0]), 50, ROUGE if mu[0] <= a.mag * 0.2 else IVOIRE, 2, -1, false); _tx(T2, x + 250, y + 60, str(mu[1]), 25, Color(IVOIRE, 0.75), 2, -1, false); _tx(T3, x + 22, y + 88, a.n, 20, Color(IVOIRE, 0.85), 0, 230, false)
+	elif p.sac > 0: _tx(T1, x + 22, y + 48, "Sac d’or" if p.sac >= 1.9 else "Sac de billets", 30, OR, 0, 230, false); _tx(T3, x + 22, y + 80, "G pour le lancer", 20, IVOIRE, 0, -1, false)
+	else: Cadre.icone(self, "arme", x + 18, y + 8, 58, Color(1, 1, 1, 0.35)); _tx(T3, x + 92, y + 44, "Arme rangée", 20, Color(IVOIRE, 0.7), 0, -1, false)
+	Cadre.jauge(self, "coeur", x + 18, y + 98, 200, p.hp / 100.0, Cadre.VIE); Cadre.jauge(self, "gilet", x + 18, y + 126, 200, p.arm / 100.0, Cadre.GILET)
 
 ## petits lieux : l'alerte en haut, l'équipe à droite, le sac en bas à gauche
 func _casse(W: float, H: float, M: float) -> void:
-	_tx(T1, M, 74, s.L.n, 30, OR); _objectifs(M, 108); var N: Dictionary = s.N
+	_panneau_objectifs(M, s.L.n); var N: Dictionary = s.N; _bloc(W / 2 - 215, 26, 430, 128 if not S.masque and S.susp <= 1 and (S.video or S.siege) else 132)
 	if not S.masque:
 		_tx(T3, W / 2, 56, "Visage découvert" if s.opt.arr == "client" else "Personne ne t’a vu", 21, Color(IVOIRE, 0.85), 1)
 		if S.susp > 1: _tx(T2, W / 2, 92, "On t’observe" if S.vu > 0 else "Soupçons", 22, ROUGE if S.vu > 0 else IVOIRE, 1); _barre(W / 2 - 110, 104, 220, 7, S.susp / 100, ROUGE if S.susp > 60 else OR)
@@ -215,11 +218,11 @@ func _casse(W: float, H: float, M: float) -> void:
 	var k0 := M
 	for q in [["fumigene", "X", "fumigène"], ["brouilleur", "B", "brouilleur"], ["explosif", "E", "charge"]]: var n: int = S.pl.conso.get(q[0], 0); if n > 0: draw_rect(Rect2(k0, H - M - 132, 28, 28), Color(IVOIRE, 0.9), true); _tx(T2, k0 + 14, H - M - 111, q[1], 21, Color("10131f"), 1, -1, false); _tx(T3, k0 + 36, H - M - 112, "%d %s%s" % [n, q[2], "s" if n > 1 else ""], 19, Color(IVOIRE, 0.85)); k0 += 175
 	if S.brou > 0: _tx(T2, W / 2, 172, "Brouilleur : %d s" % ceili(S.brou), 21, Color("a9d2ff"), 1)
-	var cap: float = s.sac_max(); y = H - M; var pl_: bool = S.pl.sacP > cap - 0.5; _tx(T1, M, y - 34, Campagne.eur(s.valeur_sac()), 46, OR); _barre(M, y - 18, 300, 9, S.pl.sacP / cap, ROUGE if pl_ else IVOIRE); _tx(T3, M, y + 14, "Sac  %s / %d kg" % [str(snappedf(S.pl.sacP, 0.1)).replace(".", ",").trim_suffix(",0"), int(cap)] + ("   ·   plein" if pl_ else ""), 20, ROUGE if pl_ else Color(IVOIRE, 0.85))
+	var cap: float = s.sac_max(); y = H - M; var pl_: bool = S.pl.sacP > cap - 0.5; _bloc(M - 18, y - 84, 336, 112); _tx(T1, M, y - 34, Campagne.eur(s.valeur_sac()), 46, OR); _barre(M, y - 18, 300, 9, S.pl.sacP / cap, ROUGE if pl_ else IVOIRE); _tx(T3, M, y + 14, "Sac  %s / %d kg" % [str(snappedf(S.pl.sacP, 0.1)).replace(".", ",").trim_suffix(",0"), int(cap)] + ("   ·   plein" if pl_ else ""), 20, ROUGE if pl_ else Color(IVOIRE, 0.85))
 	if S.chP: _tx(T3, M + 340, y + 14, "Dans la voiture : %d sac%s, %s" % [S.chP, "s" if S.chP > 1 else "", Campagne.eur(S.chC + Casse._cote(S.chO))], 20, Color(OR, 0.95))
 func _planque(W: float, H: float, M: float) -> void:
-	_tx(T1, M, 74, "La planque", 30, OR); _objectifs(M, 108); var C: Dictionary = Campagne.C; var cap := Campagne.val("coffre")
-	_tx(T1, W - M, 84, Campagne.gros(C.argent), 54, OR, 2); _barre(W - M - 260, 102, 260, 6, C.argent / cap, OR); _tx(T3, W - M, 132, "Coffre-fort : %s" % Campagne.AM.coffre.lv[Campagne.niv("coffre")][2], 19, Color(IVOIRE, 0.8), 2)
+	_panneau_objectifs(M, "La planque"); var C: Dictionary = Campagne.C; var cap := Campagne.val("coffre")
+	_bloc(W - M - 280, 28, 298, 116 + (32 if Campagne.pieces() else 0)); _tx(T1, W - M, 84, Campagne.gros(C.argent), 54, OR, 2); _barre(W - M - 260, 102, 260, 6, C.argent / cap, OR); _tx(T3, W - M, 132, "Coffre-fort : %s" % Campagne.AM.coffre.lv[Campagne.niv("coffre")][2], 19, Color(IVOIRE, 0.8), 2)
 	var n := Campagne.pieces(); if n: _tx(T2, W - M, 164, "%d bijou%s  ·  environ %s" % [n, "x" if n > 1 else "", Campagne.gros(Campagne.valeur() - Campagne.valeur("divers"))], 21, IVOIRE, 2)
 	if Reseau.actif():
 		var y := 206.0; _tx(T2, W - M, y, "Partie à plusieurs : %d sur 3" % (1 + Reseau.amis.size()), 23, OR, 2); y += 30

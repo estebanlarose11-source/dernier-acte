@@ -355,7 +355,7 @@ func options() -> Dictionary:
 func encaisser(res: Dictionary) -> Dictionary:
 	if Reseau.role != "invite" and Ville.LIEUX.has(res.lieu): Empire.chauffer(Ville.quartier_de(res.lieu), 12.0 if res.get("propre", false) else (30.0 if res.get("bruit", false) else 20.0))
 	var B := {"lieu": res.lieu, "ok": res.ok, "why": res.get("why", ""), "brut": 0.0, "part": 0, "cash": 0.0, "objets": {}, "perdu": 0.0, "brade": 0.0, "caution": 0.0, "etoiles": int(res.get("etoiles", 0)), "nouv": 0, "bonus": 0.0, "pris": res.get("pris", []), "notes": res.get("notes", []), "xp": 0.0, "rangs": 0, "points": 0, "promus": []}
-	var l: String = res.lieu; C.jour += 1; C.nego = false
+	var l: String = res.lieu; C.jour += 1; C.nego = false; if not res.get("propre", false) and Ville.LIEUX.has(l) and Reseau.role != "invite": Empire.V().scene = l   # la police reste devant quelques heures (Signaux)
 	for f in C.cours: C.cours[f] = clampf(C.cours[f] + randf_range(-0.16, 0.16) + (1.0 - C.cours[f]) * 0.35, 0.72, 1.35)
 	for id in C.prison.keys(): C.prison[id] -= 1; if C.prison[id] <= 0: C.prison.erase(id)
 	for id in B.pris: C.prison[id] = 3; for m in C.equipe: if C.equipe[m] == id: C.equipe[m] = ""

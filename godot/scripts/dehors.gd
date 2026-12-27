@@ -51,10 +51,17 @@ static func mouille(x: float, z: float) -> bool: return not dedans(x, z) and sol
 
 func _init(ville: Ville) -> void: v = ville; charger(); name = "Dehors"
 func _ready() -> void: _terrain(); _routes(); _arbres(); _lieux()
+## les cours des lieux : [lieu, décalage x, z, demi-largeurs, couleur, dalle]. Ni herbe ni blé dessus.
+const COURS := [["ferme", 26, 20, 34, 22, Color(0.135, 0.112, 0.084), 0], ["ferme", -10, -26, 26, 26, Color(0.125, 0.104, 0.078), 0], ["ferme", -61, -7, 20, 36, Color(0.10, 0.068, 0.046), 0],
+	["piste", 0, -29, 118, 16, Color(0.25, 0.225, 0.185), 0], ["usine", 0, 0, 73, 58, Color(0.86, 0.90, 0.95), 1], ["casse", 0, 8, 46, 36, Color(0.17, 0.15, 0.13), 0], ["station", 0, -14, 26, 18, Color(0.86, 0.90, 0.95), 1], ["port", 0, 4, 44, 30, Color(0.26, 0.245, 0.22), 0], ["piste", 0, 0, 260, 11, Color(0.2, 0.2, 0.2), 0]]
+static func _cours(k: int) -> PackedVector4Array:
+	var L := PackedVector4Array(); L.resize(12)
+	for i in COURS.size(): var q: Array = COURS[i]; var s: Array = D.sites[q[0]]; L[i] = Vector4(s[0] + q[1], s[2] + q[2], q[3], q[4]) if k == 0 else Vector4(q[5].r, q[5].g, q[5].b, q[6])
+	return L
 var msol := ShaderMaterial.new()
 func _terrain() -> void:
 	var im := Image.create_from_data(NX, NZ, false, Image.FORMAT_RF, H.to_byte_array()); var th := ImageTexture.create_from_image(im); msol.shader = load("res://shaders/campagne_sol.gdshader"); var tc: Texture2D = load("res://assets/ville/tex/campagne_sol.webp")
-	for q in [["hauteurs", th], ["couleur", tc], ["herbe", load("res://assets/ville/tex/s_herbe.webp")], ["herbe_n", load("res://assets/ville/tex/s_herbe_n.webp")], ["gravier", load("res://assets/ville/tex/s_gravier.webp")]]: msol.set_shader_parameter(q[0], q[1])
+	for q in [["hauteurs", th], ["couleur", tc], ["herbe", load("res://assets/ville/tex/s_herbe.webp")], ["herbe_n", load("res://assets/ville/tex/s_herbe_n.webp")], ["gravier", load("res://assets/ville/tex/s_gravier.webp")], ["dalle", load("res://assets/tex/beton_sol.webp")], ["cours", _cours(0)], ["cours_t", _cours(1)]]: msol.set_shader_parameter(q[0], q[1])
 	var pm := PlaneMesh.new(); pm.size = Vector2(256, 256); pm.subdivide_width = 31; pm.subdivide_depth = 31
 	for i in 20: for j in 15:
 		var c := Vector3(X0 + 128 + i * 256, 0, Z0 + 128 + j * 256); if absf(c.x) + 128 < Ville.HX + 37 and c.z - 128 > Ville.OZ - 33 and c.z + 128 < Ville.ZS + 33: continue
@@ -69,7 +76,7 @@ func _terrain() -> void:
 	for k in 7: var a := k * TAU / 7; var o := Vector3(cos(a), 0, sin(a)) * 0.16; var l := Vector3(-sin(a), 0, cos(a)) * 0.022; var s := Vector3(cos(a * 2.3) * 0.12, 0.34 + 0.12 * sin(k * 2.1), sin(a * 2.3) * 0.12); for q in [[o - l, 0.0], [o + l, 0.0], [o + s, 1.0]]: st.set_uv(Vector2(0, q[1])); st.set_normal(Vector3.UP); st.add_vertex(q[0])
 	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = st.commit(); mm.instance_count = 9000 if Reglages.v.q > 0 else 5000; var g := RandomNumberGenerator.new(); g.seed = 4
 	for i in mm.instance_count: mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, g.randf() * TAU).scaled(Vector3.ONE * g.randf_range(0.7, 1.5)), Vector3(g.randf_range(0, 56), 0, g.randf_range(0, 56))))
-	var h := MultiMeshInstance3D.new(); h.multimesh = mm; h.custom_aabb = AABB(Vector3(-4000, -100, -4000), Vector3(8000, 400, 8000)); var mh := ShaderMaterial.new(); mh.shader = load("res://shaders/campagne_herbe.gdshader"); mh.set_shader_parameter("hauteurs", th); mh.set_shader_parameter("couleur", tc); h.material_override = mh; h.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(h); herbe = h
+	var h := MultiMeshInstance3D.new(); h.multimesh = mm; h.custom_aabb = AABB(Vector3(-4000, -100, -4000), Vector3(8000, 400, 8000)); var mh := ShaderMaterial.new(); mh.shader = load("res://shaders/campagne_herbe.gdshader"); mh.set_shader_parameter("hauteurs", th); mh.set_shader_parameter("couleur", tc); mh.set_shader_parameter("cours", _cours(0)); h.material_override = mh; h.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(h); herbe = h
 var herbe: MultiMeshInstance3D
 func _process(dt: float) -> void:
 	var c := get_viewport().get_camera_3d(); if c: herbe.visible = not dedans(c.global_position.x, c.global_position.z) and c.global_position.y < 200
@@ -122,6 +129,7 @@ func _serie(m: Mesh, L: Array, loin: float, ombre := false) -> void:
 # ───── les endroits
 func pose(n: String, x: float, z: float, r := 0.0, e := 1.0, plein := true, y := -99.0) -> MeshInstance3D:
 	var m := MeshInstance3D.new(); m.mesh = MES[n] if MES.has(n) else Maison.mesh(n); var p := Vector3(x, terrain(x, z) if y < -90 else y, z); m.transform = Transform3D(Basis(Vector3.UP, r).scaled(Vector3.ONE * e), p); m.visibility_range_end = 900.0; add_child(m)
+	if n == "hangar": var a := m.mesh.get_aabb(); var tol := StandardMaterial3D.new(); tol.albedo_texture = load("res://assets/tex/rideau_fer.webp"); tol.albedo_color = Color(0.62, 0.63, 0.62); tol.uv1_scale = Vector3(6, 2, 1); tol.metallic = 0.3; tol.roughness = 0.6; v.boite(self, p + Basis(Vector3.UP, r) * Vector3(a.get_center().x, a.size.y * 0.30, a.position.z + 0.25) * e, Vector3(a.size.x * 0.94, a.size.y * 0.60, 0.12) * e, tol, r)   # le grand côté est fermé
 	if plein: var b := m.mesh.get_aabb(); v.mur(p + Basis(Vector3.UP, r) * b.get_center() * e, b.size * e, r)
 	return m
 func maisonnette(m: String, x: float, z: float, r: float, nom: String, genre := "maison", e := 1.0) -> Dictionary:
@@ -157,12 +165,25 @@ func _ferme(s: Array) -> void:   # l'herbe
 	for i in 14: for j in 26: A.append(Transform3D(Basis(Vector3.UP, i * 2.3 + j).scaled(Vector3.ONE * (0.8 + 0.4 * fposmod(sin(i * 12.9 + j * 78.2) * 43758.5, 1.0))), Vector3(x - 78 + i * 2.6, terrain(x - 78 + i * 2.6, z - 40 + j * 2.6), z - 40 + j * 2.6)))
 	_serie(MES.plant2, A, 260.0)
 	for i in 3: _serre(x - 20 + i * 10.5, z - 48, 0, 28)
-	pose("grange", x + 14, z + 22, PI, 1.0); pose("silo", x + 34, z + 26); pose("silo", x + 40.5, z + 26); pose("chateau_eau", x - 32, z + 34); pose("tracteur", x + 2, z + 4, 0.6); pose("caravane", x + 46, z - 14, 0.4); pose("cabane", x - 36, z + 6, PI / 2); pose("epouvantail", x - 60, z - 6, 2.0, 1, false); pose("van", x + 30, z + 2, 2.2); pose("chien", x + 9, z + 8, 2.0, 1, false)
+	pose("grange", x + 14, z + 22, PI, 1.0); pose("silo", x - 8, z + 35); pose("silo", x - 1.5, z + 35); pose("chateau_eau", x - 32, z + 34); pose("tracteur", x + 2, z + 4, 0.6); pose("caravane", x + 46, z - 14, 0.4); pose("cabane", x - 36, z + 6, PI / 2); pose("epouvantail", x - 60, z - 6, 2.0, 1, false); pose("van", x + 30, z + 2, 2.2); pose("chien", x + 9, z + 8, 2.0, 1, false)
 	maisonnette("ferme", x + 52, z + 34, PI, "FERME DES GARRIGUES", "maison", 0.8)
 	for i in 14: pose("foin", x + 24 + (i % 4) * 1.75, z + 9 + (i / 4) * 0.95, PI / 2, 1, i < 4, terrain(x + 24, z + 9) + (0.0 if i < 8 else 0.82))
 	cloture([[x + 62, z - 66], [x - 86, z - 66], [x - 86, z + 46], [x + 62, z + 46], [x + 62, z + 34]]); cloture([[x + 62, z + 18], [x + 62, z - 66]])
 	for q in [[14, 14], [16.5, 14], [12, 14.5], [-20, -31], [-9.5, -31], [1, -31]]: caisses.append(["ferme", Vector3(x + q[0], terrain(x + q[0], z + q[1]), z + q[1]), "herbe"])
 	for q in [[6, 0, 0.0], [-30, -20, 1.5], [40, 12, 3.0], [20, -40, 0.5], [-10, 20, 2.0]]: gardes.append(["ferme", x + q[0], z + q[1], q[2]])
+	# la vie de la ferme : caisses et bidons devant la grange, table des gardes, arbres le long de la clôture
+	_des([["wooden_crate_01", 6, 13.5, 0.2, 1.1], ["wooden_crate_01", 7.2, 13.2, 1.4, 1.1], ["barrel_03", 8.6, 12.6], ["barrel_03", 9.3, 12.9, 1.0], ["barrel_03", 9.0, 12.1, 2.0], ["hand_truck", 11, 12.4, 0.6], ["old_tyre", 4, 8, 0.4], ["old_tyre", 4.5, 8.8, 1.4], ["wooden_picnic_table", 40, -6, 0.3], ["wooden_picnic_table", -26, -2, 1.2], ["wooden_crate_01", -24, -30, 0.1, 1.2], ["wooden_crate_01", -23.6, -28.7, 0.9, 1.2], ["barrel_03", 6, -34], ["barrel_03", 6.7, -34.4, 1.0], ["bidon", -4, -33, 1.0], ["bidon", -4.7, -33.2, 2.0], ["planter_box_01", 50, 20], ["ladder_sectioned_01", 21, 14, 0.4], ["concrete_road_barrier", 58, 15, 1.57], ["concrete_road_barrier", 58, 36, 1.57], ["foin", -50, 34, 0.4], ["foin", -48, 34.6, 1.1], ["foin", -40, -52, 2.0]], x, z)
+	for i in 12: for q in [[-83.0, -60 + i * 9.0], [-74.0 + i * 11.5, -63.0]]: if (i * 7 + int(q[0])) % 4 != 0: _un_arbre(x + q[0] + sin(i * 3.1) * 1.4, z + q[1] + cos(i * 2.3) * 1.2)
+	_brasero(x + 36, z - 2); _brasero(x - 30, z - 6); _mat_lampe(x + 22, z + 12); _mat_lampe(x - 12, z - 28)
+## des objets posés d'un coup : [nom, x, z, tour, taille]
+func _des(L: Array, x: float, z: float) -> void: for q in L: pose(q[0], x + q[1], z + q[2], q[3] if q.size() > 3 else 0.0, q[4] if q.size() > 4 else 1.0).visibility_range_end = 260.0
+## un bidon où brûle du bois : les gardes s'y chauffent
+func _brasero(x: float, z: float) -> void:
+	pose("bidon", x, z); var y := terrain(x, z); var h: float = MES.bidon.get_aabb().size.y; var br := v.boite(self, Vector3(x, y + h - 0.02, z), Vector3(0.40, 0.06, 0.40), _lum(Color(1.0, 0.36, 0.08))); br.visibility_range_end = 200.0
+	var l := OmniLight3D.new(); l.position = Vector3(x, y + h + 0.5, z); l.light_color = Color(1.0, 0.52, 0.2); l.light_energy = 2.2; l.omni_range = 11; l.distance_fade_enabled = true; l.distance_fade_begin = 90; add_child(l)
+func _mat_lampe(x: float, z: float) -> void:
+	var y := terrain(x, z); var fer := StandardMaterial3D.new(); fer.albedo_color = Color(0.20, 0.21, 0.22); fer.metallic = 0.6; fer.roughness = 0.5; v.boite(self, Vector3(x, y + 3.0, z), Vector3(0.12, 6.0, 0.12), fer); v.boite(self, Vector3(x + 0.35, y + 5.95, z), Vector3(0.9, 0.12, 0.26), fer); v.boite(self, Vector3(x + 0.55, y + 5.87, z), Vector3(0.42, 0.05, 0.2), _lum(Color(1.0, 0.86, 0.6))); v.mur(Vector3(x, y + 1.5, z), Vector3(0.2, 3, 0.2))
+	var l := OmniLight3D.new(); l.position = Vector3(x + 0.55, y + 5.4, z); l.light_color = Color(1.0, 0.85, 0.6); l.light_energy = 2.6; l.omni_range = 17; l.distance_fade_enabled = true; l.distance_fade_begin = 130; add_child(l)
 func _piste(s: Array) -> void:   # la cocaïne
 	var x: float = s[0]; var z: float = s[2]; var y: float = s[1]; var m := MeshInstance3D.new(); var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for q in [[-1, 0], [-1, 1], [1, 0], [1, 0], [-1, 1], [1, 1]]: st.set_uv(Vector2(q[0], q[1] * 520.0)); st.set_normal(Vector3.UP); st.set_tangent(Plane(0, 0, 1, 1)); st.add_vertex(Vector3(-260 + q[1] * 520.0, 0.06, q[0] * 11.0))
@@ -177,6 +198,13 @@ func _piste(s: Array) -> void:   # la cocaïne
 	cloture([[x - 130, z - 46], [x + 130, z - 46], [x + 130, z - 16]], 2.4, true); cloture([[x - 130, z - 46], [x - 130, z - 16]], 2.4, true)
 	for q in [[86, 6.5], [88, 7], [84, 7], [-60, -26], [-36, -26], [-12, -26]]: caisses.append(["piste", Vector3(x + q[0], y, z + q[1]), "cocaine"])
 	for q in [[80, 0, 0.0], [95, -8, 2.0], [10, -10, 1.0], [-50, -14, 0.0], [40, -14, 3.0], [-90, -8, 1.5]]: gardes.append(["piste", x + q[0], z + q[1], q[2]])
+	_des([["wooden_crate_01", 44, -17, 0.1, 1.2], ["wooden_crate_01", 45.4, -17.3, 0.8, 1.2], ["wooden_crate_01", 44.6, -18.6, 0.3, 1.2], ["barrel_03", 47, -18], ["barrel_03", 47.7, -18.3], ["hand_truck", 43, -15.6, 2.0], ["wooden_picnic_table", -72, -17, 0.2], ["old_tyre", -46, -21], ["old_tyre", -45.4, -21.6, 1.0], ["old_tyre", -46.2, -22.2, 2.0], ["concrete_road_barrier", -112, -18, 1.57], ["concrete_road_barrier", -112, -21, 1.57], ["concrete_road_barrier", 112, -18, 1.57], ["concrete_road_barrier", 112, -21, 1.57], ["tool_cart", 81, -15.5, 0.4], ["metal_tool_chest", 82.6, -15.8, 0.1], ["ladder_sectioned_01", 88, -14.8, 1.3], ["conteneur2", 62, -36, 1.57], ["conteneur0", 62, -39, 1.57], ["conteneur3", 90, -36, 0.1]], x, z)
+	# la citerne à carburant et la manche à air
+	var tole := StandardMaterial3D.new(); tole.albedo_color = Color(0.80, 0.80, 0.77); tole.metallic = 0.4; tole.roughness = 0.45; var ci := MeshInstance3D.new(); var cy := CylinderMesh.new(); cy.top_radius = 1.25; cy.bottom_radius = 1.25; cy.height = 6.0; cy.material = tole; ci.mesh = cy; ci.position = Vector3(x + 104, y + 1.9, z - 26); ci.rotation.x = PI / 2; ci.visibility_range_end = 500; add_child(ci); v.mur(Vector3(x + 104, y + 1.5, z - 26), Vector3(2.5, 3, 6))
+	for q in [-2.0, 2.0]: v.boite(self, Vector3(x + 104, y + 0.4, z - 26 + q), Vector3(2.0, 0.8, 0.35), tole)
+	v.boite(self, Vector3(x + 104, y + 1.9, z - 26), Vector3(2.53, 0.35, 6.02), _rouge()); v.boite(self, Vector3(x - 100, y + 3, z - 15), Vector3(0.12, 6, 0.12), tole)
+	for i in 5: var ma := MeshInstance3D.new(); var mc := CylinderMesh.new(); mc.top_radius = 0.46 - i * 0.05; mc.bottom_radius = 0.51 - i * 0.05; mc.height = 0.62; mc.material = _rouge() if i % 2 == 0 else tole; ma.mesh = mc; ma.position = Vector3(x - 99.4 + i * 0.6, y + 5.8 - i * i * 0.05, z - 15); ma.rotation.z = -PI / 2 - i * 0.07; ma.visibility_range_end = 500; add_child(ma)
+	_brasero(x - 68, z - 19); _brasero(x + 36, z - 17); for i in 4: _mat_lampe(x - 84 + i * 50, z - 18)
 func _lum(c: Color) -> StandardMaterial3D: var m := StandardMaterial3D.new(); m.albedo_color = c; m.emission_enabled = true; m.emission = c; m.emission_energy_multiplier = 3.0; return m
 func _usine(s: Array) -> void:   # l'ecstasy
 	var x: float = s[0]; var z: float = s[2]; var y: float = s[1]
@@ -188,6 +216,15 @@ func _usine(s: Array) -> void:   # l'ecstasy
 	for q in [[-4, 28], [-1.5, 28], [1, 28], [24, -10], [24, -7.5], [-12, 3]]: caisses.append(["usine", Vector3(x + q[0], y, z + q[1]), "ecstasy"])
 	for q in [[0, -30, PI], [-20, -6, 1.0], [18, 4, 2.0], [0, 24, 0.0], [44, 14, 3.0], [-48, 6, 1.2]]: gardes.append(["usine", x + q[0], z + q[1], q[2]])
 	for q in [[0, -20], [-22, 14], [18, 26]]: var l := OmniLight3D.new(); l.position = Vector3(x + q[0], y + 5.5, z + q[1]); l.light_color = Color(0.75, 1.0, 0.7); l.light_energy = 2.5; l.omni_range = 18; l.distance_fade_enabled = true; l.distance_fade_begin = 120; add_child(l); v.boite(self, Vector3(x + q[0], y + 2.8, z + q[1]), Vector3(0.12, 5.6, 0.12), _bois(Color(0.5, 0.45, 0.4)))
+	_des([["conteneur0", -52, 32, 1.57], ["conteneur3", -52, 35, 1.57], ["conteneur1", -58, 44, 0.0], ["conteneur2", 52, 48, 0.0], ["conteneur0", 48.5, 48, 0.0], ["conteneur1", -64, -30, 0.0], ["conteneur3", -64, -44, 0.0], ["concrete_road_barrier", -11, -48, 0.3], ["concrete_road_barrier", 11, -48, -0.3], ["concrete_road_barrier", -5, -38, 0.1], ["concrete_road_barrier", 5, -30, 0.0], ["wooden_crate_01", -6.4, 24, 0.2, 1.2], ["wooden_crate_01", -5.0, 24.2, 1.1, 1.2], ["wooden_crate_01", 4, 25, 0.4, 1.2], ["barrel_03", 5.6, 25], ["barrel_03", 6.3, 25.4], ["barrel_03", 6.0, 24.3], ["hand_truck", -8, 23, 1.0], ["old_tyre", 40, -34], ["old_tyre", 40.8, -34.4, 1.0], ["old_tyre", 40.3, -35.2, 2.0], ["old_tyre", 41.4, -35.0, 0.3], ["covered_car", 50, -40, 0.5], ["covered_car", -40, -40, 2.6], ["wooden_picnic_table", 46, 4, 0.7], ["metal_trash_can", 48.5, 4.5], ["ladder_sectioned_01", -18, 12, 0.4]], x, z)
+	pose("conteneur2", x - 52, z + 33.4, 1.57, 1, true, y + 2.6)
+	# les tuyaux entre les deux bâtiments, sur leurs portiques
+	var rou := StandardMaterial3D.new(); rou.albedo_color = Color(0.42, 0.27, 0.18); rou.metallic = 0.4; rou.roughness = 0.7
+	for q in [0.0, 0.55]: var tu := MeshInstance3D.new(); var tc := CylinderMesh.new(); tc.top_radius = 0.2; tc.bottom_radius = 0.2; tc.height = 46.0; tc.material = rou; tu.mesh = tc; tu.position = Vector3(x, y + 5.6, z + 14 + q); tu.rotation.z = PI / 2; tu.visibility_range_end = 500; add_child(tu)
+	for i in 5: var px := x - 21 + i * 10.5; for q in [-0.6, 1.15]: v.boite(self, Vector3(px, y + 2.7, z + 14 + q), Vector3(0.2, 5.4, 0.2), rou); v.mur(Vector3(px, y + 1.5, z + 14 + q), Vector3(0.25, 3, 0.25))
+	for i in 5: v.boite(self, Vector3(x - 21 + i * 10.5, y + 5.3, z + 14.28), Vector3(0.2, 0.2, 2.0), rou)
+	_brasero(x + 3, z - 34); _brasero(x + 44, z + 1); _brasero(x - 22, z + 2); for q in [[-12, -44], [30, -24], [-44, -8], [6, 20]]: _mat_lampe(x + q[0], z + q[1])
+	for i in 13: for q in [-79.0, 79.0]: if (i + int(q)) % 5 != 0: _un_arbre(x + q + sin(i * 2.0) * 1.5, z - 56 + i * 9.4)
 func _divers(S: Dictionary) -> void:
 	var p: Array = S.phare; pose("phare", p[0] + 20, p[2] - 6); maisonnette("cott", p[0] - 6, p[2] + 24, PI, "MAISON DU PHARE", "maison", 0.9)
 	p = S.port; for i in 5: pose("barque", p[0] + 62 + (i % 2) * 5, p[2] - 30 + i * 11, i * 0.4, 1, false, -3.75)

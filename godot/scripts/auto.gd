@@ -44,6 +44,7 @@ var coffre := {}
 var sirene := false
 var _ouvrants := {}          # fourgon : portes arrière et argent
 var _gy: Array = []
+var _ha: Array = []            # l’éclat bleu, visible de loin
 var _ph: SpotLight3D
 var lisse := 1.0             # bonus de tenue (police)
 signal choc(force: float, quoi: Object)
@@ -89,7 +90,7 @@ func _init(m: String, c = null) -> void:
 	for i in 4: if M.has("r%d" % i): var r := MeshInstance3D.new(); r.mesh = M["r%d" % i]; r.position = M.c[i]; r.scale = Vector3.ONE * M.get("k", 1.0); r.visibility_range_end = 140.0; add_child(r); roues.append(r)
 	for k in ["porte_g", "porte_d", "butin"]: if M.has(k): var r := MeshInstance3D.new(); r.name = k; r.mesh = M[k]; r.position = M[k + "_p"]; r.visibility_range_end = 200.0; r.visible = k != "butin"; caisse.add_child(r); _ouvrants[k] = r
 	repeindre(coul, repeinte)
-	if m == "police": for x in [-0.32, 0.32]: var l := OmniLight3D.new(); l.light_color = Color(0.12, 0.3, 1.0); l.omni_range = 16; l.light_energy = 0; l.position = Vector3(x, M.t.y - 0.1, 0.0); add_child(l); _gy.append(l)
+	if m == "police": for x in [-0.32, 0.32]: var l := OmniLight3D.new(); l.light_color = Color(0.12, 0.3, 1.0); l.omni_range = 16; l.light_energy = 0; l.position = Vector3(x, M.t.y - 0.1, 0.0); add_child(l); _gy.append(l); var h := Signaux.halo(5.0); h.position = l.position; h.visible = false; add_child(h); _ha.append(h)
 func repeindre(c: Color, o := true) -> void:
 	coul = c; repeinte = o; var l := c.srgb_to_linear(); for m in [caisse] + roues: (m as MeshInstance3D).set_instance_shader_parameter("peinture", Vector4(l.r, l.g, l.b, 1.0 if o and m == caisse else 0.0))
 func portes(o: float) -> void: _ouvrants.porte_g.rotation.y = -1.95 * smoothstep(0, 1, o); _ouvrants.porte_d.rotation.y = 1.95 * smoothstep(0, 1, o)
@@ -151,6 +152,6 @@ func suivre(p: Vector3, c: float, v: float, dt: float) -> void:   # posée par l
 func laisser(dt: float) -> void:   # garée ou abandonnée : ne bouge que si on la pousse
 	if elan.length() > 0.3 or vit.length() > 0.2: vit += elan; elan = Vector2.ZERO; gaz = 0; frein = 0; frein_main = true; volant = 0; conduire(dt)
 func gyro(s: float) -> void:
-	for i in _gy.size(): _gy[i].light_energy = (5.0 if fposmod(s * 2.4 + i * 0.5, 1.0) < 0.5 else 0.0) if sirene else 0.0
+	for i in _gy.size(): _gy[i].light_energy = (5.0 if fposmod(s * 2.4 + i * 0.5, 1.0) < 0.5 else 0.0) if sirene else 0.0; _ha[i].visible = _gy[i].light_energy > 0.0
 ## ce que Mirko donne pour cette voiture
 func prix(q := 0.32) -> float: return roundf(CAT[modele][1] * q * (0.35 + 0.65 * etat) / 10.0) * 10.0

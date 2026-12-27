@@ -53,7 +53,7 @@ func aller(lieu: String, mode: String, x: Dictionary) -> void:
 	if mode in ["casse", "banque"] and Reseau.role != "invite": (x if mode == "casse" else x.get("opt", {})).nj = Reseau.nb()
 	if lieu == "ville":
 		if boite: boite.queue_free(); boite = null; for i in 2: await get_tree().process_frame
-		boite = Node3D.new(); add_child(boite); decor = null; var v = JeuVille.new(x); v.voyage.connect(aller); boite.add_child(v); for i in 4: await _image()
+		await Avance.lire(func(a): l3.text = "La ville se réveille…  %d %%" % int(a * 100), _image); boite = Node3D.new(); add_child(boite); decor = null; var v = JeuVille.new(x); v.voyage.connect(aller); boite.add_child(v); await _image(); await Avance.montrer(v, get_viewport().get_camera_3d(), _image); for i in 3: await _image()
 		f.mouse_filter = Control.MOUSE_FILTER_IGNORE; var w := create_tween(); w.tween_property(f, "modulate:a", 0.0, 0.9); occupe = false; return
 	Reseau.partir(lieu, mode, x); var j := await _monter(lieu, mode, x, false); await _ensemble(j, mode); for i in 3: await get_tree().process_frame
 	if mode != "titre": var r := 1.4 - (Time.get_ticks_msec() - t0) / 1000.0; if r > 0: await get_tree().create_timer(r).timeout   # le temps de lire l'astuce

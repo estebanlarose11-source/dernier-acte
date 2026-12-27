@@ -57,9 +57,15 @@ func titre() -> void:
 	else:
 		if g: b = _bouton(d, "Reprendre   (acte %s, %s)" % [Hud.ACT[g.S.act], Hud.mmss(g.S.t)], func(): jeu.partie(g), 31)
 		var n := _bouton(d, "Préparer le braquage", prepare, 31); _bouton(d, "Réglages", func(): reglages(titre)); _bouton(d, "Commandes", func(): commandes(titre)); _bouton(d, "Quitter", func(): get_tree().quit()); _premier(b if b else n)
+	if jeu.petit(): _journal()
 	var c := ConfigFile.new()
 	if c.load(Jeu.FR) == OK: var f: Array = c.get_value("r", "fins", []).filter(func(k): return Donnees.FINS.has(k)); if f: _vide(v, 20); _txt(v, "Fins vues : %d / 7   %s" % [f.size(), "  ·  ".join(f.map(func(k): return Donnees.FINS[k].n))], 21, Hud.T3, Color(Hud.IVOIRE, 0.7), 640)
 
+func _journal() -> void:   # ce qui s'est passé la dernière fois : le gang d'abord, sinon ta carrière
+	var J: Array = Sauvegarde.dernier(6); if J.is_empty(): return
+	var p := PanelContainer.new(); racine.add_child(p); p.anchor_left = 1; p.anchor_right = 1; p.anchor_top = 1; p.anchor_bottom = 1; p.offset_left = -620; p.offset_right = -70; p.offset_bottom = -70; p.offset_top = -70; p.grow_vertical = Control.GROW_DIRECTION_BEGIN; p.add_theme_stylebox_override("panel", Cadre.style(12, 24))
+	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 8); p.add_child(v); _txt(v, "Journal du gang" if J[0][2] else "Ta dernière partie", 27, Hud.T2, Hud.OR)
+	for q in J: var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 14); v.add_child(h); _txt(h, q[0], 19, Hud.T3, Color(Hud.IVOIRE, 0.6), 150); _txt(h, q[1], 20, Hud.T3, Hud.IVOIRE, 330)
 func nouvelle() -> void:
 	fermer(); ou = "nouvelle"; _fond(0.95, true); var v := _colonne(110, 800, 200, 60); var vieux := Campagne.commencee(); _txt(v, "Tout recommencer ?" if vieux else "Le premier coup", 70, Hud.T1)
 	if vieux: _txt(v, "Ta carrière actuelle sera effacée : %s, %d casses réussis et toutes les améliorations de la planque." % [Campagne.eur(Campagne.C.argent), Campagne.C.casses], 26, Hud.T3, Hud.ROUGE.lightened(0.25), 760); _vide(v, 10)
