@@ -66,7 +66,7 @@ func _ready() -> void:
 	# revente et amélioration
 	C.stock = {"montre": 3, "produit": 6, "bague": 4}; var a0: float = C.argent; jeu().bureau("telephone"); await att(0.3); verif("tout vendre", await bouton("Tout vendre") and C.argent > a0, C.argent - a0); await tape(KEY_ESCAPE)
 	C.argent = 400000.0; var n0: int = C.niv.outils; jeu().bureau("etabli"); await att(0.3); verif("améliorer", await bouton("Améliorer") and C.niv.outils + C.niv.sac + C.niv.gilet > n0, C.niv); await tape(KEY_ESCAPE)
-	verif("un seul point de talent", Campagne.gagner(200) == 2 and C.points >= 2, C.points); jeu().bureau("talents"); await att(0.3); verif("apprendre un talent", await bouton("Apprendre") and C.talents.doigts == 1, C.talents); await tape(KEY_ESCAPE)
+	var p0: int = C.points; Campagne.gagner(500); verif("un palier de plus, deux points de talent", C.points == p0 + 2, C.points - p0); jeu().bureau("talents"); await att(0.3); verif("apprendre un talent", await bouton("Apprendre") and C.talents.doigts == 1, C.talents); await tape(KEY_ESCAPE)
 	jeu().bureau("armes"); await att(0.3); verif("acheter une arme", await bouton("Acheter") and C.armes.size() == 2, C.armes); verif("la monter", await bouton("Monter") and C.mods.size() == 1, C.mods); await tape(KEY_ESCAPE)
 	jeu().bureau("penderie"); await att(0.3); var nt: int = C.masques.size(); verif("acheter des masques", await bouton("Le zoo") and C.masques.size() == nt + 1 and C.masque == "zoo", C.masques); await tape(KEY_ESCAPE)
 	var vus := {}; C.masque = ""; for i in 20: var lk := Tenues.tirer(C); vus[lk.tenue + lk.masque] = 1

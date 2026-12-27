@@ -1,0 +1,107 @@
+# Dernier Acte : cahier des charges
+
+Référence du propriétaire (décembre 2026). Rien n'en est retiré sans son accord. Un point nouveau s'ajoute ici, avec son état.
+
+**États** : ✅ jouable et vérifié · 🟡 en partie (le reste est écrit) · ⬜ à faire · 💡 proposé par Claude, parce que le message était coupé.
+
+Messages coupés à l'envoi : fin de « Braquages », branche « Business, Auto & Logistique », fin de la liste des commerces de blanchiment.
+
+## Règles qui ne changent jamais
+- L'argent seul décide des voitures, des vêtements et des biens. Les niveaux ouvrent des accès, des contacts, des capacités et de l'efficacité.
+- Un quartier test complet d'abord, l'extension ensuite. Pas de décor vide présenté comme fini.
+- La carrière solo et la campagne du gang ne se mélangent jamais.
+
+## 1. Session et sauvegarde
+| Point | État |
+|---|---|
+| Partie locale rejointe par un code, l'hôte calcule tout | ✅ braquages et planque |
+| Campagne du gang chez l'hôte : version, date, hôte, état du gang, état de chaque joueur | ✅ |
+| Solo et gang séparés, copie datée avant tout remplacement, version la plus récente reconnue | ✅ |
+| Fichier à partager, copie reçue par les amis (l'un d'eux peut reprendre la campagne) | ✅ |
+| Journal du gang daté | 🟡 sur le téléphone ; à montrer aussi au lancement |
+| Panneau de l'hôte (F10) | ✅ |
+| Briefing, sommeil collectif, débrief de soirée | ✅ |
+| Ville à plusieurs | ⬜ |
+| Relais à distance | ⬜ après la ville à plusieurs |
+
+## 2. Progression
+| Point | État |
+|---|---|
+| Gang : 5 paliers (0, 500, 1 500, 3 500, 7 000) | ✅ |
+| Drogue et trafic, 5 niveaux | ✅ |
+| Braquages et action, 5 niveaux | ✅ (niveau 5 💡) |
+| Business, auto et logistique, 5 niveaux | ✅ 💡 |
+
+## 3. Drogue
+| Point | État |
+|---|---|
+| Trois zones hors de la ville, une par produit | 🟡 en place ; défauts de décor à corriger |
+| Qualité et coupe, vente lente ou gros coup | ✅ |
+| Points de deal, équipes, stock qui tourne | ✅ |
+| Boîtes de nuit et soirées techno | ✅ |
+| Bandes rivales, cartel, convois | 🟡 règles faites ; convois et représailles à jouer dans la ville |
+| Appartements de coupe, box | ⬜ |
+
+## 4. Braquages
+| Point | État |
+|---|---|
+| Petits commerces, bijouterie, grande banque | ✅ |
+| Maisons, villas, appartements de la ville | ✅ cambriolage ; pièces à varier |
+| Fourgons blindés et leurs itinéraires | ⬜ |
+| Repérage avant le coup, outils à prévoir | 🟡 plan et outils ; repérage sur place à faire |
+| Otages et pression | 🟡 banque et petits lieux ; négociation à approfondir |
+| Chaleur par quartier | 🟡 par point de deal ; à étendre à toute la ville |
+| Dégâts sur le butin, objets traçables | ⬜ |
+| Partage entre joueurs | ✅ |
+| Petites banques et centrale | ⬜ |
+
+## 5. Prison
+| Point | État |
+|---|---|
+| Amende ou prison, saisie légère | ✅ |
+| Cellule détaillée, bloc, cour, codétenus | ✅ |
+| Livraison, coupe, emballage, cachette, revente | ✅ |
+| Fouilles, tensions, réputation, avocat à tout moment | ✅ |
+| Bâtiment vu de l'extérieur | ⬜ |
+| Bruits de clés et de portes | ⬜ |
+
+## 6. Argent et affaires
+| Point | État |
+|---|---|
+| Argent sale et blanchi, commerces, fisc | ✅ |
+| Racket, représailles | 🟡 règles faites ; scènes dans la ville à faire |
+| Accès volés, bureaux à cambrioler | 🟡 règles faites ; bureaux à construire |
+| Immobilier, du studio au penthouse : rôles, dettes et saisies, gardien, voisins, partage | ⬜ |
+
+## 7. Ville
+| Point | État |
+|---|---|
+| Grande ville dense, chargée par morceaux | ✅ |
+| À pied et en voiture, à la première ou à la troisième personne | ✅ |
+| Voler, revendre, acheter des voitures de vraies marques | ✅ |
+| Police de 0 à 5 étoiles, semée plus vite avec une voiture puissante | ✅ |
+| Taxi, voiture de fonction, radio, files devant les clubs, basses étouffées | ✅ |
+| Affichage selon l'image de référence, radar rouge puis bleu et rouge, message passager | ✅ en ville ; ⬜ dans les braquages |
+| Station : essence et lavage | ✅ |
+| Restos, kebabs, fast-foods, cafés, bars, coiffeurs, sport, terrains de basket, skateparks | ⬜ |
+| Pharmacies, supérettes | 🟡 façades cambriolables ; intérieurs propres à faire |
+| Carrossier (plaques, couleurs), désossage, fourrière | ⬜ |
+| Port, zone industrielle, hangars, friches | ⬜ |
+| Lounges VIP | 🟡 espace VIP du Néon |
+| Armes utilisables dans la ville | ⬜ |
+| Fumée et gyrophares visibles de loin, caisses qui s'empilent dans la planque | ⬜ |
+
+## 8. Liens entre les systèmes
+| Point | État |
+|---|---|
+| Livrer un club rapproche d'un contact moins cher | 🟡 règles faites ; à vérifier en jeu |
+| Un détenu donne un bon plan pour dehors | ✅ |
+| Un badge volé coupe une alarme | ⬜ |
+
+## 9. Finition
+| Point | État |
+|---|---|
+| Flou de mouvement réglable | ✅ |
+| Poids de l'arme : inertie, recul, respiration, atterrissage | ✅ |
+| Résolution et effets qui s'adaptent tout seuls | ✅ ; à mesurer sur un vrai PC |
+| Chargement en avance, aucune saccade | ⬜ |

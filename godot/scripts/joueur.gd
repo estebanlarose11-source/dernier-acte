@@ -34,6 +34,15 @@ var ads := 0.0
 var bob := 0.0
 var sway := Vector2.ZERO
 var bouge := Vector2.ZERO
+var rp := Vector3.ZERO    # l'arme est portée par des ressorts : décalage, inclinaison, et leurs vitesses
+var rv := Vector3.ZERO
+var ra := Vector3.ZERO
+var rw := Vector3.ZERO
+var pench := 0.0          # la tête penche un peu dans les pas de côté
+var souf := 0.0
+var _k0 := 0.0
+var _l0 := 0.0
+var _p0 := 0.0
 var W := {}
 var cur: Dictionary = {}
 var y := 0.0
@@ -134,14 +143,32 @@ func bouger(dt: float, lent: float) -> void:
 	var s := Carte.sol(position.x, position.z, y, 0.55)
 	if s < -90: s = y
 	if s < y - 0.6: vy += 9.8 * dt; y = maxf(s, y - vy * dt)
-	else: vy = 0; y += (s - y) * minf(1, dt * 16)
+	else: _atterrir(vy); vy = 0; y += (s - y) * minf(1, dt * 16)
 	position.y = y; pl.mv = Vector2(velocity.x, velocity.z).length(); pl.x = position.x; pl.y = s if absf(s - y) < 0.4 else y; pl.z = position.z; pl.yaw = lacet
 	pas_ += pl.mv * dt; if pas_ > (2.1 if court else 1.45): pas_ = 0; pied.emit(court)
 
+## un ressort amorti, calculé par petits pas : même mouvement à 30 ou à 240 images par seconde
+func _ressorts(dt: float, vp: Vector3, va: Vector3) -> void:
+	var n := clampi(ceili(dt / 0.008), 1, 12); var h := minf(dt, 0.096) / n
+	for i in n:
+		rv += ((vp - rp) * 190.0 - rv * 19.0) * h; rp += rv * h
+		rw += ((va - ra) * 170.0 - rw * 16.0) * h; ra += rw * h
+	rp = rp.clamp(Vector3.ONE * -0.09, Vector3.ONE * 0.09); ra = ra.clamp(Vector3.ONE * -0.3, Vector3.ONE * 0.3)
+func _porter(dt: float) -> void:
+	var l := Vector2(velocity.x, velocity.z).rotated(lacet + PI); var tx := clampf(wrapf(lacet - _l0, -PI, PI) / maxf(dt, 0.004), -6, 6); var ty := clampf((pitch - _p0) / maxf(dt, 0.004), -6, 6); _l0 = lacet; _p0 = pitch; souf += dt * (1.5 + pl.mv * 0.35)
+	if kick > _k0 + 0.05: var f := minf(kick - _k0, 1.6); rv += Vector3(randf_range(-0.05, 0.05), 0.10, 0.55) * f; rw += Vector3(1.5, randf_range(-0.55, 0.55), randf_range(-1.0, 1.0)) * f   # le coup part : l'arme recule, monte et tourne un peu
+	_k0 = kick; pench += (clampf(-l.x * 0.0035, -0.016, 0.016) - pench) * minf(1, dt * 7)
+	var cours := clampf((pl.mv - 4.2) / 1.2, 0, 1)
+	_ressorts(dt, Vector3(-l.x * 0.003, sin(souf) * 0.0022 - cours * 0.02 - clampf(vy, 0, 5) * -0.006, l.y * 0.0022), Vector3(ty * 0.012 + cos(souf * 0.9) * 0.003, -tx * 0.014, -l.x * 0.012 - tx * 0.010))
+## retomber sur ses pieds
+func _atterrir(v: float) -> void:
+	if v > 1.2: rv.y -= minf(v, 7) * 0.11; rw.x -= minf(v, 7) * 0.22
+
 func image(dt: float, secousse: float) -> void:
 	var cible := 0.35 if pl.down > 0 else (1.12 if pl.crouch else 1.64); haut += (cible - haut) * minf(1, dt * 10); recharge = maxf(0, recharge - dt); pret = maxf(0, pret - dt)
-	kick *= exp(-dt * 9); ads += ((1.0 if vise and not tiers and recharge <= 0 and pret <= 0.12 else 0.0) - ads) * minf(1, dt * 13); var e := ads * ads * (3 - 2 * ads); bob += dt * pl.mv * 2.1; sway *= exp(-dt * 8); sway = sway.clamp(Vector2(-0.035, -0.035), Vector2(0.035, 0.035))
-	var b := Basis(Vector3.UP, lacet + PI) * Basis(Vector3.RIGHT, pitch + kick * 0.012); if pl.down > 0: b = b * Basis(Vector3.BACK, 0.5)
+	_porter(dt); kick *= exp(-dt * 9); ads += ((1.0 if vise and not tiers and recharge <= 0 and pret <= 0.12 else 0.0) - ads) * minf(1, dt * 13); var e := ads * ads * (3 - 2 * ads); bob += dt * pl.mv * 2.1; sway *= exp(-dt * 8); sway = sway.clamp(Vector2(-0.035, -0.035), Vector2(0.035, 0.035))
+	var b := Basis(Vector3.UP, lacet + PI) * Basis(Vector3.RIGHT, pitch + kick * 0.012); b = b * Basis(Vector3.BACK, pench)
+	if pl.down > 0: b = b * Basis(Vector3.BACK, 0.5)
 	if secousse > 0: b = b * Basis(Vector3.RIGHT, randf_range(-1, 1) * secousse * 0.012) * Basis(Vector3.BACK, randf_range(-1, 1) * secousse * 0.01)
 	var o := Vector3(position.x, y + haut + sin(bob * 2) * 0.012 * minf(1, pl.mv / 3), position.z)
 	if tiers:
@@ -154,7 +181,8 @@ func image(dt: float, secousse: float) -> void:
 	if e > 0 and cur.has("g"):   # la ligne cran → guidon passe par le centre de l'écran, l'arme bien droite
 		var t := _arme_en_main(); var r := t * (cur.cran as Vector3); var d := (t * (cur.guidon as Vector3) - r).normalized(); var x := t.basis.y.cross(d).normalized(); var B := Basis(x, d.cross(x), d)
 		qa = Quaternion(Basis(Vector3.LEFT, Vector3.UP, Vector3.FORWARD) * B.transposed()); pa = -(qa * r) * float(cur.k) + Vector3(0, 0, -float(cur.oeil) * float(cur.k))
-	var amp: float = pl.mv * 0.0016 * (1 - e * 0.94); var lib := 1 - e * 0.93; var q: Quaternion = cur.qh.slerp(qa, e); var rq := Basis.from_euler(Vector3(kick * 0.05 * (1 - e * 0.75) + sway.y * lib - bloc * 0.5, sway.x * lib, sway.x * 1.5 * lib)); var p: Vector3 = cur.ph.lerp(pa, e); p += Vector3(sin(bob) * amp + sway.x * 0.4 * lib, -absf(cos(bob)) * amp * 1.2 + sway.y * 0.3 * lib - bloc * 0.12, kick * 0.035)
+	var amp: float = pl.mv * 0.0016 * (1 - e * 0.94); var lib := 1 - e * 0.93; var q: Quaternion = cur.qh.slerp(qa, e); var rq := Basis.from_euler(Vector3(kick * 0.05 * (1 - e * 0.75) + sway.y * lib - bloc * 0.5, sway.x * lib, sway.x * 1.5 * lib)); var p: Vector3 = cur.ph.lerp(pa, e); p += Vector3(sin(bob) * amp + sway.x * 0.4 * lib, -absf(cos(bob)) * amp * 1.2 + sway.y * 0.3 * lib - bloc * 0.12, kick * 0.02)
+	rq = rq * Basis.from_euler(Vector3(ra.x, ra.y, ra.z) * (1 - e * 0.985)); p += Vector3(rp.x * (1 - e * 0.985), rp.y * (1 - e * 0.985), rp.z * (1 - e * 0.85))
 	cur.h.transform = Transform3D((rq * Basis(q)).scaled_local(Vector3.ONE * cur.k), p)
 
 func bout() -> Vector3:

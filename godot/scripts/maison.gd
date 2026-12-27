@@ -9,8 +9,29 @@ static func charger() -> void:
 		MES[str(n.name)] = m
 	s.free()
 	for i in 4:
-		var b := BoxMesh.new(); b.size = Vector3(2.44, 2.59, 6.06); var a := StandardMaterial3D.new(); a.albedo_color = [Color("8e2f24"), Color("1f5a78"), Color("3f6a3c"), Color("b8792a")][i]; a.roughness = 0.6; a.metallic = 0.3; a.normal_enabled = true; a.normal_texture = load("res://assets/tex/rideau_fer_n.webp"); a.uv1_triplanar = true; a.uv1_scale = Vector3.ONE * 0.9; b.material = a
-		var c := ArrayMesh.new(); var st := SurfaceTool.new(); st.append_from(b, 0, Transform3D(Basis.IDENTITY, Vector3(0, 1.295, 0))); st.set_material(a); MES["conteneur%d" % i] = st.commit(c)
+		MES["conteneur%d" % i] = _conteneur([Color("7e2a20"), Color("1d4c66"), Color("385c36"), Color("a5661f")][i])
+## un conteneur de port : tôles pliées en vrai relief, cadre, coins, portes avec leurs barres
+static func _conteneur(c: Color) -> ArrayMesh:
+	var t := StandardMaterial3D.new(); t.albedo_color = c; t.roughness = 0.62; t.metallic = 0.25; var f := t.duplicate(); f.albedo_color = c.darkened(0.3); var g := StandardMaterial3D.new(); g.albedo_color = Color("8d9094"); g.metallic = 0.8; g.roughness = 0.45
+	var tol := SurfaceTool.new(); tol.begin(Mesh.PRIMITIVE_TRIANGLES); var cad := SurfaceTool.new(); cad.begin(Mesh.PRIMITIVE_TRIANGLES); var bar := SurfaceTool.new(); bar.begin(Mesh.PRIMITIVE_TRIANGLES); var por := SurfaceTool.new(); por.begin(Mesh.PRIMITIVE_TRIANGLES)   # à part : les pavés sont numérotés, pas les tôles
+	_tole(tol, Vector3(1.21, 0.12, -2.95), Vector3(0, 0, 5.9), Vector3(0, 2.36, 0)); _tole(tol, Vector3(-1.21, 0.12, 2.95), Vector3(0, 0, -5.9), Vector3(0, 2.36, 0)); _tole(tol, Vector3(-1.15, 0.12, -3.02), Vector3(2.3, 0, 0), Vector3(0, 2.36, 0)); _tole(tol, Vector3(-1.15, 2.56, -2.95), Vector3(0, 0, 5.9), Vector3(2.3, 0, 0))
+	for x in [-1.16, 1.16]:
+		for z in [-2.97, 2.97]: _pave(cad, Vector3(x, 1.295, z), Vector3(0.12, 2.59, 0.12)); for y in [0.06, 2.53]: _pave(cad, Vector3(x, y, z), Vector3(0.19, 0.125, 0.19))
+		for y in [0.07, 2.53]: _pave(cad, Vector3(x, y, 0), Vector3(0.10, 0.12, 5.9))
+	for y in [0.07, 2.53]: for z in [-2.98, 2.98]: _pave(cad, Vector3(0, y, z), Vector3(2.3, 0.12, 0.10))
+	for x in [-0.565, 0.565]: _pave(por, Vector3(x, 1.3, 2.96), Vector3(1.11, 2.36, 0.06)); for y in [0.45, 1.3, 2.15]: _pave(cad, Vector3(x, y, 2.99), Vector3(1.0, 0.07, 0.03))
+	for x in [-0.86, -0.28, 0.28, 0.86]: _pave(bar, Vector3(x, 1.3, 3.03), Vector3(0.035, 2.4, 0.035)); _pave(bar, Vector3(x * 0.86, 1.05, 3.05), Vector3(0.26, 0.04, 0.03))
+	var m := ArrayMesh.new(); for q in [[tol, t], [por, t], [cad, f], [bar, g]]: q[0].set_material(q[1]); q[0].commit(m)
+	return m
+static func _pave(st: SurfaceTool, c: Vector3, t: Vector3) -> void: var b := BoxMesh.new(); b.size = t; st.append_from(b, 0, Transform3D(Basis.IDENTITY, c))
+## une paroi pliée, de o, le long de l, haute de h ; l'extérieur est du côté de h × l
+static func _tole(st: SurfaceTool, o: Vector3, l: Vector3, h: Vector3) -> void:
+	var n := h.cross(l).normalized(); var d := l.normalized(); var k := roundi(l.length() / 0.28); var pas := l.length() / k; var P := []
+	for i in k: for q in [[0.0, 0.0], [0.34, 0.0], [0.5, -0.045], [0.84, -0.045]]: P.append(o + d * (i + q[0]) * pas + n * q[1])
+	P.append(o + l)
+	for i in P.size() - 1:
+		var a: Vector3 = P[i]; var b: Vector3 = P[i + 1]; var no := h.cross(b - a).normalized()
+		for q in [a, b, a + h, b, b + h, a + h]: st.set_normal(no); st.set_uv(Vector2.ZERO); st.add_vertex(q)
 static func mesh(n: String) -> Mesh: charger(); return MES[n]
 
 const TAILLES := {"appart": [11.0, 9.5], "maison": [12.0, 12.0], "villa": [17.0, 16.0], "bureau": [15.0, 14.0], "entrepot": [18.0, 22.0], "boutique": [9.0, 11.0], "musee": [20.0, 20.0], "eglise": [14.0, 24.0]}
