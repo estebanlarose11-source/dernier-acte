@@ -349,7 +349,7 @@ func _ciel() -> void:
 	env.background_mode = Environment.BG_SKY; env.sky = s; env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY; env.tonemap_mode = Environment.TONE_MAPPER_AGX; env.tonemap_exposure = 1.15; env.tonemap_white = 8.0
 	env.ssao_enabled = true; env.ssao_radius = 1.2; env.ssao_intensity = 2.0; env.glow_enabled = true; env.glow_intensity = 0.5; env.glow_bloom = 0.03; env.glow_hdr_threshold = 1.2; env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
 	env.fog_enabled = true; env.fog_mode = Environment.FOG_MODE_EXPONENTIAL; env.fog_density = 0.00075; env.fog_sky_affect = 0.0; env.fog_aerial_perspective = 0.35; env.adjustment_enabled = true; env.adjustment_contrast = 1.06; env.adjustment_saturation = 1.08
-	var w := WorldEnvironment.new(); w.environment = env; add_child(w); soleil.shadow_enabled = true; soleil.directional_shadow_max_distance = 170.0; soleil.directional_shadow_blend_splits = true; soleil.shadow_normal_bias = 1.2; soleil.shadow_bias = 0.05; add_child(soleil)
+	var w := WorldEnvironment.new(); w.environment = env; add_child(w); Reglages.flouter(w); soleil.shadow_enabled = true; soleil.directional_shadow_max_distance = 170.0; soleil.directional_shadow_blend_splits = true; soleil.shadow_normal_bias = 1.2; soleil.shadow_bias = 0.05; add_child(soleil)
 	Reglages.appliquer(env, soleil, get_viewport()); env.volumetric_fog_enabled = false; env.ssil_enabled = false
 var nuit := 0.0
 func regler_heure(h: float) -> void:

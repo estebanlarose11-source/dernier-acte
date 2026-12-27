@@ -96,7 +96,7 @@ func _ciel() -> void:
 	env.adjustment_enabled = true; env.adjustment_contrast = 1.08; env.adjustment_saturation = 1.08
 	if lieu == "planque": env.volumetric_fog_density = 0.016; env.tonemap_exposure = 1.32; env.background_energy_multiplier = 0.05
 	elif lieu != "banque": env.volumetric_fog_density = 0.006
-	var w := WorldEnvironment.new(); w.environment = env; add_child(w)
+	var w := WorldEnvironment.new(); w.environment = env; add_child(w); Reglages.flouter(w)
 
 func _lumieres() -> void:
 	soleil = DirectionalLight3D.new(); soleil.light_color = Color(1, 0.70, 0.42).linear_to_srgb(); soleil.light_energy = 2.9; soleil.shadow_enabled = true; soleil.light_angular_distance = 0.6; soleil.directional_shadow_max_distance = 60; soleil.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS; soleil.shadow_bias = 0.04; soleil.light_volumetric_fog_energy = 2.2

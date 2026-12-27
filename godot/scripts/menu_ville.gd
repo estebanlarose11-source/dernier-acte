@@ -51,10 +51,13 @@ func _pause() -> void:
 	var v := _page("Pause", "La ville t’attend. Ta partie s’enregistre toute seule.", [["Quitter vers le titre", jv.quitter]]); var b := _boite(v); for q in [["Z Q S D", "marcher, conduire"], ["Maj / C", "courir, marcher sans bruit"], ["E", "agir, garder appuyé"], ["F", "monter, voler une voiture, descendre"], ["V", "changer de vue"], ["T  ·  M", "téléphone, carte"], ["R  ·  K", "radio, klaxon"]]: _couple(b, q[1].capitalize(), q[0], Hud.OR)
 	var h := _ligne(v); _txt(h, "Souris", 23, Hud.T2, Hud.OR); var s := HSlider.new(); s.min_value = 0.3; s.max_value = 2.5; s.step = 0.05; s.value = Reglages.v.souris; s.custom_minimum_size = Vector2(320, 30); h.add_child(s); s.value_changed.connect(func(x): Reglages.v.souris = x; Reglages.garder())
 	h = _ligne(v); _txt(h, "Musique", 23, Hud.T2, Hud.OR); var s2 := HSlider.new(); s2.max_value = 1.0; s2.step = 0.02; s2.value = Reglages.v.musique; s2.custom_minimum_size = Vector2(320, 30); h.add_child(s2); s2.value_changed.connect(func(x): Reglages.v.musique = x; jv.sons.regler(); Reglages.garder())
+	h = _ligne(v); _txt(h, "Flou de mouvement", 23, Hud.T2, Hud.OR); var s3 := HSlider.new(); s3.max_value = 1.0; s3.step = 0.05; s3.value = Reglages.v.flou; s3.custom_minimum_size = Vector2(320, 30); h.add_child(s3); s3.value_changed.connect(func(x): Reglages.v.flou = x; Reglages.garder())
 func _telephone() -> void:
 	if jv.detenu: _avocat(); return
 	var V := jv.V; var v := _page("Téléphone", "%s, %s" % [Empire.jour_nom().capitalize(), jv.heure_txt()], [["Voir la carte", func(): ouvrir("carte")]])
 	var D := Empire.briefing(); var b := _boite(v); _txt(b, "Pixel", 25, Hud.T2, Hud.OR); for t in (D.ce_soir + D.chaud + D.manque).slice(0, 5): _txt(b, "·  " + t, 21, null, Hud.IVOIRE, L - 70)
+	var J = Sauvegarde.journal(5); if J: b = _boite(v); _txt(b, "Journal du gang", 25, Hud.T2, Hud.OR)
+	for q in J: _txt(b, "%s   %s" % [q[0], q[1]], 20, null, Color(Hud.IVOIRE, 0.85), L - 70)
 	b = _boite(v); _txt(b, "Taxi", 25, Hud.T2, Hud.OR); var g := GridContainer.new(); g.columns = 2; g.add_theme_constant_override("h_separation", 10); g.add_theme_constant_override("v_separation", 8); b.add_child(g)
 	for k in ["planque", "garage", "bijouterie", "neon", "velvet", "avocat", "concession", "tailleur"]: var p: Vector3 = jv.place_de(k)[0]; _b(g, "%s   %s" % [CarteVille.nom(k), Campagne.eur(jv.prix_taxi(p))], func(): jv.taxi(p, CarteVille.nom(k)), jv.vie.etoiles == 0 and Empire.peut(jv.prix_taxi(p)), 21)
 	for k in Empire.POINTS: if V.points[k].equipe or k == "halles": var p := jv.point(k); _b(g, "%s   %s" % [Empire.POINTS[k].n, Campagne.eur(jv.prix_taxi(p))], func(): jv.taxi(p, Empire.POINTS[k].n), jv.vie.etoiles == 0 and Empire.peut(jv.prix_taxi(p)), 21)

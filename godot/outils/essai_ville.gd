@@ -32,7 +32,7 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--jeuville="): L = Array(a.substr(11).split(","))
 		if a.begins_with("--sortie="): dos = a.substr(9)
-	Reglages.v.tiers_ville = true
+	Reglages.v.tiers_ville = true; Flou.dt_fixe = 0.0166 if DisplayServer.get_name() != "headless" else 0.0
 	for a in OS.get_cmdline_user_args(): if a.begins_with("--essaiville="): part = a.substr(13)
 	if L: for n in L: await _vue(n)
 	else: await _essai()
@@ -94,15 +94,16 @@ func _vue(n: String) -> void:
 	var h: float = {"nuit": 23.6, "file": 23.7, "club": 23.8, "techno": 1.0, "cellule": 15.0, "cour": 15.0}.get(n, 16.5); var x := {"V": {"heure": h, "vu": {"rue": 1, "volant": 1, "maison": 1, "taule": 1}}}; seed(4)
 	match n:
 		"rue": x.ou = "bijouterie"
-		"volant", "police", "poursuite", "nuit": x.ou = "planque"
+		"volant", "police", "poursuite", "vitesse", "nuit": x.ou = "planque"
 		"file", "club": x.ou = "neon"
 		"garage": x.ou = "garage"
 	# rien n'est dessiné pendant l'attente : bien plus rapide, mais il faut lancer avec --fixed-fps 60 (à enlever si le jeu reçoit des particules)
 	DirAccess.make_dir_recursive_absolute(dos); 	RenderingServer.render_loop_enabled = not n in INT   # en ville, la première image demande que tout soit déjà dessiné
 	await neuf(x, 48200.0, 1800.0); jv.V.sac = {"herbe": {"g": 85.0, "pur": 0.62}}; jv.set_process(true)
 	match n:
-		"volant", "nuit", "police", "poursuite":
-			var a := Auto.new("i8" if Auto.CAT.has("i8") else "logan", Color("b01820")); jv.add_child(a); a.volee = true; var c := Vie.carref(Vector2i(14, 8)); a.poser(c + Vector3(6, 0.02, Vie.VOIE), PI / 2); a.eclairer(jv.ville.nuit > 0.4); jv.monter(a); a.gaz = 0.8; await att(2.0); if n in ["police", "poursuite"]: jv.vie.chercher(2 if n == "police" else 4); await att(3.0)
+		"volant", "nuit", "police", "poursuite", "vitesse":
+			var a := Auto.new("i8" if Auto.CAT.has("i8") else "logan", Color("b01820")); jv.add_child(a); a.volee = true; var c := Vie.carref(Vector2i(14, 8)); a.poser(c + Vector3(6, 0.02, Vie.VOIE), PI / 2); a.eclairer(jv.ville.nuit > 0.4); jv.monter(a); a.gaz = 1.0 if n == "vitesse" else 0.8; if n == "vitesse": a.poser(c + Vector3(6, 0.02, Vie.VOIE), PI / 2); a.vit = Vector2(30, 0)
+			await att(2.0); if n in ["police", "poursuite"]: jv.vie.chercher(2 if n == "police" else 4); await att(3.0)
 		"halles", "vendeurs": jv.poser(jv.point("halles") + Vector3(2.6, 0, 3.0), -2.6); if n == "vendeurs": jv.V.points.halles.equipe = 2
 		"file": var q: Array = jv.place_de("neon"); jv.poser(q[0] + (jv.ville.lieux.neon.dir as Vector3) * 5.0, q[1] + PI + 0.5)
 		"club", "techno": jv.bat = jv.ville.lieux.neon; var C := Club.new("neon" if n == "club" else "techno"); jv._dedans(C, C.pts.entree + Vector3(0, 0, -2.5), PI)

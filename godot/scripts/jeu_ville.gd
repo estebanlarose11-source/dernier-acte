@@ -61,6 +61,7 @@ func _ready() -> void:
 	sons.cam = j.cam; Empire.nouvelle.connect(_nouvelle); Progression.palier_gagne.connect(func(n): hud.carte("Palier %d" % (n + 1), Progression.titre(n), ", ".join(Progression.PALIERS[n].ouvre)); sons.jouer("sting"))
 	if AudioServer.get_bus_index("Mur") < 0: var n := AudioServer.bus_count; AudioServer.add_bus(); AudioServer.set_bus_name(n, "Mur"); AudioServer.set_bus_send(n, "Musique"); var f := AudioEffectLowPassFilter.new(); f.cutoff_hz = 210; AudioServer.add_bus_effect(n, f)
 	basse.bus = "Mur"; basse.max_distance = 75; basse.unit_size = 16; add_child(basse)
+	if DisplayServer.get_name() != "headless": Reglages.appliquer(ville.env, ville.soleil, get_viewport())
 	vie.dens = 1.0; ville.regler_heure(V.heure); var p := place_de("planque"); if _x.get("ou", "") == "" and V.pos.size() == 4: p = [Vector3(V.pos[0], 0, V.pos[2]), V.pos[3]]
 	if _x.get("ou", "") != "" and ville.lieux.has(_x.ou): p = place_de(_x.ou)
 	poser(p[0], p[1]); j.cam.make_current(); vie.fuite = Progression.fuite()

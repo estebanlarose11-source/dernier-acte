@@ -52,7 +52,7 @@ func titre() -> void:
 		if Campagne.commencee(): b = _bouton(d, "Continuer   (%s)" % Campagne.gros(C.argent), func(): jeu.voyage.emit("planque", "planque", {}), 31)
 		var n := _bouton(d, "Nouvelle carrière", nouvelle, 31 if not b else 27)
 		if g: _bouton(d, "Reprendre la banque   (acte %s, %s)" % [Hud.ACT[g.S.act], Hud.mmss(g.S.t)], func(): jeu.voyage.emit("banque", "banque", g))
-		_bouton(d, "Jouer à 2 ou 3", plusieurs, 29)
+		_bouton(d, "Jouer à 2 ou 3", func(): plusieurs(), 29)
 		_bouton(d, "Partie libre : la banque", prepare); _bouton(d, "Réglages", func(): reglages(titre)); _bouton(d, "Commandes", func(): commandes(titre)); _bouton(d, "Crédits", credits); _bouton(d, "Quitter", func(): get_tree().quit()); _premier(b if b else n)
 	else:
 		if g: b = _bouton(d, "Reprendre   (acte %s, %s)" % [Hud.ACT[g.S.act], Hud.mmss(g.S.t)], func(): jeu.partie(g), 31)
@@ -87,7 +87,11 @@ func plusieurs(mot := "") -> void:
 	if mot: _txt(v, mot, 25, Hud.T2, Hud.ROUGE.lightened(0.25), 820)
 	_vide(v, 4); var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 14); v.add_child(h); _txt(h, "Ton nom", 25, Hud.T2, Hud.OR).custom_minimum_size.x = 170; var nom := _champ(h, R.pseudo, "Joueur", 300); nom.max_length = 14; nom.text_changed.connect(func(t: String): R.pseudo = t.strip_edges())
 	var h2 := HBoxContainer.new(); h2.add_theme_constant_override("separation", 14); v.add_child(h2); _txt(h2, "Personnage", 25, Hud.T2, Hud.OR).custom_minimum_size.x = 170; _choix(h2, [[false, "Homme"], [true, "Femme"]], R.femme, func(k): R.femme = k, 22); h2.get_child(1).custom_minimum_size.x = 300; _vide(v, 8)
-	_txt(v, "Tu invites", 28, Hud.T4, Hud.OR); var b := _bouton(v, "Ouvrir ma partie et entrer dans la planque", func(): Reglages.garder(); heberger(), 28); _premier(b); _txt(v, "Ton code s’affiche en haut de l’écran : donne-le à tes amis. Ils te rejoignent dans la planque, puis tu choisis le coup et vous partez ensemble.", 21, Hud.T3, Color(Hud.IVOIRE, 0.7), 820); _vide(v, 8)
+	_txt(v, "Tu invites", 28, Hud.T4, Hud.OR); var g = Sauvegarde.en_gang(); var b: Button; if g != null: b = _bouton(v, "Continuer la campagne du gang   (%s, le %s)" % [Campagne.gros(g.gangState.argent), Sauvegarde.date(g.meta.updatedAt)], func(): heberger("suite"), 28)
+	if Sauvegarde.copie_plus_recente(): var q: Dictionary = Sauvegarde.copie(); var b2 := _bouton(v, "Reprendre celle de %s   (%s, le %s)" % [q.meta.get("host", "?"), Campagne.gros(q.gangState.argent), Sauvegarde.date(q.meta.updatedAt)], func(): heberger("copie"), 25); if b == null: b = b2
+	var h4 := HBoxContainer.new(); h4.add_theme_constant_override("separation", 12); v.add_child(h4); var bn := _bouton(h4, "Nouvelle campagne du gang", func(): heberger("neuve") if g == null else _sur_neuve("neuve"), 24); if Campagne.commencee(): _bouton(h4, "Partir d’une copie de ma carrière", func(): heberger("solo") if g == null else _sur_neuve("solo"), 24)
+	if FileAccess.file_exists(Sauvegarde.fichier()): _bouton(h4, "Charger le fichier partagé", func(): var w := Sauvegarde.importer(Sauvegarde.fichier()); plusieurs(w if w else "C’est chargé."), 24)
+	_premier(b if b else bn); _txt(v, "La campagne du gang est à part : ta carrière solo ne bouge jamais. Ton code s’affiche en haut de l’écran, donne-le à tes amis.", 21, Hud.T3, Color(Hud.IVOIRE, 0.7), 820); _vide(v, 8)
 	_txt(v, "Tu rejoins", 28, Hud.T4, Hud.OR); var L := VBoxContainer.new(); L.add_theme_constant_override("separation", 8); v.add_child(L); var att := _txt(v, "", 22, Hud.T3, Color(Hud.IVOIRE, 0.8), 820)
 	var liste := func():
 		if ou != "plusieurs": return
@@ -101,8 +105,11 @@ func plusieurs(mot := "") -> void:
 		q[0].connect(q[1])
 	Reseau.chercher(true); liste.call()
 func aller_chez(a: String, att: Label) -> void: Reglages.garder(); att.text = "Connexion…"; Reseau.rejoindre(a)
-func heberger() -> void:
-	Reseau.chercher(false); if not Reseau.ouvrir(): plusieurs("Impossible d’ouvrir la partie : le jeu est peut-être déjà ouvert deux fois sur ce PC."); return
+func _sur_neuve(quoi: String) -> void:   # l'ancienne campagne part dans les copies datées
+	fermer(); ou = "plusieurs"; _fond(0.96, true); var v := _colonne(110, 860, 200, 40); _txt(v, "Recommencer à zéro avec tes amis ?", 60, Hud.T1); _txt(v, "La campagne actuelle du gang est rangée dans les copies de secours. Ta carrière solo n’est pas touchée.", 25, Hud.T3, Hud.IVOIRE, 820); _vide(v, 10)
+	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 12); v.add_child(h); _bouton(h, "Oui, recommencer", func(): heberger(quoi), 30); _premier(_bouton(h, "Non", func(): plusieurs(), 30))
+func heberger(quoi := "suite") -> void:
+	Reglages.garder(); Reseau.chercher(false); if not Reseau.ouvrir(quoi): plusieurs("Impossible d’ouvrir la partie : le jeu est peut-être déjà ouvert deux fois sur ce PC."); return
 	if not Campagne.commencee(): Campagne.fin_prologue(false)
 	if jeu.s is Repaire and jeu.etat != "titre": Reseau.ou = {"lieu": "planque", "mode": "planque", "x": {}}; jeu.pause(false)
 	else: jeu.voyage.emit("planque", "planque", {})
@@ -116,7 +123,7 @@ func reglages(retour: Callable) -> void:
 	_txt(v, "Qualité de l’image", 25, Hud.T2, Hud.OR); var L := []; for i in 4: L.append([i, Reglages.NOMS[i]])
 	_choix(v, L, R.q, func(k): R.q = k; Reglages.garder(), 21)
 	_choix(v, [[true, "Fluidité automatique"], [false, "Image fixe, sans adaptation"]], R.fluide, func(k): R.fluide = k; Reglages.garder(), 21)
-	for q in [["Souris", "souris", 0.2, 3.0], ["Champ de vision", "fov", 60.0, 100.0], ["Musique", "musique", 0.0, 1.0], ["Sons et voix", "sons", 0.0, 1.0]]:
+	for q in [["Souris", "souris", 0.2, 3.0], ["Flou de mouvement", "flou", 0.0, 1.0], ["Champ de vision", "fov", 60.0, 100.0], ["Musique", "musique", 0.0, 1.0], ["Sons et voix", "sons", 0.0, 1.0]]:
 		var h := HBoxContainer.new(); v.add_child(h); var l := _txt(h, q[0], 25, Hud.T2); l.custom_minimum_size.x = 260; var c := HSlider.new(); c.min_value = q[2]; c.max_value = q[3]; c.step = (q[3] - q[2]) / 40; c.value = R[q[1]]; c.custom_minimum_size = Vector2(420, 44); c.size_flags_vertical = Control.SIZE_SHRINK_CENTER; h.add_child(c)
 		var fmt := func(x: float) -> String: return "%d°" % x if q[1] == "fov" else "%d %%" % roundi(x * 100)
 		var n := _txt(h, "  " + fmt.call(R[q[1]]), 25)

@@ -40,7 +40,7 @@ func photo(n: String) -> void:
 	for i in 3: await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png("%s/%s_%s.png" % [dos, qui, n]); print("CAPTURE ", n)
 func hote() -> void:
-	ok("ouvrir", Reseau.ouvrir()); main.aller("planque", "planque", {}); await jusqua("dans la planque", func(): return jeu() and jeu().s is Repaire and not main.occupe)
+	ok("ouvrir", Reseau.ouvrir("solo")); main.aller("planque", "planque", {}); await jusqua("dans la planque", func(): return jeu() and jeu().s is Repaire and not main.occupe)
 	await jusqua("les amis arrivent", func(): return Reseau.amis.size() == nb - 1 and Reseau.amis.values().all(func(a): return a.has("x")), 60); await va(0.5, 1.0, 0.0)
 	if arg("cas") == "soiree": await soiree_h(); return
 	await att(1.5); await photo("planque"); jeu().partir()

@@ -7,7 +7,7 @@ const Q := [  # échelle, ombres, taille ombre, ssao, ssr, brouillard, lampes di
 	{"ech": 0.88, "omb": 2048, "msaa": 0, "ssao": 1, "ssr": false, "fog": true, "ssil": false, "lampes": 20.0, "loin": 24.0, "part": 0.75, "images": 0},
 	{"ech": 1.0, "omb": 4096, "msaa": 0, "ssao": 2, "ssr": true, "fog": true, "ssil": false, "lampes": 26.0, "loin": 34.0, "part": 1.0, "images": 0},
 	{"ech": 1.0, "omb": 4096, "msaa": 1, "ssao": 3, "ssr": true, "fog": true, "ssil": true, "lampes": 34.0, "loin": 60.0, "part": 1.0, "images": 0}]
-var v := {"q": -1, "souris": 1.0, "musique": 0.6, "sons": 0.9, "fov": 78.0, "plein": true, "diff": "normal", "court": false, "arme1": "m4a1", "arme2": "spas12", "tiers": false, "pseudo": "", "hote": "", "femme": false, "fluide": true}
+var v := {"q": -1, "souris": 1.0, "musique": 0.6, "sons": 0.9, "fov": 78.0, "plein": true, "diff": "normal", "court": false, "arme1": "m4a1", "arme2": "spas12", "tiers": false, "pseudo": "", "hote": "", "femme": false, "fluide": true, "id": "", "flou": 0.5}
 const F := "user://reglages.cfg"
 
 func pseudo() -> String: return v.pseudo if v.pseudo != "" else "Joueur"
@@ -54,6 +54,12 @@ func alleger(m: float) -> void:
 		2: _env.volumetric_fog_enabled = false
 		3: _env.ssao_enabled = false
 		4: RenderingServer.directional_shadow_atlas_set_size(1024, true)
+## le flou de mouvement se pose sur l'image finale, pour toutes les caméras du lieu
+var _flou: Flou
+func flouter(w: WorldEnvironment) -> void:
+	if DisplayServer.get_name() == "headless": return
+	if _flou == null: _flou = Flou.new()
+	var c := Compositor.new(); c.compositor_effects = [_flou]; w.compositor = c
 func appliquer(env: Environment, soleil: DirectionalLight3D, vp: Viewport) -> void:
 	var p := q(); _env = env; _vue = vp; _vp = vp.get_viewport_rid(); RenderingServer.viewport_set_measure_render_time(_vp, true); _repos = 4.0; allege = 0
 	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2; vp.scaling_3d_scale = p.ech   # à 100 %, FSR2 sert seulement de lissage

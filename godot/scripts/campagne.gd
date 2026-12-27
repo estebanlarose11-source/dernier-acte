@@ -149,8 +149,7 @@ func reprendre(d: Dictionary) -> Dictionary:
 	return n
 func garder() -> void:
 	change.emit()
-	if essai: return
-	var f := FileAccess.open(F, FileAccess.WRITE); if f: f.store_var(C)
+	Sauvegarde.garder()
 func commencee() -> bool: return C.casses > 0 or C.rates > 0 or C.vu.size() > 0 or C.prologue > 0
 ## après la banque du début : gagnée, il reste un peu plus d'argent et un premier talent ; ratée ou passée, juste de quoi démarrer
 func fin_prologue(bon: bool) -> void:

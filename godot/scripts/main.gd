@@ -15,6 +15,7 @@ func _ready() -> void:
 	var A := Array(OS.get_cmdline_user_args()); var arg := func(k: String) -> bool: return A.any(func(a): return a.begins_with(k))
 	if arg.call("--regard="): add_child(load("res://outils/regard.gd").new()); return
 	if "--progression" in OS.get_cmdline_user_args(): add_child(load("res://outils/essai_progression.gd").new()); return
+	if "--sauvegarde" in OS.get_cmdline_user_args(): add_child(load("res://outils/essai_sauvegarde.gd").new()); return
 	if "--empire" in OS.get_cmdline_user_args(): add_child(load("res://outils/essai_empire.gd").new()); return
 	if "--chemins" in OS.get_cmdline_user_args(): Carte.charger("banque"); Carte.construire_murs(self); add_child(load("res://outils/chemins.gd").new()); return
 	if arg.call("--inventaire="): add_child(load("res://outils/inventaire.gd").new()); return
@@ -47,6 +48,7 @@ func aller(lieu: String, mode: String, x: Dictionary) -> void:
 	occupe = true; get_tree().paused = false; _dit("titre" if mode == "titre" else lieu); f.mouse_filter = Control.MOUSE_FILTER_STOP; var t0 := Time.get_ticks_msec()
 	if boite: var t := create_tween(); t.tween_property(f, "modulate:a", 1.0, 0.45); await t.finished; for i in 2: await get_tree().process_frame
 	f.modulate.a = 1.0; for i in 2: await _image()
+	if not Reseau.actif() and (lieu in ["planque", "ville"] or mode == "titre"): Sauvegarde.revenir_solo()   # la partie entre amis est finie
 	if mode in ["casse", "banque"] and Reseau.role != "invite": (x if mode == "casse" else x.get("opt", {})).nj = Reseau.nb()
 	if lieu == "ville":
 		if boite: boite.queue_free(); boite = null; for i in 2: await get_tree().process_frame

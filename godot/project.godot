@@ -22,6 +22,8 @@ Campagne="*res://scripts/campagne.gd"
 Progression="*res://scripts/progression.gd"
 Empire="*res://scripts/empire.gd"
 Reseau="*res://scripts/reseau.gd"
+Sauvegarde="*res://scripts/sauvegarde.gd"
+PanneauHote="*res://scripts/panneau_hote.gd"
 
 [display]
 

@@ -3,7 +3,7 @@ extends Node
 ## demandent leurs gestes à l'hôte et recopient ce qu'il leur envoie : positions 20 fois par seconde, changements d'état et événements par la voie sûre.
 const PORT := 47664
 const PORTD := 47665
-const VERSION := 2
+const VERSION := 3
 const INVITES := 2
 const COUL := [Color("d9a653"), Color("7fb2ea"), Color("9fd89f")]
 signal trouvees            # la liste des parties ouvertes a changé
@@ -105,10 +105,10 @@ var mon_nom := ""
 func adresse() -> String: var a := adresses(); return a[0] if a else "?"
 
 # ───── ouvrir, chercher, rejoindre, quitter
-func ouvrir() -> bool:
+func ouvrir(quoi := "suite") -> bool:   # quoi : quelle campagne du gang, voir Sauvegarde.ouvrir_gang
 	fermer(); _enet = ENetMultiplayerPeer.new()
 	if _enet.create_server(PORT, INVITES) != OK: _enet = null; return false
-	multiplayer.multiplayer_peer = _enet; role = "hote"; moi_i = 0; _der = {}; _pos = {}
+	multiplayer.multiplayer_peer = _enet; role = "hote"; moi_i = 0; _der = {}; _pos = {}; Sauvegarde.ouvrir_gang(quoi)
 	_ecoute = PacketPeerUDP.new(); if _ecoute.bind(PORTD) != OK: _ecoute = null
 	return true
 func chercher(o: bool) -> void:
@@ -133,7 +133,7 @@ func _perdu(p: int) -> void:
 	if role != "hote" or not amis.has(p): return
 	var a: Dictionary = amis[p]; amis.erase(p); _noms(); if _sim(): var q := _joueur(a.i); if q: jeu.s.partir_ami(q)
 	if couches: _couche(-1, false)
-	_dire(a.n + " a quitté la partie", "warn")
+	Sauvegarde.garder(); Sauvegarde.noter(a.n + " s’en va"); _dire(a.n + " a quitté la partie", "warn")
 func _dire(t: String, cl := "") -> void:   # un mot pour tout le monde
 	if jeu and is_instance_valid(jeu) and jeu.s: jeu.hud._evt("info", {"txt": t, "cl": cl})
 	for p in amis: amis[p].q.append(["info", {"txt": t, "cl": cl}])
@@ -149,10 +149,16 @@ func _noms() -> void:
 	if amis.size() >= INVITES: refus.rpc_id(p, "La partie est déjà complète (3 joueurs)."); return
 	var i := 1; if amis.values().any(func(a): return a.i == 1): i = 2
 	amis[p] = {"i": i, "n": _nom_libre(str(d.get("n", "Ami")).strip_edges().left(16)), "f": bool(d.get("f", false)), "tal": d.get("tal", {}), "conso": d.get("conso", {}), "pret": false, "lieu": "", "q": []}
-	bienvenue.rpc_id(p, i, ou); _noms(); _prog = true; _brief = 3.0; _dire(amis[p].n + " rejoint la partie", "ok")
+	Sauvegarde.noter(amis[p].n + " arrive"); bienvenue.rpc_id(p, i, ou, str(Sauvegarde.gang.get("meta", {}).get("id", "")), Sauvegarde.part_de(amis[p].n)); _noms(); _prog = true; _brief = 3.0; _dire(amis[p].n + " rejoint la partie", "ok")
+## ce que l'ami a sur lui dans la campagne du gang (et pas dans sa carrière solo)
+@rpc("any_peer", "reliable") func bagage(tal: Dictionary, conso: Dictionary) -> void: var p := multiplayer.get_remote_sender_id(); if role == "hote" and amis.has(p): amis[p].tal = tal; amis[p].conso = conso
+@rpc("any_peer", "reliable") func mon_etat(d: Dictionary) -> void: var p := multiplayer.get_remote_sender_id(); if role == "hote" and amis.has(p): Sauvegarde.ranger(amis[p].n, d)
+func donner_copie() -> void:
+	var b := var_to_bytes(Sauvegarde.gang); var z := b.compress(FileAccess.COMPRESSION_ZSTD); for p in amis: la_copie.rpc_id(p, z, b.size())
+@rpc("authority", "reliable") func la_copie(z: PackedByteArray, n: int) -> void: if n < 8000000: Sauvegarde.recevoir(bytes_to_var(z.decompress(n, FileAccess.COMPRESSION_ZSTD)))
 @rpc("authority", "reliable") func refus(why: String) -> void: _rate(why)
-@rpc("authority", "reliable") func bienvenue(i: int, o: Dictionary) -> void:
-	moi_i = i; if not Campagne.commencee(): Campagne.fin_prologue(false)
+@rpc("authority", "reliable") func bienvenue(i: int, o: Dictionary, id: String, part: Variant) -> void:
+	moi_i = i; Sauvegarde.entrer_chez(id, part); bagage.rpc_id(1, Campagne.C.talents, Campagne.C.conso); if not Campagne.commencee(): Campagne.fin_prologue(false)
 	voyage = [o.lieu, o.mode, o.x] if o.get("mode", "") in ["casse", "banque"] else ["planque", "planque", {}]
 @rpc("authority", "reliable") func les_noms(L: Array) -> void:
 	var v := amis; amis = {}
@@ -193,6 +199,7 @@ func _process(dt: float) -> void:
 	if role == "hote" and _sim() and not amis.is_empty(): _hote(dt)
 	elif role == "invite" or jeu.s is Repaire: for p in amis: if amis[p].has("but"): _glisse(amis[p], amis[p].but, dt)
 func _glisse(e: Dictionary, b: Array, dt: float) -> void:
+	if not e.has("x"): return   # il vient d’arriver : sa fiche n’est pas encore complète
 	var k := 1.0 - exp(-dt * 15.0); if Vector2(e.x - b[0], e.z - b[2]).length() > 3.5: k = 1.0
 	e.x += (b[0] - e.x) * k; e.y += (b[1] - e.y) * k; e.z += (b[2] - e.z) * k; e.yaw = lerp_angle(e.yaw, b[3], k)
 
