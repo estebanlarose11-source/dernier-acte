@@ -227,7 +227,7 @@ func _planque(W: float, H: float, M: float) -> void:
 	if Reseau.actif():
 		var y := 206.0; _tx(T2, W - M, y, "Partie à plusieurs : %d sur 3" % (1 + Reseau.amis.size()), 23, OR, 2); y += 30
 		for a in Reseau.amis.values(): _tx(T2, W - M, y, a.n + ("  (hôte)" if a.i == 0 else ""), 21, Reseau.COUL[a.i], 2); y += 27
-		if Reseau.role == "hote" and Reseau.amis.size() < 2: _tx(T3, W - M, y + 4, "Code pour tes amis", 19, Color(IVOIRE, 0.8), 2); _tx(T1, W - M, y + 50, Reseau.code(), 46, OR, 2); _tx(T3, W - M, y + 84, ("À distance : %s" % Reseau.loin.code) if Reseau.loin.etat == "ouvert" else "", 22, IVOIRE, 2)
+		if Reseau.role == "hote" and Reseau.amis.size() < 2: var c: Array = Reseau.invitation(); _tx(T3, W - M, y + 4, c[1], 19, Color(IVOIRE, 0.8), 2); _tx(T1, W - M, y + 50, c[0], 46, OR, 2); _tx(T3, W - M, y + 80, c[2], 19, Color(IVOIRE, 0.8), 2)
 		elif Reseau.role == "invite": _tx(T3, W - M, y, "L’hôte choisit le coup et donne le départ", 19, Color(IVOIRE, 0.8), 2)
 	_tx(T3, W - M, H - M + 6, "E : agir   ·   Tab : le plan   ·   V : changer de vue", 19, Color(IVOIRE, 0.7), 2)
 

@@ -1,9 +1,9 @@
 extends Node
-## Jouer à 2 ou 3 sur le même réseau (chacun sur son PC). L'hôte calcule toute la partie ; les invités marchent, visent et tirent chez eux,
+## Jouer à 2 ou 3, chacun chez soi (`passage.gd`) ou sur la même box. L'hôte calcule toute la partie ; les invités marchent, visent et tirent chez eux,
 ## demandent leurs gestes à l'hôte et recopient ce qu'il leur envoie : positions 20 fois par seconde, changements d'état et événements par la voie sûre.
 const PORT := 47664
 const PORTD := 47665
-const VERSION := 15
+const VERSION := 16
 const INVITES := 2
 const COUL := [Color("d9a653"), Color("7fb2ea"), Color("9fd89f")]
 signal trouvees            # la liste des parties ouvertes a changé
@@ -33,10 +33,11 @@ var _pos := {}             # dernières positions envoyées
 var _plein := 0.0
 var _vise := {}            # invité : clé -> [x, y, z, yaw]
 var _essai := 0.0
+var _muette := ""
 
 func _ready() -> void:
-	add_child(gang); process_mode = Node.PROCESS_MODE_ALWAYS; process_priority = -10; Progression.change.connect(func(): _prog = true)
-	multiplayer.peer_connected.connect(func(_p): pass); multiplayer.peer_disconnected.connect(_perdu); multiplayer.connected_to_server.connect(_connecte); multiplayer.connection_failed.connect(func(): _rate("Personne n’a répondu à cette adresse.")); multiplayer.server_disconnected.connect(func(): if role == "invite": fermer("L’hôte a quitté la partie."))
+	add_child(gang); _brancher_passage(); process_mode = Node.PROCESS_MODE_ALWAYS; process_priority = -10; Progression.change.connect(func(): _prog = true)
+	multiplayer.peer_connected.connect(func(_p): pass); multiplayer.peer_disconnected.connect(_perdu); multiplayer.connected_to_server.connect(_connecte); multiplayer.connection_failed.connect(func(): _rate(_muette)); multiplayer.server_disconnected.connect(func(): if role == "invite": fermer("L’hôte a quitté la partie."))
 func actif() -> bool: return role != ""
 func a_plusieurs() -> bool: return role == "invite" or role == "hote" and not amis.is_empty()
 func nb() -> int: return 1 + amis.size() if role == "hote" else 1
@@ -64,6 +65,10 @@ static func decoder(c: String) -> String:   # "" si le code est faux
 	var b := 16 if c.length() == 4 else 32; var v := n & ((1 << b) - 1); if n >> b != _cle(v) & (15 if b == 16 else 7): return ""
 	return "192.168.%d.%d" % [v >> 8, v & 255] if b == 16 else "%d.%d.%d.%d" % [v >> 24, v >> 16 & 255, v >> 8 & 255, v & 255]
 func code() -> String: return coder(adresse())
+func invitation() -> Array:   # [code à donner, pour qui, un mot de plus]
+	if loin.etat == "ouvert" and passage.muet < 15.0: return [loin.code, "Code pour tes amis, où qu’ils soient", ""]
+	if loin.etat == "ouvert": return [code(), "Code pour tes amis sur la même box", "Internet ne répond pas, je réessaie…"]
+	return [code(), "Code pour tes amis sur la même box", loin.mot]
 func _nom_libre(n: String) -> String:   # deux joueurs ne partagent jamais la même fiche
 	if n == "": n = "Ami"
 	var pris := [Progression.cle(Reglages.pseudo())] + amis.values().map(func(a): return Progression.cle(a.n)); var r := n; var i := 2
@@ -106,25 +111,37 @@ var _progT := 0.0
 var mon_nom := ""
 func adresse() -> String: var a := adresses(); return a[0] if a else "?"
 
-# ───── à distance : la box ouvre elle-même le passage (UPnP), seulement quand l'hôte le demande, et le referme à la fin
+# ───── chacun chez soi : `passage.gd` fait se rejoindre deux box avec un code ; en secours, la box de l'hôte ouvre elle-même une porte (UPnP), refermée à la fin
 var loin := {"etat": "", "code": "", "mot": ""}      # "", "cherche", "ouvert", "rate"
+signal suivi(t: String)    # où en est la connexion, pour celui qui rejoint
+var passage := Passage.new()
 var _box: UPNP
 var _fil: Thread
-func ouvrir_loin() -> void:
+func _brancher_passage() -> void:
+	add_child(passage); passage.envoi = func(ip: String, po: int, b: PackedByteArray): if role == "hote" and _enet and _enet.host: _enet.host.socket_send(ip, po, b)
+	passage.suivi.connect(func(t): suivi.emit(t)); passage.rate.connect(func(t): _rate(t)); passage.pret.connect(_pret); passage.joint.connect(func(ip, po, ici): _connecter(ip, po, ici, 12.0))
+func ouvrir_loin() -> void:   # le port du jeu est prêté un instant à `passage`, le temps de demander comment il est vu d'Internet
 	if role != "hote" or loin.etat in ["cherche", "ouvert"]: return
-	loin = {"etat": "cherche", "code": "", "mot": "Je demande à ta box d’ouvrir le passage…"}; _finir_fil(); _fil = Thread.new(); _fil.start(_demander)
+	if amis: loin = {"etat": "rate", "code": "", "mot": "Un ami est déjà là : ferme la partie et rouvre-la pour avoir un code Internet."}; return
+	loin = {"etat": "cherche", "code": "", "mot": "Je prépare ton code Internet…"}; _enet.close(); multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new(); _enet = null; passage.ouvrir(PORT)
+func _pret(ok: bool) -> void:
+	if role != "hote": return
+	_enet = ENetMultiplayerPeer.new()
+	if _enet.create_server(PORT, INVITES) != OK: _enet = null; fermer(); loin.mot = "Le réseau de ce PC ne répond plus. Rouvre la partie."; return
+	multiplayer.multiplayer_peer = _enet; loin = {"etat": "ouvert" if ok else "rate", "code": Passage.joli(passage.code) if ok else "", "mot": "" if ok else "Pas d’accès à Internet : seuls les amis de la même box peuvent venir."}
+	if ok and not OS.get_cmdline_user_args().has("--sansbox") and _fil == null: _fil = Thread.new(); _fil.start(_demander)
 func _demander() -> void:
-	var u := UPNP.new(); if u.discover(2500, 2, "InternetGatewayDevice") != UPNP.UPNP_RESULT_SUCCESS or u.get_gateway() == null or not u.get_gateway().is_valid_gateway(): _loin.call_deferred(null, "", "Ta box ne répond pas. Il faut activer « UPnP » dans ses réglages."); return
-	var ip := u.query_external_address(); if not joignable(ip): _loin.call_deferred(null, "", "Ta box partage son adresse avec d’autres clients : on ne peut pas te joindre d’ailleurs. Essaie chez un ami."); return
-	if u.add_port_mapping(PORT, PORT, "Dernier Acte", "UDP", 0) != UPNP.UPNP_RESULT_SUCCESS: _loin.call_deferred(null, "", "Ta box a refusé d’ouvrir le passage."); return
-	_loin.call_deferred(u, ip, "")
-func _loin(u: UPNP, ip: String, mot: String) -> void:
-	_finir_fil(); if role != "hote": _box = u; _refermer(); return
-	_box = u; loin = {"etat": "ouvert" if u else "rate", "code": coder(ip) if u else "", "mot": mot}
+	var u := UPNP.new(); var ip := ""; if u.discover(2500, 2, "InternetGatewayDevice") != UPNP.UPNP_RESULT_SUCCESS or u.get_gateway() == null or not u.get_gateway().is_valid_gateway(): u = null
+	if u: ip = u.query_external_address(); if not joignable(ip) or u.add_port_mapping(PORT, PORT, "Dernier Acte", "UDP", 0) != UPNP.UPNP_RESULT_SUCCESS: u = null
+	_loin.call_deferred(u, ip)
+func _loin(u: UPNP, ip: String) -> void:
+	_finir_fil(); _box = u; if u == null: return
+	if role != "hote" or loin.etat != "ouvert": _refermer(); return
+	passage.extra = [[ip, PORT]]
 func _finir_fil() -> void: if _fil and _fil.is_started(): _fil.wait_to_finish(); _fil = null
 func _refermer() -> void:
 	if _box: var u := _box; var t := Thread.new(); t.start(func(): u.delete_port_mapping(PORT, "UDP")); t.wait_to_finish()
-	_box = null; loin = {"etat": "", "code": "", "mot": ""}
+	_box = null; passage.extra = []; loin = {"etat": "", "code": "", "mot": ""}
 static func joignable(ip: String) -> bool:   # une vraie adresse, pas celle d'un réseau privé ou partagé par l'opérateur
 	var o := Array(ip.split(".")).map(func(z): return int(z)); if o.size() != 4 or o[0] in [0, 10, 127] or o[0] > 223: return false
 	return not (o[0] == 192 and o[1] == 168 or o[0] == 172 and o[1] >= 16 and o[1] < 32 or o[0] == 100 and o[1] >= 64 and o[1] < 128 or o[0] == 169 and o[1] == 254)
@@ -136,6 +153,7 @@ func ouvrir(quoi := "suite") -> bool:   # quoi : quelle campagne du gang, voir S
 	if _enet.create_server(PORT, INVITES) != OK: _enet = null; return false
 	multiplayer.multiplayer_peer = _enet; role = "hote"; moi_i = 0; _der = {}; _pos = {}; Sauvegarde.ouvrir_gang(quoi)
 	_ecoute = PacketPeerUDP.new(); if _ecoute.bind(PORTD) != OK: _ecoute = null
+	if Reglages.v.internet: ouvrir_loin()
 	return true
 func chercher(o: bool) -> void:
 	parties = {}; _cherche = null; if not o: return
@@ -143,13 +161,17 @@ func chercher(o: bool) -> void:
 	_ch = 0.0
 func rejoindre(a: String) -> void:
 	fermer(); a = a.strip_edges(); if a == "": _rate("Écris le code affiché chez l’hôte."); return
+	if Passage.est_code(a): passage.rejoindre(a); return
 	if not "." in a:
 		a = decoder(a); if a == "": _rate("Ce code n’est pas bon. Vérifie-le chez l’hôte."); return
-	_enet = ENetMultiplayerPeer.new(); if _enet.create_client(a, PORT) != OK: _enet = null; _rate("Cette adresse n’est pas bonne."); return
-	multiplayer.multiplayer_peer = _enet; role = "invite"; _essai = 8.0 if a.begins_with("192.168.") or a.begins_with("127.") else 15.0
+	_connecter(a, PORT, 0, 8.0 if a.begins_with("192.168.") or a.begins_with("127.") else 15.0)
+func _connecter(a: String, port: int, ici: int, t: float) -> void:   # ici : le port d'où l'on a frappé à la porte, celui que la box laisse passer
+	_muette = "La partie est trouvée, mais vos deux box refusent de se parler. Inversez : celui qui rejoignait ouvre la partie. Si rien ne marche, activez « UPnP » sur la box de l’hôte, et évitez le partage de connexion du téléphone." if ici else "Personne n’a répondu à cette adresse."
+	_enet = ENetMultiplayerPeer.new(); if _enet.create_client(a, port, 0, 0, 0, ici) != OK: _enet = null; _rate("Cette adresse n’est pas bonne."); return
+	multiplayer.multiplayer_peer = _enet; role = "invite"; _essai = t
 func _rate(why: String) -> void: fermer(); echec.emit(why)
 func fermer(why := "") -> void:
-	if loin.etat != "cherche": _refermer()
+	passage.arreter(); _refermer()
 	var r := role; gang.vider(); role = ""; moi_i = 0; Progression.recu = {}; couches = []; _brief = -1.0; amis = {}; voyage = []; bilan = {}; ou = {}; tirs = {}; _vise = {}; _essai = 0.0
 	if _enet: _enet.close(); _enet = null
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
@@ -185,6 +207,15 @@ func _noms() -> void:
 ## ce que l'ami a sur lui dans la campagne du gang (et pas dans sa carrière solo)
 @rpc("any_peer", "reliable") func bagage(tal: Dictionary, conso: Dictionary) -> void: var p := multiplayer.get_remote_sender_id(); if role == "hote" and amis.has(p): amis[p].tal = tal; amis[p].conso = conso
 @rpc("any_peer", "reliable") func mon_etat(d: Dictionary) -> void: var p := multiplayer.get_remote_sender_id(); if role == "hote" and amis.has(p): Sauvegarde.ranger(amis[p].n, d)
+## le bouton « Sauvegarder » de l'hôte : sa partie, la part de chaque ami, une copie chez chacun, une copie de secours datée
+func sauver() -> void:
+	if role != "hote": return
+	if is_instance_valid(rue) and rue: rue.jv.garder()
+	Campagne.garder(); for p in amis: envoie_ta_part.rpc_id(p)
+	if amis: donner_copie(); get_tree().create_timer(1.5, true).timeout.connect(func(): if role == "hote": Sauvegarde.garder(); Sauvegarde.copier("gang.dat", "gang"))
+	else: Sauvegarde.copier("gang.dat", "gang")
+	_dire("Partie sauvegardée", "ok")
+@rpc("authority", "reliable") func envoie_ta_part() -> void: Sauvegarde.garder(); mon_etat.rpc_id(1, Sauvegarde.ma_part())
 func donner_copie() -> void:
 	var b := var_to_bytes(Sauvegarde.gang); var z := b.compress(FileAccess.COMPRESSION_ZSTD); for p in amis: la_copie.rpc_id(p, z, b.size())
 @rpc("authority", "reliable") func la_copie(z: PackedByteArray, n: int) -> void: if n < 8000000: Sauvegarde.recevoir(bytes_to_var(z.decompress(n, FileAccess.COMPRESSION_ZSTD)))
@@ -225,7 +256,7 @@ func _process(dt: float) -> void:
 	if voyage and main and not main.occupe: var v := voyage; voyage = []; main.aller(v[0], v[1], v[2])
 	_annonces(dt); _briefing(dt); _progT += dt
 	if _prog and _progT > 0.5 and role == "hote": _prog = false; _progT = 0.0; for p in amis: progres.rpc_id(p, Campagne.C.xp, Campagne.C.perso)
-	if _essai > 0: _essai -= dt; if _essai <= 0 and role == "invite": _rate("Personne n’a répondu à cette adresse.")
+	if _essai > 0: _essai -= dt; if _essai <= 0 and role == "invite": _rate(_muette)
 	for i in tirs: tirs[i] += dt
 	if role == "" or not is_instance_valid(jeu) or jeu.s == null: return
 	_tp += dt
@@ -414,7 +445,7 @@ func partager(res: Dictionary) -> Dictionary:
 			if R.has(p.i): r.cash = maxf(0.0, roundf(tot / L.size() - R[p.i].v)); r.objets = R[p.i].o; r.notes = ["Butin total : %s, partagé en %s." % [Campagne.eur(tot), ["un", "deux", "trois"][L.size() - 1]]] + r.notes
 			else: r.ok = false; r.arrete = false; r.cash = 0.0; r.objets = {}; r.why = "Tu as été arrêté. Les autres sont partis avec le butin."
 		if p.i == 0: moi_ = r
-		else: for a in amis: if amis[a].i == p.i: ta_part.rpc_id(a, r)
+		else: for a in amis: if amis[a].i == p.i: envoie_ta_part.rpc_id(a, r)
 	return moi_
 @rpc("authority", "reliable") func ta_part(r: Dictionary) -> void: bilan = r
 

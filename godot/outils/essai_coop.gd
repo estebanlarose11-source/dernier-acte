@@ -28,6 +28,7 @@ func jusqua(n: String, f: Callable, t := 30.0) -> bool:
 func _ready() -> void:
 	moi = arg("coop"); lieu = arg("lieu", lieu); nb = int(arg("nb", "2")); dos = arg("sortie"); qui = arg("nom", moi); Campagne.C = Campagne.neuve(); Campagne.C.vu.accueil = 1; Campagne.C.xp = 8000.0; Campagne.C.argent = 400000.0; Campagne.C.cible = lieu; if lieu == "banque": Campagne.C.etoiles.epicerie = 3; Campagne.C.conso.fumigene = 2; Campagne.C.plan.petit.arr = "client"; Campagne.C.etoiles.bijouterie = 2
 	if Campagne.LIEUX[lieu].equipe > 0: Campagne.C.equipe.perceur = "ferraille"; Campagne.C.equipe.conducteur = "machiniste" if Campagne.GENS.has("machiniste") else ""; Campagne.C.equipe.tireur = "rempart"
+	if arg("cas") == "loin": Sauvegarde.dos = "user://essai_loin/"; DirAccess.make_dir_recursive_absolute(Sauvegarde.dos)
 	Reglages.v.pseudo = qui; await get_tree().process_frame
 	if moi == "hote": await hote()
 	else: await invite()
@@ -40,8 +41,10 @@ func photo(n: String) -> void:
 	var arret: bool = not RenderingServer.render_loop_enabled; RenderingServer.render_loop_enabled = true; for i in 3: await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png("%s/%s_%s.png" % [dos, qui, n]); print("CAPTURE ", n); if arret: RenderingServer.render_loop_enabled = false
 func hote() -> void:
-	ok("ouvrir", Reseau.ouvrir("solo")); main.aller("planque", "planque", {}); await jusqua("dans la planque", func(): return jeu() and jeu().s is Repaire and not main.occupe)
+	Reglages.v.internet = arg("cas") == "loin"; ok("ouvrir", Reseau.ouvrir("solo")); main.aller("planque", "planque", {}); await jusqua("dans la planque", func(): return jeu() and jeu().s is Repaire and not main.occupe)
+	if arg("cas") == "loin": await jusqua("code Internet", func(): return Reseau.loin.etat == "ouvert" and Reseau.passage.en_ligne(), 25); print("INVITATION ", Reseau.invitation(), " ", Reseau.passage.adr); var f := FileAccess.open("/tmp/code.txt", FileAccess.WRITE); f.store_string(Reseau.loin.code); f.close()
 	await jusqua("les amis arrivent", func(): return Reseau.amis.size() == nb - 1 and Reseau.amis.values().all(func(a): return a.has("x")), 60); await va(0.5, 1.0, 0.0)
+	if arg("cas") == "loin": await loin_h(); return
 	if arg("cas") == "soiree": await soiree_h(); return
 	if arg("cas") == "ville": await ville(true); return
 	await att(1.5); await photo("planque"); jeu().partir()
@@ -64,8 +67,13 @@ func hote() -> void:
 	var av: float = Campagne.C.argent; await jusqua("rentré", func(): return jeu() and jeu().s is Repaire and jeu().ouvre == "bilan" and not main.occupe, 60); await photo("bilan"); ok("ma part", Campagne.C.argent > av or not Campagne.C.stock.is_empty(), Campagne.C.argent - av); await att(4.0); print("PART %s %d %s" % [qui, jeu().menus.bureau.arg.brut, jeu().menus.bureau.arg.notes])
 	await jusqua("les amis aussi", func(): return Reseau.amis.values().all(func(a): return a.lieu == "planque"), 40); await att(3.0)
 func invite() -> void:
-	await att(float(arg("attend", "2"))); Reseau.chercher(true); if DisplayServer.get_name() == "headless": await jusqua("partie trouvée", func(): return not Reseau.parties.is_empty(), 25)
-	Reseau.rejoindre("127.0.0.1"); await jusqua("dans la planque", func(): return Reseau.role == "invite" and jeu() and jeu().s is Repaire and not main.occupe and not Reseau.amis.is_empty(), 60); if not Reseau.actif(): return
+	await att(float(arg("attend", "2"))); Reseau.chercher(true); if DisplayServer.get_name() == "headless" and arg("cas") != "loin": await jusqua("partie trouvée", func(): return not Reseau.parties.is_empty(), 25)
+	if arg("cas") == "loin":
+		await jusqua("le code est arrivé", func(): return FileAccess.file_exists("/tmp/code.txt"), 60); Reseau.suivi.connect(func(t): print("SUIVI ", t)); Reseau.echec.connect(func(t): print("ÉCHEC ", t)); if arg("faux"): Reseau.rejoindre("ABCD EFGH"); await jusqua("mauvais code refusé", func(): return Reseau.passage.mode == "", 30); return
+		var t0 := Time.get_ticks_msec(); Reseau.rejoindre(FileAccess.get_file_as_string("/tmp/code.txt").to_lower()); await jusqua("relié", func(): return Reseau.role == "invite", 32); print("EN ", Time.get_ticks_msec() - t0, " ms")
+	else: Reseau.rejoindre("127.0.0.1")
+	await jusqua("dans la planque", func(): return Reseau.role == "invite" and jeu() and jeu().s is Repaire and not main.occupe and not Reseau.amis.is_empty(), 60); if not Reseau.actif(): return
+	if arg("cas") == "loin": Campagne.C.argent = 4321.0; await att(8.0); await jusqua("la copie de l’hôte est chez moi", func(): return Sauvegarde.copie() != null, 10); await att(18.0); ok("toujours reliés", Reseau.role == "invite"); return
 	if arg("cas") == "soiree": await soiree_i(); return
 	if arg("cas") == "ville": await ville(false); return
 	await va(1.6 * Reseau.moi_i - 1.5, 2.6, PI); await jusqua("arrivé au casse", func(): return jeu() and jeu().mode in ["casse", "banque"] and jeu().s and not main.occupe, 120)
@@ -120,6 +128,11 @@ func cas_i() -> void:
 	await att(6.0)
 	if Reseau.moi_i == 1: jeu().menus.jeu.garder(); Reseau.fermer(); jeu().vers_titre(); await att(4.0); Reseau.rejoindre("127.0.0.1"); await jusqua("revenu dans le casse", func(): return jeu() and jeu().s is Casse and jeu().etat == "jeu" and not main.occupe, 40); ok("masqué", jeu().S.masque); ok("arme en main", jeu().S.pl.arme)
 	await jusqua("rentré", func(): return jeu() and jeu().s is Repaire and not main.occupe, 60)
+
+# ───── chacun sa box : --cas=loin (avec de faux serveurs et deux fausses box)
+func loin_h() -> void:
+	await att(3.0); Reseau._enet.host.pop_statistic(ENetConnection.HOST_TOTAL_SENT_DATA); Reseau.sauver(); await att(4.0); var d = Sauvegarde.en_gang(); ok("la campagne est écrite chez moi", d != null)
+	ok("avec la part de l’ami", d != null and d.playersState.values().any(func(q): return q.etat.argent == 4321.0), d.playersState.keys() if d else ""); print("ENVOI ", Reseau._enet.host.pop_statistic(ENetConnection.HOST_TOTAL_SENT_DATA) / 4000.0, " ko/s"); await att(12.0); ok("toujours reliés", Reseau.amis.size() == nb - 1)
 
 # ───── une soirée à la planque : --cas=soiree (code, briefing, sommeil ensemble, niveaux gardés chez l’hôte, débrief)
 func soiree_h() -> void:

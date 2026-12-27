@@ -89,7 +89,7 @@ func prepare() -> void:
 # ───── jouer à plusieurs, sur le même réseau
 func plusieurs(mot := "") -> void:
 	fermer(); ou = "plusieurs"; _fond(0.96, true); var v := _colonne(110, 860, 80, 40); var R: Dictionary = Reglages.v
-	_txt(v, "Jouer à 2 ou 3", 76, Hud.T1); _txt(v, "Chacun sur son PC, tous sur la même box ou le même Wi-Fi. À plusieurs, il y a plus d’argent, des coffres en plus, et un coffre à deux clés qu’on ne peut ouvrir qu’à deux.", 24, Hud.T3, Color(Hud.IVOIRE, 0.88), 820)
+	_txt(v, "Jouer à 2 ou 3", 76, Hud.T1); _txt(v, "Chacun chez soi, par Internet, ou tous sur la même box. À plusieurs, il y a plus d’argent, des coffres en plus, et un coffre à deux clés qu’on ne peut ouvrir qu’à deux.", 24, Hud.T3, Color(Hud.IVOIRE, 0.88), 820)
 	if mot: _txt(v, mot, 25, Hud.T2, Hud.ROUGE.lightened(0.25), 820)
 	_vide(v, 4); var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 14); v.add_child(h); _txt(h, "Ton nom", 25, Hud.T2, Hud.OR).custom_minimum_size.x = 170; var nom := _champ(h, R.pseudo, "Joueur", 300); nom.max_length = 14; nom.text_changed.connect(func(t: String): R.pseudo = t.strip_edges())
 	var h2 := HBoxContainer.new(); h2.add_theme_constant_override("separation", 14); v.add_child(h2); _txt(h2, "Personnage", 25, Hud.T2, Hud.OR).custom_minimum_size.x = 170; _choix(h2, [[false, "Homme"], [true, "Femme"]], R.femme, func(k): R.femme = k, 22); h2.get_child(1).custom_minimum_size.x = 300; _vide(v, 8)
@@ -97,16 +97,17 @@ func plusieurs(mot := "") -> void:
 	if Sauvegarde.copie_plus_recente(): var q: Dictionary = Sauvegarde.copie(); var b2 := _bouton(v, "Reprendre celle de %s   (%s, le %s)" % [q.meta.get("host", "?"), Campagne.gros(q.gangState.argent), Sauvegarde.date(q.meta.updatedAt)], func(): heberger("copie"), 25); if b == null: b = b2
 	var h4 := HBoxContainer.new(); h4.add_theme_constant_override("separation", 12); v.add_child(h4); var bn := _bouton(h4, "Nouvelle campagne du gang", func(): heberger("neuve") if g == null else _sur_neuve("neuve"), 24); if Campagne.commencee(): _bouton(h4, "Partir d’une copie de ma carrière", func(): heberger("solo") if g == null else _sur_neuve("solo"), 24)
 	if FileAccess.file_exists(Sauvegarde.fichier()): _bouton(h4, "Charger le fichier partagé", func(): var w := Sauvegarde.importer(Sauvegarde.fichier()); plusieurs(w if w else "C’est chargé."), 24)
-	_premier(b if b else bn); _txt(v, "La campagne du gang est à part : ta carrière solo ne bouge jamais. Ton code s’affiche en haut de l’écran, donne-le à tes amis.", 21, Hud.T3, Color(Hud.IVOIRE, 0.7), 820); _vide(v, 8)
+	_choix(v, [[true, "Mes amis viennent par Internet"], [false, "Même box seulement"]], R.internet, func(k): R.internet = k, 21)
+	_premier(b if b else bn); _txt(v, "La campagne du gang est à part : ta carrière solo ne bouge jamais. C’est l’hôte qui la garde : elle s’enregistre toute seule et vous la reprenez quand il la rouvre. Ton code s’affiche en haut de l’écran, donne-le à tes amis.", 21, Hud.T3, Color(Hud.IVOIRE, 0.7), 820); _vide(v, 8)
 	_txt(v, "Tu rejoins", 28, Hud.T4, Hud.OR); var L := VBoxContainer.new(); L.add_theme_constant_override("separation", 8); v.add_child(L); var att := _txt(v, "", 22, Hud.T3, Color(Hud.IVOIRE, 0.8), 820)
 	var liste := func():
 		if ou != "plusieurs": return
 		for c in L.get_children(): c.queue_free()
 		for a in Reseau.parties: var q: Dictionary = Reseau.parties[a]; var x := _bouton(L, "Partie de %s   (%d sur 3)%s" % [q.n, q.nj, "" if q.v == Reseau.VERSION else "   autre version du jeu"], func(): aller_chez(a, att), 27); x.disabled = q.nj >= 3 or q.v != Reseau.VERSION
-		if Reseau.role == "": att.text = "Recherche des parties ouvertes sur ton réseau…" if Reseau.parties.is_empty() else ""
-	var h3 := HBoxContainer.new(); h3.add_theme_constant_override("separation", 14); v.add_child(h3); _txt(h3, "Son code", 25, Hud.T2, Hud.OR).custom_minimum_size.x = 170; var ad := _champ(h3, R.hote, "4 lettres", 300); ad.max_length = 21; _bouton(h3, "Rejoindre", func(): R.hote = ad.text.strip_edges(); aller_chez(ad.text, att), 24)
+		if Reseau.role == "" and Reseau.passage.mode == "": att.text = "Recherche des parties ouvertes sur ton réseau…" if Reseau.parties.is_empty() else ""
+	var h3 := HBoxContainer.new(); h3.add_theme_constant_override("separation", 14); v.add_child(h3); _txt(h3, "Son code", 25, Hud.T2, Hud.OR).custom_minimum_size.x = 170; var ad := _champ(h3, R.hote, "8 lettres", 300); ad.max_length = 21; _bouton(h3, "Rejoindre", func(): R.hote = ad.text.strip_edges(); aller_chez(ad.text, att), 24)
 	_vide(v, 8); var re := _bouton(v, "Retour", func(): Reseau.chercher(false); Reseau.fermer(); Reglages.garder(); titre()); re.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	for q in [[Reseau.trouvees, liste], [Reseau.echec, func(w: String): if ou == "plusieurs": plusieurs(w)]]:
+	for q in [[Reseau.trouvees, liste], [Reseau.echec, func(w: String): if ou == "plusieurs": plusieurs(w)], [Reseau.suivi, func(t: String): if ou == "plusieurs" and is_instance_valid(att): att.text = t]]:
 		for c in q[0].get_connections(): q[0].disconnect(c.callable)
 		q[0].connect(q[1])
 	Reseau.chercher(true); liste.call()
@@ -145,13 +146,16 @@ func credits() -> void:
 
 # ───── pause
 func _loin(v: Node) -> void:   # inviter quelqu'un qui n'est pas sur la même box
-	var b := _bouton(v, "Inviter à distance, par Internet", Reseau.ouvrir_loin); var l := _txt(v, "", 22, Hud.T3, Hud.OR, 540); var t := Timer.new(); t.wait_time = 0.3; t.autostart = true; t.process_mode = Node.PROCESS_MODE_ALWAYS; v.add_child(t)
-	var f := func(): var q: Dictionary = Reseau.loin; b.disabled = q.etat in ["cherche", "ouvert"]; l.text = "Code à distance : %s" % q.code if q.etat == "ouvert" else q.mot; l.visible = l.text != ""
+	var b := _bouton(v, "Inviter par Internet", Reseau.ouvrir_loin); var l := _txt(v, "", 22, Hud.T3, Hud.OR, 540); var t := Timer.new(); t.wait_time = 0.3; t.autostart = true; t.process_mode = Node.PROCESS_MODE_ALWAYS; v.add_child(t)
+	var f := func(): var q: Dictionary = Reseau.loin; b.disabled = q.etat in ["cherche", "ouvert"]; l.text = "Code pour tes amis : %s" % q.code if q.etat == "ouvert" else q.mot; l.visible = l.text != ""
 	t.timeout.connect(f); f.call()
+func _sauver(v: Node) -> void:   # l'hôte garde la campagne de tout le monde
+	var b := _bouton(v, "Sauvegarder la campagne", func(): pass); b.pressed.connect(func(): Reseau.sauver(); jeu.sons.jouer("ok"); b.text = "Sauvegardé, %s" % Sauvegarde.date(Time.get_unix_time_from_system()))
 func pause() -> void:
 	fermer(); ou = "pause"; _fond(0.8); var v := _colonne(110, 560, 190, 60); var cs: bool = jeu.s is Casse; _txt(v, "Entracte", 90, Hud.T1); _txt(v, ("Si tu pars maintenant, tu perds ce que tu portes." if jeu.S.masque else "Personne ne t’a vu : tu peux repartir sans risque.") if cs else "Partie enregistrée.", 24, Hud.T4, Hud.OR, 540); _vide(v, 24); _premier(_bouton(v, "Reprendre", func(): jeu.pause(false), 31)); _bouton(v, "Réglages", func(): reglages(pause)); _bouton(v, "Commandes", func(): commandes(pause))
 	if cs and not Reseau.a_plusieurs(): _bouton(v, "Abandonner et rentrer à la planque", func(): get_tree().paused = false; jeu.s.finir("arrete" if jeu.S.masque else "rate", "Tu as abandonné en plein casse." if jeu.S.masque else "Tu as préféré repartir."); jeu.rentrer(jeu.s.resultat()))
 	if Reseau.role == "hote" and Reseau.amis.size() < Reseau.INVITES: _loin(v)
+	if Reseau.role == "hote": _sauver(v)
 	if Reseau.actif(): racine.get_child(1).get_child(1).text = "La partie continue pendant que ce menu est ouvert."
 	elif jeu.s is Repaire: _bouton(v, "Ouvrir la partie à des amis", heberger)
 	if jeu.s is Repaire and Reseau.role != "invite": _bouton(v, "Finir la soirée", func(): jeu.pause(false); jeu.finir_soiree())

@@ -51,8 +51,8 @@ func _ready() -> void:
 	# les codes
 	for ip in ["192.168.1.20", "192.168.0.254", "10.0.0.7", "172.20.13.99", "25.4.200.1"]: var c := Reseau.coder(ip); v(Reseau.decoder(c.to_lower()) == ip and c.length() == (4 if ip.begins_with("192") else 7), "code " + ip, c); print("CODE ", ip, " ", c)
 	v(Reseau.joignable("82.64.12.9") and not Reseau.joignable("100.72.3.4") and not Reseau.joignable("10.1.2.3") and not Reseau.joignable("192.168.1.1") and not Reseau.joignable("") and not Reseau.joignable("172.20.1.1"), "à distance : seules les vraies adresses ouvrent le passage")
-	Reseau.role = "hote"; Reseau.ouvrir_loin(); v(Reseau.loin.etat == "cherche", "la demande part"); var tl := Time.get_ticks_msec(); while Reseau.loin.etat == "cherche" and Time.get_ticks_msec() - tl < 20000: await get_tree().process_frame
-	v(Reseau.loin.etat == "rate" and Reseau.loin.mot != "", "sans box, un message clair : " + Reseau.loin.mot); Reseau.role = ""; Reseau._refermer(); v(Reseau.loin.etat == "", "refermé")
+	Reglages.v.internet = false; Reseau.ouvrir("neuve"); Reseau.ouvrir_loin(); v(Reseau.loin.etat == "cherche", "la demande part"); var tl := Time.get_ticks_msec(); while Reseau.loin.etat == "cherche" and Time.get_ticks_msec() - tl < 20000: await get_tree().process_frame
+	v(Reseau.loin.etat == "rate" and Reseau.loin.mot != "", "sans Internet, un message clair : " + Reseau.loin.mot); Reseau.fermer(); v(Reseau.loin.etat == "", "refermé")
 	var bon := 0; var c0 := Reseau.coder("192.168.1.20"); for i in 4: for z in Reseau.ABC: if z != c0[i]: var f := c0; f[i] = z; bon += int(Reseau.decoder(f) != "")
 	print("BILAN fautes de frappe acceptées : %d sur 124" % bon); v(bon < 25, "fautes de frappe repérées", bon)
 	# la soirée et les passerelles

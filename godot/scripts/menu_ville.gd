@@ -48,7 +48,7 @@ func _jauge(p: Node, a: float, c := Hud.OR) -> void:
 
 # ───── pause, téléphone, carte
 func _pause() -> void:
-	var v := _page("Pause", "La ville t’attend. Ta partie s’enregistre toute seule." if not Reseau.a_plusieurs() else "La rue continue pendant que ce menu est ouvert.", [["Quitter vers le titre", jv.quitter]]); var b := _boite(v); for q in [["Z Q S D", "marcher, conduire"], ["Maj / C", "courir, marcher sans bruit"], ["E", "agir, garder appuyé"], ["F", "monter, voler une voiture, descendre"], ["V", "changer de vue"], ["T  ·  M", "téléphone, carte"], ["R  ·  K", "radio, klaxon"]]: _couple(b, q[1].capitalize(), q[0], Hud.OR)
+	var v := _page("Pause", "La ville t’attend. Ta partie s’enregistre toute seule." if not Reseau.a_plusieurs() else "La rue continue pendant que ce menu est ouvert.", ([["Sauvegarder", func(): Reseau.sauver(); mot = "Sauvegardé, %s." % Sauvegarde.date(Time.get_unix_time_from_system()); refaire()]] if Reseau.role == "hote" else []) + [["Quitter vers le titre", jv.quitter]]); var b := _boite(v); for q in [["Z Q S D", "marcher, conduire"], ["Maj / C", "courir, marcher sans bruit"], ["E", "agir, garder appuyé"], ["F", "monter, voler une voiture, descendre"], ["V", "changer de vue"], ["T  ·  M", "téléphone, carte"], ["R  ·  K", "radio, klaxon"]]: _couple(b, q[1].capitalize(), q[0], Hud.OR)
 	var h := _ligne(v); _txt(h, "Souris", 23, Hud.T2, Hud.OR); var s := HSlider.new(); s.min_value = 0.3; s.max_value = 2.5; s.step = 0.05; s.value = Reglages.v.souris; s.custom_minimum_size = Vector2(320, 30); h.add_child(s); s.value_changed.connect(func(x): Reglages.v.souris = x; Reglages.garder())
 	h = _ligne(v); _txt(h, "Musique", 23, Hud.T2, Hud.OR); var s2 := HSlider.new(); s2.max_value = 1.0; s2.step = 0.02; s2.value = Reglages.v.musique; s2.custom_minimum_size = Vector2(320, 30); h.add_child(s2); s2.value_changed.connect(func(x): Reglages.v.musique = x; jv.sons.regler(); Reglages.garder())
 	h = _ligne(v); _txt(h, "Flou de mouvement", 23, Hud.T2, Hud.OR); var s3 := HSlider.new(); s3.max_value = 1.0; s3.step = 0.05; s3.value = Reglages.v.flou_mvt; s3.custom_minimum_size = Vector2(320, 30); h.add_child(s3); s3.value_changed.connect(func(x): Reglages.v.flou_mvt = x; Reglages.garder())
@@ -60,10 +60,9 @@ func _telephone() -> void:
 	for q in J: _txt(b, "%s   %s" % [q[0], q[1]], 20, null, Color(Hud.IVOIRE, 0.85), L - 70)
 	if Reseau.actif():
 		b = _boite(v); _txt(b, "Mes amis", 25, Hud.T2, Hud.OR)
-		if Reseau.role == "hote" and Reseau.amis.size() < Reseau.INVITES: _couple(b, "Le code pour te rejoindre", Reseau.code(), Hud.OR)
+		if Reseau.role == "hote" and Reseau.amis.size() < Reseau.INVITES: var c: Array = Reseau.invitation(); _couple(b, c[1], c[0], Hud.OR)
 		if Reseau.role == "hote" and Reseau.amis.size() < Reseau.INVITES:
-			if Reseau.loin.etat == "ouvert": _couple(b, "À distance, par Internet", Reseau.loin.code, Hud.OR)
-			else: _txt(b, Reseau.loin.mot if Reseau.loin.mot else "Un ami est chez lui ? Ta box peut ouvrir le passage.", 20, null, Color(Hud.IVOIRE, 0.8), L - 70); _b(_ligne(b), "Inviter à distance", Reseau.ouvrir_loin, Reseau.loin.etat != "cherche", 20)
+			if Reseau.loin.etat != "ouvert": _txt(b, Reseau.loin.mot if Reseau.loin.mot else "Un ami est chez lui ? Il lui faut un code Internet.", 20, null, Color(Hud.IVOIRE, 0.8), L - 70); _b(_ligne(b), "Inviter à distance", Reseau.ouvrir_loin, Reseau.loin.etat != "cherche", 20)
 		for a in Reseau.amis.values():
 			var h2 := _ligne(b); var la: Dictionary = jv.coop.A.get(a.i, {}); var ou := "à la planque" if la.is_empty() else ("dans un bâtiment" if la.dans != -1 else "%s, à %d m" % [Ville.quartier(la.p.x, la.p.z), int(la.p.distance_to(jv.ici()))]); _etire(_txt(h2, "%s : %s" % [a.n, ou], 22, null, Reseau.COUL[a.i]))
 			_b(h2, "Le rejoindre", func(): jv.gps = la.p; jv.coop.suivi = a.i; jv.fermer(), not la.is_empty() and la.dans == -1, 20)
