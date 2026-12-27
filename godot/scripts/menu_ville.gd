@@ -300,6 +300,14 @@ func _manger() -> void:
 	if S.type == "cafe": b = _boite(v, Color(Hud.OR, 0.1)); _txt(b, "Une tournée pour tout le monde", 25, Hud.T2, Hud.OR); _txt(b, "Les langues se délient : un arrêt du fourgon blindé, ou une belle maison à visiter.", 21, null, Hud.IVOIRE, L - 70); _achat(b, "Offrir la tournée" if int(jv.V.tournee) != int(jv.V.jour) else "Déjà fait aujourd’hui", Sorties.TOURNEE, o.tournee, int(jv.V.tournee) != int(jv.V.jour))
 	if not a_moi: b = _boite(v, Color(Hud.ROUGE, 0.12)); _txt(b, "La caisse", 25, Hud.T2, Hud.ROUGE.lightened(0.3)); _txt(b, "Quelques centaines d’euros, et la police dans la minute. Tu ne pourras plus revenir pendant trois jours.", 21, null, Hud.IVOIRE, L - 70); _b(b, "« Vide ta caisse. »", o.braquer_caisse)
 ## ce qu'on demande au comptoir d'un bar, d'une pharmacie, d'une supérette
+func _poche() -> void:
+	var o := jv.conso; var v := _page("Sur toi", "Ce que tu peux prendre maintenant. Chaque prise coûte de la santé et change quelque chose pendant un moment."); var b := _boite(v); _couple(b, "Ta santé", "%d sur 100" % int(jv.V.sante)); _jauge(b, jv.V.sante / 100.0, Hud.ROUGE if jv.V.sante < 40 else Color("6fd08a")); _couple(b, "Fatigue du corps", "tranquille" if Conso.charge < 1.0 else ("ça monte" if Conso.charge < 2.1 else "danger : malaise")); _jauge(b, Conso.charge / Conso.MALAISE, Hud.ROUGE if Conso.charge > 2.1 else Hud.OR)
+	for k in Conso.E: if Conso.P.has(k): _couple(b, {"herbe": "Concentré", "cocaine": "Très rapide", "ecstasy": "Sur un nuage", "tabac": "Calme"}.get(k, k), "encore %d s" % int(Conso.E[k]))
+	var L := o.poche(); if int(jv.V.encas) > 0: var h := _ligne(_boite(v)); _etire(_txt(h, "Casse-croûte × %d" % int(jv.V.encas), 25, Hud.T2)); _b(h, "Manger", func(): jv.fermer(); jv.sorties.encas())
+	if L.is_empty(): _txt(_boite(v), "Tu n’as rien d’autre à prendre sur toi. Ce que tu gardes chez toi se prend chez toi.", 21, null, Color(Hud.IVOIRE, 0.75), 600)
+	for q in L:
+		var h := _ligne(_boite(v)); var c := VBoxContainer.new(); _etire(c); h.add_child(c); _txt(c, "%s, %s" % [q[2], q[3]], 24, Hud.T2, Color(Empire.DROGUES[q[1]].coul).lightened(0.35) if q[1] in Empire.DROGUES else Hud.IVOIRE); _txt(c, "Te rend 30 de santé." if q[1] == "soin" else Conso.P[q[1]][6] + "  Santé : - %d." % int(Conso.P[q[1]][3]), 19, null, Color(Hud.IVOIRE, 0.75), 470)
+		_b(h, "Avaler" if q[1] == "soin" else Conso.P[q[1]][0], func(): if o.prendre(q): jv.fermer())
 func _comptoir() -> void:
 	var S: Magasin = jv.piece; var o = jv.sorties; var V = jv.V; var b: Node; var h: Node
 	var v := _page(S.nom, {"s_bar": "« Qu’est-ce que je te sers ? »", "s_pharma": "« Bonjour. Mon Dieu, qu’est-ce qui vous est arrivé ? »" if V.sante < 60 else "« Bonjour. C’est pour vous ? »", "s_market": "« Bonjour. Vous avez la carte de fidélité ? »"}[S.k])

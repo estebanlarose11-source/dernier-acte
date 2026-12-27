@@ -59,7 +59,7 @@ static func juste(j: Dictionary) -> float: return clampf(1.0 - maxf(0, absf(j.a 
 ## bien nourri : on récupère plus vite et on court plus longtemps
 func repu() -> bool: return Empire.temps() < float(V().repas)
 func souffle() -> float: return (1.0 + 0.05 * float(V().cardio)) * (1.25 if repu() else 1.0) * (1.15 if Empire.temps() < float(V().repos) else 1.0)
-func poing() -> float: return 1.0 + 0.06 * float(V().force) + 0.08 * ivre
+func poing() -> float: return Conso.force() +  0.06 * float(V().force) + 0.08 * ivre
 func gagner(k: String, x: float) -> void:
 	if int(V().sport[k]) == int(V().jour): jv.dire("Tu as déjà travaillé ça aujourd’hui : le corps a besoin de repos", "aide"); return
 	V().sport[k] = int(V().jour); var a := int(V()[k]); V()[k] = minf(FORCE_MAX, float(V()[k]) + x); var b := int(V()[k]); jv.sons.jouer("ok")
@@ -324,7 +324,7 @@ func _machine(m: String, i: int) -> void:
 		"sac": _fixer(S.o + S.pts.sacs[i] + Vector3(0, 0, 0.74), PI); jv.j.garde = 60.0
 	jv.dire("Appuie sur E quand l’aiguille passe dans le vert", "aide"); _aiguille()
 func _aiguille() -> void:
-	var k := 1.0 - float(_n) / maxf(1, _tot); jauge = {"a": 0.0, "v": {"banc": 0.75, "tapis": 0.85, "sac": 1.35, "basket": 0.95, "flech": 1.05, "billard": 0.90}[mode] * (1.0 + 0.16 * ivre) + 0.45 * k, "z": randf_range(0.35, 0.78), "t": "%d / %d" % [_tot - _n + 1, _tot]}
+	var k := 1.0 - float(_n) / maxf(1, _tot); jauge = {"a": 0.0, "v": {"banc": 0.75, "tapis": 0.85, "sac": 1.35, "basket": 0.95, "flech": 1.05, "billard": 0.90}[mode] * Conso.jeux() * (1.0 + 0.16 * ivre) + 0.45 * k, "z": randf_range(0.35, 0.78), "t": "%d / %d" % [_tot - _n + 1, _tot]}
 func valider() -> void:
 	var x := juste(jauge); jauge = null; jv.relache = false
 	if mode == "basket": _tirer(x); return

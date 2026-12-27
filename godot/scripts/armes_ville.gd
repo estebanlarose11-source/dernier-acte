@@ -107,7 +107,7 @@ func _feu() -> void:
 		return
 	_t = 60.0 / a.rpm; m[0] -= 1; jr.jouer("fire", 0.0); _pose = 1.2; var b := jr.cam.global_basis; var o := jr.cam.global_position; var bo := jr.bout()
 	if jv.j.tiers: o += -b.z * (1.35 if jr.vise else 2.3); bo = jv.j.position + Vector3(0, 1.42 - (0.4 if jv.j.bas else 0.0), 0) + jv.j.avant() * 0.8 - b.x * -0.12
-	var e: float = a.spr * (0.12 if jr.vise and a.pel == 1 else (0.75 if jr.vise else 1.0)) * (1 + jv.j.mv * 0.14 + jr.kick * 0.18) * (0.75 if jv.j.bas else 1.0)
+	var e: float = a.spr * Conso.calme() * (0.12 if jr.vise and a.pel == 1 else (0.75 if jr.vise else 1.0)) * (1 + jv.j.mv * 0.14 + jr.kick * 0.18) * (0.75 if jv.j.bas else 1.0)
 	var vus := []   # les traits, pour les amis
 	for i in int(a.pel):
 		var an := randf() * TAU; var r := sqrt(randf()) * e; var d := (-b.z + b.x * cos(an) * r + b.y * sin(an) * r).normalized(); var q = jv.vie.tirer(o, d, a.dmg); var p: Vector3 = o + d * float(q.t)
@@ -118,7 +118,7 @@ func _feu() -> void:
 	if touche_ >= 1.0: jv.sons.jouer("touche", null, 3 if tete else 0)
 	else: tete = false
 	_eclat(bo); jv.sons.jouer("tir_" + jr.arme); if randf() < 0.5: jv.sons.jouer("douille")
-	jr.kick = minf(jr.kick + (1.0 if a.pel == 1 else 2.4), 3.4); jv.j.pitch = clampf(jv.j.pitch + a.rec * (0.6 if jr.vise else 1.0), -1.3, 1.1); jv.j.lacet += randf_range(-0.4, 0.4) * a.rec
+	jr.kick = minf(jr.kick + (1.0 if a.pel == 1 else 2.4), 3.4); jv.j.pitch = clampf(jv.j.pitch + a.rec * Conso.calme() * (0.6 if jr.vise else 1.0), -1.3, 1.1); jv.j.lacet += randf_range(-0.4, 0.4) * a.rec
 	jv.vie.coup_de_feu(jv.j.position, int(a.bruit))
 ## un agent tire : on voit et on entend d'où ça vient
 func riposte(n: Perso, vers: Vector3, juste: bool) -> void:

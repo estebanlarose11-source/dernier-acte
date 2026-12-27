@@ -1,0 +1,85 @@
+class_name Conso extends Node
+## Consommer ce qu'on a sur soi : ça coûte de la santé et ça change quelque chose pendant un moment. Trop d'un coup : malaise. Tous les nombres sont en tête.
+## Les effets sont gardés d'un lieu à l'autre (statiques) : ce qu'on prend en ville agit encore pendant le braquage.
+const P := {   # nom, geste, durée du geste, santé perdue, durée de l'effet (s), charge sur le corps, effet dit simplement
+	"herbe": ["Fumer un joint", "fume", 6.0, 5.0, 170.0, 0.6, "Concentré : tu vises bien mieux, les petits jeux ralentissent. Tu cours un peu moins vite."],
+	"cocaine": ["Une trace", "sniffe", 2.6, 14.0, 80.0, 1.3, "Tu cours plus vite, plus longtemps, tu frappes et tu agis plus vite. Après, tu redescends."],
+	"ecstasy": ["Avaler un cachet", "avale", 1.6, 10.0, 130.0, 1.1, "Tout devient rosé. Les coups font moins mal et les gens t’aiment bien."],
+	"tabac": ["Fumer une cigarette", "fume", 4.5, 2.0, 60.0, 0.1, "Un peu plus calme : tu vises un peu mieux."],
+	"alcool": ["Boire", "boit", 2.6, 2.0, 0.0, 0.35, "Tes coups font plus mal, mais tu marches moins droit."]}
+const OBJETS := {"cartouche": "tabac", "cartouche_b": "tabac", "cigares": "tabac", "bouteille": "alcool", "champagne": "alcool", "whisky": "alcool", "grand_cru": "alcool", "medicament": "soin"}
+const DESCENTE := 45.0         # après la cocaïne
+const MALAISE := 3.0           # au-delà de cette charge
+const OUBLI := 110.0           # secondes pour que le corps oublie une unité
+static var E := {}             # effet -> secondes qui restent
+static var charge := 0.0
+static var mal := 0.0          # le malaise, en secondes
+var jv: JeuVille
+var filtre := Filtre.new()
+var en := {}                   # le geste en cours : {k, t, d}
+var _bouffee := 0.0
+
+func _init(v: JeuVille) -> void: jv = v; add_child(filtre)
+
+# ───── ce que ça change, demandé par le reste du jeu
+static func a(k: String) -> bool: return E.get(k, 0.0) > 0.0
+static func vitesse() -> float: return (1.2 if a("cocaine") else 1.0) * (0.95 if a("herbe") else 1.0) * (0.9 if a("descente") else 1.0) * (0.7 if mal > 0 else 1.0)
+static func souffle() -> float: return (2.2 if a("cocaine") else 1.0) * (0.85 if a("herbe") else 1.0) * (0.7 if a("descente") else 1.0)
+static func calme() -> float: return (0.6 if a("herbe") else 1.0) * (0.88 if a("tabac") else 1.0) * (1.15 if a("descente") else 1.0)      # dispersion des tirs : plus petit = plus précis
+static func vif() -> float: return 1.25 if a("cocaine") else (0.9 if a("descente") else 1.0)       # gestes, rechargement
+static func force() -> float: return 1.15 if a("cocaine") else 1.0
+static func dur() -> float: return 0.72 if a("ecstasy") else 1.0                                    # coups et balles reçus
+static func jeux() -> float: return 0.72 if a("herbe") else 1.0                                     # vitesse des aiguilles
+static func temps(dt: float) -> void:
+	for k in E.keys():
+		E[k] -= dt; if E[k] > 0: continue
+		E.erase(k); if k == "cocaine": E.descente = DESCENTE
+	charge = maxf(0.0, charge - dt / OUBLI); mal = maxf(0.0, mal - dt)
+static func oublier() -> void: E = {}; charge = 0.0; mal = 0.0
+
+# ───── ce que j'ai sur moi : [clé, produit, nom, combien, d'où ça vient]
+func poche() -> Array:
+	var V := jv.V; var L := []
+	for q in [[V.sac, ""], [V.drogue if chez_moi() else {}, " (chez toi)"]]: for d in ["herbe", "cocaine", "ecstasy"]: if q[0].has(d) and q[0][d].g >= 1.0: L.append([d, d, Empire.DROGUES[d].n + q[1], "%d %s, %s" % [int(q[0][d].g), Empire.DROGUES[d].u, Empire.qualite(q[0][d].pur)], q[0]])
+	for q in [[V.get("butin", {}), ""], [Campagne.C.stock if chez_moi() else {}, " (chez toi)"]]: for k in OBJETS: if int(q[0].get(k, 0)) > 0: L.append([k, OBJETS[k], Campagne.OBJ[k].n + q[1], "× %d" % int(q[0][k]), q[0]])
+	return L
+func chez_moi() -> bool: return jv.piece is Logis and not jv.V.prison
+func libre() -> bool: return en.is_empty() and jv.etat in ["pied", "menu"] and jv.auto == null and jv.passe < 0 and jv.j.terre <= 0 and jv.j.an == "" and not jv.j.cloue and not jv.a_terre and jv.sorties.mode == ""
+func prendre(q: Array) -> bool:
+	if not libre(): jv.dire("Pas maintenant", "aide"); return false
+	var D: Dictionary = q[4]; var pur := 0.5
+	if q[1] in Empire.DROGUES: pur = D[q[0]].pur; Empire.retirer(D, q[0], 1.0)
+	else: D[q[0]] = int(D[q[0]]) - 1; if D[q[0]] <= 0: D.erase(q[0])
+	if q[1] == "soin": jv.V.sante = minf(100.0, jv.V.sante + 30.0); jv.sons.jouer("zip"); jv.dire("Un médicament : + 30 santé", "or"); jv.garder(); return true
+	jv.armes.ranger(); jv.j.an = P[q[1]][1]; en = {"k": q[1], "t": 0.0, "d": P[q[1]][2], "pur": pur, "n": q[0]}; jv.sons.jouer({"boit": "verre", "sniffe": "sac"}.get(jv.j.an, "zip"), null, -10); return true
+func _effet() -> void:
+	var k: String = en.k; var X: Array = P[k]; var pur: float = en.pur; jv.V.sante = maxf(1.0, jv.V.sante - X[3]); charge += X[5] * (0.6 + 0.8 * pur if k in Empire.DROGUES else 1.0)
+	if k == "alcool": jv.sorties.ivre = minf(4.0, jv.sorties.ivre + 1.0)
+	else: E[k] = minf(X[4] * 1.6, E.get(k, 0.0) + X[4] * (0.65 + 0.6 * pur if k in Empire.DROGUES else 1.0)); if k == "cocaine": E.erase("descente")
+	Empire.stat("consomme", 1); jv.dire({"herbe": "Tu respires. Tout ralentit un peu", "cocaine": "Le cœur s’emballe : tu te sens très rapide", "ecstasy": "Le monde devient rosé", "tabac": "Ça calme les nerfs", "alcool": "Ça réchauffe"}[k] + ("  (- %d santé)" % int(X[3])), "or")
+	if charge >= MALAISE: mal = 14.0; charge = 1.6; E.erase("cocaine"); jv.dire("Trop d’un coup : malaise", "bad"); jv.j.terre = 5.0; jv.hud.secousse = 0.8; jv.V.sante = maxf(1.0, jv.V.sante - 25.0)
+	elif charge > MALAISE * 0.7: jv.dire("Ton corps dit stop. Encore un et tu tombes", "bad")
+	jv.garder()
+func pas(dt: float) -> void:
+	temps(dt); var j: Pieton = jv.j; j.stim = vitesse(); j.air = souffle(); filtre.montrer(dt)
+	var f: float = 72.0 + 9.0 * filtre.v.vif; if absf(j.cam.fov - f) > 0.05: j.cam.fov = lerpf(j.cam.fov, f, 1 - exp(-dt * 3))
+	if en.is_empty(): return
+	if j.terre > 0 or jv.auto or j.an != P[en.k][1]:
+		if j.an == P[en.k][1]: j.an = ""
+		en = {}; return
+	en.t += dt; _bouffee -= dt
+	if j.an == "fume" and _bouffee <= 0 and fmod(en.t, Perso.BOUFFEE) > Perso.BOUFFEE * 0.62: _bouffee = 0.09; fumer(j.position + Vector3(0, 1.58, 0) + Vector3(sin(j.cap), 0, cos(j.cap)) * 0.17, Vector3(sin(j.cap), 0, cos(j.cap)))
+	if en.t >= en.d: j.an = ""; _effet(); en = {}
+func fumer(p: Vector3, d: Vector3) -> void: jv.armes.fumee.add(p, d * 0.45 + Vector3(randf_range(-0.08, 0.08), 0.22, randf_range(-0.08, 0.08)), 1.7, 0.05, Color(0.86, 0.87, 0.88, 0.30), -0.10, 0.42)
+
+## la couleur de l'écran
+class Filtre extends CanvasLayer:
+	var r := ColorRect.new(); var v := {"rose": 0.0, "doux": 0.0, "vif": 0.0, "mal": 0.0}; var t := 0.0
+	func _init() -> void:
+		layer = 0; r.mouse_filter = Control.MOUSE_FILTER_IGNORE; r.visible = false; r.set_anchors_preset(Control.PRESET_FULL_RECT); var m := ShaderMaterial.new(); m.shader = load("res://shaders/effets.gdshader"); r.material = m; add_child(r)
+	func montrer(dt: float) -> void:
+		t += dt; var but := {"rose": clampf(Conso.E.get("ecstasy", 0.0) / 12.0, 0, 1) * 0.62, "doux": clampf(Conso.E.get("herbe", 0.0) / 12.0, 0, 1) * 0.75, "vif": clampf(Conso.E.get("cocaine", 0.0) / 6.0, 0, 1), "mal": clampf(Conso.mal / 5.0, 0, 1)}; var s := 0.0
+		for k in v: v[k] = move_toward(v[k], but[k], dt * 0.7); s += v[k]
+		r.visible = s > 0.01; if not r.visible: return
+		for k in v: r.material.set_shader_parameter(k, v[k])
+		r.material.set_shader_parameter("t", t)

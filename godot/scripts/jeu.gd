@@ -44,7 +44,7 @@ func petit() -> bool: return Carte.lieu != "banque"
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	monde = MondeLieu.new(decor) if petit() else Monde.new(decor); add_child(monde); monde.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(sons)
-	var c := CanvasLayer.new(); c.layer = 1; add_child(c); c.add_child(hud); hud.process_mode = Node.PROCESS_MODE_PAUSABLE; menus = Menus.new(self); menus.layer = 5; add_child(menus); add_child(camT); camT.fov = 46; camT.far = 200
+	var c := CanvasLayer.new(); c.layer = 1; add_child(c); c.add_child(hud); hud.process_mode = Node.PROCESS_MODE_PAUSABLE; menus = Menus.new(self); menus.layer = 5; add_child(menus); filtre = Conso.Filtre.new(); add_child(filtre); add_child(camT); camT.fov = 46; camT.far = 200
 	Reglages.change.connect(_regle); Reseau.jeu = self
 	if Reseau.role == "invite" and mode in ["casse", "banque"]: etat = "attente"; hud.affiche = false; _projos_non(); Reseau.je_suis_la(Carte.lieu); return
 	match mode:
@@ -288,7 +288,7 @@ func _feu() -> void:
 	var a: Dictionary = Donnees.arme(j.arme); if tirT > 0 or j.recharge > 0 or j.pret > 0.15 or j.mun[j.arme][0] <= 0: return
 	tirT = 60.0 / a.rpm; j.mun[j.arme][0] -= 1; j.jouer("fire", 0.0); mitraille += 1; var b := j.cam.global_basis; var o := j.cam.global_position; var m := j.bout()
 	if j.tiers: o += -b.z * 1.6
-	var e: float = a.spr * (0.12 if j.vise and a.pel == 1 else (0.75 if j.vise else 1.0)) * (1 + S.pl.mv * 0.14 + j.kick * 0.18) * (0.75 if S.pl.crouch else 1.0); var touche := ""; var pts := []; var tch := []
+	var e: float = a.spr * Conso.calme() * (0.12 if j.vise and a.pel == 1 else (0.75 if j.vise else 1.0)) * (1 + S.pl.mv * 0.14 + j.kick * 0.18) * (0.75 if S.pl.crouch else 1.0); var touche := ""; var pts := []; var tch := []
 	for i in int(a.pel):
 		var an := randf() * TAU; var r := sqrt(randf()) * e; var d := (-b.z + b.x * cos(an) * r + b.y * sin(an) * r).normalized(); var q := s.tirer(o, d, a.dmg); var p: Vector3 = o + d * float(q.t)
 		if i < 4: monde.trace(m, p); pts.append(p)
@@ -364,7 +364,10 @@ func _reperes() -> void:
 	if S.sonneOn > 0: a.call(P.tel, "Téléphone", O)
 	hud.reperes = R
 
+var filtre: Conso.Filtre
 func _process(dt: float) -> void:
+	if not get_tree().paused and etat == "jeu": Conso.temps(dt)
+	if filtre: filtre.montrer(dt if not get_tree().paused else 0.0)
 	dt = minf(dt, 0.06); t += dt
 	if etat == "attente" or gele: return
 	if etat == "intro": j.image(dt, 0.0); if not camT.current: camT.make_current()

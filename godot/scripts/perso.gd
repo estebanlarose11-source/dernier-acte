@@ -147,6 +147,9 @@ func _profil(a: float) -> void:
 	var up := ((sq.global_transform.affine_inverse() * global_transform).basis * Vector3.UP).normalized()
 	for q in [[i, a], [h, -a]]: var g := sq.get_bone_global_pose(q[0]).basis.get_rotation_quaternion(); var p := sq.get_bone_global_pose(sq.get_bone_parent(q[0])).basis.get_rotation_quaternion(); sq.set_bone_pose_rotation(q[0], (p.inverse() * Quaternion(up, q[1]) * g).normalized())
 const POING := 1.45
+const GESTES := ["fume", "sniffe", "boit", "avale", "salue", "levemains", "serre", "donne", "pouce", "croise", "assis_sol"]   # gestes qu'un ami voit aussi (l'ordre compte : il part sur le réseau)
+const BOUFFEE := 2.0           # une bouffée, en secondes
+var _objets := {}              # joint, bouteille : fabriqués la première fois
 const CLIPS := {"danse": "nuit_pas", "work": "work_mid", "table": "work_table", "phone": "cell_phone_talk_01", "crouch": "crouch_idle", "panic": "idle_nervous_01", "talk": "gestic_talk_angry_01", "ecoute": "gestic_listen_nervous_01"}
 var ombre := true
 func _ombre(o: bool) -> void:   # une ombre portée du soleil coûte un deuxième dessin du personnage : seulement là où le soleil arrive
@@ -165,6 +168,7 @@ func vivre(e: Dictionary, dt: float, loin: bool) -> void:
 	if etat != a: etat = a; fige = 0
 	if not a in ["boxe", "traction"] and not (arme and arme.visible and not loin): poings(false)
 	fige += 1; var mv: float = e.mv; var c := "idle_neutral_01"; var k := cadence
+	for q in _objets: _objets[q].visible = q == a and mv < 0.3
 	if matraque: matraque.visible = a == "boxe" and int(e.get("geste", 0)) == Coups.MATRAQUE
 	if a == "run" or (mv > 2.8 and a != "push"): c = "run_neutral_01"; k = maxf(mv, 2.2) / 2.89
 	elif mv > 0.2: c = "walk_fast_01" if mv > 1.7 else "walk_neutral_01"; k = mv / (1.5 if mv > 1.7 else 1.01)
@@ -196,6 +200,7 @@ func vivre(e: Dictionary, dt: float, loin: bool) -> void:
 		var bp: Node3D = sq.get_parent(); bp.position.y *= 0.86; var x := sin(Time.get_ticks_msec() * 0.003 + variante) * 0.06
 		for s in [["L", 1.0], ["R", -1.0]]: ik(s[0] + "Thigh", s[0] + "Calf", s[0] + "Foot", Vector3(s[1] * 0.27, 0.09, 0.0), Vector3(s[1] * 0.6, 0.4, 1)); bras(s[0], Vector3(s[1] * 0.58, 1.10 + x * s[1], 0.10), Vector3(0, -1, -0.3))
 	elif a == "coiffe": var x := sin(Time.get_ticks_msec() * 0.006) * 0.03; bras("R", Vector3(-0.10, 1.32 + x, 0.42), Vector3(-1, -0.5, 0)); bras("L", Vector3(0.12, 1.30, 0.42), Vector3(1, -0.5, 0))
+	elif a in GESTES: _geste(a)
 	elif a == "panic": bras("L", Vector3(0.27, 1.78, 0.16), Vector3(1, -0.4, 0)); bras("R", Vector3(-0.27, 1.78, 0.16), Vector3(-1, -0.4, 0))
 	elif a == "boxe":   # les poings levés ; « coup » de 0 à 1 : le bras se tend
 		_boxer(e, m, mv)
@@ -212,3 +217,32 @@ func vivre(e: Dictionary, dt: float, loin: bool) -> void:
 			1: saisir("L", arme.transform * g[3], B * Vector3(-0.85, 0.05, 0.60), B * Vector3(-0.25, 1, 0), Vector3(0.8, -1, 0))
 			2: saisir("L", arme.transform * g[3], B * Vector3(-0.45, 0.0, 1), B * Vector3(-1, 0, -0.45), Vector3(0.8, -1, 0))
 	elif a == "push" or e.get("port", 0): bras("L", Vector3(0.24, 1.02, 0.42), Vector3(1, -0.6, -0.3)); bras("R", Vector3(-0.24, 1.02, 0.42), Vector3(-1, -0.6, -0.3))
+
+# ───── les gestes de tous les jours : fumer, boire, saluer, serrer la main, s'asseoir par terre
+func _geste(a: String) -> void:
+	var s := Time.get_ticks_msec() * 0.001; var b := Vector3(-0.035, 1.555, 0.17)   # la bouche
+	match a:
+		"fume":
+			var x := smoothstep(0.0, 0.22, fmod(float(vu.get("geste_t", s)), BOUFFEE) / BOUFFEE) - smoothstep(0.52, 0.72, fmod(float(vu.get("geste_t", s)), BOUFFEE) / BOUFFEE); bras("R", Vector3(-0.27, 1.12, 0.26).lerp(b, x), Vector3(-1, -0.7, -0.1))
+		"sniffe": plier("Bip01 Spine", Vector3.RIGHT, 0.22); bras("L", Vector3(0.05, 1.43, 0.33), Vector3(1, -0.6, 0)); bras("R", Vector3(-0.03, 1.49, 0.29), Vector3(-1, -0.6, 0))
+		"boit": bras("R", b + Vector3(-0.05, -0.02, 0.05), Vector3(-1, 0.0, 0.1))
+		"avale": bras("R", Vector3(-0.2, 1.2, 0.3).lerp(b, clampf(float(vu.get("geste_t", 1.0)) * 1.6, 0, 1)), Vector3(-1, -0.4, 0))
+		"salue": bras("R", Vector3(-0.44 + 0.10 * sin(s * 9.0), 1.80, 0.14), Vector3(-1, -0.5, -0.2))
+		"levemains": for c in [["L", 1.0], ["R", -1.0]]: bras(c[0], Vector3(c[1] * 0.30, 1.86, 0.10), Vector3(c[1], -0.4, 0))
+		"serre": bras("R", Vector3(-0.04, 1.14 + 0.035 * sin(s * 11.0), 0.50), Vector3(-1, -0.8, -0.3))
+		"donne": bras("R", Vector3(-0.10, 1.16, 0.52), Vector3(-1, -0.9, -0.3))
+		"pouce": bras("R", Vector3(-0.22, 1.34, 0.42), Vector3(-1, -0.9, -0.2)); poings(true)
+		"croise": bras("L", Vector3(-0.17, 1.24, 0.21), Vector3(1, -0.7, 0.2)); bras("R", Vector3(0.17, 1.20, 0.25), Vector3(-1, -0.7, 0.2))
+		"assis_sol":
+			var bp: Node3D = sq.get_parent(); bp.position.y *= 0.17
+			for c in [["L", 1.0], ["R", -1.0]]: ik(c[0] + "Thigh", c[0] + "Calf", c[0] + "Foot", Vector3(c[1] * 0.17, 0.09, 0.62), Vector3(c[1] * 0.2, 1, 0.3)); bras(c[0], Vector3(c[1] * 0.21, 0.50, 0.42), Vector3(c[1], -0.3, -0.4))
+	if a in ["fume", "boit"]: _objet(a)
+func _objet(a: String) -> void:
+	if not _objets.has(a):
+		var n := Node3D.new(); add_child(n); _objets[a] = n
+		for q in ([[0.0045, 0.0035, 0.07, 0.0, "efe9da", 0.0], [0.0046, 0.0046, 0.006, 0.038, "ff6a20", 4.0]] if a == "fume" else [[0.034, 0.034, 0.17, 0.0, "2f4a2a", 0.0], [0.013, 0.030, 0.06, 0.115, "2f4a2a", 0.0], [0.013, 0.013, 0.05, 0.165, "c9a24a", 0.0]]):
+			var m := MeshInstance3D.new(); var c := CylinderMesh.new(); c.top_radius = q[0]; c.bottom_radius = q[1]; c.height = q[2]; c.radial_segments = 12; var x := StandardMaterial3D.new(); x.albedo_color = Color(q[4]); x.roughness = 0.25 if a == "boit" else 0.8; if q[5] > 0: x.emission_enabled = true; x.emission = Color(q[4]); x.emission_energy_multiplier = q[5]
+			c.material = x; m.mesh = c; m.position.y = q[3]; n.add_child(m)
+	var o: Node3D = _objets[a]; o.visible = true; var T := global_transform.affine_inverse() * sq.global_transform; var ma: Vector3 = T * sq.get_bone_global_pose(os.RHand).origin; var co: Vector3 = T * sq.get_bone_global_pose(os.RForearm).origin; var d := (ma - co).normalized()
+	if a == "fume": o.position = ma + d * 0.10 + Vector3(0.01, 0.01, 0.03); o.basis = Basis(Vector3.RIGHT, 1.35)
+	else: o.position = ma + d * 0.05 + Vector3(0.02, 0.06, 0.03); o.basis = Basis(Vector3.RIGHT, -2.2)

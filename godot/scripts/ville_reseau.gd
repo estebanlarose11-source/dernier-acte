@@ -68,7 +68,7 @@ func _oter(id: int) -> void:
 # ───── envoyer : où je suis, 20 fois par seconde
 func _moi() -> void:
 	var j: Pieton = jv.j; var p = jv.ici(); if jv.auto == null and jv.passe < 0: p.y = j.y
-	var f := int(j.bas) | int(j.joue) << 1 | int(j.garde > 0) << 2 | int(j.terre > 0) << 3 | int(jv.auto != null) << 4 | int(jv.a_terre) << 5
+	var f := int(j.bas) | int(j.joue) << 1 | int(j.garde > 0) << 2 | int(j.terre > 0) << 3 | int(jv.auto != null) << 4 | int(jv.a_terre) << 5 | (Perso.GESTES.find(j.an) + 1) << 8
 	var r := PackedFloat32Array([p.x, p.y, p.z, jv.portiere.yaw if jv.portiere.sortie else (jv.auto.cap if jv.auto else j.cap), j.mv if jv.auto == null and jv.passe < 0 else 0.0, jv.portiere.pitch if jv.portiere.sortie else j.pitch, f, dans(), vie.etoiles, Donnees.ARMES.keys().find(j.arme) + 1 if j.arme else 0, jv.passe, j._coup, j._main | j.geste << 1 | int(j.pare) << 4])
 	if jv.auto: r.append_array(_ligne_auto(jv.auto, 0))
 	for a in Reseau.amis.values(): var q = Reseau.gang.pair_de(a.i); if q: Reseau.gang.moi_ici.rpc_id(q, r)
@@ -157,7 +157,7 @@ func _corps(i: int, a: Dictionary, dt: float) -> void:
 		return
 	if a.get("perche", false): a.perche = false; Portiere.rentrer(c)
 	if not c.visible: return
-	var an := "lie" if a.f & 8 else ("boxe" if a.f & 4 else ("aim" if a.f & 2 else ("crouch" if a.f & 1 and a.mv < 0.2 else ""))); if a.arme: c.armer(jv.armes, a.arme)
+	var an: String = Perso.GESTES[mini(a.f >> 8, Perso.GESTES.size()) - 1] if a.f >> 8 and a.f & 8 == 0 else "lie" if a.f & 8 else ("boxe" if a.f & 4 else ("aim" if a.f & 2 else ("crouch" if a.f & 1 and a.mv < 0.2 else ""))); if a.arme: c.armer(jv.armes, a.arme)
 	c.vivre({"x": o.x, "y": o.y, "z": o.z, "yaw": lerp_angle(c.rotation.y, a.yaw, 1 - exp(-dt * 14.0)), "an": an, "mv": a.mv if a.mv > 0.15 else 0.0, "arme": a.arme, "pit": a.pit, "coup": clampf(1.0 - a.coup / Coups.G[int(a.main) >> 1 & 7][0], 0, 1) if a.coup > 0 else 0.0, "main": int(a.main) & 1, "geste": int(a.main) >> 1 & 7, "pare": float(int(a.main) >> 4 & 1)}, dt, false)
 func _place(i: int, bord: int) -> int:   # deux passagers : le premier devant, l'autre derrière
 	var n := 0

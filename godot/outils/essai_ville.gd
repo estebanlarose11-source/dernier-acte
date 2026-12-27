@@ -38,7 +38,7 @@ func _ready() -> void:
 	else: await _essai()
 	get_tree().quit(1 if rate else 0)
 func _essai() -> void:
-	for q in [["rue", _marche], ["carte", _essai_carte], ["police", _police], ["prison", _prison], ["taule", _taule], ["combat", _combat], ["vols", _vols], ["debut", _debut], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans]]:
+	for q in [["rue", _marche], ["carte", _essai_carte], ["perso", _essai_perso], ["conso", _essai_conso], ["police", _police], ["prison", _prison], ["taule", _taule], ["combat", _combat], ["vols", _vols], ["debut", _debut], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans]]:
 		if part in ["", q[0]]: seed(5); await neuf({"ou": "planque", "V": {"heure": 15.0}}); await q[1].call()
 	print("BILAN ville : %d bons, %d ratés" % [bon, rate])
 func _marche() -> void:
@@ -479,6 +479,24 @@ func _immo() -> void:
 	for r in Immo.ROLES: Immo.B("b_pent").role = r; for z in ["bien", "cache", "atelier"]: jv.ouvrir(z, "b_pent"); await att(0.05); v(jv.menu.racine.get_child_count() >= 3, "page %s, %s" % [z, r]); jv.fermer()
 
 ## la grande carte et le GPS
+func _essai_perso() -> void:
+	Reglages.v.moi = ""; jv.V.look = ""; jv.ouvrir("miroir"); await att(0.3); var c := jv.menu.racine.get_child(0) as Createur; v(c != null, "le miroir s'ouvre"); c.genre(true); c.tete(1); c.changer(0, 4); c.changer(2, 6); c.changer(3, 8); c.changer(4, 9); c.changer(5, 1); await att(0.2); var L := Allure.lire(c.a); v(L == [4, 0, 6, 8, 9, 1] and "Female" in c.a, "les choix sont retenus : " + c.a)
+	Allure.garder(c.a); c.fini.emit(true); await att(0.3); v(jv.etat == "pied" and jv.j.corps.modele == Allure.modele(), "je porte mon personnage : " + jv.j.corps.modele); v(jv.j.corps.get_meta("coul") == Allure.code(), "et ses couleurs"); v(absf(jv.j.corps.get_child(0).scale.y - 1.048) < 0.002, "et sa taille")
+	Campagne.C.tenues.append("costume"); Campagne.habiller("tenue", "costume"); jv.habit(); await att(0.1); v(jv.j.corps.get_meta("coul").begins_with("#0.0.6.8"), "en costume, je garde ma peau et mes cheveux : " + str(jv.j.corps.get_meta("coul")))
+	for x in ["", "#", "#a.b.c", "#99.-4.7.3.2.1.5.6", "rouge#0.0.1.0.5.5", "#4", "#…"]: var p := Perso.new("Construction_Male_02"); jv.add_child(p); Tenues.teindre(p, "Construction_Male_02", x); p.queue_free()
+	v(Allure.lire("#99.-4.7.3.2.1.5.6") == [15, 0, 7, 3, 2, 1], "un code abîmé venu du réseau ne casse rien"); for i in 30: var h := Allure.hasard(i % 2 == 0); if Allure.modele(h) == "" or not ResourceLoader.exists("res://assets/persos/zones/%s.png" % Allure.modele(h)): v(false, h)
+	v(true, "trente personnages au hasard"); Reglages.v.moi = ""; Reglages.v.femme = false
+func _essai_conso() -> void:
+	var o := jv.conso; Conso.oublier(); jv.V.sac = {"herbe": {"g": 5.0, "pur": 0.6}, "cocaine": {"g": 20.0, "pur": 0.6}, "ecstasy": {"g": 4.0, "pur": 0.6}}; jv.V.butin = {"cartouche": 1, "whisky": 1, "medicament": 1}; jv.V.sante = 90.0; jv.V.repas = 0.0; await att(0.1); v(o.poche().size() == 6, "six choses à prendre sur moi")
+	var pr := func(k: String) -> void:
+		var t := 0; for q in o.poche(): if q[0] == k: v(o.prendre(q), "prendre : " + q[2]); break
+		while o.en and t < 900: t += 1; await get_tree().process_frame
+	var vite := func() -> float: jv.poser(jv.ville.lieux.planque.porte + Vector3(0, 0, 0), jv.j.lacet); jv.j.souffle = 1.0; jv.j.court = true; jv.j.bouge = Vector2(0, 1); await att(0.8); var x: float = jv.j.mv; jv.j.bouge = Vector2.ZERO; jv.j.court = false; await att(0.2); return x
+	var v0: float = await vite.call(); jv.V.sante = 90.0; await pr.call("herbe"); v(Conso.a("herbe") and Conso.calme() < 0.7, "un joint : plus concentré"); v(jv.V.sante < 90.0 and jv.V.sante > 78.0, "santé perdue : %d" % jv.V.sante); v(jv.V.sac.herbe.g == 4.0, "un gramme de moins")
+	Conso.oublier(); await pr.call("cocaine"); var v1: float = await vite.call(); v(v1 > v0 * 1.1, "je cours plus vite : %.1f puis %.1f m/s" % [v0, v1]); Conso.E.cocaine = 0.01; await att(0.1); v(Conso.a("descente"), "puis je redescends"); Conso.oublier()
+	await pr.call("ecstasy"); await att(1.5); v(o.filtre.r.visible and o.filtre.v.rose > 0.4, "l'écran devient rosé"); await pr.call("cartouche"); v(Conso.a("tabac"), "une cigarette"); await pr.call("whisky"); v(jv.sorties.ivre >= 1.0, "un verre"); var s: float = jv.V.sante; await pr.call("medicament"); v(jv.V.sante > s, "un médicament soigne")
+	Conso.oublier(); jv.V.sante = 100.0; for i in 3: await pr.call("cocaine")
+	v(Conso.mal > 0 and jv.j.terre > 0, "trop d'un coup : malaise"); v(jv.V.sante >= 1.0, "mais je ne meurs pas"); Conso.oublier(); await att(6.0); v(jv.j.terre <= 0 and jv.j.an == "", "je me relève"); jv.ouvrir("poche"); await att(0.1); v(jv.menu.id == "poche", "la page « Sur toi » s'ouvre"); jv.fermer()
 func _essai_carte() -> void:
 	jv.ouvrir("carte"); await att(0.2); var C: GrandeCarte = jv.menu.racine.get_child(0); v(C.R.size() > 150, "%d endroits sur la carte" % C.R.size())
 	var p0 := Vector2(700, 400); var m0 := C.monde(p0); C.zoomer(2.0, p0); await att(0.8); v(C.monde(p0).distance_to(m0) < 1.0, "le zoom reste sous la souris"); var c0 := C.c
@@ -762,6 +780,17 @@ func _vue(n: String) -> void:
 				"carte3": var bq: Vector3 = jv.ici(); gc.c = Vector2(bq.x, bq.z); gc._vz = 5.0; gc.z = 5.0; jv.guide.aller(jv.place_de("garage")[0], "Garage Mirko"); gc._trajet(); gc.chercher("gar")
 				"carte4": gc.c = Vector2(0, 0); gc._vz = 0.33; gc.z = 0.33; jv.guide.aller(Vector3(Dehors.D.sites.ferme[0], 0, Dehors.D.sites.ferme[2]), "La ferme"); gc._trajet()
 			await att(0.6)
+		"poche", "joint", "coke", "rose", "goulot", "gestes3":
+			Conso.oublier(); jv.poser(jv.place_de("bijouterie")[0] + Vector3(0, 0, 3), jv.place_de("bijouterie")[1]); Reglages.v.moi = "Male_Adult_10|#1.0.0.0.5.5"; jv.V.look = ""; jv.habit(); await att(0.5); jv.V.sac = {"herbe": {"g": 12.0, "pur": 0.6}, "cocaine": {"g": 20.0, "pur": 0.8}, "ecstasy": {"g": 4.0, "pur": 0.6}}; jv.V.butin = {"cartouche": 1, "whisky": 1, "medicament": 1}; jv.V.sante = 74.0
+			jv.j.cap = jv.j.lacet + PI * 0.86
+			if n == "poche": Conso.E = {"herbe": 80.0}; Conso.charge = 1.3; jv.ouvrir("poche"); await att(1.0)
+			elif n == "gestes3":
+				var B := Basis(Vector3.UP, jv.j.lacet); var k := 0; for g in Perso.GESTES: var q := Perso.new(Allure.TETES[k % 2 == 1][k % 8]); q.equiper(null); jv.add_child(q); var P: Vector3 = jv.j.position + B * Vector3((k - 5) * 0.8, 0, 4.0); q.vivre({"x": P.x, "y": P.y, "z": P.z, "yaw": jv.j.lacet + PI, "an": g, "mv": 0.0, "geste_t": 0.9}, 0.05, false); q.vivre({"x": P.x, "y": P.y, "z": P.z, "yaw": jv.j.lacet + PI, "an": g, "mv": 0.0, "geste_t": 0.9}, 0.05, false); k += 1
+				jv.j.tiers = false; jv.hud.affiche = false; await att(0.4)
+			else:
+				var k: String = {"joint": "herbe", "coke": "cocaine", "rose": "ecstasy", "goulot": "whisky"}[n]; for q in jv.conso.poche(): if q[0] == k: jv.conso.prendre(q)
+				if n in ["joint", "goulot"]: jv.j.recul = 1.6; jv.j.cap = jv.j.lacet + PI * 0.8; jv.j.cloue = true; await att(1.5 if n == "goulot" else 1.75)
+				else: Conso.E[k] = 90.0; await att(3.0)
 		"createur", "createur2": Reglages.v.moi = "Male_Adult_10|#12.1.3.4.7.6" if n == "createur" else "Female_Adult_04|#8.11.0.6.4.4"; jv.ouvrir("miroir"); await att(0.4); if n == "createur2": (jv.menu.racine.get_child(0) as Createur)._vers = 1.0; await att(1.2)
 		"allures":
 			jv.poser(jv.place_de("bijouterie")[0] + Vector3(0, 0, 3), jv.place_de("bijouterie")[1]); await att(0.5); var B := Basis(Vector3.UP, jv.j.lacet); var k := 0

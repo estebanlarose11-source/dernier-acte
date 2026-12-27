@@ -22,6 +22,9 @@ var vise := false
 var joue := false           # l’arme est levée
 var sens := 1.0             # souris plus lente quand on vise
 var decor: Node             # qui fabrique l’arme tenue
+var stim := 1.0              # ce qu’on a pris : vitesse et souffle (voir Conso)
+var air := 1.0
+var geste_t := 0.0
 var charge := 1.0           # vitesse quand le sac est plein
 var haut := 1.62
 var souffle := 1.0          # l’endurance : courir la vide, marcher la remplit
@@ -70,7 +73,7 @@ func avant() -> Vector3: return Vector3(sin(lacet), 0, cos(lacet))
 func bouger(dt: float) -> void:
 	terre = maxf(0, terre - dt); var v := bouge.limit_length(1) if terre <= 0 and an == "" and not cloue else Vector2.ZERO; if souffle <= 0.01: _creve = true
 	elif souffle > 0.3: _creve = false
-	var fonce := court and not bas and not vise and not pare and v.y > -0.2 and v != Vector2.ZERO and not _creve; souffle = clampf(souffle + (-dt / (15.0 * forme) if fonce else dt / (7.0 if mv < 0.5 else 11.0)), 0, 1); var vm := (1.7 if bas or vise or pare else (5.7 if fonce else 3.1)) * charge; var f := avant(); var r := Vector3(-f.z, 0, f.x)
+	var fonce := court and not bas and not vise and not pare and v.y > -0.2 and v != Vector2.ZERO and not _creve; souffle = clampf(souffle + (-dt / (15.0 * forme * air) if fonce else dt / (7.0 if mv < 0.5 else 11.0)), 0, 1); var vm := (1.7 if bas or vise or pare else (5.7 if fonce else 3.1)) * charge * stim; var f := avant(); var r := Vector3(-f.z, 0, f.x)
 	_repos = maxf(0, _repos - dt); if esq > 0: esq -= dt; velocity = _pas_cote * 6.2 * (0.4 + esq / Coups.ESQUIVE)
 	velocity = velocity.lerp((f * v.y + r * v.x) * vm, 1 - exp(-dt * 11)); velocity.y = 0; position.y = y; move_and_slide()
 	var s: float = sol.call(position.x, y, position.z) if sol.is_valid() else 0.0
@@ -81,15 +84,16 @@ func bouger(dt: float) -> void:
 	elif not tiers or an != "" or joue or garde > 0: cap = lerp_angle(cap, lacet, 1 - exp(-dt * 14))
 	elif mv > 0.35: cap = lerp_angle(cap, atan2(velocity.x, velocity.z), 1 - exp(-dt * 12))
 func image(dt: float) -> void:
+	geste_t = geste_t + dt if an in Perso.GESTES else 0.0
 	var a := "lie" if terre > 0 else (an if an else ("crouch" if bas and mv < 0.2 else "idle"))
 	_choc = maxf(0, _choc - dt * 3.4); secoue = maxf(0, secoue - dt * 14.0); elan = maxf(0, elan - dt); pare_t = pare_t + dt if pare else 0.0
 	garde = maxf(0.2 if pare else 0.0, garde - dt); _coup = maxf(0, _coup - dt); var boxe := garde > 0 and terre <= 0 and an == "" and arme == ""; if boxe: a = "boxe"
 	if corps:
-		corps.visible = tiers or boxe or an in ["traction", "pompes"]; if corps.visible and not tiers or _tete: _tete = corps.visible and not tiers; corps.sq.set_bone_pose_scale(corps.os.Head, Vector3.ONE * (0.01 if _tete else 1.0))
+		corps.visible = tiers or boxe or an in ["traction", "pompes"] or an in Perso.GESTES; if corps.visible and not tiers or _tete: _tete = corps.visible and not tiers; corps.sq.set_bone_pose_scale(corps.os.Head, Vector3.ONE * (0.01 if _tete else 1.0))
 		if arme: corps.armer(decor, arme)
 		if joue and arme and terre <= 0 and an == "" and not (bas and mv < 0.2): a = "aim"
 		var av := Vector3.ZERO if tiers else avant() * -0.10   # par les yeux : le corps un peu en arrière, sans tête, on voit ses poings
-		if corps.visible: corps.vivre({"x": position.x + av.x, "y": y + hausse + (0.0 if tiers else 0.02), "z": position.z + av.z, "yaw": cap, "an": "" if a == "tapis" else a, "mv": 3.4 if an == "tapis" else mv, "lev": lev, "arme": arme, "pit": pitch, "coup": 1.0 - _coup / Coups.G[geste][0] if _coup > 0 else 0.0, "geste": geste, "main": _main, "pare": 1.0 if pare else 0.0, "choc": _choc, "ou": _ou, "sens": _sens, "sonne": 0.0}, dt, false)
+		if corps.visible: corps.vivre({"x": position.x + av.x, "y": y + hausse + (0.0 if tiers else 0.02), "z": position.z + av.z, "yaw": cap, "an": "" if a == "tapis" else a, "mv": 3.4 if an == "tapis" else mv, "lev": lev, "geste_t": geste_t, "arme": arme, "pit": pitch, "coup": 1.0 - _coup / Coups.G[geste][0] if _coup > 0 else 0.0, "geste": geste, "main": _main, "pare": 1.0 if pare else 0.0, "choc": _choc, "ou": _ou, "sens": _sens, "sonne": 0.0}, dt, false)
 	haut += ((0.4 if terre > 0 else (oeil if oeil > 0 else (1.15 if bas else 1.62))) - haut) * minf(1, dt * 9); var o := position + Vector3(0, haut, 0); var b := Basis(Vector3.UP, lacet + PI) * Basis(Vector3.RIGHT, pitch) * Basis.from_euler(Vector3(_choc * (0.05 if _ou == 0 else -0.05), _choc * _sens * 0.03, _choc * _sens * 0.045))
 	if tiers:
 		var e := o + b * Vector3(0.42, 0.18, 0); var z := e + b * Vector3(0, 0.05, recul); var q := PhysicsRayQueryParameters3D.create(o, z, 17); var m := get_world_3d().direct_space_state.intersect_ray(q) if is_inside_tree() else {}; o = z if m.is_empty() else o.lerp(m.position, 0.9)
