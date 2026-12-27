@@ -3,7 +3,7 @@ extends Node
 ## demandent leurs gestes à l'hôte et recopient ce qu'il leur envoie : positions 20 fois par seconde, changements d'état et événements par la voie sûre.
 const PORT := 47664
 const PORTD := 47665
-const VERSION := 18
+const VERSION := 19
 const INVITES := 2
 const COUL := [Color("d9a653"), Color("7fb2ea"), Color("9fd89f")]
 signal trouvees            # la liste des parties ouvertes a changé
@@ -177,7 +177,10 @@ func fermer(why := "") -> void:
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 	if _ecoute: _ecoute.close(); _ecoute = null
 	if why != "" and r == "invite" and main: voyage = ["planque", "planque", {"mot": why}]
-func _connecte() -> void: _essai = 0.0; bonjour.rpc_id(1, {"v": VERSION, "n": Reglages.pseudo().left(16), "f": Reglages.v.femme, "tal": Campagne.C.talents, "conso": Campagne.C.conso})
+func allure(i: int) -> String:   # le personnage d'un ami
+	for a in amis.values(): if int(a.i) == i: return str(a.get("al", ""))
+	return ""
+func _connecte() -> void: _essai = 0.0; bonjour.rpc_id(1, {"v": VERSION, "n": Reglages.pseudo().left(16), "f": Reglages.v.femme, "al": Allure.moi(), "tal": Campagne.C.talents, "conso": Campagne.C.conso})
 func _perdu(p: int) -> void:
 	if role != "hote" or not amis.has(p): return
 	var a: Dictionary = amis[p]; amis.erase(p); _noms(); if _sim(): var q := _joueur(a.i); if q: jeu.s.partir_ami(q)
@@ -193,7 +196,7 @@ func mot(t: String, cl := "") -> void:   # chez soi, où que l'on soit
 	if is_instance_valid(rue) and rue: rue.jv.dire(t, {"ok": "or", "warn": "bad", "bad": "bad"}.get(cl, "aide"))
 	elif is_instance_valid(jeu) and jeu != null and jeu.s: jeu.hud._evt("info", {"txt": t, "cl": cl})
 func _noms() -> void:
-	var L := [{"i": 0, "n": Reglages.pseudo(), "f": Reglages.v.femme}]; for p in amis: L.append({"i": amis[p].i, "n": amis[p].n, "f": amis[p].f, "p": p})
+	var L := [{"i": 0, "n": Reglages.pseudo(), "f": Reglages.v.femme, "al": Allure.moi()}]; for p in amis: L.append({"i": amis[p].i, "n": amis[p].n, "f": amis[p].f, "al": amis[p].get("al", ""), "p": p})
 	for p in amis: les_noms.rpc_id(p, L)
 
 @rpc("any_peer", "reliable") func bonjour(d: Dictionary) -> void:
@@ -202,7 +205,7 @@ func _noms() -> void:
 	if int(d.get("v", 0)) != VERSION: refus.rpc_id(p, "Vous n’avez pas la même version du jeu. Prenez tous le même fichier."); return
 	if amis.size() >= INVITES: refus.rpc_id(p, "La partie est déjà complète (3 joueurs)."); return
 	var i := 1; if amis.values().any(func(a): return a.i == 1): i = 2
-	amis[p] = {"i": i, "n": _nom_libre(str(d.get("n", "Ami")).strip_edges().left(16)), "f": bool(d.get("f", false)), "tal": d.get("tal", {}), "conso": d.get("conso", {}), "pret": false, "lieu": "", "q": []}
+	amis[p] = {"i": i, "n": _nom_libre(str(d.get("n", "Ami")).strip_edges().left(16)), "f": bool(d.get("f", false)), "al": str(d.get("al", "")).left(60), "tal": d.get("tal", {}), "conso": d.get("conso", {}), "pret": false, "lieu": "", "q": []}
 	Sauvegarde.noter(amis[p].n + " arrive"); bienvenue.rpc_id(p, i, ou, str(Sauvegarde.gang.get("meta", {}).get("id", "")), Sauvegarde.part_de(amis[p].n)); _noms(); _prog = true; _brief = 3.0; _dire(amis[p].n + " rejoint la partie", "ok")
 ## ce que l'ami a sur lui dans la campagne du gang (et pas dans sa carrière solo)
 @rpc("any_peer", "reliable") func bagage(tal: Dictionary, conso: Dictionary) -> void: var p := multiplayer.get_remote_sender_id(); if role == "hote" and amis.has(p): amis[p].tal = tal; amis[p].conso = conso
@@ -228,7 +231,7 @@ func donner_copie() -> void:
 	for q in L:
 		if int(q.i) == moi_i: mon_nom = str(q.n); continue
 		var a := {}; for k in v: if v[k].i == q.i: a = v[k]
-		a.merge({"i": int(q.i), "n": q.n, "f": q.f, "p": int(q.get("p", 1)), "lieu": a.get("lieu", ""), "pret": false, "q": []}, true); amis[1 if q.i == 0 else 100 + int(q.i)] = a
+		a.merge({"i": int(q.i), "n": q.n, "f": q.f, "al": str(q.get("al", "")).left(60), "p": int(q.get("p", 1)), "lieu": a.get("lieu", ""), "pret": false, "q": []}, true); amis[1 if q.i == 0 else 100 + int(q.i)] = a
 
 # ───── les déplacements : tout le monde suit l'hôte
 func partir(lieu: String, mode: String, x: Dictionary) -> void:   # appelé par main au départ de chaque voyage de l'hôte

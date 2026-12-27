@@ -59,7 +59,7 @@ func titre() -> void:
 		var n := _bouton(d, "Nouvelle carrière", nouvelle, 31 if not b else 27)
 		if g: _bouton(d, "Reprendre la banque   (acte %s, %s)" % [Hud.ACT[g.S.act], Hud.mmss(g.S.t)], func(): jeu.voyage.emit("banque", "banque", g))
 		_bouton(d, "Jouer à 2 ou 3", func(): plusieurs(), 29)
-		_bouton(d, "Partie libre : la banque", prepare); _bouton(d, "Réglages", func(): reglages(titre)); _bouton(d, "Commandes", func(): commandes(titre)); _bouton(d, "Crédits", credits); _bouton(d, "Quitter", func(): get_tree().quit()); _premier(b if b else n)
+		_bouton(d, "Partie libre : la banque", prepare); _bouton(d, "Mon personnage", func(): personnage(titre, titre)); _bouton(d, "Réglages", func(): reglages(titre)); _bouton(d, "Commandes", func(): commandes(titre)); _bouton(d, "Crédits", credits); _bouton(d, "Quitter", func(): get_tree().quit()); _premier(b if b else n)
 	else:
 		if g: b = _bouton(d, "Reprendre   (acte %s, %s)" % [Hud.ACT[g.S.act], Hud.mmss(g.S.t)], func(): jeu.partie(g), 31)
 		var n := _bouton(d, "Préparer le braquage", prepare, 31); _bouton(d, "Réglages", func(): reglages(titre)); _bouton(d, "Commandes", func(): commandes(titre)); _bouton(d, "Quitter", func(): get_tree().quit()); _premier(b if b else n)
@@ -76,8 +76,11 @@ func nouvelle() -> void:
 	fermer(); ou = "nouvelle"; _fond(0.95, true); var v := _colonne(110, 800, 200, 60); var vieux := Campagne.commencee(); _txt(v, "Tout recommencer ?" if vieux else "Tout reprendre à zéro", 70, Hud.T1)
 	if vieux: _txt(v, "Ta carrière actuelle sera effacée : %s, %d casses réussis et toutes tes améliorations." % [Campagne.eur(Campagne.C.argent), Campagne.C.casses], 26, Hud.T3, Hud.ROUGE.lightened(0.25), 760); _vide(v, 10)
 	_txt(v, "Tu sors de prison. Il te reste 300 €, un studio aux Halles et une vieille Twingo. Vole, revends, achète ta planque, monte ton équipe. Et un jour, la Banque Centrale.", 26, Hud.T3, Color(Hud.IVOIRE, 0.88), 760); _vide(v, 16)
-	_premier(_bouton(v, "Sortir de prison", func(): Campagne.debut(); jeu.oublier(); jeu.voyage.emit("ville", "ville", {"ou": "b_studio", "sortie": true}), 32)); _bouton(v, "Garder ma carrière" if vieux else "Retour", titre, 27)
+	_premier(_bouton(v, "Sortir de prison", func(): personnage(func(): Campagne.debut(); jeu.oublier(); jeu.voyage.emit("ville", "ville", {"ou": "b_studio", "sortie": true}), nouvelle, "Sortir de prison"), 32)); _bouton(v, "Garder ma carrière" if vieux else "Retour", titre, 27)
 
+## fabriquer son personnage : au début d'une carrière, avant de rejoindre des amis, ou quand on veut
+func personnage(apres: Callable, retour: Callable, mot := "") -> void:
+	fermer(); ou = "personnage"; var c := Createur.new(jeu.sons, mot); racine.add_child(c); c.fini.connect(func(ok: bool): (apres if ok else retour).call())
 func prepare() -> void:
 	fermer(); ou = "prepare"; _fond(0.96, true); var v := _colonne(110, 900, 90, 50); var R: Dictionary = Reglages.v
 	_txt(v, "Le plan", 76, Hud.T1); _txt(v, "Tu es le Metteur en scène. Vous entrez à neuf dans la Banque Centrale de Valmère, en bleu de travail. Trente-deux personnes sont à l’intérieur. Soixante coffres sont au sous-sol. La police arrivera, c’est prévu. Ce qui ne l’est pas : comment tu sortiras.", 25, Hud.T3, Color(Hud.IVOIRE, 0.88), 860); _vide(v, 6)
@@ -97,7 +100,7 @@ func plusieurs(mot := "") -> void:
 	_txt(v, "Jouer à 2 ou 3", 76, Hud.T1); _txt(v, "Chacun chez soi, par Internet, ou tous sur la même box. À plusieurs, il y a plus d’argent, des coffres en plus, et un coffre à deux clés qu’on ne peut ouvrir qu’à deux.", 24, Hud.T3, Color(Hud.IVOIRE, 0.88), 820)
 	if mot: _txt(v, mot, 25, Hud.T2, Hud.ROUGE.lightened(0.25), 820)
 	_vide(v, 4); var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 14); v.add_child(h); _txt(h, "Ton nom", 25, Hud.T2, Hud.OR).custom_minimum_size.x = 170; var nom := _champ(h, R.pseudo, "Joueur", 300); nom.max_length = 14; nom.text_changed.connect(func(t: String): R.pseudo = t.strip_edges())
-	var h2 := HBoxContainer.new(); h2.add_theme_constant_override("separation", 14); v.add_child(h2); _txt(h2, "Personnage", 25, Hud.T2, Hud.OR).custom_minimum_size.x = 170; _choix(h2, [[false, "Homme"], [true, "Femme"]], R.femme, func(k): R.femme = k, 22); h2.get_child(1).custom_minimum_size.x = 300; _vide(v, 8)
+	var h2 := HBoxContainer.new(); h2.add_theme_constant_override("separation", 14); v.add_child(h2); _txt(h2, "Personnage", 25, Hud.T2, Hud.OR).custom_minimum_size.x = 170; _bouton(h2, "Mon personnage" if Allure.modele() else "Créer mon personnage", func(): personnage(plusieurs, plusieurs), 24); _vide(v, 8)
 	_txt(v, "Tu invites", 28, Hud.T4, Hud.OR); var g = Sauvegarde.en_gang(); var b: Button; if g != null: b = _bouton(v, "Continuer la campagne du gang   (%s, le %s)" % [Campagne.gros(g.gangState.argent), Sauvegarde.date(g.meta.updatedAt)], func(): heberger("suite"), 28)
 	if Sauvegarde.copie_plus_recente(): var q: Dictionary = Sauvegarde.copie(); var b2 := _bouton(v, "Reprendre celle de %s   (%s, le %s)" % [q.meta.get("host", "?"), Campagne.gros(q.gangState.argent), Sauvegarde.date(q.meta.updatedAt)], func(): heberger("copie"), 25); if b == null: b = b2
 	var h4 := HBoxContainer.new(); h4.add_theme_constant_override("separation", 12); v.add_child(h4); var bn := _bouton(h4, "Nouvelle campagne du gang", func(): heberger("neuve") if g == null else _sur_neuve("neuve"), 24); if Campagne.commencee(): _bouton(h4, "Partir d’une copie de ma carrière", func(): heberger("solo") if g == null else _sur_neuve("solo"), 24)

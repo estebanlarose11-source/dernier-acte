@@ -25,7 +25,7 @@ static func batir(v: Ville) -> void:
 	# les routes de campagne : un liseré sombre, puis la chaussée
 	for tour in 2:
 		for n in Dehors.D.routes:
-			var L: Array = Dehors.D.routes[n].p; var grand: bool = n.begins_with("ceinture"); var w := (13.0 if grand else 8.5) if tour == 0 else (9.5 if grand else 5.8); var k := Color("141c22") if tour == 0 else (Color("d0a860") if grand else Color("a9a797")); var av := PackedVector2Array()
+			var L: Array = Dehors.D.routes[n].p; var grand: bool = n.begins_with("ceinture"); var w := (13.0 if grand else 8.5) if tour == 0 else (9.5 if grand else 5.8); var k := Color("141c22") if tour == 0 else (Color("d3dae2") if grand else Color("99a08f")); var av := PackedVector2Array()
 			for i in L.size():
 				var a := Vector2(L[maxi(0, i - 1)][0], L[maxi(0, i - 1)][2]); var b := Vector2(L[mini(L.size() - 1, i + 1)][0], L[mini(L.size() - 1, i + 1)][2]); var t := (b - a).normalized().orthogonal() * w; var o := Vector2(L[i][0], L[i][2])
 				if av.size(): q.call(av[0], av[1], o + t, o - t, k)

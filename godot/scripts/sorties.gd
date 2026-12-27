@@ -301,7 +301,7 @@ func _forcer() -> void: _butin_caisse(0.45); Progression.gain("serrure")
 # ───── le coiffeur
 func asseoir_coupe() -> void:
 	var S := salle(); var p: Vector3 = S.pts.fauteuils[1]; _fixer(S.o + p + Vector3(0.02, 0, 0), -PI / 2, "assis_bas", 1.22); jv.j.lacet = PI / 2 + 0.35; jv.j.recul = 1.5; mode = "coupe"; jv.ouvrir("salon")
-func essayer(m: String) -> void: jv.j.habiller(m, "")
+func essayer(m: String) -> void: jv.j.habiller(m, Allure.code())
 func prix_coupe() -> float: return 0.0 if V().commerces.c_salon.a_moi else COUPE
 func coiffer(m: String) -> bool:
 	if prix_coupe() > 0 and not Empire.payer(prix_coupe(), false, "sale"): return false

@@ -44,8 +44,14 @@ static func defaut(g := 0) -> Dictionary: return {"tenue": "combi", "masque": "p
 static func habit(l: Dictionary, i: int, femme: bool) -> Array:
 	var T: Dictionary = TENUES[l.tenue]; var L: Array = T.f if femme else T.h; var M: Array = MASQUES[l.masque].m; var g := int(l.get("g", 0)); var q: String = L[(i + g) % L.size()]
 	return [q.get_slice("|", 0), q.get_slice("|", 1) if "|" in q else "", M[(i + g) % M.size()]]
+## la même chose pour un vrai joueur : il garde sa peau, ses cheveux et sa taille, et en civil, sa propre tête
+static func de(l: Dictionary, i: int, femme: bool, allure: String) -> Array:
+	var h := habit(l, i, femme)
+	if l.tenue == "rue" and Allure.modele(allure): return [Allure.modele(allure), Allure.code(allure), h[2]]
+	return [h[0], h[1] + (Allure.corps(allure) if allure else ""), h[2]]
 static var _tex := {}
 static func teindre(p: Node, mod: String, coul: String) -> void:
 	if coul == "": return
+	if "#" in coul: var v := coul.get_slice("#", 0); Allure.poser(p, mod, coul, load("res://assets/persos/var/%s_%s.webp" % [mod, v]) if v and v.is_valid_identifier() and ResourceLoader.exists("res://assets/persos/var/%s_%s.webp" % [mod, v]) else null); return
 	var f := "res://assets/persos/var/%s_%s.webp" % [mod, coul]; if not _tex.has(f): _tex[f] = load(f)
 	for m: MeshInstance3D in p.find_children("*", "MeshInstance3D", true, false): if m.skin != null: for k in m.mesh.get_surface_count(): var a: Material = m.get_active_material(k); if a is BaseMaterial3D: a = a.duplicate(); a.albedo_texture = _tex[f]; m.set_surface_override_material(k, a)

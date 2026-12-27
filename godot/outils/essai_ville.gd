@@ -762,6 +762,11 @@ func _vue(n: String) -> void:
 				"carte3": var bq: Vector3 = jv.ici(); gc.c = Vector2(bq.x, bq.z); gc._vz = 5.0; gc.z = 5.0; jv.guide.aller(jv.place_de("garage")[0], "Garage Mirko"); gc._trajet(); gc.chercher("gar")
 				"carte4": gc.c = Vector2(0, 0); gc._vz = 0.33; gc.z = 0.33; jv.guide.aller(Vector3(Dehors.D.sites.ferme[0], 0, Dehors.D.sites.ferme[2]), "La ferme"); gc._trajet()
 			await att(0.6)
+		"createur", "createur2": Reglages.v.moi = "Male_Adult_10|#12.1.3.4.7.6" if n == "createur" else "Female_Adult_04|#8.11.0.6.4.4"; jv.ouvrir("miroir"); await att(0.4); if n == "createur2": (jv.menu.racine.get_child(0) as Createur)._vers = 1.0; await att(1.2)
+		"allures":
+			jv.poser(jv.place_de("bijouterie")[0] + Vector3(0, 0, 3), jv.place_de("bijouterie")[1]); await att(0.5); var B := Basis(Vector3.UP, jv.j.lacet); var k := 0
+			for c in ["Male_Adult_18|#1.6.2.0.9.8", "Male_Adult_13|#4.1.7.1.5.5", "Female_Adult_13|#10.14.3.8.5.5", "Female_Adult_04|#4.1.5.1.3.4", "Female_Adult_05|#8.9.1.11.5.2", "Business_Male_03|#3.3.6.0.8.10", "Female_Adult_08|#7.2.4.5.5.7"]: var q := Perso.new(c.get_slice("|", 0)); q.equiper(null); jv.add_child(q); Tenues.teindre(q, c.get_slice("|", 0), c.get_slice("|", 1)); q.position = jv.j.position + B * Vector3((k - 3) * 0.85, 0, 3.6); q.rotation.y = jv.j.lacet + PI; q.jouer("idle_neutral_01"); k += 1
+			jv.j.tiers = false; jv.hud.affiche = false; await att(0.5)
 		"gps": jv.guide.aller(jv.place_de("garage")[0], "Garage Mirko"); await att(1.0)
 		"telephone", "carte", "garagep", "concession", "tailleur", "avocat": jv.ouvrir(n)
 		"point": jv.V.points.halles.equipe = 2; jv.V.points.halles.stock = {"herbe": {"g": 120.0, "pur": 0.6}}; jv.V.points.halles.caisse = 840.0; jv.ouvrir("point", "halles")

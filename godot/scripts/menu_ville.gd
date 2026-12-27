@@ -284,8 +284,13 @@ func _atelier() -> void:
 	var k: String = arg; var B := Immo.B(k); var v := _page("L’atelier de coupe", "Couper ici donne 10 % de doses en plus. Trop coupée, elle se vend moins cher.")
 	if B.drogue.is_empty(): _txt(v, "Rien à couper. Pose d’abord ta marchandise dans la cache.", 23, Hud.T4, Hud.OR, L - 30)
 	for d in B.drogue: var D: Dictionary = Empire.DROGUES[d]; var q: Dictionary = B.drogue[d]; var b := _boite(v); _txt(b, D.n, 26, Hud.T2, Color(D.coul)); _txt(b, "%d %s, %s. Place libre : %d" % [int(q.g), D.u, Empire.qualite(q.pur), int(Immo.place(k))], 22); var h := _ligne(b); for f in [1.15, 1.35, 1.6]: _b(h, "+ %d %% de doses" % roundi((f - 1) * 110), func(): jv.sons.jouer("zip" if Immo.couper(k, d, f, Progression.moi()) else "non"); refaire(), true, 21)
+## le miroir : refaire sa tête, sa peau, sa taille
+func _miroir() -> void:
+	var c := Createur.new(jv.sons); racine.add_child(c); c.fini.connect(func(ok: bool):
+		if ok: jv.V.look = ""; jv.j._mod = ""; jv.garder()
+		jv.fermer())
 func _penderie() -> void:
-	var v := _page("La penderie", "Les tenues que tu as déjà. Lison en vend d’autres."); var C: Dictionary = Campagne.C
+	var v := _page("La penderie", "Les tenues que tu as déjà. Lison en vend d’autres."); var C: Dictionary = Campagne.C; _b(v, "Le miroir : changer de tête, de couleurs, de taille", func(): ouvrir("miroir"))
 	for k in C.tenues: var T: Dictionary = Tenues.TENUES[k]; var h := _ligne(_boite(v, Color(Hud.OR, 0.12) if C.tenue == k else Color(1, 0.95, 0.85, 0.05))); var c := VBoxContainer.new(); _etire(c); h.add_child(c); _txt(c, T.n, 25, Hud.T2); _txt(c, T.d, 19, null, Color(Hud.IVOIRE, 0.7), 470); _tenue(h, k, T.prix)
 # ───── restaurants, coiffeur, basket, docks, fourrière
 func _manger() -> void:

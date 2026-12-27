@@ -13,7 +13,7 @@ var _f := false
 func _init(v: JeuVille) -> void: jv = v; layer = 4
 func _ready() -> void:
 	Hud.polices(); jv.etat = "noir"; jv.hud.affiche = false; jv.j.corps.visible = false; cam.far = 2600; cam.near = 0.1; add_child(cam); cam.make_current()
-	var h := Tenues.habit({"tenue": "rue", "masque": "cagoules", "g": 0}, Reseau.moi_i, Reglages.v.get("femme", false)); moi = Perso.new(h[0]); moi.equiper(null); jv.add_child(moi)
+	var h := Tenues.de({"tenue": "rue", "masque": "cagoules", "g": 0}, Reseau.moi_i, Reglages.v.get("femme", false), Allure.moi()); moi = Perso.new(h[0]); Tenues.teindre(moi, h[0], h[1]); moi.equiper(null); jv.add_child(moi)
 	a = jv.mienne; if a: p0 = a.position; c0 = a.cap
 	voile.color = Color.BLACK; voile.set_anchors_preset(Control.PRESET_FULL_RECT); add_child(voile)
 	for i in 2: var b := ColorRect.new(); b.color = Color.BLACK; add_child(b); bandes.append(b)

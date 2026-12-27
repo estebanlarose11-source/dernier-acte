@@ -135,9 +135,10 @@ func heure_txt() -> String: return "%d h %02d" % [int(V.heure), int(fmod(V.heure
 func capturer(o: bool) -> void: if not robot and DisplayServer.get_name() != "headless": Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if o else Input.MOUSE_MODE_VISIBLE
 ## la tenue choisie dans la penderie se voit dans la rue
 func habit() -> void:
+	if V.prison and Allure.modele(): j.habiller(Allure.modele(), Allure.code()); return
 	if V.prison: j.habiller("Male_Adult_17" if not Reglages.v.get("femme", false) else "Female_Adult_13", ""); return
-	var t: String = Campagne.C.tenue if Campagne.C.tenue in Campagne.C.tenues else "rue"; if t == "rue" and V.look: j.habiller(V.look, ""); return
-	var h := Tenues.habit({"tenue": t, "masque": "cagoules", "g": 0}, Reseau.moi_i, Reglages.v.get("femme", false)); j.habiller(h[0], h[1])
+	var t: String = Campagne.C.tenue if Campagne.C.tenue in Campagne.C.tenues else "rue"; if t == "rue" and V.look: j.habiller(V.look, Allure.code()); return
+	var h := Tenues.de({"tenue": t, "masque": "cagoules", "g": 0}, Reseau.moi_i, Reglages.v.get("femme", false), Allure.moi()); j.habiller(h[0], h[1])
 func _sol(x: float, y: float, z: float) -> float:
 	if piece == null: return Ville.sol(x, z)
 	return piece.o.y + ((piece as Prison).sol(x - piece.o.x, z - piece.o.z, y - piece.o.y) if piece is Prison else 0.0)
