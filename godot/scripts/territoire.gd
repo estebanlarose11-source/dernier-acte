@@ -43,7 +43,7 @@ static func convoi() -> float: return 0.60 if a_moi("Rive sud") else 1.0
 static func blanchir() -> float: return 1.25 if a_moi("Centre d’affaires") else 1.0
 static func marge() -> float: return 1.08 if a_moi("Les Hauts") else 1.0
 static func salaires() -> float: return 0.75 if a_moi("Les Jardins") else 1.0
-static func boites() -> float: return 1.20 if a_moi("Quartier de la nuit") else 1.0
+static func boites() -> float: return (1.20 if a_moi("Quartier de la nuit") else 1.0) * (1.10 if Histoire.a(2, "a") else 1.0)
 
 # ───── l'influence, heure par heure
 static func presence(q: String) -> Array:   # [combien par heure, ce qui compte]
@@ -64,7 +64,7 @@ static func heure() -> void:
 		if k and Bandes.tient(k) and not t.a_moi: t.x = minf(t.x, 45.0)   # tant qu'une bande est au coin, on ne va pas plus loin
 		if t.a_moi and t.x < PERTE: perdre(q)
 static func matin() -> void:
-	var x := roundf(TRIBUT * nb() * (1 + Progression.palier())); if x > 0: Empire.sale(x); Empire.dire("Tes quartiers", "%d quartier%s à toi : %s ce matin." % [nb(), "s" if nb() > 1 else "", Campagne.eur(x)])
+	var x := roundf(TRIBUT * nb() * (1 + Progression.palier()) * (2.0 if Histoire.a(4, "b") else 1.0)); if x > 0: Empire.sale(x); Empire.dire("Tes quartiers", "%d quartier%s à toi : %s ce matin." % [nb(), "s" if nb() > 1 else "", Campagne.eur(x)])
 
 # ───── prendre, perdre
 static func prix(q: String) -> float: return roundf(3500.0 * (1.0 + Progression.palier()) * (1.0 + 0.35 * nb()) / 100.0) * 100.0

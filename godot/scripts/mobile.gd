@@ -3,7 +3,7 @@ class_name Mobile extends Control
 const LG := 486.0; const HT := 968.0; const W := 418.0        # coque, et largeur utile de l'écran
 const APPS := [   # nom, titre, dessin, deux couleurs
 	["messages", "Messages", "bulle", "35c759", "1f9a45"], ["carte", "Plan", "plan", "4aa3f0", "2f6fd0"], ["butin", "Revendre", "sac", "f0a53a", "d06a1c"], ["banque", "Argent", "billets", "3fb0a0", "1f7f78"],
-	["taxi", "Taxi", "auto", "f5c83a", "d89a12"], ["immo", "Immobilier", "maison", "e2604f", "a82f3a"], ["gang", "Le gang", "groupe", "8a6cf0", "5a3fc0"], ["roles", "Missions", "etoile", "e0913a", "a8561a"], ["quartiers", "La ville", "drapeau", "e8b93a", "a87a12"], ["cartel", "Cartel", "club", "c0466a", "7a1f48"],
+	["taxi", "Taxi", "auto", "f5c83a", "d89a12"], ["immo", "Immobilier", "maison", "e2604f", "a82f3a"], ["gang", "Le gang", "groupe", "8a6cf0", "5a3fc0"], ["roles", "Missions", "etoile", "e0913a", "a8561a"], ["quartiers", "La ville", "drapeau", "e8b93a", "a87a12"], ["histoire", "Histoire", "feu", "c0463a", "7a1f1c"], ["cartel", "Cartel", "club", "c0466a", "7a1f48"],
 	["acces", "Accès", "cle", "5f7488", "35465a"], ["fourgon", "Valgarde", "gilet", "5a6f3a", "36481f"], ["amis", "Amis", "coeur", "f0568a", "b82a62"], ["reglages", "Réglages", "roue", "8a8f98", "565b64"]]
 var m: MenuVille; var jv: JeuVille; var app := ""
 var ecran := Panel.new()
@@ -109,6 +109,20 @@ func _roles(v: Node) -> void:
 		_bouton(b, "Aller sur place", func(): jv.guide.aller(jv.place_de(c.ou)[0], c.n); jv.fermer())
 	else:
 		var C := Roles.proposer(); _t(b, C[0], 22, Hud.T2, Color.WHITE); _t(b, C[1], 19, Hud.T3, Color(1, 1, 1, 0.75)); _t(b, "Trois parts à faire dans le même temps : une voiture volée, %d %s de %s, et les gardes à dégager. Gain : %s." % [int(C[5]), Empire.DROGUES[C[4]].u, Empire.DROGUES[C[4]].n.to_lower(), Campagne.eur(Roles.prix_coup())], 19, Hud.T3, Color(1, 1, 1, 0.75)); _bouton(b, "Lancer le coup" if Roles.attendre() == 0 else "Pas avant %d jour%s" % [Roles.attendre(), "s" if Roles.attendre() > 1 else ""], func(): Roles.monter(); m.refaire(), Roles.attendre() == 0)
+## le chapitre en cours, l'enquête de Keller, et ceux qui se souviennent
+func _histoire(v: Node) -> void:
+	var H := Histoire.H(); var c := Histoire.chapitre(); var b := _carte(v, Color(Hud.OR, 0.16)); _t(b, "Chapitre %d" % (int(H.ch) + 1) if not H.fini else "Terminé", 19, Hud.T4, Hud.OR); _t(b, c.n, 32, Hud.T1, Color.WHITE); _t(b, c.d, 19, Hud.T3, Color(1, 1, 1, 0.75))
+	if not H.fini:
+		for q in Histoire.buts():
+			var fait_: bool = q[1] >= q[2]; var ou := ""
+			if not fait_ and q[2] > 1: ou = "  (%s sur %s)" % ([Campagne.eur(q[1]), Campagne.eur(q[2])] if q[2] > 1000 else [int(q[1]), int(q[2])])
+			_t(b, ("✓ " if fait_ else "○ ") + q[0] + ou, 19, Hud.T3, Color("7fd08a") if fait_ else Color.WHITE)
+	if Histoire.attend(): b = _carte(v, Color(0.95, 0.75, 0.3, 0.22)); _t(b, "%s t’attend" % Histoire.GENS[Histoire.SCENES[Histoire.attend().id][0]][0], 22, Hud.T2, Hud.OR); _bouton(b, "Y aller", func(): jv.guide.aller(jv.recit.lieu(), "Rendez-vous"); jv.fermer())
+	var e: Dictionary = jv.V.enquete; b = _carte(v, Color(0.25, 0.45, 0.8, 0.20)); _t(b, "Le dossier de Keller", 24, Hud.T2, Color("9cc8ff")); m._jauge(b, e.x / 100.0, Hud.ROUGE if e.x >= 70 else Color("5a9cf0")); _t(b, "%s (%d sur 100)" % [Histoire.stade(), int(e.x)], 19, Hud.T3, Color.WHITE)
+	for q in e.notes.slice(0, 4): _t(b, "Jour %d : %s" % [int(q[0]), q[1]], 17, Hud.T4, Color(1, 1, 1, 0.65))
+	_t(b, "Il baisse un peu chaque matin. Tous les trois jours, sa voiture est garée en ville : on peut la fouiller.", 17, Hud.T3, Color(1, 1, 1, 0.55)); var fait: bool = int(jv.V.temoin_j) == int(jv.V.jour); _or(b, "Un faux témoin" if not fait else "Déjà fait aujourd’hui", Histoire.temoin(), func(): m._acheter(Histoire.faux_temoin), not fait and e.x > 1)
+	if jv.V.memoire: _t(v, "Ils se souviennent", 24, Hud.T1, Hud.OR)
+	for k in jv.V.memoire: var s := Histoire.souvenir(k); b = _carte(v); _t(b, "%s  ·  %s" % [Histoire.GENS[k][0], Histoire.avis(k).to_lower()], 21, Hud.T2, Color("7fd08a") if s.x > 12 else (Color("f0705a") if s.x < -12 else Color.WHITE)); _t(b, "« %s »" % s.souv[0][1], 18, Hud.T4, Color(1, 1, 1, 0.75))
 ## les neuf quartiers : à qui, ce qu'ils donnent, et les prendre
 func _quartiers(v: Node) -> void:
 	_t(v, "%d quartier%s sur %d à toi" % [Territoire.nb(), "s" if Territoire.nb() > 1 else "", Territoire.Q.size()], 24, Hud.T1, Hud.OR); var L := Territoire.Q.keys(); L.sort_custom(func(a, b): return Territoire.influence(a) > Territoire.influence(b))
@@ -171,6 +185,7 @@ class _Dessin extends Control:
 		var B := Color.WHITE; var c := size / 2
 		match n:
 			"bulle": _rond(Rect2(17, 20, 50, 36), 17, B); draw_colored_polygon(PackedVector2Array([Vector2(28, 52), Vector2(44, 54), Vector2(26, 67)]), B); for i in 3: draw_circle(Vector2(31 + i * 11, 38), 3.2, Color("1f9a45"), true, -1, true)
+			"feu": _rond(Rect2(24, 16, 36, 50), 5, B); for i in 4: draw_rect(Rect2(31, 26 + i * 9, 22 if i < 3 else 13, 4), Color("7a1f1c"))
 			"plan": draw_colored_polygon(PackedVector2Array([Vector2(18, 24), Vector2(34, 18), Vector2(34, 60), Vector2(18, 66)]), B); draw_colored_polygon(PackedVector2Array([Vector2(35, 18), Vector2(50, 24), Vector2(50, 66), Vector2(35, 60)]), Color(1, 1, 1, 0.72)); draw_colored_polygon(PackedVector2Array([Vector2(51, 24), Vector2(66, 18), Vector2(66, 60), Vector2(51, 66)]), B); draw_circle(Vector2(50, 36), 9, Color("ff4b3a"), true, -1, true); draw_circle(Vector2(50, 36), 3.4, B, true, -1, true)
 			"auto": _rond(Rect2(15, 38, 54, 18), 6, B); draw_colored_polygon(PackedVector2Array([Vector2(24, 39), Vector2(31, 25), Vector2(53, 25), Vector2(60, 39)]), B); draw_colored_polygon(PackedVector2Array([Vector2(30, 37), Vector2(34, 29), Vector2(50, 29), Vector2(54, 37)]), Color("b07c10")); _rond(Rect2(35, 17, 14, 8), 2, B); for x in [28.0, 56.0]: draw_circle(Vector2(x, 57), 7, Color("2a2410"), true, -1, true); draw_circle(Vector2(x, 57), 3, B, true, -1, true)
 			"maison": draw_colored_polygon(PackedVector2Array([Vector2(14, 42), Vector2(42, 17), Vector2(70, 42)]), B); draw_rect(Rect2(22, 41, 40, 25), B); draw_rect(Rect2(37, 49, 11, 17), Color("a82f3a"))

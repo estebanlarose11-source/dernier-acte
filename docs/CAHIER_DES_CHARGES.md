@@ -123,3 +123,11 @@ Messages coupés à l'envoi : fin de « Braquages », branche « Business, Auto 
 | Prison agrandie : 84 cellules, 28 détenus, cour, réfectoire, cachot ; on s'y bat | ✅ |
 | Téléphone à applications, menus et choix refaits | ✅ `mobile.gd`, `menu_ville.gd` `_face` |
 | Combats réalistes : enchaînements, garde, contre, esquive, homme sonné ou à terre ; policiers à la matraque, qui t'attrapent ; curieux qui regardent ou filment | ✅ `coups.gd` |
+
+## Demandes du 27 décembre 2026 (à faire dans cet ordre, à la suite du reste)
+
+1. Jeu entre amis : voix de proximité et radio, gestes, nom / logo / tenue du gang, évasion organisée par les amis.
+2. Planque qui grandit : hommes, labo, garage plein, bureau du patron, trophées.
+3. **Casino complet** : blackjack, poker, roulette, bar, machines à sous reprises de SpinBet (dépôt `bling-casino`, en lecture seule ; le propriétaire l'a demandé lui-même : seules les images et les règles des machines passent dans ce jeu, rien d'autre n'est mélangé).
+4. **Relief** : l'extérieur de la ville est trop plat ; montagnes et routes de montagne où rouler.
+5. **Tuning** : conduire toutes les voitures du jeu, ajouter des motos, tout modifier (peinture, ailerons, pièces, jantes, moteur) sur voitures et motos.

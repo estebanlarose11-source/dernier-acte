@@ -97,7 +97,7 @@ func convoi(p = "") -> float: return (0.60 if a("conduite", 5, p) else 1.0) * Te
 # ───── gagner : toujours chez l'hôte (ou seul)
 ## source : clé de SOURCES ; p : qui l'a fait ; q : qualité du travail, de 0 à 1 (elle place le gain entre le minimum et le maximum)
 func gain(source: String, p = "", q := 0.5) -> int:
-	Roles.compte(source, p, q)
+	Roles.compte(source, p, q); if p is String and p == "": Histoire.compte(source)
 	if Reseau.role == "invite":
 		if not Reseau._sim() and multiplayer.get_unique_id() != 1: Reseau.gang.gagne.rpc_id(1, source, q)
 		return 0

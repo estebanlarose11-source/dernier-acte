@@ -464,3 +464,13 @@ func _labo() -> void:
 			elif g[0] != "fournir": _b(h, g[1], _geste_labo.bind(g[2]))
 		_achat(h, "%d %s" % [Usine.cap("labo", d), Usine.COTES[d].mat], Usine.cap("labo", d) * Usine.COTES[d].prix, Usine.commander.bind("labo", d, float(Usine.cap("labo", d))))
 	_stock_u(v, "labo")
+## quelqu'un t'attendait : ce que tu réponds change la suite
+func _rencontre() -> void:
+	var id_: String = Histoire.attend().get("id", ""); if id_ == "": jv.fermer.call_deferred(); return
+	var S: Array = Histoire.SCENES[id_]; var G: Array = Histoire.GENS[S[0]]; var so := Histoire.souvenir(S[0]); var L := []
+	for q in S[2]: var x: float = {"ch3a": 60000.0, "borgneb": 2000.0, "fenneca": 500.0, "fennec3a": 800.0, "vasseur2a": Histoire.cadeau()}.get(id_ + q[2], 0.0); L.append([q[0], q[1] if x == 0.0 or Campagne.eur(x) in q[1] else "%s : %s" % [q[1], Campagne.eur(x)], _reponse.bind(q[2], G[0]), Empire.peut(x)])
+	_face(G[0], G[1] + ("  ·  « %s »" % so.souv[0][1] if so.souv else ""), S[1], L, -1.0, Hud.OR)
+func _reponse(c: String, n: String) -> void:
+	var r := Histoire.repondre(c); if r == "": jv.sons.jouer("non"); return
+	jv.sons.jouer("ok"); jv.fermer(); jv.dire("%s : « %s »" % [n, r], "or")
+	if Histoire.H().fini and c == "a" and Histoire.H().choix.has("4"): jv.hud.carte("Fin", "Le dernier acte", "Merci d’avoir joué. La ville reste ouverte")

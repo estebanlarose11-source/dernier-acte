@@ -290,7 +290,7 @@ func chercher() -> bool:   # la bande la plus fâchée se décide, ou pas
 	if g == "" or randf() > Bandes.etat(g).haine / 140.0: return false
 	lancer(g, 2 + int(Bandes.etat(g).haine > 75)); return true
 func reperes() -> Array:   # [où, texte, couleur, sur la carte]
-	var L := []; var v := V()
+	var L := jv.recit.reperes(); var v := V()
 	if v.attaque != null: L.append([jv.point(v.attaque.k), "%s attaqué, encore %d" % [Empire.POINTS[v.attaque.k].n, int(v.attaque.reste)], Color("ff4a3a"), "!"])
 	var co := Roles.coup(); if co and jv.ville.lieux.has(co.ou): L.append([jv.place_de(co.ou)[0] + Vector3.UP * 2.4, "%s, encore %d h" % [co.n, ceili(float(co.fin) - Empire.temps())], Color("ffb23a"), "!"])
 	if a_moi_convoi():

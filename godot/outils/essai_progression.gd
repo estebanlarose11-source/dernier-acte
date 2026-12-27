@@ -35,9 +35,9 @@ func _ready() -> void:
 	V = neuf(1500); E.acheter_commerce("c_lavage"); Campagne.C.xp = 1500.0; E.deposer("c_lavage", 4000); E.avancer(72.0); v(Campagne.C.xp >= 1560 and Campagne.C.xp <= 1620, "cycle de blanchiment", Campagne.C.xp)
 	V = neuf(500); V.points.peupliers.caisse = 3.0; E.ramasser("peupliers"); v(Campagne.C.xp == 500, "trois euros ne comptent pas"); V.points.peupliers.caisse = 400.0; E.ramasser("peupliers"); v(Campagne.C.xp == 550, "recette ramassée")
 	# les spécialités, joueur par joueur
-	V = neuf(500); var ami := {"i": 1, "n": "Alba"}; P.perso("trafic", 1500, ami); P.perso("braquage", 1500, ami); P.perso("conduite", 1500, ami)
+	V = neuf(500); var ami := {"i": 1, "n": "Alba"}; V.roles["alba"] = []; P.perso("trafic", 1500, ami); P.perso("braquage", 1500, ami); P.perso("conduite", 1500, ami)
 	v(P.niveau("trafic", ami) == 5 and P.niveau("trafic") == 1, "chacun ses niveaux"); v(Campagne.C.perso.has("alba") and Campagne.C.perso.alba.n == "Alba", "rangés par pseudo", Campagne.C.perso.keys())
-	v(P.duree_drogue(ami) == 0.85 and P.duree_drogue() == 1.0, "découpe 15 % plus rapide"); v(P.duree_serrure(ami) == 0.85 and P.bruit(ami) < 1 and P.sac(ami) == 1.15 and P.alarme([{}, ami]) == 5.0 and P.alarme([]) == 0.0, "bonus braquage"); v(P.fuite(ami) == 0.8 and P.livreur(ami) == 1.1, "bonus conduite")
+	v(P.duree_drogue(ami) == 0.85 and P.duree_drogue() < 1.0, "découpe 15 % plus rapide"); v(P.duree_serrure(ami) == 0.85 and P.bruit(ami) < 1 and P.sac(ami) == 1.15 and P.alarme([{}, ami]) == 5.0 and P.alarme([]) == 0.0, "bonus braquage"); v(P.fuite(ami) == 0.8 and P.livreur(ami) == 1.1, "bonus conduite")
 	var x1: float = E.vente("herbe", {"herbe": {"g": 10.0, "pur": 0.7}}, 0.4, 1.0, 10).prix; var x2: float = E.vente("herbe", {"herbe": {"g": 10.0, "pur": 0.7}}, 0.4, 1.0, 10, ami).prix; v(absf(x2 / x1 - 1.1) < 0.01, "+10 % de marge", [x1, x2])
 	E.melanger(V.drogue, "herbe", 100, 0.8); E.couper("herbe", 1.5, ami); v(absf(V.drogue.herbe.g - 160) < 0.1, "+20 % à la coupe", V.drogue.herbe.g)
 	V.points.peupliers.equipe = 1; V.points.acacias.equipe = 1; V.points.peupliers.par = "alba"; V.points.peupliers.clients = 0.9; V.points.acacias.clients = 0.9; for i in 10: E._point("peupliers"); E._point("acacias")

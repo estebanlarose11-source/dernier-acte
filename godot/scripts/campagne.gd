@@ -382,5 +382,5 @@ func encaisser(res: Dictionary) -> Dictionary:
 	var nf := int(C.faits.get(l, 0)); var r0 := rang(); if nf == 0: C.points += 1; B.points = 1
 	if Reseau.role != "invite": B.xp = Progression.gang(Progression.braquage(LIEUX[l].rang, B.etoiles, nf == 0)); B.rangs = rang() - r0; B.points += B.rangs * 2   # chez un ami, c'est son gang qui monte
 	if not res.get("ami", false): for id in engages(): if not id in B.pris and grade(id) < 5 and randf() < 0.45: C.exp[id] = grade(id) + 1; B.promus.append(id)
-	C.faits[l] = nf + 1; C.casses += 1; C.records[l] = maxf(C.records.get(l, 0.0), B.brut); C.vigi[l] = mini(4, vigi(l) + (0 if res.get("propre", false) else (2 if res.get("bruit", false) else 1)))
+	Empire.dossier(2.0 + 3.0 * LIEUX[l].rang, "Le braquage : " + str(LIEUX[l].n)); C.faits[l] = nf + 1; C.casses += 1; C.records[l] = maxf(C.records.get(l, 0.0), B.brut); C.vigi[l] = mini(4, vigi(l) + (0 if res.get("propre", false) else (2 if res.get("bruit", false) else 1)))
 	garder(); return B

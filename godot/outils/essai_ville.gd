@@ -38,7 +38,7 @@ func _ready() -> void:
 	else: await _essai()
 	get_tree().quit(1 if rate else 0)
 func _essai() -> void:
-	for q in [["rue", _marche], ["carte", _essai_carte], ["perso", _essai_perso], ["conso", _essai_conso], ["usine", _essai_usine], ["quartiers", _essai_quartiers], ["police", _police], ["prison", _prison], ["taule", _taule], ["combat", _combat], ["vols", _vols], ["debut", _debut], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans]]:
+	for q in [["rue", _marche], ["carte", _essai_carte], ["perso", _essai_perso], ["conso", _essai_conso], ["usine", _essai_usine], ["quartiers", _essai_quartiers], ["histoire", _essai_histoire], ["police", _police], ["prison", _prison], ["taule", _taule], ["combat", _combat], ["vols", _vols], ["debut", _debut], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans]]:
 		if part in ["", q[0]]: seed(5); await neuf({"ou": "planque", "V": {"heure": 15.0}}); await q[1].call()
 	print("BILAN ville : %d bons, %d ratés" % [bon, rate])
 func _marche() -> void:
@@ -529,6 +529,23 @@ func _essai_usine() -> void:
 	v(V.usine.affaire != null, "quelqu’un trahit"); id = V.usine.affaire.id; jv.ouvrir("employe", id); await att(0.1); v(jv.menu._touches.size() == 4, "quatre réponses"); jv.menu._repondre(0); await att(0.1); v(V.usine.affaire == null and Usine.gens()[id].moral >= 30, "pardonné : " + Usine.gens()[id].mem); jv.fermer()
 	var g0 := Empire.total(V.usine.stock); jv.ouvrir("reserve_u"); await att(0.1); v(Usine.porter() and Empire.total(V.drogue) > 0 and Empire.total(V.usine.stock) < g0, "porté à la planque : %d doses" % int(Empire.total(V.drogue))); jv.fermer(); V.usine.stock = {"herbe": {"g": 1000.0, "pur": 0.6}}; Usine.descente(); v(V.usine.stock.herbe.g < 500 and V.usine.odeur <= 25, "descente de police"); for pg in ["usine", "embauche"]: jv.ouvrir(pg); await att(0.1); jv.fermer()
 	jv.ouvrir("fournir", "usine"); await att(0.1); jv.fermer(); jv.j.poser(F.o + F.pts.sortie, 0); await att(0.2); v(await faire("sortie"), "sortir"); await att(1.2); v(jv.piece == null, "dehors")
+## les chapitres, les gens qui se souviennent, l'enquête de Keller
+func _essai_histoire() -> void:
+	var V: Dictionary = jv.V; var C: Dictionary = Campagne.C; jv.vie.dens = 0.0; C.argent = 200000.0
+	for id in Histoire.SCENES: v(ResourceLoader.exists("res://assets/persos/%s.glb" % Histoire.GENS[Histoire.SCENES[id][0]][2]), "%s : quelqu’un à voir" % id)
+	v(not Histoire.pret() and Histoire.chapitre().n == "La petite équipe", "chapitre 1, rien n’est fait"); C.gagne = 7000.0; C.casses = 1; V.labo.a_moi = true; v(Histoire.pret(), "chapitre 1 accompli"); Histoire.heure(); v(Histoire.attend().get("id", "") == "ch0", "Sacha t’attend")
+	jv.poser(jv.recit.lieu() + Vector3(0, 0, 1.6), 0); await att(1.6); v(jv.recit.qui != null and jv.recit.qui.position.distance_to(jv.j.position) < 4.0, "il est là, dans la rue"); v(await faire("rencontre") and jv.menu.id == "rencontre", "on lui parle"); jv.menu._reponse("a", "Sacha"); await att(0.8)
+	v(int(Histoire.H().ch) == 1 and Histoire.a(0, "a") and Histoire.souvenir("sacha").x > 0 and jv.recit.qui == null, "chapitre 2, et Sacha s’en souvient")
+	var ok := true
+	for id in Histoire.SCENES:   # chaque réponse de chaque scène
+		for q in Histoire.SCENES[id][2]: V.rencontre = {"id": id, "jour": int(V.jour)}; C.argent = 200000.0; var ch := int(Histoire.H().ch); var r := Histoire.repondre(q[2]); if r == "" or V.rencontre != null: ok = false; print("SANS RÉPONSE ", id, q[2])
+		Histoire.H().ch = 1
+	v(ok, "toutes les réponses mènent quelque part"); C.argent = 100.0; V.rencontre = {"id": "ch3", "jour": 1}; v(Histoire.repondre("a") == "" and V.rencontre != null, "sans argent, pas d’enveloppe"); V.rencontre = null
+	V.histoire = Histoire.neuf(); V.recents = {}; V.memoire = {}; C.argent = 50000.0; V.enquete = {"x": 50.0, "notes": []}; v(Histoire.faux_temoin() and V.enquete.x < 40 and not Histoire.faux_temoin(), "faux témoin, une fois par jour")
+	V.enquete.x = 60.0; V.jour = 3; await att(1.4); v(jv.recit.auto != null, "la voiture de Keller est garée"); jv.poser(jv.recit.auto.position + Vector3(2.2, 0, 0), 0); await att(0.4); v(await faire("fouille") and V.enquete.x < 40, "fouillée : dossier à %d" % int(V.enquete.x)); jv.vie.calmer(); await att(0.8); v(jv.recit.auto == null, "elle est repartie")
+	V.enquete.x = 100.0; Histoire.matin(); v(int(V.mandat) == int(V.jour), "dossier complet : un mandat"); jv.robot = false; await att(1.0); jv.robot = true; v(jv.vie.etoiles >= 3, "la police te cherche"); jv.vie.calmer(); V.enquete.x = 0.0
+	V.memoire = {}; Histoire.retenir("fennec", 40.0, "essai"); V.recents = {"fennec": 1}; V.jour = 6; v(Histoire.possible("fennec2") and not Histoire.possible("fennec3"), "Fennec revient en ami"); Histoire.retenir("fennec", -90.0, "essai"); v(Histoire.possible("fennec3"), "ou en ennemi")
+	jv.ouvrir("telephone", "histoire"); await att(0.2); v(jv.menu.id == "telephone", "l’histoire au téléphone"); jv.fermer()
 ## les quartiers à prendre, les rôles, la mission du jour et le gros coup
 func _essai_quartiers() -> void:
 	var V: Dictionary = jv.V; var C: Dictionary = Campagne.C; C.argent = 90000.0; C.xp = 1600.0; jv.vie.dens = 0.0; var q := "Rive sud"; v(Territoire.quartier_du_coin("gare") == q and Territoire.bande(q) == "freres", "la Rive sud, tenue par la Fratrie")
@@ -850,6 +867,14 @@ func _vue(n: String) -> void:
 				elif n == "usineh": jv.j.poser(F.o + F.pts.herbe + Vector3(-0.6, 0, 3.0), PI / 2 + 0.5)
 				else: jv.ouvrage.commencer("usine", "cocaine")
 				await att(1.5)
+		"tel_histoire", "rencontre", "rdvrue", "kellerauto":
+			Campagne.C.argent = 60000.0; Campagne.C.xp = 1700.0; Campagne.C.gagne = 31000.0; Campagne.C.casses = 3; Histoire.H().ch = 1; Histoire.H().choix = {"0": "b"}; jv.V.usine.a_moi = true; jv.V.jour = 6
+			Histoire.retenir("sacha", -40.0, "Il m’a craché au visage devant mes hommes"); Histoire.retenir("fennec", 40.0, "Il m’a aidé quand je n’avais rien"); jv.V.enquete = {"x": 54.0, "notes": []}; Empire.dossier(0.0, "Le braquage : Tabac du Port"); Empire.dossier(0.0, "Fennec a parlé"); jv.V.rencontre = {"id": "ch1", "jour": 6}
+			if n == "kellerauto": await att(1.4); jv.poser(jv.recit.auto.position + Vector3(4.5, 0, 3.5), 0.9); await att(1.0)
+			elif n == "tel_histoire": jv.ouvrir("telephone", "histoire"); await att(0.8)
+			else:
+				jv.poser(jv.recit.lieu() + Vector3(0, 0, 2.4), PI); await att(1.4)
+				if n == "rencontre": jv.ouvrir("rencontre"); await att(0.8)
 		"tel_roles", "tel_quartiers", "carte_q":
 			Campagne.C.argent = 60000.0; Campagne.C.xp = 1700.0; for q in [["Cité des Peupliers", 100, true], ["Vieille ville", 100, true], ["Rive sud", 72, false], ["Les Acacias", 40, false], ["Quartier de la nuit", 65, false]]: Territoire.T()[q[0]] = {"x": float(q[1]), "a_moi": q[2], "jour": 1}
 			for k in ["peupliers", "halles", "gare"]: jv.V.points[k].merge({"equipe": 1, "a_moi": true, "bande": 5.0}, true)

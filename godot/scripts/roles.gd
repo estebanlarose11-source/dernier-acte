@@ -58,7 +58,7 @@ static func fait(r: String) -> void:
 	if R.keys().all(func(z): return c[z] != ""): _reussi()
 static func un_de_moins() -> void: var c := coup(); if c and c.bras == "": c.reste = maxi(0, int(c.reste) - 1); if c.reste == 0: fait("bras")
 static func _reussi() -> void:
-	var c := coup(); Empire.V().coup = null; Empire.sale(c.prix); Bandes.hair(c.g, 15.0); Progression.gang(120.0); Territoire.gagner(Ville.quartier_de(c.ou), 15.0); Empire.dire(c.n, "Trois parts, un seul coup : %s pour le gang." % Campagne.eur(c.prix), "or"); Campagne.garder()
+	var c := coup(); Empire.V().coup = null; Histoire.H().coups = int(Histoire.H().coups) + 1; Empire.sale(c.prix); Bandes.hair(c.g, 15.0); Progression.gang(120.0); Territoire.gagner(Ville.quartier_de(c.ou), 15.0); Empire.dire(c.n, "Trois parts, un seul coup : %s pour le gang." % Campagne.eur(c.prix), "or"); Campagne.garder()
 static func heure() -> void:
 	var c := coup(); if c and Empire.temps() > float(c.fin): Empire.V().coup = null; Empire.dire(c.n, "Trop tard. Ils ont levé le camp sans nous.", "bad")
 static func resume(r: Dictionary) -> void:
