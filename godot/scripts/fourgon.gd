@@ -309,7 +309,7 @@ func livrer() -> float:
 	var L: Array = jv.V.fonds; jv.V.fonds = []; for v in pleines(jv.ici(), 60.0): L.append_array(v.coffre.sacs); v.coffre.erase("sacs")
 	var neufs := L.size(); L.append_array(jv.V.sacs_planque); L.sort(); jv.V.sacs_planque = []; var x := 0.0; jv.V.balise = false
 	while L: 
-		if L[-1] + Campagne.C.argent <= Campagne.val("coffre"): x += Empire.sale(L.pop_back())
+		if L[-1] + Campagne.C.argent <= Campagne.coffre(): x += Empire.sale(L.pop_back())
 		else: jv.V.sacs_planque.append(L.pop_back())
 	if neufs: Progression.gain("fourgon", "", clampf(neufs / 8.0, 0, 1))
 	if x > 0: Empire.dire("Fourgon", "%s rangés dans le coffre-fort" % Campagne.eur(x))

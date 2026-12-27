@@ -30,8 +30,8 @@ func _pied(L2: Array) -> void:
 	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 12); m.racine.add_child(h); h.anchor_left = 1; h.anchor_right = 1; h.anchor_top = 1; h.anchor_bottom = 1; h.offset_left = -L - 40; h.offset_right = -50; h.offset_top = -92; h.offset_bottom = -34; var un: Button = null
 	for q in L2 + [["Fermer  (Échap)", m.jeu.fermer_bureau, true]]: var b := m._bouton(h, q[0], q[1], 26); b.disabled = not q[2]; if not un and q[2]: un = b
 	if un: m._premier(un)
-func _boite(p: Node, c := Color(1, 0.95, 0.85, 0.05)) -> VBoxContainer:
-	var a := PanelContainer.new(); var s := StyleBoxFlat.new(); s.bg_color = c; s.content_margin_left = 20; s.content_margin_right = 20; s.content_margin_top = 13; s.content_margin_bottom = 14; a.add_theme_stylebox_override("panel", s); p.add_child(a); a.size_flags_horizontal = Control.SIZE_EXPAND_FILL; var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 5); a.add_child(v); return v
+func _boite(p: Node, c := Color(0.10, 0.17, 0.25, 0.62)) -> VBoxContainer:
+	var a := PanelContainer.new(); a.add_theme_stylebox_override("panel", Menus.carte(c)); p.add_child(a); a.size_flags_horizontal = Control.SIZE_EXPAND_FILL; var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 5); a.add_child(v); return v
 func _ligne(p: Node) -> HBoxContainer: var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 14); p.add_child(h); return h
 func _etire(l: Control) -> void: l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 func _achat(p: Node, t: String, prix: float, f: Callable) -> Button:

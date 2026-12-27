@@ -15,7 +15,7 @@ var S: Dictionary
 var j: Joueur
 var dit := {}
 var infos: Array = []
-var conseil := {}   # prologue : le conseil du moment, en grand
+var conseil := {}   # le conseil du moment, en grand
 var carton := {"t": 0.0}
 var act = null
 var tenu := 0.0

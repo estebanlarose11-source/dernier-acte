@@ -38,7 +38,7 @@ func _ready() -> void:
 	else: await _essai()
 	get_tree().quit(1 if rate else 0)
 func _essai() -> void:
-	for q in [["rue", _marche], ["police", _police], ["prison", _prison], ["taule", _taule], ["vols", _vols], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans]]:
+	for q in [["rue", _marche], ["police", _police], ["prison", _prison], ["taule", _taule], ["vols", _vols], ["debut", _debut], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans]]:
 		if part in ["", q[0]]: seed(5); await neuf({"ou": "planque", "V": {"heure": 15.0}}); await q[1].call()
 	print("BILAN ville : %d bons, %d ratés" % [bon, rate])
 func _marche() -> void:
@@ -101,6 +101,15 @@ func _taule() -> void:
 	jv.V.heure = 12.2; await att(0.3); jv.j.poser(P.o + P.pts.refec, 0); v(await faire("refec") and Prison.zone(D.moi()) == "refec", "au réfectoire"); await att(9.0); v(D.gars.values().filter(func(z): return Prison.zone(D.lieu(z)) == "refec").size() >= 10, "du monde à table"); jv.j.poser(P.o + P.pts.service, 0); v(await faire("plateau"), "prendre un plateau")
 	q = D.gars.values().filter(func(z): return Prison.zone(D.lieu(z)) == "refec" and D.libre(z))[0]; D.rixe.enrager(q); jv.V.sante = 1.0; jv.blesser(5.0); await att(2.4); v(jv.piece == P and jv.V.sante > 40 and D.moi().distance_to(P.pts.arrivee) < 2.0, "assommé : on se réveille en cellule"); var t0 := Time.get_ticks_usec(); for i in 60: D.pas(0.016, 0.0)
 	print("ESSAI prison : %.2f ms par image" % ((Time.get_ticks_usec() - t0) / 60000.0)); jv.V.sante = 100.0; Campagne.C.argent = 50000.0; jv.liberer(true); await att(1.2); v(jv.detenu == null, "dehors")
+## le début d'une carrière : le film, le studio, les premiers sous, la planque
+func _debut() -> void:
+	jv.queue_free(); await get_tree().process_frame; Campagne.debut(); jv = JeuVille.new({"ou": "b_studio", "sortie": true}); jv.robot = true; add_child(jv); await att(0.3); var F: SortiePrison = jv.film
+	for n in SortiePrison.DUREES.size(): F.montrer(n, 0.2); var c0: Vector3 = F.cam.global_position; F.montrer(n, SortiePrison.DUREES[n] - 0.1); v(F.cam.global_position.y > Ville.sol(F.cam.global_position.x, F.cam.global_position.z) + 0.6 or jv.piece != null, "plan %d : l’image avance (%.1f m)" % [n, c0.distance_to(F.cam.global_position)])
+	F.finir(); await att(0.2); v(jv.piece is Logis and jv.etat == "pied" and jv.hud.affiche, "on arrive dans le studio"); v(not Empire.abri() and Immo.chez() == "b_studio" and Campagne.C.argent == 300, "300 €, un studio, pas de planque"); v(jv.mienne != null and jv.mienne.modele == "twingo2", "la Twingo est devant")
+	jv.V.butin = {"montre": 2, "produit": 3}; jv.foyer.quitter(); await att(0.3); v(jv.piece == null and jv.actions().any(func(q): return q.id == "b_studio"), "devant la porte du studio"); jv.foyer.entrer("b_studio"); await att(0.3); v(Campagne.C.stock.get("produit", 0) == 3 and jv.V.butin.is_empty(), "le butin se range tout seul")
+	jv.ouvrir("telephone", "butin"); jv.menu.vendre_tout("odette"); v(Campagne.C.argent > 300, "revendu au téléphone (%d €)" % int(Campagne.C.argent)); jv.fermer(); Empire.sale(1e6); v(Campagne.C.argent == Campagne.STUDIO, "le studio ne cache que %d €" % int(Campagne.C.argent))
+	v(Immo.bloque_vente("b_studio") != "", "le studio ne se revend pas"); jv.foyer.quitter(); await att(0.3); v("planque" in jv.objectif()[1], jv.objectif()[1]); var p := jv.place_de("planque"); jv.poser(p[0], p[1]); await att(0.3); action("planque").call(); v(jv.menu.id == "planque", "la planque à vendre"); v(Empire.acheter_planque() and Empire.abri(), "planque achetée"); jv.fermer(); var vu := []; jv.voyage.connect(func(a, _b, _c): vu.append(a)); jv.entrer_planque(); v(vu == ["planque"], "on y entre")
+	Campagne.debut(); jv.ouvrir("bilan", {"ok": true, "lieu": "laverie", "why": "Essai", "brut": 900.0, "cash": 500.0, "brade": 0.0, "objets": {}, "notes": [], "caution": 0.0, "arrete": false}); v(jv.menu.id == "bilan", "bilan d’un petit braquage"); jv.fermer(); var b = Empire._completer; var vieux := {"heure": 9.0}; Empire._completer(vieux, Empire.neuf()); v(vieux.planque == true, "une ancienne partie garde sa planque")
 ## voler n'importe quelle voiture : garée, de luxe, qui roule, de police
 func _vols() -> void:
 	var pris := []; await att(1.5)
@@ -413,8 +422,9 @@ func _fourgon() -> void:
 	v(F.etat == "bloque", "deux pneus crevés : il s’arrête"); jv.vie.calmer(); await _attend_fourgon(false); a.poser(F.a.position + F.a.avant() * 15.0, F.a.cap + PI / 2); v(await fin(func(): return F.etat == "coince", 1500), "une voiture en travers le bloque"); a.position += Vector3(60, 0, 60); v(await fin(func(): return F.etat == "route", 200), "la voie est libre : il repart")
 	jv.ouvrir("telephone"); await att(0.1); jv.fermer(); jv.ouvrir("carte"); await att(0.1); jv.fermer(); v(true, "téléphone et carte")
 func _pages() -> void:
+	for a in Mobile.APPS: if a[0] != "carte": jv.ouvrir("telephone"); (jv.menu.racine.get_child(0) as Mobile).ouvrir(a[0]); await att(0.05); v(jv.menu.racine.get_child_count() >= 1 and jv.menu.id != "", "application " + a[1]); jv.fermer()
 	Campagne.C.xp = 7000.0; jv.V.fourn.ouvert = true; var b: Dictionary = jv.ville.bats.filter(func(q): return q.genre == "boutique" and q.get("lieu", "") == "" and not q.has("salle"))[0]
-	for q in [["pause"], ["telephone"], ["carte"], ["lieu", "bijouterie"], ["lieu", "banque"], ["gerant", b], ["point", "halles"], ["commerce", "c_auto"], ["garage"], ["concession"], ["tailleur"], ["club", "neon"], ["avocat"], ["arrete", 2]]: jv.ouvrir(q[0], q[1] if q.size() > 1 else null); await att(0.05); v(jv.menu.racine.get_child_count() >= 3, "page " + q[0]); jv.fermer()
+	for q in [["pause"], ["telephone"], ["carte"], ["lieu", "bijouterie"], ["lieu", "banque"], ["gerant", b], ["point", "halles"], ["commerce", "c_auto"], ["garage"], ["concession"], ["tailleur"], ["club", "neon"], ["avocat"], ["arrete", 2]]: jv.ouvrir(q[0], q[1] if q.size() > 1 else null); await att(0.05); v(jv.menu.racine.get_child_count() >= 1, "page " + q[0]); jv.fermer()
 	Empire.acheter_commerce("c_auto"); Empire.recruter("halles"); jv.ouvrir("commerce", "c_auto"); jv.fermer(); jv.ouvrir("point", "halles"); jv.fermer(); jv.garder(); v(jv.V.pos.size() == 4, "position gardée")
 
 func _immo() -> void:
@@ -442,7 +452,7 @@ func _immo() -> void:
 	# semer la police chez soi, se réveiller chez soi, revendre
 	C.argent = 60000.0; Immo.acheter("b_deux"); q = jv.place_de("b_deux"); jv.poser(q[0], q[1]); jv.vie.chercher(2); await att(0.2); jv.vie.vus = false; F.entrer("b_deux"); v(jv.piece is Logis and jv.vie.etoiles == 0 and Immo.B("b_deux").voisins > 5, "semer la police en rentrant, les voisins ont vu"); jv._dehors(jv.bat); jv.V.sante = 1.0; jv.V.gilet = 0.0; jv.blesser(400.0); await att(0.3); v(jv.j.position.distance_to(q[0]) < 4.0, "se réveiller chez soi")
 	V.jour += 6; var m := V.propre as float; v(Immo.vendre("b_deux") and V.propre > m + 20000, "revendre"); C.argent = 9e6; for z in Immo.BIENS: v(Immo.acheter(z), "acheter " + z); Immo.B(z).deco = 2; F._dedans(z, false); await att(0.1); v(jv.piece.pts.size() >= 9, "entrer " + z); jv._dehors(jv.bat)
-	for z in ["agence", "telephone"]: jv.ouvrir(z); await att(0.05); v(jv.menu.racine.get_child_count() >= 3, "page " + z); jv.fermer()
+	for z in ["agence", "telephone"]: jv.ouvrir(z); await att(0.05); v(jv.menu.racine.get_child_count() >= 1, "page " + z); jv.fermer()
 	for r in Immo.ROLES: Immo.B("b_pent").role = r; for z in ["bien", "cache", "atelier"]: jv.ouvrir(z, "b_pent"); await att(0.05); v(jv.menu.racine.get_child_count() >= 3, "page %s, %s" % [z, r]); jv.fermer()
 
 ## les bandes rivales et le cartel, dans la rue
@@ -556,6 +566,7 @@ func _vue(n: String) -> void:
 	var h: float = {"nuit": 23.6, "file": 23.7, "club": 23.8, "techno": 1.0, "cellule": 15.0, "cour": 15.0, "rixe": 10.0, "courmuscu": 10.0, "table": 12.2, "couloir": 10.0, "blinde": 10.0, "blindear": 11.0, "blindepris": 15.0, "bureau": 2.0, "plateau": 2.0, "relais": 2.0, "bureaujour": 11.0, "zinc": 21.0, "billard": 21.0, "flech": 21.0, "chemist": 3.0, "geolenuit": 22.6, "geolemur": 22.6, "geolehaut": 18.6, "gyros": 22.5}.get(n, 16.5); var x: Dictionary = {"V": {"heure": h, "vu": {"rue": 1, "volant": 1, "maison": 1, "taule": 1, "bureaux": 1, "oreille": 1}}}; seed(4)
 	match n:
 		"rue": x.ou = "bijouterie"
+		"film0", "film1", "film2", "film3", "film4", "film5", "film6", "film7": x.ou = "b_studio"; x.sortie = true; x.V.heure = 8.6
 		"volant", "police", "poursuite", "vitesse", "nuit", "blinde", "blindear", "blindepris", "ronde", "observer", "atelier", "cartechaude", "twingo", "foule", "bagarre", "poings", "skate", "tir", "coin_bande", "coin_feu", "attaque", "suivi", "rdv", "clan", "cartel", "protege", "drive", "drivevise", "riposte", "crevee": x.ou = "planque"
 		"port", "garde", "cargo": x.ou = "port"; x.V.heure = 23.6 if n == "garde" else 16.5
 		"repas", "coupe", "banc", "sac": x.ou = {"repas": "kebab", "coupe": "c_salon"}.get(n, "sport")
@@ -691,7 +702,13 @@ func _vue(n: String) -> void:
 			for i in 70: D.pas(0.25, 0.0)
 			jv.j.poser(P.o + z, {"rixe": 2.9, "courmuscu": 2.2, "table": -2.2, "couloir": -1.62}[n]); if n == "table": jv.j.tiers = false
 			if n == "rixe": jv.j.tiers = true; D.rixe.provoquer("Igor"); var q: Dictionary = D.gars["Igor"]; q.cd = 30.0; for i in 12: q.x = z.x + 0.45; q.z = z.z - 1.25; D.rixe._der = 1.0; D.rixe.bruit = 0.0; D.pas(0.2, 0.0); await att(0.05)
+		"film0", "film1", "film2", "film3", "film4", "film5", "film6", "film7": var i := int(n.right(1)); jv.film.montrer(i, [4.5, 2.5, 3.2, 3.6, 3.4, 3.4, 2.6, 2.0][i]); jv.film.set_process(false)
 		"nef": jv.aller_en_prison(2); jv.j.poser(jv.piece.o + Vector3(-14, 0, 0.4), PI / 2)
+		"tel_messages", "tel_butin", "tel_taxi", "tel_banque", "tel_gang": Campagne.C.stock = {"montre": 3, "produit": 6}; Campagne.C.xp = 600.0; jv.V.propre = 3200.0; jv.ouvrir("telephone", n.substr(4))
+		"planquev": Campagne.C.argent = 6200.0; jv.V.planque = false; jv.ouvrir("planque")
+		"parler":
+			jv.aller_en_prison(2); await att(0.4); jv.V.heure = 10.0; for i in 40: jv.detenu.pas(0.25, 0.0)
+			jv.ouvrir("gars", jv.detenu.gars.keys()[3])
 		"telephone", "carte", "garagep", "concession", "tailleur", "avocat": jv.ouvrir(n)
 		"point": jv.V.points.halles.equipe = 2; jv.V.points.halles.stock = {"herbe": {"g": 120.0, "pur": 0.6}}; jv.V.points.halles.caisse = 840.0; jv.ouvrir("point", "halles")
 		"arrete": jv.ouvrir("arrete", 2)

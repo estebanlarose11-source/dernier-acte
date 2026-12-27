@@ -12,12 +12,18 @@ func _ready() -> void:
 	Hud.polices(); add_child(racine); racine.mouse_filter = Control.MOUSE_FILTER_IGNORE; racine.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); racine.theme = th; th.default_font = Hud.T3; th.default_font_size = 25
 	styles(th); fenetre()
 ## l'allure des boutons et des textes, la même partout
+## les cadres bleu nuit de tous les menus : une carte, un bouton, le même survolé
+static func carte(c: Color, bord := Color(0.30, 0.55, 0.75, 0.30), mx := 20.0, my := 13.0) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new(); s.bg_color = c; s.border_color = bord; s.set_border_width_all(1); s.set_corner_radius_all(12); s.corner_detail = 8; s.content_margin_left = mx; s.content_margin_right = mx; s.content_margin_top = my; s.content_margin_bottom = my; return s
 static func styles(th: Theme) -> void:
-	var B := func(c: Color, g := 0.0, bord := Color.TRANSPARENT) -> StyleBoxFlat: var x := StyleBoxFlat.new(); x.bg_color = c; x.border_color = bord; x.border_width_left = int(g); x.content_margin_left = 20; x.content_margin_right = 20; x.content_margin_top = 9; x.content_margin_bottom = 9; return x
+	var B := func(c: Color, bord: Color, g := 1) -> StyleBoxFlat: var x := carte(c, bord, 22, 10); x.set_border_width_all(g); return x
 	for k in ["Button", "OptionButton"]:
-		th.set_stylebox("normal", k, B.call(Color(1, 0.95, 0.85, 0.06))); th.set_stylebox("hover", k, B.call(Color(1, 0.95, 0.85, 0.16), 4, Hud.OR)); th.set_stylebox("pressed", k, B.call(Color(Hud.OR, 0.92))); th.set_stylebox("hover_pressed", k, B.call(Color(Hud.OR, 1.0))); th.set_stylebox("disabled", k, B.call(Color(1, 1, 1, 0.025))); var fo := StyleBoxFlat.new(); fo.draw_center = false; fo.border_color = Hud.OR; fo.set_border_width_all(2); th.set_stylebox("focus", k, fo)
+		th.set_stylebox("normal", k, B.call(Color(0.12, 0.21, 0.31, 0.72), Color(0.34, 0.60, 0.80, 0.38))); var su: StyleBoxFlat = B.call(Color(0.17, 0.35, 0.50, 0.92), Hud.OR, 2); su.shadow_color = Color(Hud.OR, 0.22); su.shadow_size = 10; th.set_stylebox("hover", k, su); th.set_stylebox("pressed", k, B.call(Color(Hud.OR, 0.94), Hud.OR)); th.set_stylebox("hover_pressed", k, B.call(Color(Hud.OR, 1.0), Color.WHITE)); th.set_stylebox("disabled", k, B.call(Color(0.10, 0.13, 0.17, 0.45), Color(1, 1, 1, 0.07)))
+		var fo: StyleBoxFlat = B.call(Color.TRANSPARENT, Hud.OR, 2); fo.draw_center = false; th.set_stylebox("focus", k, fo)
 		for q in [["font_color", Hud.IVOIRE], ["font_hover_color", Color.WHITE], ["font_focus_color", Color.WHITE], ["font_pressed_color", Color("10131f")], ["font_hover_pressed_color", Color("10131f")], ["font_disabled_color", Color(Hud.IVOIRE, 0.38)]]: th.set_color(q[0], k, q[1])
-	th.set_color("font_color", "Label", Hud.IVOIRE); var pm := StyleBoxFlat.new(); pm.bg_color = Color("141a2b"); pm.set_content_margin_all(10); th.set_stylebox("panel", "PopupMenu", pm); th.set_font_size("font_size", "PopupMenu", 22)
+	var ra := Mobile.st(Color(0.20, 0.32, 0.44, 0.9), 5); ra.content_margin_top = 5; ra.content_margin_bottom = 5; th.set_stylebox("slider", "HSlider", ra); var rp := Mobile.st(Hud.OR, 5); rp.content_margin_top = 5; rp.content_margin_bottom = 5; th.set_stylebox("grabber_area", "HSlider", rp); th.set_stylebox("grabber_area_highlight", "HSlider", rp)
+	for k in ["VScrollBar"]: th.set_stylebox("scroll", k, Mobile.st(Color(1, 1, 1, 0.05), 4, 4)); th.set_stylebox("grabber", k, Mobile.st(Color(0.40, 0.65, 0.85, 0.55), 4, 4)); th.set_stylebox("grabber_highlight", k, Mobile.st(Hud.OR, 4, 4)); th.set_stylebox("grabber_pressed", k, Mobile.st(Hud.OR, 4, 4))
+	th.set_color("font_color", "Label", Hud.IVOIRE); var pm := carte(Color("141f2d"), Color(0.34, 0.60, 0.80, 0.5), 10, 10); th.set_stylebox("panel", "PopupMenu", pm); th.set_font_size("font_size", "PopupMenu", 22)
 func fenetre() -> void:
 	if DisplayServer.get_name() == "headless" or jeu.robot: return
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if Reglages.v.plein else DisplayServer.WINDOW_MODE_WINDOWED)
@@ -67,11 +73,10 @@ func _journal() -> void:   # ce qui s'est passé la dernière fois : le gang d'a
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 8); p.add_child(v); _txt(v, "Journal du gang" if J[0][2] else "Ta dernière partie", 27, Hud.T2, Hud.OR)
 	for q in J: var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 14); v.add_child(h); _txt(h, q[0], 19, Hud.T3, Color(Hud.IVOIRE, 0.6), 150); _txt(h, q[1], 20, Hud.T3, Hud.IVOIRE, 330)
 func nouvelle() -> void:
-	fermer(); ou = "nouvelle"; _fond(0.95, true); var v := _colonne(110, 800, 200, 60); var vieux := Campagne.commencee(); _txt(v, "Tout recommencer ?" if vieux else "Le premier coup", 70, Hud.T1)
-	if vieux: _txt(v, "Ta carrière actuelle sera effacée : %s, %d casses réussis et toutes les améliorations de la planque." % [Campagne.eur(Campagne.C.argent), Campagne.C.casses], 26, Hud.T3, Hud.ROUGE.lightened(0.25), 760); _vide(v, 10)
-	_txt(v, "Tout commence par la Banque Centrale de Valmère, à neuf, avec la meilleure équipe de la ville. Tu y apprends le métier, 25 minutes environ. Ensuite tu arrives à la planque avec trois fois rien, et il faut tout reconstruire.", 26, Hud.T3, Color(Hud.IVOIRE, 0.88), 760); _vide(v, 16)
-	var a := _bouton(v, "Commencer par la banque", func(): Campagne.recommencer(); jeu.oublier(); jeu.voyage.emit("banque", "banque", {"opt": {"diff": "normal" if Reglages.v.diff == "dur" else "facile", "court": true, "prologue": true}}), 32); _premier(a)
-	_bouton(v, "Passer la banque, aller à la planque", func(): Campagne.recommencer(); Campagne.fin_prologue(false); jeu.voyage.emit("planque", "planque", {}), 27); _bouton(v, "Garder ma carrière" if vieux else "Retour", titre, 27)
+	fermer(); ou = "nouvelle"; _fond(0.95, true); var v := _colonne(110, 800, 200, 60); var vieux := Campagne.commencee(); _txt(v, "Tout recommencer ?" if vieux else "Tout reprendre à zéro", 70, Hud.T1)
+	if vieux: _txt(v, "Ta carrière actuelle sera effacée : %s, %d casses réussis et toutes tes améliorations." % [Campagne.eur(Campagne.C.argent), Campagne.C.casses], 26, Hud.T3, Hud.ROUGE.lightened(0.25), 760); _vide(v, 10)
+	_txt(v, "Tu sors de prison. Il te reste 300 €, un studio aux Halles et une vieille Twingo. Vole, revends, achète ta planque, monte ton équipe. Et un jour, la Banque Centrale.", 26, Hud.T3, Color(Hud.IVOIRE, 0.88), 760); _vide(v, 16)
+	_premier(_bouton(v, "Sortir de prison", func(): Campagne.debut(); jeu.oublier(); jeu.voyage.emit("ville", "ville", {"ou": "b_studio", "sortie": true}), 32)); _bouton(v, "Garder ma carrière" if vieux else "Retour", titre, 27)
 
 func prepare() -> void:
 	fermer(); ou = "prepare"; _fond(0.96, true); var v := _colonne(110, 900, 90, 50); var R: Dictionary = Reglages.v
@@ -117,7 +122,7 @@ func _sur_neuve(quoi: String) -> void:   # l'ancienne campagne part dans les cop
 	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 12); v.add_child(h); _bouton(h, "Oui, recommencer", func(): heberger(quoi), 30); _premier(_bouton(h, "Non", func(): plusieurs(), 30))
 func heberger(quoi := "suite") -> void:
 	Reglages.garder(); Reseau.chercher(false); if not Reseau.ouvrir(quoi): plusieurs("Impossible d’ouvrir la partie : le jeu est peut-être déjà ouvert deux fois sur ce PC."); return
-	if not Campagne.commencee(): Campagne.fin_prologue(false)
+	if not Campagne.commencee(): Campagne.lancer()
 	if jeu.s is Repaire and jeu.etat != "titre": Reseau.ou = {"lieu": "planque", "mode": "planque", "x": {}}; jeu.pause(false)
 	else: jeu.voyage.emit("planque", "planque", {})
 func _champ(p: Node, t: String, vide: String, w: float) -> LineEdit:
@@ -159,7 +164,6 @@ func pause() -> void:
 	if Reseau.actif(): racine.get_child(1).get_child(1).text = "La partie continue pendant que ce menu est ouvert."
 	elif jeu.s is Repaire: _bouton(v, "Ouvrir la partie à des amis", heberger)
 	if jeu.s is Repaire and Reseau.role != "invite": _bouton(v, "Finir la soirée", func(): jeu.pause(false); jeu.finir_soiree())
-	if jeu.S.opt.get("prologue", false): _bouton(v, "Passer la banque, aller à la planque", func(): get_tree().paused = false; jeu.oublier(); jeu.apres_prologue(false))
 	if cs and Reseau.role == "hote" and Reseau.a_plusieurs(): _bouton(v, "Abandonner : tout le monde rentre", func(): jeu.pause(false); jeu.s.finir("arrete" if jeu.S.masque else "rate", "Le coup est abandonné."))
 	_bouton(v, "Quitter la partie de mes amis" if Reseau.role == "invite" else ("Fermer la partie et revenir au titre" if Reseau.actif() else "Revenir au titre"), func(): jeu.garder(); Reseau.fermer(); jeu.vers_titre())
 
@@ -195,8 +199,8 @@ func fin(S: Dictionary, r: Dictionary) -> void:
 	var L := [["Butin sorti", Braquage.nb(f.m) + " M€"], ["Par personne", Braquage.nb(f.m / f.libres) + " M€" if f.libres and f.m else "Rien"], ["La Troupe", "Tous morts" if f.f == "carnage" else ("Arrêtée" if f.f == "echec" else "%d sur %d libres" % [n, S.crew.size() + 1])], ["Coffres ouverts", "%d / 60" % S.ouverts], ["Otages libérés", str(S.stat.liberes)], ["Morts", str(S.morts.otages + S.morts.police + S.morts.equipe)], ["Assauts repoussés", str(S.vague)], ["Durée", Hud.mmss(f.t)]]
 	for x in L: var c := VBoxContainer.new(); c.custom_minimum_size.x = 220; g.add_child(c); _txt(c, x[1], 40, Hud.T1); _txt(c, x[0], 21, Hud.T3, Color(Hud.IVOIRE, 0.7))
 	if r.bat: _txt(v, "Nouveau record pour cette difficulté : avant, %s M€." % Braquage.nb(r.avant), 24, Hud.T2, Hud.OR)
-	_vide(v, 8); _txt(v, q.e, 30, Hud.T4, Hud.IVOIRE, 980); _vide(v, 12); var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 12); v.add_child(h); if jeu.S.opt.get("prologue", false): _premier(_bouton(h, "La suite : la planque", func(): jeu.apres_prologue(not jeu.S.fin.f in ["echec", "carnage"]), 32))
-	elif jeu.S.opt.get("camp", false): _premier(_bouton(h, "Rentrer à la planque", func(): jeu.rentrer(jeu.s.resultat()), 32))
+	_vide(v, 8); _txt(v, q.e, 30, Hud.T4, Hud.IVOIRE, 980); _vide(v, 12); var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 12); v.add_child(h);
+	if jeu.S.opt.get("camp", false): _premier(_bouton(h, "Rentrer à la planque", func(): jeu.rentrer(jeu.s.resultat()), 32))
 	else: _premier(_bouton(h, "Refaire le braquage", prepare2, 30)); _bouton(h, "Revenir au titre", jeu.vers_titre, 30)
 	; _txt(v, "Fins vues : %d / 7" % r.fins, 21, Hud.T3, Color(Hud.IVOIRE, 0.65))
 func prepare2() -> void: jeu.voyage.emit("banque", "banque", {"opt": jeu.S.opt})

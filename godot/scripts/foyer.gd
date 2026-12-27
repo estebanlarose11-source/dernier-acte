@@ -9,7 +9,7 @@ func _init(v: JeuVille) -> void: jv = v; name = "Foyer"
 func _ready() -> void:
 	Immo.placer(jv.ville)
 	for k in Immo.BIENS: if jv.ville.lieux.has(k): _panneaux[k] = _pancarte(jv.ville.lieux[k])
-	_afficher()
+	_panneaux.planque = _pancarte(jv.ville.lieux.planque); _afficher()
 func logis() -> Logis: return jv.piece as Logis
 static func est(k: String) -> bool: return Immo.BIENS.has(k)
 func _pancarte(o: Dictionary) -> Node3D:
@@ -20,7 +20,7 @@ func _pancarte(o: Dictionary) -> Node3D:
 	for q in [["À VENDRE", 0.21, 1.86, Color.WHITE], ["VALMÈRE IMMOBILIER", 0.085, 1.53, Color(0.15, 0.15, 0.17)]]:
 		var l := Label3D.new(); l.text = q[0]; l.font = Hud.T2; l.font_size = 72; l.pixel_size = q[1] / 72.0; l.outline_size = 0; l.modulate = q[3]; l.position = Vector3(0, q[2], 0.08); l.double_sided = false; l.visibility_range_end = 60.0; n.add_child(l)
 	return n
-func _afficher() -> void: for k in _panneaux: _panneaux[k].visible = not Immo.B(k).a_moi
+func _afficher() -> void: for k in _panneaux: _panneaux[k].visible = not (Empire.abri() if k == "planque" else Immo.B(k).a_moi)
 
 # ───── la porte
 func porte(k: String, e: float) -> Dictionary:
@@ -38,7 +38,15 @@ func entrer(k: String) -> void:
 	if n: jv.vie.calmer(); Immo.mefier(k, 7.0 * n)
 	elif Empire.nuit(): Immo.mefier(k, 1.5)
 	if Empire.total(jv.V.sac) > 100 or jv.poids() > 15: Immo.mefier(k, 2.0)
+	if not Empire.abri(): _poser(k)
 	jv.noir(func(): _dedans(k, false); jv.hud.carte(Immo.BIENS[k].n, "", "La police a perdu ta trace" if n else Immo.humeur(k)))
+## sans planque, tout se range au studio : le butin sous le lit, les billets sous le matelas, et de quoi repartir
+func _poser(k: String) -> void:
+	jv.fourgon.livrer(); var n := 0; for z in jv.V.get("butin", {}): n += int(jv.V.butin[z])
+	jv.ranger(); jv.V.gilet = 100.0; jv.V.mun = {}; for d in jv.V.drogue.keys(): var pur: float = jv.V.drogue[d].pur; Empire.melanger(Immo.B(k).drogue, d, Empire.retirer(jv.V.drogue, d, Immo.place(k)), pur)
+	var reste := 0; for z in jv.V.butin: reste += int(jv.V.butin[z])
+	if n > reste: jv.dire("%d objet%s sous le lit. Téléphone, « Revendre »" % [n - reste, "s" if n - reste > 1 else ""], "or")
+	if reste: jv.dire("Plus de place ici : %d objets restent dans ton sac. Il te faudrait une planque" % reste, "bad")
 func _dedans(k: String, vis: bool) -> void:
 	jv.bat = jv.ville.lieux[k]; var L := Logis.new(k, jv.ville.nuit, Immo.B(k), vis); jv._dedans(L, L.pts.entree, PI); _vu = _etat(k, vis)
 func _etat(k: String, vis: bool) -> Array: var b := Immo.B(k); return [b.deco, b.role, b.a_moi, vis, b.porte, b.drogue.hash(), b.butin.hash(), b.cash]

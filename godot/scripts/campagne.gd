@@ -155,10 +155,13 @@ func garder() -> void:
 	change.emit()
 	Sauvegarde.garder()
 func commencee() -> bool: return C.casses > 0 or C.rates > 0 or C.vu.size() > 0 or C.prologue > 0
-## après la banque du début : gagnée, il reste un peu plus d'argent et un premier talent ; ratée ou passée, juste de quoi démarrer
-func fin_prologue(bon: bool) -> void:
-	C.prologue = 1; if bon: C.argent = maxf(C.argent, 900); C.points += 1
-	garder()
+## une carrière qui a déjà sa planque : la campagne du gang, les essais
+func lancer() -> void: C.prologue = 1; C.points += 1; garder()
+## le vrai début : on sort de prison avec un studio, une Twingo et 300 €. La planque s'achète plus tard.
+func debut() -> void:
+	C = neuve(); C.prologue = 1; C.points = 1; C.ville = Empire.neuf(); var V: Dictionary = C.ville; V.planque = false; V.heure = 8.6; V.chez = "b_studio"; V.biens.b_studio.a_moi = true; V.biens.b_studio.don = true; garder()
+const STUDIO := 10000.0        # ce qu'on peut cacher sous le matelas, tant qu'on n'a pas la planque
+func coffre() -> float: return val("coffre") if Empire.abri() else minf(val("coffre"), STUDIO)
 func recommencer() -> void: C = neuve(); garder()
 
 # ───── réputation, talents, expérience de l'équipe
@@ -265,7 +268,7 @@ func marchandises() -> int:
 	var n := 0
 	for f in ACHETEURS.odette: n += combien(f)
 	return n
-func place() -> float: return maxf(0, val("coffre") - C.argent)
+func place() -> float: return maxf(0, coffre() - C.argent)
 
 ## vendre une famille : l'argent entre dans le coffre, jamais plus que sa capacité (on garde le reste des pièces)
 ## ce qui vient d'une bijouterie ou d'une grande maison est signalé : numéros gravés, photos. 35 % de moins tant que ça chauffe.

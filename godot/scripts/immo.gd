@@ -27,7 +27,7 @@ static var Q := {}             # logement -> quartier, connu quand la ville est 
 
 static func neuf() -> Dictionary:
 	var r := {}
-	for k in BIENS: r[k] = {"a_moi": false, "role": "logement", "deco": 0, "porte": false, "dette": 0.0, "mens": 0.0, "retard": 0, "voisins": 0.0, "garde_j": 0, "apero_j": 0, "achat_j": 0, "drogue": {}, "butin": {}, "cash": 0.0, "gagne": 0.0}
+	for k in BIENS: r[k] = {"a_moi": false, "role": "logement", "deco": 0, "porte": false, "dette": 0.0, "mens": 0.0, "retard": 0, "voisins": 0.0, "garde_j": 0, "apero_j": 0, "achat_j": 0, "drogue": {}, "butin": {}, "cash": 0.0, "gagne": 0.0, "don": false}
 	return r
 static func B(k: String) -> Dictionary: return Empire.V().biens[k]
 static func a_moi() -> Array: return BIENS.keys().filter(func(k): return B(k).a_moi)
@@ -50,6 +50,7 @@ static func solder(k: String) -> bool:
 static func vide(k: String) -> bool: var b := B(k); return Empire.total(b.drogue) < 0.5 and b.butin.is_empty() and b.cash < 1.0
 static func valeur(k: String) -> float: return roundf(BIENS[k].prix * (REVENTE + DECO[deco(k)][1] * 0.6) - B(k).dette)
 static func bloque_vente(k: String) -> String:
+	if B(k).don: return "On te l’a prêté à ta sortie : il n’est pas à vendre"
 	var j: int = int(B(k).achat_j) + GARDE - int(Empire.V().jour)
 	if j > 0: return "Le notaire ne signera pas avant %d jour%s" % [j, "s" if j > 1 else ""]
 	return "" if vide(k) else "Vide d’abord la cache"
@@ -106,7 +107,7 @@ static func deposer(k: String, x: float) -> float:
 	var b := B(k); var n := floorf(minf(minf(x, Campagne.C.argent), cap(k, "cash") - b.cash)); if n <= 0: return 0.0
 	Campagne.C.argent -= n; b.cash += n; Campagne.garder(); return n
 static func retirer(k: String, x: float) -> float:   # seulement ce que le coffre-fort de la planque peut encore contenir
-	var b := B(k); var n := floorf(minf(minf(x, b.cash), maxf(0.0, Campagne.val("coffre") - Campagne.C.argent))); if n <= 0: return 0.0
+	var b := B(k); var n := floorf(minf(minf(x, b.cash), maxf(0.0, Campagne.coffre() - Campagne.C.argent))); if n <= 0: return 0.0
 	b.cash -= n; Campagne.C.argent += n; Campagne.garder(); return n
 static func couper(k: String, d: String, f: float, qui = "") -> bool:
 	var D: Dictionary = B(k).drogue; if B(k).role != "atelier" or not D.has(d) or D[d].pur / f < 0.15: return false

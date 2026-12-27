@@ -51,7 +51,7 @@ func neuf() -> Dictionary:
 		"badges": 0, "fourn": {"ouvert": false, "jour": 0, "g": 0.0}, "tuyaux": [], "vip": null, "soiree": {}, "acces": {}, "chantages": {},
 		"fourgon": {"sem": "", "vus": [], "libre": 1, "pris": 0}, "fonds": [], "balise": false, "sacs_planque": [], "chaleur": {}, "arrose": 0, "reperes": {}, "butin_chaud": {}, "pieces": 0, "premiere": false,
 		"scenes": [], "scene": "", "feu": 0.0, "dedans": {"amis": 0, "jour": -1, "colis": 0.0}, "repas": 0.0, "encas": 0, "trousse": 0, "defis": {}, "rayons": {}, "tickets": [0, 0], "force": 0.0, "cardio": 0.0, "sport": {"jour": 0, "force": 0, "cardio": 0}, "look": "", "tournee": 0, "basket": [0, 0], "manifeste": 0, "cargo": [0, 0],
-		"gangs": Bandes.neuf(), "attaque": null, "biens": Immo.neuf(), "chez": "", "repos": 0.0, "frigo": 0.0}
+		"gangs": Bandes.neuf(), "attaque": null, "biens": Immo.neuf(), "planque": true, "chez": "", "repos": 0.0, "frigo": 0.0}
 func V() -> Dictionary:
 	if not Campagne.C.get("ville") is Dictionary or Campagne.C.ville.is_empty(): Campagne.C.ville = neuf()
 	elif not is_same(_ok, Campagne.C.ville): _completer(Campagne.C.ville, neuf()); _ok = Campagne.C.ville
@@ -68,9 +68,15 @@ func jour_nom(j := -1) -> String: return JOURS[(int(V().jour if j < 0 else j) - 
 func temps() -> float: var v := V(); return v.jour * 24.0 + v.heure
 func nuit(h := -1.0) -> bool: var x: float = V().heure if h < 0 else h; return x >= 22.0 or x < 5.0
 
+# ───── la planque : on l'achète, sauf dans la campagne du gang où elle sert de salon
+const PLANQUE := 9000.0
+func abri() -> bool: return V().planque or Reseau.actif()
+func acheter_planque() -> bool:
+	if V().planque or not payer(PLANQUE, false, "sale"): return false
+	V().planque = true; dire("La planque est à toi", "Un vrai coffre-fort, une réserve, un établi, une équipe à monter."); Campagne.garder(); return true
 # ───── argent : sale dans le coffre de la planque, propre à la banque
 func sale(x: float) -> float:   # renvoie ce qui est vraiment entré
-	var C := Campagne.C; var n := minf(x, maxf(0, Campagne.val("coffre") - C.argent)) if x > 0 else x; C.argent = maxf(0, C.argent + n); if x > 0: C.gagne += n
+	var C := Campagne.C; var n := minf(x, maxf(0, Campagne.coffre() - C.argent)) if x > 0 else x; C.argent = maxf(0, C.argent + n); if x > 0: C.gagne += n
 	if x > n + 1: dire("Coffre plein", "%s n’ont pas trouvé de place à la planque." % Campagne.eur(x - n), "bad")
 	return n
 func propre(x: float) -> void: var v := V(); v.propre = maxf(0, v.propre + x); if x > 0: v.declare += x
@@ -100,7 +106,7 @@ static func total(D: Dictionary) -> float:
 	var s := 0.0
 	for k in D: s += D[k].g
 	return s
-func place() -> float: return maxf(0, RESERVE[V().reserve][1] - total(V().drogue))
+func place() -> float: return maxf(0, (RESERVE[V().reserve][1] if abri() else 150) - total(V().drogue))
 ## couper : plus de volume, moins de pureté. k = 1,25 donne un quart de doses en plus
 ## celui qui a la main (spécialité trafic niveau 5) en tire un cinquième de plus sans perdre davantage en pureté
 func couper(d: String, k: float, p = "") -> bool:
@@ -316,7 +322,7 @@ func briefing() -> Dictionary:   # {tourne: [], manque: [], chaud: [], ce_soir: 
 	if v.drogue.is_empty() and tenus() > 0: r.manque.append("Plus rien en réserve à la planque")
 	for q in v.chaleur: if degre(q): r.chaud.append("%s : quartier %s" % [q, degre(q)])
 	if v.fisc > 45: r.chaud.append("Le fisc s’intéresse à toi (%d sur 100)" % int(v.fisc))
-	if Campagne.C.argent > Campagne.val("coffre") * 0.9: r.chaud.append("Le coffre-fort est presque plein")
+	if Campagne.C.argent > Campagne.coffre() * 0.9: r.chaud.append("Le coffre-fort est presque plein")
 	if Progression.acces("club") and v.drogue.has("cocaine"): r.ce_soir.append("Livrer un club, à partir de 23 h")
 	if Progression.acces("techno") and techno().ce_soir: r.ce_soir.append("Soirée techno : %s" % techno().T.n)
 	if v.vip != null: r.ce_soir.append("Contrat VIP : %s" % Campagne.eur(v.vip.prix))

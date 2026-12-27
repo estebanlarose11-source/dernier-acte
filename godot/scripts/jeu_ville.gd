@@ -76,18 +76,22 @@ func _ready() -> void:
 	if AudioServer.get_bus_index("Mur") < 0: var n := AudioServer.bus_count; AudioServer.add_bus(); AudioServer.set_bus_name(n, "Mur"); AudioServer.set_bus_send(n, "Musique"); var f := AudioEffectLowPassFilter.new(); f.cutoff_hz = 210; AudioServer.add_bus_effect(n, f)
 	basse.bus = "Mur"; basse.max_distance = 75; basse.unit_size = 16; add_child(basse)
 	if DisplayServer.get_name() != "headless": Reglages.appliquer(ville.env, ville.soleil, get_viewport())
-	vie.dens = 1.0; ville.regler_heure(V.heure); var p := place_de("planque"); if _x.get("ou", "") == "" and V.pos.size() == 4: p = [Vector3(V.pos[0], 0, V.pos[2]), V.pos[3]]
+	vie.dens = 1.0; ville.regler_heure(V.heure); var p := place_de("planque" if Empire.abri() else Immo.chez()); if _x.get("ou", "") == "" and V.pos.size() == 4: p = [Vector3(V.pos[0], 0, V.pos[2]), V.pos[3]]
 	if _x.get("ou", "") != "" and ville.lieux.has(_x.ou): p = place_de(_x.ou)
 	if Reseau.a_plusieurs(): p = [p[0] + Vector3(cos(p[1]), 0, -sin(p[1])) * (Reseau.moi_i * 1.3), p[1]]   # chacun sa place sur le trottoir
 	poser(p[0], p[1]); j.cam.make_current(); vie.fuite = Progression.fuite()
 	if not V.prison: _ma_voiture()
 	if V.prison: _entrer_taule()
 	elif not robot: hud.carte(Empire.jour_nom().capitalize() + ", " + heure_txt(), ville.quartier(j.position.x, j.position.z), "")
+	if _x.get("mot", "") != "": hud.info(_x.mot, "bad")
+	if _x.has("bilan"): ouvrir("bilan", _x.bilan)
+	if _x.get("sortie", false): film = SortiePrison.new(self); add_child(film); return
 	if _apres_carte != "" and not robot: hud.info(_apres_carte, "or")
 	if not V.vu.has("rue"): V.vu.rue = 1; hud.conseil("Marche avec Z Q S D. E pour agir, F pour monter en voiture. T : ton téléphone. M : la carte.", 12.0)
 	if not robot: capturer(true)
 ## ce qu'il y a de plus utile à faire, là, maintenant : [où l'on en est, quoi faire]
-func objectif() -> Array:
+func objectif() -> Array: var o := _objectif(); o[1] = _chez(o[1]); return o
+func _objectif() -> Array:
 	var ou := "Dans la rue" if auto == null else "Au volant"
 	if detenu:
 		var T := detenu.T; var P: Dictionary = T.P; ou = "En prison, encore %d jours" % P.reste
@@ -119,8 +123,12 @@ func objectif() -> Array:
 		var s: float = Empire.total(p.stock); if s < 40: return [ou, "Ravitaille %s (stock : %d doses)" % [Empire.POINTS[k].n, int(s)]]
 		if p.caisse > 800: return [ou, "Va chercher la caisse de %s : %s" % [Empire.POINTS[k].n, Campagne.eur(p.caisse)]]
 	if Empire.club_ouvert() and Empire.total(V.sac) >= 1 and (V.sac.has("cocaine") or V.sac.has("ecstasy")): return [ou, "Les boîtes sont ouvertes : le Néon attend ta marchandise"]
+	if not Empire.abri():
+		if Campagne.C.argent >= Empire.PLANQUE: return [ou, "Tu as de quoi : va acheter la planque (P sur la carte)"]
+		if Campagne.C.stock.values().any(func(n): return n > 0): return [ou, "Téléphone (T) : revends ce que tu as rapporté"]
 	if Empire.total(V.sac) >= 5: return [ou, "Vends au détail au coin des Halles : les clients viennent à toi"]
 	if Progression.acces("equipe") and not Empire.POINTS.keys().any(func(k): return V.points[k].equipe): return [ou, "Engage un vendeur : le coin des Halles peut tourner sans toi"]
+	if not Empire.abri(): return [ou, "Vole, revends, et mets de côté pour la planque : %s sur %s" % [Campagne.eur(Campagne.C.argent), Campagne.eur(Empire.PLANQUE)]]
 	return [ou, "Cambriole une maison, vole une voiture, ou achète à Nadir pour revendre" if Progression.palier() == 0 else "Prépare un braquage à la planque, ou ravitaille-toi à la campagne"]
 func heure_txt() -> String: return "%d h %02d" % [int(V.heure), int(fmod(V.heure, 1.0) * 60)]
 func capturer(o: bool) -> void: if not robot and DisplayServer.get_name() != "headless": Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if o else Input.MOUSE_MODE_VISIBLE
@@ -138,8 +146,9 @@ func chauffe_en(p: Vector3, x: float) -> void: Empire.chauffer(Ville.quartier(p.
 func chauffe(x: float) -> void: Empire.chauffer(Ville.quartier(ici().x, ici().z), x)
 func _debout() -> String: return "auto" if auto else ("passager" if passe >= 0 else "pied")
 func ici() -> Vector3: return auto.position if auto else j.position
-func dire(t: String, c := "") -> void: hud.info(t, c)
-func _nouvelle(t: String, x: String, g: String) -> void: hud.info(t + " : " + x, {"or": "or", "bad": "bad"}.get(g, "aide"))
+func dire(t: String, c := "") -> void: hud.info(_chez(t), c)
+static func _chez(t: String) -> String: return t if Empire.abri() else t.replace("à la planque", "chez toi")
+func _nouvelle(t: String, x: String, g: String) -> void: hud.info(_chez(t + " : " + x), {"or": "or", "bad": "bad"}.get(g, "aide"))
 
 # ───── chaque image
 func _process(dt: float) -> void:
@@ -395,6 +404,7 @@ func _portes(p: Vector3) -> Array:
 	return L
 func _porte(o: Dictionary, p: Vector3) -> Array:
 	var e: float = o.porte.distance_to(p); var L := []; var k: String = o.get("lieu", "")
+	if k == "planque" and not Empire.abri(): return [_a("planque", "Planque à vendre : %s" % Campagne.eur(Empire.PLANQUE), e, 0.35, func(): ouvrir("planque"))]
 	if k == "planque": return [_a("planque", "Entrer dans la planque", e, 0.4, entrer_planque)]
 	if k in ["garage", "tailleur", "concession", "avocat"]: return [_a(k, {"garage": "Parler à Mirko", "tailleur": "Entrer chez Lison", "concession": "Regarder les voitures", "avocat": "Voir maître Ferrand"}[k], e, 0.3, func(): ouvrir(k))]
 	if Foyer.est(k): return [foyer.porte(k, e)]
@@ -573,6 +583,10 @@ func _ma_voiture() -> void:
 		_apres_carte = "Pixel : « Je t’ai trouvé une Twingo 2. Elle est garée devant, les clés sont dedans. Elle est à toi. »"
 	if V.auto >= 0 and V.auto < V.garage.size() and not V.garage[V.auto].get("four", false): sortir_auto(V.auto, _x.get("ou", ""), false)
 var _apres_carte := ""
+var film: SortiePrison          # l'arrivée, au début d'une carrière
+func _bienvenue() -> void:
+	hud.carte("Studio des Halles", Empire.jour_nom().capitalize() + ", " + heure_txt(), "Libre, 300 € en poche, tout à refaire"); V.vu.accueil = 1; garder(); var L := [[5.5, _apres_carte], [13.0, "Pixel : « Vole une voiture ou une maison, et rapporte tout ici. Je m’occupe des acheteurs : touche T. »"], [21.0, "Pixel : « Et quand on aura %s, on s’offre une vraie planque. »" % Campagne.eur(Empire.PLANQUE)]]
+	for q in L: get_tree().create_timer(q[0], false).timeout.connect(func(): if is_instance_valid(self) and q[1] != "": hud.info(q[1], "or"))
 func sortir_auto(i: int, ou := "garage", dit := true) -> void:
 	if V.garage[i].get("four", false): dire("Elle est à la fourrière. Mirko peut la récupérer", "bad"); return
 	if is_instance_valid(mienne) and mienne:
@@ -609,8 +623,17 @@ func entrer_planque() -> void:
 ## ce qu'on rapporte va dans les réserves de la planque
 func ranger() -> Dictionary:
 	var B: Dictionary = V.get_or_add("butin", {}); var r := {"objets": B.duplicate(), "doses": Empire.total(V.sac)}
+	if not Empire.abri(): return _sous_le_lit(B, r)
 	for k in B: Campagne.C.stock[k] = int(Campagne.C.stock.get(k, 0)) + int(B[k]); Campagne.tracer(k, mini(int(B[k]), int(V.butin_chaud.get(k, 0))))
 	V.butin = {}; V.butin_chaud = {}; for d in V.sac.keys(): var pur: float = V.sac[d].pur; Empire.melanger(V.drogue, d, Empire.retirer(V.sac, d, Empire.place()), pur)
+	return r
+const LIT := 30.0             # kilos de butin que cache le studio
+func _sous_le_lit(B: Dictionary, r: Dictionary) -> Dictionary:
+	var kg := 0.0; for k in Campagne.C.stock: kg += Campagne.OBJ[k].p * Campagne.C.stock[k]
+	for k in B.keys():
+		var n := mini(int(B[k]), int(floorf((LIT - kg) / maxf(0.01, Campagne.OBJ[k].p)))); if n <= 0: continue
+		var ch := mini(n, int(V.butin_chaud.get(k, 0))); Campagne.C.stock[k] = int(Campagne.C.stock.get(k, 0)) + n; Campagne.tracer(k, ch); V.butin_chaud[k] = int(V.butin_chaud.get(k, 0)) - ch; kg += n * Campagne.OBJ[k].p; B[k] = int(B[k]) - n
+		if B[k] <= 0: B.erase(k); V.butin_chaud.erase(k)
 	return r
 func braquer(k: String) -> void:
 	if Reseau.role == "invite": dire("C’est l’hôte qui donne le départ. Ton idée est envoyée", "aide"); coop.dit("annonce", ["%s propose un coup : %s" % [Reglages.pseudo(), Campagne.LIEUX[k].n], "ok"]); return

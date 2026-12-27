@@ -1,0 +1,156 @@
+class_name Mobile extends Control
+## Le téléphone que l'on tient : un vrai écran, des applications, des messages. Les règles sont ailleurs, ici on ne fait que montrer et appuyer.
+const LG := 486.0; const HT := 968.0; const W := 418.0        # coque, et largeur utile de l'écran
+const APPS := [   # nom, titre, dessin, deux couleurs
+	["messages", "Messages", "bulle", "35c759", "1f9a45"], ["carte", "Plan", "plan", "4aa3f0", "2f6fd0"], ["butin", "Revendre", "sac", "f0a53a", "d06a1c"], ["banque", "Argent", "billets", "3fb0a0", "1f7f78"],
+	["taxi", "Taxi", "auto", "f5c83a", "d89a12"], ["immo", "Immobilier", "maison", "e2604f", "a82f3a"], ["gang", "Le gang", "groupe", "8a6cf0", "5a3fc0"], ["cartel", "Cartel", "club", "c0466a", "7a1f48"],
+	["acces", "Accès", "cle", "5f7488", "35465a"], ["fourgon", "Valgarde", "gilet", "5a6f3a", "36481f"], ["amis", "Amis", "coeur", "f0568a", "b82a62"], ["reglages", "Réglages", "roue", "8a8f98", "565b64"]]
+var m: MenuVille; var jv: JeuVille; var app := ""
+var ecran := Panel.new()
+static func st(c: Color, r := 18, mx := 0.0, my := 0.0) -> StyleBoxFlat: var s := StyleBoxFlat.new(); s.bg_color = c; s.set_corner_radius_all(r); s.corner_detail = 10; s.content_margin_left = mx; s.content_margin_right = mx; s.content_margin_top = my; s.content_margin_bottom = my; return s
+func _init(q: MenuVille, a := "") -> void: m = q; jv = q.jv; app = a
+func _ready() -> void:
+	set_anchors_and_offsets_preset(PRESET_RIGHT_WIDE); offset_left = -LG - 120; offset_right = -120; mouse_filter = MOUSE_FILTER_IGNORE
+	var co := Panel.new(); co.anchor_top = 0.5; co.anchor_bottom = 0.5; co.offset_top = -HT / 2; co.offset_bottom = HT / 2; co.size.x = LG; co.custom_minimum_size.x = LG; var s := st(Color("0b0c10"), 66); s.border_color = Color("6d727c"); s.set_border_width_all(4); s.shadow_color = Color(0, 0, 0, 0.6); s.shadow_size = 34; co.add_theme_stylebox_override("panel", s); add_child(co)
+	for q in [[-7.0, 190.0, 62.0], [-7.0, 268.0, 62.0], [LG + 3.0, 224.0, 104.0]]: var b := Panel.new(); b.add_theme_stylebox_override("panel", st(Color("565b64"), 3)); b.position = Vector2(q[0], q[1]); b.size = Vector2(4, q[2]); co.add_child(b)
+	ecran.position = Vector2(14, 14); ecran.size = Vector2(LG - 28, HT - 28); ecran.add_theme_stylebox_override("panel", st(Color("10141d"), 52)); ecran.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW; co.add_child(ecran)
+	if app == "": _accueil()
+	else: _appli()
+	var f := _Fond.new(); f.mode = 1; f.heure = jv.heure_txt().replace(" h ", ":"); f.amis = Reseau.actif(); f.size = ecran.size; ecran.add_child(f)
+	if app != m._mob: m._mob = app; ecran.modulate.a = 0.0; ecran.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).tween_property(ecran, "modulate:a", 1.0, 0.14)
+
+# ───── l'écran d'accueil
+func _accueil() -> void:
+	var f := _Fond.new(); f.nuit = Empire.nuit(); f.size = ecran.size; ecran.add_child(f); var v := VBoxContainer.new(); v.position = Vector2(20, 74); v.size = Vector2(W, 0); v.add_theme_constant_override("separation", 0); ecran.add_child(v)
+	_t(v, jv.heure_txt().replace(" h ", ":"), 92, Hud.T1, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER); _t(v, Empire.jour_nom().capitalize() + "  ·  " + Ville.quartier(jv.ici().x, jv.ici().z), 21, Hud.T3, Color(1, 1, 1, 0.85), HORIZONTAL_ALIGNMENT_CENTER); _vide(v, 18)
+	var w := _carte(v, Color(0.04, 0.07, 0.12, 0.62)); var o: Array = jv.objectif(); _t(w, "Pixel", 19, Hud.T2, Hud.OR); _t(w, o[1], 21, Hud.T3, Color.WHITE); _vide(v, 26)
+	var g := GridContainer.new(); g.columns = 4; g.add_theme_constant_override("h_separation", 22); g.add_theme_constant_override("v_separation", 20); v.add_child(g); for a in APPS: if a[0] != "amis" or Reseau.actif(): _icone(g, a)
+	_barre()
+func badge(k: String) -> int:
+	match k:
+		"messages": return mini(9, _messages().size())
+		"butin": return mini(99, Campagne.C.stock.values().reduce(func(n, q): return n + int(q), 0))
+		"amis": return Reseau.amis.size()
+		"acces": return Acces.SORTES.keys().reduce(func(n, q): return n + Acces.nb(q), 0)
+	return 0
+func _icone(p: Node, a: Array) -> void:
+	var c := VBoxContainer.new(); c.add_theme_constant_override("separation", 5); c.custom_minimum_size.x = 88; p.add_child(c); var b := Button.new(); b.custom_minimum_size = Vector2(84, 84); b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; b.tooltip_text = ""; c.add_child(b); b.set_meta("app", a[0])
+	for q in [["normal", 0.0], ["hover", 0.18], ["pressed", -0.15], ["focus", 0.0]]: var s := st((Color(a[3]) as Color).lerp(Color(a[4]), 0.35).lightened(maxf(0, q[1])).darkened(maxf(0, -q[1])), 23); s.border_color = Color(1, 1, 1, 0.9 if q[0] in ["hover", "focus"] else 0.16); s.set_border_width_all(3 if q[0] in ["hover", "focus"] else 1); s.draw_center = q[0] != "focus"; b.add_theme_stylebox_override(q[0], s)
+	var d := _Dessin.new(); d.n = a[2]; d.size = Vector2(84, 84); d.mouse_filter = MOUSE_FILTER_IGNORE; b.add_child(d); b.pressed.connect(func(): jv.sons.jouer("clic"); ouvrir(a[0]))
+	_t(c, a[1], 17, Hud.T3, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER); var n := badge(a[0]); if n <= 0: return
+	var r := Label.new(); r.text = str(n); r.add_theme_font_override("font", Hud.T2); r.add_theme_font_size_override("font_size", 17); r.add_theme_stylebox_override("normal", st(Color("ff3b30"), 14, 8, 1)); r.position = Vector2(62, -9); r.mouse_filter = MOUSE_FILTER_IGNORE; b.add_child(r)
+func ouvrir(k: String) -> void:
+	match k:
+		"carte": m.ouvrir("carte")
+		"immo": m.ouvrir("agence")
+		"cartel", "acces": m.ouvrir(k)
+		"reglages": m.ouvrir("pause")
+		_: m.ouvrir("telephone", k if k else null)
+
+# ───── une application
+func _appli() -> void:
+	var A: Array = APPS.filter(func(a): return a[0] == app)[0]; var h := HBoxContainer.new(); h.position = Vector2(12, 54); h.size = Vector2(W + 16, 56); h.add_theme_constant_override("separation", 8); ecran.add_child(h)
+	var r := _bouton(h, "‹", func(): m.ouvrir("telephone"), true, Color(1, 1, 1, 0.10)); r.add_theme_font_size_override("font_size", 34); r.custom_minimum_size = Vector2(54, 50); var t := _t(h, A[1], 32, Hud.T1, Color.WHITE); t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var sc := ScrollContainer.new(); sc.position = Vector2(20, 122); sc.size = Vector2(W + 8, ecran.size.y - 122 - 34); sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; ecran.add_child(sc); var v := VBoxContainer.new(); v.custom_minimum_size.x = W; v.add_theme_constant_override("separation", 12); sc.add_child(v)
+	if m.mot: _t(_carte(v, Color(Hud.OR, 0.16)), m.mot, 21, Hud.T4, Hud.OR)
+	call("_" + app, v); _barre()
+func _barre() -> void: var b := Panel.new(); b.add_theme_stylebox_override("panel", st(Color(1, 1, 1, 0.75), 3)); b.position = Vector2(ecran.size.x / 2 - 72, ecran.size.y - 15); b.size = Vector2(144, 5); b.mouse_filter = MOUSE_FILTER_IGNORE; ecran.add_child(b)
+
+func _messages(_v = null) -> Array:
+	var D := Empire.briefing(); var L: Array = D.ce_soir + D.chaud + D.manque; if _v == null: return L
+	var v: Node = _v; _t(v, "Pixel", 24, Hud.T2, Hud.OR); if L.is_empty(): _bulle(v, "Rien de neuf. Profites-en pour repérer un coup.", true)
+	for x in L.slice(0, 7): _bulle(v, x, true)
+	var J = Sauvegarde.journal(8); if J: _vide(v, 6); _t(v, "Journal", 24, Hud.T2, Hud.OR)
+	for q in J if J else []: _bulle(v, "%s\n%s" % [q[0], q[1]], false)
+	return L
+func _bulle(v: Node, x: String, lui: bool) -> void: var c := _carte(v, Color("1f3a55") if lui else Color("232a36"), 20); _t(c, x, 20, Hud.T3, Color(1, 1, 1, 0.94))
+func _butin(v: Node) -> void:
+	_t(v, "Un coup de fil, un coursier passe, tu es payé en billets.", 20, Hud.T3, Color(1, 1, 1, 0.7)); _paire(v, "Place pour l’argent", Campagne.eur(Campagne.place()))
+	for q in [["anselme", "Monsieur Anselme", "Bijoutier"], ["odette", "Odette", "Brocanteuse"]]:
+		var b := _carte(v); _paire(b, q[1], q[2], Color(1, 1, 1, 0.6), Hud.OR); var F: Array = Campagne.ACHETEURS[q[0]]; var tot := 0.0; var n := 0
+		for f in F: n += Campagne.combien(f); tot += Campagne.valeur(f)
+		if not Campagne.vendable(F[0]): _t(b, "« Je ne reprends rien à des inconnus. »", 20, Hud.T4, Hud.ROUGE.lightened(0.35)); _t(b, Progression.manque("receleur"), 19, Hud.T3, Color(1, 1, 1, 0.6)); continue
+		if n == 0: _t(b, "Rien à lui proposer", 20, Hud.T3, Color(1, 1, 1, 0.55)); continue
+		for f in F: if Campagne.combien(f): var co: float = Campagne.C.cours[f]; _paire(b, "%s × %d" % [Campagne.FAM[f], Campagne.combien(f)], "%s %s" % ["▲" if co >= 1 else "▼", Campagne.eur(Campagne.valeur(f))], Color("9fd8a4") if co >= 1 else Hud.ROUGE.lightened(0.35))
+		_or(b, "Tout vendre", tot, func(): m.vendre_tout(q[0]), true)
+func _banque(v: Node) -> void:
+	var V: Dictionary = jv.V; var b := _carte(v, Color("17352f")); _t(b, "Billets cachés", 20, Hud.T3, Color(1, 1, 1, 0.7)); _t(b, Campagne.eur(Campagne.C.argent), 46, Hud.T1, Hud.OR); _jauge(b, Campagne.C.argent / Campagne.coffre()); _t(b, "Place totale : %s" % Campagne.eur(Campagne.coffre()), 19, Hud.T3, Color(1, 1, 1, 0.65))
+	b = _carte(v, Color("152c42")); _t(b, "Compte en banque", 20, Hud.T3, Color(1, 1, 1, 0.7)); _t(b, Campagne.eur(V.propre), 46, Hud.T1, Color("8fd0ff")); _t(b, "Argent propre : personne ne demande d’où il vient", 19, Hud.T3, Color(1, 1, 1, 0.65))
+	b = _carte(v); _paire(b, "Le fisc", "tranquille" if V.fisc < 30 else ("curieux" if V.fisc < 65 else "sur ton dos"), Color("9fd8a4") if V.fisc < 30 else Hud.ROUGE.lightened(0.3)); _jauge(b, V.fisc / 100.0, Hud.ROUGE)
+	if not Empire.abri(): b = _carte(v, Color(Hud.OR, 0.14)); _paire(b, "La planque", Campagne.eur(Empire.PLANQUE), Hud.OR); _jauge(b, Campagne.C.argent / Empire.PLANQUE); _bouton(b, "M’y guider", func(): jv.gps = jv.ville.lieux.planque.porte; jv.fermer())
+func _taxi(v: Node) -> void:
+	_t(v, "On paie d’avance, on arrive tout de suite." if jv.vie.etoiles == 0 else "Aucun taxi ne s’arrête quand la police te cherche.", 20, Hud.T3, Color(1, 1, 1, 0.7)); var L := []
+	for k in Immo.a_moi(): L.append([jv.place_de(k)[0], Immo.BIENS[k].n])
+	for k in ["planque", "garage", "bijouterie", "neon", "velvet", "avocat", "concession", "tailleur", "kebab", "sport", "port", "fourriere"]: L.append([jv.place_de(k)[0], CarteVille.nom(k)])
+	for k in Empire.POINTS: if jv.V.points[k].equipe or k == "halles": L.append([jv.point(k), Empire.POINTS[k].n])
+	for q in L:
+		var x := jv.prix_taxi(q[0]); var h := _rang(v); var c := VBoxContainer.new(); c.size_flags_horizontal = SIZE_EXPAND_FILL; c.add_theme_constant_override("separation", -2); h.add_child(c); _t(c, q[1], 21, Hud.T2, Color.WHITE); _t(c, "à %d m" % int(jv.ici().distance_to(q[0])), 17, Hud.T3, Color(1, 1, 1, 0.55))
+		_bouton(h, Campagne.eur(x), func(): jv.taxi(q[0], q[1]), jv.vie.etoiles == 0 and Empire.peut(x), Color(0.55, 0.42, 0.08))
+func _gang(v: Node) -> void:
+	var V: Dictionary = jv.V; var b := _carte(v); _t(b, Progression.titre(Progression.palier()), 26, Hud.T1, Hud.OR); _t(b, "%d homme%s au travail" % [_hommes(), "s" if _hommes() > 1 else ""], 20, Hud.T3, Color(1, 1, 1, 0.7))
+	b = _carte(v); _t(b, "Une voiture du gang", 23, Hud.T2, Color.WHITE); _t(b, "Une Dacia Logan sans histoire, garée au coin de la rue." if Progression.acces("equipe") else Progression.manque("equipe"), 19, Hud.T3, Color(1, 1, 1, 0.65)); _bouton(b, "L’appeler", m._fonction, Progression.acces("equipe") and jv.auto == null and jv.piece == null)
+	var q := Ville.quartier(jv.ici().x, jv.ici().z); b = _carte(v); _t(b, "Le commissaire Vasseur", 23, Hud.T2, Color.WHITE); _t(b, Progression.manque("commissaire") if not Progression.acces("commissaire") else ("%s est calme." % q if Empire.chaleur(q) < 10 else "%s : la police y tourne à %d sur 100. Une enveloppe par jour, et il regarde ailleurs." % [q, int(Empire.chaleur(q))]), 19, Hud.T3, Color(1, 1, 1, 0.65))
+	if Progression.acces("commissaire") and Empire.chaleur(q) >= 10: _or(b, "Déjà vu aujourd’hui" if V.arrose == V.jour else "Donner l’enveloppe", Empire.prix_silence(q), func(): m._acheter(Empire.acheter_silence.bind(q)), V.arrose != V.jour)
+	if V.fourn.ouvert:
+		b = _carte(v); _t(b, "Le contact du club", 23, Hud.T2, Color.WHITE); _t(b, JeuVille._chez("Cocaïne très pure, livrée à la planque. Encore %d g aujourd’hui." % int(Empire.fourn_reste())), 19, Hud.T3, Color(1, 1, 1, 0.65)); for g in [25.0, 50.0, 150.0]: _or(b, "%d g" % int(g), g * Empire.FOURN[1], func(): m._acheter(func(): return Empire.acheter_fourn(g)), Empire.fourn_reste() >= g)
+	if V.vip: b = _carte(v, Color(Hud.OR, 0.14)); _t(b, "Contrat : %s" % V.vip.qui, 23, Hud.T2, Hud.OR); _t(b, "%d %s de %s, %s au moins, avant 5 h. Il paie %s." % [int(V.vip.g), Empire.DROGUES[V.vip.d].u, Empire.DROGUES[V.vip.d].n.to_lower(), Empire.qualite(V.vip.pur), Campagne.eur(V.vip.prix)], 20, Hud.T3, Color.WHITE); var p = jv.point(V.vip.ou); _bouton(b, "Livrer maintenant" if p.distance_to(jv.ici()) < 30 else "Me guider jusqu’à lui", m._vip.bind(p))
+func _hommes() -> int: return Empire.POINTS.keys().reduce(func(n, k): return n + int(jv.V.points[k].equipe), 0)
+func _fourgon(v: Node) -> void: _t(v, "Le fourgon blindé Valgarde", 24, Hud.T2, Hud.OR); for x in jv.fourgon.resume(): _bulle(v, x, false)
+func _amis(v: Node) -> void:
+	if Reseau.role == "hote" and Reseau.amis.size() < Reseau.INVITES:
+		var c: Array = Reseau.invitation(); var b := _carte(v, Color(Hud.OR, 0.14)); _t(b, c[1], 20, Hud.T3, Color(1, 1, 1, 0.75)); _t(b, c[0], 40, Hud.T1, Hud.OR)
+		if Reseau.loin.etat != "ouvert": _t(b, Reseau.loin.mot if Reseau.loin.mot else "Un ami est chez lui ? Il lui faut un code Internet.", 19, Hud.T3, Color(1, 1, 1, 0.7)); _bouton(b, "Inviter à distance", Reseau.ouvrir_loin, Reseau.loin.etat != "cherche")
+	for a in Reseau.amis.values():
+		var la: Dictionary = jv.coop.A.get(a.i, {}); var ou := "à la planque" if la.is_empty() else ("dans un bâtiment" if la.dans != -1 else "%s, à %d m" % [Ville.quartier(la.p.x, la.p.z), int(la.p.distance_to(jv.ici()))]); var b := _carte(v); _t(b, a.n, 25, Hud.T2, Reseau.COUL[a.i]); _t(b, ou, 19, Hud.T3, Color(1, 1, 1, 0.7)); var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 8); b.add_child(h)
+		_bouton(h, "Le rejoindre", func(): jv.gps = la.p; jv.coop.suivi = a.i; jv.fermer(), not la.is_empty() and la.dans == -1)
+		for x in [100.0, 1000.0]: _bouton(h, "+ %d €" % int(x), func(): if Reseau.gang.donner(a.i, x): jv.sons.jouer("billets"); m.mot = "%s a reçu %s." % [a.n, Campagne.eur(x)]; m.refaire(), Campagne.C.argent >= x)
+
+# ───── petites pièces
+func _t(p: Node, x: String, z: int, f: Font, c: Color, al := HORIZONTAL_ALIGNMENT_LEFT) -> Label: var l := Label.new(); l.text = x; l.add_theme_font_override("font", f); l.add_theme_font_size_override("font_size", z); l.add_theme_color_override("font_color", c); l.horizontal_alignment = al; l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.size_flags_horizontal = SIZE_EXPAND_FILL; p.add_child(l); return l
+func _vide(p: Node, h: float) -> void: var c := Control.new(); c.custom_minimum_size.y = h; p.add_child(c)
+func _carte(p: Node, c := Color("1b212c"), r := 22) -> VBoxContainer: var a := PanelContainer.new(); a.add_theme_stylebox_override("panel", st(c, r, 18, 13)); p.add_child(a); var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 7); a.add_child(v); return v
+func _rang(p: Node) -> HBoxContainer: var a := PanelContainer.new(); a.add_theme_stylebox_override("panel", st(Color("1b212c"), 18, 16, 8)); p.add_child(a); var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 10); a.add_child(h); return h
+func _paire(p: Node, a: String, z: String, c := Color.WHITE, c0 := Color.WHITE) -> void: var h := HBoxContainer.new(); p.add_child(h); _t(h, a, 21, Hud.T2, c0); var l := _t(h, z, 20, Hud.T3, c, HORIZONTAL_ALIGNMENT_RIGHT); l.autowrap_mode = TextServer.AUTOWRAP_OFF; l.size_flags_horizontal = SIZE_SHRINK_END
+func _jauge(p: Node, x: float, c := Hud.OR) -> void: var b := ProgressBar.new(); b.show_percentage = false; b.max_value = 1.0; b.value = clampf(x, 0, 1); b.custom_minimum_size.y = 9; b.add_theme_stylebox_override("background", st(Color(1, 1, 1, 0.12), 5)); b.add_theme_stylebox_override("fill", st(c, 5)); p.add_child(b)
+func _bouton(p: Node, x: String, f: Callable, ok := true, c := Color("2a5f94")) -> Button:
+	var b := Button.new(); b.text = x; b.disabled = not ok; b.add_theme_font_override("font", Hud.T2); b.add_theme_font_size_override("font_size", 21); b.size_flags_vertical = SIZE_SHRINK_CENTER; p.add_child(b); b.pressed.connect(func(): jv.sons.jouer("clic"); f.call())
+	for q in [["normal", c], ["hover", c.lightened(0.22)], ["pressed", c.darkened(0.2)], ["disabled", Color(1, 1, 1, 0.05)]]: b.add_theme_stylebox_override(q[0], st(q[1], 16, 16, 8))
+	return b
+func _or(p: Node, x: String, prix: float, f: Callable, ok := true) -> void: var gagne := x == "Tout vendre"; var b := _bouton(p, "%s   %s" % [x, Campagne.gros(prix)], f, ok and (gagne or Empire.peut(prix)), Color(Hud.OR).darkened(0.12)); if not b.disabled: for k in ["font_color", "font_hover_color", "font_pressed_color"]: b.add_theme_color_override(k, Color("10131f"))
+
+## le fond d'écran (la ville la nuit ou au matin), et par-dessus la ligne du haut : heure, réseau, batterie
+class _Fond extends Control:
+	var mode := 0; var nuit := false; var heure := ""; var amis := false
+	func _init() -> void: mouse_filter = Control.MOUSE_FILTER_IGNORE
+	func _draw() -> void:
+		var w := size.x; var h := size.y
+		if mode == 0:
+			var A: Array = [Color("0b1030"), Color("3a2a5c"), Color("b0566a")] if nuit else [Color("1c3a66"), Color("5a6fa0"), Color("e8a070")]
+			for k in 2: draw_polygon(PackedVector2Array([Vector2(0, h * 0.42 * k), Vector2(w, h * 0.42 * k), Vector2(w, h * (0.42 + 0.58 * k)), Vector2(0, h * (0.42 + 0.58 * k))]), PackedColorArray([A[k], A[k], A[k + 1], A[k + 1]]))
+			draw_circle(Vector2(w * 0.76, h * 0.60), 62, Color(1, 0.90, 0.74, 0.9), true, -1, true)
+			for c in 3:
+				var x := -10.0; var n := c * 31; var co: Color = (A[1] as Color).lerp(Color("080a16"), 0.35 + 0.30 * c)
+				while x < w:
+					n += 1; var l := 34.0 + hash(n) % 34; var t := h * (0.70 + 0.09 * c) - hash(n * 7) % 90; draw_rect(Rect2(x, t, l - 3, h - t), co)
+					for i in 3: for j in 9: if hash(n * 99 + i * 13 + j) % 5 < 2: draw_rect(Rect2(x + 6 + i * (l - 14) / 3.0, t + 10 + j * 17, 5, 8), Color(1, 0.84, 0.5, 0.55 if nuit else 0.28))
+					x += l
+			return
+		draw_string(Hud.T2, Vector2(30, 36), heure, 0, -1, 20, Color.WHITE); var b := StyleBoxFlat.new(); b.bg_color = Color.BLACK; b.set_corner_radius_all(15); b.corner_detail = 10; draw_style_box(b, Rect2(w / 2 - 58, 13, 116, 30))
+		for i in 4: draw_rect(Rect2(w - 112 + i * 7, 34 - 5 - i * 4, 5, 5 + i * 4), Color.WHITE)
+		draw_string(Hud.T2, Vector2(w - 80, 35), "5G", 0, -1, 16, Color("7fe0a0") if amis else Color.WHITE); draw_rect(Rect2(w - 54, 20, 26, 14), Color.WHITE, false, 2.0); draw_rect(Rect2(w - 51, 23, 16, 8), Color.WHITE); draw_rect(Rect2(w - 27, 24, 3, 6), Color.WHITE)
+## les dessins des applications
+class _Dessin extends Control:
+	var n := ""
+	func _draw() -> void:
+		var B := Color.WHITE; var c := size / 2
+		match n:
+			"bulle": _rond(Rect2(17, 20, 50, 36), 17, B); draw_colored_polygon(PackedVector2Array([Vector2(28, 52), Vector2(44, 54), Vector2(26, 67)]), B); for i in 3: draw_circle(Vector2(31 + i * 11, 38), 3.2, Color("1f9a45"), true, -1, true)
+			"plan": draw_colored_polygon(PackedVector2Array([Vector2(18, 24), Vector2(34, 18), Vector2(34, 60), Vector2(18, 66)]), B); draw_colored_polygon(PackedVector2Array([Vector2(35, 18), Vector2(50, 24), Vector2(50, 66), Vector2(35, 60)]), Color(1, 1, 1, 0.72)); draw_colored_polygon(PackedVector2Array([Vector2(51, 24), Vector2(66, 18), Vector2(66, 60), Vector2(51, 66)]), B); draw_circle(Vector2(50, 36), 9, Color("ff4b3a"), true, -1, true); draw_circle(Vector2(50, 36), 3.4, B, true, -1, true)
+			"auto": _rond(Rect2(15, 38, 54, 18), 6, B); draw_colored_polygon(PackedVector2Array([Vector2(24, 39), Vector2(31, 25), Vector2(53, 25), Vector2(60, 39)]), B); draw_colored_polygon(PackedVector2Array([Vector2(30, 37), Vector2(34, 29), Vector2(50, 29), Vector2(54, 37)]), Color("b07c10")); _rond(Rect2(35, 17, 14, 8), 2, B); for x in [28.0, 56.0]: draw_circle(Vector2(x, 57), 7, Color("2a2410"), true, -1, true); draw_circle(Vector2(x, 57), 3, B, true, -1, true)
+			"maison": draw_colored_polygon(PackedVector2Array([Vector2(14, 42), Vector2(42, 17), Vector2(70, 42)]), B); draw_rect(Rect2(22, 41, 40, 25), B); draw_rect(Rect2(37, 49, 11, 17), Color("a82f3a"))
+			"groupe": for q in [[25.0, 34.0, 8.0, 0.7], [59.0, 34.0, 8.0, 0.7], [42.0, 30.0, 10.5, 1.0]]: draw_circle(Vector2(q[0], q[1]), q[2], Color(1, 1, 1, q[3]), true, -1, true); _rond(Rect2(q[0] - q[2] * 1.5, q[1] + q[2] * 1.15, q[2] * 3.0, 18 + q[2] * 0.6), 9, Color(1, 1, 1, q[3]))
+			"roue":
+				for i in 8: draw_set_transform(c, i * PI / 4); draw_rect(Rect2(-5, -28, 10, 14), B)
+				draw_set_transform(Vector2.ZERO); draw_circle(c, 20, B, true, -1, true); draw_circle(c, 8, Color("565b64"), true, -1, true)
+			_: draw_texture_rect(HudVille.icone(n), Rect2(17, 17, 50, 50), false, B)
+	func _rond(r: Rect2, z: int, k: Color) -> void: draw_style_box(Mobile.st(k, z), r)

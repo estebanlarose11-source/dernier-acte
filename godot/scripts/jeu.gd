@@ -73,7 +73,7 @@ func planque(x: Dictionary) -> void:
 	s = Repaire.new({"diff": Reglages.v.diff, "ou": x.get("ou", "depart")}, get_world_3d().direct_space_state); S = s.S; _chiffres(true); _entrer([Campagne.C.poche])
 	sons.musique("infiltration"); sons.brancher(s, j.cam)
 	if x.has("bilan"): bureau("bilan", x.bilan)
-	elif not Campagne.C.vu.has("accueil"): Campagne.C.vu.accueil = 1; Campagne.garder(); hud.carton = {"h": "La planque", "n": "On repart de zéro", "s": "Les billets étaient marqués, la Troupe s’est dispersée" if x.get("arrivee", false) else "Tout a été saisi, la Troupe s’est dispersée", "t": 6.0}; _pixel_dit(6.5, "Il ne reste que toi, moi, un vieux P trente-huit et quelques billets."); _pixel_dit(13.0, "On recommence par des petites boutiques. Laverie, boulangerie, épicerie."); _pixel_dit(20.0, "Avec l’argent, on achète du matériel, des armes, une équipe. Et un jour, on retourne à la banque.")
+	elif not Campagne.C.vu.has("accueil"): Campagne.C.vu.accueil = 1; Campagne.garder(); hud.carton = {"h": "La planque", "n": "Un vrai repaire", "s": "Un coffre-fort, une réserve, un établi, et de la place pour une équipe", "t": 6.0}; _pixel_dit(6.5, "Il ne reste que toi, moi, un vieux P trente-huit et quelques billets."); _pixel_dit(13.0, "On recommence par des petites boutiques. Laverie, boulangerie, épicerie."); _pixel_dit(20.0, "Avec l’argent, on achète du matériel, des armes, une équipe. Et un jour, on retourne à la banque.")
 func _pixel_dit(q: float, x: String) -> void: _apres(q, func(): sons.dire("Pixel", x); hud._evt("dit", {"who": "Pixel", "txt": x.replace("P trente-huit", "P38"), "t": 6.0}))
 func casse(x: Dictionary) -> void:
 	s = Casse.new(x, get_world_3d().direct_space_state); S = s.S; _chiffres(true); _entrer(_armes_moi()); var L: Dictionary = s.L; hud.carton = {"h": "Le casse", "n": L.n, "s": L.s, "t": 4.5}; sons.jouer("sting"); sons.brancher(s, j.cam)
@@ -142,7 +142,7 @@ func _vider() -> void:
 	if j: j.queue_free(); j = null
 
 func partie(garde := {}) -> void:
-	_vider(); rampe.visible = false; monde.lum_max = 1.0; monde.lum = 1.0; monde.expo = 1.0; var opt: Dictionary = garde.S.opt if garde.has("S") else garde.get("opt", {"diff": Reglages.v.diff, "court": Reglages.v.court}); if not garde.has("S"): garde = {}
+	_vider(); rampe.visible = false; monde.lum_max = 1.0; monde.lum = 1.0; monde.expo = 1.0; var opt: Dictionary = garde.S.opt if garde.has("S") else garde.get("opt", {"diff": Reglages.v.diff, "court": Reglages.v.court, "guide": not FileAccess.file_exists(FR)}); if not garde.has("S"): garde = {}
 	for k in Carte.portes.keys(): Carte.porte(k, true)
 	if not opt.has("look"): opt.look = Tenues.defaut()
 	_chiffres(opt.get("camp", false)); s = Braquage.new(opt, get_world_3d().direct_space_state, garde.S if garde else {}); S = s.S; j = Joueur.new(S.pl)
@@ -155,18 +155,16 @@ func partie(garde := {}) -> void:
 	etat = "intro"; hud.affiche = false; hud.queue_redraw(); sons.jouer("sting"); var o := Ouverture.new(self); o.finie.connect(_lever); add_child(o)
 func _lever() -> void:   # le rideau se lève : le joueur prend la main
 	etat = "jeu"; hud.affiche = true; j.cam.make_current(); hud._evt("acte", 1); sons.jouer("sting"); _apres(2.2, func(): if S.act == 1: s.dit("Le Ténor", "Tout le monde est en place. Le poste de sécurité d’abord, à l’est du hall. On marche, on sourit.", 6))
-## le premier coup d'une carrière : la banque, avec quelques conseils au bon moment
+## la banque jouée pour la première fois : quelques conseils au bon moment
 const GUIDE := [["Z Q S D pour marcher, Maj pour courir, la souris pour regarder. Les losanges dorés montrent où aller.", "t8"], ["E : agir. Reste appuyé devant une porte ou un objet jusqu’à ce que la barre soit pleine.", "t20"], ["Le poste de sécurité est à vous. Fais encore un tour, puis garde H appuyé : toute l’équipe met le masque.", "poste"],
 	["F : crier. Tout le monde se couche. Un regard et une voix ferme évitent bien des coups de feu.", "masque"], ["Tab : le plan. Donne un travail à chacun : percer, garder les otages, tenir les fenêtres.", "acte3"], ["Les perceuses travaillent seules, mais elles chauffent. Va voir celles qui clignotent.", "perce"], ["Prends les sacs avec E, lance-les avec G et pose-les au quai. Chaque sac compte.", "porte"], ["C’est l’heure. Suis le losange doré jusqu’à la sortie et ne te retourne pas.", "acte5"]]
 var guideT := 0.0
 var gele := false           # on attend que tout le monde soit arrivé
 func _guide() -> void:
-	if not S.opt.get("prologue", false): return
+	if not S.opt.get("guide", false): return
 	for q in GUIDE:
 		if aide_vue.has(q[1]): continue
 		if {"t8": S.t > 8, "t20": S.t > 20, "poste": S.act == 1 and bool(S.poste) and S.t > 26, "masque": S.masque and S.act >= 2, "acte3": S.act >= 3, "perce": S.act >= 3 and S.drills.size() > 1, "porte": S.porte >= 1, "acte5": S.act >= 5}[q[1]]: guideT = 1.0 if robot else 9.0; aide_vue[q[1]] = 1; hud.conseil = {"txt": q[0], "l": 9.0}; return   # un conseil à la fois
-## la fin du prologue : la Troupe se disperse, tu arrives à la planque presque les mains vides
-func apres_prologue(bon: bool) -> void: Campagne.fin_prologue(bon); voyage.emit("planque", "planque", {"arrivee": bon})
 func _apres(x: float, f: Callable) -> void: var q := s; get_tree().create_timer(x, false).timeout.connect(func(): if s == q: f.call())
 func capturer(o: bool) -> void:
 	if not robot: Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if o else Input.MOUSE_MODE_VISIBLE

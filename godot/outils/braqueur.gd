@@ -109,7 +109,7 @@ func _quoi() -> Array:
 ## une carrière entière : on enchaîne les casses et on dépense tout, pour mesurer la progression
 func _carriere() -> void:
 	for g in int(A.n):
-		Campagne.C = Campagne.neuve(); Campagne.fin_prologue(true); var C: Dictionary = Campagne.C; var T := 0.0; var mars := Node3D.new(); add_child(mars); Carte.lieu = ""; seed((g + int(A.graine)) * 7 + 1); var ici := ""; var vus := {}; var rate_ := {}
+		Campagne.C = Campagne.neuve(); Campagne.lancer(); Campagne.C.argent = 900; var C: Dictionary = Campagne.C; var T := 0.0; var mars := Node3D.new(); add_child(mars); Carte.lieu = ""; seed((g + int(A.graine)) * 7 + 1); var ici := ""; var vus := {}; var rate_ := {}
 		for tour in 90:
 			for f in Campagne.FAM: Campagne.vendre(f)
 			for k in ["doigts", "ombre", "voix", "bagout", "force", "sang"]: while Campagne.apprendre(k): pass

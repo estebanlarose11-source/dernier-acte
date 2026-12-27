@@ -21,7 +21,7 @@ func _ready() -> void:
 	if arg.call("--inventaire="): add_child(load("res://outils/inventaire.gd").new()); return
 	if arg.call("--robot="): Carte.charger("banque"); Carte.construire_murs(self); add_child(load("res://outils/robot.gd").new()); return
 	if arg.call("--valeurs"): add_child(load("res://outils/valeurs.gd").new()); return
-	if arg.call("--mains="): add_child(load("/tmp/plan.gd" if "--mains=plan" in OS.get_cmdline_user_args() else "res://outils/mains.gd").new()); return
+	if arg.call("--mains="): add_child(load("res://outils/mains.gd").new()); return
 	if arg.call("--braqueur="): add_child(load("res://outils/braqueur.gd").new()); return
 	_carton()
 	if "--parcours" in OS.get_cmdline_user_args(): Campagne.essai = true; add_child(load("res://outils/parcours.gd").new(self)); return
@@ -51,6 +51,10 @@ func aller(lieu: String, mode: String, x: Dictionary) -> void:
 	if boite: var t := create_tween(); t.tween_property(f, "modulate:a", 1.0, 0.45); await t.finished; for i in 2: await get_tree().process_frame
 	f.modulate.a = 1.0; for i in 2: await _image()
 	if not Reseau.actif() and (lieu in ["planque", "ville"] or mode == "titre"): Sauvegarde.revenir_solo()   # la partie entre amis est finie
+	if lieu == "planque" and mode == "planque" and not Empire.abri():   # pas encore de planque : on rentre au studio
+		lieu = "ville"; mode = "ville"; var y := {}; for k in ["bilan", "mot"]: if x.has(k): y[k] = x[k]
+		if x.has("bilan"): y.ou = Immo.chez()
+		x = y; _dit("ville"); await _image()
 	if mode in ["casse", "banque"] and Reseau.role != "invite": (x if mode == "casse" else x.get("opt", {})).nj = Reseau.nb()
 	if lieu == "ville":
 		if boite: boite.queue_free(); boite = null; for i in 2: await get_tree().process_frame

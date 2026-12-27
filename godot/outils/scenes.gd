@@ -16,7 +16,7 @@ func _ready() -> void:
 	var ici := ""; var j: Jeu
 	for v in L.split(","):
 		if v == "prologue":   # la banque, avec un conseil à l'écran
-			var jp: Jeu = await main._monter("banque", "banque", {"opt": {"diff": "facile", "court": true, "prologue": true}}, true); jp.S.t = 9.0; ici = ""; jp.hud.carton.t = 0.0
+			var jp: Jeu = await main._monter("banque", "banque", {"opt": {"diff": "facile", "court": true, "guide": true}}, true); jp.S.t = 9.0; ici = ""; jp.hud.carton.t = 0.0
 			for i in 6: await RenderingServer.frame_post_draw
 			jp.hud.conseil = {"txt": jp.GUIDE[0][0], "l": 6.0}; await RenderingServer.frame_post_draw; await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_png(dos + "/prologue.png"); print("CAPTURE prologue")
 			jp.hud.conseil = {}; jp.S.masque = true; jp.S.act = 3; jp.S.porte = 1; jp.S.pl.arme = true; jp.gele = true; for i in 4: await RenderingServer.frame_post_draw

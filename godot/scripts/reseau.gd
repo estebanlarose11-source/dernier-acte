@@ -3,7 +3,7 @@ extends Node
 ## demandent leurs gestes à l'hôte et recopient ce qu'il leur envoie : positions 20 fois par seconde, changements d'état et événements par la voie sûre.
 const PORT := 47664
 const PORTD := 47665
-const VERSION := 16
+const VERSION := 17
 const INVITES := 2
 const COUL := [Color("d9a653"), Color("7fb2ea"), Color("9fd89f")]
 signal trouvees            # la liste des parties ouvertes a changé
@@ -221,7 +221,7 @@ func donner_copie() -> void:
 @rpc("authority", "reliable") func la_copie(z: PackedByteArray, n: int) -> void: if n < 8000000: Sauvegarde.recevoir(bytes_to_var(z.decompress(n, FileAccess.COMPRESSION_ZSTD)))
 @rpc("authority", "reliable") func refus(why: String) -> void: _rate(why)
 @rpc("authority", "reliable") func bienvenue(i: int, o: Dictionary, id: String, part: Variant) -> void:
-	moi_i = i; Sauvegarde.entrer_chez(id, part); bagage.rpc_id(1, Campagne.C.talents, Campagne.C.conso); if not Campagne.commencee(): Campagne.fin_prologue(false)
+	moi_i = i; Sauvegarde.entrer_chez(id, part); bagage.rpc_id(1, Campagne.C.talents, Campagne.C.conso); if not Campagne.commencee(): Campagne.lancer()
 	voyage = [o.lieu, o.mode, o.x] if o.get("mode", "") in ["casse", "banque"] else ["planque", "planque", {}]
 @rpc("authority", "reliable") func les_noms(L: Array) -> void:
 	var v := amis; amis = {}
