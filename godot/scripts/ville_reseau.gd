@@ -234,6 +234,7 @@ func recu(i: int, n: String, a: Array) -> void:
 		"circ": if not _a_moi(int(a[0])): var c: Dictionary = a[2]; c.a = _auto_recue(int(a[0]), a[1]); if c.a: vie.circ.append(c)
 		"laissee": if not _a_moi(int(a[0])): var z := _auto_recue(int(a[0]), a[1]); if z: jv.laissees.append(z)
 		"repere": if a[0] is Vector3 and a[0].is_finite(): jv.guide.aller(a[0], str(a[1]).left(60)); jv.dire("%s te montre un endroit : %s" % [nom(i), str(a[1]).left(60)], "or")
+		"main", "don", "mur": jv.complice.recu(i, n, a)
 		"clan_hs": jv.gangs._hs[str(a[0])] = true
 		"poing": for q in vie.gens: if q.id == int(a[0]) and A.has(i): jv.bagarre.encaisser(q, clampf(float(a[1]), 0, 200)); break
 		"place": var k := int(a[0]); vie.parties[k] = true; if vie.garees.has(k): var g = vie.garees[k]; vie.garees.erase(k); if is_instance_valid(g) and g != jv.auto and not g.volee: g.queue_free()

@@ -474,3 +474,29 @@ func _reponse(c: String, n: String) -> void:
 	var r := Histoire.repondre(c); if r == "": jv.sons.jouer("non"); return
 	jv.sons.jouer("ok"); jv.fermer(); jv.dire("%s : « %s »" % [n, r], "or")
 	if Histoire.H().fini and c == "a" and Histoire.H().choix.has("4"): jv.hud.carte("Fin", "Le dernier acte", "Merci d’avoir joué. La ville reste ouverte")
+## les gestes, et ce qu'on passe à un ami
+func _gestes() -> void:
+	var i := jv.complice.voisin(); var L := []
+	for q in Complice.G: L.append([q[1], ("Avec %s" % jv.coop.nom(i) if i >= 0 else "Il faut un ami tout près") if q[0] in ["serre", "donne"] else ("Bouge pour arrêter" if q[2] == 0.0 else ""), _un_geste.bind(q[0]), i >= 0 or q[0] != "donne"])
+	_face("Un geste", "", "Tes amis te voient le faire.", L, -1.0, Hud.OR)
+func _un_geste(k: String) -> void: jv.fermer(); jv.complice.faire(k)
+func _donner() -> void:
+	var i := int(arg); var L := []; for q in jv.complice.donnables().slice(0, 6): for n in ([q[4]] if q[0] == "objet" else [q[4], q[4] * 5]): if q[3] >= n: L.append([q[2], Campagne.eur(n) if q[0] == "argent" else "%d sur %d" % [int(n), int(q[3])], _passer_a.bind(i, q, n)])
+	_face("Donner à %s" % jv.coop.nom(i), "", "Qu’est-ce que tu lui passes ?" if L else "Tu n’as rien à donner.", L.slice(0, 8))
+func _passer_a(i: int, q: Array, n: float) -> void: jv.fermer(); if jv.complice.donner(i, q, n): jv.complice.faire("donne", true); jv.dire("%s a reçu : %s" % [jv.coop.nom(i), q[2]], "or")
+## le nom, l'emblème et la couleur du gang
+func _blason() -> void:
+	var B := Blason.B(); var v := _page("Les couleurs du gang", "Sur la carte, sur les drapeaux des quartiers pris, et sur vous."); var h := _ligne(v); h.add_theme_constant_override("separation", 26); h.add_child(Blason.Ecusson.new(B.logo, Blason.coul(), 150.0)); var d := VBoxContainer.new(); d.add_theme_constant_override("separation", 10); _etire(d); h.add_child(d)
+	_txt(d, "Votre nom", 21, null, Color(Hud.IVOIRE, 0.7)); var e := LineEdit.new(); e.text = B.nom; e.placeholder_text = "Le gang"; e.max_length = 22; e.add_theme_font_override("font", Hud.T1); e.add_theme_font_size_override("font_size", 36); e.custom_minimum_size = Vector2(520, 60); d.add_child(e); e.text_changed.connect(func(t): Blason.changer(t, B.logo, B.coul)); e.text_submitted.connect(func(_t_): e.release_focus())
+	_txt(v, "L’emblème", 21, null, Color(Hud.IVOIRE, 0.7)); var g := HFlowContainer.new(); g.add_theme_constant_override("h_separation", 10); g.add_theme_constant_override("v_separation", 10); v.add_child(g)
+	for l in Blason.LOGOS: var b := Button.new(); b.custom_minimum_size = Vector2(76, 76); b.icon = HudVille.icone(l); b.expand_icon = true; b.add_theme_stylebox_override("normal", Menus.carte(Color(Blason.coul(), 0.9) if B.logo == l else Color(0.10, 0.17, 0.25, 0.62))); g.add_child(b); b.pressed.connect(func(): jv.sons.jouer("clic"); Blason.changer(B.nom, l, B.coul); refaire())
+	_txt(v, "La couleur", 21, null, Color(Hud.IVOIRE, 0.7)); g = HFlowContainer.new(); g.add_theme_constant_override("h_separation", 10); v.add_child(g)
+	for c in Blason.COULS:
+		var b := Button.new(); b.custom_minimum_size = Vector2(64, 50); var s := Mobile.st(Blason.coul(c), 10); s.set_border_width_all(4 if B.coul == c else 1); s.border_color = Hud.OR if B.coul == c else Color(1, 1, 1, 0.25)
+		for z in ["normal", "hover", "pressed", "focus"]: b.add_theme_stylebox_override(z, s)
+		g.add_child(b); b.pressed.connect(_couleur_gang.bind(c))
+	_b(v, "Ne plus porter la couleur" if Blason.porte() else "Porter la couleur du gang", func(): if Blason.porter(): jv.habit(); jv.dire("C’est mis" if Blason.porte() else "Rangé", "or"); refaire(), Allure.modele() != "")
+func _couleur_gang(c: String) -> void:
+	jv.sons.jouer("clic"); var p := Blason.porte(); if p: Blason.porter()
+	Blason.changer(Blason.B().nom, Blason.B().logo, c); if p: Blason.porter(); jv.habit()
+	refaire()

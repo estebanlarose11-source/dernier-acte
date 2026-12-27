@@ -106,6 +106,7 @@ func plusieurs(mot := "") -> void:
 	var h4 := HBoxContainer.new(); h4.add_theme_constant_override("separation", 12); v.add_child(h4); var bn := _bouton(h4, "Nouvelle campagne du gang", func(): heberger("neuve") if g == null else _sur_neuve("neuve"), 24); if Campagne.commencee(): _bouton(h4, "Partir d’une copie de ma carrière", func(): heberger("solo") if g == null else _sur_neuve("solo"), 24)
 	if FileAccess.file_exists(Sauvegarde.fichier()): _bouton(h4, "Charger le fichier partagé", func(): var w := Sauvegarde.importer(Sauvegarde.fichier()); plusieurs(w if w else "C’est chargé."), 24)
 	_choix(v, [[true, "Mes amis viennent par Internet"], [false, "Même box seulement"]], R.internet, func(k): R.internet = k, 21)
+	_choix(v, [["touche", "Voix : tenir N"], ["ouverte", "Voix : micro ouvert"], ["coupee", "Voix coupée"]], R.voix, func(k): R.voix = k, 21)
 	_premier(b if b else bn); _txt(v, "La campagne du gang est à part : ta carrière solo ne bouge jamais. C’est l’hôte qui la garde : elle s’enregistre toute seule et vous la reprenez quand il la rouvre. Ton code s’affiche en haut de l’écran, donne-le à tes amis.", 21, Hud.T3, Color(Hud.IVOIRE, 0.7), 820); _vide(v, 8)
 	_txt(v, "Tu rejoins", 28, Hud.T4, Hud.OR); var L := VBoxContainer.new(); L.add_theme_constant_override("separation", 8); v.add_child(L); var att := _txt(v, "", 22, Hud.T3, Color(Hud.IVOIRE, 0.8), 820)
 	var liste := func():

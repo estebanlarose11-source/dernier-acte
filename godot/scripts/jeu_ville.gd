@@ -17,6 +17,7 @@ var conso: Conso
 var nuit: Nuit                  # boîtes et fêtes
 var portiere: Portiere          # tirer depuis une voiture
 var gangs: Gangs                # les bandes rivales et le cartel
+var complice: Complice           # les gestes, donner, l’évasion
 var recit: Recit                 # l’histoire, dans la rue
 var ouvrage: Ouvrage             # l’usine et le coin de travail
 var foyer: Foyer                # chez toi : les logements du gang
@@ -71,7 +72,7 @@ func _init(x := {}) -> void: _x = x
 var _x := {}
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE; V = Empire.V(); add_child(sons); Maison.charger()
-	ville = Ville.new(); ville.heure = V.heure; ville.jour = int(V.jour); add_child(ville); dehors = Dehors.new(ville); ville.add_child(dehors); geole = Geole.new(); geole.jv = self; ville.add_child(geole); signaux = Signaux.new(self); add_child(signaux); vie = Vie.new(ville); add_child(vie); vie.evt.connect(_evt); armes = ArmesVille.new(self); add_child(armes); add_child(bureaux); j.decor = armes; vie.decor = armes; fourgon = Fourgon.new(self); add_child(fourgon); bagarre = Bagarre.new(self); add_child(bagarre); vie.bagarre = bagarre; gangs = Gangs.new(self); add_child(gangs); vie.gangs = gangs; nuit = Nuit.new(self); add_child(nuit); portiere = Portiere.new(self); add_child(portiere); sorties = Sorties.new(self); conso = Conso.new(self); add_child(conso); add_child(sorties); vie.sorties = sorties; foyer = Foyer.new(self); add_child(foyer); ouvrage = Ouvrage.new(self); add_child(ouvrage); recit = Recit.new(self); add_child(recit); coop = VilleReseau.new(self); add_child(coop); Reseau.rue = coop
+	ville = Ville.new(); ville.heure = V.heure; ville.jour = int(V.jour); add_child(ville); dehors = Dehors.new(ville); ville.add_child(dehors); geole = Geole.new(); geole.jv = self; ville.add_child(geole); signaux = Signaux.new(self); add_child(signaux); vie = Vie.new(ville); add_child(vie); vie.evt.connect(_evt); armes = ArmesVille.new(self); add_child(armes); add_child(bureaux); j.decor = armes; vie.decor = armes; fourgon = Fourgon.new(self); add_child(fourgon); bagarre = Bagarre.new(self); add_child(bagarre); vie.bagarre = bagarre; gangs = Gangs.new(self); add_child(gangs); vie.gangs = gangs; nuit = Nuit.new(self); add_child(nuit); portiere = Portiere.new(self); add_child(portiere); sorties = Sorties.new(self); conso = Conso.new(self); add_child(conso); add_child(sorties); vie.sorties = sorties; foyer = Foyer.new(self); add_child(foyer); ouvrage = Ouvrage.new(self); add_child(ouvrage); recit = Recit.new(self); add_child(recit); complice = Complice.new(self); add_child(complice); coop = VilleReseau.new(self); add_child(coop); Reseau.rue = coop
 	for w in ville.find_children("*", "WorldEnvironment", true, false): monde = w
 	for o in ville.bats: var k := Vector2i(int(floor(o.porte.x / 40.0)), int(floor(o.porte.z / 40.0))); _grille.get_or_add(k, []).append(o)
 	add_child(j); j.sol = _sol; j.tiers = Reglages.v.get("tiers_ville", true); habit(); j.pied.connect(func(c): sons.jouer("pas_beton" if piece == null or piece is Prison else "pas_marbre", null, 3 if c else -4))
@@ -176,7 +177,7 @@ func _process(dt: float) -> void:
 	elif passe >= 0: var a := coop.auto_de(passe); if a: _camera(dt, a)
 	armes.pas(dt); portiere.pas(dt)
 	if not fige:
-		fourgon.pas(dt); gangs.pas(dt); nuit.pas(dt); sorties.pas(dt); conso.pas(dt); geole.pas(dt); signaux.pas(dt); if piece == null: bagarre.pas(dt)
+		fourgon.pas(dt); gangs.pas(dt); nuit.pas(dt); sorties.pas(dt); conso.pas(dt); complice.pas(dt); geole.pas(dt); signaux.pas(dt); if piece == null: bagarre.pas(dt)
 	_ambiance(dt); _tg += dt; if _tg > 45.0: _tg = 0.0; garder()
 func _temps(dt: float) -> void:
 	var dh := dt * 24.0 / JOUR * vite; var dp := dt * (0.012 if detenu and detenu.en_cour() else 0.021) * vite
@@ -397,7 +398,7 @@ func actions() -> Array:
 		var q := vie.vise_par(armes.jr.cam.global_position, -armes.jr.cam.global_basis.z); if q.has("garde"): L.append_array(fourgon.menace(q))
 		elif q and q.has("clan"): pass   # on ne braque pas une bande
 		elif q: q.mains = 2.5; if not q.get("vide", false): L.append(_a("passant", "Prendre son portefeuille", 0.1, 0.7, depouiller.bind(q)))
-	else: bagarre.actions(L); gangs.actions(p, L); gangs.au_coup(p, null, L); recit.actions(p, L)
+	else: bagarre.actions(L); gangs.actions(p, L); gangs.au_coup(p, null, L); recit.actions(p, L); complice.actions(p, L)
 	L.append_array(fourgon.actions(p)); sorties.dehors(p, L); geole.actions(p, L); nuit.action_porte(p, L)
 	for i in dehors.caisses.size(): var c: Array = dehors.caisses[i]; if c[1].distance_to(p) < 2.2 and not V.vides.has("caisse%d" % i): L.append(_a("caisse", "Charger la caisse : %s" % Empire.DROGUES[c[2]].n.to_lower(), c[1].distance_to(p), 2.2, prendre_caisse.bind(i)))
 	return L
@@ -504,7 +505,7 @@ func touche(k: int) -> void:
 	if etat == "noir": return
 	if etat == "menu":
 		if get_viewport().gui_get_focus_owner() is LineEdit and k != KEY_ESCAPE: return
-		if (k in [KEY_ESCAPE, KEY_T, KEY_M] or k == KEY_J and menu.id == "poche") and menu.fermable: fermer()
+		if (k in [KEY_ESCAPE, KEY_T, KEY_M] or k == KEY_J and menu.id == "poche" or k == KEY_B and menu.id == "gestes") and menu.fermable: fermer()
 		return
 	match k:
 		KEY_ESCAPE: ouvrir("pause")
@@ -524,6 +525,7 @@ func touche(k: int) -> void:
 			elif auto: radio = (radio + 1) % RADIOS.size(); dire(RADIOS[radio][0], "aide")
 		KEY_X: bagarre.frapper()
 		KEY_SPACE: if etat == "pied" and j.esquiver(): sons.jouer("sac", null, -12.0)
+		KEY_B: if auto == null and passe < 0 and sorties.mode == "": ouvrir("gestes")
 		KEY_J: if not detenu and sorties.mode == "" and auto == null: ouvrir("poche")
 		KEY_H: if not detenu and sorties.mode == "": sorties.encas()
 		KEY_K: if auto: sons.jouer("klaxon", auto.position); vie.effrayer(auto.position, 12.0)

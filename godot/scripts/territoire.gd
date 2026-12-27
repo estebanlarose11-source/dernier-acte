@@ -98,5 +98,5 @@ static func resume(r: Dictionary) -> void:
 	for q in Q: if not a_moi(q) and influence(q) >= PRISE: r.ce_soir.append("%s est prêt à tomber" % q)
 	for q in Q: if a_moi(q) and influence(q) < 55.0: r.chaud.append("%s t’échappe" % q)
 static func couleur(q: String) -> Color:   # pour la carte ; transparent : à personne
-	if a_moi(q): return Color("f5c04a")
+	if a_moi(q): return Blason.vive()
 	var g := bande(q) if T().has(q) else ""; return Color(Bandes.GANGS[g].coul) if g and Bandes.tient(Q[q].k) else Color(0, 0, 0, 0)

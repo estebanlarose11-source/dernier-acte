@@ -214,6 +214,7 @@ func actions(p: Vector3) -> Array:
 		if q.distance_to(P.pts.refec_sortie) < 1.8: L.append(A.call("refec_s", "Retourner dans la nef", 0.4, 0.4, func(): jv.noir(func(): jv.j.poser(P.o + P.pts.refec, PI / 2))))
 		if absf(q.z - P.pts.service.z) < 1.2 and absf(q.x - P.pts.service.x) < 6.0: L.append(A.call("plateau", "Prendre un plateau", 0.3, 0.8, _manger.bind(0.0)))
 	if en_cour():
+		jv.complice.actions_dedans(q, L)
 		for i in 3: if q.distance_to(P.pts.traction[i]) < 1.3 and not _occupe(P.pts.traction[i]): L.append(A.call("ex_traction", EXOS.traction[0], 0.3, 0.3, commencer.bind("traction", i)))
 		for i in 2: if q.distance_to(P.pts.banc[i]) < 1.4: L.append(A.call("ex_banc", EXOS.banc[0], 0.3, 0.3, commencer.bind("banc", i)))
 		if q.distance_to(P.pts.sac) < 1.3: L.append(A.call("ex_sac", EXOS.sac[0], 0.3, 0.3, commencer.bind("sac")))

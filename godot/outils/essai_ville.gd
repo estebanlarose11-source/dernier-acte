@@ -867,6 +867,11 @@ func _vue(n: String) -> void:
 				elif n == "usineh": jv.j.poser(F.o + F.pts.herbe + Vector3(-0.6, 0, 3.0), PI / 2 + 0.5)
 				else: jv.ouvrage.commencer("usine", "cocaine")
 				await att(1.5)
+		"mesgestes", "blason", "drapeau", "mur":
+			Blason.changer("Les Frangins", "crane", "Violet"); Territoire.T()["Vieille ville"].merge({"x": 100.0, "a_moi": true}, true)
+			if n == "drapeau": jv.poser(jv.complice._place("Vieille ville") + Vector3(1.6, 0, 6), PI); await att(1.6); jv.j.pitch = 0.22; await att(0.4)
+			elif n == "mur": jv.V.heure = 10.0; var z := jv.geole.lieu_lancer(1.0); jv.poser(z, 0); await att(1.0); jv.complice.sauter(1.0, true); jv.vie.calmer(); var d: Vector3 = jv.geole.monde(Vector3(Geole.X, 0, 22)) - z; jv.poser(z - d * 2.2, atan2(d.x, d.z)); await att(4.0)
+			else: jv.ouvrir(n.trim_prefix("mes")); await att(0.8)
 		"tel_histoire", "rencontre", "rdvrue", "kellerauto":
 			Campagne.C.argent = 60000.0; Campagne.C.xp = 1700.0; Campagne.C.gagne = 31000.0; Campagne.C.casses = 3; Histoire.H().ch = 1; Histoire.H().choix = {"0": "b"}; jv.V.usine.a_moi = true; jv.V.jour = 6
 			Histoire.retenir("sacha", -40.0, "Il m’a craché au visage devant mes hommes"); Histoire.retenir("fennec", 40.0, "Il m’a aidé quand je n’avais rien"); jv.V.enquete = {"x": 54.0, "notes": []}; Empire.dossier(0.0, "Le braquage : Tabac du Port"); Empire.dossier(0.0, "Fennec a parlé"); jv.V.rencontre = {"id": "ch1", "jour": 6}

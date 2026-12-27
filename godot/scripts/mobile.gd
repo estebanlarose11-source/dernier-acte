@@ -87,7 +87,7 @@ func _taxi(v: Node) -> void:
 		var x := jv.prix_taxi(q[0]); var h := _rang(v); var c := VBoxContainer.new(); c.size_flags_horizontal = SIZE_EXPAND_FILL; c.add_theme_constant_override("separation", -2); h.add_child(c); _t(c, q[1], 21, Hud.T2, Color.WHITE); _t(c, "à %d m" % int(jv.ici().distance_to(q[0])), 17, Hud.T3, Color(1, 1, 1, 0.55))
 		_bouton(h, Campagne.eur(x), func(): jv.taxi(q[0], q[1]), jv.vie.etoiles == 0 and Empire.peut(x), Color(0.55, 0.42, 0.08))
 func _gang(v: Node) -> void:
-	var V: Dictionary = jv.V; var b := _carte(v); _t(b, Progression.titre(Progression.palier()), 26, Hud.T1, Hud.OR); _t(b, "%d homme%s au travail" % [_hommes(), "s" if _hommes() > 1 else ""], 20, Hud.T3, Color(1, 1, 1, 0.7))
+	var V: Dictionary = jv.V; var b := _carte(v, Color(Blason.coul(), 0.45)); var hb := HBoxContainer.new(); hb.add_theme_constant_override("separation", 16); b.add_child(hb); hb.add_child(Blason.Ecusson.new(Blason.B().logo, Blason.coul(), 74.0)); _t(hb, Blason.nom(), 30, Hud.T1, Color.WHITE); _bouton(b, "Nom, emblème et couleur", func(): jv.ouvrir("blason")); b = _carte(v); _t(b, Progression.titre(Progression.palier()), 26, Hud.T1, Hud.OR); _t(b, "%d homme%s au travail" % [_hommes(), "s" if _hommes() > 1 else ""], 20, Hud.T3, Color(1, 1, 1, 0.7))
 	b = _carte(v); _t(b, "Une voiture du gang", 23, Hud.T2, Color.WHITE); _t(b, "Une Dacia Logan sans histoire, garée au coin de la rue." if Progression.acces("equipe") else Progression.manque("equipe"), 19, Hud.T3, Color(1, 1, 1, 0.65)); _bouton(b, "L’appeler", m._fonction, Progression.acces("equipe") and jv.auto == null and jv.piece == null)
 	var q := Ville.quartier(jv.ici().x, jv.ici().z); b = _carte(v); _t(b, "Le commissaire Vasseur", 23, Hud.T2, Color.WHITE); _t(b, Progression.manque("commissaire") if not Progression.acces("commissaire") else ("%s est calme." % q if Empire.chaleur(q) < 10 else "%s : la police y tourne à %d sur 100. Une enveloppe par jour, et il regarde ailleurs." % [q, int(Empire.chaleur(q))]), 19, Hud.T3, Color(1, 1, 1, 0.65))
 	if Progression.acces("commissaire") and Empire.chaleur(q) >= 10: _or(b, "Déjà vu aujourd’hui" if V.arrose == V.jour else "Donner l’enveloppe", Empire.prix_silence(q), func(): m._acheter(Empire.acheter_silence.bind(q)), V.arrose != V.jour)
@@ -134,14 +134,21 @@ func _quartiers(v: Node) -> void:
 		if g: _bouton(b, "Prendre le quartier" if x == "" else x, func(): if Territoire.prendre(q): jv.guide.aller(jv.point(D.k), q); jv.fermer(), x == "")
 		elif x: _bouton(b, x, func(): pass, false)
 		else: _or(b, "Payer les anciens", Territoire.prix(q), func(): m._acheter(Territoire.prendre.bind(q)))
+func _voix(v: Node) -> void:
+	var b := _carte(v); _t(b, "Se parler", 23, Hud.T2, Color.WHITE); _t(b, "En ville, on t’entend de près, puis par la radio quand vous êtes loin.", 18, Hud.T3, Color(1, 1, 1, 0.65)); var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 8); b.add_child(h)
+	for q in [["touche", "Tenir N"], ["ouverte", "Micro ouvert"], ["coupee", "Coupé"]]: _bouton(h, q[1], func(): Reglages.v.voix = q[0]; Reglages.garder(); m.refaire(), true, Color(0.55, 0.42, 0.08) if Reglages.v.voix == q[0] else Color(0.16, 0.36, 0.60))
 func _hommes() -> int: return Empire.POINTS.keys().reduce(func(n, k): return n + int(jv.V.points[k].equipe), 0)
 func _fourgon(v: Node) -> void: _t(v, "Le fourgon blindé Valgarde", 24, Hud.T2, Hud.OR); for x in jv.fourgon.resume(): _bulle(v, x, false)
 func _amis(v: Node) -> void:
 	if Reseau.role == "hote" and Reseau.amis.size() < Reseau.INVITES:
 		var c: Array = Reseau.invitation(); var b := _carte(v, Color(Hud.OR, 0.14)); _t(b, c[1], 20, Hud.T3, Color(1, 1, 1, 0.75)); _t(b, c[0], 40, Hud.T1, Hud.OR)
 		if Reseau.loin.etat != "ouvert": _t(b, Reseau.loin.mot if Reseau.loin.mot else "Un ami est chez lui ? Il lui faut un code Internet.", 19, Hud.T3, Color(1, 1, 1, 0.7)); _bouton(b, "Inviter à distance", Reseau.ouvrir_loin, Reseau.loin.etat != "cherche")
+	_voix(v)
 	for a in Reseau.amis.values():
 		var la: Dictionary = jv.coop.A.get(a.i, {}); var ou := "à la planque" if la.is_empty() else ("dans un bâtiment" if la.dans != -1 else "%s, à %d m" % [Ville.quartier(la.p.x, la.p.z), int(la.p.distance_to(jv.ici()))]); var b := _carte(v); _t(b, a.n, 25, Hud.T2, Reseau.COUL[a.i]); _t(b, ou, 19, Hud.T3, Color(1, 1, 1, 0.7)); var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 8); b.add_child(h)
+		if la and la.dans == 900010:
+			_t(b, "En prison. On peut faire sauter le mur de la cour pendant la promenade (9 h à 11 h 30, 14 h à 18 h) : il aura %d secondes pour passer." % int(Complice.TROU), 19, Hud.T3, Color("ffb8a8")); if jv.complice.charge: _bouton(b, "Aller au mur de la prison", func(): jv.guide.aller(jv.geole.lieu_lancer(1.0), "Le mur de la prison"); jv.fermer())
+			else: _or(b, "Acheter la charge", Complice.CHARGE, func(): m._acheter(jv.complice.acheter), jv.detenu == null)
 		_bouton(h, "Le rejoindre", func(): jv.gps = la.p; jv.coop.suivi = a.i; jv.fermer(), not la.is_empty() and la.dans == -1)
 		for x in [100.0, 1000.0]: _bouton(h, "+ %d €" % int(x), func(): if Reseau.gang.donner(a.i, x): jv.sons.jouer("billets"); m.mot = "%s a reçu %s." % [a.n, Campagne.eur(x)]; m.refaire(), Campagne.C.argent >= x)
 

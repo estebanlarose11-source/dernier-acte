@@ -3,7 +3,7 @@ extends Node
 ## demandent leurs gestes à l'hôte et recopient ce qu'il leur envoie : positions 20 fois par seconde, changements d'état et événements par la voie sûre.
 const PORT := 47664
 const PORTD := 47665
-const VERSION := 20
+const VERSION := 21
 const INVITES := 2
 const COUL := [Color("d9a653"), Color("7fb2ea"), Color("9fd89f")]
 signal trouvees            # la liste des parties ouvertes a changé
@@ -15,6 +15,7 @@ var main: Node
 var jeu                    # la scène en cours (Jeu)
 var rue                    # la ville en cours (VilleReseau), quand on y est
 var gang = GangReseau.new()   # ce que tout le gang partage
+var voix := Voix.new()     # se parler
 var parties := {}          # adresse -> {n, nj, lieu, v, t}
 var ou := {}               # hôte : le lieu où l'on est, pour ceux qui arrivent en cours de route
 var voyage := []           # déplacement demandé, dès que le chargement en cours est fini
@@ -36,7 +37,7 @@ var _essai := 0.0
 var _muette := ""
 
 func _ready() -> void:
-	add_child(gang); _brancher_passage(); process_mode = Node.PROCESS_MODE_ALWAYS; process_priority = -10; Progression.change.connect(func(): _prog = true)
+	add_child(gang); add_child(voix); _brancher_passage(); process_mode = Node.PROCESS_MODE_ALWAYS; process_priority = -10; Progression.change.connect(func(): _prog = true)
 	multiplayer.peer_connected.connect(func(_p): pass); multiplayer.peer_disconnected.connect(_perdu); multiplayer.connected_to_server.connect(_connecte); multiplayer.connection_failed.connect(func(): _rate(_muette)); multiplayer.server_disconnected.connect(func(): if role == "invite": fermer("L’hôte a quitté la partie."))
 func actif() -> bool: return role != ""
 func a_plusieurs() -> bool: return role == "invite" or role == "hote" and not amis.is_empty()

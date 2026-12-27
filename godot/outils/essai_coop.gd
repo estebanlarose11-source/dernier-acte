@@ -171,6 +171,7 @@ func ville(hote_: bool) -> void:
 	if arg("suite") == "2": await bandes_v(jv, hote_); return
 	if arg("suite") == "3": await portiere_v(jv, hote_, o); return
 	if arg("suite") == "4": await bureaux_v(jv, hote_); return
+	if arg("suite") == "5": await complices_v(jv, hote_, o); return
 	if arg("suite"): await ville2(jv, hote_, o); return
 	# les comptes du gang : les deux y touchent en même temps
 	await etape(1)
@@ -220,6 +221,31 @@ func bureaux_v(jv: JeuVille, hote_: bool) -> void:
 	await etape(3)
 	if hote_: for b in L.butins: if b.type == "vol" and b.vol == "codes": jv.prendre(b)
 	await jusqua("les codes sont à tout le gang", func(): return Acces.nb("codes") == 3, 8); await att(1.0); ok("la salle est vidée pour tous", L.butins.any(func(b): return b.type == "vol" and b.vol == "codes" and b.get("pris", false))); jv.sortir(); await att(1.5)
+## la voix, les gestes, se passer quelque chose, le blason, l'évasion
+func complices_v(jv: JeuVille, hote_: bool, o: Vector3) -> void:
+	var C := jv.coop; var X := jv.complice; await etape(1); var P := PackedFloat32Array(); for k in Voix.PAQUET: P.append(0.4 * sin(k * 0.2))
+	ok("un son serré puis ouvert reste le même", absf(Voix._ouvrir(Voix._fermer(0.4)) - 0.4) < 0.02 and absf(Voix._ouvrir(Voix._fermer(-0.05)) + 0.05) < 0.004)
+	jv.poser(o + Vector3(1.4 * Reseau.moi_i, 0, 0), 0.0); await att(1.2); for k in 10: Reseau.voix.envoyer(P); await att(0.04)
+	await jusqua("je l’entends", func(): return Reseau.voix.recus.size() == nb - 1, 6); ok("de près : sa voix, pas la radio", Reseau.voix.gens.values().all(func(g): return not g.radio)); await etape(2)
+	if hote_: ok("je lui serre la main", X.faire("serre"))
+	else: await jusqua("il me serre la main", func(): return jv.j.an == "serre" or X.an == "serre", 6)
+	await etape(3); X.arreter(); await att(0.4); ok("un ami tout près", X.voisin() >= 0)
+	if hote_: X.faire("levemains"); await att(2.0); X.arreter()
+	else: await jusqua("je le vois lever les mains", func(): return C.A[0].f >> 8 == Perso.GESTES.find("levemains") + 1, 6)
+	await etape(4)
+	if hote_: jv.V.sac = {"herbe": {"g": 60.0, "pur": 0.8}}; for i in C.A: ok("je lui passe de l’herbe", X.donner(i, ["drogue", "herbe", "Herbe", 60.0, 10.0], 10.0))
+	else: await jusqua("j’ai reçu l’herbe", func(): return jv.V.sac.has("herbe") and jv.V.sac.herbe.g >= 9.9, 6)
+	if hote_: Blason.changer("Les Frangins", "crane", "Violet"); Territoire.T()["Vieille ville"].merge({"x": 100.0, "a_moi": true}, true)
+	await jusqua("le nom du gang arrive partout", func(): return Blason.nom() == "Les Frangins" and Blason.B().logo == "crane", 8); await jusqua("le drapeau est planté", func(): return X.drapeaux.has("Vieille ville"), 5); await etape(5)
+	# l'évasion
+	if hote_:
+		jv.aller_en_prison(2); await jusqua("je suis en prison", func(): return jv.detenu != null and jv.etat == "pied", 12); jv.V.heure = 10.0; jv.j.poser(jv.detenu.P.o + jv.detenu.P.pts.retour + Vector3(0, 0, 2), 0.0); await etape(6)
+		await jusqua("le mur saute", func(): return not X.breche.is_empty(), 25); var s: float = X.breche.keys()[0]; jv.j.poser(jv.detenu.P.o + Vector3(s * 24.0, 0, 62), 0.0); await att(0.4); var L := []; X.actions_dedans(jv.j.position - jv.detenu.P.o, L); ok("je peux passer", L.size() == 1); X.evader(s); await jusqua("dehors", func(): return jv.detenu == null and jv.etat == "pied", 10); ok("recherché, et libre", jv.V.prison == null and jv.vie.etoiles >= 4, jv.vie.etoiles)
+	else:
+		await etape(6); await jusqua("je le sais en prison", func(): return X.dedans().size() == 1, 10); var z := jv.geole.lieu_lancer(1.0); jv.poser(z, 0.0); Campagne.C.argent = 9000.0; ok("la charge est achetée", X.acheter()); await att(1.0); jv.V.heure = 10.0; var L := []; X.actions(z, L); ok("on peut la poser", L.size() == 1)
+		if Reseau.moi_i == 1: L[0].f.call(); jv.poser(z + Vector3(0, 0, 14), 0.0)
+		await jusqua("le mur saute", func(): return not X.breche.is_empty(), 15); jv.vie.calmer(); await jusqua("il est dehors", func(): return C.A.has(0) and C.A[0].dans == -1 and C.A[0].p.distance_to(z) < 30, 30)
+	await etape(7); jv.vie.calmer()
 func ville2(jv: JeuVille, hote_: bool, o: Vector3) -> void:
 	var C := jv.coop; await etape(1)
 	# cambrioler ensemble

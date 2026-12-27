@@ -131,3 +131,5 @@ Messages coupés à l'envoi : fin de « Braquages », branche « Business, Auto 
 3. **Casino complet** : blackjack, poker, roulette, bar, machines à sous reprises de SpinBet (dépôt `bling-casino`, en lecture seule ; le propriétaire l'a demandé lui-même : seules les images et les règles des machines passent dans ce jeu, rien d'autre n'est mélangé).
 4. **Relief** : l'extérieur de la ville est trop plat ; montagnes et routes de montagne où rouler.
 5. **Tuning** : conduire toutes les voitures du jeu, ajouter des motos, tout modifier (peinture, ailerons, pièces, jantes, moteur) sur voitures et motos.
+6. **Garages et ateliers automobiles** à acheter : ranger ses voitures, les tuner sur place, bien modélisés.
+7. **Intérieurs au choix** à l’achat d’un logement : 5 ou 6 présélections toutes prêtes par logement (choisir en un clic, pas de réglage long), logements de fou quand on est très riche ; tout façonner à sa façon : seul on décide, à plusieurs le gang choisit ensemble.
