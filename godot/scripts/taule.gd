@@ -26,7 +26,7 @@ func _init(p = null) -> void:
 	g.randomize(); if p: P = p
 static func neuve(jours: int) -> Dictionary:
 	var ga := {}; for q in GARS: ga[q[0]] = {"argent": float(q[3]), "humeur": 0.5, "dette": 0.0, "vu": -99.0, "ko": 0.0}
-	return {"reste": jours, "t": 0.0, "rep": 5.0, "tension": 10.0, "soupcon": 10.0, "argent": 120.0, "vrac": {}, "doses": {}, "sachets": 20, "pochons": {}, "caches": {"matelas": {}, "lit": {}, "grille": {}, "chasse": {}}, "poche": {},
+	return {"reste": jours, "t": 0.0, "rep": 5.0 + 5.0 * int(Empire.V().dedans.amis), "tension": 10.0, "soupcon": 10.0, "argent": 120.0, "vrac": {}, "doses": {}, "sachets": 20, "pochons": {}, "caches": {"matelas": {}, "lit": {}, "grille": {}, "chasse": {}}, "poche": {},
 		"colis": null, "fouille": 9.0, "alerte": 0.0, "gars": ga, "racket": 0.0, "gagne": 0.0, "vendu": 0, "tel": false, "cachot": 0.0, "vie": 100.0, "journal": []}
 
 # ───── l'heure et la journée

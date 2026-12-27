@@ -21,7 +21,7 @@ var helice := 0.0
 
 static func charger() -> void:
 	if D: return
-	D = JSON.parse_string(FileAccess.get_file_as_string("res://data/campagne.json")); H = FileAccess.get_file_as_bytes("res://data/campagne_h.bin").to_float32_array()
+	D = JSON.parse_string(FileAccess.get_file_as_string("res://data/campagne.json")); H = FileAccess.get_file_as_bytes("res://data/campagne_h.bin").to_float32_array(); Geole.route()
 	for n in D.routes:
 		var p: Array = D.routes[n].p
 		for i in p.size() - 1: for d in [Vector2.ZERO, Vector2(8, 8), Vector2(-8, 8), Vector2(8, -8), Vector2(-8, -8)]:

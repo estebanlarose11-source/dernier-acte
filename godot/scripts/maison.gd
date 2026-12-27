@@ -168,15 +168,7 @@ func _halle(h: float, sol: Material, m: Material, pl: Material) -> void:
 	_sol(0, 0, W, P, sol, pl, h); for q in [[Vector2(-W / 2, -P / 2), Vector2(W / 2, -P / 2)], [Vector2(-W / 2, P / 2), Vector2(W / 2, P / 2)], [Vector2(-W / 2, -P / 2), Vector2(-W / 2, P / 2)], [Vector2(W / 2, -P / 2), Vector2(W / 2, P / 2)]]: cloison(q[0], q[1], 0, h, m)
 	for i in range(-1, 2): for k in range(-1, 2): if (i + k) % 2 == 0: lampe(Vector3(i * W * 0.32, h - 0.8, k * P * 0.32), Color(1, 0.9, 0.76), 2.2, h + 5.0); b(Vector3(i * W * 0.32, h - 0.3, k * P * 0.32), Vector3(0.9, 0.08, 0.25), lum(Color(1, 0.94, 0.84), 2.0))
 func _bureau() -> void: pass   # les bureaux : voir Locaux
-func _entrepot() -> void:
-	riche = 0; _halle(5.4, mat("beton_sol", Color(0.8, 0.8, 0.8), 0.3), mat("beton", Color(0.75, 0.76, 0.78), 0.3), mat("beton", Color(0.5, 0.5, 0.52), 0.3)); var fe := mat("", Color(0.75, 0.42, 0.12), 1, 0.5, 0.5)
-	for s in [-1.0, 1.0]: for i in 3:
-		var c := Vector3(s * W * 0.31, 0, -P * 0.34 + i * P * 0.26)
-		for y in [0.12, 1.5, 2.9]: b(c + Vector3(0, y, 0), Vector3(1.1, 0.1, 4.2), fe, y < 1); for k in 4: if g.randf() < 0.85: pose(["cardboard_box_01", "wooden_crate_01", "cardboard_box_01"][g.randi() % 3], c + Vector3(g.randf_range(-0.15, 0.15), y + 0.05, -1.6 + k * 1.05), g.randf_range(-0.3, 0.3), 1.4, false)
-		for x in [-0.5, 0.5]: for z in [-2.05, 2.05]: b(c + Vector3(x, 2.1, z), Vector3(0.08, 4.2, 0.08), fe)
-		mur(c + Vector3(0, 1.5, 0), Vector3(1.2, 3, 4.3)); butins.append({"p": c + Vector3(-s * 0.7, 1.2, 0), "n": "Ouvrir les cartons", "obj": [{"produit": 3}, {"baskets": 4}, {"mobile": 2, "casque": 2}, {"bouteille": 5}, {"cartouche": 5}, {"parfum": 5}][g.randi() % 6], "cash": 0.0, "dur": 3.2, "bruit": 7, "type": "tiroir"})
-	pose("hand_truck", Vector3(-1, 0, 3), 0.6); pose("tool_cart", Vector3(1.4, 0, -P / 2 + 1.0), 0); pose("covered_car", Vector3(0, 0, -P * 0.22), 0.1); for i in 3: pose("barrel_03", Vector3(W / 2 - 0.7, 0, P / 2 - 1.2 - i * 0.8), i)
-	_coffre(Vector3(-W / 2 + 0.5, 0, P / 2 - 1.2), PI / 2)
+func _entrepot() -> void: Hangar.batir(self)   # cinq métiers
 func _boutique() -> void:
 	_halle(3.0, mat("parquet", Color(0.85, 0.8, 0.75), 0.45, 0.5), mat("platre", Color(0.88, 0.84, 0.76), 0.4), mat("plafond", Color.WHITE, 0.3)); var bo := mat("bois", Color(0.6, 0.45, 0.33), 0.6)
 	b(Vector3(W * 0.2, 0.5, -P * 0.18), Vector3(2.6, 1.0, 0.6), bo, true); b(Vector3(W * 0.2, 1.02, -P * 0.18), Vector3(2.7, 0.05, 0.7), mat("marbre", Color.WHITE, 0.6, 0.2)); b(Vector3(W * 0.2 + 0.7, 1.16, -P * 0.18), Vector3(0.38, 0.22, 0.4), mat("", Color(0.14, 0.14, 0.16), 1, 0.4)); butins.append({"p": Vector3(W * 0.2 + 0.7, 1.1, -P * 0.18), "n": "Forcer la caisse", "obj": {}, "cash": float(int(g.randf_range(12, 60)) * 10), "dur": 3.5, "bruit": 14, "type": "coffre_petit"})

@@ -80,7 +80,7 @@ func _draw() -> void:
 	if jv.vie.prise > 0 and jv.piece == null: _tx(T1, W / 2, H * 0.36, "Ils vont t’arrêter", 46, Hud.ROUGE.lightened(0.2), 1); _barre(W / 2 - 170, H * 0.36 + 18, 340, 9, jv.vie.prise, Hud.ROUGE)
 	# l'action sous la main, et la voiture
 	var yy := H * 0.66; if jv.sorties.jauge: _aiguille(W / 2 - 220, H * 0.56, jv.sorties.jauge)
-	if jv.piece == null and jv.auto == null and jv.sorties.vu() > 0.05: _tx(T2, W / 2, H * 0.30, "Un gardien regarde vers toi", 24, Hud.IVOIRE, 1); _barre(W / 2 - 110, H * 0.30 + 12, 220, 7, jv.sorties.vu(), Hud.ROUGE)
+	if jv.piece == null and jv.auto == null and jv.sorties.vu() > 0.05: _tx(T2, W / 2, H * 0.30, "Le mirador t’éclaire" if jv.geole.soupcon > 0.05 else "Un gardien regarde vers toi", 24, Hud.IVOIRE, 1); _barre(W / 2 - 110, H * 0.30 + 12, 220, 7, jv.sorties.vu(), Hud.ROUGE)
 	if jv.act: var tx: String = jv.act.t; _touche(W / 2, yy, "E", tx, jv.tenu / jv.act.dur if jv.act.dur > 0 else 0.0); yy += 56
 	if jv.auto == null and jv.piece == null and jv.passe < 0 and jv.bord >= 0: _touche(W / 2, yy, "F", "Monter avec " + jv.coop.nom(jv.bord), 0.0)
 	elif jv.auto == null and jv.piece == null and jv.passe < 0 and is_instance_valid(jv.cible) and jv.cible and jv.cible.modele != "police": _touche(W / 2, yy, "F", ("Monter : " if jv.a_soi(jv.cible) else "Voler : ") + Auto.CAT[jv.cible.modele][0], jv.vole / jv.duree_serrure(jv.cible) if jv.vole > 0 else 0.0)

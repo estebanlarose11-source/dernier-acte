@@ -22,6 +22,7 @@ var passe := -1                  # l'ami qui conduit, quand on est son passager
 var a_terre := false             # à terre, un ami peut encore venir
 var menu: MenuVille
 var sons := Sons.new()
+var geole: Geole                # la prison vue de dehors
 var camA := Camera3D.new()
 var monde: WorldEnvironment
 var auto: Auto                  # la voiture conduite
@@ -65,7 +66,7 @@ func _init(x := {}) -> void: _x = x
 var _x := {}
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE; V = Empire.V(); add_child(sons); Maison.charger()
-	ville = Ville.new(); ville.heure = V.heure; ville.jour = int(V.jour); add_child(ville); dehors = Dehors.new(ville); ville.add_child(dehors); vie = Vie.new(ville); add_child(vie); vie.evt.connect(_evt); armes = ArmesVille.new(self); add_child(armes); add_child(bureaux); j.decor = armes; vie.decor = armes; fourgon = Fourgon.new(self); add_child(fourgon); bagarre = Bagarre.new(self); add_child(bagarre); vie.bagarre = bagarre; gangs = Gangs.new(self); add_child(gangs); vie.gangs = gangs; nuit = Nuit.new(self); add_child(nuit); portiere = Portiere.new(self); add_child(portiere); sorties = Sorties.new(self); add_child(sorties); vie.sorties = sorties; foyer = Foyer.new(self); add_child(foyer); coop = VilleReseau.new(self); add_child(coop); Reseau.rue = coop
+	ville = Ville.new(); ville.heure = V.heure; ville.jour = int(V.jour); add_child(ville); dehors = Dehors.new(ville); ville.add_child(dehors); geole = Geole.new(); geole.jv = self; ville.add_child(geole); vie = Vie.new(ville); add_child(vie); vie.evt.connect(_evt); armes = ArmesVille.new(self); add_child(armes); add_child(bureaux); j.decor = armes; vie.decor = armes; fourgon = Fourgon.new(self); add_child(fourgon); bagarre = Bagarre.new(self); add_child(bagarre); vie.bagarre = bagarre; gangs = Gangs.new(self); add_child(gangs); vie.gangs = gangs; nuit = Nuit.new(self); add_child(nuit); portiere = Portiere.new(self); add_child(portiere); sorties = Sorties.new(self); add_child(sorties); vie.sorties = sorties; foyer = Foyer.new(self); add_child(foyer); coop = VilleReseau.new(self); add_child(coop); Reseau.rue = coop
 	for w in ville.find_children("*", "WorldEnvironment", true, false): monde = w
 	for o in ville.bats: var k := Vector2i(int(floor(o.porte.x / 40.0)), int(floor(o.porte.z / 40.0))); _grille.get_or_add(k, []).append(o)
 	add_child(j); j.sol = _sol; j.tiers = Reglages.v.get("tiers_ville", true); habit(); j.pied.connect(func(c): sons.jouer("pas_beton" if piece == null or piece is Prison else "pas_marbre", null, 3 if c else -4))
@@ -156,7 +157,7 @@ func _process(dt: float) -> void:
 	elif passe >= 0: var a := coop.auto_de(passe); if a: _camera(dt, a)
 	armes.pas(dt); portiere.pas(dt)
 	if not fige:
-		fourgon.pas(dt); gangs.pas(dt); nuit.pas(dt); sorties.pas(dt); if piece == null: bagarre.pas(dt)
+		fourgon.pas(dt); gangs.pas(dt); nuit.pas(dt); sorties.pas(dt); geole.pas(dt); if piece == null: bagarre.pas(dt)
 	_ambiance(dt); _tg += dt; if _tg > 45.0: _tg = 0.0; garder()
 func _temps(dt: float) -> void:
 	var dh := dt * 24.0 / JOUR * vite; var dp := dt * 0.021 * vite
@@ -363,7 +364,7 @@ func actions() -> Array:
 		elif q and q.has("clan"): pass   # on ne braque pas une bande
 		elif q: q.mains = 2.5; if not q.get("vide", false): L.append(_a("passant", "Prendre son portefeuille", 0.1, 0.7, depouiller.bind(q)))
 	else: bagarre.actions(L); gangs.actions(p, L)
-	L.append_array(fourgon.actions(p)); sorties.dehors(p, L); nuit.action_porte(p, L)
+	L.append_array(fourgon.actions(p)); sorties.dehors(p, L); geole.actions(p, L); nuit.action_porte(p, L)
 	for i in dehors.caisses.size(): var c: Array = dehors.caisses[i]; if c[1].distance_to(p) < 2.2 and not V.vides.has("caisse%d" % i): L.append(_a("caisse", "Charger la caisse : %s" % Empire.DROGUES[c[2]].n.to_lower(), c[1].distance_to(p), 2.2, prendre_caisse.bind(i)))
 	return L
 static func _a(id: String, t: String, d: float, dur: float, f: Callable) -> Dictionary: return {"id": id, "t": t, "d": d, "dur": dur, "f": f}
@@ -407,10 +408,12 @@ const GENRES := {"appart": "un appartement", "maison": "une maison", "villa": "u
 func _cambriolable(o: Dictionary) -> bool: return o.get("lieu", "") == "" and not o.has("salle")
 func reperer(o: Dictionary) -> void:
 	var M := Locaux.creer(o, ville.nuit); var r := {"fin": int(V.jour) + 3, "al": M.alarme, "ri": M.riche, "co": M.butins.any(func(b): return b.type == "coffre"), "jo": _dort(o, M, false).size(), "nu": _dort(o, M, true).size()}; M.free(); if o.genre == "bureau": r.bo = o.boite; r.jo = 7; r.nu = 1
+	if o.genre == "entrepot": r.ha = Hangar.sorte(o)
 	V.reperes[str(o.id)] = r
 	for k in V.reperes.keys(): if V.jour >= int(V.reperes[k].fin): V.reperes.erase(k)
 	sons.jouer("ok"); hud.carte(["Modeste", "Des gens aisés", "Une fortune"][r.ri], "Une alarme" if r.al else "Pas d’alarme", _fiche(r) + ". Tu connais les lieux : porte plus rapide pendant trois jours")
 static func _fiche(r: Dictionary) -> String:
+	if r.has("ha"): return Hangar.N[r.ha] + ". Personne ne dort là" + (", un coffre-fort" if r.co else "")
 	if r.has("bo"): return Acces.BOITES[r.bo].n + " : ouvert de 8 h à 19 h, un gardien la nuit" + (", un coffre-fort" if r.co else "")
 	var m: String = "Personne ne dort là" if r.jo + r.nu == 0 else "Occupants : %d le jour, %d la nuit" % [r.jo, r.nu]
 	return m + (", un coffre-fort" if r.co else "")
@@ -740,7 +743,7 @@ func _entrer_taule() -> void:
 ## dehors, tout de suite : la planque, l'argent et les voitures n'ont pas bougé
 func liberer(paye: bool) -> void:
 	if paye: var x := Empire.honoraires(); if not Empire.payer(x, false, "sale"): dire("Maître Ferrand veut être payé d’abord : %s" % Campagne.eur(x), "bad"); return
-	Empire.sale(V.prison.argent); V.prison = null; noir(func(): detenu.queue_free(); detenu = null; _dehors(ville.lieux.avocat); habit(); hud.carte("Libre", Empire.jour_nom().capitalize() + ", " + heure_txt(), "Ta planque et tes voitures t’attendent"); garder(), 0.7)
+	Empire.sale(V.prison.argent); V.prison = null; noir(func(): detenu.queue_free(); detenu = null; _dehors(geole.porte()); habit(); hud.carte("Libre", Empire.jour_nom().capitalize() + ", " + heure_txt(), "La ville est à l’est. Un taxi peut venir te chercher : T, téléphone"); garder(), 0.7)
 func quitter() -> void: garder(); Reseau.fermer(); get_tree().paused = false; voyage.emit("planque", "titre", {})
 func _exit_tree() -> void:
 	fourgon.confier(true); if Reseau.rue == coop: Reseau.rue = null

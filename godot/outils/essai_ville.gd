@@ -1,7 +1,7 @@
 extends Node
 ## Le quartier test joué tout seul : --essaiville (contrôles, sans image) ou --jeuville=rue,volant,… --sortie=dossier (captures).
 var main: Node
-const INT := ["villa", "maison", "appart", "club", "techno", "velvet", "docks", "epaves", "vip", "descente", "danser", "bar", "cellule", "cour", "nef", "vente", "chezmoi", "stock", "repas", "coupe", "banc", "sac", "bureau", "bureaujour", "plateau", "relais", "acces", "zinc", "billard", "flech", "vol", "soin", "chemist"]
+const INT := ["villa", "maison", "appart", "club", "techno", "velvet", "docks", "epaves", "vip", "descente", "danser", "bar", "cellule", "cour", "nef", "vente", "chezmoi", "stock", "repas", "coupe", "banc", "sac", "bureau", "bureaujour", "plateau", "relais", "acces", "zinc", "billard", "flech", "vol", "soin", "chemist", "geole", "geolenuit", "geolemur", "geolehaut"]
 var jv: JeuVille
 var bon := 0
 var rate := 0
@@ -38,7 +38,7 @@ func _ready() -> void:
 	else: await _essai()
 	get_tree().quit(1 if rate else 0)
 func _essai() -> void:
-	for q in [["rue", _marche], ["police", _police], ["prison", _prison], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins]]:
+	for q in [["rue", _marche], ["police", _police], ["prison", _prison], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars]]:
 		if part in ["", q[0]]: seed(5); await neuf({"ou": "planque", "V": {"heure": 15.0}}); await q[1].call()
 	print("BILAN ville : %d bons, %d ratés" % [bon, rate])
 func _marche() -> void:
@@ -105,6 +105,26 @@ func _armes() -> void:
 		await get_tree().process_frame
 	A.gachette = false; A.vise_ = false; v(jv.vie.tombes.size() > 0, "agents à terre : %d (%d images)" % [jv.vie.tombes.size(), n]); v(jv.vie.etoiles >= 4, "%d étoiles" % jv.vie.etoiles)
 	A.reste()[0] = 0; A.reste()[1] = 20; jv.touche(KEY_R); await att(3.0); v(A.reste()[0] > 0, "recharger : %d / %d" % A.reste()); jv.touche(KEY_1); await att(0.2); v(not A.sortie and jv.j.cam.current, "ranger son arme"); jv.vie.calmer(); jv.touche(KEY_1); var a := Auto.new("logan"); jv.add_child(a); a.volee = true; a.poser(jv.j.position, 0); jv.monter(a); await att(0.2); v(not A.sortie and jv.camA.current, "rangée en montant en voiture")
+func _hangars() -> void:
+	var K := {}; for o in jv.ville.bats: if o.genre == "entrepot" and o.get("lieu", "") == "": K.get_or_add(Hangar.sorte(o), []).append(o)
+	print("ville : hangars ", K.keys().map(func(k): return "%s %d" % [k, K[k].size()])); v(K.size() == 5, "cinq sortes de hangars"); jv.vie.dens = 0.0
+	for k in K:
+		var o: Dictionary = K[k][0]; jv.vie.calmer(); jv.V.butin = {}; jv.entrer_maison(o); await att(0.2); var M: Maison = jv.piece; var A := {}; var F := [Vector2i(0, int((M.P / 2 - 1.1) / 0.3))]; A[F[0]] = 1; var sh := CapsuleShape3D.new(); sh.radius = 0.28; sh.height = 1.5; var q0 := PhysicsShapeQueryParameters3D.new(); q0.shape = sh; q0.collision_mask = 1; var sp := M.get_world_3d().direct_space_state
+		while F:
+			var c: Vector2i = F.pop_back()
+			for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var z: Vector2i = c + d; if A.has(z) or absf(z.x * 0.3) > M.W / 2 or absf(z.y * 0.3) > M.P / 2: continue
+				q0.transform = Transform3D(Basis.IDENTITY, M.o + Vector3(z.x * 0.3, 0.95, z.y * 0.3)); if sp.intersect_shape(q0, 1).is_empty(): A[z] = 1; F.append(z)
+		var bien := 0; var rat := []
+		for b in M.butins: if A.keys().any(func(z): return Vector2(z.x * 0.3 - b.p.x, z.y * 0.3 - b.p.z).length() < 1.45): bien += 1
+		else: rat.append(b.n)
+		v(rat.is_empty() and bien >= 3, "%s : %d cachettes à portée %s" % [Hangar.N[k], bien, rat]); jv._dehors(jv.bat); await att(0.1)
+	# la prison, dehors
+	var G: Geole = jv.geole; var S := Dehors.route(G.o.x - 80.0, G.o.z, 20.0); v(not S.is_empty() and S[2] == "prison", "une route mène à la prison"); jv.vie.calmer(); Campagne.C.argent = 1000.0; jv.V.heure = 12.0; jv.poser(G.porte().porte + Vector3(-1, 0, 0), 0); await att(0.2)
+	v(await faire("parloir") and Campagne.C.argent == 1000.0 - Geole.MANDAT and int(jv.V.dedans.amis) == 1, "déposer un mandat"); v(Taule.neuve(3).rep > 5.0, "respecté dès l’arrivée"); await faire("parloir"); v(Campagne.C.argent == 1000.0 - Geole.MANDAT, "un seul mandat par jour")
+	jv.V.sac = {"herbe": {"g": 30.0, "pur": 0.6}}; jv.poser(G.lieu_lancer(-1.0), 0); await att(0.2); seed(3); var m: float = Campagne.C.argent; v(await faire("lancer") and Campagne.C.argent > m and jv.V.sac.herbe.g == 10.0, "lancer un colis : %d €" % int(Campagne.C.argent - m)); m = Campagne.C.argent; await faire("lancer"); v(Campagne.C.argent == m, "il faut attendre avant le suivant")
+	jv.V.heure = 23.0; jv.vie.calmer(); v(await fin(func(): return jv.vie.etoiles >= 2, 3000), "resté sous la lumière : la police"); jv.vie.calmer()
+	jv.aller_en_prison(1); await att(0.2); Campagne.C.argent = 90000.0; jv.liberer(true); await att(0.2); v(jv.piece == null and jv.j.position.distance_to(G.porte().porte) < 4.0, "libéré devant la prison")
 func _magasins() -> void:
 	var V: Dictionary = jv.V; var o: Sorties = jv.sorties; jv.vie.calmer(); jv.vie.dens = 0.0; V.heure = 15.0; jv.ville.regler_heure(15.0); Campagne.C.argent = 3000.0; var K := {}; var pres := {}; var pl: Vector3 = jv.ville.lieux.planque.porte
 	for b in jv.ville.magasins: K[b.salle] = K.get(b.salle, 0) + 1; pres[b.salle] = minf(pres.get(b.salle, 1e9), b.porte.distance_to(pl))
@@ -458,7 +478,7 @@ func _cartel() -> void:
 # ───── captures
 var _fige_bagarre := {}
 func _vue(n: String) -> void:
-	var h: float = {"nuit": 23.6, "file": 23.7, "club": 23.8, "techno": 1.0, "cellule": 15.0, "cour": 15.0, "blinde": 10.0, "blindear": 11.0, "blindepris": 15.0, "bureau": 2.0, "plateau": 2.0, "relais": 2.0, "bureaujour": 11.0, "zinc": 21.0, "billard": 21.0, "flech": 21.0, "chemist": 3.0}.get(n, 16.5); var x: Dictionary = {"V": {"heure": h, "vu": {"rue": 1, "volant": 1, "maison": 1, "taule": 1, "bureaux": 1, "oreille": 1}}}; seed(4)
+	var h: float = {"nuit": 23.6, "file": 23.7, "club": 23.8, "techno": 1.0, "cellule": 15.0, "cour": 15.0, "blinde": 10.0, "blindear": 11.0, "blindepris": 15.0, "bureau": 2.0, "plateau": 2.0, "relais": 2.0, "bureaujour": 11.0, "zinc": 21.0, "billard": 21.0, "flech": 21.0, "chemist": 3.0, "geolenuit": 22.6, "geolemur": 22.6, "geolehaut": 18.6}.get(n, 16.5); var x: Dictionary = {"V": {"heure": h, "vu": {"rue": 1, "volant": 1, "maison": 1, "taule": 1, "bureaux": 1, "oreille": 1}}}; seed(4)
 	match n:
 		"rue": x.ou = "bijouterie"
 		"volant", "police", "poursuite", "vitesse", "nuit", "blinde", "blindear", "blindepris", "ronde", "observer", "atelier", "cartechaude", "twingo", "foule", "bagarre", "poings", "skate", "tir", "coin_bande", "coin_feu", "attaque", "suivi", "rdv", "clan", "cartel", "protege", "drive", "drivevise", "riposte", "crevee": x.ou = "planque"
@@ -507,6 +527,11 @@ func _vue(n: String) -> void:
 		"file": var q: Array = jv.place_de("neon"); jv.poser(q[0] + (jv.ville.lieux.neon.dir as Vector3) * 5.0, q[1] + PI + 0.5)
 		"club", "techno", "velvet", "docks", "epaves", "vip", "descente", "danser", "bar": jv.bat = jv.ville.lieux.neon; _soiree(n)
 		"acces": jv.V.acces = {"codes": 3, "dossiers": 1, "freq": 1}; jv.V.chantages = {"credit": {"x": 4400.0, "jour": 4, "fois": 3, "ras": 0.0}}; jv.ouvrir("acces"); await att(0.4)
+		"geole", "geolenuit", "geolemur", "geolehaut":
+			var G: Geole = jv.geole; jv.poser(G.monde(Vector3(-9.0, 0, G.Z + 17.0)), PI / 2 + 0.28); jv.hud.carton.t = 0.0
+			if n == "geolemur": jv.poser(G.lieu_lancer(1.0) + Vector3(0, 0, 0), 0); jv.j.lacet = 0.6; G.t = 0.0; for i in 200: G.t += 0.1; if absf(G.balaye(1.0) - 34.0) < 2.0: break
+			if n == "geolehaut": jv.hud.affiche = false; var c := Camera3D.new(); jv.add_child(c); c.far = 2600; c.global_position = G.monde(Vector3(74, 42, 108)); c.look_at(G.monde(Vector3(0, 2, 0))); jv.set_meta("camx", c)
+			await att(0.6); if jv.has_meta("camx"): jv.get_meta("camx").make_current()
 		"zinc", "billard", "flech", "vol", "soin", "chemist":
 			var t: String = {"vol": "s_market", "soin": "s_pharma", "chemist": "s_pharma"}.get(n, "s_bar"); var o: Sorties = jv.sorties; jv.V.vu.rayons = 1; Campagne.C.argent = 900.0; o._entree_magasin(jv.ville.magasins.filter(func(b): return b.salle == t)[1 if n == "flech" else 0], n == "chemist"); var S: Magasin = jv.piece; jv.hud.carton.t = 0.0; await att(0.4)
 			match n:

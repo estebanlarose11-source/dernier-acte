@@ -476,7 +476,7 @@ func _guetter(q: Dictionary, dt: float) -> void:
 	if P.vu <= 0: P.erase("dit")
 	if P.vu >= 1.0: P.vu = 0.0; jv.bagarre.bulle(q, "« Arrêtez ! J’appelle la police ! »"); jv.vie.chercher(2); jv.dire("Un gardien du port t’a vu", "bad")
 func vu() -> float:
-	var m := 0.0; for q in jv.vie.gens: if q.has("poste"): m = maxf(m, q.poste.vu)
+	var m := jv.geole.soupcon; for q in jv.vie.gens: if q.has("poste"): m = maxf(m, q.poste.vu)
 	return m
 
 # ───── chaque image
