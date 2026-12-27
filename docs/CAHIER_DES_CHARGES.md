@@ -89,7 +89,7 @@ Messages coupés à l'envoi : fin de « Braquages », branche « Business, Auto 
 | Carrossier (plaques, couleurs), désossage, fourrière | ✅ chez Mirko : plaques signalées et changées, démontage en pièces, moteur préparé, fourrière à payer (`jeu_ville.gd` `_plaques`, `demonter`, `_fourriere`) ; fourrière en 3D (`places.gd`), payer ou reprendre sa voiture la nuit |
 | Port : quai, cargo, grues, conteneurs à forcer, gardiens la nuit, départs de marchandise par bateau | ✅ `places.gd`, `sorties.gd` |
 | Hangars et friches de la zone industrielle | 🟡 façades cambriolables ; intérieurs propres à faire |
-| Lounges VIP | 🟡 espace VIP du Néon |
+| Lounges VIP | ✅ carrés VIP du Néon et du Velvet (bouteille, ventes en gros), `nuit.gd` |
 | Passants : plus nombreux (30 à 60 autour du joueur), certains discutent ou téléphonent ; on peut leur parler, les embrouiller, leur faire les poches, les frapper, les assommer ; selon leur caractère ils fuient, appellent la police ou se battent, et d’autres s’en mêlent | ✅ |
 | Première voiture : Renault Twingo 2, offerte, garée devant la planque | ✅ |
 | Voler une voiture : rapide (moins d’une seconde pour une petite voiture) ; le conducteur chassé peut se battre ou appeler la police | ✅ |
