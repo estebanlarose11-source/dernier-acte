@@ -34,6 +34,7 @@ var cloue := false          # occupé sur place (une machine, une chaise)
 var hausse := 0.0           # sur un banc, un tapis : au-dessus du sol
 var oeil := 0.0             # hauteur des yeux imposée (assis, couché)
 var lev := 0.0              # la barre, de 0 à 1
+var pare := false           # les bras devant le visage
 var garde := 0.0            # les poings restent levés un moment après un coup
 var _coup := 0.0
 var _main := 0
@@ -54,7 +55,7 @@ func avant() -> Vector3: return Vector3(sin(lacet), 0, cos(lacet))
 func bouger(dt: float) -> void:
 	terre = maxf(0, terre - dt); var v := bouge.limit_length(1) if terre <= 0 and an == "" and not cloue else Vector2.ZERO; if souffle <= 0.01: _creve = true
 	elif souffle > 0.3: _creve = false
-	var fonce := court and not bas and not vise and v.y > -0.2 and v != Vector2.ZERO and not _creve; souffle = clampf(souffle + (-dt / (15.0 * forme) if fonce else dt / (7.0 if mv < 0.5 else 11.0)), 0, 1); var vm := (1.7 if bas or vise else (5.7 if fonce else 3.1)) * charge; var f := avant(); var r := Vector3(-f.z, 0, f.x)
+	var fonce := court and not bas and not vise and not pare and v.y > -0.2 and v != Vector2.ZERO and not _creve; souffle = clampf(souffle + (-dt / (15.0 * forme) if fonce else dt / (7.0 if mv < 0.5 else 11.0)), 0, 1); var vm := (1.7 if bas or vise or pare else (5.7 if fonce else 3.1)) * charge; var f := avant(); var r := Vector3(-f.z, 0, f.x)
 	velocity = velocity.lerp((f * v.y + r * v.x) * vm, 1 - exp(-dt * 11)); velocity.y = 0; position.y = y; move_and_slide()
 	var s: float = sol.call(position.x, y, position.z) if sol.is_valid() else 0.0
 	if s < y - 0.7: vy += 12.0 * dt; y = maxf(s, y - vy * dt)
@@ -65,13 +66,13 @@ func bouger(dt: float) -> void:
 	elif mv > 0.35: cap = lerp_angle(cap, atan2(velocity.x, velocity.z), 1 - exp(-dt * 12))
 func image(dt: float) -> void:
 	var a := "lie" if terre > 0 else (an if an else ("crouch" if bas and mv < 0.2 else "idle"))
-	garde = maxf(0, garde - dt); _coup = maxf(0, _coup - dt); var boxe := garde > 0 and terre <= 0 and an == "" and arme == ""; if boxe: a = "boxe"
+	garde = maxf(0.2 if pare else 0.0, garde - dt); _coup = maxf(0, _coup - dt); var boxe := garde > 0 and terre <= 0 and an == "" and arme == ""; if boxe: a = "boxe"
 	if corps:
-		corps.visible = tiers or boxe; if boxe or _tete: _tete = boxe and not tiers; corps.sq.set_bone_pose_scale(corps.os.Head, Vector3.ONE * (0.01 if _tete else 1.0))
+		corps.visible = tiers or boxe or an in ["traction", "pompes"]; if corps.visible and not tiers or _tete: _tete = corps.visible and not tiers; corps.sq.set_bone_pose_scale(corps.os.Head, Vector3.ONE * (0.01 if _tete else 1.0))
 		if arme: corps.armer(decor, arme)
 		if joue and arme and terre <= 0 and an == "" and not (bas and mv < 0.2): a = "aim"
 		var av := Vector3.ZERO if tiers else avant() * -0.10   # par les yeux : le corps un peu en arrière, sans tête, on voit ses poings
-		if corps.visible: corps.vivre({"x": position.x + av.x, "y": y + hausse + (0.0 if tiers else 0.02), "z": position.z + av.z, "yaw": cap, "an": "" if a == "tapis" else a, "mv": 3.4 if an == "tapis" else mv, "lev": lev, "arme": arme, "pit": pitch, "coup": 1.0 - absf(_coup / 0.36 * 2.0 - 1.0) if _coup > 0 else 0.0, "main": _main}, dt, false)
+		if corps.visible: corps.vivre({"x": position.x + av.x, "y": y + hausse + (0.0 if tiers else 0.02), "z": position.z + av.z, "yaw": cap, "an": "" if a == "tapis" else a, "mv": 3.4 if an == "tapis" else mv, "lev": lev, "arme": arme, "pit": pitch, "coup": 1.0 - absf(_coup / 0.36 * 2.0 - 1.0) if _coup > 0 else 0.0, "main": _main, "pare": 1.0 if pare else 0.0}, dt, false)
 	haut += ((0.4 if terre > 0 else (oeil if oeil > 0 else (1.15 if bas else 1.62))) - haut) * minf(1, dt * 9); var o := position + Vector3(0, haut, 0); var b := Basis(Vector3.UP, lacet + PI) * Basis(Vector3.RIGHT, pitch)
 	if tiers:
 		var e := o + b * Vector3(0.42, 0.18, 0); var z := e + b * Vector3(0, 0.05, recul); var q := PhysicsRayQueryParameters3D.create(o, z, 17); var m := get_world_3d().direct_space_state.intersect_ray(q) if is_inside_tree() else {}; o = z if m.is_empty() else o.lerp(m.position, 0.9)

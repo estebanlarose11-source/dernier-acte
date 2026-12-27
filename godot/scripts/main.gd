@@ -21,6 +21,7 @@ func _ready() -> void:
 	if arg.call("--inventaire="): add_child(load("res://outils/inventaire.gd").new()); return
 	if arg.call("--robot="): Carte.charger("banque"); Carte.construire_murs(self); add_child(load("res://outils/robot.gd").new()); return
 	if arg.call("--valeurs"): add_child(load("res://outils/valeurs.gd").new()); return
+	if arg.call("--mains="): add_child(load("/tmp/plan.gd" if "--mains=plan" in OS.get_cmdline_user_args() else "res://outils/mains.gd").new()); return
 	if arg.call("--braqueur="): add_child(load("res://outils/braqueur.gd").new()); return
 	_carton()
 	if "--parcours" in OS.get_cmdline_user_args(): Campagne.essai = true; add_child(load("res://outils/parcours.gd").new(self)); return

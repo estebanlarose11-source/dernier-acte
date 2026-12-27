@@ -1,7 +1,7 @@
 extends Node
 ## Le quartier test joué tout seul : --essaiville (contrôles, sans image) ou --jeuville=rue,volant,… --sortie=dossier (captures).
 var main: Node
-const INT := ["villa", "maison", "appart", "club", "techno", "velvet", "docks", "epaves", "vip", "descente", "danser", "bar", "cellule", "cour", "nef", "vente", "chezmoi", "stock", "repas", "coupe", "banc", "sac", "bureau", "bureaujour", "plateau", "relais", "acces", "zinc", "billard", "flech", "vol", "soin", "chemist", "geole", "geolenuit", "geolemur", "geolehaut"]
+const INT := ["rixe", "courmuscu", "table", "couloir", "villa", "maison", "appart", "club", "techno", "velvet", "docks", "epaves", "vip", "descente", "danser", "bar", "cellule", "cour", "nef", "vente", "chezmoi", "stock", "repas", "coupe", "banc", "sac", "bureau", "bureaujour", "plateau", "relais", "acces", "zinc", "billard", "flech", "vol", "soin", "chemist", "geole", "geolenuit", "geolemur", "geolehaut"]
 var jv: JeuVille
 var bon := 0
 var rate := 0
@@ -38,7 +38,7 @@ func _ready() -> void:
 	else: await _essai()
 	get_tree().quit(1 if rate else 0)
 func _essai() -> void:
-	for q in [["rue", _marche], ["police", _police], ["prison", _prison], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans]]:
+	for q in [["rue", _marche], ["police", _police], ["prison", _prison], ["taule", _taule], ["vols", _vols], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans]]:
 		if part in ["", q[0]]: seed(5); await neuf({"ou": "planque", "V": {"heure": 15.0}}); await q[1].call()
 	print("BILAN ville : %d bons, %d ratés" % [bon, rate])
 func _marche() -> void:
@@ -69,9 +69,59 @@ func _prison() -> void:
 	T.P.sachets = 40; v(await faire("emb"), "emballer"); while T.P.vrac: jv.detenu._balance(T.P.vrac.keys()[0]); jv.detenu.jauge.a = jv.detenu.jauge.z; jv.detenu._pese()
 	while T.P.doses and T.P.sachets > 0: T.emballer(T.P.doses.keys()[0])
 	T.P.doses = {}; va.call("table"); v(await faire("poche"), "mettre en poche : %d" % Taule.nb(T.P.poche)); jv.V.heure = 15.0; await att(0.3); var c := 0; var arg: float = T.P.argent
-	for k in jv.detenu.gars: var g: Dictionary = jv.detenu.gars[k]; jv.j.poser(P.o + Vector3(g.x, g.y, g.z + 1.0), 0); if action("g_").is_valid(): c += 1; var o = T.veut(k); if o.has("d"): T.vendre(k, o, 1.0)
+	for k in jv.detenu.gars: var g: Dictionary = jv.detenu.gars[k]; jv.j.poser(P.o + Vector3(g.x, g.y, g.z + 1.0), 0); await att(0.1); if action("g_").is_valid(): c += 1; var o = T.veut(k); if o.has("d"): T.vendre(k, o, 1.0)
 	v(c >= 5, "parler aux détenus (%d)" % c); v(T.P.argent > arg, "vendre en prison : %d €" % int(T.P.argent - arg)); jv.j.poser(P.o + Vector3(18.2, 0, 0), 0); v(await faire("cour"), "sortir dans la cour"); v(jv.detenu.en_cour(), "dans la cour"); v(await faire("retour") and not jv.detenu.en_cour(), "rentrer")
 	va.call("matelas"); T.P.pochons = {"herbe": {"n": 6, "pur": 0.6}} if T.P.pochons.is_empty() else T.P.pochons; v(await faire("c_"), "cacher sous le matelas"); va.call("dormir"); v(await faire("dormir"), "dormir"); jv.ouvrir("telephone"); v(jv.menu.racine.get_child_count() > 2, "appeler l’avocat depuis la prison"); Campagne.C.argent = 50000; jv.liberer(true); await att(0.2); v(jv.V.prison == null and jv.piece == null and jv.detenu == null, "dehors aussitôt payé")
+## la prison en grand : la cour, les activités, et surtout se battre
+func _taule() -> void:
+	jv.aller_en_prison(2); await att(0.6); var D: Detenu = jv.detenu; var P: Prison = D.P; var T := D.T; v(D.gars.size() >= 28 and P.portes.size() >= 28 and Prison.N * 2 * Prison.NIV == 84, "%d détenus, 84 cellules dont %d ouvertes" % [D.gars.size(), P.portes.size()])
+	jv.V.heure = 10.0; await att(0.5); var y := func(p: Vector3, y0: float) -> float: return P.sol(p.x, p.z, y0)
+	var h := 0.0; for i in 40: h = y.call(Vector3(9.0 + i * 0.2, 0, -1.8), h)
+	v(absf(h - Prison.ET) < 0.1, "premier étage par l’escalier"); for i in 45: h = y.call(Vector3(16.8 - i * 0.2, 0, 1.8), h)
+	v(absf(h - Prison.ET * 2) < 0.1, "deuxième étage : %.1f m" % h); v(Taule.GARS.all(func(k): return k[5] in P.portes), "chacun sa porte")
+	jv.j.poser(P.o + Vector3(18.2, 0, 0), 0); v(await faire("cour"), "la cour le matin"); jv.j.poser(P.o + Vector3(0, 0, 60), 0); await att(14.0); var L: Array = D.gars.values().filter(func(q): return Prison.zone(D.lieu(q)) == "cour"); v(L.size() >= 18, "%d détenus dans la cour, dont %d occupés" % [L.size(), L.filter(func(q): return q.an != "").size()])
+	jv.V.sport = {"jour": -1, "force": -1, "cardio": -1}; var f0: float = jv.V.force
+	for k in ["traction", "banc", "sac"]:
+		var z: Vector3 = {"traction": P.pts.traction[0] + Vector3(0, 0, 0.6), "banc": P.pts.banc[0], "sac": P.pts.sac}[k]; jv.V.sport.force = -1; jv.j.poser(P.o + z, 0); v(await faire("ex_" + k), Detenu.EXOS[k][0]); var n := 0
+		while D.exo and n < 60:
+			n += 1
+			if D.jauge: D.jauge.a = D.jauge.z; D._rep()
+			else: await att(0.2)
+		v(D.exo.is_empty() and jv.j.an == "" and jv.j.collision_mask == 17, "séance finie (%s)" % k)
+	v(jv.V.force > f0, "plus fort : %.1f" % jv.V.force); T.P.argent = 200.0; jv.j.poser(P.o + P.pts.cantine, PI); jv.V.sante = 30.0; v(await faire("cantine") and jv.V.sante > 60.0, "manger à la cantine"); jv.j.poser(P.o + P.pts.cartes, PI); v(await faire("cartes"), "jouer aux cartes")
+	# se battre
+	var q: Dictionary = L.filter(func(z): return T.gars(z.nom)[4] == "calme")[0]; T.P.fautes = 0; T.P.soupcon = 0.0; var rep: float = T.P.rep; var c := 0; for g in D.gardes: g.y = 0.0; g.x = 21.0; g.z = 45.0; g.but = Vector3(21, 0, 45); g.t = 60.0
+	jv.j.poser(P.o + D.lieu(q) + Vector3(0, 0, -1.2), 0.0); D.rixe._duelT = 900.0; jv.V.sante = 100.0
+	while q.get("sol", 0.0) <= 0 and c < 30: var d := D.lieu(q) - D.moi(); jv.j.lacet = atan2(d.x, d.z); jv.j.terre = 0.0; D.rixe.frapper(); c += 1; await att(0.42)
+	v(q.get("sol", 0.0) > 0 and T.P.gars[q.nom].ko > 0, "%s assommé en %d coups, santé %d" % [q.nom, c, int(jv.V.sante)]); v(T.P.rep > rep, "la réputation monte")
+	jv.j.poser(P.o + D.lieu(q) + Vector3(0, 0, -0.8), 0.0); D.rixe.alerte = false; D.rixe.bruit = 0.0; var a0: float = T.P.argent; v(await faire("v_"), "vider ses poches : %d €" % int(T.P.argent - a0))
+	jv.V.sante = 100.0; jv.j.terre = 0.0; q = L.filter(func(z): return T.gars(z.nom)[4] == "caïd" and D.libre(z))[0]; D.rixe.provoquer(q.nom); jv.pare_ = true; await att(6.0); var s1: float = jv.V.sante; v(s1 < 100 and s1 > 70, "protégé, les coups font peu de mal (santé %d)" % int(s1)); jv.pare_ = false
+	D.rixe.alerter(); D.rixe._der = 1.5; T.P.fautes = 1; c = 0; while T.P.cachot <= 0 and c < 60: D.rixe._der = 2.0; jv.V.sante = 100.0; await att(0.25); c += 1
+	await att(1.4); v(T.P.cachot > 0 and Prison.zone(D.moi()) == "cachot", "les surveillants arrivent : cachot (%d h)" % int(T.P.cachot)); v(await faire("attendre"), "attendre la fin"); await att(2.6); v(T.P.cachot <= 0 and Prison.zone(D.moi()) == "nef", "retour en cellule")
+	jv.V.heure = 12.2; await att(0.3); jv.j.poser(P.o + P.pts.refec, 0); v(await faire("refec") and Prison.zone(D.moi()) == "refec", "au réfectoire"); await att(9.0); v(D.gars.values().filter(func(z): return Prison.zone(D.lieu(z)) == "refec").size() >= 10, "du monde à table"); jv.j.poser(P.o + P.pts.service, 0); v(await faire("plateau"), "prendre un plateau")
+	q = D.gars.values().filter(func(z): return Prison.zone(D.lieu(z)) == "refec" and D.libre(z))[0]; D.rixe.enrager(q); jv.V.sante = 1.0; jv.blesser(5.0); await att(2.4); v(jv.piece == P and jv.V.sante > 40 and D.moi().distance_to(P.pts.arrivee) < 2.0, "assommé : on se réveille en cellule"); var t0 := Time.get_ticks_usec(); for i in 60: D.pas(0.016, 0.0)
+	print("ESSAI prison : %.2f ms par image" % ((Time.get_ticks_usec() - t0) / 60000.0)); jv.V.sante = 100.0; Campagne.C.argent = 50000.0; jv.liberer(true); await att(1.2); v(jv.detenu == null, "dehors")
+## voler n'importe quelle voiture : garée, de luxe, qui roule, de police
+func _vols() -> void:
+	var pris := []; await att(1.5)
+	for m in ["clio", "720s", "taxi", "ambulance", "police"]:
+		jv.vie.calmer(); jv.poser(Vie.carref(Vector2i(14, 8)) + Vector3(14, 0, 1.0), 0); var a := Auto.new(m); jv.vie.add_child(a); a.poser(jv.j.position + Vector3(0, 0.02, 2.6), PI / 2)
+		if m == "police": jv.vie.flics.append({"a": a, "bloc": 0.0, "rec": 0.0, "perdu": 0.0, "agents": 0}); jv.vie.chercher(1)
+		else: jv.laissees.append(a)
+		await att(0.2); jv.appuiF = true; var n := 0
+		while jv.auto != a and n < 40: n += 1; await att(0.05)
+		jv.appuiF = false; if jv.auto == a: pris.append("%s %.1f s" % [m, n * 0.05])
+		if m == "police": v(jv.vie.etoiles >= 3 and not jv.vie.flics.any(func(f): return f.a == a) and jv.vie.agents.size() > 0, "voiture de police : elle est à toi, et on te cherche")
+		await att(0.4); if jv.auto: jv._descendre()
+		jv.laissees.erase(a); jv.vie.flics = jv.vie.flics.filter(func(f): return f.a != a); a.queue_free(); await att(0.2)
+	v(pris.size() == 5, "volées : " + ", ".join(pris)); jv.vie.calmer(); await att(6.0); var c: Array = jv.vie.circ.filter(func(q): return q.a.modele != "police"); v(c.size() > 0, "%d voitures roulent" % c.size()); if c.is_empty(): return
+	var ok := false
+	for q in c: 
+		var a: Auto = q.a; if not is_instance_valid(a): continue
+		jv.poser(a.position + Basis(Vector3.UP, a.cap) * Vector3(1.9, 0, 9.0), 0); jv.appuiF = true; for i in 70: if jv.auto == null: await att(0.05)
+		jv.appuiF = false; ok = jv.auto != null; if ok: break
+		await att(0.2)
+	v(ok, "une voiture qui roule, prise au passage"); if jv.auto: jv._descendre()
 func _maison() -> void:
 	jv.vie.calmer(); jv.V.heure = 14.0; jv.ville.regler_heure(14.0); var o: Dictionary = jv.ville.bats.filter(func(b): return b.genre == "villa" and b.get("lieu", "") == "")[3]; jv.poser(o.porte + o.dir, 0); v(await faire("maison"), "crocheter une villa"); v(jv.piece is Maison, "dans la maison"); if not jv.piece is Maison: return
 	var M := jv.piece as Maison; print("ville : butins ", M.butins.size()); var n := 0
@@ -256,7 +306,7 @@ func _passants() -> void:
 	while q.terre <= 0 and n < 25: jv.j.terre = 0.0; jv.j.lacet = atan2(q.n.position.x - jv.j.position.x, q.n.position.z - jv.j.position.z); jv.bagarre.frapper(); n += 1; await att(0.45)
 	v(q.terre > 0 and q.has("sonne"), "assommé en %d coups" % n); jv.j.terre = 0.0; q.vide = false; jv.j.poser(q.n.position - jv.j.avant() * 0.9, jv.j.lacet); await att(0.2); v(action("poches").is_valid(), "fouiller ses poches"); jv.vie.calmer()
 	q = _devant(0.95); jv.bagarre.enrager(q); jv.touche(KEY_1); jv.armes.vise_ = true; await att(0.4); v(q.rage <= 0 and q.fuit > 0, "une arme pointée : il détale"); jv.armes.vise_ = false; jv.touche(KEY_1); jv.vie.calmer()
-	q = _devant(0.1); q.n.position += jv.j.avant() * 12.0; q.appel = 0.5; await att(1.2); v(jv.vie.etoiles == 1, "la victime appelle la police"); jv.vie.calmer(); v(jv.duree_serrure(Auto.new("clio")) <= 0.6, "une Clio se vole en une demi-seconde")
+	q = _devant(0.1); q.n.position += jv.j.avant() * 12.0; q.appel = 0.5; await att(1.2); v(jv.vie.etoiles == 1, "la victime appelle la police"); jv.vie.calmer(); v(Auto.CAT.keys().all(func(m): var a := Auto.new(m); var x: float = jv.duree_serrure(a); a.free(); return x <= 0.8), "toutes les voitures se volent en moins d’une seconde")
 ## restaurants, coiffeur, sport : on y entre par la porte, comme un client
 func _entrer(k: String) -> bool:
 	var q = jv.place_de(k); jv.poser(q[0], q[1] + PI); await att(0.2); var ok := await faire(k); await att(0.2); return ok and jv.piece is Salle
@@ -503,7 +553,7 @@ func _cartel() -> void:
 # ───── captures
 var _fige_bagarre := {}
 func _vue(n: String) -> void:
-	var h: float = {"nuit": 23.6, "file": 23.7, "club": 23.8, "techno": 1.0, "cellule": 15.0, "cour": 15.0, "blinde": 10.0, "blindear": 11.0, "blindepris": 15.0, "bureau": 2.0, "plateau": 2.0, "relais": 2.0, "bureaujour": 11.0, "zinc": 21.0, "billard": 21.0, "flech": 21.0, "chemist": 3.0, "geolenuit": 22.6, "geolemur": 22.6, "geolehaut": 18.6, "gyros": 22.5}.get(n, 16.5); var x: Dictionary = {"V": {"heure": h, "vu": {"rue": 1, "volant": 1, "maison": 1, "taule": 1, "bureaux": 1, "oreille": 1}}}; seed(4)
+	var h: float = {"nuit": 23.6, "file": 23.7, "club": 23.8, "techno": 1.0, "cellule": 15.0, "cour": 15.0, "rixe": 10.0, "courmuscu": 10.0, "table": 12.2, "couloir": 10.0, "blinde": 10.0, "blindear": 11.0, "blindepris": 15.0, "bureau": 2.0, "plateau": 2.0, "relais": 2.0, "bureaujour": 11.0, "zinc": 21.0, "billard": 21.0, "flech": 21.0, "chemist": 3.0, "geolenuit": 22.6, "geolemur": 22.6, "geolehaut": 18.6, "gyros": 22.5}.get(n, 16.5); var x: Dictionary = {"V": {"heure": h, "vu": {"rue": 1, "volant": 1, "maison": 1, "taule": 1, "bureaux": 1, "oreille": 1}}}; seed(4)
 	match n:
 		"rue": x.ou = "bijouterie"
 		"volant", "police", "poursuite", "vitesse", "nuit", "blinde", "blindear", "blindepris", "ronde", "observer", "atelier", "cartechaude", "twingo", "foule", "bagarre", "poings", "skate", "tir", "coin_bande", "coin_feu", "attaque", "suivi", "rdv", "clan", "cartel", "protege", "drive", "drivevise", "riposte", "crevee": x.ou = "planque"
@@ -634,11 +684,19 @@ func _vue(n: String) -> void:
 		"cour":
 			jv.aller_en_prison(2); jv.j.poser(jv.piece.o + jv.piece.pts.retour + Vector3(0, 0, 3), 0.2); for g in jv.detenu.gars.values(): g.t = 0.0
 			jv.detenu.T.P.poche = {"herbe": {"n": 8, "pur": 0.6}}; await att(4.0)
+		"rixe", "courmuscu", "table", "couloir":
+			jv.aller_en_prison(2); await att(0.4); var D: Detenu = jv.detenu; var P: Prison = D.P; D.rixe._duelT = 900.0; jv.V.heure = 12.2 if n == "table" else 10.0; await att(0.2)
+			var z: Vector3 = {"rixe": Vector3(-3.0, 0, 57), "courmuscu": Vector3(6.5, 0, 55.5), "table": Vector3(-1.6, 0, -44.6), "couloir": Vector3(6.8, 0, 1.6)}[n]; if n != "couloir": jv.j.poser(P.o + z, 0)
+			for g in D.gars.values(): g.t = 0.0
+			for i in 70: D.pas(0.25, 0.0)
+			jv.j.poser(P.o + z, {"rixe": 2.9, "courmuscu": 2.2, "table": -2.2, "couloir": -1.62}[n]); if n == "table": jv.j.tiers = false
+			if n == "rixe": jv.j.tiers = true; D.rixe.provoquer("Igor"); var q: Dictionary = D.gars["Igor"]; q.cd = 30.0; for i in 12: q.x = z.x + 0.45; q.z = z.z - 1.25; D.rixe._der = 1.0; D.rixe.bruit = 0.0; D.pas(0.2, 0.0); await att(0.05)
 		"nef": jv.aller_en_prison(2); jv.j.poser(jv.piece.o + Vector3(-14, 0, 0.4), PI / 2)
 		"telephone", "carte", "garagep", "concession", "tailleur", "avocat": jv.ouvrir(n)
 		"point": jv.V.points.halles.equipe = 2; jv.V.points.halles.stock = {"herbe": {"g": 120.0, "pur": 0.6}}; jv.V.points.halles.caisse = 840.0; jv.ouvrir("point", "halles")
 		"arrete": jv.ouvrir("arrete", 2)
 	print("CAPTURE prépare ", Time.get_ticks_msec()); await att(1.5); jv.hud.activite(20.0); await att(0.8)
+	if n == "rixe": var q: Dictionary = jv.detenu.gars["Igor"]; q.x = jv.j.position.x - jv.piece.o.x + 0.25; q.z = jv.j.position.z - jv.piece.o.z - 1.15; q.cd = 30.0; jv.j.lacet = 2.95; jv.detenu.rixe._cd = 0.0; jv.detenu.rixe.cote = 0; jv.detenu.rixe.frapper(); jv.j._coup = 0.2; jv.j.lacet = 3.75; q.choc = 0.7
 	if _fige_bagarre: var q := _fige_bagarre; jv.vie.calmer(); jv.bagarre.enrager(q); await att(0.1); q.n.position = jv.j.position + jv.j.avant() * 1.3; jv.j.lacet = atan2(q.n.position.x - jv.j.position.x, q.n.position.z - jv.j.position.z); jv.j.cap = jv.j.lacet; jv.j.terre = 0.0; q.cd = 9.0; jv.bagarre._cd = 0.0; jv.bagarre.cote = 0; jv.bagarre.frapper(); jv.j.lacet += 0.85 if jv.j.tiers else 0.0; jv.j._coup = 0.2; q.choc = 0.8
 	RenderingServer.render_loop_enabled = true; for i in (5 if jv.piece else 3): await RenderingServer.frame_post_draw; pass
 	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dos, n]); print("CAPTURE ", n, " dessins ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))

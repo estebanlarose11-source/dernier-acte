@@ -13,28 +13,34 @@ const VOIES := {   # comment entre la marchandise : [nom, attente en heures, com
 const LOTS := {"herbe": [40, 6.0], "cocaine": [12, 42.0], "ecstasy": [40, 7.0]}   # quantité d'un colis, prix d'achat à la dose
 const PRIX := {"herbe": 34.0, "cocaine": 170.0, "ecstasy": 30.0}                  # un pochon, dedans : bien plus cher que dehors
 const DOSE := {"herbe": 2.0, "cocaine": 0.8, "ecstasy": 2.0}                      # ce qu'il y a dans un pochon
-## nom, modèle, goûts, argent par jour, caractère, cellule (0-9 en bas au nord, 10-19 en bas au sud, 20-29 en haut au nord, 30-39 en haut au sud)
+## nom, modèle, goûts, argent par jour, caractère, cellule (voir Prison.centre)
 const GARS := [
-	["Momo", "Male_Adult_04", ["herbe"], 90, "calme", 3], ["Le Grand", "Male_Adult_10", ["herbe", "cocaine"], 220, "caïd", 14], ["Titi", "Male_Adult_13", ["ecstasy", "herbe"], 70, "nerveux", 6], ["Monsieur Paul", "Male_Adult_18", ["cocaine"], 420, "riche", 11],
-	["Sacha", "Sports_Male_02", ["herbe"], 110, "calme", 13], ["Fennec", "Male_Adult_14", ["herbe", "ecstasy"], 100, "balance", 5], ["Le Belge", "Sports_Male_03", ["cocaine", "ecstasy"], 260, "calme", 16], ["Rocco", "Male_Adult_20", ["herbe"], 80, "caïd", 1],
-	["Doc", "Business_Male_05", ["cocaine"], 340, "riche", 22], ["Petit Jean", "Male_Adult_11", ["herbe", "ecstasy"], 60, "nerveux", 24], ["Vlad", "Male_Adult_17", ["cocaine", "herbe"], 180, "caïd", 27], ["Nino", "Male_Adult_01", ["ecstasy"], 90, "balance", 33], ["Le Breton", "Male_Adult_08", ["herbe"], 130, "calme", 35]]
+	["Momo", "Male_Adult_04", ["herbe"], 90, "calme", 7], ["Le Grand", "Male_Adult_10", ["herbe", "cocaine"], 220, "caïd", 22], ["Titi", "Male_Adult_13", ["ecstasy", "herbe"], 70, "nerveux", 10], ["Monsieur Paul", "Male_Adult_18", ["cocaine"], 420, "riche", 19],
+	["Sacha", "Sports_Male_02", ["herbe"], 110, "calme", 21], ["Fennec", "Male_Adult_14", ["herbe", "ecstasy"], 100, "balance", 9], ["Le Belge", "Sports_Male_03", ["cocaine", "ecstasy"], 260, "calme", 24], ["Rocco", "Male_Adult_20", ["herbe"], 80, "caïd", 5],
+	["Doc", "Business_Male_05", ["cocaine"], 340, "riche", 34], ["Petit Jean", "Male_Adult_11", ["herbe", "ecstasy"], 60, "nerveux", 36], ["Vlad", "Male_Adult_17", ["cocaine", "herbe"], 180, "caïd", 39], ["Nino", "Male_Adult_01", ["ecstasy"], 90, "balance", 49], ["Le Breton", "Male_Adult_08", ["herbe"], 130, "calme", 51],
+	["Marco", "Male_Adult_02", ["herbe", "cocaine"], 150, "calme", 1], ["Gros Louis", "Male_Adult_05", ["herbe"], 120, "caïd", 3], ["Le Prof", "Business_Male_05", ["cocaine"], 280, "riche", 12], ["Tic-Tac", "Male_Adult_13", ["ecstasy"], 60, "nerveux", 15], ["Igor", "Male_Adult_10", ["cocaine", "herbe"], 200, "caïd", 17], ["Bébert", "Male_Adult_08", ["herbe"], 70, "balance", 26],
+	["Zack", "Sports_Male_02", ["herbe", "ecstasy"], 110, "nerveux", 30], ["Le Marin", "Male_Adult_17", ["herbe", "cocaine"], 140, "calme", 32], ["Falco", "Male_Adult_20", ["cocaine"], 240, "caïd", 44], ["Le Postier", "Male_Adult_18", ["herbe"], 80, "balance", 47], ["Gus", "Sports_Male_03", ["ecstasy", "herbe"], 100, "calme", 54],
+	["Le Muet", "Male_Adult_14", ["cocaine"], 190, "calme", 60], ["Rémi", "Male_Adult_01", ["herbe", "ecstasy"], 70, "nerveux", 64], ["L’Ancien", "Male_Adult_11", ["herbe"], 90, "calme", 75], ["Dragan", "Male_Adult_04", ["cocaine", "herbe"], 230, "caïd", 79]]
 var P: Dictionary
 var g := RandomNumberGenerator.new()
 var qui = ""   # le détenu qui joue (pseudo)
 
 func _init(p = null) -> void:
 	g.randomize(); if p: P = p
+	if P: for q in GARS: if not P.gars.has(q[0]): P.gars[q[0]] = _neuf(q)   # une partie commencée quand il y avait moins de monde
+	if P: for k in {"coups": 0, "fautes": 0}: if not P.has(k): P[k] = 0
+static func _neuf(q: Array) -> Dictionary: return {"argent": float(q[3]), "humeur": 0.5, "dette": 0.0, "vu": -99.0, "ko": 0.0}
 static func neuve(jours: int) -> Dictionary:
-	var ga := {}; for q in GARS: ga[q[0]] = {"argent": float(q[3]), "humeur": 0.5, "dette": 0.0, "vu": -99.0, "ko": 0.0}
+	var ga := {}; for q in GARS: ga[q[0]] = _neuf(q)
 	return {"reste": jours, "t": 0.0, "rep": 5.0 + 5.0 * int(Empire.V().dedans.amis), "tension": 10.0, "soupcon": 10.0, "argent": 120.0, "vrac": {}, "doses": {}, "sachets": 20, "pochons": {}, "caches": {"matelas": {}, "lit": {}, "grille": {}, "chasse": {}}, "poche": {},
 		"colis": null, "fouille": 9.0, "alerte": 0.0, "gars": ga, "racket": 0.0, "gagne": 0.0, "vendu": 0, "tel": false, "cachot": 0.0, "vie": 100.0, "journal": []}
 
 # ───── l'heure et la journée
 func h() -> float: return Empire.V().heure
-func moment() -> String: var x := h(); return "nuit" if x < 7.0 or x >= 21.0 else ("promenade" if x >= 14.0 and x < 17.0 else ("repas" if x >= 12.0 and x < 13.0 else "ouvert"))
+func moment() -> String: var x := h(); return "nuit" if x < 7.0 or x >= 21.0 else ("promenade" if x >= 9.0 and x < 11.5 or x >= 14.0 and x < 18.0 else ("repas" if x >= 12.0 and x < 13.0 or x >= 19.0 and x < 20.0 else "ouvert"))
 func ouvertes() -> bool: return moment() != "nuit" and P.cachot <= 0
 func cour_ouverte() -> bool: return moment() == "promenade" and P.cachot <= 0
-const MOMENTS := {"nuit": "Portes fermées jusqu’à 7 h", "promenade": "Promenade jusqu’à 17 h", "repas": "Repas", "ouvert": "Portes ouvertes"}
+const MOMENTS := {"nuit": "Portes fermées jusqu’à 7 h", "promenade": "Promenade : la cour est ouverte", "repas": "Repas au réfectoire", "ouvert": "Portes ouvertes"}
 
 # ───── pochons : {drogue: {n, pur, juste}} ; juste = part de pochons bien pesés
 static func nb(D: Dictionary) -> int:
@@ -142,15 +148,25 @@ func racket() -> Dictionary:
 	var L := GARS.filter(func(q): return q[4] == "caïd" and P.gars[q[0]].ko <= 0); if L.is_empty(): return {}
 	P.racket = P.t + g.randf_range(9, 16); var q: Array = L[g.randi() % L.size()]; return {"qui": q[0], "x": roundf(P.argent * 0.25 / 10.0) * 10.0}
 func payer_caid(r: Dictionary) -> void: P.argent = maxf(0, P.argent - r.x); P.tension = maxf(0, P.tension - 22); P.rep = maxf(0, P.rep - 5)
-func bagarre(qui: String, gagne: bool) -> void:
-	if gagne: P.rep = minf(100, P.rep + 14); P.tension = maxf(0, P.tension - 18); P.gars[qui].ko = 24.0; P.gars[qui].humeur = 0.6
+func bagarre(n: String, gagne: bool) -> void:
+	if gagne: P.rep = minf(100, P.rep + (14 if gars(n)[4] == "caïd" else 7)); P.tension = maxf(0, P.tension - (18 if gars(n)[4] == "caïd" else -6)); P.gars[n].ko = 24.0; P.gars[n].humeur = 0.6 if gars(n)[4] == "caïd" else 0.25; P.coups += 1
 	else: P.rep = maxf(0, P.rep - 8); P.argent = roundf(P.argent * 0.6); P.tension = maxf(0, P.tension - 10)
-	P.soupcon = minf(100, P.soupcon + 8)
+	P.soupcon = minf(100, P.soupcon + 5)
+## combien de coups il encaisse, et ce qu'il fait quand on le cherche : au-dessus de 0,4 il se bat
+func coriace(n: String) -> float: return {"calme": 105.0, "caïd": 150.0, "nerveux": 80.0, "riche": 70.0, "balance": 80.0}[gars(n)[4]]
+func cran(n: String) -> float: return {"calme": 0.6, "caïd": 1.0, "nerveux": 0.5, "riche": 0.15, "balance": 0.3}[gars(n)[4]]
+## les poches d'un homme à terre : [argent, pochons]
+func poches(n: String) -> Array:
+	var e: Dictionary = P.gars[n]; var x := roundf(e.argent * 0.7); e.argent -= x; e.fouille = true; P.argent += x; var k := 0
+	if g.randf() < 0.35 and nb(P.poche) + 2 <= POCHE: k = g.randi_range(1, 2); ajouter(P.poche, gars(n)[2][0], k, 0.55, 0.8)
+	return [x, k]
+func punir(h: float, jours := 0) -> void: P.cachot = h; P.reste += jours; P.soupcon = minf(100, P.soupcon + 12); P.fautes += 1
 
 # ───── le temps, en heures ; renvoie "libre" le jour de la sortie
 func avancer(dh: float) -> void:
 	var a: float = P.t; P.t += dh; P.soupcon = maxf(0, P.soupcon - dh * 0.9); P.tension = maxf(0, P.tension - dh * 0.5); P.cachot = maxf(0, P.cachot - dh); P.vie = minf(100, P.vie + dh * 9.0); _colis()
-	for n in P.gars: P.gars[n].ko = maxf(0, P.gars[n].ko - dh)
+	for n in P.gars:
+		var e: Dictionary = P.gars[n]; if e.ko > 0: e.ko = maxf(0, e.ko - dh); if e.ko <= 0: e.erase("fouille")
 	if int(a / 24.0) != int(P.t / 24.0):
 		P.reste -= 1
 		for q in GARS: P.gars[q[0]].argent = minf(q[3] * 2.5, P.gars[q[0]].argent + q[3] * g.randf_range(0.7, 1.3))

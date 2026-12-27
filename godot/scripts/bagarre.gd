@@ -78,11 +78,12 @@ func reagir(q: Dictionary) -> void:   # on vient de lui faire du mal
 	else: fuir(q); q.appel = 5.0
 func enrager(q: Dictionary) -> void:
 	q.erase("pose"); q.fuit = 0.0; q.stop = 0.0; q.rage = 24.0; q.cd = randf_range(0.6, 1.1); dire(q, "rage"); vie.controle = {} if vie.controle.get("q") == q else vie.controle
-	if not jv.V.vu.has("bagarre"): jv.V.vu.bagarre = 1; jv.hud.conseil("Il veut se battre. Clic gauche pour frapper, recule pour esquiver, ou cours : il finira par lâcher.", 9.0)
+	if not jv.V.vu.has("bagarre"): jv.V.vu.bagarre = 1; jv.hud.conseil("Il veut se battre. Clic gauche pour frapper, clic droit pour te protéger, recule pour esquiver, ou cours : il finira par lâcher.", 9.0)
 func fuir(q: Dictionary) -> void: q.erase("pose"); q.rage = 0.0; q.stop = 0.0; q.fuit = 11.0; dire(q, "peur")
 ## ton poing : la première personne devant toi
 func frapper() -> bool:
-	if not libre() or _cd > 0: return false
+	if jv.detenu: return jv.detenu.rixe.frapper()
+	if not libre() or _cd > 0 or jv.parade(): return false
 	_cd = 0.42; cote = 1 - cote; jv.j.boxer(cote); var p = jv.j.position; var f = jv.j.avant(); var b := {}; var m := PORTEE + 0.25
 	for q in vie.gens + vie.agents + vie.fant:
 		if q.get("terre", 0.0) > 0 or not q.n.visible: continue
@@ -144,7 +145,7 @@ func vivre(q: Dictionary, dt: float) -> bool:
 		if q.get("frappe", 0.0) > 0:
 			q.frappe -= dt; poing = 1.0 - absf(q.frappe / 0.36 * 2.0 - 1.0)
 			if q.frappe <= 0.18 and not q.get("porte", true):
-				q.porte = true; if e < PORTEE and vie.auto == null and jv.j.terre <= 0: jv.blesser(randf_range(7.0, 12.0))
+				q.porte = true; if e < PORTEE and vie.auto == null and jv.j.terre <= 0: jv.blesser(randf_range(7.0, 12.0) * (0.2 if jv.parade() else 1.0))
 		elif e > 1.15 and q.choc <= 0: mv = 4.3 if e > 3.0 else 2.4; p = _glisse(p, d / e * minf(mv * dt, e - 1.05))
 		elif q.cd <= 0 and q.choc <= 0: q.cd = randf_range(0.85, 1.6); q.frappe = 0.36; q.porte = false; q.main = 1 - int(q.get("main", 0))
 	elif q.has("pose") and q.stop <= 0 and q.choc <= 0: an = q.pose; q.yaw = q.pose_yaw

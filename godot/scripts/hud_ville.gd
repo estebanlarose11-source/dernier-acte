@@ -83,7 +83,7 @@ func _draw() -> void:
 	if jv.piece == null and jv.auto == null and jv.sorties.vu() > 0.05: _tx(T2, W / 2, H * 0.30, "Le mirador t’éclaire" if jv.geole.soupcon > 0.05 else "Un gardien regarde vers toi", 24, Hud.IVOIRE, 1); _barre(W / 2 - 110, H * 0.30 + 12, 220, 7, jv.sorties.vu(), Hud.ROUGE)
 	if jv.act: var tx: String = jv.act.t; _touche(W / 2, yy, "E", tx, jv.tenu / jv.act.dur if jv.act.dur > 0 else 0.0); yy += 56
 	if jv.auto == null and jv.piece == null and jv.passe < 0 and jv.bord >= 0: _touche(W / 2, yy, "F", "Monter avec " + jv.coop.nom(jv.bord), 0.0)
-	elif jv.auto == null and jv.piece == null and jv.passe < 0 and is_instance_valid(jv.cible) and jv.cible and jv.cible.modele != "police": _touche(W / 2, yy, "F", ("Monter : " if jv.a_soi(jv.cible) else "Voler : ") + Auto.CAT[jv.cible.modele][0], jv.vole / jv.duree_serrure(jv.cible) if jv.vole > 0 else 0.0)
+	elif jv.auto == null and jv.piece == null and jv.passe < 0 and is_instance_valid(jv.cible) and jv.cible and jv.cible != jv.fourgon.a: _touche(W / 2, yy, "F", ("Monter : " if jv.a_soi(jv.cible) else "Voler : ") + Auto.CAT[jv.cible.modele][0], jv.vole / jv.duree_serrure(jv.cible) if jv.vole > 0 else 0.0)
 	y = 150.0; for i in infos: _tx(T2, 44, y, i.x, 25, Color({"or": Hud.OR, "bad": Hud.ROUGE.lightened(0.3), "aide": Color("a9d2ff")}.get(i.c, Hud.IVOIRE), clampf(i.l, 0, 1)), 0, W * 0.55); y += 34
 	if carton.t > 0: var a := clampf(minf(carton.t, 5.0 - carton.t) * 2, 0, 1); _tx(Hud.T4, W / 2, H * 0.24, carton.h, 32, Color(Hud.OR, a), 1); _tx(T1, W / 2, H * 0.24 + 66, carton.n, 70, Color(Hud.IVOIRE, a), 1, W * 0.8); _tx(T3, W / 2, H * 0.24 + 104, carton.s, 25, Color(Hud.IVOIRE, a * 0.9), 1, W * 0.8)
 	if pan.t > 0: _panneau(W, H)
@@ -180,6 +180,9 @@ func _repere(p: Vector3, tx: String, c: Color) -> void:
 	draw_colored_polygon(PackedVector2Array([q + Vector2(0, -7), q + Vector2(7, 0), q + Vector2(0, 7), q + Vector2(-7, 0)]), c); _tx(Hud.T2, q.x, q.y - 14, tx, 20, c.lerp(Color.WHITE, 0.4), 1)
 func _prison(W: float, H: float) -> void:
 	var P: Dictionary = jv.V.prison; var T = jv.detenu.T; _tx(Hud.T2, 44, 62, "%d jour%s à faire" % [P.reste, "s" if P.reste > 1 else ""], 27, Hud.OR); _tx(Hud.T3, 44, 92, "Au cachot encore %d h" % ceili(P.cachot) if P.cachot > 0 else Taule.MOMENTS[T.moment()], 21)
-	var y := H - 150.0; for q in [["Soupçons", P.soupcon, Hud.ROUGE], ["Tension", P.tension, Color("f0a050")], ["Réputation", P.rep, Hud.OR]]: _tx(Hud.T3, 44, y, q[0], 20); _barre(150, y - 10, 170, 8, q[1] / 100.0, q[2]); y += 28
+	var ad: Dictionary = jv.detenu.rixe.adversaire()
+	if ad: var nm: String = ad.get("nom", "Surveillant"); _tx(Hud.T2, W / 2, 60, nm, 27, Hud.IVOIRE, 1); _barre(W / 2 - 170, 74, 340, 11, clampf(ad.get("pv", 100.0) / (T.coriace(nm) if ad.has("nom") else 190.0), 0, 1), Hud.ROUGE)
+	if jv.detenu.rixe.alerte: _tx(Hud.T1, W / 2, 128, "Les surveillants arrivent", 40, Hud.ROUGE.lightened(0.2), 1)
+	var y := H - 178.0; for q in [["Santé", jv.V.sante, Color("e05040")], ["Soupçons", P.soupcon, Hud.ROUGE], ["Tension", P.tension, Color("f0a050")], ["Réputation", P.rep, Hud.OR]]: _tx(Hud.T3, 44, y, q[0], 20); _barre(150, y - 10, 170, 8, q[1] / 100.0, q[2]); y += 28
 	_tx(Hud.T3, 44, y + 6, "Sur toi : %d / %d pochons" % [Taule.nb(P.poche), Taule.POCHE], 21); if P.alerte > 0: _tx(Hud.T1, W / 2, 100, "Fouille ! Cache tout", 54, Hud.ROUGE.lightened(0.2), 1); _barre(W / 2 - 200, 116, 400, 9, P.alerte / 0.42, Hud.ROUGE)
 	_tx(Hud.T3, W - 44, H - 44, "T : appeler l’avocat (%s)" % Campagne.eur(Empire.honoraires()), 21, Color(Hud.IVOIRE, 0.85), 2); if jv.detenu.jauge != null: jv.detenu.dessiner(self, W, H)

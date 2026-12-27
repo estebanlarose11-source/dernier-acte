@@ -1,6 +1,7 @@
 extends Node
 ## Captures des intérieurs fabriqués par le jeu : --vueint=cellule,nef,cour,club_neon,club_velvet,techno,villa,maison,appart… --sortie=dossier
-const V := {"cellule": ["prison", 0.6, 1.62, -4.45, 0.5, -0.12], "cellule2": ["prison", -3.4, 1.7, -8.0, -2.6, -0.15], "nef": ["prison", -16.5, 1.65, 0.6, -1.5, 0.08], "coursive": ["prison", 14.0, 4.8, 3.2, 1.15, -0.12], "cour": ["prison", -9, 1.7, 65, -0.45, 0.06], "cour2": ["prison", 10, 1.7, 43.5, 2.6, 0.05],
+const V := {"cellule": ["prison", -1.4, 1.62, -4.45, 0.5, -0.12], "cellule2": ["prison", -5.4, 1.7, -8.0, -2.6, -0.15], "nef": ["prison", 6.8, 1.65, 0.9, 1.45, 0.10], "nef2": ["prison", -31.5, 4.9, -3.2, -1.95, -0.12], "coursive": ["prison", 14.0, 4.8, 3.2, 1.15, -0.12], "escalier": ["prison", 5.5, 1.7, 2.0, -1.25, 0.28], "haut": ["prison", 8.2, 7.9, -0.6, 1.35, -0.28],
+	"cour": ["prison", 2.5, 1.7, 42.5, 2.75, 0.02], "cour2": ["prison", -21, 1.7, 79, -0.75, 0.05], "cour3": ["prison", 9.0, 1.7, 60.5, -0.55, 0.02], "cour4": ["prison", -1.5, 1.8, 50.5, 1.05, 0.0], "courhaut": ["prison", 25, 15, 83, 0.72, -0.42], "refec": ["prison", 0.5, 1.75, -44.2, 0.55, -0.1], "trou": ["prison", 1.05, 1.7, -78.4, 0.5, -0.2],
 	"club_neon": ["neon", 5.0, 1.75, 10.5, 0.35, 0.0], "club_velvet": ["velvet", -4.0, 1.7, 8.5, -0.3, 0.0], "techno": ["techno", 3.0, 1.75, 11.0, 0.2, 0.06]}
 ## les bureaux : vigie_0 à vigie_6 (x, z, cap)
 const VM := [[0.25, 0.9, 0.25], [-0.75, 0.85, -0.65], [0.8, -0.1, 2.4], [-0.1, -0.35, -1.2], [0.75, 0.8, 0.75], [-0.6, -0.35, 2.6]]   # vues d'un magasin
@@ -28,7 +29,7 @@ func _ready() -> void:
 			elif Acces.BOITES.has(quoi): P = Locaux.new({"id": 412, "m": "x", "genre": "bureau", "nom": quoi, "boite": quoi}, nuit)
 			else: P = Maison.new({"id": int(quoi.get_slice("-", 1)) if quoi.count("-") and not quoi.begins_with("entrepot-") else 412, "m": "x", "genre": quoi.get_slice("-", 0), "nom": quoi}.merged({"sorte": quoi.get_slice("-", 1)} if quoi.begins_with("entrepot-") else {}), nuit)
 			add_child(P)
-		if P is Prison: P.soleil.light_energy = 2.4 if v[3] > 20 else 0.0; P.env.ambient_light_energy = 0.9 if v[3] > 20 else 0.42; for i in 40: P.porte(i, true, 5.0)
+		if P is Prison: P.soleil.light_energy = 2.4 if v[3] > 20 else 0.0; P.env.ambient_light_energy = 0.9 if v[3] > 20 else 0.42; for i in P.portes: P.porte(i, true, 5.0)
 		W.environment = P.env; c.position = P.o + Vector3(v[1], v[2], v[3]); c.rotation = Vector3(v[5], v[4], 0)
 		if P is Magasin: var q: Array = VM[int(n.get_slice("_", 2)) if n.count("_") > 1 else 0]; c.position = P.o + Vector3(q[0] * P.W / 2, 1.65, q[1] * P.L / 2); c.rotation = Vector3(-0.12, q[2], 0)
 		if P is Locaux: var q: Array = VL[int(n.get_slice("_", 1)) if "_" in n else 0]; c.position = P.o + Vector3(q[0], 1.65, q[1]); c.rotation = Vector3(-0.1, q[2], 0)

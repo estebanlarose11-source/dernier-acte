@@ -91,11 +91,13 @@ func objectif() -> Array:
 	var ou := "Dans la rue" if auto == null else "Au volant"
 	if detenu:
 		var T := detenu.T; var P: Dictionary = T.P; ou = "En prison, encore %d jours" % P.reste
+		if P.cachot > 0: return ["Au cachot", "Attends, ou appelle l’avocat"]
+		if detenu.rixe.en_cours(): return ["Bagarre", "Finis vite, et éloigne-toi avant les surveillants"]
 		if P.alerte > 0: return [ou, "Cache tes pochons avant la fouille"]
 		if P.colis != null: return [ou, "Ton colis est arrivé : ramasse-le" if P.colis.la else "Ton colis est en route. Dors, ou fais-toi des amis"]
 		if P.vrac: return [ou, "Pèse la marchandise à la table"]
 		if P.doses: return [ou, "Emballe tes doses à la table"]
-		if Taule.nb(P.poche) + Taule.nb(P.pochons) > 0: return [ou, "Vends tes pochons, de cellule en cellule ou dans la cour (14 h à 17 h)"]
+		if Taule.nb(P.poche) + Taule.nb(P.pochons) > 0: return [ou, "Vends tes pochons, de cellule en cellule ou dans la cour"]
 		return [ou, "Commande un colis au téléphone, ou appelle l’avocat (%s)" % Campagne.eur(Empire.honoraires())]
 	if piece is Locaux: return [piece.S.n, "Regarde sans te faire remarquer. Les portes au voyant rouge demandent un badge" if bureaux.ouvert else "Trouve un badge, passe les portes au voyant rouge, et ressors"]
 	if piece is Maison: return ["Chez quelqu’un", "Remplis ton sac sans bruit et ressors par la porte"]
@@ -152,6 +154,7 @@ func _process(dt: float) -> void:
 		vie.moi = ici(); vie.auto = auto if passe < 0 else coop.auto_de(passe); vie.allure = j.mv; vie.chaud = Empire.chaleur(Ville.quartier(ici().x, ici().z)) / 100.0; vie.porte = Empire.total(V.sac) >= 3 or poids() > 0; vie.obst = (laissees + [mienne] + gangs.voitures() + ([fourgon.a] if fourgon.etat in ["coince", "bloque", "ouvert"] or not fourgon.a_moi() else []) + coop.autos_amis() + coop.pietons()).filter(func(a): return is_instance_valid(a) and a and a != auto); if not fige: vie.pas(dt); _affaires(dt)
 		_tv -= dt; if _tv <= 0: _tv = 0.4; ville.autour(ici()); _rue()
 		V.etoiles = vie.etoiles
+	j.pare = parade()
 	if etat == "pied": j.image(dt)
 	elif etat == "auto": _camera(dt, auto)
 	elif etat == "menu" and sorties.mode == "coupe": j.image(dt)   # on se voit dans le fauteuil
@@ -161,7 +164,7 @@ func _process(dt: float) -> void:
 		fourgon.pas(dt); gangs.pas(dt); nuit.pas(dt); sorties.pas(dt); geole.pas(dt); signaux.pas(dt); if piece == null: bagarre.pas(dt)
 	_ambiance(dt); _tg += dt; if _tg > 45.0: _tg = 0.0; garder()
 func _temps(dt: float) -> void:
-	var dh := dt * 24.0 / JOUR * vite; var dp := dt * 0.021 * vite
+	var dh := dt * 24.0 / JOUR * vite; var dp := dt * (0.012 if detenu and detenu.en_cour() else 0.021) * vite
 	if detenu and not Reseau.a_plusieurs(): dh = dp
 	if Reseau.role == "invite": V.heure = fposmod(V.heure + dh, 24.0)   # l'hôte donne l'heure
 	else: Empire.avancer(dh)
@@ -181,6 +184,9 @@ func _a_pied(dt: float) -> void:
 	elif V.sante < 100: V.sante = minf(100, V.sante + dt * (0.5 if j.mv > 0.5 else 1.1))
 ## un coup : le gilet en prend une bonne partie, puis la santé ; à zéro, on se réveille chez soi, plus léger
 var _fc := 0.0
+## clic droit, à mains nues : on se protège
+var pare_ := false
+func parade() -> bool: return etat == "pied" and auto == null and not armes.sortie and j.terre <= 0 and j.an == "" and (pare_ or not robot and (Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) or Input.get_joy_axis(0, JOY_AXIS_TRIGGER_LEFT) > 0.4))
 func blesser(x: float) -> void:
 	if a_terre: return
 	x *= Progression.resiste(); var g: float = minf(V.gilet, x * 0.6 * clampf(Campagne.val("gilet") / 75.0, 0.25, 1.0)); V.gilet -= g; V.sante = maxf(0, V.sante - (x - g)); hud.secousse = 1.0 if x > 14 else 0.45; sons.jouer("coup")
@@ -188,6 +194,7 @@ func blesser(x: float) -> void:
 	if V.sante <= 0:
 		if auto: _descendre()
 		elif passe >= 0: debarquer()
+		if detenu: detenu.rixe.perdu(); return
 		if coop.secours(): a_terre = true; V.sante = 1.0; j.terre = 30.0; armes.ranger(); dire("Tu es à terre. Un ami a 30 secondes pour te relever", "bad"); coop.dit("annonce", ["%s est à terre !" % Reglages.pseudo(), "bad"])
 		else: _reveil()
 func relever(qui: String) -> void:
@@ -247,21 +254,24 @@ func _ambiance(dt: float) -> void:
 	elif not basse.playing: basse.stream = sons.flux("techno" if k == "techno" else "club", "musique"); basse.position = nuit.porte(k).porte + Vector3.UP; basse.play(randf() * 20)
 
 # ───── monter, descendre, voler
-func _sur(p: Vector3, r := 3.1) -> Auto:
+func _sur(p: Vector3, r := 3.6) -> Auto:
 	var b: Auto = null; var m := r
-	for a in vie.autos() + ([mienne] if is_instance_valid(mienne) and mienne else []) + ([gangs.van] if gangs.est_van() else []) + laissees: if is_instance_valid(a): var q: Vector3 = p - a.position; var f: Vector3 = a.avant(); var e := Vector2(maxf(0, absf(q.dot(f)) - a.t().z / 2), maxf(0, absf(q.x * f.z - q.z * f.x) - a.t().x / 2)).length(); if e < m and absf(q.y) < 2.5: m = e; b = a
+	for a in vie.autos() + vie.flics.map(func(f): return f.a) + ([mienne] if is_instance_valid(mienne) and mienne else []) + ([gangs.van] if gangs.est_van() else []) + laissees: if is_instance_valid(a): var q: Vector3 = p - a.position; var f: Vector3 = a.avant(); var e := Vector2(maxf(0, absf(q.dot(f)) - a.t().z / 2), maxf(0, absf(q.x * f.z - q.z * f.x) - a.t().x / 2)).length(); if e < m and absf(q.y) < 2.5: m = e; b = a
 	return b
 var laissees: Array = []        # voitures volées puis quittées
 func a_soi(a: Auto) -> bool: return a.volee or a == mienne
-func duree_serrure(a: Auto) -> float: return [0.5, 0.9, 1.6, 2.6, 4.0][clampi(Auto.CAT[a.modele][5], 0, 4)] * Progression.duree_vol()
+## toutes les voitures se volent vite, même les plus chères (demande du propriétaire)
+func duree_serrure(a: Auto) -> float: return ([0.25, 0.35, 0.45, 0.6, 0.75][clampi(Auto.CAT[a.modele][5], 0, 4)] if a.modele != "police" else 0.4) * Progression.duree_vol()
 func monter(a: Auto) -> void:
 	if not a_soi(a):
-		var roulait := vie.circ.any(func(c): return c.a == a); a.volee = true; Progression.gain("vol_voiture"); chauffe(2.0); Empire.stat("volees", 1); laissees.append(a)
+		var roulait := vie.circ.any(func(c): return c.a == a); a.volee = true; if a.modele == "police": _voiture_de_police(a)
+		Progression.gain("vol_voiture"); chauffe(2.0); Empire.stat("volees", 1)
+		if not laissees.has(a): laissees.append(a)
 		if roulait:
 			_chasser(a); if vie.patrouille(a.position, 40.0): vie.chercher(1)
 		elif vie.patrouille(a.position, 40.0) or vie.temoin(a.position, 11.0) and randf() < 0.35: vie.chercher(1); dire("Quelqu’un t’a vu forcer la portière", "bad")
 		if a.get_parent() != self: a.reparent(self)
-	while laissees.size() > 5: var v0: Auto = laissees.pop_front(); if v0 != a and is_instance_valid(v0): v0.queue_free()
+	while laissees.size() > 5: var v0 = laissees.pop_front(); if is_instance_valid(v0) and v0 != a: v0.queue_free()
 	armes.ranger(); auto = a; etat = "auto"; act = null; tenu = 0; a.sirene = false; if not a.choc.is_connected(_choc): a.choc.connect(_choc)
 	j.collision_mask = 0; j.corps.visible = false; j.set_process(false); camL = 0; camP = 0.16; camA.global_position = j.cam.global_position; camA.make_current(); sons.cam = camA; sons.jouer("porte"); vie.effrayer(a.position, 6.0)
 	if not V.vu.has("volant"): V.vu.volant = 1; hud.conseil("Z accélérer, S freiner, Espace frein à main, F descendre, R la radio, 1 sortir ton arme par la fenêtre. Une voiture puissante sème mieux la police.", 10.0)
@@ -282,6 +292,13 @@ func _passager() -> void:
 	var a := coop.auto_de(passe)
 	if a == null: debarquer(); return
 	j.position = a.position
+## prendre la voiture des policiers : ceux qui sont dedans descendent, et toute la ville te cherche
+func _voiture_de_police(a: Auto) -> void:
+	for f in vie.flics.duplicate():
+		if f.a != a: continue
+		while f.agents + f.get("hs", 0) < 2 and vie.agents.size() < 6: vie._descendre(f)
+		vie.flics.erase(f)
+	vie.chercher(3); dire("Tu as pris une voiture de police !", "bad")
 func _chasser(a: Auto) -> void:
 	# le conducteur se retrouve sur le trottoir
 	vie._passant(); if vie.gens.is_empty(): return
@@ -444,9 +461,9 @@ func _agir(dt: float) -> void:
 		cible = a; var f := not robot and (Input.is_physical_key_pressed(KEY_F) or Input.is_joy_button_pressed(0, JOY_BUTTON_Y)) or appuiF
 		if not f: vole = 0; relF = true
 		elif bord >= 0 and relF: relF = false; vole = 0; embarquer(bord)
-		elif a and relF and not a.modele in ["police", "fourgon"]:
+		elif a and relF and a != fourgon.a:
 			if vole == 0 and not a_soi(a): sons.jouer("serrure", a.position)
-			vole += dt; if a_soi(a) or a.vit.length() < 7.0 and vie.circ.any(func(c): return c.a == a) and vole > 0.3 or vole >= duree_serrure(a): vole = 0; relF = false; monter(a)
+			vole += dt; if a_soi(a) or vie.circ.any(func(c): return c.a == a) and vole > 0.2 or vole >= duree_serrure(a): vole = 0; relF = false; monter(a)
 var appui := false              # essais : la touche E tenue par le robot
 var appuiF := false
 var vole := 0.0
@@ -740,7 +757,7 @@ func aller_en_prison(n: int) -> void:
 	_fourriere(ici())
 	Empire.saisir(); V.butin = {}; vie.calmer(); V.prison = Taule.neuve(Empire.peine(n)); Empire.stat("prison", V.prison.reste); noir(_entrer_taule, 0.8)
 func _entrer_taule() -> void:
-	var P := Prison.new(); detenu = Detenu.new(self, P); habit(); _dedans(P, P.pts.arrivee, PI); add_child(detenu); hud.carte("Maison d’arrêt de Valmère", "%d jours" % V.prison.reste, "Cellule 5, rez-de-chaussée"); garder()
+	var P := Prison.new(); detenu = Detenu.new(self, P); habit(); _dedans(P, P.pts.arrivee, PI); add_child(detenu); hud.carte("Maison d’arrêt de Valmère", "%d jours" % V.prison.reste, "Cellule %d, rez-de-chaussée" % Prison.numero(Prison.MOI)); garder()
 ## dehors, tout de suite : la planque, l'argent et les voitures n'ont pas bougé
 func liberer(paye: bool) -> void:
 	if paye: var x := Empire.honoraires(); if not Empire.payer(x, false, "sale"): dire("Maître Ferrand veut être payé d’abord : %s" % Campagne.eur(x), "bad"); return
