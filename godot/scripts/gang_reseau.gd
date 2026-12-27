@@ -2,7 +2,7 @@ class_name GangReseau extends Node
 ## Ce que tout le gang partage pendant une partie à plusieurs : l'heure, les stocks, les coins de vente, les commerces, la chaleur des quartiers…
 ## L'hôte tient les comptes. Un ami change les choses chez lui tout de suite, envoie la différence (« 800 € de moins dans cette caisse ») et l'hôte l'applique :
 ## deux amis peuvent agir en même temps sans s'effacer l'un l'autre. Ce nœud est toujours là ; les messages de la rue passent par lui jusqu'à VilleReseau.
-const PARTAGE := ["propre", "declare", "fisc", "luxe", "drogue", "reserve", "points", "clubs", "techno", "commerces", "biens", "rackets", "vides", "rayons", "scenes", "rep", "cartel", "gangs", "attaque", "convoi", "commande", "fourn", "nadir", "tuyaux", "vip", "fourgon", "chaleur", "arrose", "dab", "sacs_planque", "reperes", "acces", "chantages"]
+const PARTAGE := ["propre", "declare", "fisc", "luxe", "drogue", "reserve", "points", "clubs", "techno", "commerces", "biens", "rackets", "vides", "rayons", "scenes", "rep", "cartel", "gangs", "attaque", "convoi", "commande", "fourn", "nadir", "tuyaux", "vip", "fourgon", "chaleur", "arrose", "dab", "sacs_planque", "reperes", "acces", "chantages", "usine", "labo", "enquete"]
 const ABSOLU := {"jour": 1, "der": 1, "libre": 1, "arrose": 1, "fin": 1, "vides": 1, "rayons": 1, "nadir": 1, "garde_j": 1, "apero_j": 1, "achat_j": 1, "treve": 1, "dit": 1}      # des dates : on les remplace, on ne les additionne pas
 var ref := {}              # ami : l'état du gang tel qu'on l'a envoyé ou reçu la dernière fois
 var attente: Array = []    # ami : [numéro, différences] pas encore confirmées

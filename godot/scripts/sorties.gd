@@ -110,12 +110,14 @@ func dedans(p: Vector3) -> Array:
 	return L
 static func _pres(a: Vector3, b: Vector3) -> float: return Vector2(a.x - b.x, a.z - b.z).length()
 func gestes() -> Array:
+	if mode == "travail": return [JeuVille._a("jauge", jv.ouvrage.mot(), 0.0, 0.0, valider), JeuVille._a("lever", "Arrêter", 9.0, 0.3, jv.ouvrage.arreter)] if jauge else []
 	if jauge: return [JeuVille._a("jauge", {"banc": "Pousser", "tapis": "Garder le rythme", "sac": "Frapper", "basket": "Tirer", "flech": "Lancer", "billard": "Jouer le coup"}.get(mode, "Maintenant"), 0.0, 0.0, valider)]
 	if mode == "assis": return [JeuVille._a("lever", "Se lever", 0.0, 0.3, lever)]
 	return []
 func _fixer(p: Vector3, cap: float, an := "", oeil := 0.0) -> void:
 	var j = jv.j; jv.armes.ranger(); j.poser(p, cap); j.cloue = true; j.an = an; j.oeil = oeil; j.collision_mask = 0; j.bas = false; j.lev = 0.0; j.hausse = 0.0
 func lever() -> void:
+	if mode == "travail": jv.ouvrage.arreter(); return
 	var j = jv.j; var m := mode; mode = ""; jauge = null; _plat = null; if not j.cloue: return
 	j.cloue = false; j.an = ""; j.oeil = 0.0; j.hausse = 0.0; j.collision_mask = 17; if m in ["flech", "billard"]: _ranger_jeux()
 	var S := salle()
@@ -326,6 +328,7 @@ func _machine(m: String, i: int) -> void:
 func _aiguille() -> void:
 	var k := 1.0 - float(_n) / maxf(1, _tot); jauge = {"a": 0.0, "v": {"banc": 0.75, "tapis": 0.85, "sac": 1.35, "basket": 0.95, "flech": 1.05, "billard": 0.90}[mode] * Conso.jeux() * (1.0 + 0.16 * ivre) + 0.45 * k, "z": randf_range(0.35, 0.78), "t": "%d / %d" % [_tot - _n + 1, _tot]}
 func valider() -> void:
+	if mode == "travail": jv.ouvrage.valider(); return
 	var x := juste(jauge); jauge = null; jv.relache = false
 	if mode == "basket": _tirer(x); return
 	if mode == "flech": _lancer(x); return

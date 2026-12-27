@@ -7,8 +7,9 @@ var _panneaux := {}            # logement -> la pancarte « À vendre »
 
 func _init(v: JeuVille) -> void: jv = v; name = "Foyer"
 func _ready() -> void:
-	Immo.placer(jv.ville)
+	Immo.placer(jv.ville); Usine.placer(jv.ville)
 	for k in Immo.BIENS: if jv.ville.lieux.has(k): _panneaux[k] = _pancarte(jv.ville.lieux[k])
+	if jv.ville.lieux.has("usine"): _panneaux.usine = _pancarte(jv.ville.lieux.usine)
 	_panneaux.planque = _pancarte(jv.ville.lieux.planque); _afficher()
 func logis() -> Logis: return jv.piece as Logis
 static func est(k: String) -> bool: return Immo.BIENS.has(k)
@@ -20,7 +21,7 @@ func _pancarte(o: Dictionary) -> Node3D:
 	for q in [["À VENDRE", 0.21, 1.86, Color.WHITE], ["VALMÈRE IMMOBILIER", 0.085, 1.53, Color(0.15, 0.15, 0.17)]]:
 		var l := Label3D.new(); l.text = q[0]; l.font = Hud.T2; l.font_size = 72; l.pixel_size = q[1] / 72.0; l.outline_size = 0; l.modulate = q[3]; l.position = Vector3(0, q[2], 0.08); l.double_sided = false; l.visibility_range_end = 60.0; n.add_child(l)
 	return n
-func _afficher() -> void: for k in _panneaux: _panneaux[k].visible = not (Empire.abri() if k == "planque" else Immo.B(k).a_moi)
+func _afficher() -> void: for k in _panneaux: _panneaux[k].visible = not (Empire.abri() if k == "planque" else Usine.a_moi() if k == "usine" else Immo.B(k).a_moi)
 
 # ───── la porte
 func porte(k: String, e: float) -> Dictionary:
@@ -49,7 +50,8 @@ func _poser(k: String) -> void:
 	if reste: jv.dire("Plus de place ici : %d objets restent dans ton sac. Il te faudrait une planque" % reste, "bad")
 func _dedans(k: String, vis: bool) -> void:
 	jv.bat = jv.ville.lieux[k]; var L := Logis.new(k, jv.ville.nuit, Immo.B(k), vis); jv._dedans(L, L.pts.entree, PI); _vu = _etat(k, vis)
-func _etat(k: String, vis: bool) -> Array: var b := Immo.B(k); return [b.deco, b.role, b.a_moi, vis, b.porte, b.drogue.hash(), b.butin.hash(), b.cash]
+func _etat(k: String, vis: bool) -> Array: var b := Immo.B(k); return [b.deco, b.role, b.a_moi, vis, b.porte, b.drogue.hash(), b.butin.hash(), b.cash, _labo(k)]
+func _labo(k: String) -> int: var X := Usine.U("labo"); return ([X.lots.keys()] + X.bacs.keys().map(func(i): return [i, roundi(X.bacs[i].t * 8), X.bacs[i].eau < 0.3])).hash() if X.a_moi and X.ou == k else 0
 func quitter() -> void: jv.sorties.lever(); jv.sortir()
 func _process(dt: float) -> void:
 	_t -= dt; if _t > 0: return
@@ -79,6 +81,7 @@ func dedans(p: Vector3) -> Array:
 	e = q.distance_to(S.pts.canape + Vector3(-0.2, 0, 0)); if e < 1.7: A.call("canape", "S’asseoir", e, 0.4, asseoir)
 	if b.role == "atelier": e = q.distance_to(S.pts.table); if e < 1.6: A.call("table", "Couper la marchandise", e, 0.3, func(): jv.ouvrir("atelier", k))
 	if b.role == "logement":
+		jv.ouvrage.chez_moi(k, q, S, A)
 		e = q.distance_to(S.pts.lit); if e < 1.5: A.call("lit", "Dormir jusqu’%s" % ("au soir" if Empire.prochain()[0] > 12.0 else "au matin") if not Reseau.a_plusieurs() else "S’allonger un moment", e, 0.6, dormir)
 		e = q.distance_to(S.pts.penderie); if e < 1.2: A.call("penderie", "Changer de tenue", e, 0.3, func(): jv.ouvrir("penderie"))
 		e = q.distance_to(S.pts.frigo); if e < 1.2: A.call("frigo", "Manger un morceau" if Empire.temps() >= jv.V.frigo else "Le frigo est vide pour l’instant", e, 0.6, manger)

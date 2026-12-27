@@ -233,6 +233,9 @@ func ranger(b0: Dictionary) -> void:
 				i += 1
 		for j in nb: b(P[i] + Vector3(0, 0.15, 0), Vector3(0.42, 0.27, 0.22), mat("", Color(0.58, 0.43, 0.28), 1, 0.9)); b(P[i] + Vector3(0, 0.287, 0), Vector3(0.42, 0.004, 0.05), mat("", Color(0.75, 0.66, 0.48), 1, 0.4)); i += 1
 		for j in na: for h in 4: for s in [-0.13, 0.0, 0.13]: b(P[i] + Vector3(s, 0.03 + h * 0.035, 0), Vector3(0.12, 0.032, 0.20), mat("", Color(0.42, 0.55, 0.44) if h % 2 else Color(0.50, 0.62, 0.52), 1, 0.8)); if h == 3 and s == 0.13: i += 1
+	var pl := Vector3(-W / 2 + 1.7, 0, -L / 2 + 0.52); pts.labo = pl + Vector3(0.7, 0, 0.75)
+	if role == "logement" and Usine.a_moi("labo") and Usine.U("labo").ou == k:
+		Fabrique.labo(self, pl, Usine.U("labo"), stock); if not stock.has_meta("labo"): stock.set_meta("labo", true); mur(pl + Vector3(0.55, 0.5, 0), Vector3(2.7, 1.0, 0.75))
 	for m in lots: var q := MeshInstance3D.new(); q.mesh = lots[m].commit(); q.material_override = m; stock.add_child(q)
 	lots = garde
 	if not stock.has_meta("mur"): stock.set_meta("mur", true); mur(Vector3(x, 0.9, pts.cache.z), Vector3(0.54, 1.8, n * l if role != "logement" else 1.0))

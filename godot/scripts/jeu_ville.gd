@@ -17,6 +17,7 @@ var conso: Conso
 var nuit: Nuit                  # boîtes et fêtes
 var portiere: Portiere          # tirer depuis une voiture
 var gangs: Gangs                # les bandes rivales et le cartel
+var ouvrage: Ouvrage             # l’usine et le coin de travail
 var foyer: Foyer                # chez toi : les logements du gang
 var coop: VilleReseau            # les amis dans la rue
 var passe := -1                  # l'ami qui conduit, quand on est son passager
@@ -69,7 +70,7 @@ func _init(x := {}) -> void: _x = x
 var _x := {}
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE; V = Empire.V(); add_child(sons); Maison.charger()
-	ville = Ville.new(); ville.heure = V.heure; ville.jour = int(V.jour); add_child(ville); dehors = Dehors.new(ville); ville.add_child(dehors); geole = Geole.new(); geole.jv = self; ville.add_child(geole); signaux = Signaux.new(self); add_child(signaux); vie = Vie.new(ville); add_child(vie); vie.evt.connect(_evt); armes = ArmesVille.new(self); add_child(armes); add_child(bureaux); j.decor = armes; vie.decor = armes; fourgon = Fourgon.new(self); add_child(fourgon); bagarre = Bagarre.new(self); add_child(bagarre); vie.bagarre = bagarre; gangs = Gangs.new(self); add_child(gangs); vie.gangs = gangs; nuit = Nuit.new(self); add_child(nuit); portiere = Portiere.new(self); add_child(portiere); sorties = Sorties.new(self); conso = Conso.new(self); add_child(conso); add_child(sorties); vie.sorties = sorties; foyer = Foyer.new(self); add_child(foyer); coop = VilleReseau.new(self); add_child(coop); Reseau.rue = coop
+	ville = Ville.new(); ville.heure = V.heure; ville.jour = int(V.jour); add_child(ville); dehors = Dehors.new(ville); ville.add_child(dehors); geole = Geole.new(); geole.jv = self; ville.add_child(geole); signaux = Signaux.new(self); add_child(signaux); vie = Vie.new(ville); add_child(vie); vie.evt.connect(_evt); armes = ArmesVille.new(self); add_child(armes); add_child(bureaux); j.decor = armes; vie.decor = armes; fourgon = Fourgon.new(self); add_child(fourgon); bagarre = Bagarre.new(self); add_child(bagarre); vie.bagarre = bagarre; gangs = Gangs.new(self); add_child(gangs); vie.gangs = gangs; nuit = Nuit.new(self); add_child(nuit); portiere = Portiere.new(self); add_child(portiere); sorties = Sorties.new(self); conso = Conso.new(self); add_child(conso); add_child(sorties); vie.sorties = sorties; foyer = Foyer.new(self); add_child(foyer); ouvrage = Ouvrage.new(self); add_child(ouvrage); coop = VilleReseau.new(self); add_child(coop); Reseau.rue = coop
 	for w in ville.find_children("*", "WorldEnvironment", true, false): monde = w
 	for o in ville.bats: var k := Vector2i(int(floor(o.porte.x / 40.0)), int(floor(o.porte.z / 40.0))); _grille.get_or_add(k, []).append(o)
 	add_child(j); j.sol = _sol; j.tiers = Reglages.v.get("tiers_ville", true); habit(); j.pied.connect(func(c): sons.jouer("pas_beton" if piece == null or piece is Prison else "pas_marbre", null, 3 if c else -4))
@@ -110,6 +111,7 @@ func _objectif() -> Array:
 	if piece is Magasin and not piece.ferme: return [piece.nom, {"s_bar": "Un verre, une partie, ou un tuyau", "s_pharma": "Fais-toi soigner au comptoir", "s_market": "De quoi manger à la caisse"}[piece.k] + (". Dans les rayons, attends qu’on regarde ailleurs" if piece.k != "s_bar" else "")]
 	if piece is Salle: return [piece.nom, "Force la caisse derrière le comptoir et sors" if piece.ferme else {"coiffeur": "Change de tête : on ne te reconnaîtra plus", "sport": "Paie ta séance à l’accueil, puis choisis un appareil"}.get(piece.type, "Commande au comptoir : bien manger rend plus endurant")]
 	if piece is Logis: return [Immo.BIENS[piece.k].n, "Fais le tour. Le dossier est sur le meuble de l’entrée" if piece.visite else {"cache": "Mets ton stock à l’abri dans les rayonnages", "atelier": "Remplis la cache, puis coupe à la grande table"}.get(piece.role, "Dors, mange, change-toi : ici, personne ne te cherche")]
+	if piece is Fabrique: return ["L’usine", "Arrose, coupe, prépare des lots. Des employés le font sans toi : passe au bureau"]
 	if piece is Club: return nuit.objectif()
 	if vie.etoiles: return ["Recherché", "Sème la police : disparais de sa vue et ne bouge plus" if not auto else "Sème la police : tourne aux carrefours, sors de sa vue"]
 	var og := gangs.objectif(); if og: return [ou, og]
@@ -258,7 +260,7 @@ func _ambiance(dt: float) -> void:
 	sons.boucle("crisse", clampf(auto.glisse - 0.25, 0, 0.6) if auto else 0.0, null, dt); sons.boucle("rue", (0.16 if ville.nuit < 0.7 else 0.07) if piece == null else 0.02, null, dt); sons.boucle("salle", 0.12 if piece is Prison else 0.0, null, dt)
 	var f = null; for q in vie.flics: if q.a.sirene and (f == null or vie.dist(q.a.position) < vie.dist(f)): f = q.a.position
 	sons.boucle("sirene", 0.5 if f != null and piece == null else (0.05 if vie.etoiles else 0.0), f if f != null else j.position, dt); sons.boucle("alarme", 0.35 if piece is Maison and alerte > 0 and piece.alarme and not reveil else 0.0, null, dt)
-	var m: String = {"cafe": "planque", "resto": "planque", "sport": "techno", "coiffeur": "club", "bar": "techno"}.get(piece.type, "") if piece is Salle else nuit.musique() if piece is Club else (RADIOS[radio][1] if auto else ("infiltration" if piece is Maison else "planque" if piece is Logis else ("percee" if vie.etoiles >= 3 else ""))); if m != sons.mus: sons.musique(m)
+	var m: String = {"cafe": "planque", "resto": "planque", "sport": "techno", "coiffeur": "club", "bar": "techno"}.get(piece.type, "") if piece is Salle else nuit.musique() if piece is Club else (RADIOS[radio][1] if auto else ("infiltration" if piece is Maison else "planque" if piece is Logis or piece is Fabrique else ("percee" if vie.etoiles >= 3 else ""))); if m != sons.mus: sons.musique(m)
 	# les basses à travers les murs
 	var k := ""; var b := 75.0
 	if piece == null: for n in nuit.soirees(): var e: float = nuit.porte(n).porte.distance_to(ici()); if e < b: b = e; k = n
@@ -383,6 +385,7 @@ func actions() -> Array:
 	if piece is Club: return nuit.actions(p)
 	if piece is Salle: return sorties.dedans(p)
 	if piece is Logis: return foyer.dedans(p)
+	if piece is Fabrique: return ouvrage.dedans(p)
 	if sorties.mode: return sorties.gestes()
 	if piece is Maison: return _actions_maison(p)
 	for o in _portes(p): L.append_array(_porte(o, p))
@@ -411,6 +414,7 @@ func _porte(o: Dictionary, p: Vector3) -> Array:
 	if k == "planque": return [_a("planque", "Entrer dans la planque", e, 0.4, entrer_planque)]
 	if k in ["garage", "tailleur", "concession", "avocat"]: return [_a(k, {"garage": "Parler à Mirko", "tailleur": "Entrer chez Lison", "concession": "Regarder les voitures", "avocat": "Voir maître Ferrand"}[k], e, 0.3, func(): ouvrir(k))]
 	if Foyer.est(k): return [foyer.porte(k, e)]
+	if k == "usine": return [ouvrage.porte(e)]
 	if k == "port": return [_a(k, "Parler à Basile, le docker", e, 0.3, func(): ouvrir("docks"))]
 	if k == "fourriere": return [sorties.porte_four(e)]
 	if Salle.LIEUX.has(k): return [sorties.porte(k, e)]

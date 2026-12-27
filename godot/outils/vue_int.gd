@@ -2,7 +2,8 @@ extends Node
 ## Captures des intérieurs fabriqués par le jeu : --vueint=cellule,nef,cour,club_neon,club_velvet,techno,villa,maison,appart… --sortie=dossier
 const V := {"cellule": ["prison", -1.4, 1.62, -4.45, 0.5, -0.12], "cellule2": ["prison", -5.4, 1.7, -8.0, -2.6, -0.15], "nef": ["prison", 6.8, 1.65, 0.9, 1.45, 0.10], "nef2": ["prison", -31.5, 4.9, -3.2, -1.95, -0.12], "coursive": ["prison", 14.0, 4.8, 3.2, 1.15, -0.12], "escalier": ["prison", 5.5, 1.7, 2.0, -1.25, 0.28], "haut": ["prison", 8.2, 7.9, -0.6, 1.35, -0.28],
 	"cour": ["prison", 2.5, 1.7, 42.5, 2.75, 0.02], "cour2": ["prison", -21, 1.7, 79, -0.75, 0.05], "cour3": ["prison", 9.0, 1.7, 60.5, -0.55, 0.02], "cour4": ["prison", -1.5, 1.8, 50.5, 1.05, 0.0], "courhaut": ["prison", 25, 15, 83, 0.72, -0.42], "refec": ["prison", 0.5, 1.75, -44.2, 0.55, -0.1], "trou": ["prison", 1.05, 1.7, -78.4, 0.5, -0.2],
-	"club_neon": ["neon", 5.0, 1.75, 10.5, 0.35, 0.0], "club_velvet": ["velvet", -4.0, 1.7, 8.5, -0.3, 0.0], "techno": ["techno", 3.0, 1.75, 11.0, 0.2, 0.06]}
+	"club_neon": ["neon", 5.0, 1.75, 10.5, 0.35, 0.0], "club_velvet": ["velvet", -4.0, 1.7, 8.5, -0.3, 0.0], "techno": ["techno", 3.0, 1.75, 11.0, 0.2, 0.06],
+	"usine": ["usine", 1.4, 1.75, 11.0, 0.12, -0.06], "usine_h": ["usine", -2.9, 1.8, 2.6, 0.75, -0.12], "usine_c": ["usine", 3.0, 1.8, -1.2, -0.75, -0.16], "usine_e": ["usine", 3.2, 1.8, 7.6, -0.95, -0.14], "usine_b": ["usine", -2.6, 1.8, 5.2, 2.5, -0.1], "usine_r": ["usine", 0.6, 1.7, -5.8, 0.0, -0.05], "usine0": ["usine0", 1.4, 1.75, 11.0, -0.35, -0.06], "labo": ["b_studio-0-labo", 1.2, 1.65, 1.6, 0.42, -0.14]}
 ## les bureaux : vigie_0 à vigie_6 (x, z, cap)
 const VM := [[0.25, 0.9, 0.25], [-0.75, 0.85, -0.65], [0.8, -0.1, 2.4], [-0.1, -0.35, -1.2], [0.75, 0.8, 0.75], [-0.6, -0.35, 2.6]]   # vues d'un magasin
 const VL := [[0.6, 8.2, 0.15], [1.2, 3.4, 0.75], [-10.2, -8.2, 3.9], [9.8, -3.6, 0.9], [5.2, 1.6, -1.5], [-4.8, 8.4, 1.1], [4.7, 5.0, -2.2]]
@@ -25,6 +26,7 @@ func _ready() -> void:
 			elif quoi.begins_with("a_"): var ka: String = quoi.get_slice("-", 0); var ia := int(quoi.get_slice("-", 1)); P = Salle.new(ka, nuit, false, {"nom": Salle.ADRESSES[ka][ia][0], "id": 40 + ia})
 			elif Salle.LIEUX.has(quoi): P = Salle.new(quoi, nuit)
 			elif quoi in ["neon", "velvet", "techno"]: P = Club.new(quoi)
+			elif quoi.begins_with("usine"): P = Fabrique.new(_usine(quoi == "usine"))
 			elif quoi.begins_with("b_"): P = _bien(quoi, nuit)
 			elif Acces.BOITES.has(quoi): P = Locaux.new({"id": 412, "m": "x", "genre": "bureau", "nom": quoi, "boite": quoi}, nuit)
 			else: P = Maison.new({"id": int(quoi.get_slice("-", 1)) if quoi.count("-") and not quoi.begins_with("entrepot-") else 412, "m": "x", "genre": quoi.get_slice("-", 0), "nom": quoi}.merged({"sorte": quoi.get_slice("-", 1)} if quoi.begins_with("entrepot-") else {}), nuit)
@@ -46,6 +48,14 @@ func _logis(n: String) -> Array:
 	if n.ends_with("-c"): return [q, -C.W / 2 + 0.8, 1.65, -C.L / 2 + 1.2, -2.2, -0.12]
 	return [q, C.W * 0.10, 1.65, C.L / 2 - 0.9, 0.12, -0.08]
 func _bien(n: String, nuit: float) -> Logis:
-	var S := n.split("-"); var B: Dictionary = Immo.B(S[0]); B.deco = int(S[1]) if S.size() > 1 else 1; B.role = S[2] if S.size() > 2 and S[2] != "visite" else "logement"; B.a_moi = true
+	var S := n.split("-"); if S[-1] == "labo": S = PackedStringArray([S[0], S[1]]); var X := Usine.U("labo"); X.a_moi = true; X.ou = S[0]; X.bacs = {"0": {"t": 0.95, "eau": 1.0, "soin": 1.0}, "1": {"t": 0.6, "eau": 1.0, "soin": 1.0}}; X.lots = {"cocaine": {"g": 9.0, "pur": 0.5, "reste": 1.0}, "ecstasy": {"g": 9.0, "pur": 0.5, "reste": 1.0}}
+	var B: Dictionary = Immo.B(S[0]); B.deco = int(S[1]) if S.size() > 1 else 1; B.role = S[2] if S.size() > 2 and S[2] != "visite" else "logement"; B.a_moi = true
 	if S.size() > 2 and S[2] != "visite": B.drogue = {"herbe": {"g": Immo.BIENS[S[0]].doses * 0.4, "pur": 0.8}, "cocaine": {"g": Immo.BIENS[S[0]].doses * 0.3, "pur": 0.7}}; B.cash = Immo.BIENS[S[0]].cash * 0.4; B.butin = {"montre_or": 40}; B.porte = true
 	return Logis.new(S[0], nuit, B, "visite" in S)
+
+func _usine(plein: bool) -> Dictionary:
+	var X := Usine.U("usine"); X.a_moi = true; if not plein: return X
+	X.herbe = 3; X.cocaine = 2; X.ecstasy = 2; X.reserve = 1; X.stock = {"herbe": {"g": 3000.0, "pur": 0.8}, "cocaine": {"g": 2500.0, "pur": 0.8}, "ecstasy": {"g": 2000.0, "pur": 0.8}}; X.lots = {"cocaine": {"g": 80.0, "pur": 0.7, "reste": 1.0}, "ecstasy": {"g": 80.0, "pur": 0.7, "reste": 1.0}}
+	for i in 20: X.bacs[str(i)] = {"t": 0.25 + 0.75 * fposmod(i * 0.37, 1.0), "eau": 1.0, "soin": 1.0}
+	var n := 0; for d in 4: for q in Usine.candidats(): if n < 5 and not X.gens.has(q.id + str(d)): q.poste = Usine.POSTES.keys()[n % 4]; X.gens[q.id + str(d)] = q; n += 1; break
+	return X
