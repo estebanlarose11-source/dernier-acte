@@ -31,6 +31,7 @@ func _draw() -> void:
 	for r in Ville.NZ: for c in Ville.NX:
 		var q := pos(Ville.centre(c, r)); if q.x < -a or q.y < -b or q.x > size.x + a or q.y > size.y + b: continue
 		var k: String = Ville.PLAN[r][c]; draw_rect(Rect2(q - Vector2(a * 0.435, b * 0.41) if k != "~" else q - Vector2(a, b) / 2, Vector2(a * 0.87, b * 0.82) if k != "~" else Vector2(a, b)), Color(TEINTE.get(k, "14222c")))
+		var ch := Empire.chaleur(Ville.quartier(Ville.centre(c, r).x, Ville.centre(c, r).z)); if grand and ch > 8 and k != "~": draw_rect(Rect2(q - Vector2(a, b) / 2, Vector2(a, b)), Color(0.95, 0.22, 0.12, 0.08 + ch * 0.0042))
 	for i in Ville.PONTS: var q := pos(Vector3(Ville.OX + i * Ville.PX, 0, Ville.centre(0, Ville.RIV).z)); draw_rect(Rect2(q - Vector2(a * 0.09, b / 2), Vector2(a * 0.18, b)), Color("4d5a64"))
 	if not grand:
 		for n in Dehors.D.routes:

@@ -111,6 +111,7 @@ func _sol(x: float, y: float, z: float) -> float:
 	return piece.o.y + ((piece as Prison).sol(x - piece.o.x, z - piece.o.z, y - piece.o.y) if piece is Prison else 0.0)
 func poser(p: Vector3, c: float) -> void: p.y = Ville.sol(p.x, p.z); j.poser(p, c); vie.moi = p; vie.t = 0.0; vie._t = 0.0; ville.autour(p)
 func place_de(k: String) -> Array: var o: Dictionary = ville.lieux[k]; return [o.porte + o.dir * 1.6, atan2(o.dir.x, o.dir.z)]
+func chauffe(x: float) -> void: Empire.chauffer(Ville.quartier(ici().x, ici().z), x)
 func ici() -> Vector3: return auto.position if auto else j.position
 func dire(t: String, c := "") -> void: hud.info(t, c)
 func _nouvelle(t: String, x: String, g: String) -> void: hud.info(t + " : " + x, {"or": "or", "bad": "bad"}.get(g, "aide"))
@@ -122,7 +123,7 @@ func _process(dt: float) -> void:
 	if etat == "pied": _a_pied(dt)
 	elif etat == "auto": _au_volant(dt)
 	if piece == null:
-		vie.moi = ici(); vie.auto = auto; vie.allure = j.mv; vie.obst = (laissees + [mienne] + ([fourgon.a] if fourgon.etat in ["coince", "bloque", "ouvert"] else [])).filter(func(a): return is_instance_valid(a) and a and a != auto); if etat != "menu": vie.pas(dt); _affaires(dt)
+		vie.moi = ici(); vie.auto = auto; vie.allure = j.mv; vie.chaud = Empire.chaleur(Ville.quartier(ici().x, ici().z)) / 100.0; vie.porte = Empire.total(V.sac) >= 3 or poids() > 0; vie.obst = (laissees + [mienne] + ([fourgon.a] if fourgon.etat in ["coince", "bloque", "ouvert"] else [])).filter(func(a): return is_instance_valid(a) and a and a != auto); if etat != "menu": vie.pas(dt); _affaires(dt)
 		_tv -= dt; if _tv <= 0: _tv = 0.4; ville.autour(ici()); _rue()
 		V.etoiles = vie.etoiles
 	if etat == "pied": j.image(dt)
@@ -198,7 +199,7 @@ func a_soi(a: Auto) -> bool: return a.volee or a == mienne
 func duree_serrure(a: Auto) -> float: return [1.4, 2.6, 4.5, 7.5, 12.0][clampi(Auto.CAT[a.modele][5], 0, 4)] * Progression.duree_vol()
 func monter(a: Auto) -> void:
 	if not a_soi(a):
-		var roulait := vie.circ.any(func(c): return c.a == a); a.volee = true; Progression.gain("vol_voiture"); Empire.stat("volees", 1); laissees.append(a)
+		var roulait := vie.circ.any(func(c): return c.a == a); a.volee = true; Progression.gain("vol_voiture"); chauffe(2.0); Empire.stat("volees", 1); laissees.append(a)
 		if roulait: _chasser(a); vie.chercher(1)
 		elif vie.temoin(a.position): vie.chercher(1); dire("Quelqu’un t’a vu forcer la portière", "bad")
 		if a.get_parent() != self: a.reparent(self)
@@ -223,7 +224,10 @@ func _choc(f: float, quoi: Object) -> void:
 func _evt(n: String, d: Variant) -> void:
 	match n:
 		"renverse": sons.jouer("coup"); sons.jouer("aie", d.p); vie.effrayer(d.p, 25.0); vie.chercher(2 if d.v > 9 else 1)
-		"repere": hud.etoile = 1.0; sons.jouer("radio"); dire("La police te recherche", "bad")
+		"controle": sons.jouer("radio"); dire("« Police ! Contrôle d’identité, on ne bouge plus. » Reste là, ou cours.", "bad")
+		"fuit": vie.chercher(2); dire("Tu t’es enfui pendant un contrôle", "bad")
+		"fouille": _fouille()
+		"repere": chauffe(3.0 + 2.0 * d); hud.etoile = 1.0; sons.jouer("radio"); dire("La police te recherche", "bad")
 		"perdu": Progression.gain("semer" if d < 3 else "fuite", "", clampf(d / 5.0, 0, 1)); Empire.stat("semees", 1); dire("Tu les as semés", "or"); sons.jouer("ok")
 		"arrete": _arrete(d)
 		"klaxon": sons.jouer("klaxon", d)
@@ -231,7 +235,13 @@ func _evt(n: String, d: Variant) -> void:
 		"garde": fourgon.garde_touche(d)
 		"tir":
 			armes.riposte(d.n, j.position + Vector3.UP * 1.2, d.ok); if d.ok and etat == "pied" and j.terre <= 0: blesser(7.0)
-		"atterre": sons.jouer("aie", d.p); vie.effrayer(d.p, 45.0); Empire.stat("fusillades", 1)
+		"atterre": sons.jouer("aie", d.p); vie.effrayer(d.p, 45.0); Empire.stat("fusillades", 1); chauffe(5.0)
+
+## pris avec quelque chose sur soi : ils gardent tout, et une amende. Pas de prison tant qu'on ne court pas.
+func _fouille() -> void:
+	var g := Empire.total(V.sac); var b := poids(); if g < 3 and b <= 0: dire("« C’est bon, circulez. »", "aide"); return
+	if V.fonds or b > 14: vie.chercher(2); dire("« Et ça vient d’où, tout ça ? »", "bad"); return
+	var x := roundf(minf(Campagne.C.argent * 0.05, 1500.0) + 80.0); Campagne.C.argent = maxf(0, Campagne.C.argent - x); V.sac = {}; V.butin = {}; sons.jouer("zip"); dire("Fouille : tout est saisi, et %s d’amende" % Campagne.eur(x), "bad"); garder()
 
 # ───── ce qu'on peut faire ici
 func actions() -> Array:
@@ -404,7 +414,7 @@ func cambrioler(o: Dictionary) -> void:
 	if vie.etoiles: dire("Pas maintenant : la police est dans la rue", "bad"); return
 	noir(func(): entrer_maison(o))
 func entrer_maison(o: Dictionary) -> void:
-	bat = o; var M := Maison.new(o, ville.nuit); _dedans(M, M.entree, PI); bruit = 0; reveil = false; alerte = (38.0 + Progression.alarme([Progression.moi()]) + (12.0 if V.badges and false else 0.0)) if M.alarme else -1.0; dormeurs = []
+	bat = o; var M := Maison.new(o, ville.nuit); _dedans(M, M.entree, PI); bruit = 0; reveil = false; alerte = (38.0 * (1.0 - 0.35 * Empire.chaleur(Ville.quartier(o.porte.x, o.porte.z)) / 100.0) + Progression.alarme([Progression.moi()]) + (12.0 if V.badges and false else 0.0)) if M.alarme else -1.0; dormeurs = []
 	var g := RandomNumberGenerator.new(); g.seed = hash("%d %d" % [o.id, V.jour]); var n: int = Maison.DORMEUR.get(M.genre, 0); var nuit := ville.nuit > 0.6
 	for i in mini(n, M.lits.size()): if g.randf() < (0.8 if nuit else 0.22): var q: Array = M.lits[i]; var c := Perso.new(["Male_Adult_08", "Female_Adult_15", "Male_Adult_20", "Female_Adult_05"][g.randi() % 4]); c.equiper(null); M.add_child(c); c.chute = 1.0; dormeurs.append({"n": c, "x": q[0].x, "y": q[0].y, "z": q[0].z, "yaw": q[1], "debout": false, "but": Vector3.ZERO}); c.position = q[0]
 	if M.alarme: dire("Une alarme ! Trouve le boîtier près de la porte, ou fais vite", "bad"); sons.jouer("touche")
@@ -428,7 +438,7 @@ func prendre(b: Dictionary) -> void:
 	if b.type == "donnees" and randf() < 0.55: Empire.badge()
 	if b.has("noeud") and b.pris and is_instance_valid(b.noeud): b.noeud.queue_free()
 	dire(", ".join(mots) if mots else "Rien d’intéressant", "or" if mots else ""); piece.set_meta("vole", int(piece.get_meta("vole", 0)) + (1 if mots else 0))
-	if piece.get_meta("vole", 0) == 2: V.vides[str(bat.id)] = V.jour + 7; Progression.gain("maison", "", clampf((piece as Maison).riche / 2.0, 0.15, 1)); Empire.stat("maisons", 1)
+	if piece.get_meta("vole", 0) == 2: V.vides[str(bat.id)] = V.jour + 7; Progression.gain("maison", "", clampf((piece as Maison).riche / 2.0, 0.15, 1)); Empire.chauffer(Ville.quartier(bat.porte.x, bat.porte.z), 9.0); Empire.stat("maisons", 1)
 func _cambriole(dt: float) -> void:
 	var k := Progression.bruit(); bruit = maxf(0, bruit - dt * 7.0) + (0.0 if j.mv < 0.3 else (1.5 if j.bas else (26.0 if j.mv > 4 else 10.5))) * k * dt; if tenu > 0 and act: bruit += dt * (2.0 if act.id != "boitier" else 0.5)
 	if act and tenu > 0 and act.dur > 10: bruit += dt * 12.0 * k
@@ -467,7 +477,7 @@ func _affaires(dt: float) -> void:
 func _offre_txt(c: Dictionary) -> String: var D: Dictionary = Empire.DROGUES[c.d]; return "Vendre %d %s de %s" % [c.q, D.u, D.n.to_lower()] if D.u == "g" else "Vendre %d %s" % [c.q, D.u]
 func vendre_client(c: Dictionary) -> void:
 	var r := Empire.vente(c.d, V.sac, Empire.POINTS[c.k].pur, 1.0, c.q); c.etat = "part"; c.t = 0.0; if not r.ok: dire(r.mot, "bad"); return
-	sons.jouer("billets"); dire("+ %s   « %s »" % [Campagne.eur(r.prix), r.mot], "or"); var p: Dictionary = V.points[c.k]; p.clients = clampf(p.clients + 0.01, 0, 1); p.bande = maxf(0, p.bande - 0.6); p.chaud += 0.6
+	sons.jouer("billets"); dire("+ %s   « %s »" % [Campagne.eur(r.prix), r.mot], "or"); var p: Dictionary = V.points[c.k]; chauffe(0.5); p.clients = clampf(p.clients + 0.01, 0, 1); p.bande = maxf(0, p.bande - 0.6); p.chaud += 0.6
 	if r.balance: vie.chercher(1); dire("C’était une balance. La police est prévenue", "bad")
 	elif r.embrouille: blesser(18.0); var x := roundf(minf(Campagne.C.argent * 0.05, 300)); Campagne.C.argent -= x; dire("Il n’a pas aimé la qualité : tu y laisses %s" % Campagne.eur(x), "bad")
 func prendre_caisse(i: int) -> void:

@@ -84,10 +84,13 @@ func _ready() -> void:
 	g.seed = 1912; _pourtour(); ou = null; _lointain()
 	for k in _series: _semer(k)
 	_series.clear(); regler_heure(heure)
-func quartier(x: float, z: float) -> String:
+static func quartier(x: float, z: float) -> String:
 	if not Dehors.dedans(x, z): return "La campagne"
 	var r := rang(z); var c := col(x); var k := ilot(x, z)
 	return "Le fleuve" if r == RIV else ("Quartier de la nuit" if k == "N" else ("Zone industrielle" if k == "I" else ("Les Hauts" if k == "V" else ("Centre d’affaires" if k == "T" or c >= 20 and r in [5, 6, 7, 8, 9] else ("Cité des Peupliers" if c < 6 and r < 10 else ("Les Acacias" if r < 4 else ("Vieille ville" if r < 10 else ("Rive sud" if r < 15 else "Les Jardins"))))))))
+static func quartier_de(lieu: String) -> String:
+	if not LIEUX.has(lieu): return ""
+	var c: Vector3 = centre(LIEUX[lieu][0], LIEUX[lieu][1]); return quartier(c.x, c.z)
 func _charger() -> void:
 	if T: return
 	T = JSON.parse_string(FileAccess.get_file_as_string("res://data/ville_bat.json"))

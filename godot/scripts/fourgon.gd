@@ -163,7 +163,7 @@ func assaut() -> void:
 	if attaque or a == null or etat == "ouvert": return
 	attaque = true; chrono = 14.0; var C: Dictionary = Campagne.C.conso; if C.get("brouilleur", 0) > 0: C.brouilleur -= 1; chrono = 30.0; jv.dire("Brouilleur allumé : leur radio se tait 30 secondes", "or")
 	else: jv.dire("Ils appellent la police !", "bad")
-	jv.sons.jouer("sting"); Empire.stat("fourgons", 1); jv.vie.effrayer(a.position, 40.0)
+	jv.sons.jouer("sting"); Empire.stat("fourgons", 1); jv.chauffe(18.0); jv.vie.effrayer(a.position, 40.0)
 	if etat in ["arret", "coince"]: bloquer()
 	else: c.peur = 9.0
 	for g in gardes: g.n.visible = true; if g.etat != "rendu": g.etat = "tire"

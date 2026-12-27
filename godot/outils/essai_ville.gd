@@ -38,7 +38,7 @@ func _ready() -> void:
 	else: await _essai()
 	get_tree().quit(1 if rate else 0)
 func _essai() -> void:
-	for q in [["rue", _marche], ["police", _police], ["prison", _prison], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon]]:
+	for q in [["rue", _marche], ["police", _police], ["prison", _prison], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur]]:
 		if part in ["", q[0]]: seed(5); await neuf({"ou": "planque", "V": {"heure": 15.0}}); await q[1].call()
 	print("BILAN ville : %d bons, %d ratés" % [bon, rate])
 func _marche() -> void:
@@ -98,6 +98,20 @@ func _armes() -> void:
 		await get_tree().process_frame
 	A.gachette = false; A.vise_ = false; v(jv.vie.tombes.size() > 0, "agents à terre : %d (%d images)" % [jv.vie.tombes.size(), n]); v(jv.vie.etoiles >= 4, "%d étoiles" % jv.vie.etoiles)
 	A.reste()[0] = 0; A.reste()[1] = 20; jv.touche(KEY_R); await att(3.0); v(A.reste()[0] > 0, "recharger : %d / %d" % A.reste()); jv.touche(KEY_1); await att(0.2); v(not A.sortie and jv.j.cam.current, "ranger son arme"); jv.vie.calmer(); jv.touche(KEY_1); var a := Auto.new("logan"); jv.add_child(a); a.volee = true; a.poser(jv.j.position, 0); jv.monter(a); await att(0.2); v(not A.sortie and jv.camA.current, "rangée en montant en voiture")
+func _ronde_devant() -> Dictionary:   # une ronde à quelques pas du joueur
+	for q in jv.vie.gens.duplicate(): jv.vie._ranger(q)
+	jv.vie.controle = {}; for i in 40: if jv.vie.gens.filter(func(q): return q.has("ronde")).is_empty(): jv.vie._ronde()
+	var L := jv.vie.gens.filter(func(q): return q.has("ronde")); for i in L.size(): L[i].n.position = jv.j.position + jv.j.avant() * (4.0 + i)
+	return L[0] if L else {}
+func _chaleur() -> void:
+	var q := Ville.quartier(jv.ici().x, jv.ici().z); jv.vie.calmer(); v(Empire.degre(q) == "", "%s : calme au départ" % q); Empire.chauffer(q, 30.0); v(Empire.degre(q) == "surveillé", "trente points : quartier surveillé"); Empire.chauffer(q, 60.0); await att(0.2); v(jv.vie.chaud > 0.85, "la rue le sent")
+	v(Empire.chaleur("Rive sud") == 0.0, "le quartier d’à côté reste calme"); jv.vie.chercher(1); v(jv.vie.etoiles == 2, "quartier bouclé : une étoile de plus"); jv.vie.calmer()
+	v(await fin(func(): jv.vie.etoiles = 0; return jv.vie.gens.any(func(x): return x.has("ronde")), 900), "des agents font des rondes à pied")
+	jv.V.sac = {}; await _ronde_devant(); await att(4.0); v(jv.vie.controle.is_empty() and jv.vie.etoiles == 0, "rien sur soi : ils passent leur chemin")
+	jv.V.sac = {"herbe": {"g": 20.0, "pur": 0.6}}; await _ronde_devant(); v(await fin(func(): return not jv.vie.controle.is_empty(), 300), "de l’herbe en poche : contrôle"); v(await fin(func(): return jv.V.sac.is_empty(), 900) and jv.vie.etoiles == 0, "on ne bouge pas : saisie et amende, pas de poursuite")
+	jv.V.sac = {"herbe": {"g": 20.0, "pur": 0.6}}; await _ronde_devant(); await fin(func(): return not jv.vie.controle.is_empty(), 300); jv.j.poser(jv.j.position - jv.j.avant() * 7.0, jv.j.lacet); await att(0.3); v(jv.vie.etoiles >= 2 and jv.vie.agents.size() >= 1, "on s’enfuit : ils te courent après"); jv.vie.calmer()
+	jv.V.chaleur = {q: 90.0}; Empire.avancer(24.0); v(absf(Empire.chaleur(q) - 60.0) < 3.0, "un jour plus tard : %d" % int(Empire.chaleur(q))); Campagne.C.xp = 1600.0; Campagne.C.argent = 9000.0; v(Empire.acheter_silence(q) and Empire.chaleur(q) < 25.0 and not Empire.acheter_silence(q), "le commissaire : une fois par jour"); Empire.avancer(48.0); v(Empire.chaleur(q) == 0.0, "le calme est revenu")
+	Campagne.C.cible = "tabac"; v(Ville.quartier_de("tabac") != "" and Campagne.options().chaud == 0.0, "chaleur du lieu à braquer"); Campagne.encaisser({"lieu": "tabac", "ok": true, "cash": 100.0, "objets": {}, "etoiles": 1, "bruit": true}); v(Empire.chaleur(Ville.quartier_de("tabac")) == 30.0 and Campagne.options().chaud > 0.2, "un braquage bruyant chauffe %s" % Ville.quartier_de("tabac")); jv.ouvrir("telephone"); await att(0.1); jv.fermer()
 ## le fourgon s'arrête devant le joueur : k = combien d'arrêts plus loin
 func _attend_fourgon(vu := true) -> bool:
 	var F = jv.fourgon; F._force = true; F.retirer(); F.V().libre = 1; F._h = -1.0; F.pas(0.01); var z: Dictionary = F.A[F.k]; jv.vie.calmer(); jv.poser(z.p - Vector3(z.d.x, 0, z.d.y) * 9.0 + Vie.droite(z.d) * 5.0, atan2(z.d.x, z.d.y)); F.apparaitre(); if not vu: return true
@@ -142,7 +156,7 @@ func _vue(n: String) -> void:
 	var h: float = {"nuit": 23.6, "file": 23.7, "club": 23.8, "techno": 1.0, "cellule": 15.0, "cour": 15.0, "blinde": 10.0, "blindear": 11.0, "blindepris": 15.0}.get(n, 16.5); var x := {"V": {"heure": h, "vu": {"rue": 1, "volant": 1, "maison": 1, "taule": 1}}}; seed(4)
 	match n:
 		"rue": x.ou = "bijouterie"
-		"volant", "police", "poursuite", "vitesse", "nuit", "blinde", "blindear", "blindepris": x.ou = "planque"
+		"volant", "police", "poursuite", "vitesse", "nuit", "blinde", "blindear", "blindepris", "ronde", "cartechaude": x.ou = "planque"
 		"file", "club": x.ou = "neon"
 		"garage": x.ou = "garage"
 	# rien n'est dessiné pendant l'attente : bien plus rapide, mais il faut lancer avec --fixed-fps 60 (à enlever si le jeu reçoit des particules)
@@ -172,6 +186,10 @@ func _vue(n: String) -> void:
 				else: for g in F.gardes: g.etat = "rendu"; g.mains = 60.0; g.n.position = F.arriere() + B * Vector3(-1.9 if g.role == "guet" else 2.0, 0, -0.9)
 				if n == "blindepris": jv.armes.prendre(0)
 			for i in 12: F._pres(0.033)
+		"ronde":
+			Empire.chauffer(Ville.quartier(jv.ici().x, jv.ici().z), 82.0); await att(0.4); await _ronde_devant(); var L := jv.vie.gens.filter(func(q): return q.has("ronde")); jv.vie.controle = {"q": L[0], "t": 0.0, "o": jv.j.position}; jv._evt("controle", jv.j.position)
+			for i in L.size(): L[i].n.position = jv.j.position + jv.j.avant() * (2.5 + i * 0.8) + jv.camA.global_basis.x * 0.0 + Vector3(jv.j.avant().z, 0, -jv.j.avant().x) * (0.9 - i * 1.7); L[i].yaw = jv.j.lacet + PI; L[i].vu = i > 0; L[i].v = 0.0
+		"cartechaude": jv.V.chaleur = {"Vieille ville": 82.0, "Rive sud": 45.0, "Les Hauts": 20.0}; jv.ouvrir("carte")
 		"cellule": jv.aller_en_prison(2); jv.detenu.T.P.pochons = {"herbe": {"n": 8, "pur": 0.6}}; jv.detenu.P.montrer(jv.detenu.T.P); jv.detenu.P.television(true)
 		"cour":
 			jv.aller_en_prison(2); jv.j.poser(jv.piece.o + jv.piece.pts.retour + Vector3(0, 0, 3), 0.2); for g in jv.detenu.gars.values(): g.t = 0.0

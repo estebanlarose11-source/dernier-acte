@@ -94,6 +94,10 @@ func _argent(W: float) -> void:
 	for q in L: var l := Hud.T2.get_string_size(q[1], 0, -1, 23).x + 62; _boite(x - l, y, l, 38); _icone(q[0], x - l + 12, y + 7, 24, q[2]); _tx(Hud.T2, x - 14, y + 27, q[1], 23, Hud.IVOIRE, 2); y += 46
 	if jv.piece == null: titre = jv.ville.quartier(jv.ici().x, jv.ici().z).to_upper() + "  ·  " + jv.heure_txt()
 	var l2 := Hud.T2.get_string_size(titre, 0, -1, 22).x + 32; _boite(x - l2, y, l2, 38); _tx(Hud.T2, x - 16, y + 27, titre, 22, Hud.IVOIRE, 2); y += 52
+	var qq := Ville.quartier(jv.ici().x, jv.ici().z) if jv.piece == null else ""; var dg := Empire.degre(qq)
+	if dg:
+		var ch := Empire.chaleur(qq) / 100.0; var mt := "Quartier " + dg; var l3 := Hud.T2.get_string_size(mt, 0, -1, 22).x + 66; var cc := Color("f0b040").lerp(Color("ff4a3a"), smoothstep(0.25, 0.75, ch)); y -= 6
+		_boite(x - l3, y, l3, 46); _icone("gyro", x - l3 + 12, y + 8, 26, cc); _tx(Hud.T2, x - 16, y + 27, mt, 22, cc, 2); _barre(x - l3 + 46, y + 35, l3 - 62, 4, ch, cc); y += 60
 	if jv.vie.etoiles and jv.piece == null:
 		for i in 5: _icone("etoile", x - 34 - i * 38, y, 32, (Color("ff5a45") if jv.vie.vus else Hud.IVOIRE) if i < jv.vie.etoiles else Color(1, 1, 1, 0.16))
 		y += 44; if not jv.vie.vus: _tx(Hud.T3, x, y + 16, "Ils te cherchent encore", 20, Hud.IVOIRE, 2); _barre(x - 190, y + 24, 190, 5, 1.0 - jv.vie.cache / jv.vie.temps_fuite(), CIEL)

@@ -3,7 +3,7 @@ extends Node
 ## demandent leurs gestes à l'hôte et recopient ce qu'il leur envoie : positions 20 fois par seconde, changements d'état et événements par la voie sûre.
 const PORT := 47664
 const PORTD := 47665
-const VERSION := 3
+const VERSION := 4
 const INVITES := 2
 const COUL := [Color("d9a653"), Color("7fb2ea"), Color("9fd89f")]
 signal trouvees            # la liste des parties ouvertes a changé

@@ -102,6 +102,7 @@ func alerte(sonore: bool, why: String) -> void:
 		if sonore and S.tSiege - S.t > 60 and not S.fait.has("son2"): S.fait.son2 = 1; S.tSiege = maxf(S.t + 40, S.tSiege - 20)
 		return
 	var d: float = L.pol * (1.0 - 0.09 * mini(4, int(opt.vigi))) * (0.68 if opt.man == "eclair" else 1.0) * (0.88 if opt.arr == "force" else 1.0) * D.press ** -0.4; var r: float = niv("antenne") * (1.5 if opt.man == "discret" else 1.0); var gu: String = opt.equipe.get("guetteur", ""); if gu: d += 20.0 * Campagne.qualite(gu)
+	r *= 1.0 - 0.35 * float(opt.get("chaud", 0.0))   # un quartier où la police tourne déjà
 	r += Progression.alarme(joueurs()) + (10.0 if opt.get("hack", false) else 0.0) + (12.0 if opt.get("badge", false) else 0.0)   # spécialité braquage, et la hackeuse, badge trouvé en cambriolant
 	S.tSiege = S.t + d + r; S.retenu = S.t + r; info(why, "bad"); dit("Pixel", "L’alerte est partie. Je la retiens autant que je peux.", 4)
 func feutre() -> void:   # arme silencieuse : les gens dans la pièce ont peur, la rue n’entend rien

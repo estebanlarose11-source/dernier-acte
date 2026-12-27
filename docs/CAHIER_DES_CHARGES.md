@@ -50,7 +50,7 @@ Messages coupés à l'envoi : fin de « Braquages », branche « Business, Auto 
 | Fourgons blindés et leurs itinéraires | ✅ tournée de 8 arrêts par semaine, à repérer ; à l’arrêt, bloqué par une voiture ou pneus crevés ; clé, perceuse ou explosif |
 | Repérage avant le coup, outils à prévoir | 🟡 plan et outils ; repérage sur place : fourgon fait, bâtiments à faire |
 | Otages et pression | 🟡 banque et petits lieux ; négociation à approfondir |
-| Chaleur par quartier | 🟡 par point de deal ; à étendre à toute la ville |
+| Chaleur par quartier | ✅ 0 à 100 par quartier, retombe de 30 par jour : patrouilles, rondes à pied et contrôles, alarmes plus courtes, grande carte teintée, commissaire à payer (`empire.gd` `chauffer`, `vie.gd` `_ronde`) |
 | Dégâts sur le butin, objets traçables | 🟡 fourgon : l’explosif brûle une partie de l’argent, une balise peut être cachée dans les sacs ; à étendre aux bijoux |
 | Partage entre joueurs | ✅ |
 | Petites banques et centrale | ⬜ |

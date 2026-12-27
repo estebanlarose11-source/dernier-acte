@@ -10,11 +10,11 @@ signal change
 const PALIERS := [
 	{"n": "Petite frappe", "xp": 0, "points": 1, "commerces": 0, "ouvre": ["Vente de drogue au détail, en solo", "Cambriolages de maisons", "Petits commerces", "La prison, avec caution ou avocat"]},
 	{"n": "Équipe de rue", "xp": 500, "points": 1, "commerces": 0, "ouvre": ["Un point de deal tenu par une équipe", "Les boîtes de nuit", "Le receleur : bijoux et montres"]},
-	{"n": "Réseau installé", "xp": 1500, "points": 3, "commerces": 1, "ouvre": ["Trois points de deal", "La recette livrée toute seule à la planque", "Les soirées techno", "Un premier commerce légal", "Le garagiste véreux"]},
+	{"n": "Réseau installé", "xp": 1500, "points": 3, "commerces": 1, "ouvre": ["Trois points de deal", "La recette livrée toute seule à la planque", "Les soirées techno", "Un premier commerce légal", "Le garagiste véreux", "Un commissaire qui regarde ailleurs"]},
 	{"n": "Organisation", "xp": 3500, "points": 3, "commerces": 3, "ouvre": ["Les bijouteries", "Alertes de stock et réglage de la coupe", "Trois commerces légaux", "La hackeuse : alarme et caméras retardées", "Avocat 20 % moins cher"]},
 	{"n": "Gros bonnet", "xp": 7000, "points": 999, "commerces": 999, "ouvre": ["Les banques", "Des points de deal dans toute la ville", "Les contrats VIP, la nuit", "Le blanchiment au maximum"]}]
 ## chaque accès : le palier qu'il demande (0 à 4)
-const ACCES := {"detail": 0, "maison": 0, "commerce": 0, "prison": 0, "equipe": 1, "club": 1, "receleur": 1, "livraison_auto": 2, "techno": 2, "blanchir": 2, "garagiste": 2, "bijouterie": 3, "stocks": 3, "hacker": 3, "avocat": 3, "banque": 4, "vip": 4, "blanchir_max": 4}
+const ACCES := {"detail": 0, "maison": 0, "commerce": 0, "prison": 0, "equipe": 1, "club": 1, "receleur": 1, "livraison_auto": 2, "techno": 2, "blanchir": 2, "garagiste": 2, "commissaire": 2, "bijouterie": 3, "stocks": 3, "hacker": 3, "avocat": 3, "banque": 4, "vip": 4, "blanchir_max": 4}
 
 # ───── les spécialités
 const SEUILS := [0, 150, 400, 800, 1500]
