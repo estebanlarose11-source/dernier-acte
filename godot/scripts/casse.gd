@@ -17,6 +17,8 @@ const REG := {
 		"coffres": [{"cash": [13000, 25000], "o": [["montre_or", 3], ["bague_saphir", 4], ["pieces_or", 2]]}, {"cash": [36000, 62000], "o": [["lingot", 1], ["diamants", 4]]}]},
 	"change": {"n": "Bureau Change Royal", "s": "Vingt pays derrière une vitre", "pol": 88.0, "force": 3, "vague": 38.0, "gens": [2, 4], "caisse": [4500, 9000], "arme": "m4a1", "patron": "Le guichetier", "pmod": "Business_Male_03", "vigile": 1,
 		"coffres": [{"cash": [48000, 88000], "o": [["devises", 10], ["pieces_or", 4]]}, {"cash": [75000, 130000], "o": [["lingot", 2], ["pieces_or", 6]]}]},
+	"agence": {"n": "Crédit Valmère, agence des Halles", "s": "Une petite banque, mais une banque", "pol": 84.0, "force": 3, "vague": 36.0, "gens": [4, 7], "caisse": [6000, 12000], "arme": "m4a1", "patron": "La directrice", "pmod": "Business_Female_02", "vigile": 1,
+		"coffres": [{"cash": [70000, 120000], "o": [["devises", 8], ["pieces_or", 4]]}, {"cash": [90000, 150000], "o": [["lingot", 3], ["diamants", 3]]}, {"cash": [30000, 52000], "o": [["devises", 6]]}]},
 	"bijouterie": {"n": "Aurèle & Fils, joailliers", "s": "Huit vitrines, une chambre forte, un vigile", "pol": 100.0, "force": 3, "vague": 40.0, "gens": [3, 5], "caisse": [1800, 4200], "arme": "m4a1", "patron": "Le joaillier", "pmod": "Business_Male_05", "vigile": 1,
 		"coffres": [{"cash": [9000, 18000], "o": [["diamants", 4], ["bague_emeraude", 4]]}, {"cash": [24000, 42000], "o": [["diamants", 8], ["collier_rubis", 4]]}, {"cash": [15000, 30000], "o": [["lingot", 5], ["montre_or", 6]]}, {"cash": [60000, 95000], "o": [["diamants", 12], ["collier_rubis", 6], ["lingot", 2]]}]}}
 const T1C := {"jumele": "Coffre à deux clés", "mecanique": "Coffre", "electronique": "Coffre électronique", "annexe": "Coffre annexe"}
@@ -503,11 +505,14 @@ func _possible(id: String) -> bool:   # le ramassage va vite : on vérifie seule
 	if a == "prendre": var q: Dictionary = S.but[i]; return not q.p and Vector2(q.x - pl.x, q.z - pl.z).length() < 3.2 and (0.5 if q.k == "liasse" else Campagne.OBJ[q.k].p) <= reste() + 0.001
 	if a == "lot": var q: Dictionary = Carte.d.lots[i]; return not S.lots[i] and Vector2(q.x - pl.x, q.z - pl.z).length() < 3.0 and Campagne.OBJ[lotk()].p <= reste() + 0.001
 	return super._possible(id)
+func _absent(p: Dictionary) -> bool:   # trop loin de la sortie, ou encore derrière le mur
+	var so := sortie(); return ecart(p, {"x": so[0], "y": 0.0, "z": so[2]}) > 9 or Carte.zone(Vector3(p.x, 0, p.z)).l != Carte.zone(Vector3(so[0], 0, so[2])).l
+func absents() -> Array: return joueurs().filter(func(p): return not is_same(p, pl) and (p.down > 0 or _absent(p)))
 func _filer() -> void:
-	var so := sortie(); if _attendre(loin_de({"x": so[0], "y": 0.0, "z": so[2]}, 9), "à la sortie"): return
+	if _attendre(absents(), "à la sortie"): return
 	var cash: float = S.chC; var ob: Dictionary = S.chO.duplicate()
 	for p in joueurs():
-		if not is_same(p, pl) and (p.down > 0 or ecart(p, {"x": so[0], "y": 0.0, "z": so[2]}) > 9): p.pris = true; p.down = 1.0; continue   # resté sur place
+		if not is_same(p, pl) and (p.down > 0 or _absent(p)): p.pris = true; p.down = 1.0; continue   # resté sur place
 		cash += p.sacC; for k in p.sacO: ob[k] = int(ob.get(k, 0)) + p.sacO[k]
 	if cash <= 0 and ob.is_empty(): finir("rate", "Tu es reparti les mains vides."); return
 	var notes := []

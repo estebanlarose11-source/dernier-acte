@@ -2,7 +2,7 @@
 python3 tools/art/coffres_coop.py   (à relancer si un lieu change ; lit data/<lieu>.json)"""
 import json, math, os
 D=os.path.join(os.path.dirname(__file__),'../../godot/data/'); DIM={1:(.56,.6,.5),2:(.82,1.35,.62),3:(1.25,1.98,.78)}
-LIEUX='laverie boulangerie epicerie tabac friperie station pharmacie bar caviste telephonie preteur change bijouterie'.split()
+LIEUX='laverie boulangerie epicerie tabac friperie station pharmacie bar caviste telephonie preteur change agence bijouterie'.split()
 def emprise(k,x,z,r): w,h,d=DIM[k]; c,s=abs(math.cos(r)),abs(math.sin(r)); a,b=(w*c+d*s)/2,(w*s+d*c)/2; return (x-a,z-b,x+a,z+b)
 def coupe(a,b,m=0.): return a[0]<b[2]+m and a[2]>b[0]-m and a[1]<b[3]+m and a[3]>b[1]-m
 def dist(p,a): return math.hypot(max(a[0]-p[0],0,p[0]-a[2]),max(a[1]-p[1],0,p[1]-a[3]))

@@ -12,7 +12,8 @@ CFG={  # L demi-largeur, P profondeur de la boutique, R réserve, H plafond, xd 
  'caviste':dict(L=4.2,P=8.6,R=4.6,H=3.1,xd=.4,miroir=1,sol='tomettes',mur=('brique_claire',None),bas=None,facade='#4a1730',store='#5c1d3b',lum=(1,.74,.46),e=30),
  'telephonie':dict(L=4.6,P=7.6,R=4.4,H=3.2,xd=-.6,sol='lino',mur=('platre_t','#f7f8fa'),bas=None,facade='#f4f6fa',store=None,lum=(1,.98,.96),e=72,neon='#ff7a3d'),
  'preteur':dict(L=4.6,P=8.6,R=4.8,H=3.3,xd=-1.2,miroir=1,sol='parquet',mur=('papier_t','#8a9a6a'),bas='boiserie',facade='#26211a',store='#8c6a1e',lum=(1,.80,.55),e=34),
- 'change':dict(L=3.8,P=6.8,R=4.8,H=3.2,xd=-.8,sol='marbre',mur=('platre_t','#dfe6f2'),bas='boiserie',facade='#12407c',store=None,lum=(.98,.98,1),e=52,neon='#ffd76a')}
+ 'change':dict(L=3.8,P=6.8,R=4.8,H=3.2,xd=-.8,sol='marbre',mur=('platre_t','#dfe6f2'),bas='boiserie',facade='#12407c',store=None,lum=(.98,.98,1),e=52,neon='#ffd76a'),
+ 'agence':dict(L=5.6,P=9.6,R=5.8,H=3.5,xd=-1.8,sol='marbre',mur=('platre_t','#e4ebe6'),bas='boiserie',facade='#17362d',store=None,lum=(1,.96,.90),e=58,neon='#ffdf9e')}
 c=CFG[LIEU]; L,P,R,H,xd=c['L'],c['P'],c['R'],c['H'],c['xd']; Zf=P+R; TE={}
 def teinte(n,tex,h,k=1): TX[n]=(tex,k,lin(h)); TE[n]=[int(h.lstrip('#')[i:i+2],16)/255 for i in(0,2,4)]
 TX.update({'damier':('damier',2.4),'tomettes':('tomettes',2.0),'metro':('metro',1.8),'lino':('lino',2.4),'panneaux':('panneaux',1),'produits_pharma':('produits_pharma',1),'ens_'+LIEU:('ens_'+LIEU,1),'neon_t':(None,1,(1,1,1)),'chrome':(None,1,(.55,.57,.6))})
@@ -126,7 +127,7 @@ def butin(k,x,y,z,r=0): M['butin'].append(dict(k=k,x=round(x,3),y=round(y,3),z=r
 def tableau_mur(i,x,y,z,r,w=1.5,h=1.5):
     cs,sn=math.cos(r),math.sin(r); q=lambda a,b,p:(x+a*cs+p*sn,y+b,z-a*sn+p*cs); quad(0,'panneaux',[q(-w/2,-h/2,.03),q(w/2,-h/2,.03),q(w/2,h/2,.03),q(-w/2,h/2,.03)],[(i/4+.002,0),((i+1)/4-.002,0),((i+1)/4-.002,1),(i/4+.002,1)]); k0=compte(0); cube(0,'noir',-w/2-.03,-h/2-.03,0,w/2+.03,h/2+.03,.028); Repere(0,x,y,z,r).fin(k0)
 def clients(*l): [M['pnj'].append([a,b]) for a,b in l]
-CN={'tabac':'Tabac du Port','laverie':'Lavomatique','boulangerie':'Au Bon Levain','friperie':'Deuxième Main','station':'Essence de l’Est','pharmacie':'Pharmacie Royale','bar':'Le Zinc','caviste':'La Cave du Palais','telephonie':'Phonéo','preteur':'Crédit du Pont','change':'Change Royal'}[LIEU]
+CN={'tabac':'Tabac du Port','laverie':'Lavomatique','boulangerie':'Au Bon Levain','friperie':'Deuxième Main','station':'Essence de l’Est','pharmacie':'Pharmacie Royale','bar':'Le Zinc','caviste':'La Cave du Palais','telephonie':'Phonéo','preteur':'Crédit du Pont','change':'Change Royal','agence':'Crédit Valmère'}[LIEU]
 # ───── chaque commerce
 def f_tabac():
     coque(); y=comptoir(1.75,-5.6,-1.6,caisse=.40); [butin('grattage',1.95,y,z,-pi/2) for z in(-5.2,-4.85,-2.3,-1.95)]; objet('bonbons',1.45,-1.2,.3,0,(.3,1,.3))
@@ -222,6 +223,24 @@ def f_change():
     fini('laiton',1.38,y+1.15,-5.42,1.46,y+1.19,-1.38); [fini('laiton',1.38,y,z-.02,1.46,y+1.15,z+.02) for z in(-5.4,-3.35,-2.75,-1.4)]; [butin('devises',1.60,y,z,-pi/2) for z in(-5.1,-4.8,-4.5,-4.2,-1.9,-1.65)]
     casier(L-.02,-3.4,3.6,-pi/2,2.0,[(.55,['devises',None],.24),(.95,['devises',None],.24),(1.35,['pieces_or',None,'devises'],.30)]); tableau_mur(0,-L+.01,1.85,-3.2,pi/2,2.0,2.0); tableau_mur(0,-1.4,1.9,-P+.01,0,1.7,1.7); fini('laiton',-1.6,.0,-.0,-1.6,.0,.0) if 0 else None
     [poser('corde',x,0,z,r_) for x,z,r_ in((-.7,-2.6,0),(-.7,-4.8,0))]; bloc(-.85,0,-5.8,-.55,.9,-1.6) if 0 else None; bouquet('plante',-L+.55,-P+.55); bouquet('plante',-L+.55,-.75); pt('garde',xd-1.5,-1.0,pi); clients((-1.9,-1.8),(.2,-2.2),(-1.9,-4.0),(.2,-3.8),(-1.7,-5.4),(.2,-5.6))
+def f_agence():   # la petite banque de quartier : deux guichets vitrés, un conseiller, un coin d'attente, la salle des coffres derrière
+    c.update(k1=3,t1='electronique',annexe=2,palette=False); coque(); y=comptoir(2.3,-7.6,-2.0,m='boiserie',top='marbre_blanc',caisse=.28,p=.66,h=1.0)
+    for a,b in((-7.6,-6.3),(-5.7,-3.95),(-3.35,-2.0)): boite('verre',2.62,y,a,2.66,y+1.2,b,'verre')
+    fini('laiton',2.60,y+1.2,-7.62,2.68,y+1.25,-1.98); [fini('laiton',2.60,y,z-.02,2.68,y+1.2,z+.02) for z in(-7.6,-6.3,-5.7,-3.95,-3.35,-2.0)]
+    [butin('devises',2.82,y,z,-pi/2) for z in(-7.3,-7.0,-5.3,-5.0,-4.4)]; M['props'].append(dict(k='pc',x=2.78,y=y,z=-6.75,r=-pi/2))
+    casier(L-.02,-4.8,4.6,-pi/2,2.1,[(.55,['devises',None,None],.28),(1.0,['pieces_or',None,'devises',None],.30),(1.45,['devises',None],.32)])
+    # le conseiller, au fond à gauche
+    fini('boiserie',-4.6,0,-8.0,-2.9,.72,-7.3,'d'); fini('plateau',-4.66,.72,-8.06,-2.84,.77,-7.24); bloc(-4.66,0,-8.06,-2.84,.77,-7.24); M['props']+=[dict(k='pc',x=-4.1,y=.77,z=-7.7,r=pi),dict(k='papiers',x=-3.3,y=.77,z=-7.6,r=.3),dict(k='chaise',x=-3.8,y=0,z=-8.65,r=0),dict(k='chaise',x=-4.2,y=0,z=-6.75,r=pi),dict(k='chaise',x=-3.3,y=0,z=-6.75,r=pi)]; butin('ordinateur',-3.65,.77,-7.5,.2)
+    # l'attente, les cordons, les plantes, le distributeur
+    fini('comptoir',-L+.08,.40,-5.2,-L+.62,.47,-2.4); fini('velours',-L+.06,.47,-5.2,-L+.60,.53,-2.4); [fini('laiton',-L+.12,0,z-.03,-L+.56,.40,z+.03) for z in(-5.0,-3.8,-2.6)]; bloc(-L,0,-5.25,-L+.66,.6,-2.35)
+    [poser('corde',x,0,z,r_) for x,z,r_ in((.6,-3.2,0),(.6,-5.6,0))]; bouquet('plante',-L+.55,-.65); bouquet('plante',-L+.55,-P+.55); bouquet('plante',1.0,-P+.55); objet('changeur',L-.6,-.42,pi,0,(.62,1.62,.42))
+    tableau_mur(0,-L+.01,1.95,-3.8,pi/2,2.2,2.2); tableau(0,(-2.2,1.95,-P+.02),(0,0,1),1.3,.95,1); affiche(0,(.6,1.95,-P+.03),(0,0,1),.7,1.05)
+    # la salle des coffres : un mur de casiers loués derrière sa grille, un deuxième coffre
+    surete(2,L-.38,-Zf+3.75,-pi/2,type='mecanique')
+    for i in range(5):
+        for j in range(6): a=-1.0+i*.46-1.9; b=.12+j*.33; fini('blinde',a,b,-P-.32,a+.44,b+.31,-P-.12); fini('laiton',a+.33,b+.13,-P-.335,a+.37,b+.19,-P-.32)
+    bloc(-2.95,0,-P-.36,-.55,2.15,-P-.1); [butin('pieces_or',-2.7+i*.7,.0,-P-.55,.3*i) for i in range(3)]
+    pt('garde',xd+1.7,-1.0,pi); clients((-2.4,-2.0),(1.2,-2.6),(1.5,-4.8),(-1.6,-4.4),(1.4,-6.8),(-3.8,-5.9),(-1.4,-7.4))
 def miroir():
     TXT=('panneaux','affiches','tableaux','ens_'+LIEU)
     for m,l in geo[0].items():

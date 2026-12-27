@@ -100,6 +100,7 @@ const LIEUX := {
 	"telephonie": {"n": "Boutique Phonéo", "et": 3, "rang": 1, "but": "15 000 à 55 000 €", "prep": 500, "equipe": 0, "x": 0.61, "y": 0.86, "d": "Tout est petit, tout est cher. Un vigile à l’entrée et la police à deux rues.", "seuils": 30000},
 	"preteur": {"n": "Prêteur Crédit du Pont", "et": 3, "rang": 2, "but": "120 000 à 330 000 €", "prep": 2500, "equipe": 1, "x": 0.615, "y": 0.69, "d": "Les trésors de toute une ville, au rabais. Le patron est armé et il n’aime pas perdre.", "seuils": 60000},
 	"change": {"n": "Bureau Change Royal", "et": 4, "rang": 2, "but": "200 000 à 580 000 €", "prep": 9000, "equipe": 1, "x": 0.84, "y": 0.21, "d": "Des devises de vingt pays derrière une vitre. Le gros coffre est électronique.", "seuils": 130000},
+	"agence": {"n": "Crédit Valmère, agence des Halles", "et": 4, "rang": 2, "but": "250 000 à 750 000 €", "prep": 12000, "equipe": 1, "x": 0.50, "y": 0.27, "d": "Deux guichets vitrés, un vigile, une vraie salle des coffres. La répétition générale avant la grande banque.", "seuils": 180000},
 	"bijouterie": {"n": "Aurèle & Fils, joailliers", "et": 4, "rang": 3, "but": "80 000 € à 1,4 million", "prep": 20000, "equipe": 1, "x": 0.84, "y": 0.39, "d": "Huit vitrines, un vigile armé, une chambre forte. C’est ici qu’on devient quelqu’un.", "seuils": 260000},
 	"banque": {"n": "Banque Centrale de Valmère", "et": 5, "rang": 4, "but": "jusqu’à 104 millions", "prep": 250000, "equipe": 3, "x": 0.84, "y": 0.77, "d": "Là où tout a commencé, et là où tout a mal fini. Cette fois, tu y retournes avec ton équipe.", "seuils": 40000000},
 	"galerie": {"n": "Galerie Montclar", "et": 4, "rang": 0, "x": 0.17, "y": 0.10, "bientot": true}, "casino": {"n": "Le Casino du Lac", "et": 5, "rang": 0, "x": 0.17, "y": 0.70, "bientot": true}}
@@ -371,7 +372,7 @@ func encaisser(res: Dictionary) -> Dictionary:
 		var n := int(res.objets[k]); var garde := n - int(floorf(n * p / 100.0 + randf())) if p else n
 		if bijou(k):
 			var peut := mini(garde, maxi(0, libre)); B.trop += garde - peut; B.perdu += (garde - peut) * cote(k); garde = peut; libre -= peut
-		if garde > 0: C.stock[k] = int(C.stock.get(k, 0)) + garde; B.objets[k] = garde; if l in ["bijouterie", "banque", "preteur"]: tracer(k, garde)
+		if garde > 0: C.stock[k] = int(C.stock.get(k, 0)) + garde; B.objets[k] = garde; if l in ["bijouterie", "banque", "preteur", "agence"]: tracer(k, garde)
 	var nf := int(C.faits.get(l, 0)); var r0 := rang(); if nf == 0: C.points += 1; B.points = 1
 	if Reseau.role != "invite": B.xp = Progression.gang(Progression.braquage(LIEUX[l].rang, B.etoiles, nf == 0)); B.rangs = rang() - r0; B.points += B.rangs * 2   # chez un ami, c'est son gang qui monte
 	if not res.get("ami", false): for id in engages(): if not id in B.pris and grade(id) < 5 and randf() < 0.45: C.exp[id] = grade(id) + 1; B.promus.append(id)

@@ -47,6 +47,7 @@ ens('caviste','#2c0d1a','La Cave du Palais',BO,96,'#f1cf8a','VINS RARES  ·  SPI
 ens('telephonie','#f4f6fa','phonéo',BA,124,'#e8562a',None,lambda d:d.rounded_rectangle((250,28,300,132),10,outline='#e8562a',width=9))
 ens('preteur','#1d1a16','Crédit du Pont',BO,96,'#ffcf5a','PRÊTS SUR GAGES  ·  ACHAT D’OR')
 ens('change','#0c2f5c','Change Royal',BA,108,'#ffd76a','CURRENCY EXCHANGE  ·  NO COMMISSION')
+ens('agence','#0a2c24','Crédit Valmère',BO,100,'#e9d8a0','AGENCE DES HALLES  ·  DEPUIS 1894')
 # ── tableaux : cours des devises, ardoise du menu, programme de lavage, prix de l'essence (4 images côte à côte)
 im=Image.new('RGB',(2048,512),'#0a0f16'); d=ImageDraw.Draw(im)
 for i,(p,a,b) in enumerate((('DOLLAR','1,06','1,11'),('LIVRE','0,82','0,87'),('YEN','161,2','168,9'),('FRANC SUISSE','0,93','0,98'),('COURONNE','11,20','11,90'),('DIRHAM','10,65','11,05'))): y=100+i*64; d.text((24,y),p,font=police(BA,38),fill='#ffd76a'); d.text((330,y),a,font=police(BA,40),fill='#6dffb0',anchor='ra' if 0 else None); d.text((424,y),b,font=police(BA,40),fill='#ff9a7a')

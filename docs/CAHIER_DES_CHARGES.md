@@ -53,7 +53,7 @@ Messages coupés à l'envoi : fin de « Braquages », branche « Business, Auto 
 | Chaleur par quartier | ✅ 0 à 100 par quartier, retombe de 30 par jour : patrouilles, rondes à pied et contrôles, alarmes plus courtes, grande carte teintée, commissaire à payer (`empire.gd` `chauffer`, `vie.gd` `_ronde`) |
 | Dégâts sur le butin, objets traçables | ✅ fourgon : argent brûlé, balise ; bijoux signalés cinq jours, à démonter (`campagne.gd` `tracer`) ; un choc en voiture casse ce qui est fragile |
 | Partage entre joueurs | ✅ |
-| Petites banques et centrale | ⬜ |
+| Petites banques et centrale | ✅ centrale ; 🟡 une petite banque (`agence`, Crédit Valmère) ; d’autres agences à ajouter |
 
 ## 5. Prison
 | Point | État |
