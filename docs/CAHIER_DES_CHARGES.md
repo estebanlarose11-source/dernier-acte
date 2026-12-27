@@ -126,10 +126,10 @@ Messages coupés à l'envoi : fin de « Braquages », branche « Business, Auto 
 
 ## Demandes du 27 décembre 2026 (à faire dans cet ordre, à la suite du reste)
 
-1. Jeu entre amis : voix de proximité et radio, gestes, nom / logo / tenue du gang, évasion organisée par les amis.
-2. Planque qui grandit : hommes, labo, garage plein, bureau du patron, trophées.
+1. (Fait) Jeu entre amis : voix de proximité et radio, gestes, nom / logo / tenue du gang, évasion organisée par les amis.
+2. (Fait) Planque qui grandit : hommes, labo, garage plein, bureau du patron, trophées.
 3. **Casino complet** : blackjack, poker, roulette, bar, machines à sous reprises de SpinBet (dépôt `bling-casino`, en lecture seule ; le propriétaire l'a demandé lui-même : seules les images et les règles des machines passent dans ce jeu, rien d'autre n'est mélangé).
 4. **Relief** : l'extérieur de la ville est trop plat ; montagnes et routes de montagne où rouler.
-5. **Tuning** : conduire toutes les voitures du jeu, ajouter des motos, tout modifier (peinture, ailerons, pièces, jantes, moteur) sur voitures et motos.
-6. **Garages et ateliers automobiles** à acheter : ranger ses voitures, les tuner sur place, bien modélisés.
+5. (Fait) **Tuning** : conduire toutes les voitures du jeu, ajouter des motos, tout modifier (peinture, ailerons, pièces, jantes, moteur) sur voitures et motos.
+6. (Fait) **Garages et ateliers automobiles** à acheter : ranger ses voitures, les tuner sur place, bien modélisés.
 7. **Intérieurs au choix** à l’achat d’un logement : 5 ou 6 présélections toutes prêtes par logement (choisir en un clic, pas de réglage long), logements de fou quand on est très riche ; tout façonner à sa façon : seul on décide, à plusieurs le gang choisit ensemble.

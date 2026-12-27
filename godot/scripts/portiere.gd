@@ -26,7 +26,7 @@ var _fum := 0.0
 var _mort := false
 func _init(v: JeuVille) -> void: jv = v; name = "Portiere"
 func auto() -> Auto: return jv.auto if jv.auto else (jv.coop.auto_de(jv.passe) if jv.passe >= 0 else null)
-func possible() -> bool: return jv.piece == null and jv.detenu == null and jv.etat in ["auto", "passager", "menu"] and auto() != null
+func possible() -> bool: return (auto() == null or not auto().est_moto()) and jv.piece == null and jv.detenu == null and jv.etat in ["auto", "passager", "menu"] and auto() != null
 func liste() -> Array: return jv.armes.liste().filter(func(a): return jv.auto == null or a in Campagne.POCHE)
 func reste() -> Array: return jv.armes.reste(arme)
 func chiffres() -> Dictionary: return Donnees.arme(arme)

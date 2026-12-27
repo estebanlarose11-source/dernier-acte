@@ -172,6 +172,7 @@ func ville(hote_: bool) -> void:
 	if arg("suite") == "3": await portiere_v(jv, hote_, o); return
 	if arg("suite") == "4": await bureaux_v(jv, hote_); return
 	if arg("suite") == "5": await complices_v(jv, hote_, o); return
+	if arg("suite") == "6": await autos_v(jv, hote_, o); return
 	if arg("suite"): await ville2(jv, hote_, o); return
 	# les comptes du gang : les deux y touchent en même temps
 	await etape(1)
@@ -350,6 +351,27 @@ func fourgon_v(jv: JeuVille, hote_: bool, o: Vector3) -> void:
 	await jusqua("il est ouvert chez tous", func(): return F.etat == "ouvert" and F.sacs.size() > 0, 8); var n := F.sacs.size(); await att(1.0)
 	if Reseau.moi_i == 1: F.prendre(); await jusqua("j’ai un sac", func(): return jv.V.fonds.size() == 1, 5)
 	await jusqua("un sac de moins", func(): return F.sacs.size() < n, 5); await att(1.0); if hote_: jv.V.fonds = []
+## motos, tuning, garages et dessous à plusieurs : --suite=6
+func autos_v(jv: JeuVille, hote_: bool, o: Vector3) -> void:
+	await att(1.5); var V: Dictionary = jv.V; var R := jv.coop; var i := Reseau.moi_i; var r := Vie.carref(Vie.pres(o)) + Vector3(30, 0, 0); jv.vie.dens = 0.0; jv.poser(r + Vector3(4.0 * i, 0, 9.0), 0.0); await etape(1)
+	if hote_: V.propre = 200000.0; await att(0.5); ok("l’hôte achète un garage", Garages.acheter("g_quai"))
+	await jusqua("le garage est à tout le gang", func(): return Garages.a_moi("g_quai"), 10); await etape(2)
+	if hote_: Campagne.C.argent = 60000.0; await att(0.3); V.planque = true; Domaine.ameliorer("dortoir")
+	await jusqua("le dortoir est à tout le gang", func(): return Domaine.niv("dortoir") == 1, 10); await etape(3)
+	if i == 1:   # l'invité sort une moto à lui, transformée
+		V.garage.append({"m": "sport", "c": "5a2a9a", "etat": 1.0, "ou": "g_quai", "tun": {"neon": 2, "ail": 3, "nitro": 2}}); jv.sortir_auto(V.garage.size() - 1, "", false); jv.monter(jv.mienne); jv.auto.poser(r + Vector3(0, 0.02, Vie.VOIE), PI / 2); await att(0.5)
+	else:
+		var trouve := func(): var L := R.F.values().filter(func(e): return e.auto and is_instance_valid(e.n) and e.n.modele == "sport"); return L[0].n if L else null
+		await jusqua("je vois sa moto", func(): return trouve.call() != null, 10); await jusqua("avec ses néons", func(): return trouve.call() != null and int(trouve.call().tun.get("neon", 0)) == 2, 6); await jusqua("et lui dessus", func(): return trouve.call() != null and trouve.call().pilote != null, 6); ok("sa couleur", trouve.call().coul.to_html(false) == "5a2a9a", trouve.call().coul.to_html(false))
+	await etape(4)
+	if hote_: jv.poser(r + Vector3(0, 0, 4.4), 0.0); jv.embarquer(1); await att(1.0); var a = R.auto_de(1); ok("je suis assis derrière lui", a != null and a.passager != null)
+	if i == 1: await jusqua("quelqu’un derrière moi", func(): return jv.auto.passager != null, 8)
+	await etape(5)
+	if hote_: jv.debarquer()
+	if i == 1: await jusqua("il est descendu", func(): return jv.auto.passager == null, 8); jv._descendre()
+	await etape(6); jv.antre.entrer("g_quai"); await jusqua("dans le garage", func(): return jv.piece is Parking, 5)
+	if i == 1: V.garage.append({"m": "gtr", "c": "0d0e10", "ou": "g_quai", "tun": {"ail": 5}})
+	await jusqua("la GT-R de l’ami est garée là", func(): return jv.piece.autos.get_children().any(func(z): return z.modele == "gtr"), 10); await jusqua("on se voit dedans", func(): return R.A.values().any(func(q): return q.corps and q.corps.visible), 8); await etape(7)
 ## des images : --suite=image, un seul des trois a besoin d'un écran (le n° 1)
 func ville_image(jv: JeuVille, hote_: bool, o: Vector3) -> void:
 	var C := jv.coop; var i := Reseau.moi_i; jv.V.heure = 15.0; jv.vie.calmer(); var n := Vie.pres(o); var r := Vie.carref(n) + Vector3(30, 0, 0)

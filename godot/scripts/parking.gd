@@ -21,7 +21,7 @@ func _init(id: String, nb: int, n: int) -> void:
 	super._init(); Maison.charger(); k = id; niv = clampi(n, 1, 3); o = Vector3(0, -1000, 0); position = o; var par := ceili(nb / 2.0); L = maxf(9.0, 3.1 * par) + 8.5; W = 17.0; H = 4.0 if niv < 3 else 4.8
 	env.ambient_light_energy = [0.75, 0.9, 0.7][niv - 1]; env.ambient_light_color = [Color(0.95, 0.90, 0.82), Color(0.88, 0.92, 1.0), Color(0.92, 0.90, 0.95)][niv - 1]
 	for i in nb: var c := -1.0 if i % 2 == 0 else 1.0; places.append([Vector3(c * 5.6, 0.0, -L / 2 + 2.2 + (i / 2) * 3.1), -c * PI / 2])
-	pont = Vector3(-4.6, 0, L / 2 - 4.2); pts = {"entree": Vector3(1.0, 0, L / 2 - 1.8), "sortie": Vector3(1.0, 0, L / 2 - 0.7), "pont": pont, "etabli": Vector3(7.0, 0, L / 2 - 3.6), "portail": Vector3(0, 0, -L / 2 + 0.8)}
+	pont = Vector3(-3.0, 0, L / 2 - 4.2); pts = {"entree": Vector3(1.0, 0, L / 2 - 1.8), "sortie": Vector3(1.0, 0, L / 2 - 0.7), "pont": pont, "etabli": Vector3(7.0, 0, L / 2 - 3.6), "portail": Vector3(0, 0, -L / 2 + 0.8)}
 	add_child(autos); _murs(); _atelier(); _lumieres(); finir(); _pont_leve(0.0)
 func _murs() -> void:
 	var m: Material = [mat("brique", Color(0.96, 0.92, 0.88), 0.42), mat("", Color(0.86, 0.87, 0.88), 1, 0.7), mat("beton", Color(0.36, 0.36, 0.38), 0.3, 0.55)][niv - 1]; var s: Material = [mat("beton_sol", Color(0.92, 0.92, 0.92), 0.28, 0.5), mat("damier", Color(0.96, 0.96, 0.96), 0.55, 0.16), mat("marbre_noir", Color(0.92, 0.92, 0.95), 0.25, 0.08)][niv - 1]
@@ -41,9 +41,10 @@ func _murs() -> void:
 func _atelier() -> void:
 	var z := L / 2; var ro := mat("", _teinte(), 1, 0.35, 0.2); var in_ := _inox()
 	b(Vector3(0, 0.004, z - 8.0), Vector3(W - 0.3, 0.007, 0.10), mat("", Color(0.90, 0.72, 0.14), 1, 0.8)); b(pont + Vector3(0, 0.008, 0), Vector3(6.2, 0.012, 3.6), mat("", Color(0.16, 0.17, 0.18), 1, 0.7) if niv < 3 else mat("", Color(0.08, 0.08, 0.09), 1, 0.2))
-	for x in [-1.75, 1.75]: b(pont + Vector3(0, 0.012, x), Vector3(6.2, 0.012, 0.10), mat("danger", Color.WHITE, 1.2))   # le pont : deux colonnes, les bras montent
-	for s in [-1.0, 1.0]: b(pont + Vector3(0, 1.55, s * 1.62), Vector3(0.36, 3.1, 0.26), ro, true); b(pont + Vector3(0, 1.55, s * 1.485), Vector3(0.10, 3.0, 0.02), in_); b(pont + Vector3(0, 0.03, s * 1.6), Vector3(0.7, 0.06, 0.5), _fer())
-	b(pont + Vector3(0, 3.08, 0), Vector3(0.30, 0.14, 3.4), ro); b(pont + Vector3(0.24, 1.35, 1.62), Vector3(0.12, 0.34, 0.2), _noir()); cyl(pont + Vector3(0.31, 1.42, 1.62), 0.03, 0.03, lum(Color(0.3, 1.0, 0.4), 2.0), Basis(Vector3.BACK, PI / 2))
+	for x in [-1.75, 1.75]: b(pont + Vector3(0, 0.012, x), Vector3(6.2, 0.012, 0.10), mat("danger", Color.WHITE, 1.2))   # le pont à ciseaux : rien autour, on voit toute la voiture
+	for x in [-3.05, 3.05]: b(pont + Vector3(x, 0.012, 0), Vector3(0.10, 0.012, 3.6), mat("danger", Color.WHITE, 1.2))
+	for s in [-1.0, 1.0]: b(pont + Vector3(0, 0.03, s * 0.72), Vector3(3.6, 0.05, 0.62), _fer())
+	var bo := pont + Vector3(-2.6, 0, -2.25); b(bo + Vector3(0, 0.5, 0), Vector3(0.12, 1.0, 0.12), ro); b(bo + Vector3(0, 1.08, 0.03), Vector3(0.30, 0.36, 0.16), _noir()); cyl(bo + Vector3(-0.06, 1.14, 0.12), 0.03, 0.03, lum(Color(0.3, 1.0, 0.4), 2.0), Basis(Vector3.RIGHT, PI / 2)); cyl(bo + Vector3(0.06, 1.14, 0.12), 0.03, 0.03, lum(Color(1.0, 0.2, 0.15), 1.6), Basis(Vector3.RIGHT, PI / 2))
 	# établi, panneau d'outils, servantes, pneus, compresseur
 	var e := Vector3(W / 2 - 0.42, 0, z - 3.6); b(e + Vector3(0, 0.88, 0), Vector3(0.75, 0.07, 3.8), mat("bois", Color(0.70, 0.55, 0.40), 0.6, 0.5) if niv < 3 else in_); b(e + Vector3(0.05, 0.43, 0), Vector3(0.62, 0.84, 3.7), ro, true); for i in 5: for j in 3: b(e + Vector3(-0.275, 0.18 + j * 0.26, -1.48 + i * 0.74), Vector3(0.012, 0.23, 0.68), mat("", _teinte().darkened(0.18), 1, 0.35, 0.2)); b(e + Vector3(-0.29, 0.26 + j * 0.26, -1.48 + i * 0.74), Vector3(0.02, 0.018, 0.5), in_)
 	b(e + Vector3(0.33, 1.75, 0), Vector3(0.04, 1.3, 3.8), _noir()); for i in 15: var zz := -1.75 + i * 0.25; var h: float = 0.22 + 0.10 * (i * 7 % 4); b(e + Vector3(0.29, 2.2 - h / 2, zz), Vector3(0.02, h, 0.035), in_); b(e + Vector3(0.28, 2.2, zz), Vector3(0.025, 0.05, 0.075), in_)
@@ -71,10 +72,14 @@ func _alveole(p: Vector3, r: float, c: Color) -> void:   # l'éclairage en nid d
 ## les bras du pont et la voiture dessus, à la hauteur demandée
 func _pont_leve(h: float) -> void:
 	levee = h; if _bras.is_empty():
-		for s in [-1.0, 1.0]: for x in [-1.0, 1.0]:
-			var m := MeshInstance3D.new(); var q := BoxMesh.new(); q.size = Vector3(1.35, 0.07, 0.12); m.mesh = q; m.material_override = _fer(); m.position = pont + Vector3(x * 0.72, 0, s * 1.15); m.rotation.y = -x * s * 0.55 * -1.0; add_child(m); _bras.append(m)
-	for m in _bras: m.position.y = 0.10 + h
-	if is_instance_valid(sur) and sur: sur.position.y = h; sur.y = h
+		for s in [-1.0, 1.0]:
+			for t in [[Vector3(4.3, 0.09, 0.56), mat("", _teinte(), 1, 0.4, 0.2)], [Vector3(2.2, 0.09, 0.09), _inox()], [Vector3(2.2, 0.09, 0.09), _inox()]]:   # le chemin de roulement et ses deux jambes croisées
+				var m := MeshInstance3D.new(); var q := BoxMesh.new(); q.size = t[0]; m.mesh = q; m.material_override = t[1]; m.position = pont + Vector3(0, 0, s * 0.72); add_child(m); _bras.append(m)
+	var a := asin(clampf(h / 2.2, 0.0, 0.9)); var e := 0.27 if is_instance_valid(sur) and sur and sur.est_moto() else 0.72   # une moto : les deux chemins se touchent
+	for i in _bras.size():
+		var m: MeshInstance3D = _bras[i]; if i % 3 == 0: m.position = Vector3(pont.x, 0.10 + h, pont.z + (e if i > 2 else -e))
+		else: m.position.y = 0.08 + h / 2; m.position.z = pont.z + (e if i > 2 else -e) + (0.12 if i % 3 == 1 else -0.12); m.rotation.z = a if i % 3 == 1 else -a
+	if is_instance_valid(sur) and sur: sur.position.y = h + 0.14; sur.y = h + 0.14
 ## ranger les voitures : A = [[voiture du garage, place]]
 func garnir(A: Array, pose_: Dictionary) -> void:
 	for c in autos.get_children(): autos.remove_child(c); c.queue_free()

@@ -38,7 +38,7 @@ func _ready() -> void:
 	else: await _essai()
 	get_tree().quit(1 if rate else 0)
 func _essai() -> void:
-	for q in [["rue", _marche], ["carte", _essai_carte], ["perso", _essai_perso], ["conso", _essai_conso], ["usine", _essai_usine], ["quartiers", _essai_quartiers], ["histoire", _essai_histoire], ["police", _police], ["prison", _prison], ["taule", _taule], ["combat", _combat], ["vols", _vols], ["debut", _debut], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans]]:
+	for q in [["rue", _marche], ["carte", _essai_carte], ["perso", _essai_perso], ["conso", _essai_conso], ["usine", _essai_usine], ["quartiers", _essai_quartiers], ["histoire", _essai_histoire], ["police", _police], ["prison", _prison], ["taule", _taule], ["combat", _combat], ["vols", _vols], ["debut", _debut], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans], ["motos", _motos], ["garages", _garages], ["dessous", _dessous]]:
 		if part in ["", q[0]]: seed(5); await neuf({"ou": "planque", "V": {"heure": 15.0}}); await q[1].call()
 	print("BILAN ville : %d bons, %d ratés" % [bon, rate])
 func _marche() -> void:
@@ -529,6 +529,45 @@ func _essai_usine() -> void:
 	v(V.usine.affaire != null, "quelqu’un trahit"); id = V.usine.affaire.id; jv.ouvrir("employe", id); await att(0.1); v(jv.menu._touches.size() == 4, "quatre réponses"); jv.menu._repondre(0); await att(0.1); v(V.usine.affaire == null and Usine.gens()[id].moral >= 30, "pardonné : " + Usine.gens()[id].mem); jv.fermer()
 	var g0 := Empire.total(V.usine.stock); jv.ouvrir("reserve_u"); await att(0.1); v(Usine.porter() and Empire.total(V.drogue) > 0 and Empire.total(V.usine.stock) < g0, "porté à la planque : %d doses" % int(Empire.total(V.drogue))); jv.fermer(); V.usine.stock = {"herbe": {"g": 1000.0, "pur": 0.6}}; Usine.descente(); v(V.usine.stock.herbe.g < 500 and V.usine.odeur <= 25, "descente de police"); for pg in ["usine", "embauche"]: jv.ouvrir(pg); await att(0.1); jv.fermer()
 	jv.ouvrir("fournir", "usine"); await att(0.1); jv.fermer(); jv.j.poser(F.o + F.pts.sortie, 0); await att(0.2); v(await faire("sortie"), "sortir"); await att(1.2); v(jv.piece == null, "dehors")
+## voler une moto, rouler, tomber ; la nitro
+func _motos() -> void:
+	var o := jv.ville.places[0] as Array; jv.vie.dens = 0.0
+	for m in Auto.POSTE:
+		var a := Auto.new(m, Color("a01512")); jv.add_child(a); jv.laissees.append(a); a.poser(Vector3(o[0], 0, o[1]), 0.0); a.collision_mask = 0; jv.monter(a); await att(0.3); v(jv.auto == a and a.pilote != null, "%s : on est dessus" % m); a.gaz = 1.0; await att(1.2); v(a.vit.length() > (5.0 if m != "scooter" else 2.8), "%s roule : %d km/h" % [m, int(a.kmh())]); a.gaz = 0.0; a.vit = Vector2.ZERO; jv._descendre(); v(a.pilote == null and jv.auto == null, "descendu"); jv.laissees.erase(a); a.queue_free(); await att(0.1)
+	var a := Auto.new("sport", Color("a01512")); jv.add_child(a); jv.laissees.append(a); a.poser(Vector3(o[0], 0, o[1]), 0.0); jv.monter(a); a.vit = Vector2(0, 20); var s0: float = jv.V.sante; jv.V.gilet = 0.0; jv._choc(14.0, null); await att(0.1); v(jv.auto == null and jv.j.terre > 0 and jv.V.sante < s0, "un gros choc : on tombe"); await att(3.0); jv.monter(a); await att(0.2); v(absf(a.caisse.rotation.z) < 0.5, "relevée"); jv._descendre()
+	var L := []; for t in [{}, {"nitro": 3}, {"turbo": 3, "boite": 3, "poids": 3, "nitro": 3}]:
+		var b := Auto.de({"m": "golf", "c": "a01512", "tun": t}); jv.add_child(b); b.poser(Vector3(o[0], 0, o[1]), 0.0); b.collision_mask = 0; b.gaz = 1.0; for i in 200: b.pousse = true; b.conduire(1.0 / 60)
+		L.append(b.vit.length()); b.queue_free()
+	v(L[1] > L[0] * 1.05 and L[2] > L[1] * 1.05, "de série %.0f, nitro %.0f, tout %.0f m/s" % L)
+func _garages() -> void:
+	var V: Dictionary = jv.V; var C: Dictionary = Campagne.C; var A := jv.antre; C.argent = 5e6; V.merge({"propre": 5e6}, true); jv.vie.dens = 0.0
+	for k in Garages.G: v(jv.ville.lieux.has(k), "%s est dans la ville, %s" % [Garages.G[k].n, Ville.quartier(jv.ville.lieux[k].porte.x, jv.ville.lieux[k].porte.z)])
+	var p := jv.place_de("g_quai"); jv.poser(p[0], p[1]); await att(0.3); v(await faire("g_quai") and jv.menu.id == "garage_vente", "à vendre"); v(jv.menu.pg._acheter_garage("g_quai"), "acheté"); await att(0.3); jv.fermer()
+	jv.sortir_auto(0, "g_quai"); jv.monter(jv.mienne); jv.auto.poser(jv.ville.lieux.g_quai.porte + jv.ville.lieux.g_quai.dir * 5.0, 0); jv.auto.vit = Vector2.ZERO; await att(0.3); v(await faire("garer"), "rentrer la Twingo"); await att(0.5); v(jv.piece is Parking and A.rangs == [0] and V.garage[0].ou == "g_quai" and jv.mienne == null, "elle est à sa place")
+	jv.j.poser(jv.piece.o + jv.piece.places[0][0] + Vector3(3.0, 0, 0), 0); await att(0.2); v(await faire("auto0") and jv.menu.id == "voiture", "sa fiche"); jv.menu._repondre(1); await att(0.5); v(A.pont == 0 and jv.piece.sur != null, "sur le pont"); await att(0.2); v(await faire("tuning") and jv.menu.id == "tuning", "on la transforme")
+	for o in ["peint", "allure", "mec", "tout"]: jv.menu.arg.o = o; jv.menu.refaire(); await att(0.1)
+	var q: Dictionary = V.garage[0]; A.montrer(0, {"ail": 3}, "c0161a"); v(jv.piece.sur.tun.get("ail", 0) == 3 and q.get("tun", {}).get("ail", 0) == 0, "essayé sans payer"); A.montrer(0); v(jv.piece.sur.tun.get("ail", 0) == 0, "remis comme avant")
+	for n in Tuning.TOUT.size(): var x := Tuning.prix_tout(n, q.m); var X := Tuning.compris(q.m, Tuning.TOUT[n][1]); var a0: float = C.argent; jv.menu.pg._payer(0, x, X, Tuning.TOUT[n][2]); v(is_equal_approx(a0 - C.argent, x) and q.tun.fin == X.fin, "%s : %d €" % [Tuning.TOUT[n][0], int(x)])
+	for k in Tuning.M: for z in 3: jv.menu.pg._monter(0, k)
+	v(Tuning.M.keys().all(func(k): return Tuning.niv(q, k) == 3) and not jv.menu.pg._monter(0, "mot"), "toute la mécanique au maximum"); v(jv.piece.sur.force() > Auto.puissance(q.m) * 1.4, "bien plus forte : %.2f contre %.2f" % [jv.piece.sur.force(), Auto.puissance(q.m)]); jv.fermer(); await att(0.2)
+	A.partir(0); await att(0.6); v(jv.auto == jv.mienne and jv.auto.nmax == 3.0 and jv.piece == null, "sortie au volant, avec sa nitro"); jv._descendre()
+	# une volée qu'on garde
+	var a := Auto.new("sport", Color("2a5fd0")); a.volee = true; jv.add_child(a); jv.laissees.append(a); a.poser(jv.ville.lieux.g_quai.porte + jv.ville.lieux.g_quai.dir * 5.0, 0); jv.monter(a); await att(0.2); v(await faire("garer") and V.garage.size() == 2 and V.garage[1].connue and V.garage[1].ou == "g_quai", "une moto volée au garage"); await att(0.4); jv.antre.tuner(1); jv.fermer()
+	jv.ouvrir("registre", "g_quai"); await att(0.1); jv.fermer(); for k in Tuning.cles("sport"): for n in Tuning.fiche(k, "sport")[1].size(): var z := Auto.de({"m": "sport", "c": "2a5fd0", "tun": {k: n}}); jv.add_child(z); z.queue_free()
+	var m0: float = C.argent; C.argent = 0.0; v(A.vendre(1) and V.garage.size() == 1 and C.argent > 500, "vendue : %d €" % int(C.argent)); C.argent = m0; jv.sortir(); await att(0.4)
+	V.garage[0].ou = "g_quai"; for i in 5: V.garage.append({"m": "206", "c": "ffffff", "ou": "g_quai"})
+	v(not Garages.libre("g_quai") and not Garages.ranger(0, "g_box") and Garages.ou_libre() == "", "complet"); jv.ouvrir("carte"); await att(0.2); jv.fermer()
+	var T := Garages.sain({"ail": 99, "x": 3, "c2": "pas une couleur", "nitro": "a", "turbo": 2.0}); v(T == {"ail": 9, "turbo": 2}, "un message bizarre ne passe pas")
+func _dessous() -> void:
+	var V: Dictionary = jv.V; var C: Dictionary = Campagne.C; C.argent = 3e6; V.planque = true; jv.vie.dens = 0.0; var p := jv.place_de("planque"); jv.poser(p[0], p[1]); await att(0.3); v(await faire("planque") and jv.menu.id == "porte_planque", "deux portes"); jv.menu._repondre(1); await att(0.5); v(jv.piece is Dessous, "en bas")
+	for k in ["dortoir", "labo", "bureau", "garage"]:
+		jv.j.poser(jv.piece.o + jv.piece.pts[k], 0); await att(0.2); v(await faire("garage" if k == "garage" else "salle") and jv.menu.id == "domaine" and jv.menu.arg == k, "%s : à aménager" % k); for i in 3: v(Domaine.ameliorer(k), "%s niveau %d" % [k, i + 1]); jv.menu.refaire()
+		jv.fermer(); await att(0.7)
+	v(jv.piece.gens.size() > 2, "%d hommes logés" % jv.piece.gens.size()); jv.j.poser(jv.piece.o + jv.piece.gens[0].p + Vector3(0.8, 0, 0.6), 0); await att(0.2); v(await faire("homme"), "on leur parle"); jv.menu._repondre(0); await att(0.1); jv.menu._repondre(1); await att(0.1); v(V.domaine.tournee_j == V.jour, "une tournée"); jv.fermer()
+	V.drogue = {"herbe": {"g": 100.0, "pur": 0.9}}; jv.j.poser(jv.piece.o + jv.piece.pts.table, 0); await att(0.2); v(await faire("table") and jv.menu.id == "coupe_labo", "la table du labo"); v(Empire.couper("herbe", 1.35) and V.drogue.herbe.g > 135.0, "%d doses au lieu de 135" % int(V.drogue.herbe.g)); jv.menu.refaire(); jv.fermer()
+	jv.j.poser(jv.piece.o + jv.piece.pts.fauteuil, 0); await att(0.2); v(await faire("fauteuil") and jv.menu.id == "patron", "au bureau"); jv.fermer(); jv.j.poser(jv.piece.o + jv.piece.pts.trophees, 0); await att(0.2); v(await faire("trophees"), "les trophées"); jv.fermer()
+	jv.j.poser(jv.piece.o + jv.piece.pts.garage, 0); await att(0.2); v(await faire("garage"), "la porte du garage"); await att(0.5); v(jv.piece is Parking and jv.piece.places.size() == 14, "quatorze places"); jv.j.poser(jv.piece.o + jv.piece.pts.sortie, 0); await att(0.2); v(await faire("sortie"), "retour"); await att(0.5); v(jv.piece is Dessous, "dans les dessous")
+	jv.j.poser(jv.piece.o + jv.piece.pts.sortie, 0); await att(0.2); v(await faire("sortie") and jv.menu.id == "escalier", "l’escalier"); jv.menu._repondre(1); await att(0.5); v(jv.piece == null, "dans la rue")
 ## les chapitres, les gens qui se souviennent, l'enquête de Keller
 func _essai_histoire() -> void:
 	var V: Dictionary = jv.V; var C: Dictionary = Campagne.C; jv.vie.dens = 0.0; C.argent = 200000.0
@@ -849,6 +888,27 @@ func _vue(n: String) -> void:
 				"carte3": var bq: Vector3 = jv.ici(); gc.c = Vector2(bq.x, bq.z); gc._vz = 5.0; gc.z = 5.0; jv.guide.aller(jv.place_de("garage")[0], "Garage Mirko"); gc._trajet(); gc.chercher("gar")
 				"carte4": gc.c = Vector2(0, 0); gc._vz = 0.33; gc.z = 0.33; jv.guide.aller(Vector3(Dehors.D.sites.ferme[0], 0, Dehors.D.sites.ferme[2]), "La ferme"); gc._trajet()
 			await att(0.6)
+		"tun_tout", "tun_peint", "tun_pieces", "tun_mec", "tun_moto", "garage_in", "garage_bk", "voiture_m", "registre_m":
+			var V: Dictionary = Empire.V(); Campagne.C.argent = 640000.0; V.planque = true; V.garages.g_show = true; V.garages.g_quai = true; V.garage = []; if jv.mienne: jv.mienne.queue_free(); jv.mienne = null
+			jv.mienne_i = -1; V.auto = -1; var i := 0; var k := "g_quai" if n in ["tun_peint", "tun_moto", "voiture_m"] else "g_show"
+			for q in [["gtr", 2], ["naked", 0], ["golf", 1], ["911", 3], ["sport", 5], ["e30", 4]] + ([["aventador", 5], ["720s", 1], ["cross", 1], ["mustang", 0]] if k == "g_show" else []): var T: Array = Tuning.TOUT[q[1]]; var X := Tuning.compris(q[0], T[1]); X.c2 = T[3]; X.peint = true; V.garage.append({"m": q[0], "c": T[2], "etat": 1.0, "ou": k, "tun": X if i % 2 == 0 else {}}); i += 1
+			jv.antre.entrer(k); await att(0.8); if n == "garage_bk": jv.j.poser(jv.piece.o + Vector3(1.5, 0, -jv.piece.L / 2 + 2.0), 0.15)
+			if n.begins_with("tun_"):
+				jv.antre.pont = 4 if n == "tun_moto" else {"tun_tout": 0, "tun_peint": 3, "tun_pieces": 2, "tun_mec": 0}[n]; jv.antre.remplir(); await att(1.8); jv.antre.tuner(jv.antre.pont); jv.menu.arg.o = {"tun_peint": "peint", "tun_pieces": "allure", "tun_mec": "mec"}.get(n, "tout"); jv.menu.refaire(); if n == "tun_pieces": jv.antre.montrer(2, {"ail": 4, "kit": 2, "neon": 2, "jan": 1}); jv.antre.but = 2.5
+			elif n == "voiture_m": jv.ouvrir("voiture", 3)
+			elif n == "registre_m": jv.ouvrir("registre", k)
+			await att(1.6)
+		"motoroule", "motodeux", "nitro":
+			jv.vie.dens = 0.7; if jv.mienne: jv.mienne.position.y = -50.0
+			var g := jv.libre(jv.j.position); var a := Auto.de({"m": "golf" if n == "nitro" else ("sport" if n == "motoroule" else "cafe"), "c": "c0161a", "tun": {"nitro": 3, "echap": 2, "kit": 2, "ail": 3, "turbo": 3}}); jv.add_child(a); jv.laissees.append(a); a.poser(g[0], g[1]); jv.monter(a); if n == "motodeux": a.derriere("Female_Adult_13")
+			a.gaz = 1.0; a.pousse = true; for i in 16: await att(0.1); a.pousse = true
+			if n == "motodeux": jv.camL = 2.3
+			await att(0.3)
+		"dessous_in", "patron_m", "domaine_m":
+			var V: Dictionary = Empire.V(); Campagne.C.argent = 240000.0; V.planque = true; V.domaine.merge({"dortoir": 2, "labo": 2, "bureau": 3, "garage": 2}, true); for k in V.points.keys().slice(0, 3): V.points[k].equipe = 3
+			jv.antre.descendre(); await att(0.8); if n == "patron_m": jv.j.poser(jv.piece.o + jv.piece.pts.bureau, PI); jv.ouvrir("patron")
+			elif n == "domaine_m": jv.ouvrir("domaine", "dortoir")
+			await att(1.0)
 		"usinep", "usineh", "usinet", "usineg", "usinev", "labop", "labot":
 			Campagne.C.argent = 120000.0; var X := Usine.U("usine"); X.merge({"a_moi": n != "usinev", "herbe": 2, "cocaine": 2, "ecstasy": 1, "reserve": 1, "odeur": 38.0}, true); X.mat = {"herbe": 12.0, "cocaine": 300.0, "ecstasy": 400.0}; X.stock = {"herbe": {"g": 2000.0, "pur": 0.8}, "cocaine": {"g": 900.0, "pur": 0.7}}
 			for i in 14: X.bacs[str(i)] = {"t": 0.3 + 0.7 * fposmod(i * 0.37, 1.0), "eau": 1.0, "soin": 1.0}

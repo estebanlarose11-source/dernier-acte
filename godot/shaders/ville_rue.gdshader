@@ -11,7 +11,7 @@ void vertex() { mp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; mn = normalize((MOD
 void fragment() {
 	vec3 n = normalize(mn); float t = code.x; vec3 c = COLOR.rgb; ROUGHNESS = 0.6; SPECULAR = 0.4;
 	if (decoupe) {
-		if (t > 7.5) { vec4 f = texture(feuille, UV); if (f.a < 0.45) discard; c *= (0.8 + f.g * 2.6); ROUGHNESS = 0.8; SPECULAR = 0.15; BACKLIGHT = c * 0.6; NORMAL = normalize(mix(NORMAL, (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz, 0.55)); }
+		if (t > 7.5) { vec4 f = texture(feuille, UV); if (f.a < 0.45) discard; if (fract(52.9829189 * fract(dot(floor(FRAGCOORD.xy), vec2(0.06711056, 0.00583715)))) > smoothstep(2.0, 6.5, distance(mp, CAMERA_POSITION_WORLD))) discard; c *= (0.8 + f.g * 2.6); ROUGHNESS = 0.8; SPECULAR = 0.15; BACKLIGHT = c * 0.6; NORMAL = normalize(mix(NORMAL, (VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz, 0.55)); }
 		else if (code.y > 1.5) { c = texture(affiches, vec2(UV.x / 3.0, 1.0 - UV.y)).rgb; EMISSION = c * nuit * 0.5; }
 		else { vec4 e = texture(enseignes, UV); if (e.a < 0.5) discard; c = e.rgb; if (code.y > 0.5) EMISSION = c * nuit; }
 		ALBEDO = c; EMISSION += c * reverberes(mp, n);

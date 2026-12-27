@@ -19,6 +19,7 @@ var portiere: Portiere          # tirer depuis une voiture
 var gangs: Gangs                # les bandes rivales et le cartel
 var complice: Complice           # les gestes, donner, l’évasion
 var recit: Recit                 # l’histoire, dans la rue
+var antre: Antre                # les dessous de la planque et les garages
 var ouvrage: Ouvrage             # l’usine et le coin de travail
 var foyer: Foyer                # chez toi : les logements du gang
 var coop: VilleReseau            # les amis dans la rue
@@ -72,7 +73,7 @@ func _init(x := {}) -> void: _x = x
 var _x := {}
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE; V = Empire.V(); add_child(sons); Maison.charger()
-	ville = Ville.new(); ville.heure = V.heure; ville.jour = int(V.jour); add_child(ville); dehors = Dehors.new(ville); ville.add_child(dehors); geole = Geole.new(); geole.jv = self; ville.add_child(geole); signaux = Signaux.new(self); add_child(signaux); vie = Vie.new(ville); add_child(vie); vie.evt.connect(_evt); armes = ArmesVille.new(self); add_child(armes); add_child(bureaux); j.decor = armes; vie.decor = armes; fourgon = Fourgon.new(self); add_child(fourgon); bagarre = Bagarre.new(self); add_child(bagarre); vie.bagarre = bagarre; gangs = Gangs.new(self); add_child(gangs); vie.gangs = gangs; nuit = Nuit.new(self); add_child(nuit); portiere = Portiere.new(self); add_child(portiere); sorties = Sorties.new(self); conso = Conso.new(self); add_child(conso); add_child(sorties); vie.sorties = sorties; foyer = Foyer.new(self); add_child(foyer); ouvrage = Ouvrage.new(self); add_child(ouvrage); recit = Recit.new(self); add_child(recit); complice = Complice.new(self); add_child(complice); coop = VilleReseau.new(self); add_child(coop); Reseau.rue = coop
+	ville = Ville.new(); ville.heure = V.heure; ville.jour = int(V.jour); add_child(ville); dehors = Dehors.new(ville); ville.add_child(dehors); geole = Geole.new(); geole.jv = self; ville.add_child(geole); signaux = Signaux.new(self); add_child(signaux); vie = Vie.new(ville); add_child(vie); vie.evt.connect(_evt); armes = ArmesVille.new(self); add_child(armes); add_child(bureaux); j.decor = armes; vie.decor = armes; fourgon = Fourgon.new(self); add_child(fourgon); bagarre = Bagarre.new(self); add_child(bagarre); vie.bagarre = bagarre; gangs = Gangs.new(self); add_child(gangs); vie.gangs = gangs; nuit = Nuit.new(self); add_child(nuit); portiere = Portiere.new(self); add_child(portiere); sorties = Sorties.new(self); conso = Conso.new(self); add_child(conso); add_child(sorties); vie.sorties = sorties; foyer = Foyer.new(self); add_child(foyer); ouvrage = Ouvrage.new(self); add_child(ouvrage); recit = Recit.new(self); add_child(recit); complice = Complice.new(self); add_child(complice); coop = VilleReseau.new(self); add_child(coop); antre = Antre.new(self); add_child(antre); Reseau.rue = coop
 	for w in ville.find_children("*", "WorldEnvironment", true, false): monde = w
 	for o in ville.bats: var k := Vector2i(int(floor(o.porte.x / 40.0)), int(floor(o.porte.z / 40.0))); _grille.get_or_add(k, []).append(o)
 	add_child(j); j.sol = _sol; j.tiers = Reglages.v.get("tiers_ville", true); habit(); j.pied.connect(func(c): sons.jouer("pas_beton" if piece == null or piece is Prison else "pas_marbre", null, 3 if c else -4))
@@ -97,7 +98,7 @@ func _ready() -> void:
 ## ce qu'il y a de plus utile à faire, là, maintenant : [où l'on en est, quoi faire]
 func objectif() -> Array: var o := _objectif(); o[1] = _chez(o[1]); return o
 func _objectif() -> Array:
-	var ou := "Dans la rue" if auto == null else "Au volant"
+	var ou := "Dans la rue" if auto == null else ("À moto" if auto.est_moto() else "Au volant")
 	if detenu:
 		var T := detenu.T; var P: Dictionary = T.P; ou = "En prison, encore %d jours" % P.reste
 		if P.cachot > 0: return ["Au cachot", "Attends, ou appelle l’avocat"]
@@ -113,6 +114,8 @@ func _objectif() -> Array:
 	if piece is Magasin and not piece.ferme: return [piece.nom, {"s_bar": "Un verre, une partie, ou un tuyau", "s_pharma": "Fais-toi soigner au comptoir", "s_market": "De quoi manger à la caisse"}[piece.k] + (". Dans les rayons, attends qu’on regarde ailleurs" if piece.k != "s_bar" else "")]
 	if piece is Salle: return [piece.nom, "Force la caisse derrière le comptoir et sors" if piece.ferme else {"coiffeur": "Change de tête : on ne te reconnaîtra plus", "sport": "Paie ta séance à l’accueil, puis choisis un appareil"}.get(piece.type, "Commande au comptoir : bien manger rend plus endurant")]
 	if piece is Logis: return [Immo.BIENS[piece.k].n, "Fais le tour. Le dossier est sur le meuble de l’entrée" if piece.visite else {"cache": "Mets ton stock à l’abri dans les rayonnages", "atelier": "Remplis la cache, puis coupe à la grande table"}.get(piece.role, "Dors, mange, change-toi : ici, personne ne te cherche")]
+	if piece is Dessous: return ["Les dessous", "Aménage les salles, parle à tes hommes, assieds-toi à ton bureau"]
+	if piece is Parking: return [Garages.nom(piece.k), "Mets une voiture sur le pont pour la transformer, ou prends le volant"]
 	if piece is Fabrique: return ["L’usine", "Arrose, coupe, prépare des lots. Des employés le font sans toi : passe au bureau"]
 	if piece is Club: return nuit.objectif()
 	if vie.etoiles: return ["Recherché", "Sème la police : disparais de sa vue et ne bouge plus" if not auto else "Sème la police : tourne aux carrefours, sors de sa vue"]
@@ -231,9 +234,11 @@ func _manche(x: int, y: int) -> Vector2: var q := Vector2(Input.get_joy_axis(0, 
 func _au_volant(dt: float) -> void:
 	if not robot:
 		var k := func(a: int, b: int) -> float: return 1.0 if Input.is_physical_key_pressed(a) or Input.is_physical_key_pressed(b) else 0.0
-		auto.gaz = maxf(k.call(KEY_W, KEY_UP), Input.get_joy_axis(0, JOY_AXIS_TRIGGER_RIGHT)); auto.frein = maxf(k.call(KEY_S, KEY_DOWN), Input.get_joy_axis(0, JOY_AXIS_TRIGGER_LEFT)); auto.frein_main = Input.is_physical_key_pressed(KEY_SPACE) or Input.is_joy_button_pressed(0, JOY_BUTTON_A); var m := _manche(JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y).x
+		auto.gaz = maxf(k.call(KEY_W, KEY_UP), Input.get_joy_axis(0, JOY_AXIS_TRIGGER_RIGHT)); auto.frein = maxf(k.call(KEY_S, KEY_DOWN), Input.get_joy_axis(0, JOY_AXIS_TRIGGER_LEFT)); auto.pousse = auto.nmax > 0.0 and (Input.is_physical_key_pressed(KEY_SHIFT) or Input.is_joy_button_pressed(0, JOY_BUTTON_RIGHT_SHOULDER)); auto.frein_main = Input.is_physical_key_pressed(KEY_SPACE) or Input.is_joy_button_pressed(0, JOY_BUTTON_A); var m := _manche(JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y).x
 		auto.volant = move_toward(auto.volant, clampf(k.call(KEY_A, KEY_LEFT) - k.call(KEY_D, KEY_RIGHT) - m, -1, 1), dt * 4.5); var r := _manche(JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y); if r: _tourner(Vector2(r.x, -r.y) * dt * 1100)
-	_plaques(dt); auto.conduire(dt); auto.eclairer(ville.nuit > 0.4); auto.grands_phares(ville.nuit > 0.4); _agir(dt); var q := auto.position; j.position = q
+	_plaques(dt); auto.conduire(dt)
+	if auto == null: return   # jeté de la moto
+	auto.eclairer(ville.nuit > 0.4); auto.grands_phares(ville.nuit > 0.4); _agir(dt); var q := auto.position; j.position = q
 	if Dehors.mouille(q.x, q.z): dire("À l’eau ! Tu rentres à la nage.", "bad"); var a := auto; _descendre(); a.queue_free(); var L := Dehors.route(q.x, q.z, 200.0); j.poser(Vector3(q.x, 0, q.z) if L.is_empty() else L[3] if L[3] is Vector3 else Vector3(0, 0, 0), 0)
 ## les plaques : une voiture volée est signalée au bout d'une minute, la tienne dès qu'on l'a vue fuir. Une patrouille qui la croise te reconnaît.
 var _reco := 0.0
@@ -253,7 +258,7 @@ func _camera(dt: float, auto: Auto) -> void:
 	if portiere.sortie: portiere.camera(dt, auto); return
 	_rot += dt; var s := auto.vit.length(); if _rot > 1.6 and s > 2.0: camL = lerp_angle(camL, 0.0, 1 - exp(-dt * 2.5)); camP = lerpf(camP, 0.16, 1 - exp(-dt * 2.5))
 	var der := auto.cap if s < 1.0 else lerp_angle(auto.cap, atan2(auto.vit.x, auto.vit.y), 0.35 if auto.vit.dot(Vector2(auto.avant().x, auto.avant().z)) > 0 else 0.0); _camD = lerpf(_camD, auto.t().z * 1.05 + 1.5 + s * 0.035, 1 - exp(-dt * 4)); var a := der + camL + PI
-	var c := auto.position + Vector3(0, auto.t().y * 0.72 + 0.35, 0); var z := c + Vector3(sin(a) * cos(camP), sin(camP) + 0.12, cos(a) * cos(camP)) * _camD; var q := PhysicsRayQueryParameters3D.create(c, z, 1); var m := get_world_3d().direct_space_state.intersect_ray(q); if not m.is_empty(): z = c.lerp(m.position, 0.9)
+	var c := auto.position + Vector3(0, auto.t().y * 0.72 + 0.35, 0); var z := c + Vector3(sin(a) * cos(camP), sin(camP) + (0.22 if auto.est_moto() else 0.12), cos(a) * cos(camP)) * _camD; var q := PhysicsRayQueryParameters3D.create(c, z, 1); var m := get_world_3d().direct_space_state.intersect_ray(q); if not m.is_empty(): z = c.lerp(m.position, 0.9)
 	z.y = maxf(z.y, Ville.sol(z.x, z.z) + 0.35); camA.global_position = z if camA.global_position.distance_to(z) > 25 else camA.global_position.lerp(z, 1 - exp(-dt * 14)); camA.look_at(c + auto.avant() * 1.2); camA.fov = lerpf(camA.fov, 66.0 + minf(18, s * 0.42), 1 - exp(-dt * 3))
 func _ambiance(dt: float) -> void:
 	var s := auto.vit.length() if auto else 0.0; var r := 0.0
@@ -262,7 +267,7 @@ func _ambiance(dt: float) -> void:
 	sons.boucle("crisse", clampf(auto.glisse - 0.25, 0, 0.6) if auto else 0.0, null, dt); sons.boucle("rue", (0.16 if ville.nuit < 0.7 else 0.07) if piece == null else 0.02, null, dt); sons.boucle("salle", 0.12 if piece is Prison else 0.0, null, dt)
 	var f = null; for q in vie.flics: if q.a.sirene and (f == null or vie.dist(q.a.position) < vie.dist(f)): f = q.a.position
 	sons.boucle("sirene", 0.5 if f != null and piece == null else (0.05 if vie.etoiles else 0.0), f if f != null else j.position, dt); sons.boucle("alarme", 0.35 if piece is Maison and alerte > 0 and piece.alarme and not reveil else 0.0, null, dt)
-	var m: String = {"cafe": "planque", "resto": "planque", "sport": "techno", "coiffeur": "club", "bar": "techno"}.get(piece.type, "") if piece is Salle else nuit.musique() if piece is Club else (RADIOS[radio][1] if auto else ("infiltration" if piece is Maison else "planque" if piece is Logis or piece is Fabrique else ("percee" if vie.etoiles >= 3 else ""))); if m != sons.mus: sons.musique(m)
+	var m: String = {"cafe": "planque", "resto": "planque", "sport": "techno", "coiffeur": "club", "bar": "techno"}.get(piece.type, "") if piece is Salle else nuit.musique() if piece is Club else (RADIOS[radio][1] if auto else ("infiltration" if piece is Maison else "planque" if piece is Logis or piece is Fabrique or piece is Dessous or piece is Parking else ("percee" if vie.etoiles >= 3 else ""))); if m != sons.mus: sons.musique(m)
 	# les basses à travers les murs
 	var k := ""; var b := 75.0
 	if piece == null: for n in nuit.soirees(): var e: float = nuit.porte(n).porte.distance_to(ici()); if e < b: b = e; k = n
@@ -288,7 +293,8 @@ func monter(a: Auto) -> void:
 		elif vie.patrouille(a.position, 40.0) or vie.temoin(a.position, 11.0) and randf() < 0.35: vie.chercher(1); dire("Quelqu’un t’a vu forcer la portière", "bad")
 		if a.get_parent() != self: a.reparent(self)
 	while laissees.size() > 5: var v0 = laissees.pop_front(); if is_instance_valid(v0) and v0 != a: v0.queue_free()
-	armes.ranger(); auto = a; etat = "auto"; act = null; tenu = 0; a.sirene = false; if not a.choc.is_connected(_choc): a.choc.connect(_choc)
+	armes.ranger(); auto = a; etat = "auto"; act = null; tenu = 0; a.sirene = false; if a.est_moto(): a._affaisser(); a.piloter(j.corps.modele, str(j.corps.get_meta("coul", "")))
+	if not a.choc.is_connected(_choc): a.choc.connect(_choc)
 	j.collision_mask = 0; j.corps.visible = false; j.set_process(false); camL = 0; camP = 0.16; camA.global_position = j.cam.global_position; camA.make_current(); sons.cam = camA; sons.jouer("porte"); vie.effrayer(a.position, 6.0)
 	if not V.vu.has("volant"): V.vu.volant = 1; hud.conseil("Z accélérer, S freiner, Espace frein à main, F descendre, R la radio, 1 sortir ton arme par la fenêtre. Une voiture puissante sème mieux la police.", 10.0)
 ## monter à côté d'un ami : sa voiture, sa police
@@ -322,7 +328,7 @@ func _chasser(a: Auto) -> void:
 	if Bagarre.courage(q) > 0.5: bagarre.enrager(q)
 	else: bagarre.fuir(q); q.appel = 6.0
 func _descendre() -> void:
-	portiere.ranger(); var a := auto; auto = null; etat = "pied"; a.gaz = 0; a.grands_phares(false); j.corps.visible = true; j.collision_mask = 17; var p := a.position + Basis(Vector3.UP, a.cap) * Vector3(a.t().x / 2 + 0.55, 0, 0.2)
+	portiere.ranger(); var a := auto; auto = null; etat = "pied"; a.gaz = 0; a.pousse = false; a.piloter(""); a.derriere(""); a.set_meta("der", ""); a.grands_phares(false); j.corps.visible = true; j.collision_mask = 17; var p := a.position + Basis(Vector3.UP, a.cap) * Vector3(a.t().x / 2 + 0.55, 0, 0.2)
 	if not vie._voit(a.position + Vector3.UP, p + Vector3.UP): p = a.position - Basis(Vector3.UP, a.cap) * Vector3(a.t().x / 2 + 0.55, 0, -0.2)
 	p.y = Ville.sol(p.x, p.z); j.poser(p, a.cap); j.cam.make_current(); sons.cam = j.cam; sons.jouer("porte"); act = null
 ## un gros choc, et ce qui est fragile dans le sac se brise
@@ -332,10 +338,15 @@ func _casser() -> void:
 		if not (Campagne.OBJ[k].f in ["cave", "tech"] or k == "toile"): continue
 		B[k] -= 1; if B[k] <= 0: B.erase(k)
 		sons.jouer("verre"); dire("Cassé dans le choc : " + Campagne.OBJ[k].n, "bad"); return
+## projeté de la moto : elle se couche, on roule par terre
+func _chute(f: float) -> void:
+	var a := auto; var v := a.vit; _descendre(); a.coucher(); a.vit = v * 0.3; j.terre = 2.2; blesser(minf(f * 1.3, 30.0)); sons.jouer("aie"); dire("Tu es tombé de la moto", "bad")
 func _choc(f: float, quoi: Object) -> void:
 	sons.jouer("tole", null, clampf(f * 0.6 - 4, -8, 6)); hud.secousse = minf(1.0, f / 14.0); Empire.stat("choc", auto.kmh() + f * 3.6 if auto else f * 3.6)
 	if f > 9.0: V.sante = maxf(12, V.sante - (f - 8.0) * 1.6 * Progression.resiste())
 	if f > 8.0: _casser()
+	if f > 8.0 and auto and auto.est_moto(): _chute(f)
+	if auto == null: return
 	if quoi is Auto and quoi.modele == "fourgon": fourgon.choc(f)
 	if quoi is Auto and quoi.modele == "police": vie.chercher(maxi(2, vie.etoiles)); return
 	if quoi is Auto and f > 7 and vie.temoin(ici()): vie.chercher(1)
@@ -378,7 +389,7 @@ func actions() -> Array:
 		if auto.vit.length() < 3.0:
 			for k in ["garage", "c_auto"]: if ville.lieux.has(k) and ville.lieux[k].porte.distance_to(auto.position) < 16.0 and auto != mienne and auto != gangs.van and (k == "garage" or V.commerces.c_auto.a_moi): L.append(_a("vendre", "Vendre la voiture à Mirko : %s" % Campagne.eur(prix_volee(auto)), 0.0, 0.9, vendre_auto))
 			for k in ["station", "c_lavage"]: if ville.lieux.has(k) and ville.lieux[k].porte.distance_to(auto.position) < 18.0 and auto.essence < 0.95: L.append(_a("plein", "Faire le plein : %s" % Campagne.eur(prix_plein()), 0.4, 1.4, faire_le_plein))
-			sorties.au_volant(auto, L); gangs.au_volant(auto, L); gangs.au_coup(auto.position, auto, L)
+			sorties.au_volant(auto, L); antre.au_volant(auto, L); gangs.au_volant(auto, L); gangs.au_coup(auto.position, auto, L)
 			if auto == mienne and ville.lieux.garage.porte.distance_to(auto.position) < 16.0: L.append(_a("rentrer", "Rentrer la voiture au garage", 0.0, 0.6, rentrer_auto))
 		return L
 	if j.terre > 0 or passe >= 0: return L
@@ -388,6 +399,7 @@ func actions() -> Array:
 	if piece is Salle: return sorties.dedans(p)
 	if piece is Logis: return foyer.dedans(p)
 	if piece is Fabrique: return ouvrage.dedans(p)
+	if piece is Dessous or piece is Parking: return antre.dedans(p)
 	if sorties.mode: return sorties.gestes()
 	if piece is Maison: return _actions_maison(p)
 	for o in _portes(p): L.append_array(_porte(o, p))
@@ -413,7 +425,8 @@ func _portes(p: Vector3) -> Array:
 func _porte(o: Dictionary, p: Vector3) -> Array:
 	var e: float = o.porte.distance_to(p); var L := []; var k: String = o.get("lieu", "")
 	if k == "planque" and not Empire.abri(): return [_a("planque", "Planque à vendre : %s" % Campagne.eur(Empire.PLANQUE), e, 0.35, func(): ouvrir("planque"))]
-	if k == "planque": return [_a("planque", "Entrer dans la planque", e, 0.4, entrer_planque)]
+	if k == "planque": return [_a("planque", "Entrer dans la planque", e, 0.4, func(): ouvrir("porte_planque"))]
+	if Garages.G.has(k): return [antre.porte(k, e)]
 	if k in ["garage", "tailleur", "concession", "avocat"]: return [_a(k, {"garage": "Parler à Mirko", "tailleur": "Entrer chez Lison", "concession": "Regarder les voitures", "avocat": "Voir maître Ferrand"}[k], e, 0.3, func(): ouvrir(k))]
 	if Foyer.est(k): return [foyer.porte(k, e)]
 	if k == "usine": return [ouvrage.porte(e)]
@@ -605,7 +618,7 @@ func sortir_auto(i: int, ou := "garage", dit := true) -> void:
 	if is_instance_valid(mienne) and mienne:
 		if auto == mienne: _descendre()
 		mienne.queue_free()
-	var q: Dictionary = V.garage[i]; mienne = Auto.new(q.m, Color(q.c)); mienne.etat = q.get("etat", 1.0); mienne.connue = q.get("connue", false); mienne.prep = int(q.get("prep", 0)); add_child(mienne); mienne_i = i; V.auto = i; var p := libre(ville.lieux[ou].porte if ou in ville.lieux else j.position); mienne.poser(p[0], p[1])
+	var q: Dictionary = V.garage[i]; mienne = Auto.de(q); add_child(mienne); mienne_i = i; V.auto = i; var p := libre(ville.lieux[ou].porte if ou in ville.lieux else j.position); mienne.poser(p[0], p[1])
 	if dit: dire("%s t’attend devant" % Auto.CAT[q.m][0], "aide")
 func libre(p: Vector3) -> Array:
 	# la place de stationnement la plus proche ; ce qui y est garé s'en va

@@ -17,7 +17,7 @@ const A := {
 	"deco": ["Décoration", ["Aucune", "Double bande", "Bande décalée", "Toit d’une autre couleur", "Bas de caisse", "Éclairs sur les côtés", "Dégradé", "Camouflage"], [0, 250, 250, 300, 300, 400, 700, 800]],
 	"ail": ["Aileron", ["Aucun", "Becquet", "Col de cygne", "Aileron course", "Double étage", "Très grand"], [0, 250, 600, 950, 1300, 1800]],
 	"kit": ["Pare-chocs et jupes", ["D’origine", "Lame et jupes", "Kit large", "Kit course"], [0, 700, 1500, 2800]],
-	"capot": ["Capot", ["D’origine", "Prise d’air", "Double prise d’air", "Compresseur qui dépasse"], [0, 350, 550, 2500]],
+	"capot": ["Capot", ["D’origine", "Prise d’air", "Double prise d’air", "Compresseur"], [0, 350, 550, 2500]],
 	"echap": ["Échappement", ["D’origine", "Double sortie", "Quatre sorties", "Une grosse sortie", "Sorties sur le côté"], [0, 300, 650, 380, 800]],
 	"jan": ["Jantes", ["D’origine", "Japon", "Allemagne", "Angleterre", "Italie", "Amérique", "Berline", "Tout-terrain"], [0, 1100, 1300, 1900, 2200, 1000, 700, 900]],
 	"cjan": ["Couleur des jantes", ["D’origine", "Noir", "Or", "Bronze", "Blanc", "Rouge", "Bleu"], [0, 150, 250, 220, 150, 180, 180]],
@@ -53,6 +53,18 @@ static func compris(m: String, X: Dictionary) -> Dictionary:   # ce qui existe s
 	var r := {}
 	for k in X: if k in cles(m): r[k] = mini(int(X[k]), fiche(k, m)[1].size() - 1)
 	return r
+## un choix en toutes lettres : « jantes or », « néons violets »
+static func dire(k: String, i: int, m: String) -> String:
+	var t: String = str(fiche(k, m)[1][i]).to_lower()
+	match k:
+		"fin": return "peinture " + t
+		"jan": return "jantes " + ["", "japonaises", "allemandes", "anglaises", "italiennes", "américaines", "de berline", "tout-terrain"][i]
+		"cjan": return "jantes couleur " + t
+		"neon": return "néons " + t
+		"vit": return "vitres " + ("miroir" if i == 1 else t)
+		"bas": return "caisse " + t
+		"echap": return "échappement " + t if i > 2 or moto(m) else t
+	return t
 static func prix_tout(i: int, m: String) -> float:
 	var s := PRIX_PEINT * 2.0; var X := compris(m, TOUT[i][1])
 	for k in X: s += prix(k, X[k], m)

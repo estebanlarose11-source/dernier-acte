@@ -190,5 +190,47 @@
 "lic": "CC Attribution",
 "url": "https://sketchfab.com/3d-models/renault-twingo-a96fb412e30f450c864f74e2124ac2de",
 "faces": 23397
+},
+"scooter": {
+"uid": "91b031e0cc1b438b8c94bcb6e87aa381",
+"titre": "SM Vintage Scooter 01 A",
+"auteur": "sanyabeast",
+"lic": "CC Attribution",
+"url": "https://sketchfab.com/3d-models/91b031e0cc1b438b8c94bcb6e87aa381"
+},
+"cafe": {
+"uid": "c02dec85ac0541b8ab6dd56098706b50",
+"titre": "Cafe Racer",
+"auteur": "Milin Andrei",
+"lic": "CC Attribution",
+"url": "https://sketchfab.com/3d-models/c02dec85ac0541b8ab6dd56098706b50"
+},
+"naked": {
+"uid": "0897a975845647919728095d117a6255",
+"titre": "Three Cylinder Naked Street Bike",
+"auteur": "Jamie Hamel-Smith",
+"lic": "CC Attribution",
+"url": "https://sketchfab.com/3d-models/0897a975845647919728095d117a6255"
+},
+"cross": {
+"uid": "d4a99a39c0ff48378ba47af8f8b74dea",
+"titre": "KTM 450 EXC",
+"auteur": "Motocross 3D",
+"lic": "CC Attribution",
+"url": "https://sketchfab.com/3d-models/d4a99a39c0ff48378ba47af8f8b74dea"
+},
+"custom": {
+"uid": "9923aaa519334f48b8dd44fd792475ed",
+"titre": "Harley Davidson Motorcycle EL OHV V-TWIN (modèle de Darrin Lile)",
+"auteur": "matias_romero",
+"lic": "CC Attribution",
+"url": "https://sketchfab.com/3d-models/9923aaa519334f48b8dd44fd792475ed"
+},
+"sport": {
+"uid": "47f87e3d70f644289e34cbff91255d0c",
+"titre": "Ducati Panigale V4",
+"auteur": "ROY",
+"lic": "CC Attribution",
+"url": "https://sketchfab.com/3d-models/47f87e3d70f644289e34cbff91255d0c"
 }
 }

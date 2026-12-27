@@ -113,6 +113,7 @@ static func de(q: Dictionary) -> Auto: var a := Auto.new(q.m, Color(q.c)); a.eta
 func tuner(q: Dictionary, c = null) -> void:
 	tun = q.duplicate(); if c != null and (not modele in LIVREE or tun.get("peint", false)): repeindre(Color(c))
 	if tun or extra: Tuning.poser(self)
+func coucher() -> void: _pench = Vector2(1.15, 0.0); _assiette(0.02)
 func est_moto() -> bool: return POSTE.has(modele)
 ## force de la voiture telle qu'elle est, pour semer la police
 func force() -> float: return clampf(puissance(modele) * kv * ka * (1.0 + 0.05 * prep), 0.03, 1.4)
@@ -123,7 +124,15 @@ func piloter(m: String, code := "") -> void:
 	if m == "": return
 	pilote = Perso.new(m); pilote.femme = "Female" in m; caisse.add_child(pilote); pilote.equiper(null); if code: Tenues.teindre(pilote, m, code)
 	pilote.casque(coul)
+var passager: Perso
+func derriere(m: String, code := "") -> void:   # un ami monte à l'arrière
+	if passager: passager.queue_free(); passager = null
+	if m == "" or not est_moto(): return
+	passager = Perso.new(m); passager.femme = "Female" in m; caisse.add_child(passager); passager.equiper(null); if code: Tenues.teindre(passager, m, code)
+	passager.casque(Color("2a2c32"))
 func _process(dt: float) -> void:
+	if passager and is_visible_in_tree():
+		var P: Dictionary = POSTE[modele].duplicate(); P.selle += Vector3(0, 0.07, -0.34); P.guidon = Vector3(0.17, P.selle.y + 0.16, P.selle.z + 0.40); P.pied += Vector3(0.03, 0.02, -0.16); P.dos = 0.10; passager.conduire(P, maxf(2.0, vit.length()), 0.0, dt)
 	if pilote and is_visible_in_tree():
 		var v := get_viewport().get_camera_3d(); if v and v.global_position.distance_squared_to(global_position) > 9000.0: pilote.visible = false; return
 		pilote.visible = true; pilote.conduire(POSTE[modele], vit.length(), braq, dt)

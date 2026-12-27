@@ -13,11 +13,11 @@ static func _fer() -> Material: return mat("", Color(0.23, 0.25, 0.27), 1, 0.5, 
 static func _bois(f := 0.0) -> Material: return mat("bois", [Color(0.66, 0.50, 0.36), Color(0.36, 0.22, 0.15)][int(f)], 0.6, 0.42)
 
 func _init(n: Dictionary) -> void:
-	super._init(); Maison.charger(); o = Vector3(0, -1000, 0); position = o; g.seed = 31; env.ambient_light_energy = 0.62; env.ambient_light_color = Color(1.0, 0.90, 0.78)
+	super._init(); Maison.charger(); o = Vector3(0, -1000, 0); position = o; g.seed = 31; env.ambient_light_energy = 0.62; env.ambient_light_color = Color(1.0, 0.95, 0.89)
 	_murs(); _couloir(); _dortoir(int(n.dortoir)); _labo(int(n.labo)); _bureau(int(n.bureau)); _trophees(); finir()
 func _murs() -> void:
-	var br := mat("brique", Color(1.0, 0.92, 0.84), 0.42); var pi := mat("pierre", Color(0.86, 0.82, 0.76), 0.35)
-	b(Vector3(0, -0.05, -7), Vector3(26, 0.1, 34), mat("tomettes", Color(0.92, 0.84, 0.78), 0.5, 0.55)); b(Vector3(0, H + 0.05, -2), Vector3(26, 0.1, 22.4), mat("beton", Color(0.62, 0.58, 0.54), 0.3))
+	var br := mat("brique", Color(0.62, 0.74, 0.80), 0.42); var pi := mat("pierre", Color(0.86, 0.82, 0.76), 0.35)
+	b(Vector3(0, -0.05, -7), Vector3(26, 0.1, 34), mat("tomettes", Color(0.52, 0.62, 0.68), 0.5, 0.55)); b(Vector3(0, H + 0.05, -2), Vector3(26, 0.1, 22.4), mat("beton", Color(0.62, 0.58, 0.54), 0.3))
 	cloison(Vector2(-1.9, -13), Vector2(-1.9, 9), 0, H, br, [[6.8, 1.3, 2.3], [18.0, 1.3, 2.3]], 0.3); cloison(Vector2(1.9, -13), Vector2(1.9, 9), 0, H, br, [[9.0, 2.6, 2.7]], 0.3)
 	cloison(Vector2(-1.9, 9), Vector2(1.9, 9), 0, H, br); cloison(Vector2(-12, -13), Vector2(12, -13), 0, H, br, [[12.0, 1.6, 2.5]], 0.3)
 	for x in [-12.0, 12.0]: cloison(Vector2(x, -13), Vector2(x, 9), 0, H, br)
@@ -35,7 +35,7 @@ func _couloir() -> void:
 		for s in [-1.0, 1.0]: b(Vector3(s * 1.62, 1.35, z), Vector3(0.28, 2.7, 0.5), pi, true)
 		for i in 9: var a := PI * (i + 0.5) / 9.0; b(Vector3(-cos(a) * 1.62, 2.62 + sin(a) * 0.72, z), Vector3(0.62, 0.24, 0.5), pi) if absf(cos(a)) < 0.5 else b(Vector3(-cos(a) * 1.62, 2.62 + sin(a) * 0.72, z), Vector3(0.30, 0.46, 0.5), pi)
 	for y in [3.05, 3.22]: cyl(Vector3(-1.55, y, -2), 0.05 if y < 3.1 else 0.03, 21.6, tu, Basis(Vector3.RIGHT, PI / 2))
-	for z in [-9.9, -4.0, 0.6, 5.0]: var p := Vector3(0, 2.85, z); cyl(p + Vector3(0, 0.38, 0), 0.008, 0.6, _noir()); cyl(p, 0.17, 0.16, _noir(), Basis.IDENTITY, 0.05); cyl(p - Vector3(0, 0.085, 0), 0.13, 0.01, lum(Color(1.0, 0.80, 0.55), 5.0)); lampe(p - Vector3(0, 0.3, 0), Color(1.0, 0.78, 0.52), 1.7, 5.5, z == 0.6)
+	for z in [-9.9, -4.0, 0.6, 5.0]: var p := Vector3(0, 2.85, z); cyl(p + Vector3(0, 0.38, 0), 0.008, 0.6, _noir()); cyl(p, 0.17, 0.16, _noir(), Basis.IDENTITY, 0.05); cyl(p - Vector3(0, 0.085, 0), 0.13, 0.01, lum(Color(1.0, 0.80, 0.55), 5.0)); lampe(p - Vector3(0, 0.3, 0), Color(1.0, 0.88, 0.72), 1.9, 5.5, z == 0.6)
 	b(Vector3(0, 0.008, -2.4), Vector3(1.5, 0.016, 19.0), mat("tapis", Color(0.80, 0.30, 0.26), 0.5, 1.0))
 	b(Vector3(0, 1.1, 8.9), Vector3(1.15, 2.2, 0.08), mat("boiserie", Color(0.70, 0.52, 0.38), 0.6, 0.5)); cyl(Vector3(0.44, 1.05, 8.82), 0.035, 0.07, _or(), Basis(Vector3.RIGHT, PI / 2)); texte(Vector3(0, 2.42, 8.8), PI, "LA PLANQUE", 0.14, Color(0.95, 0.84, 0.60))
 	b(Vector3(1.72, 1.2, 6.0), Vector3(0.08, 2.4, 1.7), mat("rideau_fer", Color(0.62, 0.64, 0.66), 0.9, 0.5, 0.4)); for s in [-0.92, 0.92]: b(Vector3(1.70, 1.25, 6.0 + s), Vector3(0.14, 2.5, 0.14), _fer())
@@ -110,7 +110,7 @@ func _trophees() -> void:
 		if t[1]:
 			var m := Piece.bibelot(t[2], t[3]); if m: var a := m.get_aabb(); var e: float = minf(t[4], 0.52 / maxf(a.size.x, maxf(a.size.y, a.size.z))); var q := MeshInstance3D.new(); q.mesh = m; q.scale = Vector3.ONE * e; q.position = p + Vector3(0, 1.06, 0) - Vector3(a.get_center().x, a.position.y, a.get_center().z) * e; add_child(q)
 			lampe(p + Vector3(0, 1.72, 0.18), Color(1.0, 0.88, 0.66), 1.5, 1.6)
-	for z in [-9.6, -2.2]: pose("Chandelier_01", Vector3(6.9, H - Maison.mesh("Chandelier_01").get_aabb().end.y, z), 0, 1, false); lampe(Vector3(6.9, 2.4, z), Color(1.0, 0.82, 0.56), 1.9, 7.0, z < -5)
+	for z in [-9.6, -2.2]: pose("Chandelier_01", Vector3(6.9, H - Maison.mesh("Chandelier_01").get_aabb().end.y, z), 0, 1, false); lampe(Vector3(6.9, 2.4, z), Color(1.0, 0.86, 0.66), 3.6, 9.0, z < -5)
 	pose("marble_bust_01", Vector3(2.7, 0, 0.9), PI, 1.6); pose("horse_statue_01", Vector3(11.0, 0, 0.8), -PI / 2, 2.4); pose("sofa_03", Vector3(6.9, 0, 0.9), PI); b(Vector3(6.9, 2.1, 1.44), Vector3(2.7, 1.4, 0.05), _or()); b(Vector3(6.9, 2.1, 1.41), Vector3(2.5, 1.2, 0.05), mat("", Blason.coul(), 1, 0.8)); texte(Vector3(6.9, 1.68, 1.375), PI, Blason.nom().to_upper(), 0.20, Color(0.96, 0.88, 0.66))
 	var lo := Sprite3D.new(); lo.texture = HudVille.icone(Blason.B().logo); lo.pixel_size = 0.62 / 96.0; lo.modulate = Color(0.96, 0.88, 0.66); lo.position = Vector3(6.9, 2.28, 1.37); lo.rotation.y = PI; lo.shaded = true; add_child(lo)
 
@@ -146,7 +146,7 @@ func _fauteuil(p: Vector3, n: int) -> void:   # il regarde vers la porte (+z)
 	for i in 4: for j in 2: cyl(p + Vector3(-0.2 + i * 0.13, 0.9 + j * 0.24, -0.215), 0.014, 0.01, _or(), Basis(Vector3.RIGHT, PI / 2))
 	cyl(p + Vector3(0, 0.2, 0), 0.05, 0.36, _or()); for i in 5: b(p + Vector3(sin(i * TAU / 5) * 0.17, 0.05, cos(i * TAU / 5) * 0.17), Vector3(0.05, 0.05, 0.34), _noir(), false, i * TAU / 5)
 func _process(dt: float) -> void:
-	_im += 1; _t += dt; if _im == 4: for q in [[Vector3(0, 1.75, -2), Vector3(3.9, 3.7, 22)], [Vector3(-7, 1.75, 4.5), Vector3(10.2, 3.7, 9.2)], [Vector3(-7, 1.75, -6.5), Vector3(10.2, 3.7, 13.2)], [Vector3(7, 1.75, -5.7), Vector3(10.2, 3.7, 14.8)], [Vector3(0, 2, -18.3), Vector3(14.2, 4.2, 10.8)]]: sonde(q[0], q[1], Color(1.0, 0.88, 0.74), 0.5)
+	_im += 1; _t += dt; if _im == 4: for q in [[Vector3(0, 1.75, -2), Vector3(3.9, 3.7, 22)], [Vector3(-7, 1.75, 4.5), Vector3(10.2, 3.7, 9.2)], [Vector3(-7, 1.75, -6.5), Vector3(10.2, 3.7, 13.2)], [Vector3(7, 1.75, -5.7), Vector3(10.2, 3.7, 14.8)], [Vector3(0, 2, -18.3), Vector3(14.2, 4.2, 10.8)]]: sonde(q[0], q[1], Color(1.0, 0.94, 0.87), 0.5)
 	var cam := get_viewport().get_camera_3d(); var c := cam.global_position - o if cam else Vector3.ZERO
 	for q in gens:
 		var d := Vector2(c.x - q.p.x, c.z - q.p.z); var pres := d.length() < 2.8; q.y = lerp_angle(q.y, atan2(d.x, d.y) if pres and q.an != "coiffe" else q.r + 0.2 * sin(_t * 0.4 + q.p.z), 1 - exp(-dt * 5)); q.n.vivre({"x": q.p.x, "y": 0.0, "z": q.p.z, "yaw": q.y, "an": q.an, "mv": 0.0}, dt, false)

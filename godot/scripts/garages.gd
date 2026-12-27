@@ -34,3 +34,19 @@ static func placer(v: Ville) -> void:
 			if z.genre != C.genre or z.get("lieu", "") != "" or z.has("salle"): continue
 			var e: float = (z.porte as Vector3).distance_squared_to(c); if e < d: d = e; o = z
 		if o: o.lieu = k; v.lieux[k] = o
+
+# ───── ce qui arrive d'un ami : on ne garde que ce qui a un sens
+static func sain(T: Variant) -> Dictionary:
+	var r := {}; if not T is Dictionary: return r
+	for k in T:
+		if k == "c2":
+			if str(T[k]).is_valid_html_color(): r.c2 = str(T[k])
+		elif k == "peint": r.peint = bool(T[k])
+		elif (Tuning.A.has(k) or Tuning.M.has(k)) and (T[k] is int or T[k] is float): r[k] = clampi(int(T[k]), 0, 9)
+	return r
+static func recu(L: Array) -> Array:
+	var r := []
+	for q in L.slice(0, 40):
+		if q is Dictionary and Auto.CAT.has(q.get("m", "")) and str(q.get("c", "")).is_valid_html_color(): r.append({"m": str(q.m), "c": str(q.c), "ou": str(q.get("ou", "")), "tun": sain(q.get("tun", {})), "prep": clampi(int(q.get("prep", 0)), 0, 3)})
+		else: r.append({"m": "twingo2", "c": "3f73a0", "ou": "", "tun": {}, "prep": 0})
+	return r

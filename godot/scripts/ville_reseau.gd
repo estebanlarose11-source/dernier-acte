@@ -30,7 +30,7 @@ func nom(i: int) -> String: return str(ami(i).get("n", "Ton ami"))
 func dit(n: String, a: Array) -> void: if actif(): Reseau.gang.a_tous(n, a)
 func envoyer(i: int, n: String, a: Array) -> void: Reseau.gang.envoyer(i, n, a)
 ## où l'on est : -1 la rue, sinon le numéro de l'intérieur
-func dans() -> int: return -1 if jv.piece == null else (900010 if jv.detenu else (900001 + ["neon", "velvet"].find(jv.piece.genre) if jv.piece is Club else int(jv.bat.get("id", 900020))))
+func dans() -> int: return -1 if jv.piece == null else (900010 if jv.detenu else (900001 + ["neon", "velvet"].find(jv.piece.genre) if jv.piece is Club else jv.antre.ids() if jv.piece is Dessous or jv.piece is Parking else int(jv.bat.get("id", 900020))))
 func dehors() -> Array: return A.values().filter(func(a): return a.dans == -1)
 func pietons() -> Array: return A.values().filter(func(a): return a.dans == -1 and a.corps != null and a.corps.visible).map(func(a): return a.corps)   # les voitures les évitent
 func autos_amis() -> Array: return F.values().filter(func(e): return e.auto and is_instance_valid(e.n)).map(func(e): return e.n)
@@ -54,6 +54,7 @@ func pas(dt: float) -> void:
 			_gens(e, dt); vie.fant.append(e); if vie.dist(e.p) < 70.0: gg += 1
 	vie.fant_autos = ga; vie.fant_gens = gg; vie.amis = dehors().map(func(a): return a.p)
 	for i in A: _corps(i, A[i], dt)
+	if jv.auto and jv.auto.est_moto(): _derriere(jv.auto, Reseau.moi_i)
 	if suivi >= 0 and jv.gps != null and A.has(suivi) and A[suivi].dans == -1: jv.gps = A[suivi].p
 	elif jv.gps == null: suivi = -1
 func _partir(i: int) -> void:
@@ -72,7 +73,9 @@ func _moi() -> void:
 	var r := PackedFloat32Array([p.x, p.y, p.z, jv.portiere.yaw if jv.portiere.sortie else (jv.auto.cap if jv.auto else j.cap), j.mv if jv.auto == null and jv.passe < 0 else 0.0, jv.portiere.pitch if jv.portiere.sortie else j.pitch, f, dans(), vie.etoiles, Donnees.ARMES.keys().find(j.arme) + 1 if j.arme else 0, jv.passe, j._coup, j._main | j.geste << 1 | int(j.pare) << 4])
 	if jv.auto: r.append_array(_ligne_auto(jv.auto, 0))
 	for a in Reseau.amis.values(): var q = Reseau.gang.pair_de(a.i); if q: Reseau.gang.moi_ici.rpc_id(q, r)
-	if _tenue != j._mod + "|" + str(j.corps.get_meta("coul", "")): _tenue = j._mod + "|" + str(j.corps.get_meta("coul", "")); dit("tenue", [j.corps.modele, j.corps.get_meta("coul", "")])
+	if _tenue != j._mod + "|" + str(j.corps.get_meta("coul", "")): _tenue = j._mod + "|" + str(j.corps.get_meta("coul", "")); dit("tenue", [j.corps.modele, j.corps.get_meta("coul", "")]); _parc = 0
+	var h := [jv.V.garage, jv.mienne_i].hash(); if h != _parc: _parc = h; dit("parc", [jv.V.garage.slice(0, 40).map(func(q): return {"m": q.m, "c": q.c, "ou": q.get("ou", ""), "tun": q.get("tun", {}), "prep": q.get("prep", 0)}), jv.mienne_i])
+var _parc := 0
 static func _teinte(c: Color) -> int: return c.to_rgba32() >> 8
 func _ligne_auto(a: Auto, garee: int) -> PackedFloat32Array:
 	if a.num == 0: a.num = vie.neuf()
@@ -134,7 +137,23 @@ func _a_moi(id: int) -> bool:   # un message en retard sur ce qui vient de passe
 func _auto(e: Dictionary, dt: float) -> void:
 	var a: Auto = e.n; var v := Vector3(e.v.x, 0, e.v.y); if e.age < 0.4: e.p += v * dt
 	var p := a.position + v * dt; p = e.p if p.distance_to(e.p) > 9.0 else p.lerp(e.p, 1 - exp(-dt * 9.0)); var c := lerp_angle(a.cap, e.cap, 1 - exp(-dt * 10.0)); a.suivre(p, wrapf(c, -PI, PI), v.dot(Vector3(sin(c), 0, cos(c))), dt)
-	a.eclairer(e.f & 1 > 0); a.sirene = e.f & 2 > 0; if a.modele == "police": a.gyro(vie.t)
+	_habiller(e, a); a.eclairer(e.f & 1 > 0); a.sirene = e.f & 2 > 0; if a.modele == "police": a.gyro(vie.t)
+## la voiture d'un ami, avec son tuning ; sur une moto, celui qui la conduit
+func _habiller(e: Dictionary, a: Auto) -> void:
+	var ami_: Dictionary = A.get(e.i, {}); if ami_ and e.get("a_lui", false) and not e.has("tune"):
+		var P: Array = ami_.get("parc", []); var i := int(ami_.get("auto_i", -1)); if i >= 0 and i < P.size() and P[i].m == a.modele: e.tune = true; a.prep = P[i].prep; a.tuner(P[i].tun, P[i].c)
+	if not a.est_moto(): return
+	var q := ""; var c := ""
+	if ami_ and ami_.auto == e.id: var T: Array = ami_.tenue if ami_.tenue else ["Male_Adult_05", ""]; q = T[0]; c = T[1]
+	elif not e.garee and e.v.length() > 0.5: q = Vie.PILOTES[int(e.id) % Vie.PILOTES.size()]
+	elif not e.garee and a.pilote: return
+	if q + c != e.get("pil", ""): e.pil = q + c; a.piloter(q, c)
+	_derriere(a, e.i if ami_ and ami_.auto == e.id else -9)
+## qui est assis derrière le conducteur i : un ami, ou moi
+func _derriere(a: Auto, i: int) -> void:
+	var t := ["", ""]; if i >= 0 and jv.passe == i: t = [jv.j.corps.modele, str(jv.j.corps.get_meta("coul", ""))]
+	else: for k in A: if i >= 0 and A[k].bord == i: t = A[k].tenue if A[k].tenue else ["Male_Adult_05", ""]; break
+	if a.get_meta("der", "") != t[0] + t[1]: a.set_meta("der", t[0] + t[1]); a.derriere(t[0], t[1])
 func _gens(e: Dictionary, dt: float) -> void:
 	var n: Perso = e.n; var d := Vector3(sin(e.cap), 0, cos(e.cap)) * float(e.mv); if e.age < 0.35: e.p += d * dt
 	var p := n.position + d * dt; p = e.p if p.distance_to(e.p) > 5.0 else p.lerp(e.p, 1 - exp(-dt * 9.0)); e.yaw = lerp_angle(e.yaw, e.cap, 1 - exp(-dt * 10.0)); var l := vie.dist(p); var s := 3 if l > 45 else (2 if l > 24 else 1)
@@ -214,16 +233,19 @@ func _donner() -> void:
 func _ceder(i: int, n: String, a: Auto, d: Dictionary) -> void:
 	if a.num == 0: a.num = vie.neuf()
 	envoyer(i, n, [a.num, fiche(a), d]); F[a.num] = {"n": a, "id": a.num, "auto": true, "i": i, "p": a.position, "cap": a.cap, "v": a.vit, "age": 0.0, "f": int(a.phares), "garee": n == "laissee", "a_lui": false}
-static func fiche(a: Auto) -> Dictionary: return {"m": a.modele, "c": a.coul if a.repeinte else null, "p": a.position, "cap": a.cap, "vit": a.vit, "etat": a.etat, "volee": a.volee, "connue": a.connue, "age": a.age, "essence": a.essence, "plaque": a.plaque, "coffre": a.coffre, "prep": a.prep, "pneus": a.pneus}
+static func fiche(a: Auto) -> Dictionary: return {"m": a.modele, "c": a.coul if a.repeinte else null, "p": a.position, "cap": a.cap, "vit": a.vit, "etat": a.etat, "volee": a.volee, "connue": a.connue, "age": a.age, "essence": a.essence, "plaque": a.plaque, "coffre": a.coffre, "prep": a.prep, "pneus": a.pneus, "tun": a.tun}
 func _auto_recue(id: int, f: Dictionary) -> Auto:
 	if not Auto.CAT.has(f.get("m", "")): return null
 	var a: Auto = null; if F.has(id): var e: Dictionary = F[id]; F.erase(id); if is_instance_valid(e.n): a = e.n
 	if a == null: a = Auto.new(f.m, f.c); a.num = id; vie.add_child(a); a.poser(f.p, f.cap)
-	a.vit = f.vit; a.etat = f.etat; a.volee = f.volee; a.connue = f.connue; a.age = f.age; a.essence = f.essence; a.plaque = f.plaque; a.coffre = f.coffre; a.prep = f.prep; a.pneus = int(f.get("pneus", 0)); a._affaisser(); return a
+	a.vit = f.vit; a.etat = f.etat; a.volee = f.volee; a.connue = f.connue; a.age = f.age; a.essence = f.essence; a.plaque = f.plaque; a.coffre = f.coffre; a.prep = f.prep; a.pneus = int(f.get("pneus", 0)); var T := Garages.sain(f.get("tun", {})); if T: a.tuner(T, f.c)
+	a._affaisser(); if a.est_moto() and a.vit.length() > 1.0: a.piloter(Vie.PILOTES[id % Vie.PILOTES.size()])
+	return a
 
 # ───── les messages
 func recu(i: int, n: String, a: Array) -> void:
 	match n:
+		"parc": if A.has(i) and a[0] is Array: A[i].parc = Garages.recu(a[0]); A[i].auto_i = int(a[1]); for e in F.values(): e.erase("tune")
 		"tenue": if A.has(i) and str(a[0]).is_valid_identifier() and ResourceLoader.exists("res://assets/persos/%s.glb" % a[0]): A[i].tenue = [str(a[0]), str(a[1])]; if A[i].corps: A[i].corps.queue_free(); A[i].corps = null
 		"gens":
 			if _a_moi(int(a[0])): return

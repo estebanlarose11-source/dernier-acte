@@ -8,7 +8,8 @@ var id := ""
 var arg = null
 var mot := ""
 var fermable := true
-func _init(v: JeuVille) -> void: jv = v; layer = 5; process_mode = PROCESS_MODE_ALWAYS
+func _init(v: JeuVille) -> void: jv = v; layer = 5; process_mode = PROCESS_MODE_ALWAYS; pg = PagesGarage.new(self)
+var pg: PagesGarage
 func _ready() -> void: Hud.polices(); add_child(racine); racine.mouse_filter = Control.MOUSE_FILTER_IGNORE; racine.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); racine.theme = th; Menus.styles(th)
 func fermer() -> void:
 	id = ""; mot = ""; _mob = "-"; fermable = true; _vider()
@@ -211,29 +212,45 @@ func _garage() -> void:
 	for i in V.garage.size():
 		var q: Dictionary = V.garage[i]; var b := _boite(v); var h := _ligne(b); var four: bool = q.get("four", false); var pr := int(q.get("prep", 0)); _etire(_txt(h, Auto.CAT[q.m][0] + (" · moteur %d/3" % pr if pr else ""), 26, Hud.T2))
 		if four: _achat(h, "Sortir de la fourrière", jv.prix_fourriere(i), jv.recuperer.bind(i)); continue
-		_b(h, "Sortir", func(): jv.sortir_auto(i); jv.fermer(), jv.mienne_i != i); var rep := roundf(Auto.CAT[q.m][1] * 0.12 * (1.0 - q.get("etat", 1.0)) + 40) * (0.0 if V.commerces.c_lavage.a_moi else 1.0); if q.get("etat", 1.0) < 0.97: _achat(h, "Réparer", rep, func(): return _reparer(i, rep))
+		_b(h, "Sortir", func(): jv.sortir_auto(i); jv.fermer(), jv.mienne_i != i); _b(h, "Transformer", _transformer.bind(i)); var rep := roundf(Auto.CAT[q.m][1] * 0.12 * (1.0 - q.get("etat", 1.0)) + 40) * (0.0 if V.commerces.c_lavage.a_moi else 1.0); if q.get("etat", 1.0) < 0.97: _achat(h, "Réparer", rep, func(): return _reparer(i, rep))
 		if q.get("connue", false): var hp := _ligne(b); _etire(_txt(hp, "Plaques signalées à la police", 20, null, Hud.ROUGE.lightened(0.25))); _achat(hp, "Les changer", JeuVille.PLAQUES, jv.replaquer.bind(jv.mienne if jv.mienne_i == i else null, i))
 		if pr < 3: var bh := _ligne(b); _etire(_txt(bh, "Préparer le moteur : 6 % plus rapide, meilleures reprises", 20, null, Color(Hud.IVOIRE, 0.75))); _b(bh, "%d pièces" % JeuVille.MOTEUR[pr], func(): jv.preparer(i); refaire(), V.pieces >= JeuVille.MOTEUR[pr], 21)
 	for i in V.garage.size(): var q: Dictionary = V.garage[i]; var h := _ligne(v); _txt(h, "Repeindre la %s (150 €)" % Auto.CAT[q.m][0], 20, null, Color(Hud.IVOIRE, 0.7)).custom_minimum_size.x = 330; for c in Auto.TEINTES.slice(0, 11): var b := ColorRect.new(); b.color = Color(c); b.custom_minimum_size = Vector2(34, 28); h.add_child(b); b.gui_input.connect(_peindre.bind(i, c))
+func _transformer(i: int) -> void:
+	if jv.mienne_i != i: jv.sortir_auto(i)
+	jv.fermer(); jv.antre.tuner(i)
 func _reparer(i: int, x: float) -> bool:
 	if not Empire.payer(x): return false
 	jv.V.garage[i].etat = 1.0; if jv.mienne_i == i: jv.mienne.reparer()
 	return true
 func _peindre(e: InputEvent, i: int, c: String) -> void:
 	if not (e is InputEventMouseButton and e.pressed and Empire.payer(150, false, "sale")): return
-	jv.V.garage[i].c = c; jv.sons.jouer("zip"); if jv.mienne_i == i: jv.mienne.repeindre(Color(c))
+	jv.V.garage[i].c = c; jv.V.garage[i].get_or_add("tun", {}).peint = true; jv.sons.jouer("zip"); if jv.mienne_i == i: jv.mienne.tuner(jv.V.garage[i].tun, c)
 func _concession() -> void:
 	var v := _page("Prestige Automobiles", "Ici, pas de niveau ni de réputation : tu paies, tu roules. Une voiture puissante sème la police bien plus vite."); var K := Auto.CAT.keys().filter(func(k): return Auto.CAT[k][5] < 9 and not k in ["taxi", "ambulance"]); K.sort_custom(func(a, b): return Auto.CAT[a][1] < Auto.CAT[b][1])
 	for k in K: var C: Array = Auto.CAT[k]; var b := _boite(v); var h := _ligne(b); var c := VBoxContainer.new(); _etire(c); h.add_child(c); _txt(c, C[0], 26, Hud.T2); _txt(c, "%d km/h   ·   0 à 100 en %s s" % [C[2], str(C[3]).replace(".", ",")], 20, null, Color(Hud.IVOIRE, 0.75)); _jauge(c, Auto.puissance(k)); _achat(h, "Acheter", C[1], func(): return _acheter_auto(k))
 func _acheter_auto(k: String) -> bool:
 	if not Empire.payer(Auto.CAT[k][1], true): return false
-	jv.V.garage.append({"m": k, "c": Auto.TEINTES[randi() % Auto.TEINTES.size()], "etat": 1.0}); jv.V.luxe += Auto.CAT[k][1]; mot = "« Excellent choix. Elle est garée devant. »"; jv.sortir_auto(jv.V.garage.size() - 1, "concession"); jv.garder(); return true
+	jv.V.garage.append({"m": k, "c": Auto.TEINTES[randi() % Auto.TEINTES.size()], "etat": 1.0, "ou": Garages.ou_libre()}); jv.V.luxe += Auto.CAT[k][1]; mot = "« Excellent choix. Elle est garée devant. »"; jv.sortir_auto(jv.V.garage.size() - 1, "concession"); jv.garder(); return true
 func _tailleur() -> void:
 	var v := _page("Chez Lison", "« Change de tête, change de vie. » La tenue choisie se porte en ville et au prochain braquage. Aucun niveau demandé."); var C: Dictionary = Campagne.C
 	for k in Tenues.TENUES: var T: Dictionary = Tenues.TENUES[k]; var b := _boite(v, Color(Hud.OR, 0.12) if C.tenue == k else Color(1, 0.95, 0.85, 0.05)); var h := _ligne(b); var c := VBoxContainer.new(); _etire(c); h.add_child(c); _txt(c, T.n, 25, Hud.T2); _txt(c, T.d, 19, null, Color(Hud.IVOIRE, 0.7), 470); _tenue(h, k, T.prix)
 func _tenue(h: Node, k: String, x: float) -> void:
 	if k in Campagne.C.tenues: _b(h, "Portée" if Campagne.C.tenue == k else "Mettre", func(): Campagne.habiller("tenue", k); jv.habit(); refaire(), Campagne.C.tenue != k)
 	else: _achat(h, "Acheter", x, func(): return Campagne.habiller("tenue", k))
+# ───── les dessous, les garages, le tuning (PagesGarage)
+func _porte_planque() -> void:
+	_face("La planque", "", "Par où tu passes ?", [["La grande pièce", "Le plan, l’équipe, les coffres", func(): jv.fermer(); jv.entrer_planque(), jv.vie.etoiles == 0], ["Les dessous", "Tes hommes, le labo, ton bureau, les trophées", func(): jv.fermer(); jv.antre.descendre()]] + ([["Le garage", "%d voitures sur %d places" % [Garages.dedans("planque").size(), Garages.places("planque")], func(): jv.fermer(); jv.antre.entrer("planque")]] if Garages.a_moi("planque") else []))
+func _escalier() -> void: pg.escalier()
+func _domaine() -> void: pg.domaine()
+func _homme() -> void: pg.homme()
+func _coupe_labo() -> void: pg.coupe()
+func _patron() -> void: pg.patron()
+func _trophees() -> void: pg.trophees()
+func _garage_vente() -> void: pg.vente()
+func _voiture() -> void: pg.voiture()
+func _registre() -> void: pg.registre()
+func _tuning() -> void: pg.tuning()
 # ───── l'immobilier
 func _agence() -> void:
 	var v := _page("Valmère Immobilier", "Du studio au penthouse. Comptant ou à crédit, sans question. Chaque logement se visite avant.", [["Retour au téléphone", func(): ouvrir("telephone")]])
