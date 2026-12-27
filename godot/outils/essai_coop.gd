@@ -157,6 +157,7 @@ func ville(hote_: bool) -> void:
 	if arg("suite") == "image": await ville_image(jv, hote_, o); return
 	if arg("suite") == "2": await bandes_v(jv, hote_); return
 	if arg("suite") == "3": await portiere_v(jv, hote_, o); return
+	if arg("suite") == "4": await bureaux_v(jv, hote_); return
 	if arg("suite"): await ville2(jv, hote_, o); return
 	# les comptes du gang : les deux y touchent en même temps
 	await etape(1)
@@ -194,6 +195,18 @@ func ville(hote_: bool) -> void:
 	else:
 		await jusqua("je le vois à terre", func(): return B.call().f & 32 > 0, 8); await photo("terre"); if Reseau.moi_i == 1: var L := jv.actions().filter(func(x): return x.id == "relever0"); ok("je peux le relever", L.size() == 1); if L: L[0].f.call()
 	await etape(5); await att(1.0)
+## le même étage de bureaux à plusieurs : --suite=4
+func bureaux_v(jv: JeuVille, hote_: bool) -> void:
+	var C := jv.coop; if hote_: Empire.V().heure = 2.0
+	await jusqua("il fait nuit pour tous", func(): return absf(float(Empire.V().heure) - 2.0) < 0.5, 8); jv.vie.calmer(); jv.vie.dens = 0.0; await etape(1); var o := {}; for b in jv.ville.bats: if not o and b.get("boite", "") == "vigie": o = b
+	jv.entrer_maison(o); await jusqua("ensemble dans les bureaux", func(): return C.A.values().all(func(a): return a.dans == int(o.id)), 10); var L := jv.piece as Locaux; var B := jv.bureaux; var g: Dictionary = B.gens[0]; jv.j.poser(L.o + Vector3(-3.3, 0, 8.4 - 0.8 * Reseau.moi_i), PI); await att(1.0); print("GARDIEN %.1f %.1f" % [g.p.x, g.p.z]); await photo("bureaux"); await etape(2)
+	if hote_: B.badge = true; B._ouvrir(1, true); await att(1.0); B._repere(g); await jusqua("le gardien est assommé par mon ami", func(): return g.hs and not jv.reveil, 12)
+	else:
+		await jusqua("la porte s’ouvre aussi chez moi", func(): return L.portes[1].ouverte, 8); await jusqua("l’alerte arrive chez moi", func(): return jv.reveil, 8); if Reseau.moi_i == 1: B._assommer(g)
+		await att(1.0); ok("plus d’appel", not jv.reveil)
+	await etape(3)
+	if hote_: for b in L.butins: if b.type == "vol" and b.vol == "codes": jv.prendre(b)
+	await jusqua("les codes sont à tout le gang", func(): return Acces.nb("codes") == 3, 8); await att(1.0); ok("la salle est vidée pour tous", L.butins.any(func(b): return b.type == "vol" and b.vol == "codes" and b.get("pris", false))); jv.sortir(); await att(1.5)
 func ville2(jv: JeuVille, hote_: bool, o: Vector3) -> void:
 	var C := jv.coop; await etape(1)
 	# cambrioler ensemble

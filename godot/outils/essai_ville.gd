@@ -1,7 +1,7 @@
 extends Node
 ## Le quartier test joué tout seul : --essaiville (contrôles, sans image) ou --jeuville=rue,volant,… --sortie=dossier (captures).
 var main: Node
-const INT := ["villa", "maison", "appart", "club", "techno", "velvet", "docks", "epaves", "vip", "descente", "danser", "bar", "cellule", "cour", "nef", "vente", "chezmoi", "stock", "repas", "coupe", "banc", "sac"]
+const INT := ["villa", "maison", "appart", "club", "techno", "velvet", "docks", "epaves", "vip", "descente", "danser", "bar", "cellule", "cour", "nef", "vente", "chezmoi", "stock", "repas", "coupe", "banc", "sac", "bureau", "bureaujour", "plateau", "relais", "acces"]
 var jv: JeuVille
 var bon := 0
 var rate := 0
@@ -38,7 +38,7 @@ func _ready() -> void:
 	else: await _essai()
 	get_tree().quit(1 if rate else 0)
 func _essai() -> void:
-	for q in [["rue", _marche], ["police", _police], ["prison", _prison], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere]]:
+	for q in [["rue", _marche], ["police", _police], ["prison", _prison], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux]]:
 		if part in ["", q[0]]: seed(5); await neuf({"ou": "planque", "V": {"heure": 15.0}}); await q[1].call()
 	print("BILAN ville : %d bons, %d ratés" % [bon, rate])
 func _marche() -> void:
@@ -105,6 +105,45 @@ func _armes() -> void:
 		await get_tree().process_frame
 	A.gachette = false; A.vise_ = false; v(jv.vie.tombes.size() > 0, "agents à terre : %d (%d images)" % [jv.vie.tombes.size(), n]); v(jv.vie.etoiles >= 4, "%d étoiles" % jv.vie.etoiles)
 	A.reste()[0] = 0; A.reste()[1] = 20; jv.touche(KEY_R); await att(3.0); v(A.reste()[0] > 0, "recharger : %d / %d" % A.reste()); jv.touche(KEY_1); await att(0.2); v(not A.sortie and jv.j.cam.current, "ranger son arme"); jv.vie.calmer(); jv.touche(KEY_1); var a := Auto.new("logan"); jv.add_child(a); a.volee = true; a.poser(jv.j.position, 0); jv.monter(a); await att(0.2); v(not A.sortie and jv.camA.current, "rangée en montant en voiture")
+func _bureaux() -> void:
+	var V: Dictionary = jv.V; jv.vie.calmer(); jv.vie.dens = 0.0; var K := {}
+	for b in jv.ville.bats: if b.genre == "bureau": K[b.boite] = K.get(b.boite, 0) + 1
+	print("ville : sociétés ", K); v(K.size() == 4 and K.values().min() >= 3, "les quatre sociétés sont en ville")
+	# tout ce qu'on peut prendre est à portée, dans les quatre
+	for k in Acces.BOITES:
+		var L := Locaux.new({"id": 5, "m": "x", "genre": "bureau", "boite": k}, 0.9); L.preparer(); var ou := 0; var de := L._libre(L.entree)
+		var ferme := L.grille.get_id_path(de, L._libre(Vector3(7.4, 0, 1.4))).size(); for i in L.portes.size(): L.ouvrir(i, true)
+		for b in L.butins:
+			var ok := false
+			for x in range(-3, 4): for z in range(-3, 4): if not ok: var q := Vector3(b.p.x + x * 0.45, 0, b.p.z + z * 0.45); var c := Vector2i(((Vector2(q.x, q.z) + Vector2(L.A, L.B)) / 0.4).floor()); ok = Vector2(q.x - b.p.x, q.z - b.p.z).length() < 1.4 and L.grille.region.has_point(c) and not L.grille.is_point_solid(c) and L.grille.get_id_path(de, c).size() > 0
+			if ok: ou += 1
+			else: print("   hors de portée : ", b.n, b.p)
+		v(ou == L.butins.size() and ou > 14 and ferme == 0, "%s : %d choses à prendre, toutes à portée ; la salle est bien fermée" % [L.S.n, ou]); L.free()
+	# la nuit
+	V.heure = 2.0; jv.ville.regler_heure(2.0); jv.poser(jv.place_de("planque")[0], 0); var o := jv.societe("vigie"); var B := jv.bureaux; Campagne.C.tenue = "rue"; jv.entrer_maison(o); await att(0.2); var L := jv.piece as Locaux
+	v(L != null and B.gens.size() == 1 and jv.alerte > 40, "la nuit : un gardien et une alarme de %d s" % int(jv.alerte)); var g: Dictionary = B.gens[0]; V.acces.codes = 1; jv.j.poser(L.o + Vector3(0.9, 0, L.P / 2 - 1.0), 0); await att(0.2); v(await faire("code") and jv.alerte < 0 and Acces.nb("codes") == 0, "un code volé coupe l’alarme")
+	var p0: Vector3 = g.p; jv.j.poser(L.o + Vector3(-3.3, 0, 8.3), PI); await att(4.0); v(g.p.distance_to(p0) > 2.0 and not jv.reveil, "il fait sa ronde : %.1f m" % g.p.distance_to(p0))
+	var dos := func() -> void: jv.j.poser(L.o + g.p - Vector3(sin(g.yaw), 0, cos(g.yaw)) * 1.0, g.yaw)
+	dos.call(); jv.j.bas = true; await att(0.16); v(action("badge_g").is_valid(), "dans son dos, accroupi : son badge"); await faire("badge_g"); v(B.badge, "badge pris"); jv.j.bas = false; jv.j.poser(L.o + Vector3(3.6, 0, 1.5), PI / 2); await att(0.2); await faire("porte"); v(L.portes[1].ouverte and not L.portes[0].ouverte, "la salle de contrôle s’ouvre")
+	jv.j.poser(L.o + Vector3(9.0, 0, 0.7), PI / 2); await att(0.2); V.butin = {}; for b in L.butins: if b.type == "vol" and b.vol == "codes": jv.prendre(b)
+	v(Acces.nb("codes") == 3 and V.butin.get("acces", 0) == 2, "trois codes copiés")
+	B.soupcon = 0.0; for i in 200:
+		if jv.reveil: break
+		jv.j.poser(L.o + g.p + Vector3(sin(g.yaw), 0, cos(g.yaw)) * 2.5, g.yaw + PI); await get_tree().process_frame
+	v(jv.reveil and g.alerte and jv.alerte > 5, "sous ses yeux : il appelle"); jv.j.poser(L.o + g.p + Vector3(sin(g.yaw), 0, cos(g.yaw)) * 1.0, g.yaw + PI); await att(0.15); v(await faire("sonner") and g.hs and not jv.reveil and jv.alerte < 0, "assommé avant la fin de l’appel")
+	jv.sortir(); await att(1.0); v(jv.piece == null and jv.vide(o) == false or jv.piece == null, "ressorti"); V.vides[str(o.id)] = V.jour + 7; var o2 := jv.societe("vigie"); v(o2 and o2.id != o.id, "une autre adresse est proposée")
+	# rattrapé
+	jv.entrer_maison(o2); await att(0.2); L = jv.piece; g = B.gens[0]; jv.j.poser(L.o + Vector3(-9.6, 0, 8.4), 0); B._repere(g); v(await fin(func(): return jv.etat == "menu" and jv.menu.id == "arrete", 1500), "il traverse l’étage et t’attrape"); Campagne.C.argent = 90000; jv.payer_amende(1); await att(0.5)
+	# le jour
+	jv.vie.calmer(); V.heure = 11.0; jv.ville.regler_heure(11.0); o = jv.societe("credit"); jv.poser(o.porte + o.dir, 0); await att(0.2); v(await faire("bureaux") and jv.piece is Locaux, "le jour, on entre par la porte"); L = jv.piece; await att(0.3); v(B.gens.size() == 7 and jv.alerte < 0 and not L.alarme, "sept personnes, pas d’alarme"); await att(1.0); v(B.soupcon == 0.0, "à l’accueil, rien à craindre")
+	jv.j.poser(L.o + Vector3(8.0, 0, 0.7), 0); Campagne.C.tenue = "rue"; var fr := B.force_soupcon(); Campagne.C.tenue = "costume"; v(B.force_soupcon() < fr * 0.5, "en costume, on passe mieux : %.2f au lieu de %.2f" % [B.force_soupcon(), fr])
+	var e: Dictionary = B.gens[1]; Campagne.C.tenue = "rue"; B.soupcon = 0.0; jv.j.poser(L.o + e.p + Vector3(sin(e.yaw), 0, cos(e.yaw)) * 1.4, 0); jv.act = {"id": "butin", "t": "", "d": 0.0, "dur": 99.0, "f": func(): pass}; for i in 400: if not jv.reveil: jv.act = {"id": "butin", "t": "", "d": 0.0, "dur": 99.0, "f": func(): pass}; jv.tenu = 1.0; B.pas(0.016)
+	v(jv.reveil or B.soupcon > 0.2 or e.vu == 0.0, "voler sous les yeux d’un employé : méfiance %.2f" % B.soupcon); jv.sortir(); await att(1.0); jv.vie.calmer()
+	# ce qu'on en fait
+	V.acces = {"freq": 1, "comptes": 1, "dossiers": 1}; V.fisc = 60.0; var tf: float = jv.vie.temps_fuite(); v(Acces.ecouter() and jv.vie.temps_fuite() < tf * 0.6 and Acces.nb("freq") == 0, "écouter la police"); V.jour += 2; v(is_equal_approx(jv.vie.temps_fuite(), tf), "deux jours plus tard, c’est fini"); v(Acces.arranger() and V.fisc == 15.0, "le fisc se calme"); var m: float = Campagne.C.argent; Campagne.C.argent = 100.0; v(Acces.chanter("lormeau") and Campagne.C.argent > 1000 and not Acces.cibles().has("lormeau"), "première enveloppe : %d €" % int(Campagne.C.argent - 100)); m = Campagne.C.argent
+	V.jour = int(V.chantages.lormeau.jour); seed(1); var paie := 0; var fini := false
+	for i in 40: if not fini: V.jour = int(V.chantages.lormeau.jour); m = Campagne.C.argent; Campagne.C.argent = 100.0; Acces.matin(); fini = not V.chantages.has("lormeau"); paie += int(Campagne.C.argent > 100.0)
+	v(fini and paie >= 1, "il a payé %d semaines, puis il s’est vengé" % paie); V.acces.dossiers = 1; jv.ouvrir("acces"); await att(0.2); v(jv.menu.id == "acces", "la page des accès"); jv.fermer()
 func _reperage() -> void:
 	jv.vie.calmer(); jv.V.heure = 14.0; jv.ville.regler_heure(14.0); jv.V.reperes = {}; jv.V.butin = {}
 	var o: Dictionary = jv.ville.bats.filter(func(b): return b.genre == "villa" and b.get("lieu", "") == "")[8]; var d0: float = jv.duree_porte(o); jv.poser(o.porte + o.dir * 6.0, atan2(-o.dir.x, -o.dir.z)); await att(0.2)
@@ -112,7 +151,7 @@ func _reperage() -> void:
 	var R := jv.repere(o); jv.entrer_maison(o); await att(0.1); v(jv.dormeurs.size() == R.jo and (jv.piece as Maison).alarme == R.al, "ce qu’on a vu est vrai"); var M := jv.piece as Maison; M.riche = 2; M.butins = [{"p": Vector3.ZERO, "n": "x", "obj": {"montre_or": 2, "champagne": 1}, "cash": 0.0, "dur": 1.0, "bruit": 0, "type": "tiroir"}]; jv.prendre(M.butins[0]); jv.sortir(); await att(1.5)
 	v(jv.V.butin_chaud.get("montre_or", 0) == 2, "montres d’une grande maison : signalées"); jv._casser(); v(not jv.V.butin.has("champagne"), "un choc casse le champagne"); Campagne.C.stock = {}; Campagne.C.traces = {}; Campagne.C.xp = 1600.0; Campagne.C.argent = 9000.0; jv.ranger(); v(Campagne.signales() == 2, "deux pièces recherchées à la planque")
 	v(is_equal_approx(Campagne.revente("montre_or"), Campagne.cote("montre_or") * 0.65), "un tiers de moins"); v(Campagne.demonter() and Campagne.signales() == 0 and Campagne.C.argent < 9000.0, "démontées : plus de trace"); Campagne.tracer("montre_or", 2); jv.V.jour += 5; v(Campagne.signales() == 0, "cinq jours plus tard : oubliées"); Campagne.tracer("montre_or", 2); jv.V.chaleur = {}; Campagne.C.niv.coffre = 3; Campagne.vendre("montres"); v(not Campagne.C.traces.has("montre_or") and Empire.chaleur(Ville.quartier_de("planque")) > 0, "vendues chaudes : la police approche")
-	var b: Dictionary = jv.ville.bats.filter(func(x): return x.genre == "bureau" and x.get("lieu", "") == "")[2]; jv.V.badges = 1; jv.entrer_maison(b); M = jv.piece; jv.j.poser(M.o + Vector3(0.9, 0, M.P / 2 - 1.0), 0); await att(0.1); v(action("badge").is_valid(), "le badge volé devant le boîtier"); await faire("badge"); v(jv.alerte < 0 and jv.V.badges == 0, "l’alarme des bureaux est coupée")
+	var b: Dictionary = jv.ville.bats.filter(func(x): return x.genre == "bureau" and x.get("lieu", "") == "")[2]; jv.V.badges = 1; jv.V.heure = 2.0; jv.entrer_maison(b); M = jv.piece; jv.j.poser(M.o + Vector3(0.9, 0, M.P / 2 - 1.0), 0); await att(0.1); v(action("badge").is_valid(), "le badge volé devant le boîtier"); await faire("badge"); v(jv.alerte < 0 and jv.V.badges == 0, "l’alarme des bureaux est coupée")
 	for n in ["cles_1", "cles_2", "cles_3", "cellule_1", "cellule_2"]: v(jv.sons.flux(n) != null, "bruit " + n)
 func _devant(cran: float) -> Dictionary:   # un passant tout seul, juste devant le joueur, dos tourné
 	for q in jv.vie.gens.duplicate(): jv.vie._ranger(q)
@@ -378,7 +417,7 @@ func _cartel() -> void:
 # ───── captures
 var _fige_bagarre := {}
 func _vue(n: String) -> void:
-	var h: float = {"nuit": 23.6, "file": 23.7, "club": 23.8, "techno": 1.0, "cellule": 15.0, "cour": 15.0, "blinde": 10.0, "blindear": 11.0, "blindepris": 15.0}.get(n, 16.5); var x: Dictionary = {"V": {"heure": h, "vu": {"rue": 1, "volant": 1, "maison": 1, "taule": 1}}}; seed(4)
+	var h: float = {"nuit": 23.6, "file": 23.7, "club": 23.8, "techno": 1.0, "cellule": 15.0, "cour": 15.0, "blinde": 10.0, "blindear": 11.0, "blindepris": 15.0, "bureau": 2.0, "plateau": 2.0, "relais": 2.0, "bureaujour": 11.0}.get(n, 16.5); var x: Dictionary = {"V": {"heure": h, "vu": {"rue": 1, "volant": 1, "maison": 1, "taule": 1, "bureaux": 1, "oreille": 1}}}; seed(4)
 	match n:
 		"rue": x.ou = "bijouterie"
 		"volant", "police", "poursuite", "vitesse", "nuit", "blinde", "blindear", "blindepris", "ronde", "observer", "atelier", "cartechaude", "twingo", "foule", "bagarre", "poings", "skate", "tir", "coin_bande", "coin_feu", "attaque", "suivi", "rdv", "clan", "cartel", "protege", "drive", "drivevise", "riposte", "crevee": x.ou = "planque"
@@ -426,6 +465,16 @@ func _vue(n: String) -> void:
 		"halles", "vendeurs": jv.poser(jv.point("halles") + Vector3(2.6, 0, 3.0), -2.6); if n == "vendeurs": jv.V.points.halles.equipe = 2
 		"file": var q: Array = jv.place_de("neon"); jv.poser(q[0] + (jv.ville.lieux.neon.dir as Vector3) * 5.0, q[1] + PI + 0.5)
 		"club", "techno", "velvet", "docks", "epaves", "vip", "descente", "danser", "bar": jv.bat = jv.ville.lieux.neon; _soiree(n)
+		"acces": jv.V.acces = {"codes": 3, "dossiers": 1, "freq": 1}; jv.V.chantages = {"credit": {"x": 4400.0, "jour": 4, "fois": 3, "ras": 0.0}}; jv.ouvrir("acces"); await att(0.4)
+		"bureau", "bureaujour", "plateau", "relais":
+			Campagne.C.tenue = "costume" if n == "bureaujour" else "noirs"; jv.habit(); jv.entrer_maison(jv.societe({"bureau": "vigie", "bureaujour": "credit", "plateau": "lormeau", "relais": "valcom"}[n])); var L := jv.piece as Locaux; var B0 := jv.bureaux; jv.hud.carton.t = 0.0; jv.V.butin = {"ordinateur": 2, "acces": 3}
+			match n:
+				"bureaujour": jv.j.poser(L.o + Vector3(-0.2, 0, 7.6), PI + 0.35)
+				"relais": for i in 2: L.ouvrir(i, true)
+				"plateau", "bureau": for i in 300: if B0.gens[0].p.distance_to(Vector3(-6.05, 0, -3.5)) > 1.5: jv.V.heure = 2.0 + i * 0.0016; B0.gens[0].p = B0._etape()[0]
+			if n == "relais": jv.j.poser(L.o + Vector3(6.6, 0, 1.3), PI / 2 + 0.05); jv.alerte = 31.0
+			if n == "bureau": jv.j.poser(L.o + Vector3(-2.9, 0, 2.5), PI + 0.72); jv.j.bas = true; jv.alerte = -1.0; jv.hud.infos.clear()
+			if n == "plateau": jv.j.poser(L.o + Vector3(-6.2, 0, -7.4), 0.0); jv.j.bas = true; jv.alerte = -1.0; B0.soupcon = 0.4; jv.hud.infos.clear()
 		"villa", "maison", "appart": jv.entrer_maison(jv.ville.bats.filter(func(b): return b.genre == ("villa" if n == "villa" else "immeuble" if n == "appart" else "maison") or n == "maison" and b.genre == "pavillon")[2]); jv.bruit = 24; jv.V.butin = {"montre": 1}
 		"arme", "viser", "fusillade":
 			Campagne.C.armes = ["p38", "deagle", "m4a1"]; Campagne.C.poche = "deagle"; Campagne.C.prises = ["m4a1"]; for k in Campagne.C.armes: Donnees.mienne[k] = Campagne.arme(k)

@@ -35,7 +35,7 @@ static func _tole(st: SurfaceTool, o: Vector3, l: Vector3, h: Vector3) -> void:
 static func mesh(n: String) -> Mesh: charger(); return MES[n]
 
 const TAILLES := {"appart": [11.0, 9.5], "maison": [12.0, 12.0], "villa": [17.0, 16.0], "bureau": [15.0, 14.0], "entrepot": [18.0, 22.0], "boutique": [9.0, 11.0], "musee": [20.0, 20.0], "eglise": [14.0, 24.0]}
-const PROG := {"appart": [["salon", "cuisine"], ["chambre", "bain"]], "maison": [["salon", "cuisine"], ["chambre", "bain", "enfant"]], "villa": [["grand_salon", "cuisine"], ["bureau", "bain", "maitre", "enfant"]], "bureau": [["openspace", "archives"], ["direction", "reunion", "serveurs"]]}
+const PROG := {"appart": [["salon", "cuisine"], ["chambre", "bain"]], "maison": [["salon", "cuisine"], ["chambre", "bain", "enfant"]], "villa": [["grand_salon", "cuisine"], ["bureau", "bain", "maitre", "enfant"]]}
 const DORMEUR := {"appart": 1, "maison": 2, "villa": 2}
 var bat := {}
 var genre := "appart"
@@ -167,6 +167,7 @@ func _coffre(p: Vector3, r: float) -> void:
 func _halle(h: float, sol: Material, m: Material, pl: Material) -> void:
 	_sol(0, 0, W, P, sol, pl, h); for q in [[Vector2(-W / 2, -P / 2), Vector2(W / 2, -P / 2)], [Vector2(-W / 2, P / 2), Vector2(W / 2, P / 2)], [Vector2(-W / 2, -P / 2), Vector2(-W / 2, P / 2)], [Vector2(W / 2, -P / 2), Vector2(W / 2, P / 2)]]: cloison(q[0], q[1], 0, h, m)
 	for i in range(-1, 2): for k in range(-1, 2): if (i + k) % 2 == 0: lampe(Vector3(i * W * 0.32, h - 0.8, k * P * 0.32), Color(1, 0.9, 0.76), 2.2, h + 5.0); b(Vector3(i * W * 0.32, h - 0.3, k * P * 0.32), Vector3(0.9, 0.08, 0.25), lum(Color(1, 0.94, 0.84), 2.0))
+func _bureau() -> void: pass   # les bureaux : voir Locaux
 func _entrepot() -> void:
 	riche = 0; _halle(5.4, mat("beton_sol", Color(0.8, 0.8, 0.8), 0.3), mat("beton", Color(0.75, 0.76, 0.78), 0.3), mat("beton", Color(0.5, 0.5, 0.52), 0.3)); var fe := mat("", Color(0.75, 0.42, 0.12), 1, 0.5, 0.5)
 	for s in [-1.0, 1.0]: for i in 3:

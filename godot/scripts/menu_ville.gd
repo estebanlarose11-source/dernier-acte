@@ -76,6 +76,7 @@ func _telephone() -> void:
 		b = _boite(v); _txt(b, "Le commissaire Vasseur", 25, Hud.T2, Hud.OR); _txt(b, ("%s : la police y tourne à %d sur 100. Contre une enveloppe, il envoie ses hommes ailleurs, une fois par jour." % [qq, int(Empire.chaleur(qq))]) if Progression.acces("commissaire") else Progression.manque("commissaire"), 21, null, Color(Hud.IVOIRE, 0.88), L - 70)
 		if Progression.acces("commissaire"): _achat(_ligne(b), "Déjà vu aujourd’hui" if V.arrose == V.jour else "Donner l’enveloppe", Empire.prix_silence(qq), Empire.acheter_silence.bind(qq), V.arrose != V.jour)
 	b = _boite(v); var hg := _ligne(b); var cg := VBoxContainer.new(); _etire(cg); hg.add_child(cg); _txt(cg, "Le cartel et les bandes", 25, Hud.T2, Hud.OR); var fach := Bandes.GANGS.keys().filter(func(g): return Bandes.etat(g).haine >= Bandes.CHERCHE and not Bandes.treve(g)); _txt(cg, "%s te cherchent." % " et ".join(fach.map(func(g): return Bandes.GANGS[g].n)) if fach else "Vendre en gros, et savoir qui tient quoi.", 20, null, Color(Hud.IVOIRE, 0.75), 520); _b(hg, "Voir", func(): ouvrir("cartel"))
+	b = _boite(v); var ha := _ligne(b); var ca := VBoxContainer.new(); _etire(ca); ha.add_child(ca); _txt(ca, "Accès volés", 25, Hud.T2, Hud.OR); var tas := Acces.SORTES.keys().filter(func(q): return Acces.nb(q) > 0); _txt(ca, ", ".join(tas.map(func(q): return "%s × %d" % [Acces.SORTES[q].n, Acces.nb(q)])) if tas else "Codes, dossiers, fréquences : ce qui dort dans les bureaux.", 20, null, Color(Hud.IVOIRE, 0.75), 520); _b(ha, "Voir", func(): ouvrir("acces"))
 	b = _boite(v); _txt(b, "Le fourgon blindé Valgarde", 25, Hud.T2, Hud.OR); for t in jv.fourgon.resume(): _txt(b, t, 21, null, Color(Hud.IVOIRE, 0.88), L - 70)
 	if V.fourn.ouvert: b = _boite(v); _txt(b, "Le contact du club", 25, Hud.T2, Hud.OR); _txt(b, "Cocaïne très pure, livrée à la planque. Encore %d g aujourd’hui." % int(Empire.fourn_reste()), 21); h = _ligne(b); for q in [25.0, 50.0, 150.0]: _achat(h, "%d g" % int(q), q * Empire.FOURN[1], func(): return Empire.acheter_fourn(q), Empire.fourn_reste() >= q)
 	if V.vip: b = _boite(v, Color(Hud.OR, 0.1)); _txt(b, "Contrat VIP : %s" % V.vip.qui, 25, Hud.T2, Hud.OR); _txt(b, "%d %s de %s, %s au moins, avant 5 h. Il paie %s." % [int(V.vip.g), Empire.DROGUES[V.vip.d].u, Empire.DROGUES[V.vip.d].n.to_lower(), Empire.qualite(V.vip.pur), Campagne.eur(V.vip.prix)], 21, null, Hud.IVOIRE, L - 70); var pv = jv.point(V.vip.ou); _b(b, "Livrer maintenant" if pv.distance_to(jv.ici()) < 30 else "Me guider jusqu’à lui", _vip.bind(pv))
@@ -109,6 +110,26 @@ func _racheter(k: String) -> bool:
 	jv.gangs.partir(k); jv.dire("%s est libre" % Empire.POINTS[k].n, "or"); jv.fermer.call_deferred(); return true
 func _degager(k: String) -> void:
 	var x := jv.gangs.intimider(k); jv.fermer(); jv.dire("« C’est bon… On s’en va. »" if x == 1 else "« T’es sérieux, là ? »", "or" if x == 1 else "bad"); if x == 1: jv.sons.jouer("ok")
+## ce qu'on a volé dans les bureaux, à quoi ça sert, et où en trouver d'autres
+func _acces() -> void:
+	var v := _page("Accès volés", "Les sociétés de Valmère gardent des choses qui valent plus que des billets.", [["Retour au téléphone", func(): ouvrir("telephone")]]); var V = jv.V; var b: Node
+	for k in Acces.SORTES:
+		var S: Dictionary = Acces.SORTES[k]; b = _boite(v, Color(Hud.OR, 0.1) if Acces.nb(k) else Color(1, 0.95, 0.85, 0.05)); var h := _ligne(b); _etire(_txt(h, S.n, 25, Hud.T2, Hud.OR)); _txt(h, "%d sur %d" % [Acces.nb(k), Acces.MAX], 23, Hud.T2, Hud.IVOIRE if Acces.nb(k) else Color(Hud.IVOIRE, 0.45)); _txt(b, S.d, 20, null, Color(Hud.IVOIRE, 0.8), L - 70)
+		match k:
+			"freq":
+				if Acces.ecoute(): _txt(b, "Tu écoutes : encore %d h." % ceili(float(V.acces.fin) - Empire.temps()), 21, Hud.T2, Hud.IVOIRE)
+				else: _b(_ligne(b), "Écouter pendant 24 h", func(): if Acces.ecouter(): jv.sons.jouer("ok"); refaire(), Acces.nb(k) > 0)
+			"comptes": _couple(b, "Le fisc s’intéresse à toi", "%d sur 100" % int(V.fisc)); _b(_ligne(b), "Arranger tes déclarations", func(): if Acces.arranger(): mot = "Tes comptes n’ont jamais été aussi propres."; jv.sons.jouer("ok"); refaire(), Acces.nb(k) > 0 and V.fisc >= 5)
+			"dossiers": if Acces.nb(k): for q in Acces.cibles(): var h2 := _ligne(b); _etire(_txt(h2, Acces.BOITES[q].patron, 21, null, Hud.IVOIRE, 520)); _b(h2, "Faire payer %s" % Campagne.eur(Acces.prix(q)), func(): if Acces.chanter(q): mot = "« D’accord. Mais que ça reste entre nous. »"; jv.sons.jouer("billets"); refaire(), true, 21)
+	if V.chantages:
+		b = _boite(v); _txt(b, "Ils paient pour que tu te taises", 25, Hud.T2, Hud.OR)
+		for q in V.chantages:
+			var c: Dictionary = V.chantages[q]; _couple(b, Acces.BOITES[q].patron.get_slice(",", 0), "%s, %s" % [Campagne.eur(c.x), Empire.jour_nom(int(c.jour))], Hud.OR); _couple(b, Acces.humeur(q), ""); _jauge(b, Acces.risque(q), Hud.ROUGE); var h3 := _ligne(b)
+			_b(h3, "Demander plus", func(): Acces.hausser(q); jv.sons.jouer("clic"); refaire(), true, 20); _b(h3, "Le laisser tranquille", func(): Acces.lacher(q); refaire(), true, 20)
+		_txt(b, "Chaque paiement l’énerve un peu plus. Un jour, il parle à la police ou il paie une bande.", 20, null, Color(Hud.IVOIRE, 0.65), L - 70)
+	b = _boite(v); _txt(b, "Où aller", 25, Hud.T2, Hud.OR); _txt(b, "De 8 h à 19 h, tu entres comme un client. La nuit, c’est vide, mais il y a une alarme et un gardien.", 20, null, Color(Hud.IVOIRE, 0.75), L - 70)
+	for k in Acces.BOITES:
+		var o := jv.societe(k); var S: Dictionary = Acces.BOITES[k]; var h := _ligne(b); var c := VBoxContainer.new(); _etire(c); h.add_child(c); _txt(c, S.n, 22, Hud.T2); _txt(c, S.d, 19, null, Color(Hud.IVOIRE, 0.7), 520); _b(h, "%d m" % int(o.porte.distance_to(jv.ici())) if o else "Tous vidés", func(): jv.gps = o.porte; jv.fermer(), not o.is_empty(), 21)
 func _vip(p: Vector3) -> void:
 	if p.distance_to(jv.ici()) > 30: jv.gps = p; jv.fermer(); return
 	mot = "« %s »" % Empire.livrer_vip(jv.V.sac).mot; refaire()

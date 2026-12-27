@@ -76,3 +76,10 @@ Les règles (`empire.gd`, `progression.gd`, `taule.gd`, `casse.gd`, `braquage.gd
 - `Vie.tirer(..., sauf)` ignore la voiture d'où l'on tire, puis envoie « perce ». `VilleReseau.percer` décide : ma voiture (`Vie.percer`) ou celle d'un ami (message « perce »). On n'abîme jamais la voiture d'un ami.
 - Deux pneus crevés ou un moteur touché : la voiture de police est en panne (`panne`), ses agents descendent. Un conducteur ordinaire s'enfuit et laisse sa voiture.
 - La police tire en roulant à partir de trois étoiles (« tir_auto »), dès deux si ton arme est sortie. Pour le passager, la police et les étoiles sont celles du conducteur.
+
+## Bureaux et accès volés
+
+- `Ville._societes` donne une société à chaque immeuble de bureaux (`o.boite`) et pose sa plaque. `Acces.BOITES` : ce qu'elle cache (`vol`).
+- `Locaux` hérite de `Maison` : l'alarme, le butin et la visite à plusieurs sont les mêmes. Il ajoute les portes à badge (`portes`, `ouvrir`) et une grille (`preparer`, `chemin`) pour que le gardien contourne les tables.
+- `Bureaux` : le tour du gardien se calcule d'après l'heure (`_etape`), donc il est au même endroit chez tous. `force_soupcon` : ce que vaut un regard, selon le lieu, le geste et la tenue. Messages à plusieurs : « bureau » (porte, hs, silence) et « reveil ».
+- `Empire.V().acces` et `.chantages` sont communs au gang. `Acces.matin` : les paiements, puis les représailles (police ou bande).

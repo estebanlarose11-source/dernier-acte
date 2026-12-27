@@ -229,7 +229,7 @@ func calmer() -> void:
 	for f in flics: f.a.queue_free()
 	for q in agents + tombes: q.n.queue_free()
 	flics.clear(); agents.clear(); tombes.clear(); tues = 0
-func temps_fuite() -> float: return (13.0 + 6.0 * etoiles) * (1.0 + 0.5 * chaud) * fuite * (1.0 - 0.5 * (Auto.puissance(auto.modele) if auto else 0.0))
+func temps_fuite() -> float: return (13.0 + 6.0 * etoiles) * (1.0 + 0.5 * chaud) * fuite * Acces.fuite() * (1.0 - 0.5 * (Auto.puissance(auto.modele) if auto else 0.0))
 func _police(dt: float) -> void:
 	for f in flics: f.a.sirene = etoiles > 0; f.a.gyro(t)
 	for q in tombes.duplicate():

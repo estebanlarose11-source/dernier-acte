@@ -53,6 +53,7 @@ var _rot := 0.0                 # depuis quand la souris n'a pas bougé
 var bruit := 0.0
 var alerte := -1.0              # secondes avant l'appel à la police
 var dormeurs: Array = []
+var bureaux := Bureaux.new(self)
 var reveil := false
 # la rue des affaires
 var clients: Array = []
@@ -64,7 +65,7 @@ func _init(x := {}) -> void: _x = x
 var _x := {}
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE; V = Empire.V(); add_child(sons); Maison.charger()
-	ville = Ville.new(); ville.heure = V.heure; ville.jour = int(V.jour); add_child(ville); dehors = Dehors.new(ville); ville.add_child(dehors); vie = Vie.new(ville); add_child(vie); vie.evt.connect(_evt); armes = ArmesVille.new(self); add_child(armes); j.decor = armes; vie.decor = armes; fourgon = Fourgon.new(self); add_child(fourgon); bagarre = Bagarre.new(self); add_child(bagarre); vie.bagarre = bagarre; gangs = Gangs.new(self); add_child(gangs); vie.gangs = gangs; nuit = Nuit.new(self); add_child(nuit); portiere = Portiere.new(self); add_child(portiere); sorties = Sorties.new(self); add_child(sorties); vie.sorties = sorties; foyer = Foyer.new(self); add_child(foyer); coop = VilleReseau.new(self); add_child(coop); Reseau.rue = coop
+	ville = Ville.new(); ville.heure = V.heure; ville.jour = int(V.jour); add_child(ville); dehors = Dehors.new(ville); ville.add_child(dehors); vie = Vie.new(ville); add_child(vie); vie.evt.connect(_evt); armes = ArmesVille.new(self); add_child(armes); add_child(bureaux); j.decor = armes; vie.decor = armes; fourgon = Fourgon.new(self); add_child(fourgon); bagarre = Bagarre.new(self); add_child(bagarre); vie.bagarre = bagarre; gangs = Gangs.new(self); add_child(gangs); vie.gangs = gangs; nuit = Nuit.new(self); add_child(nuit); portiere = Portiere.new(self); add_child(portiere); sorties = Sorties.new(self); add_child(sorties); vie.sorties = sorties; foyer = Foyer.new(self); add_child(foyer); coop = VilleReseau.new(self); add_child(coop); Reseau.rue = coop
 	for w in ville.find_children("*", "WorldEnvironment", true, false): monde = w
 	for o in ville.bats: var k := Vector2i(int(floor(o.porte.x / 40.0)), int(floor(o.porte.z / 40.0))); _grille.get_or_add(k, []).append(o)
 	add_child(j); j.sol = _sol; j.tiers = Reglages.v.get("tiers_ville", true); habit(); j.pied.connect(func(c): sons.jouer("pas_beton" if piece == null or piece is Prison else "pas_marbre", null, 3 if c else -4))
@@ -94,6 +95,7 @@ func objectif() -> Array:
 		if P.doses: return [ou, "Emballe tes doses à la table"]
 		if Taule.nb(P.poche) + Taule.nb(P.pochons) > 0: return [ou, "Vends tes pochons, de cellule en cellule ou dans la cour (14 h à 17 h)"]
 		return [ou, "Commande un colis au téléphone, ou appelle l’avocat (%s)" % Campagne.eur(Empire.honoraires())]
+	if piece is Locaux: return [piece.S.n, "Regarde sans te faire remarquer. Les portes au voyant rouge demandent un badge" if bureaux.ouvert else "Trouve un badge, passe les portes au voyant rouge, et ressors"]
 	if piece is Maison: return ["Chez quelqu’un", "Remplis ton sac sans bruit et ressors par la porte"]
 	if piece is Salle: return [Salle.LIEUX[piece.k].n, "Force la caisse derrière le comptoir et sors" if piece.ferme else {"coiffeur": "Change de tête : on ne te reconnaîtra plus", "sport": "Paie ta séance à l’accueil, puis choisis un appareil"}.get(piece.type, "Commande au comptoir : bien manger rend plus endurant")]
 	if piece is Logis: return [Immo.BIENS[piece.k].n, "Fais le tour. Le dossier est sur le meuble de l’entrée" if piece.visite else {"cache": "Mets ton stock à l’abri dans les rayonnages", "atelier": "Remplis la cache, puis coupe à la grande table"}.get(piece.role, "Dors, mange, change-toi : ici, personne ne te cherche")]
@@ -384,8 +386,14 @@ func _porte(o: Dictionary, p: Vector3) -> Array:
 	if k == "hangar": return [_a(k, "Un hangar vide. Des fêtes s’y préparent, le week-end", e, 0.4, nuit.entrer.bind("techno"))] if not (nuit.ouvert("techno") and nuit.site() == "hangar") else []
 	if Campagne.LIEUX.has(k): L.append(_a("lieu", "Braquer : %s" % Campagne.LIEUX[k].n, e, 0.3, func(): ouvrir("lieu", k)))
 	elif o.genre == "boutique": L.append(_a("lieu", "%s : parler au gérant" % o.nom.capitalize() if commerce_ouvert() else "%s : forcer la porte" % o.nom.capitalize(), e, 0.3 if commerce_ouvert() else duree_porte(o), (func(): ouvrir("gerant", o)) if commerce_ouvert() else cambrioler.bind(o)))
+	elif o.genre == "bureau" and Acces.ouvert() and not vide(o): L.append(_a("bureaux", "Entrer : %s" % Acces.de(o).get("n", "des bureaux"), e, 0.4, cambrioler.bind(o)))
 	else: L.append(_a("maison", "Déjà vidé, il n’y a plus rien" if vide(o) else ("Crocheter la porte · " + ("alarme" if repere(o).al else "pas d’alarme") + ", %d à l’intérieur" % (repere(o).nu if ville.nuit > 0.6 else repere(o).jo) if repere(o) else "Crocheter la porte"), e, 0.3 if vide(o) else duree_porte(o), cambrioler.bind(o)))
 	return L
+## les bureaux de cette société les plus proches où il reste quelque chose à prendre
+func societe(k: String) -> Dictionary:
+	var r := {}; var m := 1e9
+	for o in ville.bats: if o.get("boite", "") == k and not vide(o): var e: float = o.porte.distance_to(ici()); if e < m: m = e; r = o
+	return r
 func commerce_ouvert() -> bool: return V.heure >= 8.5 and V.heure < 20.0
 ## repérer un bâtiment depuis le trottoir : ce qu'il y a dedans, qui y dort et quand. Valable trois jours.
 func repere(o: Dictionary) -> Dictionary: var r: Dictionary = V.reperes.get(str(o.id), {}); return r if r and V.jour < int(r.fin) else {}
@@ -396,10 +404,12 @@ func _observable(p: Vector3, L: Array) -> void:
 const GENRES := {"appart": "un appartement", "maison": "une maison", "villa": "une villa", "bureau": "des bureaux", "entrepot": "un entrepôt", "musee": "le musée", "eglise": "l’église", "boutique": "une boutique"}
 func _cambriolable(o: Dictionary) -> bool: return o.get("lieu", "") == ""
 func reperer(o: Dictionary) -> void:
-	var M := Maison.new(o, ville.nuit); var r := {"fin": int(V.jour) + 3, "al": M.alarme, "ri": M.riche, "co": M.butins.any(func(b): return b.type == "coffre"), "jo": _dort(o, M, false).size(), "nu": _dort(o, M, true).size()}; M.free(); V.reperes[str(o.id)] = r
+	var M := Locaux.creer(o, ville.nuit); var r := {"fin": int(V.jour) + 3, "al": M.alarme, "ri": M.riche, "co": M.butins.any(func(b): return b.type == "coffre"), "jo": _dort(o, M, false).size(), "nu": _dort(o, M, true).size()}; M.free(); if o.genre == "bureau": r.bo = o.boite; r.jo = 7; r.nu = 1
+	V.reperes[str(o.id)] = r
 	for k in V.reperes.keys(): if V.jour >= int(V.reperes[k].fin): V.reperes.erase(k)
 	sons.jouer("ok"); hud.carte(["Modeste", "Des gens aisés", "Une fortune"][r.ri], "Une alarme" if r.al else "Pas d’alarme", _fiche(r) + ". Tu connais les lieux : porte plus rapide pendant trois jours")
 static func _fiche(r: Dictionary) -> String:
+	if r.has("bo"): return Acces.BOITES[r.bo].n + " : ouvert de 8 h à 19 h, un gardien la nuit" + (", un coffre-fort" if r.co else "")
 	var m: String = "Personne ne dort là" if r.jo + r.nu == 0 else "Occupants : %d le jour, %d la nuit" % [r.jo, r.nu]
 	return m + (", un coffre-fort" if r.co else "")
 func _dort(o: Dictionary, M: Maison, nuit: bool) -> Array:   # [lit, qui] : le même tirage pour le repérage et pour la visite
@@ -602,14 +612,21 @@ func cambrioler(o: Dictionary) -> void:
 	if vie.etoiles: dire("Pas maintenant : la police est dans la rue", "bad"); return
 	noir(func(): entrer_maison(o))
 func entrer_maison(o: Dictionary) -> void:
-	bat = o; var M := Maison.new(o, ville.nuit); _dedans(M, M.entree, PI); bruit = 0; reveil = false; alerte = (38.0 * (1.0 - 0.35 * Empire.chaleur(Ville.quartier(o.porte.x, o.porte.z)) / 100.0) + Progression.alarme([Progression.moi()]) + (10.0 if repere(o) else 0.0)) if M.alarme else -1.0; dormeurs = []
+	bat = o; var M := Locaux.creer(o, ville.nuit); _dedans(M, M.entree, PI); bruit = 0; reveil = false; alerte = (38.0 * (1.0 - 0.35 * Empire.chaleur(Ville.quartier(o.porte.x, o.porte.z)) / 100.0) + Progression.alarme([Progression.moi()]) + (10.0 if repere(o) else 0.0) + (16.0 if M is Locaux else 0.0)) if M.alarme and not (M is Locaux and Acces.ouvert()) else -1.0; dormeurs = []; if M is Locaux and Acces.ouvert(): M.alarme = false
 	for z in _dort(o, M, ville.nuit > 0.6): var q: Array = M.lits[z[0]]; var c := Perso.new(["Male_Adult_08", "Female_Adult_15", "Male_Adult_20", "Female_Adult_05"][z[1]]); c.equiper(null); M.add_child(c); c.chute = 1.0; dormeurs.append({"n": c, "x": q[0].x, "y": q[0].y, "z": q[0].z, "yaw": q[1], "debout": false, "but": Vector3.ZERO}); c.position = q[0]
 	coop.entrer(M)
+	if M is Locaux: bureaux.entrer(M)
 	if M.alarme: dire("Une alarme ! Trouve le boîtier près de la porte, ou fais vite", "bad"); sons.jouer("touche")
 	elif not V.vu.has("maison"): hud.conseil("C pour marcher accroupi : moins de bruit. Remplis ton sac et ressors par la porte.", 8.0); V.vu.maison = 1
+func couper(mot: String) -> void: alerte = -1.0; piece.alarme = false; coop._fiche_maison(int(bat.id)).coupee = true; coop.dit("coupee", [int(bat.id)]); sons.jouer("ok"); dire(mot, "or")
 func _actions_maison(p: Vector3) -> Array:
 	var L := []; var M: Maison = piece; var q := p - M.o; var e := q.distance_to(M.sortie); if e < 1.8: L.append(_a("sortie", "Sortir", e, 0.4, sortir))
-	if M.alarme and alerte > 0 and not reveil: var b := Vector3(0.9, 0, M.P / 2 - 0.5); if q.distance_to(b) < 1.5: L.append(_a("boitier", "Neutraliser l’alarme", q.distance_to(b) - 0.6, 6.5 * Progression.duree_serrure(), func(): alerte = -1.0; M.alarme = false; coop._fiche_maison(int(bat.id)).coupee = true; coop.dit("coupee", [int(bat.id)]); sons.jouer("ok"); dire("Alarme coupée", "or"); Progression.gain("serrure"))); if V.badges > 0 and M.genre in ["bureau", "musee"]: L.append(_a("badge", "Passer le badge volé", q.distance_to(b) - 0.8, 0.6, func(): V.badges -= 1; alerte = -1.0; M.alarme = false; sons.jouer("ok"); dire("Badge accepté : l’alarme est coupée", "or")))
+	var bo := Vector3(0.9, 0, M.P / 2 - 0.5); var eb := q.distance_to(bo)
+	if M.alarme and alerte > 0 and not reveil and eb < 1.5:
+		L.append(_a("boitier", "Neutraliser l’alarme", eb - 0.6, 6.5 * Progression.duree_serrure(), func(): couper("Alarme coupée"); Progression.gain("serrure")))
+		if V.badges > 0 and M.genre in ["bureau", "musee"]: L.append(_a("badge", "Passer le badge volé", eb - 0.8, 0.6, func(): V.badges -= 1; couper("Badge accepté : l’alarme est coupée")))
+		if Acces.nb("codes"): L.append(_a("code", "Taper un code volé", eb - 0.9, 0.6, func(): if Acces.user("codes"): couper("Le bon code du premier coup. Alarme coupée")))
+	if M is Locaux: bureaux.actions(q, L)
 	for b in M.butins: var d := Vector2(b.p.x - q.x, b.p.z - q.z).length(); if d < 1.55 and not b.get("pris", false): L.append(_a("butin%d" % hash(b.p), b.n, d + (0.0 if j.avant().dot((b.p - q).normalized()) > 0.3 else 1.0), b.dur * (Progression.duree_serrure() if b.type == "coffre" else 1.0), prendre.bind(b)))
 	return L
 func prendre(b: Dictionary) -> void:
@@ -627,9 +644,13 @@ func prendre(b: Dictionary) -> void:
 	if b.type == "coffre": Progression.gain("coffre")
 	if b.type == "donnees" and randf() < 0.55: Empire.badge()
 	if b.has("noeud") and b.pris and is_instance_valid(b.noeud): b.noeud.queue_free()
+	if b.has("vol") and not b.get("donne", false): b.donne = true; Acces.gagner(b.vol, b.nb); mots.append("Plans des agences" if b.vol == "plans" else Acces.SORTES[b.vol].n)
+	if b.get("badge", false) and piece is Locaux: b.badge = false; bureaux.badge = true; mots.append("Un badge")
 	coop.prendre(b); dire(", ".join(mots) if mots else "Rien d’intéressant", "or" if mots else ""); piece.set_meta("vole", int(piece.get_meta("vole", 0)) + (1 if mots else 0))
 	if piece.get_meta("vole", 0) == 2: V.vides[str(bat.id)] = V.jour + 7; Progression.gain("maison", "", clampf((piece as Maison).riche / 2.0, 0.15, 1)); Empire.chauffer(Ville.quartier(bat.porte.x, bat.porte.z), 9.0); Empire.stat("maisons", 1)
 func _cambriole(dt: float) -> void:
+	if piece is Locaux:
+		bureaux.pas(dt); if piece == null or etat == "menu": return
 	var k := Progression.bruit(); bruit = maxf(0, bruit - dt * 7.0) + (0.0 if j.mv < 0.3 else (1.5 if j.bas else (26.0 if j.mv > 4 else 10.5))) * k * dt; if tenu > 0 and act: bruit += dt * (2.0 if act.id != "boitier" else 0.5)
 	if act and tenu > 0 and act.dur > 10: bruit += dt * 12.0 * k
 	for d in dormeurs:
@@ -643,7 +664,8 @@ func _cambriole(dt: float) -> void:
 		if alerte <= 0: alerte = -2.0; vie.chercher(2); dire("La police arrive. Sors de là !", "bad"); prisT = 26.0
 	if alerte == -2.0: prisT -= dt; if prisT <= 0: _arrete(vie.etoiles)   # ils entrent
 var prisT := 0.0
-func reveiller() -> void: reveil = true; alerte = 14.0; dire("Quelqu’un s’est réveillé ! Il appelle la police", "bad"); sons.jouer("sting")
+func reveiller(mot := "Quelqu’un s’est réveillé ! Il appelle la police") -> void:
+	reveil = true; alerte = 14.0; dire(mot if not piece is Locaux or mot.begins_with("Le gardien") or mot.begins_with("On t") else "L’alerte est donnée ! La police est prévenue", "bad"); sons.jouer("sting"); if piece is Locaux: bureaux.alarme()
 
 # ───── coins de vente
 func point(k: String) -> Vector3: var c: Array = Empire.POINTS[k].c; return Ville.centre(c[0], c[1]) + Vector3(-9.0, 0.13, 23.4)

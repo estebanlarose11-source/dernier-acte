@@ -70,7 +70,7 @@ Messages coupés à l'envoi : fin de « Braquages », branche « Business, Auto 
 |---|---|
 | Argent sale et blanchi, commerces, fisc | ✅ |
 | Racket, représailles | ✅ sur la rue d’une bande, elle finit par garder la porte du commerce : à chasser pour qu’il repaie |
-| Accès volés, bureaux à cambrioler | 🟡 règles faites ; bureaux à construire |
+| Accès volés, bureaux à cambrioler | ✅ quatre sociétés (Vigie, Cabinet Lormeau, Valcom, Crédit Valmère) dans une soixantaine d’immeubles, un vrai étage ; le jour on entre comme un client (tenue, méfiance, rendez-vous), la nuit alarme et gardien ; portes à badge ; codes d’alarme, dossiers (chantage chaque semaine, représailles), comptes (fisc), fréquences de la police, plans de banque : `acces.gd`, `locaux.gd`, `bureaux.gd` |
 | Immobilier, du studio au penthouse : rôles, dettes et saisies, gardien, voisins, partage | ✅ six logements visitables (14 000 € → 1 500 000 €), comptant ou crédit, huissier au 3ᵉ oubli, quatre rôles, travaux, porte blindée, voisins et perquisition, communs au gang. Aucun niveau demandé. Reste : d’autres adresses |
 
 ## 7. Ville

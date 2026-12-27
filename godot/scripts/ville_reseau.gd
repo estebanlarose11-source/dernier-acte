@@ -244,6 +244,12 @@ func recu(i: int, n: String, a: Array) -> void:
 		"maison": maisons[int(a[0])] = a[1]
 		"pris": _pris(int(a[0]), int(a[1]), a[2])
 		"coupee": _fiche_maison(int(a[0])).coupee = true; if jv.piece is Maison and dans() == int(a[0]): jv.alerte = -1.0; jv.piece.alarme = false; jv.dire("%s a coupé l’alarme" % nom(i), "or")
+		"bureau":
+			var f := _fiche_maison(int(a[0])); match str(a[1]):
+				"porte": f.get_or_add("portes", []).append(clampi(int(a[2]), 0, 9))
+				"hs": f.hs = true
+				"silence": f.reveil = false
+			if dans() == int(a[0]): jv.bureaux.recu(str(a[1]), int(a[2]))
 		"reveil": _fiche_maison(int(a[0])).reveil = true; if jv.piece is Maison and dans() == int(a[0]) and not jv.reveil: jv.reveiller()
 		"fourgon": jv.fourgon.demande(i, str(a[0]), a[1])
 		"fourgon_a_toi": jv.fourgon.prendre_main(a[0])
