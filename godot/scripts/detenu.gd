@@ -126,7 +126,7 @@ func _vivre(q: Dictionary, dt: float, garde: bool, nom: String) -> void:
 	if not q.n.visible: return
 	var an := pose if mv == 0 and (not pres or fixe) else ""; var x := {"x": q.x, "y": q.y, "z": q.z, "yaw": q.yaw, "an": an, "mv": mv}
 	if an == "foot": var o := P.foot.position; q.yaw = lerp_angle(q.yaw, atan2(o.x - q.x, o.z - q.z), 1 - exp(-dt * 6)); x.an = ""; x.yaw = q.yaw
-	elif an == "ping": x.an = "boxe"; x.coup = maxf(0.0, sin(_t * 5.0 + q.z * 3.0 + q.x)) * 0.5; x.main = 1
+	elif an == "ping": x.an = "boxe"; x.coup = 0.22 + 0.10 * maxf(0.0, sin(_t * 5.0 + q.z * 3.0 + q.x)); x.main = 1
 	elif an in ["traction", "pompes"]: x.lev = 0.5 - 0.5 * cos(_t * (1.9 if an == "traction" else 2.6) + q.c)
 	q.n.vivre(x, dt, loin > 26)
 ## le ballon passe d'un joueur à l'autre

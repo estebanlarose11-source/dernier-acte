@@ -78,26 +78,41 @@ func reagir(q: Dictionary) -> void:   # on vient de lui faire du mal
 	else: fuir(q); q.appel = 5.0
 func enrager(q: Dictionary) -> void:
 	q.erase("pose"); q.fuit = 0.0; q.stop = 0.0; q.rage = 24.0; q.cd = randf_range(0.6, 1.1); dire(q, "rage"); vie.controle = {} if vie.controle.get("q") == q else vie.controle
-	if not jv.V.vu.has("bagarre"): jv.V.vu.bagarre = 1; jv.hud.conseil("Il veut se battre. Clic gauche pour frapper, clic droit pour te protéger, recule pour esquiver, ou cours : il finira par lâcher.", 9.0)
+	if not jv.V.vu.has("bagarre"): jv.V.vu.bagarre = 1; jv.hud.conseil("Il veut se battre. Clic gauche : enchaîner. Maj + clic : coup de pied. Clic droit : la garde (au dernier moment, tu le contres). Espace : esquiver.", 12.0)
 func fuir(q: Dictionary) -> void: q.erase("pose"); q.rage = 0.0; q.stop = 0.0; q.fuit = 11.0; dire(q, "peur")
-## ton poing : la première personne devant toi
+## ton coup : la personne devant toi. Cliquer sans s'arrêter enchaîne (direct, direct, crochet, uppercut) ; Maj + clic : coup de pied, il tombe s'il est sonné
+var _n := 0                    # où on en est de l'enchaînement
+var _nT := 0.0
+var _file: Array = []          # les coups partis qui n'ont pas encore touché
+func lancer() -> Array:        # [geste, main, force] ; partagé avec la prison
+	var g: int = Coups.PIED if Input.is_physical_key_pressed(KEY_SHIFT) and jv.j.souffle > 0.15 or pied_ else Coups.SUITE[_n % 4]; _n = 0 if _nT <= 0 or g == Coups.PIED else _n; if _nT <= 0 and g != Coups.PIED: g = Coups.SUITE[0]
+	_n += int(g != Coups.PIED); _nT = 0.95; cote = 1 - cote; if g == Coups.PIED: cote = 1
+	var k := 1.0 if jv.j.souffle > 0.08 else 0.6; jv.j.souffle = maxf(0, jv.j.souffle - [0.03, 0.045, 0.055, 0.08][g]); jv.j.boxer(cote, g); if jv.j.elan > 0: k *= 1.35; jv.j.elan = 0.0
+	return [g, cote, k * Coups.G[g][3] * randf_range(0.88, 1.15) * jv.sorties.poing()]
+var pied_ := false             # pour les essais
+func plus_tard(g: int, f: Callable) -> void: _file.append([Coups.G[g][0] * Coups.G[g][1], f])
 func frapper() -> bool:
 	if jv.detenu: return jv.detenu.rixe.frapper()
-	if not libre() or _cd > 0 or jv.parade(): return false
-	_cd = 0.42; cote = 1 - cote; jv.j.boxer(cote); var p = jv.j.position; var f = jv.j.avant(); var b := {}; var m := PORTEE + 0.25
+	if not libre() or _cd > 0 or jv.parade() or jv.j.esq > 0: return false
+	var c := lancer(); _cd = Coups.G[c[0]][0] + 0.05; var p = jv.j.position; var f = jv.j.avant(); var b := {}; var m: float = Coups.G[c[0]][2] + 0.1
 	for q in vie.gens + vie.agents + vie.fant:
-		if q.get("terre", 0.0) > 0 or not q.n.visible: continue
+		if q.get("terre", 0.0) > 0 or q.get("tombe", 0.0) > 0 or not q.n.visible: continue
 		var d: Vector3 = q.n.position - p; d.y = 0; var e: float = d.length(); if e < m and (e < 0.5 or f.dot(d / e) > 0.45): m = e; b = q
-	if b.is_empty(): return false
-	jv.sons.jouer("coup", b.n.position); jv.hud.secousse = maxf(jv.hud.secousse, 0.18); var x: float = FORCE * randf_range(0.85, 1.2) * (1.0 + 0.06 * Progression.palier()) * jv.sorties.poing()
-	if b.has("fant"): jv.coop.envoyer(b.i, "poing", [b.id, x])   # il vit chez un ami
-	else: encaisser(b, x)
-	return true
-func encaisser(q: Dictionary, x: float) -> void:
-	q.pv = q.get("pv", 100.0) - x; q.choc = 1.0; q.erase("pose"); var p: Vector3 = q.n.position; var de = p - jv.j.position; de.y = 0; q.recul = de.normalized() * 1.6
+	if b.is_empty(): jv.sons.jouer("sac", null, -16.0); return false
+	Coups.anticiper(b, 0.6 if vie.agents.has(b) else courage(b)); plus_tard(c[0], _porter.bind(b, c)); return true
+func _porter(b: Dictionary, c: Array) -> void:
+	if not is_instance_valid(b.get("n")) or b.get("terre", 0.0) > 0 or vie.dist(b.n.position) > Coups.G[c[0]][2] + 0.7: return
+	var x: float = FORCE * c[2] * (1.0 + 0.06 * Progression.palier())
+	if b.has("fant"): jv.sons.jouer("coup", b.n.position); jv.coop.envoyer(b.i, "poing", [b.id, x])   # il vit chez un ami
+	else: encaisser(b, x, c[0], c[1])
+func encaisser(q: Dictionary, x: float, g := 0, main := 0) -> void:
+	q.erase("pose"); var p: Vector3 = q.n.position; var de = p - jv.j.position; de.y = 0; var k := Coups.recoit(q, g, main, de.normalized()); q.pv = q.get("pv", 100.0) - x * k; bruit(p, k, g)
 	if vie.agents.has(q) or q.has("ronde"):
-		vie.chercher(3); q.cd = maxf(q.get("cd", 1.0), 1.0)
-		if q.has("ronde"): vie._renfort(q); q = vie.agents[-1]
+		vie.chercher(3); q.cd = maxf(q.get("cd", 1.0), 0.6); var K := {}; for z in ["pv", "choc", "ou", "sens", "recul", "secoue", "etourdi", "tombe"]: if q.has(z): K[z] = q[z]
+		if q.has("ronde"): vie._renfort(q); q = vie.agents[-1]; q.merge(K, true)
+		q.corps = 14.0; vie.prise = maxf(0.0, vie.prise - 0.45)   # tu te débats : sa prise lâche
+		for z in vie.agents: if vie.dist(z.n.position) < 9.0: z.corps = maxf(z.get("corps", 0.0), 8.0)
+		if not jv.V.vu.has("matraque"): jv.V.vu.matraque = 1; jv.hud.conseil("Ils sortent les matraques. Garde levée au dernier moment, tu les contres ; Espace pour esquiver. À terre, ils te menottent.", 10.0)
 		if q.pv <= 0: vie.agents.erase(q); vie.tombes.append(q); q.f.hs = q.f.get("hs", 0) + 1; vie.chercher(4); jv.sons.jouer("aie", p)
 		return
 	Empire.stat("coups", 1)
@@ -112,10 +127,25 @@ func encaisser(q: Dictionary, x: float) -> void:
 		var e: float = z.n.position.distance_to(p); if e > 13.0: continue
 		if z.has("clan"): continue   # les siens décident eux-mêmes (Gangs)
 		if e < 9.0 and courage(z) > 0.86 and not z.has("mele"): z.mele = true; enrager(z); dire(z, "renfort")
+		elif z.fuit <= 0 and not z.has("vu_coup") and e > 3.0 and randf() < 0.45: z.vu_coup = true; z.erase("pose"); z.stop = randf_range(6.0, 11.0); z.filme = hash(z.id) % 3 > 0   # il s'arrête et regarde ; certains filment
 		elif z.fuit <= 0 and not z.has("vu_coup"): z.vu_coup = true; z.erase("pose"); z.fuit = 6.0; if randf() < 0.22: z.appel = 4.0
 	if vie.patrouille(p, 30.0) or vie.gens.any(func(z): return z.has("ronde") and z.n.position.distance_to(p) < 24.0): vie.chercher(1)
 
+func bruit(p: Vector3, k: float, g: int) -> void:   # un coup dans la garde claque moins qu'un coup au visage
+	jv.sons.jouer("coup", p, -9.0 if k < 1 else (0.0 if g == 0 else 3.0)); jv.hud.secousse = maxf(jv.hud.secousse, 0.06 if k < 1 else (0.14 if g == 0 else 0.26)); if k >= 1 and g > 0: jv.armes._bouffee(p + Vector3.UP * (1.1 if g == Coups.PIED else 1.55), 2, 0.16, 0.25)
+func pas_coups(dt: float) -> void:   # les tiens, partout (la prison aussi)
+	_nT = maxf(0, _nT - dt); for z in _file.duplicate(): z[0] -= dt; if z[0] <= 0: _file.erase(z); z[1].call()
+## personne d'autre n'est en train de te frapper
+func seul(q: Dictionary) -> bool:
+	for z in vie.gens + vie.agents: if not is_same(z, q) and z.get("frappe", 0.0) > 0 and vie.dist(z.n.position) < 3.0: return false
+	return true
+## celui dont on montre la vie en haut de l'écran
+func adversaire() -> Dictionary:
+	var b := {}; var m := 6.0
+	for q in vie.gens + vie.agents: if (q.get("rage", 0.0) > 0 or q.get("corps", 0.0) > 0) and q.get("terre", 0.0) <= 0: var e: float = vie.dist(q.n.position); if e < m: m = e; b = q
+	return b
 func pas(dt: float) -> void:
+	pas_coups(dt)
 	_cd = maxf(0, _cd - dt); _parleT = maxf(0, _parleT - dt)
 	for q in vie.gens:
 		if q.has("bulle"): q.bulle -= dt; if q.bulle <= 0: q.erase("bulle"); var l = q.n.get_node_or_null("bulle"); if l: l.visible = false
@@ -134,24 +164,20 @@ func _appeler(q: Dictionary, dt: float) -> void:
 func vivre(q: Dictionary, dt: float) -> bool:
 	q.choc = maxf(0.0, q.get("choc", 0.0) - dt * 3.2); q.stop = maxf(0.0, q.get("stop", 0.0) - dt); var rage: float = q.get("rage", 0.0); if rage <= 0 and q.stop <= 0 and q.choc <= 0 and not q.has("pose"): return false
 	if q.fuit > 0 and q.choc <= 0: return false
-	var n: Perso = q.n; var p := n.position; var moi := vie.moi; var d := Vector3(moi.x - p.x, 0, moi.z - p.z); var e: float = d.length(); var an := ""; var mv := 0.0; var poing := 0.0
-	if q.choc > 0 and q.has("recul"): p = _glisse(p, q.recul * dt * q.choc)
+	var n: Perso = q.n; var p := n.position; var moi := vie.moi; var d := Vector3(moi.x - p.x, 0, moi.z - p.z); var e: float = d.length(); var an := ""; var mv := 0.0
+	if rage <= 0 and q.choc > 0 and q.has("recul"): p = _glisse(p, q.recul * dt * q.choc)
 	if rage > 0:
 		q.rage = rage - dt; q.cd = q.get("cd", 1.0) - dt; q.yaw = lerp_angle(q.yaw, atan2(d.x, d.z), 1 - exp(-dt * 9)); an = "boxe"
 		if jv.armes.sortie and jv.armes.vise() and e < 14.0 or vie.etoiles >= 3:
 			if q.has("clan"): jv.gangs.perdu(q)
 			q.rage = 0.0; fuir(q); return true
 		if q.rage <= 0 or e > (30.0 if q.has("clan") else 17.0) or jv.piece or vie.auto and e > 6.0: q.rage = 0.0; q.fuit = 0.0; dire(q, "rale"); return true
-		if q.get("frappe", 0.0) > 0:
-			q.frappe -= dt; poing = 1.0 - absf(q.frappe / 0.36 * 2.0 - 1.0)
-			if q.frappe <= 0.18 and not q.get("porte", true):
-				q.porte = true; if e < PORTEE and vie.auto == null and jv.j.terre <= 0: jv.blesser(randf_range(7.0, 12.0) * (0.2 if jv.parade() else 1.0))
-		elif e > 1.15 and q.choc <= 0: mv = 4.3 if e > 3.0 else 2.4; p = _glisse(p, d / e * minf(mv * dt, e - 1.05))
-		elif q.cd <= 0 and q.choc <= 0: q.cd = randf_range(0.85, 1.6); q.frappe = 0.36; q.porte = false; q.main = 1 - int(q.get("main", 0))
+		var r := Coups.penser(q, d, dt, seul(q)); p = _glisse(p, r.v); mv = r.mv; an = r.an
+		if r.touche and vie.auto == null: Coups.toi(jv, q, randf_range(7.5, 11.5))
 	elif q.has("pose") and q.stop <= 0 and q.choc <= 0: an = q.pose; q.yaw = q.pose_yaw
 	else:
-		q.yaw = lerp_angle(q.yaw, atan2(d.x, d.z), 1 - exp(-dt * 6)) if e < 5.0 else q.yaw; an = "phone" if q.has("tel_") else ""
-	n.vivre({"x": p.x, "y": lerpf(n.position.y, Ville.sol(p.x, p.z), 0.3), "z": p.z, "yaw": q.yaw, "an": an, "mv": mv, "coup": poing, "main": q.get("main", 0), "choc": q.choc}, dt, e > 45.0); return true
+		q.yaw = lerp_angle(q.yaw, atan2(d.x, d.z), 1 - exp(-dt * 6)) if e < 5.0 or q.get("vu_coup", false) and e < 16.0 else q.yaw; an = "phone" if q.has("tel_") else ("filme" if q.get("filme", false) and q.stop > 0 else "")
+	n.vivre(Coups.pose(q, {"x": p.x, "y": lerpf(n.position.y, Ville.sol(p.x, p.z), 0.3), "z": p.z, "yaw": q.yaw, "an": an, "mv": mv}), dt, e > 45.0); return true
 func _glisse(p: Vector3, v: Vector3) -> Vector3:   # avancer sans traverser les murs
 	var c := p + Vector3.UP * 0.7; var l := v.length(); if l < 1e-4: return p
 	return p + v if get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(c, c + v / l * (l + 0.35), 1)).is_empty() else p

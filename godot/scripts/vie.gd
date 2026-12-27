@@ -270,7 +270,7 @@ func _police(dt: float) -> void:
 	if vus: cache = 0.0
 	else: cache += dt
 	if cache > temps_fuite(): var n := etoiles; calmer(); evt.emit("perdu", n); return
-	var tient := agents.any(func(q): return dist(q.n.position) < 2.6) and not arme and (not auto or auto.vit.length() < 2.5); prise = clampf(prise + (dt / 1.7 if tient else -dt * 0.6), 0, 1); if prise >= 1.0: prise = 0.0; evt.emit("arrete", etoiles)
+	var tient := agents.any(func(q): return dist(q.n.position) < 2.6 and q.get("tombe", 0.0) <= 0 and q.get("etourdi", 0.0) <= 0 and (q.get("corps", 0.0) <= 0 or bagarre and bagarre.jv.j.terre > 0)) and not arme and (not auto or auto.vit.length() < 2.5); prise = clampf(prise + (dt / 1.7 if tient else -dt * 0.6), 0, 1); if prise >= 1.0: prise = 0.0; evt.emit("arrete", etoiles)
 func _arriver() -> void:
 	var a := Auto.new("police"); add_child(a); a.lisse = 1.25; var f := {"a": a, "bloc": 0.0, "rec": 0.0, "perdu": 0.0, "agents": 0}; flics.append(f); _placer(f); evt.emit("sirene", a.position)
 func _placer(f: Dictionary) -> void:   # au bout d'une rue, hors de vue
@@ -308,6 +308,10 @@ func _descendre(f: Dictionary) -> void:
 func _courir(q: Dictionary, dt: float) -> void:
 	var n: Perso = q.n; var p := n.position; var e := dist(p)
 	if e > 75 or auto and auto.vit.length() > 6.0 and e > 9: q.f.agents = maxi(0, q.f.agents - 1); n.queue_free(); agents.erase(q); return
+	q.choc = maxf(0.0, q.get("choc", 0.0) - dt * 3.2); q.corps = maxf(0.0, q.get("corps", 0.0) - dt); var pres_ := vus and not arme and not auto and e < 9.0 and bagarre
+	if not pres_ or bagarre.jv.piece: q.corps = 0.0
+	elif allure > 2.6 and e < 3.4 and etoiles >= 2 and bagarre.jv.j.terre <= 0: q.corps = maxf(q.corps, 2.5)   # tu cours sous son nez : un coup de matraque pour t'arrêter
+	if q.corps > 0 or q.get("tombe", 0.0) > 0 or q.get("etourdi", 0.0) > 0 or q.choc > 0.3: _corps_a_corps(q, dt); return
 	var but := moi if vus else der; var d := Vector3(but.x - p.x, 0, but.z - p.z); var l := d.length(); var veut := atan2(d.x, d.z)
 	var vm := 0.0 if l < 1.3 else (5.0 if l > 3 else 3.6); q.bloc -= dt
 	# face à une arme, ou à quelqu'un de très recherché qui court : ils gardent leurs distances et tirent. Immobile et désarmé, on se fait seulement arrêter.
@@ -324,7 +328,14 @@ func _courir(q: Dictionary, dt: float) -> void:
 			veut = h; libre_ = true; break
 		q.yaw = lerp_angle(q.yaw, veut, 1 - exp(-dt * 12)); if libre_: p += Vector3(sin(veut), 0, cos(veut)) * vm * dt
 	else: q.yaw = lerp_angle(q.yaw, veut, 1 - exp(-dt * 7))
-	n.vivre({"x": p.x, "y": lerpf(p.y, Ville.sol(p.x, p.z), 0.3), "z": p.z, "yaw": q.yaw, "an": an, "mv": vm, "arme": "xd", "pit": 0.0}, dt, false)
+	var tient := an == "" and vus and not arme and l < 1.9 and not auto   # il t'attrape par les épaules
+	n.vivre({"x": p.x, "y": lerpf(p.y, Ville.sol(p.x, p.z), 0.3), "z": p.z, "yaw": q.yaw, "an": "saisie" if tient else an, "mv": vm, "arme": "" if tient or an == "" and e < 6.0 and not arme else "xd", "pit": 0.0}, dt, false)
+## l'agent range son pistolet et sort la matraque : il cogne, il tourne autour de toi, et te passe les menottes si tu tombes
+func _corps_a_corps(q: Dictionary, dt: float) -> void:
+	var n: Perso = q.n; var p := n.position; var d := Vector3(moi.x - p.x, 0, moi.z - p.z); q.yaw = lerp_angle(q.yaw, atan2(d.x, d.z), 1 - exp(-dt * 10)); q.cd = q.get("cd", 0.8) - dt
+	var r := Coups.penser(q, d, dt, bagarre.seul(q), [Coups.MATRAQUE, Coups.MATRAQUE, Coups.MATRAQUE, Coups.PIED], 1.1); p = bagarre._glisse(p, r.v)
+	if r.touche: Coups.toi(bagarre.jv, q, g.randf_range(9.0, 11.5))
+	n.vivre(Coups.pose(q, {"x": p.x, "y": lerpf(n.position.y, Ville.sol(p.x, p.z), 0.3), "z": p.z, "yaw": q.yaw, "an": r.an, "mv": r.mv, "arme": "", "pit": 0.0}), dt, false)
 
 # ───── les balles du joueur
 ## le long d'un tir : la première chose touchée. {t: distance, n: normale du mur, qui: passant ou agent, tete, tole: une voiture}

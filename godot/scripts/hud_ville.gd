@@ -92,6 +92,7 @@ func _draw() -> void:
 	if jv.piece == null: for k in Empire.POINTS: if jv.point(k).distance_to(jv.ici()) < 70: _repere(jv.point(k) + Vector3.UP * 2.3, Empire.POINTS[k].n, SALE.lightened(0.2))
 	if jv.piece == null:
 		for q in jv.gangs.reperes(): _repere(q[0] + Vector3.UP * (2.9 if q[3] == "!" else 0.0), q[1], q[2])
+		var ad: Dictionary = jv.bagarre.adversaire() if jv.piece == null and jv.auto == null and not jv.armes.sortie else {}; if ad: _duel(size.x, ad, "Policier" if jv.vie.agents.has(ad) else (Bandes.GANGS[ad.clan.g].n if ad.has("clan") else "Passant énervé"), 100.0)
 		for q in jv.vie.gens: if q.has("clan") and not q.clan.hs and jv.vie.dist(q.n.position) < 40.0: _repere(q.n.position + Vector3.UP * 2.12, "", Color("ff3a2a") if q.get("rage", 0.0) > 0 else Color(Bandes.GANGS[q.clan.g].coul))
 	if jv.piece is Club: for q in jv.nuit.reperes(): _repere(q[0], q[1], q[2])
 	if jv.detenu: for q in jv.detenu.reperes(): _repere(q[0], q[1], q[2])
@@ -178,10 +179,14 @@ func _repere(p: Vector3, tx: String, c: Color) -> void:
 	var cam := get_viewport().get_camera_3d(); if cam == null or cam.is_position_behind(p): return
 	var q := cam.unproject_position(p); if q.x < 0 or q.y < 0 or q.x > size.x or q.y > size.y: return
 	draw_colored_polygon(PackedVector2Array([q + Vector2(0, -7), q + Vector2(7, 0), q + Vector2(0, 7), q + Vector2(-7, 0)]), c); _tx(Hud.T2, q.x, q.y - 14, tx, 20, c.lerp(Color.WHITE, 0.4), 1)
+## contre qui on se bat : sa vie, son équilibre (plein, il est sonné), et ton souffle
+func _duel(W: float, q: Dictionary, nm: String, tot: float) -> void:
+	var et: float = q.get("etourdi", 0.0); _tx(Hud.T2, W / 2, 60, nm, 27, Hud.IVOIRE, 1); _barre(W / 2 - 170, 74, 340, 11, clampf(q.get("pv", tot) / tot, 0, 1), Hud.ROUGE); _barre(W / 2 - 170, 88, 340, 5, 1.0 if et > 0 else q.get("secoue", 0.0) / 100.0, Hud.OR)
+	if et > 0 or q.get("tombe", 0.0) > 0: _tx(Hud.T2, W / 2, 116, "Sonné : coup de pied, il tombe" if et > 0 else "À terre", 21, Hud.OR, 1)
+	_tx(Hud.T3, W / 2 - 170, 140, "Souffle", 18, Color(Hud.IVOIRE, 0.7)); _barre(W / 2 - 104, 130, 274, 6, jv.j.souffle, Color("8fd0ff"))
 func _prison(W: float, H: float) -> void:
 	var P: Dictionary = jv.V.prison; var T = jv.detenu.T; _tx(Hud.T2, 44, 62, "%d jour%s à faire" % [P.reste, "s" if P.reste > 1 else ""], 27, Hud.OR); _tx(Hud.T3, 44, 92, "Au cachot encore %d h" % ceili(P.cachot) if P.cachot > 0 else Taule.MOMENTS[T.moment()], 21)
-	var ad: Dictionary = jv.detenu.rixe.adversaire()
-	if ad: var nm: String = ad.get("nom", "Surveillant"); _tx(Hud.T2, W / 2, 60, nm, 27, Hud.IVOIRE, 1); _barre(W / 2 - 170, 74, 340, 11, clampf(ad.get("pv", 100.0) / (T.coriace(nm) if ad.has("nom") else 190.0), 0, 1), Hud.ROUGE)
+	var ad: Dictionary = jv.detenu.rixe.adversaire(); if ad: _duel(W, ad, ad.get("nom", "Surveillant"), T.coriace(ad.nom) if ad.has("nom") else 190.0)
 	if jv.detenu.rixe.alerte: _tx(Hud.T1, W / 2, 128, "Les surveillants arrivent", 40, Hud.ROUGE.lightened(0.2), 1)
 	var y := H - 178.0; for q in [["Santé", jv.V.sante, Color("e05040")], ["Soupçons", P.soupcon, Hud.ROUGE], ["Tension", P.tension, Color("f0a050")], ["Réputation", P.rep, Hud.OR]]: _tx(Hud.T3, 44, y, q[0], 20); _barre(150, y - 10, 170, 8, q[1] / 100.0, q[2]); y += 28
 	_tx(Hud.T3, 44, y + 6, "Sur toi : %d / %d pochons" % [Taule.nb(P.poche), Taule.POCHE], 21); if P.alerte > 0: _tx(Hud.T1, W / 2, 100, "Fouille ! Cache tout", 54, Hud.ROUGE.lightened(0.2), 1); _barre(W / 2 - 200, 116, 400, 9, P.alerte / 0.42, Hud.ROUGE)

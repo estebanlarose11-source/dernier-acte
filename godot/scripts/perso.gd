@@ -103,6 +103,44 @@ func poings(oui: bool, serre := 1.0, index := 1.0) -> void:
 	for c in ["L", "R"]: for d in 5: for x in ["", "1", "2"]:
 		var i := sq.find_bone("Bip01 %s Finger%d%s" % [c, d, x]); if i < 0: continue
 		var r := sq.get_bone_rest(i).basis.get_rotation_quaternion(); sq.set_bone_pose_rotation(i, r * Quaternion(Vector3.BACK, POING * serre * (0.35 if d == 0 else (index if d == 1 and c == "R" else 1.0))) if oui else r)
+var matraque: MeshInstance3D
+var _appui := 0.0
+## faire pivoter un os autour d'un axe du personnage (x : sa droite vers sa gauche, y : la verticale, z : devant lui)
+func plier(nom: String, axe: Vector3, a: float) -> void:
+	var i := sq.find_bone(nom); if i < 0 or absf(a) < 0.001: return
+	var x := ((sq.global_transform.affine_inverse() * global_transform).basis * axe).normalized(); var g := sq.get_bone_global_pose(i).basis.get_rotation_quaternion(); var p := sq.get_bone_global_pose(sq.get_bone_parent(i)).basis.get_rotation_quaternion(); sq.set_bone_pose_rotation(i, (p.inverse() * Quaternion(x, a) * g).normalized())
+static func _courbe(a: Vector3, b: Vector3, c: Vector3, x: float) -> Vector3: return a + (a - b) * -x * 0.6 if x < 0 else a.lerp(b, x).lerp(b.lerp(c, x), x)
+## se battre : appuis, hanches, épaules qui tournent avec le coup, tête qui part quand on en prend un (voir Coups)
+func _boxer(e: Dictionary, m: Node3D, mv: float) -> void:
+	var g := int(e.get("geste", 0)); var main := int(e.get("main", 0)); var x := Coups.ext(e.get("coup", 0.0), Coups.G[g][1]); var pa: float = e.get("pare", 0.0); var so: float = e.get("sonne", 0.0); var ch: float = e.get("choc", 0.0); var ou := int(e.get("ou", 0)); var se: float = e.get("sens", 1.0); var av := maxf(x, 0.0); var t := Time.get_ticks_msec() * 0.001 + variante * 1.7
+	var bp: Node3D = sq.get_parent(); var pied := g == Coups.PIED and x != 0.0; var c := 1.0 if main == 0 else -1.0
+	bp.position.y *= 0.945 - 0.03 * pa - 0.05 * ch * ou + 0.008 * sin(t * 5.2); m.position.z = (0.20 if not pied else 0.06) * av - 0.10 * ch
+	if so > 0: m.rotation.z = sin(t * 3.1) * 0.10 * so; m.position.x = sin(t * 2.3) * 0.07 * so
+	else: m.rotation.z = 0.0; m.position.x = 0.0
+	# le buste avant les bras : l'épaule accompagne le poing
+	plier("Bip01 Spine", Vector3.RIGHT, 0.10 + 0.10 * pa + 0.30 * so + (-0.42 * av if pied else 0.16 * av) + ch * (0.62 if ou == 1 else -0.26)); _profil(-0.30 + (0.0 if pied else (-0.42 * c if c > 0 else 0.72) * x) + (0.34 * se * ch if ou == 0 else 0.0))
+	if mv < 1.2:   # campé sur ses jambes, le pied gauche devant, à petits pas
+		_appui += get_process_delta_time() * (3.0 + 6.0 * minf(mv, 1.0)) if mv > 0.1 else 0.0
+		for s in [["L", 1.0, 0.24, 0.0], ["R", -1.0, -0.22, PI]]:
+			var l := maxf(0, sin(_appui + s[3])) * (0.05 if mv > 0.1 else 0.0); var z := Vector3(s[1] * (0.15 + 0.03 * cos(_appui + s[3])), 0.09 + l, s[2]); if pied and s[1] == c: z = _courbe(z, Vector3(s[1] * 0.13, 0.80, 0.22), Vector3(s[1] * 0.02, 0.98, 0.86), x)
+			ik(s[0] + "Thigh", s[0] + "Calf", s[0] + "Foot", z, Vector3(s[1] * 0.35, 0.3, 1))
+	poings(true)
+	for s in [["L", 1.0, 0.05], ["R", -1.0, -0.02]]:
+		var bas := 0.34 * so + 0.05 * sin(t * 5.2 + s[1]) * (1.0 - pa) * 0.3; var z := Vector3(s[1] * (0.15 - 0.03 * pa), 1.40 + 0.13 * pa - bas, 0.29 + s[2] - 0.06 * pa); var po := Vector3(s[1] * 0.7, -1, -0.1)
+		if s[1] == c and x != 0.0 and not pied:
+			match g:
+				Coups.CROCHET: z = _courbe(z, Vector3(s[1] * 0.62, 1.50, 0.34), Vector3(-s[1] * 0.08, 1.54, 0.56), x); po = Vector3(s[1], 0.15 * av - 0.4 * (1 - av), -0.2)
+				Coups.UPPERCUT: z = _courbe(z, Vector3(s[1] * 0.20, 0.92, 0.34), Vector3(0.0, 1.58, 0.52), x); po = Vector3(s[1] * 0.4, -1, -0.5)
+				Coups.MATRAQUE: z = _courbe(z, Vector3(s[1] * 0.36, 2.00, 0.10), Vector3(s[1] * 0.04, 1.42, 0.62), x) if x > 0 else z.lerp(Vector3(s[1] * 0.34, 1.86, 0.0), -x / 0.3); po = Vector3(s[1], -0.2, -0.3)
+				_: z = _courbe(z, z.lerp(Vector3(0.0, 1.52, 0.70), 0.5), Vector3(-s[1] * 0.02, 1.53, 0.70), x)
+		bras(s[0], z, po)
+	if g == Coups.MATRAQUE:
+		if matraque == null: var k := CylinderMesh.new(); k.top_radius = 0.016; k.bottom_radius = 0.019; k.height = 0.56; k.radial_segments = 10; var ma := StandardMaterial3D.new(); ma.albedo_color = Color("15161a"); ma.roughness = 0.45; k.material = ma; matraque = MeshInstance3D.new(); matraque.mesh = k; add_child(matraque)
+		var T := global_transform.affine_inverse() * sq.global_transform; var ma_ := T * sq.get_bone_global_pose(os.RHand).origin; var co := T * sq.get_bone_global_pose(os.RForearm).origin; var av_ := (ma_ - co).normalized(); var h := (av_ + Vector3(0, 1.0 - 1.3 * av, 0.35 * av)).normalized(); var la := h.cross(Vector3.RIGHT).normalized(); matraque.transform = Transform3D(Basis(h.cross(la), h, la).orthonormalized(), ma_ + av_ * 0.07 + h * 0.19)
+	# la tête encaisse
+	if ch > 0.0 and ou == 0: plier("Bip01 Neck", Vector3.RIGHT, -0.55 * ch); plier("Bip01 Neck", Vector3.UP, 0.75 * se * ch)
+	if so > 0: plier("Bip01 Neck", Vector3.RIGHT, 0.35 * so)
+	elif pa > 0: plier("Bip01 Neck", Vector3.RIGHT, 0.22 * pa)
 ## le buste se tourne de profil, la tête reste droite
 func _profil(a: float) -> void:
 	var i := sq.find_bone("Bip01 Spine1"); var h := sq.find_bone("Bip01 Neck"); if i < 0 or h < 0: return
@@ -118,14 +156,16 @@ func vivre(e: Dictionary, dt: float, loin: bool) -> void:
 	var o: bool = not loin and e.y > -1.0 and (Carte.lieu != "banque" or e.z > 2.0); if o != ombre: _ombre(o)
 	var a: String = e.an if e.an else "idle"; var couche := a in ["lie", "developpe"]; position = Vector3(e.x, e.y, e.z)
 	rotation.y = lerp_angle(rotation.y, e.yaw, minf(1, dt * 9)) if fige else float(e.yaw)
-	chute = clampf(chute + (dt * 2 if couche else -dt * 2.5), 0, 1); var f := smoothstep(0, 1, chute); var m: Node3D = get_child(0); m.rotation.x = -f * PI / 2 - 0.30 * float(e.get("choc", 0.0)); m.position.y = f * 0.16; if m.position.z != 0.0: m.position.z = 0.0
+	chute = clampf(chute + (dt * 2 if couche else -dt * 2.5), 0, 1); var f := smoothstep(0, 1, chute); var m: Node3D = get_child(0); m.rotation.x = -f * PI / 2 - (0.30 * float(e.get("choc", 0.0)) if a != "boxe" else 0.0); m.position.y = f * 0.16; if m.position.z != 0.0: m.position.z = 0.0
 	if arme: arme.visible = e.get("arme", "") != "" and a in ["aim", "aimwalk", "run", "walk", "idle", "crouch"] and not couche
 	if masque and masque.visible != e.get("masque", false):   # la tête du modèle est repliée sous la capuche
 		masque.visible = e.get("masque", false); sq.set_bone_pose_scale(os.Head, Vector3.ONE * (0.01 if masque.visible else 1.0))
 	if etat == a and fige > (40 if couche else 14) and a in ["kneel", "lie", "panic"] and not e.mv: return
+	if etat == "boxe" and a != "boxe": m.rotation.z = 0.0; m.position.x = 0.0
 	if etat != a: etat = a; fige = 0
 	if not a in ["boxe", "traction"] and not (arme and arme.visible and not loin): poings(false)
 	fige += 1; var mv: float = e.mv; var c := "idle_neutral_01"; var k := cadence
+	if matraque: matraque.visible = a == "boxe" and int(e.get("geste", 0)) == Coups.MATRAQUE
 	if a == "run" or (mv > 2.8 and a != "push"): c = "run_neutral_01"; k = maxf(mv, 2.2) / 2.89
 	elif mv > 0.2: c = "walk_fast_01" if mv > 1.7 else "walk_neutral_01"; k = mv / (1.5 if mv > 1.7 else 1.01)
 	else: c = ["idle_neutral_01", "idle_neutral_03", "idle_look_around_01"][variante] if a == "idle" else CLIPS.get(a, "idle_neutral_01")
@@ -149,6 +189,8 @@ func vivre(e: Dictionary, dt: float, loin: bool) -> void:
 		poings(true)
 	elif a == "pompes":   # à plat ventre, les bras tendus puis pliés
 		var y: float = lerpf(0.50, 0.20, float(e.get("lev", 0.0))); m.rotation.x = PI / 2 - y * 0.42; m.position.y = y - 0.02; m.position.z = -0.7; for s in [["L", 1.0], ["R", -1.0]]: bras(s[0], Vector3(s[1] * 0.27, 0.05, 0.68), Vector3(s[1], 1.0, -0.6))
+	elif a == "saisie": for s in [["L", 1.0], ["R", -1.0]]: bras(s[0], Vector3(s[1] * 0.17, 1.34, 0.58), Vector3(s[1], -0.7, 0))
+	elif a == "filme": bras("R", Vector3(-0.05, 1.48, 0.40), Vector3(-1, -0.6, 0)); bras("L", Vector3(0.10, 1.40, 0.36), Vector3(1, -0.6, 0))
 	elif a == "tir": bras("R", Vector3(-0.10, 1.95, 0.26), Vector3(-1, 0.2, 0)); bras("L", Vector3(0.12, 1.88, 0.24), Vector3(1, 0.2, 0))
 	elif a == "skate":   # de profil sur la planche, genoux pliés, bras écartés
 		var bp: Node3D = sq.get_parent(); bp.position.y *= 0.86; var x := sin(Time.get_ticks_msec() * 0.003 + variante) * 0.06
@@ -156,9 +198,7 @@ func vivre(e: Dictionary, dt: float, loin: bool) -> void:
 	elif a == "coiffe": var x := sin(Time.get_ticks_msec() * 0.006) * 0.03; bras("R", Vector3(-0.10, 1.32 + x, 0.42), Vector3(-1, -0.5, 0)); bras("L", Vector3(0.12, 1.30, 0.42), Vector3(1, -0.5, 0))
 	elif a == "panic": bras("L", Vector3(0.27, 1.78, 0.16), Vector3(1, -0.4, 0)); bras("R", Vector3(-0.27, 1.78, 0.16), Vector3(-1, -0.4, 0))
 	elif a == "boxe":   # les poings levés ; « coup » de 0 à 1 : le bras se tend
-		var x: float = e.get("coup", 0.0)
-		var pa: float = e.get("pare", 0.0); poings(true)
-		for s in [["L", 1.0, 0], ["R", -1.0, 1]]: var y: float = x if int(e.get("main", 0)) == s[2] else 0.0; bras(s[0], Vector3(s[1] * lerpf(0.15, 0.02, y), lerpf(1.40 + 0.12 * pa, 1.50, y), lerpf(0.30 - 0.06 * pa, 0.66, y)), Vector3(s[1] * 0.7, -1, -0.1))
+		_boxer(e, m, mv)
 	elif arme and arme.visible:
 		var g: Array = PRISES[gk]; var bas := not a in ["aim", "aimwalk"]; var lg: bool = g[0]; var p: float = 0.0 if bas else e.get("pit", 0.0)
 		if bas:   # l'arme basse, tenue à deux mains devant soi

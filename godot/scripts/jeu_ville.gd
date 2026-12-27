@@ -514,6 +514,7 @@ func touche(k: int) -> void:
 			elif portiere.sortie: portiere.recharger()
 			elif auto: radio = (radio + 1) % RADIOS.size(); dire(RADIOS[radio][0], "aide")
 		KEY_X: bagarre.frapper()
+		KEY_SPACE: if etat == "pied" and j.esquiver(): sons.jouer("sac", null, -12.0)
 		KEY_H: if not detenu and sorties.mode == "": sorties.encas()
 		KEY_K: if auto: sons.jouer("klaxon", auto.position); vie.effrayer(auto.position, 12.0)
 func ouvrir(k: String, a = null) -> void:

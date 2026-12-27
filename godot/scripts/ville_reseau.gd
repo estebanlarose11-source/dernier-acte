@@ -3,7 +3,7 @@ class_name VilleReseau extends Node3D
 ## ils passent chez lui (« donne ») : on n'agit donc jamais que sur des gens qui sont à soi, et toutes les règles de la rue marchent à plusieurs.
 ## Chacun a sa propre police ; en voiture ensemble, c'est celle du conducteur. Les messages passent par GangReseau (toujours là).
 const MODS := Vie.GENS + ["Police_Male_02", "Police_Female_01", "Police_Male_07", "Security_Male_01", "Security_Female_01", "Construction_Male_02", "Construction_Male_04", "Construction_Female_01", "Construction_Male_07"]
-const AN := ["", "lie", "panic", "phone", "idle", "talk", "ecoute", "boxe", "aim", "crouch", "assis", "assis_bas", "developpe", "tapis", "dribble", "tir", "skate"]
+const AN := ["", "lie", "panic", "phone", "idle", "talk", "ecoute", "boxe", "aim", "crouch", "assis", "assis_bas", "developpe", "tapis", "dribble", "tir", "skate", "filme", "saisie"]
 const VU := 165.0              # jusqu'où on montre ses voitures à un ami
 const VUG := 80.0              # et ses passants
 const OUBLI := 1.4             # secondes sans nouvelles avant d'effacer quelqu'un
@@ -69,7 +69,7 @@ func _oter(id: int) -> void:
 func _moi() -> void:
 	var j: Pieton = jv.j; var p = jv.ici(); if jv.auto == null and jv.passe < 0: p.y = j.y
 	var f := int(j.bas) | int(j.joue) << 1 | int(j.garde > 0) << 2 | int(j.terre > 0) << 3 | int(jv.auto != null) << 4 | int(jv.a_terre) << 5
-	var r := PackedFloat32Array([p.x, p.y, p.z, jv.portiere.yaw if jv.portiere.sortie else (jv.auto.cap if jv.auto else j.cap), j.mv if jv.auto == null and jv.passe < 0 else 0.0, jv.portiere.pitch if jv.portiere.sortie else j.pitch, f, dans(), vie.etoiles, Donnees.ARMES.keys().find(j.arme) + 1 if j.arme else 0, jv.passe, j._coup, j._main])
+	var r := PackedFloat32Array([p.x, p.y, p.z, jv.portiere.yaw if jv.portiere.sortie else (jv.auto.cap if jv.auto else j.cap), j.mv if jv.auto == null and jv.passe < 0 else 0.0, jv.portiere.pitch if jv.portiere.sortie else j.pitch, f, dans(), vie.etoiles, Donnees.ARMES.keys().find(j.arme) + 1 if j.arme else 0, jv.passe, j._coup, j._main | j.geste << 1 | int(j.pare) << 4])
 	if jv.auto: r.append_array(_ligne_auto(jv.auto, 0))
 	for a in Reseau.amis.values(): var q = Reseau.gang.pair_de(a.i); if q: Reseau.gang.moi_ici.rpc_id(q, r)
 	if _tenue != j._mod + "|" + str(j.corps.get_meta("coul", "")): _tenue = j._mod + "|" + str(j.corps.get_meta("coul", "")); dit("tenue", [j.corps.modele, j.corps.get_meta("coul", "")])
@@ -79,7 +79,7 @@ func _ligne_auto(a: Auto, garee: int) -> PackedFloat32Array:
 	return PackedFloat32Array([1, a.num, Auto.CAT.keys().find(a.modele), _teinte(a.coul) if a.repeinte else -1, a.position.x, a.position.y, a.position.z, a.cap, a.vit.x, a.vit.y, a.pneus << 5 | int(a.etat < 0.35) << 9 | int(a.phares) | int(a.sirene) << 1 | int(a.volee) << 2 | garee << 3 | int(a == jv.mienne) << 4])
 func _ligne_gens(q: Dictionary, id: int) -> PackedFloat32Array:
 	var n: Perso = q.n; var e: Dictionary = n.vu; var y: float = q.get("yaw", n.rotation.y)
-	return PackedFloat32Array([2, id, MODS.find(n.modele), n.variante | int(n.gk != "") << 2 | int(e.get("main", 0)) << 3, n.position.x, n.position.y, n.position.z, y, e.get("mv", 0.0), maxi(0, AN.find(str(e.get("an", "")))), e.get("coup", 0.0)])
+	return PackedFloat32Array([2, id, MODS.find(n.modele), n.variante | int(n.gk != "") << 2 | int(e.get("main", 0)) << 3 | int(e.get("geste", 0)) << 4, n.position.x, n.position.y, n.position.z, y, e.get("mv", 0.0), maxi(0, AN.find(str(e.get("an", "")))), e.get("coup", 0.0)])
 ## et ce qui vit autour de moi, 10 fois par seconde, à ceux qui peuvent le voir
 func _rue() -> void:
 	var D := A.keys().filter(func(i): return A[i].dans == -1 and vie.dist(A[i].p) < 420.0); if D.is_empty(): return
@@ -127,7 +127,7 @@ func _recevoir(i: int, r: PackedFloat32Array, k: int) -> void:
 			else: n = Perso.new(MODS[m]); n.set_meta("mod", MODS[m]); n.equiper(null); vie.add_child(n)
 			n.variante = int(r[k + 3]) & 3; if int(r[k + 3]) & 4: n.armer(vie.decor, "xd")
 			Gangs.brassard(n, Gangs.de_id(id)); n.visible = true; n.position = p; e = {"n": n, "id": id, "auto": false, "mod": MODS[m], "yaw": r[k + 7], "fant": true, "terre": 0.0, "flic": "Police" in MODS[m]}; F[id] = e
-		var an: String = AN[clampi(int(r[k + 9]), 0, AN.size() - 1)]; e.merge({"i": i, "p": p, "cap": r[k + 7], "mv": r[k + 8], "an": an, "coup": r[k + 10], "main": int(r[k + 3]) >> 3 & 1, "age": 0.0, "terre": 1.0 if an == "lie" else 0.0}, true)
+		var an: String = AN[clampi(int(r[k + 9]), 0, AN.size() - 1)]; e.merge({"i": i, "p": p, "cap": r[k + 7], "mv": r[k + 8], "an": an, "coup": r[k + 10], "main": int(r[k + 3]) >> 3 & 1, "geste": int(r[k + 3]) >> 4 & 7, "age": 0.0, "terre": 1.0 if an == "lie" else 0.0}, true)
 func _a_moi(id: int) -> bool:   # un message en retard sur ce qui vient de passer chez moi
 	if jv.auto and jv.auto.num == id: return true
 	return vie.gens.any(func(q): return q.id == id) or vie.circ.any(func(c): return c.a.num == id) or jv.laissees.any(func(a): return is_instance_valid(a) and a.num == id)
@@ -139,7 +139,7 @@ func _gens(e: Dictionary, dt: float) -> void:
 	var n: Perso = e.n; var d := Vector3(sin(e.cap), 0, cos(e.cap)) * float(e.mv); if e.age < 0.35: e.p += d * dt
 	var p := n.position + d * dt; p = e.p if p.distance_to(e.p) > 5.0 else p.lerp(e.p, 1 - exp(-dt * 9.0)); e.yaw = lerp_angle(e.yaw, e.cap, 1 - exp(-dt * 10.0)); var l := vie.dist(p); var s := 3 if l > 45 else (2 if l > 24 else 1)
 	if (Engine.get_process_frames() + e.id) % s: n.position = p; return
-	n.vivre({"x": p.x, "y": p.y, "z": p.z, "yaw": e.yaw, "an": e.an, "mv": e.mv, "arme": n.gk, "pit": 0.0, "coup": e.coup, "main": e.main}, dt * s, l > 45)
+	n.vivre({"x": p.x, "y": p.y, "z": p.z, "yaw": e.yaw, "an": e.an, "mv": e.mv, "arme": n.gk, "pit": 0.0, "coup": e.coup, "main": e.main, "geste": e.get("geste", 0)}, dt * s, l > 45)
 ## l'ami lui-même : son corps, son nom, et ses étoiles
 func _corps(i: int, a: Dictionary, dt: float) -> void:
 	var la: bool = a.dans == dans(); var pied: bool = a.f & 16 == 0 and a.bord < 0
@@ -158,7 +158,7 @@ func _corps(i: int, a: Dictionary, dt: float) -> void:
 	if a.get("perche", false): a.perche = false; Portiere.rentrer(c)
 	if not c.visible: return
 	var an := "lie" if a.f & 8 else ("boxe" if a.f & 4 else ("aim" if a.f & 2 else ("crouch" if a.f & 1 and a.mv < 0.2 else ""))); if a.arme: c.armer(jv.armes, a.arme)
-	c.vivre({"x": o.x, "y": o.y, "z": o.z, "yaw": lerp_angle(c.rotation.y, a.yaw, 1 - exp(-dt * 14.0)), "an": an, "mv": a.mv if a.mv > 0.15 else 0.0, "arme": a.arme, "pit": a.pit, "coup": 1.0 - absf(a.coup / 0.36 * 2.0 - 1.0) if a.coup > 0 else 0.0, "main": a.main}, dt, false)
+	c.vivre({"x": o.x, "y": o.y, "z": o.z, "yaw": lerp_angle(c.rotation.y, a.yaw, 1 - exp(-dt * 14.0)), "an": an, "mv": a.mv if a.mv > 0.15 else 0.0, "arme": a.arme, "pit": a.pit, "coup": clampf(1.0 - a.coup / Coups.G[int(a.main) >> 1 & 7][0], 0, 1) if a.coup > 0 else 0.0, "main": int(a.main) & 1, "geste": int(a.main) >> 1 & 7, "pare": float(int(a.main) >> 4 & 1)}, dt, false)
 func _place(i: int, bord: int) -> int:   # deux passagers : le premier devant, l'autre derrière
 	var n := 0
 	for k in A: if k < i and A[k].bord == bord: n += 1

@@ -33,16 +33,17 @@ func adversaire() -> Dictionary:   # celui qu'on montre en haut de l'écran
 
 # ───── tes coups
 func frapper() -> bool:
-	if not libre() or _cd > 0 or jv.parade(): return false
-	_cd = 0.40; cote = 1 - cote; jv.j.boxer(cote); var p := D.moi(); var f: Vector3 = jv.j.avant(); var b := {}; var m := PORTEE + 0.25
+	if not libre() or _cd > 0 or jv.parade() or jv.j.esq > 0: return false
+	var c: Array = jv.bagarre.lancer(); _cd = Coups.G[c[0]][0] + 0.05; var p := D.moi(); var f: Vector3 = jv.j.avant(); var b := {}; var m: float = Coups.G[c[0]][2] + 0.1
 	for q in D.gars.values() + D.gardes:
-		if q.get("sol", 0.0) > 0 or not q.n.visible or absf(q.y - p.y) > 1.0 or D.hs(q): continue
+		if q.get("sol", 0.0) > 0 or q.get("tombe", 0.0) > 0 or not q.n.visible or absf(q.y - p.y) > 1.0 or D.hs(q): continue
 		var d := D.lieu(q) - p; d.y = 0; var e := d.length(); if e < m and (e < 0.5 or f.dot(d / e) > 0.45): m = e; b = q
-	if b.is_empty(): return false
-	_der = 0.0; encaisser(b, FORCE * randf_range(0.85, 1.2) * jv.sorties.poing(), D.moi()); return true
-func encaisser(q: Dictionary, x: float, de: Vector3, contre = null) -> void:
-	q.pv = q.get("pv", D.T.coriace(q.nom) if q.has("nom") else 190.0) - x; q.choc = 1.0; var r := D.lieu(q) - de; r.y = 0; q.recul = r.normalized() * 1.5; q.erase("poste"); jv.sons.jouer("coup", q.n.global_position)
-	if contre == null: jv.hud.secousse = maxf(jv.hud.secousse, 0.18); Empire.stat("coups", 1)
+	if b.is_empty(): jv.sons.jouer("sac", null, -16.0); return false
+	_der = 0.0; Coups.anticiper(b, D.T.cran(b.nom) if b.has("nom") else 0.7); jv.bagarre.plus_tard(c[0], func(): if is_instance_valid(b.n) and b.get("sol", 0.0) <= 0 and D.lieu(b).distance_to(D.moi()) < Coups.G[c[0]][2] + 0.7: encaisser(b, FORCE * c[2], D.moi(), null, c[0], c[1])); return true
+func encaisser(q: Dictionary, x: float, de: Vector3, contre = null, g := 0, main := 0) -> void:
+	var r := D.lieu(q) - de; r.y = 0; var k := Coups.recoit(q, g, main, r.normalized()); q.pv = q.get("pv", D.T.coriace(q.nom) if q.has("nom") else 190.0) - x * k; q.erase("poste")
+	if contre != null: jv.sons.jouer("coup", q.n.global_position, -4.0)
+	else: jv.bagarre.bruit(q.n.global_position, k, g); Empire.stat("coups", 1)
 	if q.pv <= 0: tomber(q, contre); return
 	if q.get("rage", 0.0) > 0:
 		if q.has("nom") and q.pv < 24.0 and D.T.cran(q.nom) < 0.95 and contre == null: ceder(q)
@@ -51,7 +52,7 @@ func encaisser(q: Dictionary, x: float, de: Vector3, contre = null) -> void:
 	if not q.has("nom"): enrager(q); alerter(); return   # un surveillant
 	if D.T.cran(q.nom) > 0.4: enrager(q)
 	else: D.bulle(q, MOTS.peur.pick_random()); q.fuit = 9.0; q.t = 0.0; D.T.P.gars[q.nom].humeur = maxf(0, D.T.P.gars[q.nom].humeur - 0.3)
-	if not jv.V.vu.has("rixe"): jv.V.vu.rixe = 1; jv.hud.conseil("Clic gauche : frapper. Clic droit maintenu : te protéger. Finis vite et éloigne-toi : si les surveillants te prennent, c’est le cachot.", 10.0)
+	if not jv.V.vu.has("rixe"): jv.V.vu.rixe = 1; jv.hud.conseil("Clic gauche : enchaîner. Maj + clic : coup de pied. Clic droit : la garde. Espace : esquiver. Finis vite et éloigne-toi : si les surveillants te prennent, c’est le cachot.", 10.0)
 func provoquer(nom: String) -> void:
 	var q: Dictionary = D.gars[nom]; enrager(q); q.cd = 1.2
 	if D.lieu(q).distance_to(D.moi()) > 6.0 or absf(q.y - D.moi().y) > 1.0: var p := D.moi() + jv.j.avant() * 1.9; q.x = p.x; q.y = p.y; q.z = p.z; q.yaw = jv.j.lacet + PI
@@ -95,6 +96,7 @@ func perdu() -> void:
 
 # ───── chaque image
 func pas(dt: float) -> void:
+	jv.bagarre.pas_coups(dt)
 	_cd = maxf(0, _cd - dt); _der += dt; var p := D.moi(); var bat := en_cours()
 	if bat and _der < 30.0 or duel:
 		bruit += dt * (2.2 if _vu(p) else 1.0); if bruit > SIFFLET and not alerte: alerter()
@@ -133,28 +135,24 @@ func vivre(q: Dictionary, dt: float) -> bool:
 		elif duel and _der > 12.0: for z in [duel.a, duel.b]: z.rage = 0.0; z.erase("contre"); z.fuit = 5.0; z.t = 0.0; duel = {}; alerte = false; bruit = 0.0; D.bulle(q, MOTS.garde.pick_random())
 		elif _der < 1.4: enrager(q); q.rage = 8.0; q.cd = 0.3
 		elif _der < 12.0: attraper(q); return true
-		_poser(q, p, dt, "", mv, 0.0); return true
+		_poser(q, p, dt, "", mv); return true
 	if rage <= 0:
-		if q.choc > 0 and q.has("recul"): p = D.glisser(q, q.recul * dt * q.choc); _poser(q, p, dt, "", 0.0, 0.0); return true
+		if q.choc > 0 and q.has("recul"): p = D.glisser(q, q.recul * dt * q.choc); _poser(q, p, dt, "", 0.0); return true
 		if q.has("cercle"):
 			var c = _centre(); if c == null: return false
 			var d: Vector3 = c - p; d.y = 0; var l: float = d.length(); q.yaw = lerp_angle(q.yaw, atan2(d.x, d.z), 1 - exp(-dt * 7)); var mv := 0.0; if l > 3.6: mv = 2.6; p = D.glisser(q, d / l * mv * dt)
 			elif l < 2.5: p = D.glisser(q, -d / l * 1.6 * dt)
-			_poser(q, p, dt, ("talk" if hash(q.nom) % 3 else "tir") if mv == 0 else "", mv, 0.0); return true
+			_poser(q, p, dt, ("talk" if hash(q.nom) % 3 else "tir") if mv == 0 else "", mv); return true
 		return false
-	q.rage = rage - dt; q.cd = q.get("cd", 1.0) - dt; var cible: Vector3 = D.lieu(q.contre) if q.has("contre") else moi; var d := cible - p; d.y = 0; var e := d.length(); var an := "boxe"; var mv := 0.0; var poing := 0.0
+	q.rage = rage - dt; q.cd = q.get("cd", 1.0) - dt; var cible: Vector3 = D.lieu(q.contre) if q.has("contre") else moi; var d := cible - p; d.y = 0; var e := d.length(); var an := "boxe"; var mv := 0.0
 	q.yaw = lerp_angle(q.yaw, atan2(d.x, d.z), 1 - exp(-dt * 9))
-	if q.choc > 0 and q.has("recul"): p = D.glisser(q, q.recul * dt * q.choc)
 	if not q.has("contre") and (e > 14.0 or absf(moi.y - q.y) > 1.2 or Prison.zone(moi) != Prison.zone(p) or not D.T.ouvertes() and absf(moi.z) > 4.1 and not garde): q.rage = 0.0; if not garde: D.T.P.rep = maxf(0, D.T.P.rep - 5); jv.dire("Tu as reculé : ça se sait vite, ici", "bad")
-	if q.get("frappe", 0.0) > 0:
-		q.frappe -= dt; poing = 1.0 - absf(q.frappe / 0.36 * 2.0 - 1.0)
-		if q.frappe <= 0.18 and not q.get("porte", true):
-			q.porte = true; var x := randf_range(13.0, 14.0) if garde else randf_range(6.0, 10.0) * (1.3 if q.has("nom") and D.T.gars(q.nom)[4] == "caïd" else 1.0)
-			if q.has("contre"):
-				if e < PORTEE: encaisser(q.contre, x * 1.6, p, q)
-			elif e < PORTEE and jv.j.terre <= 0: jv.blesser(x * (0.2 if jv.parade() else 1.0))
-	elif e > 1.15 and q.choc <= 0: mv = 4.2 if e > 3.0 else 2.4; p = D.glisser(q, d / e * minf(mv * dt, e - 1.05))
-	elif q.cd <= 0 and q.choc <= 0: q.cd = randf_range(0.8, 1.6) * (1.3 if garde else 1.0); q.frappe = 0.36; q.porte = false; q.main = 1 - int(q.get("main", 0))
-	_poser(q, p, dt, an, mv, poing); return true
-func _poser(q: Dictionary, p: Vector3, dt: float, an: String, mv: float, poing: float) -> void:
-	q.x = p.x; q.z = p.z; q.n.vivre({"x": q.x, "y": q.y, "z": q.z, "yaw": q.yaw, "an": an, "mv": mv, "coup": poing, "main": q.get("main", 0), "choc": q.get("choc", 0.0)}, dt, false)
+	var libre_ := true; if not q.has("contre"): for z in D.gars.values() + D.gardes: if not is_same(z, q) and not z.has("contre") and z.get("frappe", 0.0) > 0 and z.get("rage", 0.0) > 0: libre_ = false
+	var r := Coups.penser(q, d, dt, libre_, [Coups.MATRAQUE] if garde else [Coups.DIRECT, Coups.DIRECT, Coups.CROCHET, Coups.CROCHET, Coups.UPPERCUT, Coups.PIED], 1.2 if garde else 1.0); p = D.glisser(q, r.v); mv = r.mv; an = r.an
+	if r.touche:
+		var x := randf_range(10.5, 11.5) if garde else randf_range(6.5, 10.0) * (1.25 if D.T.gars(q.nom)[4] == "caïd" else 1.0)
+		if q.has("contre"): Coups.anticiper(q.contre, D.T.cran(q.contre.nom)); encaisser(q.contre, x * 1.6 * Coups.G[q.geste][3], p, q, q.geste, q.main)
+		else: Coups.toi(jv, q, x)
+	_poser(q, p, dt, an, mv); return true
+func _poser(q: Dictionary, p: Vector3, dt: float, an: String, mv: float) -> void:
+	q.x = p.x; q.z = p.z; q.n.vivre(Coups.pose(q, {"x": q.x, "y": q.y, "z": q.z, "yaw": q.yaw, "an": an, "mv": mv}), dt, false)

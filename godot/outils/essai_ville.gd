@@ -38,7 +38,7 @@ func _ready() -> void:
 	else: await _essai()
 	get_tree().quit(1 if rate else 0)
 func _essai() -> void:
-	for q in [["rue", _marche], ["police", _police], ["prison", _prison], ["taule", _taule], ["vols", _vols], ["debut", _debut], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans]]:
+	for q in [["rue", _marche], ["police", _police], ["prison", _prison], ["taule", _taule], ["combat", _combat], ["vols", _vols], ["debut", _debut], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans]]:
 		if part in ["", q[0]]: seed(5); await neuf({"ou": "planque", "V": {"heure": 15.0}}); await q[1].call()
 	print("BILAN ville : %d bons, %d ratés" % [bon, rate])
 func _marche() -> void:
@@ -305,6 +305,29 @@ func _devant(cran: float) -> Dictionary:   # un passant tout seul, juste devant 
 	var q: Dictionary = jv.vie.gens[0]
 	for z in jv.vie.gens.duplicate(): if not is_same(z, q): jv.vie._ranger(z)
 	q.erase("pose"); q.cran = cran; q.fuit = 0.0; q.v = 0.0; q.yaw = jv.j.lacet; q.n.position = jv.j.position + jv.j.avant() * 1.1; q.stop = 0.0; jv.vie.dens = 0.0; return q
+## les coups, la garde, l'esquive, les policiers à la matraque
+func _combat() -> void:
+	var B := jv.bagarre; var q := _devant(0.95); jv.vie.calmer(); jv.V.gilet = 0.0; var remet := func(): jv.V.sante = 100.0; jv.j.terre = 0.0; jv.j.secoue = 0.0
+	var devant := func(): q.n.position = jv.j.position + jv.j.avant() * 1.2; q.yaw = jv.j.lacet + PI
+	B.enrager(q); q.cd = 30.0; q.pv = 1000.0; var L := []
+	for i in 4: devant.call(); q.pare_t = 0.0; jv.j.souffle = 1.0; B.frapper(); L.append(jv.j.geste); await att(0.62)
+	v(L == [Coups.DIRECT, Coups.DIRECT, Coups.CROCHET, Coups.UPPERCUT], "un enchaînement : direct, direct, crochet, uppercut"); v(q.pv < 940.0, "les coups portent : %d" % int(1000 - q.pv))
+	q.secoue = 95.0; q.pare_t = 0.0; Coups.recoit(q, Coups.CROCHET, 0, Vector3.FORWARD); v(q.etourdi > 1.0, "trop de coups : il est sonné"); devant.call(); await att(0.3); devant.call(); B.pied_ = true; B._cd = 0.0; B.frapper(); await att(0.45); B.pied_ = false; v(q.get("tombe", 0.0) > 0, "coup de pied sur un homme sonné : il tombe"); await att(2.8); v(q.get("tombe", 0.0) <= 0 and q.rage > 0, "il se relève et revient")
+	q.pare_t = 0.4; v(Coups.recoit(q, Coups.DIRECT, 0, Vector3.FORWARD) < 0.5 and Coups.recoit(q, Coups.PIED, 0, Vector3.FORWARD) >= 1.0, "sa garde arrête le poing, pas le pied")
+	q.choc = 0.0; q.etourdi = 0.0; q.geste = 0; remet.call(); jv.j.pare_t = 0.1; jv.pare_ = true; Coups.toi(jv, q, 10.0); v(jv.V.sante >= 99.9 and q.etourdi > 1.0, "garde au dernier moment : contre"); q.etourdi = 0.0; jv.j.pare_t = 1.0; Coups.toi(jv, q, 10.0); v(jv.V.sante > 96 and jv.V.sante < 100, "garde tenue : presque rien"); jv.pare_ = false
+	remet.call(); jv.j.souffle = 1.0; jv.j._repos = 0.0; var p0: Vector3 = jv.j.position; jv.touche(KEY_SPACE); Coups.toi(jv, q, 10.0); v(jv.V.sante >= 99.9 and jv.j.elan > 0, "esquive : rien ne touche"); await att(0.5); v(jv.j.position.distance_to(p0) > 0.6, "un pas vif : %.1f m" % jv.j.position.distance_to(p0))
+	for i in 12: remet.call() if i == 0 else null; jv.j.secoue += 0; Coups.toi(jv, q, 10.0); jv.V.sante = maxf(jv.V.sante, 60.0)
+	v(jv.j.terre > 0, "trop de coups d’affilée : tu tombes"); remet.call(); B.adversaire()
+	# les policiers
+	q.rage = 0.0; jv.vie._ranger(q); jv.V.sante = 100.0; jv.j.poser(jv.j.position, jv.j.lacet); jv.vie.chercher(2); var t := 0.0
+	while jv.vie.agents.is_empty() and t < 40.0: remet.call(); await att(0.25); t += 0.25
+	v(jv.vie.agents.size() > 0, "un policier descend"); if jv.vie.agents.is_empty(): return
+	for z in jv.vie.agents.slice(1): z.n.queue_free(); jv.vie.agents.erase(z)
+	var a: Dictionary = jv.vie.agents[0]; a.f.agents = 2; a.n.position = jv.j.position + jv.j.avant() * 1.2; jv.vie.prise = 0.6; B._cd = 0.0; a.pare_t = 0.0; jv.vie.vus = true; B.frapper(); await att(0.3); v(a.corps > 0 and jv.vie.prise < 0.4, "se débattre : sa prise lâche (%.2f), il sort la matraque" % jv.vie.prise)
+	var s0: float = 100.0; jv.V.sante = 100.0; t = 0.0; while jv.V.sante > 97.0 and t < 9.0: a.corps = 9.0; a.pv = 100.0; jv.vie.prise = 0.0; await att(0.2); t += 0.2
+	v(jv.V.sante < s0 and int(a.get("geste", -1)) in [Coups.MATRAQUE, Coups.PIED], "il frappe : santé %d après %.1f s" % [int(jv.V.sante), t])
+	remet.call(); a.corps = 9.0; jv.j.terre = 6.0; jv.vie.prise = 0.0; t = 0.0; while jv.menu.id != "arrete" and t < 8.0: jv.j.terre = 3.0; a.n.position = jv.j.position + Vector3(0.9, 0, 0); await att(0.2); t += 0.2
+	v(jv.menu.id == "arrete", "à terre : il te menotte")
 func _passants() -> void:
 	await att(2.5); var t0 := Time.get_ticks_usec(); for i in 60: jv.vie.pas(0.016)
 	print("ESSAI durée d’une image de rue : %.2f ms, %d passants, dont %d à moins de 40 m" % [(Time.get_ticks_usec() - t0) / 60000.0, jv.vie.gens.size(), jv.vie.gens.filter(func(q): return jv.vie.dist(q.n.position) < 40.0).size()]); v(jv.vie.gens.size() >= 16, "%d passants dans la rue, dont %d arrêtés" % [jv.vie.gens.size(), jv.vie.gens.filter(func(q): return q.has("pose")).size()]); v(jv.mienne != null and jv.mienne.modele == "twingo2" and jv.mienne.position.distance_to(jv.j.position) < 45.0 and jv.V.garage[0].m == "twingo2", "la Twingo 2 attend devant la planque"); jv.vie.calmer()
@@ -459,7 +482,7 @@ func _immo() -> void:
 func _bandes() -> void:
 	var G := jv.gangs; var V: Dictionary = jv.V; var C: Dictionary = Campagne.C; C.xp = 1600.0; C.argent = 90000.0; jv.vie.dens = 0.0; var o := jv.point("canal"); v(Bandes.tient("canal") and Bandes.de("canal") == "loups", "le canal est aux Loups"); v(not Bandes.tient("peupliers"), "les Peupliers à personne")
 	jv.poser(o + Vector3(0, 0, 9.0), PI); await att(1.6); var n := G.miens("coin", "canal").size(); v(n == Bandes.combien("canal"), "%d hommes sur le coin" % n); v(G.miens("coin", "canal").all(func(q): return q.n.get_meta("clan") == "loups"), "ils portent leur couleur")
-	var q: Dictionary = G.miens("coin", "canal")[0]; jv.j.poser(q.n.position + Vector3(0, 0, 1.6), PI); await att(0.3); v(await faire("clan") and jv.menu.id == "clan" and jv.menu.racine.get_child_count() >= 3, "leur parler"); jv.fermer()
+	var q: Dictionary = G.miens("coin", "canal")[0]; jv.j.poser(q.n.position + Vector3(0, 0, 1.6), PI); await att(0.3); v(await faire("clan") and jv.menu.id == "clan" and jv.menu._touches.size() >= 3, "leur parler"); jv.fermer()
 	V.sac = {"herbe": {"g": 90.0, "pur": 0.7}}; for i in 5: G.vendu("canal")
 	await att(0.3); v(G.miens("coin", "canal").all(func(z): return z.get("rage", 0.0) > 0), "vendre chez eux les énerve"); v(jv.objectif()[1].begins_with("Bats-toi"), "le jeu le dit")
 	V.sante = 100.0; V.gilet = 0.0; await att(5.0); v(V.sante < 99.0 or jv.j.terre > 0, "ils frappent : santé %d" % int(V.sante)); var h0: float = Bandes.etat("loups").haine
@@ -567,7 +590,7 @@ func _vue(n: String) -> void:
 	match n:
 		"rue": x.ou = "bijouterie"
 		"film0", "film1", "film2", "film3", "film4", "film5", "film6", "film7": x.ou = "b_studio"; x.sortie = true; x.V.heure = 8.6
-		"volant", "police", "poursuite", "vitesse", "nuit", "blinde", "blindear", "blindepris", "ronde", "observer", "atelier", "cartechaude", "twingo", "foule", "bagarre", "poings", "skate", "tir", "coin_bande", "coin_feu", "attaque", "suivi", "rdv", "clan", "cartel", "protege", "drive", "drivevise", "riposte", "crevee": x.ou = "planque"
+		"volant", "police", "poursuite", "vitesse", "nuit", "blinde", "blindear", "blindepris", "ronde", "observer", "atelier", "cartechaude", "twingo", "foule", "bagarre", "poings", "gestes", "gestes2", "skate", "tir", "coin_bande", "coin_feu", "attaque", "suivi", "rdv", "clan", "cartel", "protege", "drive", "drivevise", "riposte", "crevee": x.ou = "planque"
 		"port", "garde", "cargo": x.ou = "port"; x.V.heure = 23.6 if n == "garde" else 16.5
 		"repas", "coupe", "banc", "sac": x.ou = {"repas": "kebab", "coupe": "c_salon"}.get(n, "sport")
 		"vente", "agence", "pancarte": x.ou = "b_deux"
@@ -669,6 +692,12 @@ func _vue(n: String) -> void:
 			for q in jv.vie.gens.duplicate(): jv.vie._ranger(q)
 			jv.vie.t = 0.0; for i in 7: jv.vie._peupler()
 			await att(1.0)
+		"gestes", "gestes2":   # chaque geste de combat, figé, vu de côté
+			jv.vie.dens = 0.0; jv.hud.affiche = false; for q in jv.vie.gens.duplicate(): jv.vie._ranger(q)
+			jv.poser(jv.j.position + jv.j.avant() * 0.3 + Vector3(jv.j.avant().z, 0, -jv.j.avant().x) * 9.0, jv.j.lacet + PI / 2); var o: Vector3 = jv.j.position + jv.j.avant() * 4.6; var f: Vector3 = jv.j.avant(); var r := Vector3(-f.z, 0, f.x); var P: Array = [{}, {"coup": 0.43, "geste": 0}, {"coup": 0.26, "geste": 1, "main": 0}, {"coup": 0.46, "geste": 1, "main": 0}, {"coup": 0.28, "geste": 2, "main": 1}, {"coup": 0.49, "geste": 2, "main": 1}] if n == "gestes" else [{"coup": 0.46, "geste": 3, "main": 1}, {"coup": 0.2, "geste": 4, "main": 1}, {"coup": 0.49, "geste": 4, "main": 1}, {"pare": 1.0}, {"choc": 0.9, "ou": 0}, {"choc": 0.9, "ou": 1}, {"sonne": 1.0}]
+			for i in P.size():
+				var z := Perso.new("Police_Male_02" if P[i].get("geste", 0) == 4 else ["Male_Adult_05", "Male_Adult_01", "Sports_Male_02"][i % 3]); add_child(z); z.equiper(null); var w := o + r * (i - (P.size() - 1) / 2.0) * 1.25; var e: Dictionary = {"x": w.x, "y": Ville.sol(w.x, w.z), "z": w.z, "yaw": jv.j.lacet + PI / 2 + 0.5, "an": "boxe", "mv": 0.0}; e.merge(P[i]); for k in 4: z.vivre(e, 0.03, false)
+			jv.j.corps.visible = false; jv.j.tiers = false; jv.j.pitch = -0.16
 		"bagarre", "poings":
 			jv.poser(jv.j.position + jv.j.avant() * 0.3 + Vector3(jv.j.avant().z, 0, -jv.j.avant().x) * 9.0, jv.j.lacet + PI / 2); var q := _devant(0.95); q.yaw = jv.j.lacet + PI; q.n.position = jv.j.position + jv.j.avant() * 1.35; jv.vie.dens = 1.0; await att(1.2); jv.j.tiers = n == "bagarre"; _fige_bagarre = q
 		"coin_bande", "clan":
@@ -713,7 +742,7 @@ func _vue(n: String) -> void:
 		"point": jv.V.points.halles.equipe = 2; jv.V.points.halles.stock = {"herbe": {"g": 120.0, "pur": 0.6}}; jv.V.points.halles.caisse = 840.0; jv.ouvrir("point", "halles")
 		"arrete": jv.ouvrir("arrete", 2)
 	print("CAPTURE prépare ", Time.get_ticks_msec()); await att(1.5); jv.hud.activite(20.0); await att(0.8)
-	if n == "rixe": var q: Dictionary = jv.detenu.gars["Igor"]; q.x = jv.j.position.x - jv.piece.o.x + 0.25; q.z = jv.j.position.z - jv.piece.o.z - 1.15; q.cd = 30.0; jv.j.lacet = 2.95; jv.detenu.rixe._cd = 0.0; jv.detenu.rixe.cote = 0; jv.detenu.rixe.frapper(); jv.j._coup = 0.2; jv.j.lacet = 3.75; q.choc = 0.7
-	if _fige_bagarre: var q := _fige_bagarre; jv.vie.calmer(); jv.bagarre.enrager(q); await att(0.1); q.n.position = jv.j.position + jv.j.avant() * 1.3; jv.j.lacet = atan2(q.n.position.x - jv.j.position.x, q.n.position.z - jv.j.position.z); jv.j.cap = jv.j.lacet; jv.j.terre = 0.0; q.cd = 9.0; jv.bagarre._cd = 0.0; jv.bagarre.cote = 0; jv.bagarre.frapper(); jv.j.lacet += 0.85 if jv.j.tiers else 0.0; jv.j._coup = 0.2; q.choc = 0.8
+	if n == "rixe": var q: Dictionary = jv.detenu.gars["Igor"]; q.x = jv.j.position.x - jv.piece.o.x + 0.25; q.z = jv.j.position.z - jv.piece.o.z - 1.15; q.cd = 30.0; jv.j.lacet = 2.95; jv.detenu.rixe._cd = 0.0; jv.detenu.rixe.cote = 0; jv.bagarre.pied_ = true; jv.detenu.rixe.frapper(); jv.bagarre.pied_ = false; jv.bagarre._file.clear(); q.ou = 1; jv.j._coup = 0.31; jv.j.lacet = 3.75; q.choc = 0.7
+	if _fige_bagarre: var q := _fige_bagarre; jv.vie.calmer(); jv.bagarre.enrager(q); await att(0.1); q.n.position = jv.j.position + jv.j.avant() * 1.3; jv.j.lacet = atan2(q.n.position.x - jv.j.position.x, q.n.position.z - jv.j.position.z); jv.j.cap = jv.j.lacet; jv.j.terre = 0.0; q.cd = 9.0; jv.bagarre._cd = 0.0; jv.bagarre.cote = 0; jv.bagarre._n = 2; jv.bagarre._nT = 1.0; jv.bagarre.frapper(); jv.bagarre._file.clear(); q.ou = 0; q.sens = -1.0; jv.j.souffle = 0.8; jv.j.lacet += 0.85 if jv.j.tiers else 0.0; jv.j._coup = 0.235; q.choc = 0.8
 	RenderingServer.render_loop_enabled = true; for i in (5 if jv.piece else 3): await RenderingServer.frame_post_draw; pass
 	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dos, n]); print("CAPTURE ", n, " dessins ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
