@@ -19,6 +19,8 @@ F : monter en voiture, forcer une portière, descendre
 Sans arme : Clic gauche : frapper      E près de quelqu'un : lui parler, l'embrouiller, ou lui faire les poches dans son dos
 1, 2, 3 : sortir ou ranger une arme      Clic droit : viser      Clic gauche : tirer      R : recharger
 T : téléphone      M : carte      V : changer de vue      C : s'accroupir      Échap : menu
+Bandes rivales (brassard de couleur) : E pour parler, payer la paix, racheter leur coin, ou te battre. Si l'un de tes coins est attaqué, tu as deux heures.
+Cartel : T, « Le cartel et les bandes ». Tu charges le Duster devant la planque et tu le conduis au rendez-vous.
 H : manger ce que tu as acheté à emporter
 Braquage avec des otages : attache-les (E). S'ils sont au moins deux, la police encercle sans entrer.
    T : parler à la capitaine. E sur un otage attaché : l'emmener devant toi. Tension à 100 : ils entrent.

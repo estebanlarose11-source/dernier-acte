@@ -160,6 +160,7 @@ func _ronde() -> void:
 	var q: Dictionary = gens[-1]; var p: Vector3 = q.n.position; _ranger(q)
 	for i in 2:
 		var n := Perso.new(["Police_Male_02", "Police_Female_01"][i]); n.equiper(null); add_child(n); n.position = p + Vector3(0.45 - i * 0.9, 0, 0.45 - i * 0.9); var r := q.duplicate(); r.n = n; r.v = 1.25; r.dec = 0.45 - i * 0.9; r.ronde = true; r.erase("pose"); r.mains = 0.0; r.id = neuf(); gens.append(r)
+var gangs: Gangs                       # les bandes rivales
 var sorties: Sorties                   # ceux du port et du terrain de basket
 var controle := {}                     # {q, t} : un agent te demande de t'arrêter
 func _surveiller(q: Dictionary, dt: float) -> bool:   # vrai : il s'occupe du joueur
@@ -176,7 +177,7 @@ func _surveiller(q: Dictionary, dt: float) -> bool:   # vrai : il s'occupe du jo
 		for r in gens.filter(func(x): return x.has("ronde")): r.vu = true
 	return true
 func _ranger(q: Dictionary) -> void:
-	if q.has("ronde") or q.has("poste"): gens.erase(q); q.n.queue_free(); return
+	if q.has("ronde") or q.has("poste") or q.has("clan"): gens.erase(q); q.n.queue_free(); return
 	gens.erase(q); var bu = q.n.get_node_or_null("bulle"); if bu: bu.visible = false
 	q.n.chute = 0.0; q.n.visible = false; _pool.append(q.n)
 func _marcher(q: Dictionary, dt: float) -> void:
@@ -186,6 +187,7 @@ func _marcher(q: Dictionary, dt: float) -> void:
 		if etoiles: _renfort(q); return
 		if _surveiller(q, dt): return
 		q.fuit = 0.0
+	if q.has("clan") and gangs and gangs.vivre(q, dt): return
 	if q.terre <= 0 and q.get("mains", 0.0) <= 0 and bagarre and bagarre.vivre(q, dt): return
 	if q.has("poste") and q.terre <= 0 and q.get("mains", 0.0) <= 0 and sorties and sorties.poste(q, dt): return
 	if q.get("mains", 0.0) > 0:   # braqué : il ne bouge plus, les mains en l'air
@@ -260,7 +262,7 @@ func _police(dt: float) -> void:
 	if vus: cache = 0.0
 	else: cache += dt
 	if cache > temps_fuite(): var n := etoiles; calmer(); evt.emit("perdu", n); return
-	var tient := agents.any(func(q): return dist(q.n.position) < 2.0) and not arme and (not auto or auto.vit.length() < 2.5); prise = clampf(prise + (dt / 1.7 if tient else -dt * 0.6), 0, 1); if prise >= 1.0: prise = 0.0; evt.emit("arrete", etoiles)
+	var tient := agents.any(func(q): return dist(q.n.position) < 2.6) and not arme and (not auto or auto.vit.length() < 2.5); prise = clampf(prise + (dt / 1.7 if tient else -dt * 0.6), 0, 1); if prise >= 1.0: prise = 0.0; evt.emit("arrete", etoiles)
 func _arriver() -> void:
 	var a := Auto.new("police"); add_child(a); a.lisse = 1.25; var f := {"a": a, "bloc": 0.0, "rec": 0.0, "perdu": 0.0, "agents": 0}; flics.append(f); _placer(f); evt.emit("sirene", a.position)
 func _placer(f: Dictionary) -> void:   # au bout d'une rue, hors de vue

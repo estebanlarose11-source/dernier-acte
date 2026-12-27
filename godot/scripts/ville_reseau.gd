@@ -62,7 +62,7 @@ func _partir(i: int) -> void:
 	if ami(i).has("lieu") and ami(i).lieu == "ville": ami(i).lieu = "planque"
 func _oter(id: int) -> void:
 	var e: Dictionary = F[id]; F.erase(id); if not is_instance_valid(e.n): return
-	if e.auto or not str(e.mod) in Vie.GENS: e.n.queue_free()
+	if e.auto or not str(e.mod) in Vie.GENS or e.n.has_meta("clan"): e.n.queue_free()
 	else: e.n.visible = false; e.n.chute = 0.0; vie._pool.append(e.n)
 
 # ───── envoyer : où je suis, 20 fois par seconde
@@ -86,6 +86,7 @@ func _rue() -> void:
 	var C := []; var P := []
 	for c in vie.circ: if not c.has("plan"): C.append([c.a.position, _ligne_auto(c.a, 0)])
 	for f in vie.flics: C.append([f.a.position, _ligne_auto(f.a, 0)])
+	for a in jv.gangs.voitures(): C.append([a.position, _ligne_auto(a, 0)])
 	for a in jv.laissees + [jv.mienne]: if is_instance_valid(a) and a and a != jv.auto: C.append([a.position, _ligne_auto(a, 1)])
 	for q in vie.gens + vie.agents + vie.tombes + jv.clients:
 		if not q.has("id"): q.id = vie.neuf()
@@ -123,7 +124,7 @@ func _recevoir(i: int, r: PackedFloat32Array, k: int) -> void:
 			if n: vie._pool.erase(n)
 			else: n = Perso.new(MODS[m]); n.set_meta("mod", MODS[m]); n.equiper(null); vie.add_child(n)
 			n.variante = int(r[k + 3]) & 3; if int(r[k + 3]) & 4: n.armer(vie.decor, "xd")
-			n.visible = true; n.position = p; e = {"n": n, "id": id, "auto": false, "mod": MODS[m], "yaw": r[k + 7], "fant": true, "terre": 0.0, "flic": "Police" in MODS[m]}; F[id] = e
+			Gangs.brassard(n, Gangs.de_id(id)); n.visible = true; n.position = p; e = {"n": n, "id": id, "auto": false, "mod": MODS[m], "yaw": r[k + 7], "fant": true, "terre": 0.0, "flic": "Police" in MODS[m]}; F[id] = e
 		var an: String = AN[clampi(int(r[k + 9]), 0, AN.size() - 1)]; e.merge({"i": i, "p": p, "cap": r[k + 7], "mv": r[k + 8], "an": an, "coup": r[k + 10], "main": int(r[k + 3]) >> 3 & 1, "age": 0.0, "terre": 1.0 if an == "lie" else 0.0}, true)
 func _a_moi(id: int) -> bool:   # un message en retard sur ce qui vient de passer chez moi
 	if jv.auto and jv.auto.num == id: return true
@@ -206,9 +207,11 @@ func recu(i: int, n: String, a: Array) -> void:
 			var q: Dictionary = a[3]; var id := int(a[0]); if not a[1] in MODS: return
 			var p: Perso = null; if F.has(id): p = F[id].n; F.erase(id)
 			if not is_instance_valid(p) or p == null: p = Perso.new(a[1]); p.set_meta("mod", a[1]); p.equiper(null); vie.add_child(p); p.position = a[2]
-			q.n = p; q.id = id; p.visible = true; vie.gens.append(q)
+			q.n = p; q.id = id; p.visible = true; vie.gens.append(q); if q.has("clan"): jv.gangs.habiller(q)
 		"circ": if not _a_moi(int(a[0])): var c: Dictionary = a[2]; c.a = _auto_recue(int(a[0]), a[1]); if c.a: vie.circ.append(c)
 		"laissee": if not _a_moi(int(a[0])): var z := _auto_recue(int(a[0]), a[1]); if z: jv.laissees.append(z)
+		"clan_hs": jv.gangs._hs[str(a[0])] = true
+		"poing": for q in vie.gens: if q.id == int(a[0]) and A.has(i): jv.bagarre.encaisser(q, clampf(float(a[1]), 0, 200)); break
 		"place": var k := int(a[0]); vie.parties[k] = true; if vie.garees.has(k): var g = vie.garees[k]; vie.garees.erase(k); if is_instance_valid(g) and g != jv.auto and not g.volee: g.queue_free()
 		"tir": _tir(i, a)
 		"touche": _touche(i, int(a[0]), clampf(float(a[1]), 0, 400))

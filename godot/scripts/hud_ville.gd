@@ -80,6 +80,9 @@ func _draw() -> void:
 	if jv.gps != null and jv.piece == null: _repere(jv.gps, "%d m" % int(jv.ici().distance_to(jv.gps)), Hud.OR); if jv.ici().distance_to(jv.gps) < 12: jv.gps = null
 	if jv.piece == null: for k in jv.ville.lieux: if CarteVille.ICONES.has(k): var p: Vector3 = jv.ville.lieux[k].porte; if p.distance_to(jv.ici()) < 70: _repere(p + Vector3.UP * 2.6, CarteVille.nom(k), Color(CarteVille.ICONES[k][1]))
 	if jv.piece == null: for k in Empire.POINTS: if jv.point(k).distance_to(jv.ici()) < 70: _repere(jv.point(k) + Vector3.UP * 2.3, Empire.POINTS[k].n, SALE.lightened(0.2))
+	if jv.piece == null:
+		for q in jv.gangs.reperes(): _repere(q[0] + Vector3.UP * (2.9 if q[3] == "!" else 0.0), q[1], q[2])
+		for q in jv.vie.gens: if q.has("clan") and not q.clan.hs and jv.vie.dist(q.n.position) < 40.0: _repere(q.n.position + Vector3.UP * 2.12, "", Color("ff3a2a") if q.get("rage", 0.0) > 0 else Color(Bandes.GANGS[q.clan.g].coul))
 	if jv.detenu: for q in jv.detenu.reperes(): _repere(q[0], q[1], q[2])
 
 # ───── en haut à droite : l'argent, la marchandise, le quartier

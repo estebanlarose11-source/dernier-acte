@@ -54,7 +54,7 @@ static func modeles(m: String) -> Dictionary:
 	for n: MeshInstance3D in s.find_children("*", "MeshInstance3D", true, false):
 		var me := n.mesh
 		for k in me.get_surface_count():
-			var nom := str(me.surface_get_material(k).resource_name).get_slice(".", 0); var a := ShaderMaterial.new(); a.shader = load("res://shaders/auto.gdshader"); a.set_shader_parameter("base", Vector3(b.r, b.g, b.b)); a.set_shader_parameter("imagee", nom != "plat"); a.set_shader_parameter("decoupe", J.jantes != "")
+			var nom := str(me.surface_get_material(k).resource_name).get_slice(".", 0); var a := ShaderMaterial.new(); a.shader = load("res://shaders/auto.gdshader"); a.set_shader_parameter("base", Vector3(b.r, b.g, b.b)); a.set_shader_parameter("imagee", nom != "plat"); a.set_shader_parameter("decoupe", J.jantes != ""); a.set_shader_parameter("tout", m == "duster")
 			if nom != "plat": a.set_shader_parameter("image", load("res://assets/ville/autos/%s.webp" % nom))
 			me.surface_set_material(k, a)
 		o[str(n.name)] = me; o[str(n.name) + "_p"] = n.position

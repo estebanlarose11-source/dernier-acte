@@ -75,9 +75,40 @@ func _telephone() -> void:
 	if Empire.chaleur(qq) >= 10:
 		b = _boite(v); _txt(b, "Le commissaire Vasseur", 25, Hud.T2, Hud.OR); _txt(b, ("%s : la police y tourne à %d sur 100. Contre une enveloppe, il envoie ses hommes ailleurs, une fois par jour." % [qq, int(Empire.chaleur(qq))]) if Progression.acces("commissaire") else Progression.manque("commissaire"), 21, null, Color(Hud.IVOIRE, 0.88), L - 70)
 		if Progression.acces("commissaire"): _achat(_ligne(b), "Déjà vu aujourd’hui" if V.arrose == V.jour else "Donner l’enveloppe", Empire.prix_silence(qq), Empire.acheter_silence.bind(qq), V.arrose != V.jour)
+	b = _boite(v); var hg := _ligne(b); var cg := VBoxContainer.new(); _etire(cg); hg.add_child(cg); _txt(cg, "Le cartel et les bandes", 25, Hud.T2, Hud.OR); var fach := Bandes.GANGS.keys().filter(func(g): return Bandes.etat(g).haine >= Bandes.CHERCHE and not Bandes.treve(g)); _txt(cg, "%s te cherchent." % " et ".join(fach.map(func(g): return Bandes.GANGS[g].n)) if fach else "Vendre en gros, et savoir qui tient quoi.", 20, null, Color(Hud.IVOIRE, 0.75), 520); _b(hg, "Voir", func(): ouvrir("cartel"))
 	b = _boite(v); _txt(b, "Le fourgon blindé Valgarde", 25, Hud.T2, Hud.OR); for t in jv.fourgon.resume(): _txt(b, t, 21, null, Color(Hud.IVOIRE, 0.88), L - 70)
 	if V.fourn.ouvert: b = _boite(v); _txt(b, "Le contact du club", 25, Hud.T2, Hud.OR); _txt(b, "Cocaïne très pure, livrée à la planque. Encore %d g aujourd’hui." % int(Empire.fourn_reste()), 21); h = _ligne(b); for q in [25.0, 50.0, 150.0]: _achat(h, "%d g" % int(q), q * Empire.FOURN[1], func(): return Empire.acheter_fourn(q), Empire.fourn_reste() >= q)
 	if V.vip: b = _boite(v, Color(Hud.OR, 0.1)); _txt(b, "Contrat VIP : %s" % V.vip.qui, 25, Hud.T2, Hud.OR); _txt(b, "%d %s de %s, %s au moins, avant 5 h. Il paie %s." % [int(V.vip.g), Empire.DROGUES[V.vip.d].u, Empire.DROGUES[V.vip.d].n.to_lower(), Empire.qualite(V.vip.pur), Campagne.eur(V.vip.prix)], 21, null, Hud.IVOIRE, L - 70); var pv = jv.point(V.vip.ou); _b(b, "Livrer maintenant" if pv.distance_to(jv.ici()) < 30 else "Me guider jusqu’à lui", _vip.bind(pv))
+## le cartel achète en gros ; en dessous, les trois bandes
+func _cartel() -> void:
+	var V = jv.V; var G := jv.gangs; var v := _page("Le cartel", "Ils achètent tout, d’un coup, moins cher que dans la rue. Tu charges un Duster devant la planque et tu le conduis au rendez-vous."); var b := _boite(v, Color(Hud.OR, 0.08)); _couple(b, "Leur confiance", "+ %d %% sur les prix" % int(V.cartel / 4.0), Hud.OR); _jauge(b, V.cartel / 100.0)
+	if not Progression.acces("cartel"): _txt(b, Progression.manque("cartel"), 21, Hud.T4, Hud.ROUGE.lightened(0.3), L - 70)
+	elif V.convoi != null:
+		var c: Dictionary = V.convoi; _txt(b, "En route : %d %s de %s, %s. Il reste %d h." % [int(c.g), Empire.DROGUES[c.d].u, Empire.DROGUES[c.d].n.to_lower(), Campagne.eur(c.prix), maxi(0, ceili(float(c.get("limite", 0.0)) - Empire.temps()))], 22, null, Hud.IVOIRE, L - 70); var h := _ligne(b)
+		if G.a_moi_convoi(): _b(h, "Me guider au rendez-vous", func(): jv.gps = G.rdv(); jv.fermer())
+		_b(h, "Tout annuler", func(): G.annuler(); mot = "« On n’aime pas attendre pour rien. »"; refaire())
+	elif V.drogue.is_empty(): _txt(b, "Il n’y a rien à vendre à la planque. Rapporte de la marchandise de la campagne.", 21, null, Color(Hud.IVOIRE, 0.8), L - 70)
+	else: for d in V.drogue:
+		var lot: float = Empire.DROGUES[d].caisse; var g: float = floorf(V.drogue[d].g); _txt(b, "%s, %s : %d %s à la planque" % [Empire.DROGUES[d].n, Empire.qualite(V.drogue[d].pur), int(g), Empire.DROGUES[d].u], 22)
+		if g < lot: _txt(b, "Il leur en faut au moins %d." % int(lot), 20, null, Color(Hud.IVOIRE, 0.65)); continue
+		var h := _ligne(b); for q in ([lot, g] if g < lot * 3 else [lot, floorf(g / 2), g]): _b(h, "%d : %s" % [int(q), Campagne.eur(Empire.offre_cartel(d, q))], func(): if G.charger(d, q): jv.sons.jouer("sac"); jv.fermer(); jv.dire("Le Duster est chargé, devant la planque. Cinq heures pour livrer", "or"), jv.auto == null, 21)
+	for g in Bandes.GANGS:
+		var Q: Dictionary = Bandes.GANGS[g]; b = _boite(v); var h := _ligne(b); _etire(_txt(h, Q.n, 26, Hud.T2, Color(Q.coul).lightened(0.25))); _txt(h, Bandes.humeur(g), 21, null, Color(Hud.IVOIRE, 0.85)); var C := Bandes.coins(g); _txt(b, "Chef : %s. %s" % [Q.chef, "Ils tiennent %s." % ", ".join(C.map(func(k): return Empire.POINTS[k].n)) if C else "Ils ne tiennent aucun coin."], 20, null, Color(Hud.IVOIRE, 0.75), L - 70); _jauge(b, Bandes.etat(g).haine / 100.0, Hud.ROUGE)
+## face à une bande : payer, menacer, ou se battre
+func _clan() -> void:
+	var g: String = arg.g; var k: String = arg.k; var Q: Dictionary = Bandes.GANGS[g]; var G := jv.gangs; var coin: bool = arg.r == "coin"; var h: float = Bandes.etat(g).haine; var v := _page(Q.n, "« On ne se connaît pas. Dis vite ce que tu veux. »" if h < 16 else ("« Tu as du culot de venir ici. »" if h < Bandes.CHERCHE else "« Donne-moi une raison de ne pas te sortir d’ici. »")); var b := _boite(v)
+	_couple(b, "Ce qu’ils pensent de toi", Bandes.humeur(g)); _jauge(b, h / 100.0, Hud.ROUGE)
+	b = _boite(v); _txt(b, "La paix, trois jours", 25, Hud.T2, Hud.OR); _txt(b, "Ils n’attaquent plus tes coins et ne te cherchent plus. Tu peux même vendre chez eux.", 21, null, Color(Hud.IVOIRE, 0.8), L - 70); _achat(b, "Payer la trêve", Bandes.prix_treve(g), Bandes.faire_treve.bind(g), not Bandes.treve(g))
+	if coin and Bandes.tient(k): b = _boite(v); _txt(b, "%s, pour de bon" % Empire.POINTS[k].n, 25, Hud.T2, Hud.OR); _txt(b, "Ils s’en vont sans histoire. À toi d’y mettre tes vendeurs.", 21, null, Color(Hud.IVOIRE, 0.8), L - 70); _achat(b, "Racheter le coin", Bandes.prix_coin(k), func(): return _racheter(k))
+	b = _boite(v); _txt(b, "Autrement", 25, Hud.T2, Hud.OR); var l := _ligne(b)
+	if coin: _b(l, "Leur dire de dégager (%d %%)" % int(Bandes.chance_peur(g, G.longue()) * 100), _degager.bind(k), int(Bandes.etat(g).dit) != int(jv.V.jour))
+	_b(l, "Frapper le premier", func(): jv.fermer(); G.colere(arg.r, k))
+	_txt(b, "Une arme longue à la main les impressionne. Si ça tourne mal, ils se battent tous.", 20, null, Color(Hud.IVOIRE, 0.65), L - 70)
+func _racheter(k: String) -> bool:
+	if not Bandes.racheter(k): return false
+	jv.gangs.partir(k); jv.dire("%s est libre" % Empire.POINTS[k].n, "or"); jv.fermer.call_deferred(); return true
+func _degager(k: String) -> void:
+	var x := jv.gangs.intimider(k); jv.fermer(); jv.dire("« C’est bon… On s’en va. »" if x == 1 else "« T’es sérieux, là ? »", "or" if x == 1 else "bad"); if x == 1: jv.sons.jouer("ok")
 func _vip(p: Vector3) -> void:
 	if p.distance_to(jv.ici()) > 30: jv.gps = p; jv.fermer(); return
 	mot = "« %s »" % Empire.livrer_vip(jv.V.sac).mot; refaire()
@@ -97,11 +128,13 @@ func _lieu() -> void:
 	if Campagne.genre(k) == "petit" and k != "bijouterie": _pression(v, q.n)
 func _gerant() -> void: var v := _page((arg.nom as String).capitalize(), "Un petit commerce du quartier. Le gérant te regarde entrer."); _pression(v, arg.nom)
 func _pression(v: Node, n: String) -> void:
-	var r: Dictionary = jv.V.rackets.get(n, {}); var b := _boite(v); _txt(b, "Protection", 26, Hud.T2, Hud.OR); _txt(b, "Tu passes, il paie, chaque jour. Trop de pression, et il finit par appeler la police.", 21, null, Color(Hud.IVOIRE, 0.8), L - 70)
+	var r: Dictionary = jv.V.rackets.get(n, {}); var b := _boite(v); _txt(b, "Protection", 26, Hud.T2, Hud.OR); var tg := Bandes.territoire(jv.ici()); if tg: _txt(b, "Ici, c’est la rue de « %s ». Ils n’aimeront pas." % Bandes.GANGS[tg].n, 21, Hud.T4, Color(Bandes.GANGS[tg].coul).lightened(0.3), L - 70)
+	_txt(b, "Tu passes, il paie, chaque jour. Trop de pression, et il finit par appeler la police.", 21, null, Color(Hud.IVOIRE, 0.8), L - 70)
 	if r: _couple(b, "Il te verse", "%d %% de la recette, environ %s par jour" % [r.pct, Campagne.eur(Empire.rente(n))] if r.pct else "rien", Hud.OR); _couple(b, "Peur", ""); _jauge(b, r.peur / 100.0); _couple(b, "Envie d’appeler la police", ""); _jauge(b, r.flics / 90.0, Hud.ROUGE)
 	var h := _ligne(b); for q in [["Lui parler calmement", 0.2], ["Hausser le ton", 0.6], ["Casser quelque chose", 1.0]]: _b(h, q[0], _presser.bind(n, q[1]))
 func _presser(n: String, f: float) -> void:
-	var z := Empire.pression(n, f); mot = "« %s »" % z.mot; jv.sons.jouer("verre" if f >= 1 else "clic")
+	var z := Empire.pression(n, f); if z.ok: Bandes.racket(n, jv.ici())
+	mot = "« %s »" % z.mot; jv.sons.jouer("verre" if f >= 1 else "clic")
 	if z.police: jv.fermer(); jv.vie.chercher(2); jv.dire(z.mot, "bad")
 	else: refaire()
 

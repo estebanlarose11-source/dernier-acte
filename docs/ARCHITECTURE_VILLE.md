@@ -22,6 +22,8 @@ Les règles (`empire.gd`, `progression.gd`, `taule.gd`, `casse.gd`, `braquage.gd
 | `foyer.gd` | ce qu’on y fait : visiter, entrer, dormir, manger, s’asseoir ; refait la pièce quand un menu ou un ami change quelque chose |
 | `auto.gd`, `pieton.gd` | conduire, marcher |
 | `bagarre.gd` | ce qui se passe avec un passant : parler, embrouiller, poches, coups, colère, appel à la police (appelé par `vie.gd` `_marcher`) |
+| `bandes.gd` | règles des bandes rivales : qui tient quel coin, haine, trêve, attaques, commerces protégés (`ville.gangs`, `ville.attaque`) |
+| `gangs.gd` | les bandes dans la rue : un homme est un passant de `vie.gens` avec la clé `clan` (numéro fixe `ID…`, brassard de couleur) ; voitures qui te cherchent ; Duster du cartel (`van`, `V.convoi`) |
 | `fourgon.gd` | le fourgon blindé : tournée de la semaine, arrêts, convoyeurs, attaque, sacs, balise. Loin du joueur il avance sans être dessiné ; près, c’est une voiture de `vie.circ` avec la clé `plan`. Modèle : `tools/art/fourgon.py` |
 | `armes_ville.gd` | armes à la main dans la rue (les mains viennent de `joueur.gd`) ; ce que touchent les balles : `vie.gd` `tirer` |
 | `detenu.gd`, `prison.gd`, `taule.gd` | jouer en prison, bâtiment, règles |

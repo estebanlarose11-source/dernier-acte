@@ -39,7 +39,7 @@ Messages coupés à l'envoi : fin de « Braquages », branche « Business, Auto 
 | Qualité et coupe, vente lente ou gros coup | ✅ |
 | Points de deal, équipes, stock qui tourne | ✅ |
 | Boîtes de nuit et soirées techno | ✅ |
-| Bandes rivales, cartel, convois | 🟡 règles faites ; convois et représailles à jouer dans la ville |
+| Bandes rivales, cartel, convois | ✅ trois bandes (Loups, Fratrie, Cercle) visibles sur leurs coins, attaques des tiens, voiture qui te cherche, trêve, rachat ; convoi du cartel à conduire, avec embuscade |
 | Appartements de coupe, box | ✅ `immo.gd` : un logement en « atelier de coupe » ou en « cache » (drogue, butin, billets) |
 
 ## 4. Braquages
@@ -69,7 +69,7 @@ Messages coupés à l'envoi : fin de « Braquages », branche « Business, Auto 
 | Point | État |
 |---|---|
 | Argent sale et blanchi, commerces, fisc | ✅ |
-| Racket, représailles | 🟡 règles faites ; scènes dans la ville à faire |
+| Racket, représailles | ✅ sur la rue d’une bande, elle finit par garder la porte du commerce : à chasser pour qu’il repaie |
 | Accès volés, bureaux à cambrioler | 🟡 règles faites ; bureaux à construire |
 | Immobilier, du studio au penthouse : rôles, dettes et saisies, gardien, voisins, partage | ✅ six logements visitables (14 000 € → 1 500 000 €), comptant ou crédit, huissier au 3ᵉ oubli, quatre rôles, travaux, porte blindée, voisins et perquisition, communs au gang. Aucun niveau demandé. Reste : d’autres adresses |
 

@@ -38,7 +38,7 @@ func _ready() -> void:
 	else: await _essai()
 	get_tree().quit(1 if rate else 0)
 func _essai() -> void:
-	for q in [["rue", _marche], ["police", _police], ["prison", _prison], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["immo", _immo]]:
+	for q in [["rue", _marche], ["police", _police], ["prison", _prison], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel]]:
 		if part in ["", q[0]]: seed(5); await neuf({"ou": "planque", "V": {"heure": 15.0}}); await q[1].call()
 	print("BILAN ville : %d bons, %d ratés" % [bon, rate])
 func _marche() -> void:
@@ -267,13 +267,60 @@ func _immo() -> void:
 	for z in ["agence", "telephone"]: jv.ouvrir(z); await att(0.05); v(jv.menu.racine.get_child_count() >= 3, "page " + z); jv.fermer()
 	for r in Immo.ROLES: Immo.B("b_pent").role = r; for z in ["bien", "cache", "atelier"]: jv.ouvrir(z, "b_pent"); await att(0.05); v(jv.menu.racine.get_child_count() >= 3, "page %s, %s" % [z, r]); jv.fermer()
 
+## les bandes rivales et le cartel, dans la rue
+func _bandes() -> void:
+	var G := jv.gangs; var V: Dictionary = jv.V; var C: Dictionary = Campagne.C; C.xp = 1600.0; C.argent = 90000.0; jv.vie.dens = 0.0; var o := jv.point("canal"); v(Bandes.tient("canal") and Bandes.de("canal") == "loups", "le canal est aux Loups"); v(not Bandes.tient("peupliers"), "les Peupliers à personne")
+	jv.poser(o + Vector3(0, 0, 9.0), PI); await att(1.6); var n := G.miens("coin", "canal").size(); v(n == Bandes.combien("canal"), "%d hommes sur le coin" % n); v(G.miens("coin", "canal").all(func(q): return q.n.get_meta("clan") == "loups"), "ils portent leur couleur")
+	var q: Dictionary = G.miens("coin", "canal")[0]; jv.j.poser(q.n.position + Vector3(0, 0, 1.6), PI); await att(0.3); v(await faire("clan") and jv.menu.id == "clan" and jv.menu.racine.get_child_count() >= 3, "leur parler"); jv.fermer()
+	V.sac = {"herbe": {"g": 90.0, "pur": 0.7}}; for i in 5: G.vendu("canal")
+	await att(0.3); v(G.miens("coin", "canal").all(func(z): return z.get("rage", 0.0) > 0), "vendre chez eux les énerve"); v(jv.objectif()[1].begins_with("Bats-toi"), "le jeu le dit")
+	V.sante = 100.0; V.gilet = 0.0; await att(5.0); v(V.sante < 99.0 or jv.j.terre > 0, "ils frappent : santé %d" % int(V.sante)); var h0: float = Bandes.etat("loups").haine
+	for z in G.miens("coin", "canal").duplicate(): jv.j.terre = 0.0; V.sante = 100.0; jv.bagarre.encaisser(z, 500.0); await att(0.15)
+	await att(0.4); v(not Bandes.tient("canal") and V.points.canal.bande <= Bandes.LIBRE, "tous à terre : le coin est libre (%d)" % int(V.points.canal.bande)); v(Bandes.etat("loups").haine > h0 + 15, "ils t’en veulent : %d" % int(Bandes.etat("loups").haine)); v(Empire.recruter("canal"), "y mettre ses vendeurs"); jv.vie.calmer(); await att(1.5); v(G.miens("coin", "canal").is_empty(), "personne ne revient tout de suite")
+	# ils reviennent en force
+	Empire.melanger(V.points.canal.stock, "herbe", 100, 0.6); V.points.canal.caisse = 500.0; Bandes.attaquer("canal"); var na: int = V.attaque.n; await att(2.0); v(G.miens("attaque", "canal").size() == na, "%d hommes attaquent" % na); v(G.reperes().size() == 1, "on le voit sur la carte")
+	v(await fin(func(): jv.j.terre = 0.0; V.sante = 100.0; return G.miens("attaque", "canal").any(func(z): return z.get("rage", 0.0) > 0), 900), "ils t’ont vu"); jv.touche(KEY_1); await att(0.6); v(jv.armes.sortie, "arme en main")
+	for z in G.miens("attaque", "canal").duplicate(): jv.vie._blesser(z, 400.0); await att(0.15)
+	await att(0.5); v(V.attaque == null and V.points.canal.equipe == 1 and V.points.canal.caisse >= 500.0, "attaque repoussée, rien de perdu"); jv.touche(KEY_1); jv.vie.calmer()
+	# personne ne vient : ils se servent
+	jv.poser(jv.place_de("planque")[0], 0.0); seed(3); var perdu := false
+	for i in 12: V.points.canal.equipe = 1; V.points.canal.caisse = 500.0; Bandes.attaquer("canal"); V.attaque.fin = Empire.temps() - 0.1; Bandes.heure(); perdu = perdu or V.points.canal.caisse == 0.0
+	v(perdu and V.attaque == null, "sans toi, ils finissent par tout prendre")
+	# armés, ils tirent ; la trêve calme tout
+	jv.vie.calmer(); Bandes.etat("cercle").haine = 90.0; jv.poser(jv.point("affaires") + Vector3(0, 0, 11.0), PI); V.points.affaires.bande = 80.0; await att(1.6); v(G.miens("coin", "affaires").any(func(z): return z.clan.arme and z.n.gk != ""), "Le Cercle est armé"); G.colere("coin", "affaires"); V.sante = 100.0; V.gilet = 0.0; v(await fin(func(): jv.j.terre = 0.0; return V.sante < 100.0, 1200), "ils tirent"); V.sante = 100.0
+	v(Bandes.faire_treve("cercle") and Bandes.treve("cercle"), "trêve payée"); v(not Bandes.faire_treve("cercle"), "une seule à la fois"); v(Bandes.racheter("affaires") and not Bandes.tient("affaires"), "racheter le coin"); G.partir("affaires"); await att(0.5); v(G.miens("coin", "affaires").is_empty(), "ils s’en vont"); jv.vie.calmer()
+	# ils te cherchent en voiture
+	for z in jv.vie.gens.duplicate(): jv.vie._ranger(z)
+	var pl = jv.place_de("planque"); jv.poser(pl[0], pl[1]); await att(0.5); Bandes.etat("freres").haine = 70.0; V.points.affaires.bande = 10.0; G.lancer("freres", 2); v(G.autos.size() == 1, "une voiture te suit"); v(await fin(func(): jv.j.terre = 0.0; V.sante = 100.0; return G.autos.is_empty(), 3600), "elle arrive et ils descendent"); v(jv.vie.gens.filter(func(z): return z.has("clan") and z.clan.r == "descente").size() == 2, "deux hommes"); var ph: float = Bandes.etat("freres").haine
+	for z in jv.vie.gens.filter(func(z): return z.has("clan")): jv.bagarre.encaisser(z, 500.0); await att(0.15)
+	await att(0.3); v(Bandes.etat("freres").haine < ph, "ils se calment : %d" % int(Bandes.etat("freres").haine)); jv.vie.calmer()
+	# un commerce protégé
+	V.points.canal.equipe = 0; V.points.canal.bande = 80.0; for z in jv.vie.gens.duplicate(): jv.vie._ranger(z)
+	var sh := {}; for b in jv.ville.bats: if b.genre == "boutique" and b.get("lieu", "") == "" and Bandes.territoire(b.porte) == "loups": sh = b; break
+	v(not sh.is_empty(), "un commerce sur leur rue")
+	if sh:
+		V.rackets["ESSAI"] = {"pct": 15, "peur": 50.0, "jours": 1, "vu": V.jour, "plainte": 0}; Bandes.racket("ESSAI", sh.porte); v(V.rackets.ESSAI.get("clan", "") == "loups", "c’est leur rue"); V.rackets.ESSAI.garde = true; jv.poser(sh.porte + sh.dir * 6.0, atan2(-sh.dir.x, -sh.dir.z)); await att(1.6); v(G.miens("porte", "ESSAI").size() == 2, "deux hommes devant la porte")
+		for z in G.miens("porte", "ESSAI").duplicate(): jv.bagarre.encaisser(z, 500.0); await att(0.15)
+		v(not V.rackets.ESSAI.garde, "le commerce paie de nouveau"); jv.vie.calmer()
+## le convoi du cartel, de la planque au rendez-vous
+func _cartel() -> void:
+	var G := jv.gangs; var V: Dictionary = jv.V; var C: Dictionary = Campagne.C; jv.vie.dens = 0.0; C.xp = 0.0; Empire.melanger(V.drogue, "cocaine", 800, 0.85); v(not G.charger("cocaine", 300), "sans réputation, le cartel n’écoute pas"); C.xp = 1600.0; jv.ouvrir("cartel"); await att(0.1); v(jv.menu.racine.get_child_count() >= 3, "page du cartel"); jv.fermer()
+	v(G.charger("cocaine", 300) and G.a_moi_convoi() and G.est_van(), "le Duster est chargé"); v(not V.convoi.has("x") and G.rdv().distance_to(jv.ici()) > 400, "rendez-vous à %d m" % int(G.rdv().distance_to(jv.ici()))); var prix: float = V.convoi.prix; V.convoi.embuscade = true; Bandes.etat("loups").haine = 80.0
+	jv.j.poser(G.van.position + Basis(Vector3.UP, G.van.cap) * Vector3(G.van.t().x / 2 + 0.7, 0, 0), 0); await att(0.3); v(jv.objectif()[1].begins_with("Monte"), "on sait quoi faire"); jv.monter(G.van); await att(0.3); v(jv.auto == G.van, "au volant"); var q = jv.place_de("garage"); jv.vie.calmer()
+	G.van.poser(G.depart + Vector3(230, 0, 0), 0); await att(0.3); v(G.autos.size() >= 1, "embuscade : %d voiture(s)" % G.autos.size())
+	G.van.poser(G.rdv(), 0); await att(0.9); v(G._rdv.size() == 4, "le cartel attend"); G.livrer(); v(V.convoi != null, "pas de livraison avec du monde aux trousses"); for f in G.autos.duplicate(): G.autos.erase(f); f.a.queue_free()
+	jv.vie.calmer(); await att(0.2); var a0: float = C.argent + V.get("sale", 0.0); v(await faire("cartel"), "livrer"); v(V.convoi == null and C.argent + V.get("sale", 0.0) > a0 + prix * 0.9 and jv.auto == null and not G.est_van(), "payé %d €" % int(prix))
+	# perdu, annulé, saisi
+	v(G.charger("cocaine", 200), "deuxième chargement"); jv.poser(G.van.position + Vector3(3, 0, 0), 0); await att(0.2); G.van.etat = 0.0; await att(0.3); v(V.convoi == null and not G.est_van(), "voiture détruite, marchandise perdue")
+	var g0: float = V.drogue.cocaine.g; v(G.charger("cocaine", 200) and V.drogue.cocaine.g < g0, "troisième"); G.annuler(); await att(0.2); v(absf(V.drogue.cocaine.g - g0) < 0.1 and not G.est_van(), "annulé, tout est rentré"); v(G.charger("cocaine", 200), "quatrième"); G.saisie(G.van.position); v(V.convoi == null, "arrêté à côté : saisi"); q = null
+
 # ───── captures
 var _fige_bagarre := {}
 func _vue(n: String) -> void:
 	var h: float = {"nuit": 23.6, "file": 23.7, "club": 23.8, "techno": 1.0, "cellule": 15.0, "cour": 15.0, "blinde": 10.0, "blindear": 11.0, "blindepris": 15.0}.get(n, 16.5); var x: Dictionary = {"V": {"heure": h, "vu": {"rue": 1, "volant": 1, "maison": 1, "taule": 1}}}; seed(4)
 	match n:
 		"rue": x.ou = "bijouterie"
-		"volant", "police", "poursuite", "vitesse", "nuit", "blinde", "blindear", "blindepris", "ronde", "observer", "atelier", "cartechaude", "twingo", "foule", "bagarre", "poings", "skate", "tir": x.ou = "planque"
+		"volant", "police", "poursuite", "vitesse", "nuit", "blinde", "blindear", "blindepris", "ronde", "observer", "atelier", "cartechaude", "twingo", "foule", "bagarre", "poings", "skate", "tir", "coin_bande", "coin_feu", "attaque", "suivi", "rdv", "clan", "cartel", "protege": x.ou = "planque"
 		"port", "garde", "cargo": x.ou = "port"; x.V.heure = 23.6 if n == "garde" else 16.5
 		"repas", "coupe", "banc", "sac": x.ou = {"repas": "kebab", "coupe": "c_salon"}.get(n, "sport")
 		"vente", "agence", "pancarte": x.ou = "b_deux"
@@ -338,6 +385,25 @@ func _vue(n: String) -> void:
 			await att(1.0)
 		"bagarre", "poings":
 			jv.poser(jv.j.position + jv.j.avant() * 0.3 + Vector3(jv.j.avant().z, 0, -jv.j.avant().x) * 9.0, jv.j.lacet + PI / 2); var q := _devant(0.95); q.yaw = jv.j.lacet + PI; q.n.position = jv.j.position + jv.j.avant() * 1.35; jv.vie.dens = 1.0; await att(1.2); jv.j.tiers = n == "bagarre"; _fige_bagarre = q
+		"coin_bande", "clan":
+			Campagne.C.argent = 48200.0; Campagne.C.xp = 1600.0; jv.V.points.halles.bande = 88.0; Bandes.etat("loups").haine = 20.0 if n == "clan" else 0.0; jv.poser(jv.point("halles") + Vector3(0.6, 0, 6.2), PI); await att(1.4); jv.j.tiers = n != "clan"
+			if n == "clan": jv.ouvrir("clan", {"g": "loups", "k": "halles", "r": "coin"})
+		"coin_feu", "attaque":
+			var k := "affaires" if n == "coin_feu" else "halles"; Campagne.C.xp = 1600.0; jv.V.heure = 19.2; jv.ville.regler_heure(19.2); jv.V.points[k].bande = 90.0 if n == "coin_feu" else 20.0; Bandes.etat("cercle").haine = 95.0; Bandes.etat("loups").haine = 80.0; jv.touche(KEY_1)
+			if n == "attaque": jv.V.points[k].equipe = 2; Bandes.attaquer(k)
+			jv.poser(jv.point(k) + Vector3(0.6, 0, 9.5), PI); await att(1.6); jv.j.tiers = true
+			if n == "attaque": for i in 4: for q in jv.gangs.miens("attaque", k): if int(q.clan.i) == i: q.n.position = jv.point(k) + Vector3(-3.0 + i * 1.9, 0, 0.3 + (i % 2) * 1.2)
+			jv.gangs.colere("coin" if n == "coin_feu" else "attaque", k)
+		"suivi", "rdv":
+			Campagne.C.xp = 1600.0; Campagne.C.argent = 48200.0; Empire.melanger(jv.V.drogue, "cocaine", 400, 0.8); jv.gangs.charger("cocaine", 400); jv.monter(jv.gangs.van); await att(0.4); jv.V.convoi.embuscade = false
+			if n == "rdv":
+				var r0 := jv.gangs.rdv(); var cc: float = jv.V.convoi.ou[2]; var B := Basis(Vector3.UP, cc); jv.gangs.van.poser(r0 + B * Vector3(1.5, 0, 11.0), cc + PI); await att(0.3); jv.gangs._attendre()
+			else:
+				var a := jv.gangs.van; Bandes.etat("loups").haine = 80.0; jv.gangs.lancer("loups", 3, "van"); var f: Dictionary = jv.gangs.autos[0]; var c := Ville.centre(8, 8); a.poser(Vector3(c.x, 0.02, c.z + 30.0), PI / 2); a.vit = Vector2(12, 0); f.a.poser(a.position - Vector3(9.5, 0, -1.2), PI / 2); f.a.vit = Vector2(12, 0)
+		"cartel": Campagne.C.xp = 1600.0; Campagne.C.argent = 48200.0; Empire.melanger(jv.V.drogue, "cocaine", 420, 0.8); Empire.melanger(jv.V.drogue, "herbe", 900, 0.6); jv.V.cartel = 24.0; Bandes.etat("loups").haine = 52.0; Bandes.etat("freres").haine = 22.0; jv.ouvrir("cartel")
+		"protege":
+			var sh := {}; for b in jv.ville.bats: if b.genre == "boutique" and b.get("lieu", "") == "" and Bandes.territoire(b.porte) != "": sh = b; break
+			jv.V.rackets["LE COMMERCE"] = {"pct": 15, "peur": 50.0, "jours": 1, "vu": jv.V.jour, "plainte": 0}; Bandes.racket("LE COMMERCE", sh.porte); jv.V.rackets["LE COMMERCE"].garde = true; jv.poser(sh.porte + sh.dir * 6.5, atan2(-sh.dir.x, -sh.dir.z)); await att(1.6); jv.j.tiers = true
 		"cartechaude": jv.V.chaleur = {"Vieille ville": 82.0, "Rive sud": 45.0, "Les Hauts": 20.0}; jv.ouvrir("carte")
 		"cellule": jv.aller_en_prison(2); jv.detenu.T.P.pochons = {"herbe": {"n": 8, "pur": 0.6}}; jv.detenu.P.montrer(jv.detenu.T.P); jv.detenu.P.television(true)
 		"cour":

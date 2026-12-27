@@ -155,6 +155,7 @@ func ville(hote_: bool) -> void:
 	for q in jv.vie.gens: if C.F.has(q.id): dbl += 1
 	ok("personne en double", dbl == 0, dbl)
 	if arg("suite") == "image": await ville_image(jv, hote_, o); return
+	if arg("suite") == "2": await bandes_v(jv, hote_); return
 	if arg("suite"): await ville2(jv, hote_, o); return
 	# les comptes du gang : les deux y touchent en même temps
 	await etape(1)
@@ -232,6 +233,35 @@ func ville2(jv: JeuVille, hote_: bool, o: Vector3) -> void:
 	await att(1.0)
 	if hote_: Campagne.C.cible = "epicerie"; jv.braquer("epicerie")
 	await jusqua("tout le monde au braquage", func(): return jeu() and jeu().mode == "casse" and jeu().s and not main.occupe, 60); await att(4.0)
+## les bandes et le cartel à plusieurs : --suite=2
+func bandes_v(jv: JeuVille, hote_: bool) -> void:
+	var C := jv.coop; var G := jv.gangs; var V := jv.V; var p := jv.point("canal"); if hote_: Campagne.C.xp = 1600.0; Campagne.C.argent = 90000.0
+	jv.vie.dens = 0.0; await etape(1); if hote_: jv.poser(p + Vector3(0, 0, 9.0), PI)
+	await att(1.5); await etape(2); if not hote_: jv.poser(p + Vector3(3.0 * Reseau.moi_i, 0, 9.0), PI)
+	var n := Bandes.combien("canal"); var vus := func(): return G.miens("coin", "canal").size() + jv.vie.fant.filter(func(q): return Gangs.de_id(int(q.id)) != "" and q.an != "lie").size()
+	await jusqua("la bande du canal, une seule fois : %d" % n, func(): return vus.call() == n, 12); await att(1.5); ok("personne en double", vus.call() == n, vus.call()); ok("leur couleur se voit", hote_ or jv.vie.fant.any(func(q): return Gangs.de_id(int(q.id)) == "loups" and q.n.has_meta("clan"))); await etape(3)
+	# l'invité frappe ceux que l'hôte fait vivre
+	if Reseau.moi_i == 1:
+		for i in 60:
+			var L := jv.vie.fant.filter(func(q): return Gangs.de_id(int(q.id)) != "" and q.an != "lie"); if L.is_empty(): break
+			C.envoyer(L[0].i, "poing", [L[0].id, 200.0]); await att(0.4)
+	else: for i in 40: jv.j.terre = 0.0; V.sante = 100.0; await att(0.25)
+	await jusqua("le coin est libre pour tout le monde", func(): return not Bandes.tient("canal"), 15); await etape(4)
+	if Reseau.moi_i == 1: ok("l’invité y met ses vendeurs", Empire.recruter("canal"))
+	await jusqua("le coin est au gang", func(): return V.points.canal.equipe == 1, 10); await etape(5)
+	# l'attaque se règle une seule fois, où que l'on tire
+	if hote_: Bandes.attaquer("canal")
+	await jusqua("tout le monde est prévenu", func(): return V.attaque != null and V.attaque.k == "canal", 10); await etape(6)
+	if hote_: await att(2.5); for q in G.miens("attaque", "canal").duplicate(): jv.vie._blesser(q, 400.0); await att(0.3)
+	else: for i in 6: await att(0.6); for q in G.miens("attaque", "canal").duplicate(): jv.vie._blesser(q, 400.0)
+	await jusqua("attaque repoussée chez tous", func(): return V.attaque == null, 20); jv.vie.calmer(); await etape(7)
+	# un ami conduit le convoi
+	if hote_: Empire.melanger(V.drogue, "cocaine", 400, 0.8)
+	await jusqua("la marchandise est commune", func(): return V.drogue.has("cocaine"), 10); await etape(8)
+	if Reseau.moi_i == 1: ok("l’invité charge", G.charger("cocaine", 400)); await att(0.5); ok("son Duster est là", G.est_van())
+	await jusqua("chacun sait qu’un convoi roule", func(): return V.convoi != null, 10); ok("un seul chargement", G.est_van() == (Reseau.moi_i == 1)); await etape(9); var a0: float = Campagne.C.argent
+	if Reseau.moi_i == 1: V.convoi.embuscade = false; jv.monter(G.van); G.van.poser(G.rdv(), 0); await att(0.5); G.livrer()
+	await jusqua("livré, le conducteur est payé", func(): return V.convoi == null and Campagne.C.argent > a0 - 1.0 + (3000.0 if Reseau.moi_i == 1 else 0.0), 12); await etape(10)
 func fourgon_v(jv: JeuVille, hote_: bool, o: Vector3) -> void:
 	var F := jv.fourgon
 	if hote_: jv.V.heure = 11.0; jv.V.jour = 2; F._force = true

@@ -35,7 +35,7 @@ func bulle(q: Dictionary, x: String) -> void:
 func proche(r := 2.0) -> Dictionary:
 	var b := {}; var m := r; var p = jv.j.position; var f = jv.j.avant()
 	for q in vie.gens:
-		if q.has("ronde") or not q.n.visible: continue
+		if q.has("ronde") or not q.n.visible or q.has("clan") and q.terre <= 0: continue
 		var d: Vector3 = q.n.position - p; d.y = 0; var e: float = d.length(); if e < m and (e < 0.6 or f.dot(d / e) > 0.35): m = e; b = q
 	return b
 func actions(L: Array) -> void:
@@ -84,11 +84,14 @@ func fuir(q: Dictionary) -> void: q.erase("pose"); q.rage = 0.0; q.stop = 0.0; q
 func frapper() -> bool:
 	if not libre() or _cd > 0: return false
 	_cd = 0.42; cote = 1 - cote; jv.j.boxer(cote); var p = jv.j.position; var f = jv.j.avant(); var b := {}; var m := PORTEE + 0.25
-	for q in vie.gens + vie.agents:
+	for q in vie.gens + vie.agents + vie.fant:
 		if q.get("terre", 0.0) > 0 or not q.n.visible: continue
 		var d: Vector3 = q.n.position - p; d.y = 0; var e: float = d.length(); if e < m and (e < 0.5 or f.dot(d / e) > 0.45): m = e; b = q
 	if b.is_empty(): return false
-	jv.sons.jouer("coup", b.n.position); jv.hud.secousse = maxf(jv.hud.secousse, 0.18); encaisser(b, FORCE * randf_range(0.85, 1.2) * (1.0 + 0.06 * Progression.palier()) * jv.sorties.poing()); return true
+	jv.sons.jouer("coup", b.n.position); jv.hud.secousse = maxf(jv.hud.secousse, 0.18); var x: float = FORCE * randf_range(0.85, 1.2) * (1.0 + 0.06 * Progression.palier()) * jv.sorties.poing()
+	if b.has("fant"): jv.coop.envoyer(b.i, "poing", [b.id, x])   # il vit chez un ami
+	else: encaisser(b, x)
+	return true
 func encaisser(q: Dictionary, x: float) -> void:
 	q.pv = q.get("pv", 100.0) - x; q.choc = 1.0; q.erase("pose"); var p: Vector3 = q.n.position; var de = p - jv.j.position; de.y = 0; q.recul = de.normalized() * 1.6
 	if vie.agents.has(q) or q.has("ronde"):
@@ -106,6 +109,7 @@ func encaisser(q: Dictionary, x: float) -> void:
 	for z in vie.gens:
 		if is_same(z, q) or z.terre > 0 or z.has("ronde") or z.get("rage", 0.0) > 0: continue
 		var e: float = z.n.position.distance_to(p); if e > 13.0: continue
+		if z.has("clan"): continue   # les siens décident eux-mêmes (Gangs)
 		if e < 9.0 and courage(z) > 0.86 and not z.has("mele"): z.mele = true; enrager(z); dire(z, "renfort")
 		elif z.fuit <= 0 and not z.has("vu_coup"): z.vu_coup = true; z.erase("pose"); z.fuit = 6.0; if randf() < 0.22: z.appel = 4.0
 	if vie.patrouille(p, 30.0) or vie.gens.any(func(z): return z.has("ronde") and z.n.position.distance_to(p) < 24.0): vie.chercher(1)
@@ -133,8 +137,10 @@ func vivre(q: Dictionary, dt: float) -> bool:
 	if q.choc > 0 and q.has("recul"): p = _glisse(p, q.recul * dt * q.choc)
 	if rage > 0:
 		q.rage = rage - dt; q.cd = q.get("cd", 1.0) - dt; q.yaw = lerp_angle(q.yaw, atan2(d.x, d.z), 1 - exp(-dt * 9)); an = "boxe"
-		if jv.armes.sortie and jv.armes.vise() and e < 14.0 or vie.etoiles >= 3: q.rage = 0.0; fuir(q); return true
-		if q.rage <= 0 or e > 17.0 or jv.piece or vie.auto and e > 6.0: q.rage = 0.0; q.fuit = 0.0; dire(q, "rale"); return true
+		if jv.armes.sortie and jv.armes.vise() and e < 14.0 or vie.etoiles >= 3:
+			if q.has("clan"): jv.gangs.perdu(q)
+			q.rage = 0.0; fuir(q); return true
+		if q.rage <= 0 or e > (30.0 if q.has("clan") else 17.0) or jv.piece or vie.auto and e > 6.0: q.rage = 0.0; q.fuit = 0.0; dire(q, "rale"); return true
 		if q.get("frappe", 0.0) > 0:
 			q.frappe -= dt; poing = 1.0 - absf(q.frappe / 0.36 * 2.0 - 1.0)
 			if q.frappe <= 0.18 and not q.get("porte", true):

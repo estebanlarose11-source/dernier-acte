@@ -8,7 +8,7 @@ from PIL import Image
 OUT='godot/assets/ville/autos'; os.makedirs(OUT,exist_ok=True); CR=json.load(open(OUT+'/../credits_autos.json')) if os.path.exists(OUT+'/../credits_autos.json') else {}
 A={ # nom : modèle, longueur réelle (m), rotation, tri (boîte x0,x1 en unités d'origine), matière peinte
  'twingo':dict(l=3.43,r=180),'clio':dict(l=3.71),'205':dict(l=3.70,x=(-9,1.3)),'206':dict(l=4.0),'208':dict(l=4.05,x=(-9,1.05)),'golf':dict(l=3.98),'500':dict(l=2.97,r=180,sans='Circle|Plane|Ground|floor|Cylinder.*Mat'),'mini':dict(l=3.7,r=180),
- 'logan':dict(l=4.35,r=-90),'duster':dict(l=4.34,r=-90),'model3':dict(l=4.69),'e30':dict(l=4.33,r=90),'e46':dict(l=4.47),'evoque':dict(l=4.37),'classeg':dict(l=4.66),'gta':dict(l=4.34),'a110':dict(l=3.85),'911':dict(l=4.16),'mustang':dict(l=4.80),
+ 'logan':dict(l=4.35,r=-90),'duster':dict(l=4.34,r=-90,peinture=[0.82, 0.498, 0.169]),'model3':dict(l=4.69),'e30':dict(l=4.33,r=90),'e46':dict(l=4.47),'evoque':dict(l=4.37),'classeg':dict(l=4.66),'gta':dict(l=4.34),'a110':dict(l=3.85),'911':dict(l=4.16),'mustang':dict(l=4.80),
  'r34':dict(de='gtr',l=4.60,x=(0,2.85),jantes='720s'),'gtr':dict(de='gtr',l=4.71,x=(2.85,9),jantes='720s'),'aventador':dict(l=4.80),'720s':dict(l=4.54,r=90),'one':dict(l=4.50),
  'police':dict(f='godot/assets/meubles/police.glb',l=4.7,r='auto'),'taxi':dict(f='godot/assets/meubles/taxi.glb',l=4.6,r='auto',plus=180),'ambulance':dict(f='godot/assets/meubles/ambulance.glb',l=5.6,r='auto',plus=180)}
 def lin(c): c=np.clip(np.array(c,float),0,1); return np.where(c<=.0031308,c*12.92,1.055*c**(1/2.4)-.055)
@@ -131,6 +131,7 @@ def une(n,q):
     if info[pe][5]: q0=W[np.repeat(K==pe,3)]; sa=q0.max(1)-q0.min(1); b0=lin(np.median(q0[sa>=np.quantile(sa,.6)],0))
     if info[pe][3]:
         i=info[pe][3]; w,h=i.size; px=np.empty(w*h*4,'f4'); i.pixels.foreach_get(px); px=px.reshape(-1,4)[:,:3]; uvp=U[np.repeat(K==pe,3)]; xs=(np.mod(uvp[:,0],1)*(w-1)).astype(int); ys=((1-np.mod(uvp[:,1],1))*(h-1)).astype(int); ec=px[ys*w+xs]; sa=ec.max(1)-ec.min(1); ec=ec[(sa>=np.quantile(sa,.5))] ; b0=np.median(ec,0)
+    b0=q.get('peinture',b0)   # relevée à la main quand la carrosserie n'est pas la couleur la plus fréquente
     G['asset']['extras']=dict(peinture=[round(float(v),3) for v in b0],taille=[round(float(v),2) for v in t],roues=len(C),jantes=q.get('jantes',''),centres=[[round(float(v),3) for v in c[0]] for c in C],rayon=round(float(C[0][1][1]/2),3) if C else .33)
     while len(B)%4: B.append(0)
     G['buffers']=[dict(byteLength=len(B))]; j=json.dumps(G).encode(); j+=b' '*(-len(j)%4); open(f'{OUT}/{n}.glb','wb').write(struct.pack('<4sII',b'glTF',2,28+len(j)+len(B))+struct.pack('<I4s',len(j),b'JSON')+j+struct.pack('<I4s',len(B),b'BIN\0')+bytes(B))

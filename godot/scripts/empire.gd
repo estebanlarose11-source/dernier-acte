@@ -17,7 +17,7 @@ const POINTS := {
 	"halles": {"n": "Les Halles", "c": [9, 7], "gout": {"herbe": 22, "cocaine": 3.0, "ecstasy": 8}, "pur": 0.50, "bande": 45, "prix": 0},
 	"canal": {"n": "Le Canal", "c": [6, 12], "gout": {"herbe": 30, "cocaine": 2.0, "ecstasy": 6}, "pur": 0.35, "bande": 60, "prix": 0},
 	"gare": {"n": "La Gare", "c": [18, 12], "gout": {"herbe": 34, "cocaine": 4.0, "ecstasy": 12}, "pur": 0.45, "bande": 70, "prix": 0},
-	"affaires": {"n": "Centre d’affaires", "c": [21, 8], "gout": {"herbe": 8, "cocaine": 11.0, "ecstasy": 6}, "pur": 0.72, "bande": 35, "prix": 0},
+	"affaires": {"n": "Centre d’affaires", "c": [21, 8], "gout": {"herbe": 8, "cocaine": 11.0, "ecstasy": 6}, "pur": 0.72, "bande": 62, "prix": 0},
 	"hauts": {"n": "Les Hauts", "c": [22, 2], "gout": {"herbe": 7, "cocaine": 9.0, "ecstasy": 7}, "pur": 0.80, "bande": 25, "prix": 0},
 	"sud": {"n": "Cité du Sud", "c": [23, 16], "gout": {"herbe": 38, "cocaine": 1.8, "ecstasy": 9}, "pur": 0.35, "bande": 80, "prix": 0}}
 ## ce qu'une équipe sait faire : [nom, prix, salaire par jour, explication]
@@ -51,7 +51,7 @@ func neuf() -> Dictionary:
 		"badges": 0, "fourn": {"ouvert": false, "jour": 0, "g": 0.0}, "tuyaux": [], "vip": null, "soiree": {},
 		"fourgon": {"sem": "", "vus": [], "libre": 1, "pris": 0}, "fonds": [], "balise": false, "sacs_planque": [], "chaleur": {}, "arrose": 0, "reperes": {}, "butin_chaud": {}, "pieces": 0, "premiere": false,
 		"repas": 0.0, "encas": 0, "force": 0.0, "cardio": 0.0, "sport": {"jour": 0, "force": 0, "cardio": 0}, "look": "", "tournee": 0, "basket": [0, 0], "manifeste": 0, "cargo": [0, 0],
-		"biens": Immo.neuf(), "chez": "", "repos": 0.0, "frigo": 0.0}
+		"gangs": Bandes.neuf(), "attaque": null, "biens": Immo.neuf(), "chez": "", "repos": 0.0, "frigo": 0.0}
 func V() -> Dictionary:
 	if not Campagne.C.get("ville") is Dictionary or Campagne.C.ville.is_empty(): Campagne.C.ville = neuf()
 	elif not is_same(_ok, Campagne.C.ville): _completer(Campagne.C.ville, neuf()); _ok = Campagne.C.ville
@@ -234,7 +234,7 @@ func rente(nom: String) -> float: return 1300.0 * V().rackets[nom].pct / 20.0 * 
 func _rackets() -> void:
 	var t := 0.0
 	for n in V().rackets.keys():
-		var r: Dictionary = V().rackets[n]; r.flics = maxf(0, r.flics - 3.0); r.peur = maxf(0, r.peur - 5.0); if r.pct <= 0: continue
+		var r: Dictionary = V().rackets[n]; r.flics = maxf(0, r.flics - 3.0); r.peur = maxf(0, r.peur - 5.0); if r.pct <= 0 or Bandes.proteger(n): continue
 		if r.peur < 12 and randf() < 0.3: r.pct = 0; dire(n, "Le gérant ne paie plus. Il a repris courage, ou trouvé des amis.", "bad"); continue
 		if randf() < r.flics / 700.0: r.pct = 0; V().casier += 1; dire(n, "Le gérant a porté plainte. Les paiements s’arrêtent.", "bad"); continue
 		t += rente(n)
@@ -247,7 +247,7 @@ func charger_convoi(d: String, q: float) -> bool:
 	var x := offre_cartel(d, q); var pur: float = v.drogue[d].pur; retirer(v.drogue, d, q); v.convoi = {"d": d, "g": q, "pur": pur, "prix": x, "embuscade": randf() < clampf(0.22 + x / 400000.0 - v.cartel / 300.0, 0.1, 0.6) * Progression.convoi()}; Campagne.garder(); return true
 func finir_convoi(ok: bool) -> float:
 	var v := V(); if v.convoi == null: return 0.0
-	var x: float = v.convoi.prix; v.convoi = null; v.cartel = clampf(v.cartel + (6.0 if ok else -8.0), 0, 100); if ok: sale(x); Progression.gain("cartel")
+	var x: float = v.convoi.prix; v.convoi = null; v.cartel = clampf(v.cartel + (6.0 if ok else -8.0), 0, 100); if ok: sale(x); Progression.gain("cartel", "", clampf(x / 60000.0, 0, 1))
 	Campagne.garder(); return x if ok else 0.0
 
 
@@ -311,7 +311,7 @@ func briefing() -> Dictionary:   # {tourne: [], manque: [], chaud: [], ce_soir: 
 		if p.chaud > 45: r.chaud.append("%s attire la police" % n)
 		if p.bande > 60: r.chaud.append("%s : une autre bande tourne autour" % n)
 	for k in COMMERCES: var c: Dictionary = v.commerces[k]; if c.a_moi: (r.tourne if c.sale > 0 else r.manque).append("%s blanchit encore %s" % [COMMERCES[k].n, Campagne.eur(c.sale)] if c.sale > 0 else "%s n’a plus rien à blanchir" % COMMERCES[k].n)
-	Immo.resume(r)
+	Immo.resume(r); Bandes.resume(r)
 	for d in DROGUES: if v.drogue.has(d): r.tourne.append("À la planque : %d %s de %s, %s" % [int(v.drogue[d].g), DROGUES[d].u, DROGUES[d].n.to_lower(), qualite(v.drogue[d].pur)])
 	if v.drogue.is_empty() and tenus() > 0: r.manque.append("Plus rien en réserve à la planque")
 	for q in v.chaleur: if degre(q): r.chaud.append("%s : quartier %s" % [q, degre(q)])
@@ -354,6 +354,7 @@ func acheter_silence(q: String) -> bool:   # le commissaire regarde ailleurs : u
 # ───── l'horloge
 func heure() -> void:
 	for k in POINTS: _point(k)
+	Bandes.heure()
 	for k in CLUBS: _club(k)
 	for k in COMMERCES: _commerce(k)
 	_vip(); var h: Dictionary = V().chaleur
