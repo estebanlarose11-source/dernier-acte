@@ -73,7 +73,7 @@ func invite() -> void:
 		var t0 := Time.get_ticks_msec(); Reseau.rejoindre(FileAccess.get_file_as_string("/tmp/code.txt").to_lower()); await jusqua("relié", func(): return Reseau.role == "invite", 32); print("EN ", Time.get_ticks_msec() - t0, " ms")
 	else: Reseau.rejoindre("127.0.0.1")
 	await jusqua("dans la planque", func(): return Reseau.role == "invite" and jeu() and jeu().s is Repaire and not main.occupe and not Reseau.amis.is_empty(), 60); if not Reseau.actif(): return
-	if arg("cas") == "loin": Campagne.C.argent = 4321.0; await att(8.0); await jusqua("la copie de l’hôte est chez moi", func(): return Sauvegarde.copie() != null, 10); await att(18.0); ok("toujours reliés", Reseau.role == "invite"); return
+	if arg("cas") == "loin": Campagne.C.argent = 4321.0; await att(8.0); await jusqua("la copie de l’hôte est chez moi", func(): return Sauvegarde.copie() != null, 10); await att(4.0); ok("toujours reliés", Reseau.role == "invite"); await att(4.0); return
 	if arg("cas") == "soiree": await soiree_i(); return
 	if arg("cas") == "ville": await ville(false); return
 	await va(1.6 * Reseau.moi_i - 1.5, 2.6, PI); await jusqua("arrivé au casse", func(): return jeu() and jeu().mode in ["casse", "banque"] and jeu().s and not main.occupe, 120)
@@ -132,7 +132,7 @@ func cas_i() -> void:
 # ───── chacun sa box : --cas=loin (avec de faux serveurs et deux fausses box)
 func loin_h() -> void:
 	await att(3.0); Reseau._enet.host.pop_statistic(ENetConnection.HOST_TOTAL_SENT_DATA); Reseau.sauver(); await att(4.0); var d = Sauvegarde.en_gang(); ok("la campagne est écrite chez moi", d != null)
-	ok("avec la part de l’ami", d != null and d.playersState.values().any(func(q): return q.etat.argent == 4321.0), d.playersState.keys() if d else ""); print("ENVOI ", Reseau._enet.host.pop_statistic(ENetConnection.HOST_TOTAL_SENT_DATA) / 4000.0, " ko/s"); await att(12.0); ok("toujours reliés", Reseau.amis.size() == nb - 1)
+	ok("avec la part de l’ami", d != null and d.playersState.values().any(func(q): return q.etat.argent == 4321.0), d.playersState.keys() if d else ""); print("ENVOI ", Reseau._enet.host.pop_statistic(ENetConnection.HOST_TOTAL_SENT_DATA) / 4000.0, " ko/s"); await att(5.0); ok("toujours reliés", Reseau.amis.size() == nb - 1); await att(6.0)
 
 # ───── une soirée à la planque : --cas=soiree (code, briefing, sommeil ensemble, niveaux gardés chez l’hôte, débrief)
 func soiree_h() -> void:

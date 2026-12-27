@@ -22,7 +22,8 @@ Messages coupés à l'envoi : fin de « Braquages », branche « Business, Auto 
 | Panneau de l'hôte (F10) | ✅ |
 | Briefing, sommeil collectif, débrief de soirée | ✅ |
 | Ville à plusieurs (2 ou 3) : rue partagée, voitures, passager, cambriolage et fourgon ensemble, relever un ami, donner de l’argent, tirs visibles | ✅ essayé par robots sur un seul PC ; à essayer sur de vrais PC |
-| Jouer à distance, par Internet | 🟡 écrit (`reseau.gd` `ouvrir_loin`) : la box de l’hôte ouvre le passage quand il le demande (UPnP), code de 7 lettres, refermé à la fin ; **pas encore essayé sur une vraie box**. Si l’opérateur partage l’adresse, il faudrait un serveur relais (payant), non fait |
+| Jouer à distance, chacun sa box | 🟢 `passage.gd` : un code de 8 lettres, connexion directe entre les deux PC (STUN, rendez-vous chiffré par boîtes publiques), secours UPnP. Essayé entre deux box simulées (`--coop=hote --cas=loin`) ; **pas encore entre deux vraies box**. Limite : deux connexions très fermées (partage 4G) peuvent se refuser, un relais payant serait alors nécessaire |
+| L’hôte sauvegarde | 🟢 enregistrement automatique, bouton « Sauvegarder » (menu Échap), copie de secours chez chaque ami |
 
 ## 2. Progression
 | Point | État |

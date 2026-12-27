@@ -445,7 +445,7 @@ func partager(res: Dictionary) -> Dictionary:
 			if R.has(p.i): r.cash = maxf(0.0, roundf(tot / L.size() - R[p.i].v)); r.objets = R[p.i].o; r.notes = ["Butin total : %s, partagé en %s." % [Campagne.eur(tot), ["un", "deux", "trois"][L.size() - 1]]] + r.notes
 			else: r.ok = false; r.arrete = false; r.cash = 0.0; r.objets = {}; r.why = "Tu as été arrêté. Les autres sont partis avec le butin."
 		if p.i == 0: moi_ = r
-		else: for a in amis: if amis[a].i == p.i: envoie_ta_part.rpc_id(a, r)
+		else: for a in amis: if amis[a].i == p.i: ta_part.rpc_id(a, r)
 	return moi_
 @rpc("authority", "reliable") func ta_part(r: Dictionary) -> void: bilan = r
 

@@ -37,7 +37,7 @@ Répondre au propriétaire en français simple et court, tutoiement, sans mots t
 - `scripts/empire.gd` (autoload `Empire`) : drogue, points de deal, clubs, techno, commerces, fisc, racket, cartel, justice, contrats VIP, briefing, débrief, sommeil.
   Que des règles, état dans `Campagne.C.ville`. `taule.gd` : règles de la prison ; `prison.gd`, `club.gd`, `maison.gd` (base `piece.gd`) : intérieurs fabriqués par le jeu.
 - `ville.gd`, `dehors.gd`, `auto.gd` : la grande ville, la campagne, les voitures. **Demande du propriétaire : d'abord un quartier test complet, ensuite seulement étendre.**
-- Rejoindre une partie : un **code** de 4 lettres (`Reseau.coder` / `decoder`), même box seulement. Soirée : briefing à l'arrivée des amis, canapé (tout le monde
+- Rejoindre une partie : un **code** de 8 lettres par Internet, de 4 lettres sur la même box (`Reseau.coder` / `decoder`). Soirée : briefing à l'arrivée des amis, canapé (tout le monde
   doit s'allonger), « Finir la soirée » dans le menu Échap.
 - Essais : `--progression`, `--empire`, `--coop=hote|invite --cas=soiree` ; images : `--vueville=…`, `--vueint=cellule,nef,cour,club_neon,techno,villa`.
 
@@ -72,6 +72,7 @@ Répondre au propriétaire en français simple et court, tutoiement, sans mots t
 - **Changer `Reseau.VERSION`** quand les règles ou les lieux changent : deux versions différentes ne peuvent pas jouer ensemble.
 - **La ville à plusieurs** (demande du propriétaire) : `ville_reseau.gd` (la rue partagée) et `gang_reseau.gd` (comptes du gang), expliqués dans `docs/ARCHITECTURE_VILLE.md`.
   Un geste nouveau en ville qui touche un passant, une voiture ou le fourgon doit marcher sur ceux d'un ami (`vie.fant`, `fourgon._ailleurs`). Essai : `--cas=ville`, puis `--cas=ville --suite=1`.
+- **Chacun chez soi** (demande du propriétaire) : `passage.gd`, un code de 8 lettres qui marche partout ; la même box garde le code de 4 lettres sans Internet (`Reglages.v.internet`). L'hôte garde la campagne : `Reseau.sauver`. Essai avec de faux serveurs : `--cas=loin --stun=… --boites=…`.
 - Essais : `--coop=hote --nb=3 --lieu=bijouterie` et `--coop=invite` (plusieurs copies sur le même PC ; `--lieu=banque`, `--cas=ami`, `--cas=hote`) ;
   `--valeurs` : ce qu'il y a à voler à 1, 2 et 3 ; `--scenes=tabac_cooptrio,tabac_coopcle,tabac_coopclef,tabac_cooppercer` : captures.
 
