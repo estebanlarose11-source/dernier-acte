@@ -32,6 +32,9 @@ var roule := 0.0
 var glisse := 0.0
 var regime := 0.0
 var volee := false
+var connue := false            # ses plaques sont signalées à la police
+var age := 0.0                 # depuis combien de temps elle est volée
+var prep := 0                  # moteur préparé : +6 % par niveau
 var a_moi := -1              # numéro dans le garage du joueur
 var coffre := {}
 var sirene := false
@@ -70,7 +73,8 @@ static func au_hasard(riche: bool, g: RandomNumberGenerator) -> String:
 	return "clio"
 
 var essence := randf_range(0.35, 1.0)     # le réservoir, de 0 à 1 : un plein fait environ 45 km
-var plaque := "%s%s-%03d-%s%s" % [_L(), _L(), randi() % 1000, _L(), _L()]
+var plaque := new_plaque()
+static func new_plaque() -> String: return "%s%s-%03d-%s%s" % [_L(), _L(), randi() % 1000, _L(), _L()]
 static func _L() -> String: return "ABCDEFGHJKLMNPQRSTVWXYZ"[randi() % 23]
 func rapport() -> String:   # la vitesse engagée, affichée au compteur
 	var v := vit.dot(Vector2(sin(cap), cos(cap))); return "R" if v < -0.4 else ("N" if v < 0.4 else "D%d" % clampi(1 + int(vit.length() / vmax(modele) * 6.0), 1, 6))
@@ -102,7 +106,7 @@ func grands_phares(o: bool) -> void:   # une vraie lampe, seulement pour la voit
 	if _ph: _ph.visible = o
 ## une image de conduite ; suppose gaz, frein, volant et frein_main réglés
 func conduire(dt: float) -> void:
-	var f := Vector2(sin(cap), cos(cap)); var r := Vector2(f.y, -f.x); var vf := vit.dot(f); var vl := vit.dot(r); var C: Array = CAT[modele]; var vm := vmax(modele) * (0.55 + 0.45 * etat); var ac := accel(modele) * (0.5 + 0.5 * etat)
+	var f := Vector2(sin(cap), cos(cap)); var r := Vector2(f.y, -f.x); var vf := vit.dot(f); var vl := vit.dot(r); var C: Array = CAT[modele]; var vm := vmax(modele) * (0.55 + 0.45 * etat) * (1.0 + 0.06 * prep); var ac := accel(modele) * (0.5 + 0.5 * etat) * (1.0 + 0.08 * prep)
 	var mou := 1.0; if not Dehors.dedans(position.x, position.z): var q := Dehors.route(position.x, position.z, 6.0); mou = 1.0 if q else (0.72 if modele in ["duster", "classeg", "evoque"] else 0.5)
 	essence = maxf(0, essence - vit.length() * dt / 45000.0 * (1.0 + gaz)); if etat <= 0.02 or essence <= 0: gaz = 0
 	var a := gaz * ac * (1.0 - pow(clampf(vf / vm, 0, 1), 1.7)) * (0.55 + 0.45 * mou)

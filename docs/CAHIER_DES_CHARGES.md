@@ -85,7 +85,7 @@ Messages coupés à l'envoi : fin de « Braquages », branche « Business, Auto 
 | Station : essence et lavage | ✅ |
 | Restos, kebabs, fast-foods, cafés, bars, coiffeurs, sport, terrains de basket, skateparks | ⬜ |
 | Pharmacies, supérettes | 🟡 façades cambriolables ; intérieurs propres à faire |
-| Carrossier (plaques, couleurs), désossage, fourrière | ⬜ |
+| Carrossier (plaques, couleurs), désossage, fourrière | ✅ chez Mirko : plaques signalées et changées, démontage en pièces, moteur préparé, fourrière à payer (`jeu_ville.gd` `_plaques`, `demonter`, `_fourriere`) ; 🟡 bâtiment de la fourrière à faire |
 | Port, zone industrielle, hangars, friches | ⬜ |
 | Lounges VIP | 🟡 espace VIP du Néon |
 | Armes dans la ville à pied : viser, tirer, recharger, braquer un passant ; la police riposte | ✅ ; ⬜ depuis une voiture |

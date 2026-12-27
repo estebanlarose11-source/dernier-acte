@@ -122,8 +122,19 @@ func _commerce() -> void:
 func _garage() -> void:
 	var V := jv.V; var v := _page("Garage Mirko", "« Amène-moi ce que tu trouves. Je ne demande jamais d’où ça vient. » Arrête une voiture volée devant l’atelier pour la vendre."); if V.commande: var b := _boite(v, Color(Hud.OR, 0.1)); _txt(b, "Commande du jour : %s, payée 30 %% de plus" % Auto.CAT[V.commande][0], 25, Hud.T2, Hud.OR)
 	if not Progression.acces("garagiste"): _txt(v, "Il te prend encore pour un débutant et paie mal. " + Progression.manque("garagiste"), 21, Hud.T4, Color(Hud.IVOIRE, 0.75), L - 30)
+	var dv := jv.devant_atelier()
+	if dv:
+		var bd := _boite(v, Color(Hud.OR, 0.1)); _txt(bd, "Devant l’atelier : %s%s" % [Auto.CAT[dv.modele][0], ", plaques signalées" if dv.connue else ""], 26, Hud.T2, Hud.OR); var hd := _ligne(bd)
+		_b(hd, "Vendre entière : %s" % Campagne.eur(jv.prix_volee(dv)), func(): if jv._ceder(dv, jv.prix_volee(dv)): jv.sons.jouer("billets"); refaire(), true, 22)
+		_b(hd, "Démonter : %s et %d pièces" % [Campagne.eur(jv.prix_demonte(dv)), JeuVille.nb_pieces(dv.modele)], func(): jv.demonter(dv); refaire(), true, 22); _achat(hd, "Nouvelles plaques", JeuVille.PLAQUES, jv.replaquer.bind(dv))
+	_txt(v, "Pièces détachées en réserve : %d" % V.pieces, 22, Hud.T3)
 	_txt(v, "Tes voitures", 27, Hud.T2, Hud.OR); if V.garage.is_empty(): _txt(v, "Aucune pour l’instant. Prestige Automobiles en vend, sans condition.", 21)
-	for i in V.garage.size(): var q: Dictionary = V.garage[i]; var b := _boite(v); var h := _ligne(b); _etire(_txt(h, Auto.CAT[q.m][0], 26, Hud.T2)); _b(h, "Sortir", func(): jv.sortir_auto(i); jv.fermer(), jv.mienne_i != i); var rep := roundf(Auto.CAT[q.m][1] * 0.12 * (1.0 - q.get("etat", 1.0)) + 40) * (0.0 if V.commerces.c_lavage.a_moi else 1.0); if q.get("etat", 1.0) < 0.97: _achat(h, "Réparer", rep, func(): return _reparer(i, rep))
+	for i in V.garage.size():
+		var q: Dictionary = V.garage[i]; var b := _boite(v); var h := _ligne(b); var four: bool = q.get("four", false); var pr := int(q.get("prep", 0)); _etire(_txt(h, Auto.CAT[q.m][0] + (" · moteur %d/3" % pr if pr else ""), 26, Hud.T2))
+		if four: _achat(h, "Sortir de la fourrière", jv.prix_fourriere(i), jv.recuperer.bind(i)); continue
+		_b(h, "Sortir", func(): jv.sortir_auto(i); jv.fermer(), jv.mienne_i != i); var rep := roundf(Auto.CAT[q.m][1] * 0.12 * (1.0 - q.get("etat", 1.0)) + 40) * (0.0 if V.commerces.c_lavage.a_moi else 1.0); if q.get("etat", 1.0) < 0.97: _achat(h, "Réparer", rep, func(): return _reparer(i, rep))
+		if q.get("connue", false): var hp := _ligne(b); _etire(_txt(hp, "Plaques signalées à la police", 20, null, Hud.ROUGE.lightened(0.25))); _achat(hp, "Les changer", JeuVille.PLAQUES, jv.replaquer.bind(jv.mienne if jv.mienne_i == i else null, i))
+		if pr < 3: var bh := _ligne(b); _etire(_txt(bh, "Préparer le moteur : 6 % plus rapide, meilleures reprises", 20, null, Color(Hud.IVOIRE, 0.75))); _b(bh, "%d pièces" % JeuVille.MOTEUR[pr], func(): jv.preparer(i); refaire(), V.pieces >= JeuVille.MOTEUR[pr], 21)
 	for i in V.garage.size(): var q: Dictionary = V.garage[i]; var h := _ligne(v); _txt(h, "Repeindre la %s (150 €)" % Auto.CAT[q.m][0], 20, null, Color(Hud.IVOIRE, 0.7)).custom_minimum_size.x = 330; for c in Auto.TEINTES.slice(0, 11): var b := ColorRect.new(); b.color = Color(c); b.custom_minimum_size = Vector2(34, 28); h.add_child(b); b.gui_input.connect(_peindre.bind(i, c))
 func _reparer(i: int, x: float) -> bool:
 	if not Empire.payer(x): return false

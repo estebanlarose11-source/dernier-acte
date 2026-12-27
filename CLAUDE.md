@@ -44,9 +44,9 @@ Répondre au propriétaire en français simple et court, tutoiement, sans mots t
 - **Référence complète** : `docs/CAHIER_DES_CHARGES.md` (état de chaque point, à tenir à jour) et `docs/ARCHITECTURE_VILLE.md`.
 - `scripts/sauvegarde.gd` (autoload `Sauvegarde`) : carrière solo et campagne du gang **séparées**. Ne jamais écrire un fichier de partie ailleurs. Essai : `--sauvegarde`.
 - F10 : panneau de l'hôte (`panneau_hote.gd`). `flou.gd` : flou de mouvement, posé par `Reglages.flouter`. L'arme est portée par des ressorts (`joueur.gd` `_ressorts`) : après un changement, `--mires`.
-- Jouer en ville : `--essaiville[=rue,police,prison,maison,affaires,pages,armes,fourgon,chaleur,reperage]` ; images : `--jeuville=police,poursuite,viser,fusillade,vitesse,club,cellule,blinde,blindear,blindepris,ronde,cartechaude,observer --sortie=/tmp/cap`.
+- Jouer en ville : `--essaiville[=rue,police,prison,maison,affaires,pages,armes,fourgon,chaleur,reperage,mecano]` ; images : `--jeuville=police,poursuite,viser,fusillade,vitesse,club,cellule,blinde,blindear,blindepris,ronde,cartechaude,observer,atelier --sortie=/tmp/cap`.
 
-**Fait** : douze petits lieux + bijouterie, `tenues.gd` (14 tenues, 9 familles de masques), dix armes, talents, prologue
+**Fait** : douze petits lieux + une petite banque (`agence`) + bijouterie, `tenues.gd` (14 tenues, 9 familles de masques), dix armes, talents, prologue
 (`jeu.gd` : `GUIDE`, `apres_prologue`), penderie et page Réputation dans la planque.
 
 ### Jouer à 2 ou 3 (décembre 2026)

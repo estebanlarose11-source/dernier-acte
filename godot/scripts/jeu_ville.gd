@@ -167,8 +167,19 @@ func _au_volant(dt: float) -> void:
 		var k := func(a: int, b: int) -> float: return 1.0 if Input.is_physical_key_pressed(a) or Input.is_physical_key_pressed(b) else 0.0
 		auto.gaz = maxf(k.call(KEY_W, KEY_UP), Input.get_joy_axis(0, JOY_AXIS_TRIGGER_RIGHT)); auto.frein = maxf(k.call(KEY_S, KEY_DOWN), Input.get_joy_axis(0, JOY_AXIS_TRIGGER_LEFT)); auto.frein_main = Input.is_physical_key_pressed(KEY_SPACE) or Input.is_joy_button_pressed(0, JOY_BUTTON_A); var m := _manche(JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y).x
 		auto.volant = move_toward(auto.volant, clampf(k.call(KEY_A, KEY_LEFT) - k.call(KEY_D, KEY_RIGHT) - m, -1, 1), dt * 4.5); var r := _manche(JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y); if r: _tourner(Vector2(r.x, -r.y) * dt * 1100)
-	auto.conduire(dt); auto.eclairer(ville.nuit > 0.4); auto.grands_phares(ville.nuit > 0.4); _agir(dt); var q := auto.position; j.position = q
+	_plaques(dt); auto.conduire(dt); auto.eclairer(ville.nuit > 0.4); auto.grands_phares(ville.nuit > 0.4); _agir(dt); var q := auto.position; j.position = q
 	if Dehors.mouille(q.x, q.z): dire("À l’eau ! Tu rentres à la nage.", "bad"); var a := auto; _descendre(); a.queue_free(); var L := Dehors.route(q.x, q.z, 200.0); j.poser(Vector3(q.x, 0, q.z) if L.is_empty() else L[3] if L[3] is Vector3 else Vector3(0, 0, 0), 0)
+## les plaques : une voiture volée est signalée au bout d'une minute, la tienne dès qu'on l'a vue fuir. Une patrouille qui la croise te reconnaît.
+var _reco := 0.0
+func _plaques(dt: float) -> void:
+	if auto.modele == "police": return
+	if auto.volee: auto.age += dt
+	if not auto.connue and (auto.volee and auto.age > 60.0 or vie.etoiles >= 2 and vie.vus):
+		auto.connue = true
+		if auto == mienne: V.garage[mienne_i].connue = true
+		dire("Tes plaques sont signalées. Mirko peut les changer", "bad")
+	_reco = maxf(_reco, -45.0) + dt if _reco < 0 else (_reco + dt if auto.connue and vie.etoiles == 0 and vie.patrouille(auto.position, 22.0) else 0.0)
+	if _reco > 1.5: _reco = -45.0; vie.chercher(1); dire("Une patrouille a reconnu tes plaques", "bad")
 func _tourner(r: Vector2) -> void: camL = wrapf(camL - r.x * 0.0022 * Reglages.v.souris, -PI, PI); camP = clampf(camP + r.y * 0.0018 * Reglages.v.souris, -0.05, 1.1); _rot = 0.0
 func _camera(dt: float) -> void:
 	_rot += dt; var s := auto.vit.length(); if _rot > 1.6 and s > 2.0: camL = lerp_angle(camL, 0.0, 1 - exp(-dt * 2.5)); camP = lerpf(camP, 0.16, 1 - exp(-dt * 2.5))
@@ -380,6 +391,39 @@ func noir(f: Callable, d := 0.35) -> void:
 
 # ───── voitures : vendre, garer, sortir
 func prix_volee(a: Auto) -> float: return roundf(a.prix(0.32 if Progression.acces("garagiste") else 0.14) * Progression.livreur() * (1.15 if V.commerces.c_auto.a_moi else 1.0) * (1.3 if a.modele == V.commande else 1.0) / 10.0) * 10.0
+## ce qui attend devant l'atelier de Mirko, à vendre entier ou en morceaux
+func devant_atelier() -> Auto:
+	for a in laissees: if is_instance_valid(a) and a != mienne and a.position.distance_to(ville.lieux.garage.porte) < 20.0: return a
+	return null
+static func nb_pieces(m: String) -> int: return clampi(2 + int(Auto.CAT[m][1] / 12000.0), 2, 14)
+func prix_demonte(a: Auto) -> float: return roundf(prix_volee(a) * 0.55 / 10.0) * 10.0
+func _ceder(a: Auto, x: float) -> bool:
+	if vie.etoiles: dire("Mirko : « Pas avec les flics aux fesses ! »", "bad"); return false
+	if a.coffre.get("sacs", []): dire("Il reste des sacs dans le coffre : rapporte-les d’abord à la planque", "bad"); return false
+	if a == auto: _descendre()
+	laissees.erase(a); a.queue_free(); Empire.sale(x); Progression.gain("voiture_vendue"); return true
+func demonter(a: Auto) -> bool:
+	var x := prix_demonte(a); var n := nb_pieces(a.modele); if not _ceder(a, x): return false
+	V.pieces += n; sons.jouer("meca"); dire("%s démontée : %s et %d pièces" % [Auto.CAT[a.modele][0], Campagne.eur(x), n], "or"); garder(); return true
+func replaquer(a: Auto, i := -1) -> bool:
+	if not Empire.payer(PLAQUES, false, "sale"): return false
+	if i >= 0: V.garage[i].connue = false
+	if a: a.connue = false; a.age = -1e6; a.plaque = Auto.new_plaque()
+	sons.jouer("zip"); garder(); return true
+const PLAQUES := 250.0
+const MOTEUR := [6, 14, 28]            # pièces par niveau de préparation
+func preparer(i: int) -> bool:
+	var q: Dictionary = V.garage[i]; var n := int(q.get("prep", 0)); if n >= MOTEUR.size() or V.pieces < MOTEUR[n]: return false
+	V.pieces -= MOTEUR[n]; q.prep = n + 1; if mienne_i == i and is_instance_valid(mienne) and mienne: mienne.prep = n + 1
+	sons.jouer("ok"); garder(); return true
+## arrêté : la voiture restée sur place part à la fourrière, les voitures volées sont rendues
+func _fourriere(ou: Vector3) -> void:
+	if is_instance_valid(mienne) and mienne and mienne.position.distance_to(ou) < 150.0: V.garage[mienne_i].etat = mienne.etat; V.garage[mienne_i].four = true; mienne.queue_free(); mienne = null; mienne_i = -1
+	for a in laissees.duplicate(): if is_instance_valid(a) and a.position.distance_to(ou) < 150.0: laissees.erase(a); a.queue_free()
+func prix_fourriere(i: int) -> float: return roundf((120.0 + Auto.CAT[V.garage[i].m][1] * 0.05) / 10.0) * 10.0
+func recuperer(i: int) -> bool:
+	if not V.garage[i].get("four", false) or not Empire.payer(prix_fourriere(i), false, "sale"): return false
+	V.garage[i].four = false; V.garage[i].connue = false; sons.jouer("ok"); garder(); return true
 func vendre_auto() -> void:
 	if auto.coffre.get("sacs", []): dire("Il reste des sacs dans le coffre : rapporte-les d’abord à la planque", "bad"); return
 	var a := auto; if vie.etoiles: dire("Mirko : « Pas avec les flics aux fesses ! »", "bad"); return
@@ -390,8 +434,11 @@ func faire_le_plein() -> void:
 	auto.essence = 1.0; sons.jouer("ok"); dire("Le plein est fait", "or")
 func rentrer_auto() -> void: var a := auto; V.garage[mienne_i].etat = a.etat; _descendre(); a.queue_free(); mienne = null; mienne_i = -1; dire("Elle est au chaud.", "aide"); garder()
 func sortir_auto(i: int, ou := "garage") -> void:
-	if is_instance_valid(mienne) and mienne: if auto == mienne: _descendre(); mienne.queue_free()
-	var q: Dictionary = V.garage[i]; mienne = Auto.new(q.m, Color(q.c)); mienne.etat = q.get("etat", 1.0); add_child(mienne); mienne_i = i; var p := libre(ville.lieux[ou].porte if ou in ville.lieux else j.position); mienne.poser(p[0], p[1]); dire("%s t’attend devant" % Auto.CAT[q.m][0], "aide")
+	if V.garage[i].get("four", false): dire("Elle est à la fourrière. Mirko peut la récupérer", "bad"); return
+	if is_instance_valid(mienne) and mienne:
+		if auto == mienne: _descendre()
+		mienne.queue_free()
+	var q: Dictionary = V.garage[i]; mienne = Auto.new(q.m, Color(q.c)); mienne.etat = q.get("etat", 1.0); mienne.connue = q.get("connue", false); mienne.prep = int(q.get("prep", 0)); add_child(mienne); mienne_i = i; var p := libre(ville.lieux[ou].porte if ou in ville.lieux else j.position); mienne.poser(p[0], p[1]); dire("%s t’attend devant" % Auto.CAT[q.m][0], "aide")
 func libre(p: Vector3) -> Array:
 	# la place de stationnement la plus proche ; ce qui y est garé s'en va
 	var b := 1e9; var n := 0
@@ -571,8 +618,10 @@ func _arrete(n: int) -> void:
 	j.bouge = Vector2.ZERO; sons.jouer("sting"); if piece: _dehors(bat)
 	ouvrir("arrete", n)
 func payer_amende(n: int) -> void:
+	_fourriere(ici())
 	var x := Empire.amende(n); Campagne.C.argent = maxf(0, Campagne.C.argent - x); var s := Empire.saisir(); V.butin = {}; vie.calmer(); noir(func(): poser(place_de("avocat")[0], place_de("avocat")[1]); Empire.avancer(1.5); hud.carte("Relâché", "Amende : %s" % Campagne.eur(x), ("Saisi : %d doses et %s" % [int(s.doses), Campagne.eur(s.argent)]) if s.doses or s.argent else "")); garder()
 func aller_en_prison(n: int) -> void:
+	_fourriere(ici())
 	Empire.saisir(); V.butin = {}; vie.calmer(); V.prison = Taule.neuve(Empire.peine(n)); Empire.stat("prison", V.prison.reste); noir(_entrer_taule, 0.8)
 func _entrer_taule() -> void:
 	var P := Prison.new(); detenu = Detenu.new(self, P); habit(); _dedans(P, P.pts.arrivee, PI); add_child(detenu); hud.carte("Maison d’arrêt de Valmère", "%d jours" % V.prison.reste, "Cellule 5, rez-de-chaussée"); garder()

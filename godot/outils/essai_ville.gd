@@ -38,7 +38,7 @@ func _ready() -> void:
 	else: await _essai()
 	get_tree().quit(1 if rate else 0)
 func _essai() -> void:
-	for q in [["rue", _marche], ["police", _police], ["prison", _prison], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage]]:
+	for q in [["rue", _marche], ["police", _police], ["prison", _prison], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano]]:
 		if part in ["", q[0]]: seed(5); await neuf({"ou": "planque", "V": {"heure": 15.0}}); await q[1].call()
 	print("BILAN ville : %d bons, %d ratés" % [bon, rate])
 func _marche() -> void:
@@ -107,6 +107,13 @@ func _reperage() -> void:
 	v(is_equal_approx(Campagne.revente("montre_or"), Campagne.cote("montre_or") * 0.65), "un tiers de moins"); v(Campagne.demonter() and Campagne.signales() == 0 and Campagne.C.argent < 9000.0, "démontées : plus de trace"); Campagne.tracer("montre_or", 2); jv.V.jour += 5; v(Campagne.signales() == 0, "cinq jours plus tard : oubliées"); Campagne.tracer("montre_or", 2); jv.V.chaleur = {}; Campagne.C.niv.coffre = 3; Campagne.vendre("montres"); v(not Campagne.C.traces.has("montre_or") and Empire.chaleur(Ville.quartier_de("planque")) > 0, "vendues chaudes : la police approche")
 	var b: Dictionary = jv.ville.bats.filter(func(x): return x.genre == "bureau" and x.get("lieu", "") == "")[2]; jv.V.badges = 1; jv.entrer_maison(b); M = jv.piece; jv.j.poser(M.o + Vector3(0.9, 0, M.P / 2 - 1.0), 0); await att(0.1); v(action("badge").is_valid(), "le badge volé devant le boîtier"); await faire("badge"); v(jv.alerte < 0 and jv.V.badges == 0, "l’alarme des bureaux est coupée")
 	for n in ["cles_1", "cles_2", "cles_3", "cellule_1", "cellule_2"]: v(jv.sons.flux(n) != null, "bruit " + n)
+func _mecano() -> void:
+	jv.vie.calmer(); Campagne.C.argent = 2000.0; var P0: Vector3 = jv.place_de("garage")[0]; jv.V.pieces = 0
+	var vol := func(m: String) -> Auto: var a := Auto.new(m); jv.add_child(a); a.poser(P0 + Vector3(3, 0.02, 0), 0); a.volee = true; jv.laissees.append(a); return a
+	var a: Auto = vol.call("golf" if Auto.CAT.has("golf") else Auto.CAT.keys()[0]); jv.poser(P0, 0); v(jv.devant_atelier() == a, "voiture volée devant l’atelier"); var m: float = Campagne.C.argent; var x: float = jv.prix_demonte(a); jv.ouvrir("garage"); await att(0.1); jv.fermer(); v(jv.demonter(a) and Campagne.C.argent >= m + x - 1 and jv.V.pieces >= 2, "démontée : %d pièces, %d €" % [jv.V.pieces, int(x)]); v(jv.devant_atelier() == null, "il n’en reste rien")
+	a = vol.call(Auto.CAT.keys()[1]); jv.monter(a); a.age = 61.0; await att(0.2); v(a.connue, "signalée au bout d’une minute"); jv._reco = 1.49; var pc := Auto.new("police"); jv.vie.add_child(pc); pc.poser(a.position + a.avant() * 9.0, a.cap); jv.vie.circ.append({"a": pc, "n": Vector2i.ZERO, "d": Vector2i(0, 1), "suite": Vector2i.ZERO, "vm": 0.0, "peur": 0.0, "bloc": 0.0}); jv._plaques(0.02); v(jv.vie.etoiles == 1, "une patrouille reconnaît les plaques"); jv.vie.circ.pop_back(); pc.queue_free(); jv.vie.calmer()
+	var p0 := a.plaque; v(jv.replaquer(a) and not a.connue and a.plaque != p0, "nouvelles plaques : %s" % a.plaque); await att(0.3); v(not a.connue, "elles tiennent"); jv._descendre()
+	jv.V.garage = [{"m": Auto.CAT.keys()[2], "c": "202020", "etat": 1.0}]; jv.V.pieces = 7; jv.sortir_auto(0); v(jv.preparer(0) and jv.mienne.prep == 1 and jv.V.pieces == 1 and not jv.preparer(0), "moteur préparé avec six pièces"); jv.poser(jv.mienne.position + Vector3(2, 0, 0), 0); jv.payer_amende(1); await att(1.5); v(jv.V.garage[0].get("four", false) and jv.mienne == null, "arrêté : la voiture part à la fourrière"); jv.sortir_auto(0); v(jv.mienne == null, "impossible de la sortir"); jv.ouvrir("garage"); await att(0.1); jv.fermer(); Campagne.C.argent = 90000.0; v(jv.recuperer(0), "récupérée"); jv.sortir_auto(0); v(jv.mienne != null and jv.mienne.prep == 1, "et toujours préparée")
 func _ronde_devant() -> Dictionary:   # une ronde à quelques pas du joueur
 	for q in jv.vie.gens.duplicate(): jv.vie._ranger(q)
 	jv.vie.controle = {}; for i in 40: if jv.vie.gens.filter(func(q): return q.has("ronde")).is_empty(): jv.vie._ronde()
@@ -165,7 +172,7 @@ func _vue(n: String) -> void:
 	var h: float = {"nuit": 23.6, "file": 23.7, "club": 23.8, "techno": 1.0, "cellule": 15.0, "cour": 15.0, "blinde": 10.0, "blindear": 11.0, "blindepris": 15.0}.get(n, 16.5); var x := {"V": {"heure": h, "vu": {"rue": 1, "volant": 1, "maison": 1, "taule": 1}}}; seed(4)
 	match n:
 		"rue": x.ou = "bijouterie"
-		"volant", "police", "poursuite", "vitesse", "nuit", "blinde", "blindear", "blindepris", "ronde", "observer", "cartechaude": x.ou = "planque"
+		"volant", "police", "poursuite", "vitesse", "nuit", "blinde", "blindear", "blindepris", "ronde", "observer", "atelier", "cartechaude": x.ou = "planque"
 		"file", "club": x.ou = "neon"
 		"garage": x.ou = "garage"
 	# rien n'est dessiné pendant l'attente : bien plus rapide, mais il faut lancer avec --fixed-fps 60 (à enlever si le jeu reçoit des particules)
@@ -200,6 +207,8 @@ func _vue(n: String) -> void:
 			for i in L.size(): L[i].n.position = jv.j.position + jv.j.avant() * (2.5 + i * 0.8) + jv.camA.global_basis.x * 0.0 + Vector3(jv.j.avant().z, 0, -jv.j.avant().x) * (0.9 - i * 1.7); L[i].yaw = jv.j.lacet + PI; L[i].vu = i > 0; L[i].v = 0.0
 		"observer":
 			var o: Dictionary = jv.ville.bats.filter(func(b): return b.genre == "villa" and b.get("lieu", "") == "")[8]; jv.poser(o.porte + o.dir * 8.0, atan2(-o.dir.x, -o.dir.z)); await att(1.0); jv.reperer(o)
+		"atelier":
+			var P0: Vector3 = jv.place_de("garage")[0]; var a := Auto.new(Auto.CAT.keys()[3], Color("8a1f1f")); jv.add_child(a); a.poser(P0 + Vector3(3, 0.02, 0), 0); a.volee = true; a.connue = true; jv.laissees.append(a); jv.V.pieces = 9; Campagne.C.xp = 1600.0; Campagne.C.argent = 48200.0; jv.V.garage = [{"m": Auto.CAT.keys()[5], "c": "202020", "etat": 0.7, "prep": 1, "connue": true}, {"m": Auto.CAT.keys()[2], "c": "204a8a", "etat": 1.0, "four": true}]; jv.ouvrir("garage")
 		"cartechaude": jv.V.chaleur = {"Vieille ville": 82.0, "Rive sud": 45.0, "Les Hauts": 20.0}; jv.ouvrir("carte")
 		"cellule": jv.aller_en_prison(2); jv.detenu.T.P.pochons = {"herbe": {"n": 8, "pur": 0.6}}; jv.detenu.P.montrer(jv.detenu.T.P); jv.detenu.P.television(true)
 		"cour":
