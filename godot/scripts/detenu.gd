@@ -14,13 +14,23 @@ var der_moment := ""
 var _t := 0.0
 func _init(v: JeuVille, p: Prison) -> void: jv = v; P = p
 func _ready() -> void:
-	T = Taule.new(jv.V.prison); T.qui = Progression.moi(); T.evt.connect(_evt); P.montrer(T.P); position = Vector3.ZERO
+	P.claque.connect(_claque); T = Taule.new(jv.V.prison); T.qui = Progression.moi(); T.evt.connect(_evt); P.montrer(T.P); position = Vector3.ZERO
 	for q in Taule.GARS: var n := Perso.new(q[1]); n.equiper(null); P.add_child(n); var c := Prison.centre(q[5]); gars[q[0]] = {"n": n, "x": c.x, "y": c.y, "z": c.z, "yaw": randf() * TAU, "but": c, "t": randf() * 6.0, "c": q[5], "an": ""}
 	for i in 3: var n := Perso.new(["Security_Male_01", "Security_Female_01", "Security_Male_01"][i]); n.equiper(null); P.add_child(n); var z: Vector3 = [Vector3(-12, 0, 0), Vector3(14, 0, 1.4), Vector3(12, 0, 44)][i]; gardes.append({"n": n, "x": z.x, "y": 0.0, "z": z.z, "yaw": 0.0, "but": z, "t": 0.0, "cour": i == 2})
 	if not jv.V.vu.has("taule"): jv.V.vu.taule = 1; jv.hud.conseil("Décroche le téléphone mural pour commander un colis. T : l’avocat, à tout moment.", 12.0)
 func moi() -> Vector3: return jv.j.position - P.o
 func en_cour() -> bool: return moi().z > 30
+var _bruits := 12.0
+func _claque(ou: Vector3) -> void:   # les portes roulent l'une après l'autre, au bout du couloir
+	if ou.distance_to(jv.j.position) < 26: get_tree().create_timer(randf() * 0.7).timeout.connect(func(): if is_instance_valid(jv): jv.sons.jouer("cellule", ou, -5.0, 0.12))
+func _ambiance(dt: float) -> void:
+	_bruits -= dt; if _bruits <= 0 and not en_cour(): _bruits = randf_range(14, 34); jv.sons.jouer("cellule", jv.j.position + Vector3(-22 if moi().x > 0 else 22, 2, 0), -10.0, 0.2)
+	for q in gardes:
+		if q.cour != en_cour(): continue
+		q.cles = q.get("cles", 2.0) - dt; if q.cles <= 0: q.cles = randf_range(3.5, 8.0); jv.sons.jouer("cles", q.n.global_position + Vector3.UP, -3.0, 0.12)
+	jv.sons.boucle("foule", 0.0 if der_moment == "nuit" else (0.10 if en_cour() else 0.055), null, dt)
 func pas(dt: float, dh: float) -> void:
+	_ambiance(dt)
 	T.avancer(dh); _t += dt; var o := T.ouvertes(); for i in P.portes: P.porte(i, o, dt)
 	var m := T.moment(); if m != der_moment:
 		if der_moment != "": jv.sons.jouer("sonnerie"); jv.sons.jouer("barr"); jv.dire(Taule.MOMENTS[m], "aide")

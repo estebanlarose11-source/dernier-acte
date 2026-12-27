@@ -48,10 +48,10 @@ Messages coupés à l'envoi : fin de « Braquages », branche « Business, Auto 
 | Petits commerces, bijouterie, grande banque | ✅ |
 | Maisons, villas, appartements de la ville | ✅ cambriolage ; pièces à varier |
 | Fourgons blindés et leurs itinéraires | ✅ tournée de 8 arrêts par semaine, à repérer ; à l’arrêt, bloqué par une voiture ou pneus crevés ; clé, perceuse ou explosif |
-| Repérage avant le coup, outils à prévoir | 🟡 plan et outils ; repérage sur place : fourgon fait, bâtiments à faire |
+| Repérage avant le coup, outils à prévoir | ✅ plan et outils ; on observe le fourgon et les bâtiments depuis le trottoir : occupants, alarme, coffre (`jeu_ville.gd` `reperer`) |
 | Otages et pression | 🟡 banque et petits lieux ; négociation à approfondir |
 | Chaleur par quartier | ✅ 0 à 100 par quartier, retombe de 30 par jour : patrouilles, rondes à pied et contrôles, alarmes plus courtes, grande carte teintée, commissaire à payer (`empire.gd` `chauffer`, `vie.gd` `_ronde`) |
-| Dégâts sur le butin, objets traçables | 🟡 fourgon : l’explosif brûle une partie de l’argent, une balise peut être cachée dans les sacs ; à étendre aux bijoux |
+| Dégâts sur le butin, objets traçables | ✅ fourgon : argent brûlé, balise ; bijoux signalés cinq jours, à démonter (`campagne.gd` `tracer`) ; un choc en voiture casse ce qui est fragile |
 | Partage entre joueurs | ✅ |
 | Petites banques et centrale | ⬜ |
 
@@ -63,7 +63,7 @@ Messages coupés à l'envoi : fin de « Braquages », branche « Business, Auto 
 | Livraison, coupe, emballage, cachette, revente | ✅ |
 | Fouilles, tensions, réputation, avocat à tout moment | ✅ |
 | Bâtiment vu de l'extérieur | ⬜ |
-| Bruits de clés et de portes | ⬜ |
+| Bruits de clés et de portes | ✅ (`detenu.gd` `_ambiance`) |
 
 ## 6. Argent et affaires
 | Point | État |
@@ -96,7 +96,7 @@ Messages coupés à l'envoi : fin de « Braquages », branche « Business, Auto 
 |---|---|
 | Livrer un club rapproche d'un contact moins cher | 🟡 règles faites ; à vérifier en jeu |
 | Un détenu donne un bon plan pour dehors | ✅ |
-| Un badge volé coupe une alarme | ⬜ |
+| Un badge volé coupe une alarme | ✅ bureaux et musée ; retarde celle d’un braquage |
 
 ## 9. Finition
 | Point | État |

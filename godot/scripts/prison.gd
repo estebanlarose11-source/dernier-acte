@@ -5,6 +5,7 @@ const ET := 3.1
 const LARGE := 4.0
 const MOI := 4                 # ta cellule : en bas, au nord
 var ouvertes := [3, 4, 5, 6, 1, 11, 13, 14, 16, 22, 24, 27, 33, 35]
+signal claque(ou: Vector3)     # une porte de cellule qui roule
 var portes := {}               # cellule -> [porte, x fermé, x ouvert, collision]
 var pts := {}                  # repères : lit, wc, table, tele, tel, grille, chasse, matelas, souslit, cour, retour, mur…
 var mu: Material; var mb: Material; var so: Material; var fer: Material; var inox: Material; var porte_m: Material; var jaune: Material
@@ -118,7 +119,7 @@ func montrer(P: Dictionary) -> void:
 		i += 1
 func porte(i: int, ouverte: bool, dt: float) -> void:
 	var q: Array = portes[i]; if not i in ouvertes: ouverte = false
-	q[0].position.x = lerpf(q[0].position.x, q[2] if ouverte else q[1], 1 - exp(-dt * 5)); if q[4] != ouverte: q[4] = ouverte; (q[3] as CollisionShape3D).set_deferred("disabled", ouverte)
+	q[0].position.x = lerpf(q[0].position.x, q[2] if ouverte else q[1], 1 - exp(-dt * 5)); if q[4] != ouverte: q[4] = ouverte; claque.emit(q[0].global_position); (q[3] as CollisionShape3D).set_deferred("disabled", ouverte)
 
 # ───── la cour
 func _cour() -> void:

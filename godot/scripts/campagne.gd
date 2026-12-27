@@ -124,7 +124,7 @@ func neuve() -> Dictionary:
 	for k in AM: ni[k] = 0
 	for f in FAM: co[f] = 1.0
 	for k in TALENTS: ta[k] = 0
-	return {"v": 1, "argent": 300, "stock": {}, "niv": ni, "armes": ["p38"], "prises": [], "poche": "p38", "mods": {}, "conso": {"fumigene": 0, "brouilleur": 0, "explosif": 0},
+	return {"v": 1, "argent": 300, "stock": {}, "traces": {}, "niv": ni, "armes": ["p38"], "prises": [], "poche": "p38", "mods": {}, "conso": {"fumigene": 0, "brouilleur": 0, "explosif": 0},
 		"xp": 0.0, "points": 0, "talents": ta, "exp": {}, "tenues": Tenues.DEBUT.duplicate(), "masques": Tenues.MDEBUT.duplicate(), "tenue": "", "masque": "", "der": ["", ""], "prologue": 0,
 		"cible": "laverie", "plan": {"petit": {"arr": "client", "man": "menace", "sor": "pied"}, "banque": {"arr": "client", "man": "discret", "sor": "tunnel"}}, "equipe": {"perceur": "", "conducteur": "", "tireur": "", "guetteur": ""}, "prison": {}, "faits": {}, "vigi": {}, "etoiles": {}, "records": {},
 		"cours": co, "nego": false, "jour": 1, "gagne": 0.0, "casses": 0, "rates": 0, "vu": {}, "ville": {}, "perso": {}, "hote_n": ""}
@@ -251,7 +251,7 @@ func pieces() -> int:
 func cote(k: String) -> float: return OBJ[k].v * C.cours[OBJ[k].f] * (1.0 + val("contacts") + 0.05 * tal("bagout") + (0.10 if OBJ[k].f in BIJOUX and "acheteur" in Empire.V().tuyaux else 0.0))
 func valeur(f := "") -> float:   # ce que rapporterait la vente d'une famille (ou de tout)
 	var s := 0.0
-	for k in C.stock: if f == "" or OBJ[k].f == f: s += C.stock[k] * cote(k)
+	for k in C.stock: if f == "" or OBJ[k].f == f: s += C.stock[k] * revente(k)
 	return s
 func combien(f: String) -> int:
 	var n := 0
@@ -264,14 +264,36 @@ func marchandises() -> int:
 func place() -> float: return maxf(0, val("coffre") - C.argent)
 
 ## vendre une famille : l'argent entre dans le coffre, jamais plus que sa capacité (on garde le reste des pièces)
+## ce qui vient d'une bijouterie ou d'une grande maison est signalé : numéros gravés, photos. 35 % de moins tant que ça chauffe.
+const TRACE_JOURS := 5
+const DECOTE := 0.35
+func tracer(k: String, n: int) -> void:
+	if n > 0 and bijou(k): C.traces[k] = [recherches(k) + n, int(Empire.V().jour) + TRACE_JOURS]
+func recherches(k: String) -> int:   # combien, dans la réserve, sont encore cherchés par la police
+	var t = C.traces.get(k); return mini(int(t[0]), int(C.stock.get(k, 0))) if t and Empire.V().jour < int(t[1]) else 0
+func signales() -> int:
+	var n := 0
+	for k in C.traces: n += recherches(k)
+	return n
+func revente(k: String) -> float: return cote(k) * (1.0 - DECOTE * recherches(k) / maxf(1.0, C.stock.get(k, 0)))
+func prix_demonter() -> float:
+	var s := 0.0
+	for k in C.traces: s += recherches(k) * cote(k)
+	return roundf(s * 0.12)
+func demonter() -> bool:   # l'atelier d'Anselme : pierres desserties, or fondu, numéros effacés
+	var x := prix_demonter(); if signales() == 0 or C.argent < x: return false
+	C.argent -= x; C.traces = {}; garder(); return true
 func vendable(f: String) -> bool: return not f in BIJOUX or palier() >= Progression.ACCES.receleur   # le receleur ne parle pas aux inconnus
 func vendre(f: String) -> Dictionary:
 	var t := 0.0; var n := 0; if not vendable(f): return {"n": 0, "t": 0.0, "reste": combien(f)}
 	for k in C.stock.keys():
 		if OBJ[k].f != f: continue
-		var c := cote(k); var peut := mini(int(C.stock[k]), int(floorf((place() - t) / c)) if c > 0 else 0)
+		var ch := recherches(k); var c := revente(k); var peut := mini(int(C.stock[k]), int(floorf((place() - t) / c)) if c > 0 else 0)
 		if peut <= 0: continue
 		t += peut * c; n += peut; C.stock[k] -= peut
+		if ch:
+			Empire.chauffer(Ville.quartier_de("planque"), minf(12.0, 2.0 * mini(ch, peut)))   # un numéro finit toujours par ressortir
+			C.traces[k][0] = mini(ch, int(C.stock[k])); if C.traces[k][0] <= 0: C.traces.erase(k)
 		if C.stock[k] <= 0: C.stock.erase(k)
 	t = roundf(t); C.argent += t; C.gagne += t; garder(); return {"n": n, "t": t, "reste": combien(f)}
 func negocier(qui: String) -> bool:   # une seule tentative par coup de fil : +12 % ou −8 %
@@ -349,7 +371,7 @@ func encaisser(res: Dictionary) -> Dictionary:
 		var n := int(res.objets[k]); var garde := n - int(floorf(n * p / 100.0 + randf())) if p else n
 		if bijou(k):
 			var peut := mini(garde, maxi(0, libre)); B.trop += garde - peut; B.perdu += (garde - peut) * cote(k); garde = peut; libre -= peut
-		if garde > 0: C.stock[k] = int(C.stock.get(k, 0)) + garde; B.objets[k] = garde
+		if garde > 0: C.stock[k] = int(C.stock.get(k, 0)) + garde; B.objets[k] = garde; if l in ["bijouterie", "banque", "preteur"]: tracer(k, garde)
 	var nf := int(C.faits.get(l, 0)); var r0 := rang(); if nf == 0: C.points += 1; B.points = 1
 	if Reseau.role != "invite": B.xp = Progression.gang(Progression.braquage(LIEUX[l].rang, B.etoiles, nf == 0)); B.rangs = rang() - r0; B.points += B.rangs * 2   # chez un ami, c'est son gang qui monte
 	if not res.get("ami", false): for id in engages(): if not id in B.pris and grade(id) < 5 and randf() < 0.45: C.exp[id] = grade(id) + 1; B.promus.append(id)

@@ -109,6 +109,9 @@ func _pixel() -> void:
 # ───── le téléphone : revendre
 func _telephone() -> void:
 	var C: Dictionary = Campagne.C; var v := _page("Le téléphone"); m._txt(v, mot if mot else ("« Monsieur Anselme, bijoutier. J’aurais bien racheté ces bijoux… Qu’est-ce que tu me proposes ? »" if Campagne.pieces() else "« Monsieur Anselme, bijoutier. Rappelle-moi quand tu auras quelque chose qui brille. »"), 24, Hud.T4, Hud.OR, L - 30); mot = ""
+	if Campagne.signales():
+		var bs := _boite(v); m._txt(bs, "%d pièce%s recherchée%s" % [Campagne.signales(), "s" if Campagne.signales() > 1 else "", "s" if Campagne.signales() > 1 else ""], 25, Hud.T2, Hud.ROUGE.lightened(0.25)); m._txt(bs, "La police a les photos et les numéros. Vendues maintenant, elles rapportent un tiers de moins et attirent du monde près de la planque. Attends %d jours, ou fais démonter les pierres et fondre l’or." % Campagne.TRACE_JOURS, 21, Hud.T3, Color(Hud.IVOIRE, 0.88), L - 70)
+		_achat(_ligne(bs), "Tout faire démonter", Campagne.prix_demonter(), func(): if Campagne.demonter(): mot = "« Plus de numéros, plus d’histoires. »"; m.jeu.sons.jouer("ok"); refaire())
 	for q in [["Monsieur Anselme, bijoutier", Campagne.ACHETEURS.anselme, "anselme"], ["Odette, brocanteuse", Campagne.ACHETEURS.odette, "odette"]]:
 		var b := _boite(v); var h := _ligne(b); _etire(m._txt(h, q[0], 27, Hud.T2)); var tot := 0.0; for f in q[1]: tot += Campagne.valeur(f)
 		var sourd: bool = q[2] == "anselme" and not Campagne.vendable("montres"); if sourd: m._txt(b, "« Je ne reprends rien à des inconnus. » " + Progression.manque("receleur"), 21, Hud.T4, Hud.ROUGE.lightened(0.25), L - 70)

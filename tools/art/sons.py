@@ -91,6 +91,13 @@ def caisse(): t=T(1.4); ecrit('caisse',mix(1.4,(0,f_(nz(.05),[900,4000],'band')*
 @son
 def sonnerie(): t=T(1.5); s_=(np.sin(TAU*1180*t)+np.sin(TAU*1490*t)*.8+.4*np.sin(TAU*2960*t))*(.55+.45*np.sign(np.sin(TAU*22*t)))*np.minimum(1,t/.01)*np.minimum(1,np.maximum(0,(1.05-t))/.25); ecrit('sonnerie',s_*.3,.6)
 @son
+def prison():   # trousseau de clés, porte de cellule qui roule et claque
+    for v in(1,2,3):
+        L=[(t+rng.uniform(0,.03),sum(np.sin(TAU*f*rng.uniform(.96,1.04)*T(.16))*np.exp(-T(.16)/k) for f,k in((3900,.02),(5600,.03),(7300,.018)))*rng.uniform(.4,1),1) for t in np.linspace(0,.42+.1*v,6+2*v)]
+        ecrit(f'cles_{v}',rev(mix(.9,*L),HALL,.3,1.3),.4)
+    for v in(1,2):
+        r=f_(nz(.75),[160,900],'band')*ex(.75,.05,.5)*(.55+.45*np.sin(TAU*(17+4*v)*T(.75)))*1.6; ecrit(f'cellule_{v}',rev(mix(1.6,(0,f_(nz(.06),[1200,4200],'band')*ex(.06,.0004,.012)*1.6,1),(.06,r,1),(.80,ch(150,58,.5,.03)*ex(.5,.001,.12)*2.4,1),(.80,f_(nz(.4),[500,3400],'band')*ex(.4,.0005,.06)*2.4,1),(.86,sum(np.sin(TAU*f*T(.7))*np.exp(-T(.7)/k) for f,k in((233,.2),(417,.14),(690,.09)))*.5,1)),HALL,.55,2.6),.8)
+@son
 def serrure(): ecrit('serrure',mix(1.1,(0,f_(nz(.06),[1500,6000],'band')*ex(.06,.0004,.01)*2,1),(.12,f_(nz(.06),[1200,5000],'band')*ex(.06,.0004,.012)*2.2,1),(.24,ch(260,120,.15,.02)*ex(.15,.001,.04)*1.6,1),(.36,f_(nz(.7),[250,1300],'band')*ex(.7,.12,.18)*(.6+.4*np.sin(TAU*13*T(.7)))*1.1,1)))
 
 # ───────── musique : ré mineur, thème original « Dernier acte »
