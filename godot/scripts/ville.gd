@@ -186,8 +186,10 @@ func batir(m: String, p: Vector3, r: float, genre: String, sx := 1.0, sy := 1.0,
 	var oc := OccluderInstance3D.new(); var bo := BoxOccluder3D.new(); bo.size = Vector3(t.x - 0.4, t.y * 0.62, t.z * 0.7); oc.occluder = bo; oc.transform = Transform3D(b, p + b * Vector3(0, t.y * 0.31, -t.z / 2)); if t.x * t.y > 60 and m not in ["halle", "galerie", "entrepot1"]: _aj(oc)
 	return o
 static var _lettres := {}
+var magasins: Array = []       # bars, pharmacies et supérettes où l'on entre (Magasin)
+var _nbo := 0
 func enseigne(o: Dictionary, txt: String, coul: String, x := 0.0, y := 3.4, w := 8.0, h := 0.9, av := 0.12) -> void:
-	var n := Node3D.new(); n.transform = Transform3D(Basis(Vector3.UP, o.r), o.p); _aj(n); var c := Color(coul); o.nom = txt
+	var n := Node3D.new(); n.transform = Transform3D(Basis(Vector3.UP, o.r), o.p); _aj(n); o.noeud_ens = n; var c := Color(coul); o.nom = txt
 	var f := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = Vector3(w, h, 0.16); f.mesh = b; f.position = Vector3(x, y, av); var a := StandardMaterial3D.new(); a.albedo_color = c; a.roughness = 0.45; f.material_override = a; n.add_child(f)
 	if not _lettres.has(txt): var tm := TextMesh.new(); tm.text = txt; tm.font = load("res://assets/polices/barlow-semi-condensed-latin-600-normal.woff2"); tm.font_size = 64; tm.pixel_size = 0.0085 * h; tm.depth = 0.03; _lettres[txt] = tm
 	var l := MeshInstance3D.new(); l.mesh = _lettres[txt]; var la: float = l.mesh.get_aabb().size.x; if la > w * 0.92: l.scale = Vector3.ONE * (w * 0.92 / la)
@@ -198,6 +200,8 @@ func enseigne(o: Dictionary, txt: String, coul: String, x := 0.0, y := 3.4, w :=
 func _nommer(o: Dictionary, k := "") -> void:   # une boutique : son enseigne
 	var e: Array = ENS[k] if k else ENS2[g.randi() % ENS2.size()]; var f: Array = FASCIA[o.m]; enseigne(o, e[0], e[1], f[0], f[1], f[2], f[3], f[4])
 	o.genre = "boutique"; if k: o.genre = "lieu"; o.lieu = k; lieux[k] = o
+	else:   # deux sur cinq : un bar, une pharmacie ou une supérette où l'on entre
+		_nbo += 1; if _nbo % 5 in [1, 3]: var t: String = ["s_bar", "s_market", "s_pharma"][magasins.size() % 3]; var N: Array = Magasin.NOMS[t]; var q: Array = N[(magasins.size() / 3) % N.size()]; o.salle = t; magasins.append(o); o.noeud_ens.queue_free(); enseigne(o, q[0], q[1], f[0], f[1], f[2], f[3], f[4])
 
 ## la ville vue de très loin : une boîte par bâtiment, un seul dessin par grand carré
 func _lointain() -> void:

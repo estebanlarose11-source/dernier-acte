@@ -16,6 +16,7 @@ var cap := 0.0              # où regarde le corps
 var terre := 0.0            # par terre, en secondes
 var an := ""                # animation imposée (téléphone, table…)
 var recul := 3.0
+var roulis := 0.0              # quand on a bu, l'image penche un peu
 var arme := ""             # l’arme à la main, "" si elle est rangée (voir ArmesVille)
 var vise := false
 var joue := false           # l’arme est levée
@@ -75,4 +76,4 @@ func image(dt: float) -> void:
 	if tiers:
 		var e := o + b * Vector3(0.42, 0.18, 0); var z := e + b * Vector3(0, 0.05, recul); var q := PhysicsRayQueryParameters3D.create(o, z, 17); var m := get_world_3d().direct_space_state.intersect_ray(q) if is_inside_tree() else {}; o = z if m.is_empty() else o.lerp(m.position, 0.9)
 		if sol.is_valid(): o.y = maxf(o.y, sol.call(o.x, y, o.z) + 0.25)
-	cam.global_transform = Transform3D(b, o)
+	cam.global_transform = Transform3D(b * Basis(Vector3.BACK, roulis) if roulis else b, o)

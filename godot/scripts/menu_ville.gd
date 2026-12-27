@@ -149,14 +149,16 @@ func _lieu() -> void:
 	if Campagne.genre(k) == "petit" and k != "bijouterie": _pression(v, q.n)
 func _gerant() -> void: var v := _page((arg.nom as String).capitalize(), "Un petit commerce du quartier. Le gérant te regarde entrer."); _pression(v, arg.nom)
 func _pression(v: Node, n: String) -> void:
-	var r: Dictionary = jv.V.rackets.get(n, {}); var b := _boite(v); _txt(b, "Protection", 26, Hud.T2, Hud.OR); var tg := Bandes.territoire(jv.ici()); if tg: _txt(b, "Ici, c’est la rue de « %s ». Ils n’aimeront pas." % Bandes.GANGS[tg].n, 21, Hud.T4, Color(Bandes.GANGS[tg].coul).lightened(0.3), L - 70)
+	var r: Dictionary = jv.V.rackets.get(n, {}); var b := _boite(v); _txt(b, "Protection", 26, Hud.T2, Hud.OR); var tg := Bandes.territoire(_ou()); if tg: _txt(b, "Ici, c’est la rue de « %s ». Ils n’aimeront pas." % Bandes.GANGS[tg].n, 21, Hud.T4, Color(Bandes.GANGS[tg].coul).lightened(0.3), L - 70)
 	_txt(b, "Tu passes, il paie, chaque jour. Trop de pression, et il finit par appeler la police.", 21, null, Color(Hud.IVOIRE, 0.8), L - 70)
 	if r: _couple(b, "Il te verse", "%d %% de la recette, environ %s par jour" % [r.pct, Campagne.eur(Empire.rente(n))] if r.pct else "rien", Hud.OR); _couple(b, "Peur", ""); _jauge(b, r.peur / 100.0); _couple(b, "Envie d’appeler la police", ""); _jauge(b, r.flics / 90.0, Hud.ROUGE)
 	var h := _ligne(b); for q in [["Lui parler calmement", 0.2], ["Hausser le ton", 0.6], ["Casser quelque chose", 1.0]]: _b(h, q[0], _presser.bind(n, q[1]))
+func _ou() -> Vector3: return jv.bat.porte if jv.piece else jv.ici()
 func _presser(n: String, f: float) -> void:
-	var z := Empire.pression(n, f); if z.ok: Bandes.racket(n, jv.ici())
+	var z := Empire.pression(n, f); if z.ok: Bandes.racket(n, _ou())
 	mot = "« %s »" % z.mot; jv.sons.jouer("verre" if f >= 1 else "clic")
-	if z.police: jv.fermer(); jv.vie.chercher(2); jv.dire(z.mot, "bad")
+	if z.police: jv.fermer(); if jv.piece is Salle: jv.piece.peur = true
+	if z.police: jv.vie.chercher(2); jv.dire(z.mot, "bad")
 	else: refaire()
 
 # ───── un coin de vente
@@ -273,11 +275,38 @@ func _penderie() -> void:
 	for k in C.tenues: var T: Dictionary = Tenues.TENUES[k]; var h := _ligne(_boite(v, Color(Hud.OR, 0.12) if C.tenue == k else Color(1, 0.95, 0.85, 0.05))); var c := VBoxContainer.new(); _etire(c); h.add_child(c); _txt(c, T.n, 25, Hud.T2); _txt(c, T.d, 19, null, Color(Hud.IVOIRE, 0.7), 470); _tenue(h, k, T.prix)
 # ───── restaurants, coiffeur, basket, docks, fourrière
 func _manger() -> void:
-	var S: Salle = jv.piece; var o = jv.sorties; var a_moi: bool = jv.V.commerces.has(S.k) and jv.V.commerces[S.k].a_moi; var v := _page(Salle.LIEUX[S.k].n, "La maison t’invite, patron." if a_moi else "Manger soigne et donne du souffle : tu cours plus longtemps et tu récupères plus vite.")
+	var S: Salle = jv.piece; var o = jv.sorties; var a_moi: bool = jv.V.commerces.has(S.k) and jv.V.commerces[S.k].a_moi; var v := _page(S.nom, "La maison t’invite, patron." if a_moi else "Manger soigne et donne du souffle : tu cours plus longtemps et tu récupères plus vite.")
 	for i in Sorties.CARTES[S.type].size(): var P: Array = Sorties.CARTES[S.type][i]; var h := _ligne(_boite(v)); var c := VBoxContainer.new(); _etire(c); h.add_child(c); _txt(c, P[0], 25, Hud.T2); _txt(c, "+ %d santé, en forme %d h" % [int(P[2]), int(P[3])], 20, null, Color(Hud.IVOIRE, 0.75)); _achat(h, "Sur place", 0.0 if a_moi else float(P[1]), o.commander.bind(i))
 	var b := _boite(v); var h := _ligne(b); _etire(_txt(h, "À emporter : %d / %d dans ta poche. Touche H pour manger, n’importe où." % [int(jv.V.encas), Sorties.POCHE], 21, null, Hud.IVOIRE, 460)); _achat(h, "Un de plus", Sorties.EMPORTER, o.commander.bind(0, true), int(jv.V.encas) < Sorties.POCHE)
 	if S.type == "cafe": b = _boite(v, Color(Hud.OR, 0.1)); _txt(b, "Une tournée pour tout le monde", 25, Hud.T2, Hud.OR); _txt(b, "Les langues se délient : un arrêt du fourgon blindé, ou une belle maison à visiter.", 21, null, Hud.IVOIRE, L - 70); _achat(b, "Offrir la tournée" if int(jv.V.tournee) != int(jv.V.jour) else "Déjà fait aujourd’hui", Sorties.TOURNEE, o.tournee, int(jv.V.tournee) != int(jv.V.jour))
 	if not a_moi: b = _boite(v, Color(Hud.ROUGE, 0.12)); _txt(b, "La caisse", 25, Hud.T2, Hud.ROUGE.lightened(0.3)); _txt(b, "Quelques centaines d’euros, et la police dans la minute. Tu ne pourras plus revenir pendant trois jours.", 21, null, Hud.IVOIRE, L - 70); _b(b, "« Vide ta caisse. »", o.braquer_caisse)
+## ce qu'on demande au comptoir d'un bar, d'une pharmacie, d'une supérette
+func _comptoir() -> void:
+	var S: Magasin = jv.piece; var o = jv.sorties; var V = jv.V; var b: Node; var h: Node
+	var v := _page(S.nom, {"s_bar": "« Qu’est-ce que je te sers ? »", "s_pharma": "« Bonjour. Mon Dieu, qu’est-ce qui vous est arrivé ? »" if V.sante < 60 else "« Bonjour. C’est pour vous ? »", "s_market": "« Bonjour. Vous avez la carte de fidélité ? »"}[S.k])
+	match S.k:
+		"s_bar":
+			b = _boite(v); h = _ligne(b); var c := VBoxContainer.new(); _etire(c); h.add_child(c); _txt(c, "Une pression", 25, Hud.T2); _txt(c, "Tes coups font plus mal, mais tu marches moins droit et tu vises moins bien aux jeux.", 20, null, Color(Hud.IVOIRE, 0.75), 480); _achat(h, "Boire", Sorties.BIERE, o.boire, o.ivre < 3.0); if o.ivre > 0.3: _jauge(b, o.ivre / 4.0, Hud.OR)
+			h = _ligne(_boite(v)); c = VBoxContainer.new(); _etire(c); h.add_child(c); _txt(c, "Une planche à partager", 25, Hud.T2); _txt(c, "+ 30 santé, en forme 5 h", 20, null, Color(Hud.IVOIRE, 0.75)); _achat(h, "Sur le pouce", 9.0, o.avaler.bind("La planche", 30.0, 5.0, 9.0))
+			b = _boite(v, Color(Hud.OR, 0.1)); _txt(b, "Une tournée pour tout le monde", 25, Hud.T2, Hud.OR); _txt(b, "Les langues se délient : un arrêt du fourgon blindé, ou une belle maison à visiter.", 21, null, Hud.IVOIRE, L - 70); _achat(b, "Offrir la tournée" if int(V.tournee) != int(V.jour) else "Déjà fait aujourd’hui", Sorties.TOURNEE, o.tournee, int(V.tournee) != int(V.jour))
+		"s_pharma":
+			b = _boite(v); _couple(b, "Ta santé", "%d sur 100" % int(V.sante)); _jauge(b, V.sante / 100.0, Hud.ROUGE if V.sante < 40 else Color("6fd08a")); h = _ligne(b); _etire(_txt(h, "Nettoyer et panser tes blessures", 23)); _achat(h, "Se faire soigner", Sorties.SOIN, o.soigner, V.sante < 100)
+			h = _ligne(_boite(v)); var c := VBoxContainer.new(); _etire(c); h.add_child(c); _txt(c, "Trousse de soins : %d / %d sur toi" % [int(V.trousse), Sorties.TROUSSES], 25, Hud.T2); _txt(c, "Touche H quand tu es blessé, n’importe où : + 70 santé.", 20, null, Color(Hud.IVOIRE, 0.75), 480); _achat(h, "Acheter", Sorties.TROUSSE, o.trousse, int(V.trousse) < Sorties.TROUSSES)
+			h = _ligne(_boite(v)); c = VBoxContainer.new(); _etire(c); h.add_child(c); _txt(c, "Vitamines", 25, Hud.T2); _txt(c, "Tu cours plus longtemps pendant 8 h.", 20, null, Color(Hud.IVOIRE, 0.75)); _achat(h, "Prendre", Sorties.VITAMINES, o.vitamines, Empire.temps() + 7.0 > float(V.repos))
+		"s_market":
+			h = _ligne(_boite(v)); var c := VBoxContainer.new(); _etire(c); h.add_child(c); _txt(c, "Casse-croûte : %d / %d dans ta poche" % [int(V.encas), Sorties.POCHE], 25, Hud.T2); _txt(c, "Touche H pour manger, n’importe où.", 20, null, Color(Hud.IVOIRE, 0.75)); _achat(h, "Un de plus", Sorties.SANDWICH, o.sandwich, int(V.encas) < Sorties.POCHE)
+			h = _ligne(_boite(v)); c = VBoxContainer.new(); _etire(c); h.add_child(c); _txt(c, "Un café et un biscuit", 25, Hud.T2); _txt(c, "+ 12 santé, en forme 2 h", 20, null, Color(Hud.IVOIRE, 0.75)); _achat(h, "Prendre", 3.0, o.avaler.bind("Le café", 12.0, 2.0, 3.0))
+			h = _ligne(_boite(v)); c = VBoxContainer.new(); _etire(c); h.add_child(c); _txt(c, "Ticket à gratter", 25, Hud.T2); _txt(c, "Jusqu’à 500 €. %s aujourd’hui." % ("Encore %d" % o.tickets() if o.tickets() else "Plus un seul"), 20, null, Color(Hud.IVOIRE, 0.75)); _achat(h, "Gratter", Sorties.TICKET, func(): var x: float = o.gratter(); if x >= 0: mot = "Gagné : %s !" % Campagne.eur(x) if x else "Perdu."; return x >= 0, o.tickets() > 0)
+	_pression(v, S.nom); b = _boite(v, Color(Hud.ROUGE, 0.12)); _txt(b, "La caisse", 25, Hud.T2, Hud.ROUGE.lightened(0.3)); _txt(b, "Quelques centaines d’euros, et la police dans la minute. Tu ne pourras plus revenir pendant trois jours.", 21, null, Hud.IVOIRE, L - 70); _b(b, "« Vide ta caisse. »", o.braquer_caisse)
+func _defi() -> void:
+	var o = jv.sorties; var fl: bool = arg == "flech"; var n: int = o.reste_defis(arg); var v := _page("Les fléchettes" if fl else "Le billard", "Momo lance trois fléchettes, tu en lances trois. Le plus haut score prend tout." if fl else "René joue quatre coups, tu en joues quatre. Celui qui rentre le plus de billes prend tout."); var b := _boite(v); _couple(b, "Parties aujourd’hui", "encore %d" % n); if o.ivre >= 1.0: _txt(b, "Tu as bu : l’aiguille va plus vite.", 21, null, Hud.OR)
+	for x in Sorties.MISES: _b(b, "Miser %s" % Campagne.eur(x), func(): o.defier(arg, x), Campagne.C.argent >= x and n > 0)
+func _receleur() -> void:
+	var o = jv.sorties; var v := _page("Le type du fond", "« Je n’ai pas de nom, tu n’as pas de nom. Je paie moins qu’Odette, mais je paie tout de suite. »"); var b := _boite(v); var B: Dictionary = jv.V.get("butin", {}); var tot := 0.0
+	for k in B: if B[k] > 0: var x: float = o.prix_receleur(k) * B[k]; tot += x; _couple(b, "%s × %d" % [Campagne.OBJ[k].n, B[k]], Campagne.eur(x))
+	if tot <= 0: _txt(b, "Ton sac est vide. Reviens avec quelque chose.", 23)
+	else: _b(b, "Tout lui vendre : %s" % Campagne.eur(tot), func(): o.receler(); jv.sons.jouer("billets"); refaire(), true)
+	_txt(v, "Il est là tous les soirs, dans tous les bars. Il prend aussi ce que la police recherche.", 21, null, Color(Hud.IVOIRE, 0.75), L - 30)
 func _salon() -> void:
 	var o = jv.sorties; var v := _page("Barber 21", "« Assieds-toi. Quand tu te lèves, même ta mère hésite. » Une nouvelle tête fait oublier la tienne : videurs, patrouilles, voisins."); var F: bool = Reglages.v.get("femme", false); var L0: Array = Sorties.TETES[F]; var vu: String = arg if arg is String else ""
 	var g := GridContainer.new(); g.columns = 2; g.add_theme_constant_override("h_separation", 10); g.add_theme_constant_override("v_separation", 8); v.add_child(g)

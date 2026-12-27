@@ -71,6 +71,9 @@ func _draw() -> void:
 	if jv.piece is Locaux and jv.etat == "pied":
 		var U := jv.bureaux; if not jv.reveil and (U.soupcon > 0.02 or U.regard > 0.1): _tx(T2, W / 2, 112, "On te regarde" if U.regard > 0.1 else "Méfiance", 20, Hud.ROUGE.lightened(0.35) if U.regard > 0.1 else Hud.IVOIRE, 1); _barre(W / 2 - 110, 122, 220, 7, U.soupcon, Hud.ROUGE if U.soupcon > 0.6 else Hud.OR)
 		if U.prise > 0.1: _tx(T1, W / 2, H * 0.36, "Le gardien t’attrape", 44, Hud.ROUGE.lightened(0.2), 1); _barre(W / 2 - 170, H * 0.36 + 18, 340, 9, U.prise / Bureaux.PRISE, Hud.ROUGE)
+	if jv.piece is Magasin and jv.etat == "pied" and jv.sorties.mode == "":
+		var U := jv.sorties; if U.soupcon > 0.02 or U.regard > 0.15: _tx(T2, W / 2, 54, "On te regarde" if U.regard > 0.15 else "Méfiance", 20, Hud.ROUGE.lightened(0.35) if U.regard > 0.15 else Hud.IVOIRE, 1); _barre(W / 2 - 110, 64, 220, 7, U.soupcon, Hud.ROUGE if U.soupcon > 0.6 else Hud.OR)
+		if jv.alerte > 0: _tx(T1, W / 2, 142, "%d s" % ceili(jv.alerte), 50, Hud.ROUGE.lightened(0.2), 1); _tx(T3, W / 2, 168, "avant l’alarme", 20, Hud.IVOIRE, 1)
 	if jv.piece is Club:
 		var N := jv.nuit; if N.file >= 0: _tx(T1, W / 2, 128, "%d s" % ceili(N.file), 54, Hud.ROUGE.lightened(0.2), 1); _tx(T3, W / 2, 156, "avant que la police bloque les portes", 22, Hud.IVOIRE, 1)
 		elif N.mefiance > 0.02 or N.regard > 0.25: _tx(T2, W / 2, 54, "Un videur te regarde" if N.regard > 0.25 else "Méfiance des videurs", 22, Hud.ROUGE.lightened(0.35) if N.regard > 0.25 else Hud.IVOIRE, 1); _barre(W / 2 - 130, 66, 260, 8, N.mefiance, Hud.ROUGE if N.mefiance > 0.6 else Hud.OR)

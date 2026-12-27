@@ -97,7 +97,8 @@ func objectif() -> Array:
 		return [ou, "Commande un colis au téléphone, ou appelle l’avocat (%s)" % Campagne.eur(Empire.honoraires())]
 	if piece is Locaux: return [piece.S.n, "Regarde sans te faire remarquer. Les portes au voyant rouge demandent un badge" if bureaux.ouvert else "Trouve un badge, passe les portes au voyant rouge, et ressors"]
 	if piece is Maison: return ["Chez quelqu’un", "Remplis ton sac sans bruit et ressors par la porte"]
-	if piece is Salle: return [Salle.LIEUX[piece.k].n, "Force la caisse derrière le comptoir et sors" if piece.ferme else {"coiffeur": "Change de tête : on ne te reconnaîtra plus", "sport": "Paie ta séance à l’accueil, puis choisis un appareil"}.get(piece.type, "Commande au comptoir : bien manger rend plus endurant")]
+	if piece is Magasin and not piece.ferme: return [piece.nom, {"s_bar": "Un verre, une partie, ou un tuyau", "s_pharma": "Fais-toi soigner au comptoir", "s_market": "De quoi manger à la caisse"}[piece.k] + (". Dans les rayons, attends qu’on regarde ailleurs" if piece.k != "s_bar" else "")]
+	if piece is Salle: return [piece.nom, "Force la caisse derrière le comptoir et sors" if piece.ferme else {"coiffeur": "Change de tête : on ne te reconnaîtra plus", "sport": "Paie ta séance à l’accueil, puis choisis un appareil"}.get(piece.type, "Commande au comptoir : bien manger rend plus endurant")]
 	if piece is Logis: return [Immo.BIENS[piece.k].n, "Fais le tour. Le dossier est sur le meuble de l’entrée" if piece.visite else {"cache": "Mets ton stock à l’abri dans les rayonnages", "atelier": "Remplis la cache, puis coupe à la grande table"}.get(piece.role, "Dors, mange, change-toi : ici, personne ne te cherche")]
 	if piece is Club: return nuit.objectif()
 	if vie.etoiles: return ["Recherché", "Sème la police : disparais de sa vue et ne bouge plus" if not auto else "Sème la police : tourne aux carrefours, sors de sa vue"]
@@ -236,7 +237,7 @@ func _ambiance(dt: float) -> void:
 	sons.boucle("crisse", clampf(auto.glisse - 0.25, 0, 0.6) if auto else 0.0, null, dt); sons.boucle("rue", (0.16 if ville.nuit < 0.7 else 0.07) if piece == null else 0.02, null, dt); sons.boucle("salle", 0.12 if piece is Prison else 0.0, null, dt)
 	var f = null; for q in vie.flics: if q.a.sirene and (f == null or vie.dist(q.a.position) < vie.dist(f)): f = q.a.position
 	sons.boucle("sirene", 0.5 if f != null and piece == null else (0.05 if vie.etoiles else 0.0), f if f != null else j.position, dt); sons.boucle("alarme", 0.35 if piece is Maison and alerte > 0 and piece.alarme and not reveil else 0.0, null, dt)
-	var m: String = {"cafe": "planque", "resto": "planque", "sport": "techno", "coiffeur": "club"}.get(piece.type, "") if piece is Salle else nuit.musique() if piece is Club else (RADIOS[radio][1] if auto else ("infiltration" if piece is Maison else "planque" if piece is Logis else ("percee" if vie.etoiles >= 3 else ""))); if m != sons.mus: sons.musique(m)
+	var m: String = {"cafe": "planque", "resto": "planque", "sport": "techno", "coiffeur": "club", "bar": "techno"}.get(piece.type, "") if piece is Salle else nuit.musique() if piece is Club else (RADIOS[radio][1] if auto else ("infiltration" if piece is Maison else "planque" if piece is Logis else ("percee" if vie.etoiles >= 3 else ""))); if m != sons.mus: sons.musique(m)
 	# les basses à travers les murs
 	var k := ""; var b := 75.0
 	if piece == null: for n in nuit.soirees(): var e: float = nuit.porte(n).porte.distance_to(ici()); if e < b: b = e; k = n
@@ -385,6 +386,7 @@ func _porte(o: Dictionary, p: Vector3) -> Array:
 	if k in ["neon", "velvet"]: return [_a(k, ("Entrer au %s : %s" % [Empire.CLUBS[k].n, Campagne.eur(Empire.CLUBS[k].entree)]) if Empire.club_ouvert() else "Fermé. Ouvre à 23 h", e, 0.4, nuit.entrer.bind(k))]
 	if k == "hangar": return [_a(k, "Un hangar vide. Des fêtes s’y préparent, le week-end", e, 0.4, nuit.entrer.bind("techno"))] if not (nuit.ouvert("techno") and nuit.site() == "hangar") else []
 	if Campagne.LIEUX.has(k): L.append(_a("lieu", "Braquer : %s" % Campagne.LIEUX[k].n, e, 0.3, func(): ouvrir("lieu", k)))
+	elif o.has("salle"): return [sorties.porte_magasin(o, e)]
 	elif o.genre == "boutique": L.append(_a("lieu", "%s : parler au gérant" % o.nom.capitalize() if commerce_ouvert() else "%s : forcer la porte" % o.nom.capitalize(), e, 0.3 if commerce_ouvert() else duree_porte(o), (func(): ouvrir("gerant", o)) if commerce_ouvert() else cambrioler.bind(o)))
 	elif o.genre == "bureau" and Acces.ouvert() and not vide(o): L.append(_a("bureaux", "Entrer : %s" % Acces.de(o).get("n", "des bureaux"), e, 0.4, cambrioler.bind(o)))
 	else: L.append(_a("maison", "Déjà vidé, il n’y a plus rien" if vide(o) else ("Crocheter la porte · " + ("alarme" if repere(o).al else "pas d’alarme") + ", %d à l’intérieur" % (repere(o).nu if ville.nuit > 0.6 else repere(o).jo) if repere(o) else "Crocheter la porte"), e, 0.3 if vide(o) else duree_porte(o), cambrioler.bind(o)))
@@ -402,7 +404,7 @@ func _observable(p: Vector3, L: Array) -> void:
 	for x in range(-1, 2): for z in range(-1, 2): for o in _grille.get(c + Vector2i(x, z), []): var e: float = o.porte.distance_to(p); var k: float = j.avant().dot((o.porte - p).normalized() * Vector3(1, 0, 1)); if e > 2.6 and e < 16.0 and k > bd and _cambriolable(o) and not vide(o) and not repere(o): bd = k; best = o
 	if best: L.append(_a("repere%d" % best.id, "Observer : %s" % GENRES.get(best.genre, "ce bâtiment"), 6.0, 3.5, reperer.bind(best)))
 const GENRES := {"appart": "un appartement", "maison": "une maison", "villa": "une villa", "bureau": "des bureaux", "entrepot": "un entrepôt", "musee": "le musée", "eglise": "l’église", "boutique": "une boutique"}
-func _cambriolable(o: Dictionary) -> bool: return o.get("lieu", "") == ""
+func _cambriolable(o: Dictionary) -> bool: return o.get("lieu", "") == "" and not o.has("salle")
 func reperer(o: Dictionary) -> void:
 	var M := Locaux.creer(o, ville.nuit); var r := {"fin": int(V.jour) + 3, "al": M.alarme, "ri": M.riche, "co": M.butins.any(func(b): return b.type == "coffre"), "jo": _dort(o, M, false).size(), "nu": _dort(o, M, true).size()}; M.free(); if o.genre == "bureau": r.bo = o.boite; r.jo = 7; r.nu = 1
 	V.reperes[str(o.id)] = r

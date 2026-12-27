@@ -18,7 +18,21 @@ const PARTIES := 3             # par jour
 const MANIFESTE := 400.0
 const CARGO := 2               # voitures embarquées par jour
 const ARRIVAGES := [["Des cartons de téléphones", {"mobile": 5, "tablette": 2}], ["Du matériel informatique", {"ordinateur": 2, "casque": 4}], ["Des consoles", {"console": 4, "casque": 2}], ["Des cigarettes de contrebande", {"cartouche": 14}], ["Du vin et du champagne", {"champagne": 6, "whisky": 5}], ["Des baskets de collection", {"baskets": 7}], ["De la maroquinerie", {"sac_luxe": 3, "blouson": 3}], ["Du parfum", {"parfum": 8}]]
+const BIERE := 4.0
+const SOIN := 25.0
+const TROUSSE := 60.0
+const TROUSSES := 2
+const VITAMINES := 15.0
+const SANDWICH := 6.0
+const TICKET := 5.0
+const RECEL := 0.75            # ce que paie le type du fond, sur le prix d'Odette
 var jv: JeuVille
+var ivre := 0.0                # verres dans le sang ; un de moins par minute et demie
+var soupcon := 0.0             # voler dans les rayons
+var regard := 0.0
+var _dard: MeshInstance3D
+var _queue: MeshInstance3D
+var _plantes: Array = []
 var mode := ""                 # assis, banc, tapis, sac, coupe, vol, basket
 var jauge = null               # {a, v, z, t} : l'aiguille à arrêter
 var fin := 0.0                 # compte à rebours du geste en cours
@@ -45,7 +59,7 @@ static func juste(j: Dictionary) -> float: return clampf(1.0 - maxf(0, absf(j.a 
 ## bien nourri : on récupère plus vite et on court plus longtemps
 func repu() -> bool: return Empire.temps() < float(V().repas)
 func souffle() -> float: return (1.0 + 0.05 * float(V().cardio)) * (1.25 if repu() else 1.0) * (1.15 if Empire.temps() < float(V().repos) else 1.0)
-func poing() -> float: return 1.0 + 0.06 * float(V().force)
+func poing() -> float: return 1.0 + 0.06 * float(V().force) + 0.08 * ivre
 func gagner(k: String, x: float) -> void:
 	if int(V().sport[k]) == int(V().jour): jv.dire("Tu as déjà travaillé ça aujourd’hui : le corps a besoin de repos", "aide"); return
 	V().sport[k] = int(V().jour); var a := int(V()[k]); V()[k] = minf(FORCE_MAX, float(V()[k]) + x); var b := int(V()[k]); jv.sons.jouer("ok")
@@ -77,10 +91,12 @@ func dedans(p: Vector3) -> Array:
 	if mode: return gestes()
 	var e := q.distance_to(S.pts.sortie); if e < 1.7: A.call("sortie", "Sortir", e, 0.35, quitter)
 	if S.ferme:
-		if S.pts.has("caisse") and _pres(q, S.pts.caisse) < 1.9 and not brule(S.k): A.call("tiroir", "Forcer la caisse", 0.5, 4.5 * Progression.duree_serrure(), _forcer)
+		if S.pts.has("caisse") and _pres(q, S.pts.caisse) < 1.9 and not brule(S.cle): A.call("tiroir", "Forcer la caisse", 0.5, 4.5 * Progression.duree_serrure(), _forcer)
+		if S is Magasin: _rayons(S, q, A)
 		return L
 	if S.pts.has("bureau") and q.distance_to(S.pts.bureau) < 1.5 and Empire.COMMERCES.has(S.k): A.call("bureau", "Entrer dans le bureau" if V().commerces[S.k].a_moi else "Parler affaires avec le patron", 0.4, 0.3, func(): jv.ouvrir("commerce", S.k))
 	if S.peur: return L
+	if S is Magasin: _magasin(S, q, A); return L
 	e = q.distance_to(S.pts.comptoir)
 	match S.type:
 		"coiffeur": if e < 2.6: A.call("comptoir", "S’asseoir dans le fauteuil", e, 0.4, asseoir_coupe)
@@ -94,14 +110,15 @@ func dedans(p: Vector3) -> Array:
 	return L
 static func _pres(a: Vector3, b: Vector3) -> float: return Vector2(a.x - b.x, a.z - b.z).length()
 func gestes() -> Array:
-	if jauge: return [JeuVille._a("jauge", {"banc": "Pousser", "tapis": "Garder le rythme", "sac": "Frapper", "basket": "Tirer"}.get(mode, "Maintenant"), 0.0, 0.0, valider)]
+	if jauge: return [JeuVille._a("jauge", {"banc": "Pousser", "tapis": "Garder le rythme", "sac": "Frapper", "basket": "Tirer", "flech": "Lancer", "billard": "Jouer le coup"}.get(mode, "Maintenant"), 0.0, 0.0, valider)]
 	if mode == "assis": return [JeuVille._a("lever", "Se lever", 0.0, 0.3, lever)]
 	return []
 func _fixer(p: Vector3, cap: float, an := "", oeil := 0.0) -> void:
 	var j = jv.j; jv.armes.ranger(); j.poser(p, cap); j.cloue = true; j.an = an; j.oeil = oeil; j.collision_mask = 0; j.bas = false; j.lev = 0.0; j.hausse = 0.0
 func lever() -> void:
 	var j = jv.j; var m := mode; mode = ""; jauge = null; _plat = null; if not j.cloue: return
-	j.cloue = false; j.an = ""; j.oeil = 0.0; j.hausse = 0.0; j.collision_mask = 17; var S := salle()
+	j.cloue = false; j.an = ""; j.oeil = 0.0; j.hausse = 0.0; j.collision_mask = 17; if m in ["flech", "billard"]: _ranger_jeux()
+	var S := salle()
 	if jv.piece is Logis: j.poser(jv.piece.o + jv.piece.pts.debout, j.lacet)
 	if S == null: return
 	var p = j.position - S.o; p.y = 0.0
@@ -110,6 +127,7 @@ func lever() -> void:
 		"banc": S.reposer(_i); p = S.couche(_i) + Vector3(0.45, 0, 0)
 		"tapis": p = S.pts.tapis[_i] + Vector3(0, -0.2, 1.4)
 		"coupe": p = S.pts.reveil
+		"flech", "billard": p = S.pts[m]
 	j.poser(S.o + p, j.lacet)
 
 # ───── manger
@@ -124,6 +142,7 @@ func commander(i: int, emporter := false) -> bool:
 func _manger(P: Array) -> void:
 	V().sante = minf(100.0, V().sante + P[2]); V().repas = minf(Empire.temps() + 16.0, maxf(Empire.temps(), float(V().repas)) + P[3]); jv.sons.jouer("ok"); jv.dire("+ %d santé. Tu tiendras mieux à la course pendant %d h" % [int(P[2]), roundi(float(V().repas) - Empire.temps())], "or"); Empire.stat("repas", 1); jv.garder()
 func encas() -> void:   # touche H
+	if int(V().trousse) > 0 and V().sante < 60.0: V().trousse = int(V().trousse) - 1; V().sante = minf(100.0, V().sante + 70.0); jv.sons.jouer("zip"); jv.dire("Bandages et désinfectant : + 70 santé", "or"); jv.garder(); return
 	if int(V().encas) <= 0: jv.dire("Rien à manger sur toi. Les restaurants vendent à emporter", "aide"); return
 	V().encas = int(V().encas) - 1; _manger(["Casse-croûte", 9, 35, 3.0])
 ## au café, on paie à boire à tout le monde et quelqu'un parle
@@ -135,11 +154,148 @@ func tournee() -> bool:
 	var o: Dictionary = M.pick_random(); for i in 6: var z: Dictionary = M.pick_random(); if z.genre == "villa": o = z
 	jv.reperer(o); jv.gps = o.porte; jv.dire("« Une belle maison, et le propriétaire parle trop. » L’adresse est sur ton radar", "or"); return true
 
+# ───── bars, pharmacies, supérettes
+func porte_magasin(o: Dictionary, e: float) -> Dictionary:
+	var S: Dictionary = Salle.LIEUX[o.salle]; var n := Magasin.joli(o.nom)
+	if ouvert(o.salle, V().heure): return JeuVille._a("magasin", "Entrer : " + n, e, 0.35, entrer_magasin.bind(o, false))
+	return JeuVille._a("maison", "%s, fermé jusqu’à %d h : forcer la porte" % [n, S.de], e, 5.0 * Progression.duree_serrure() * (1.0 - 0.09 * Campagne.niv("crochets")), entrer_magasin.bind(o, true))
+func entrer_magasin(o: Dictionary, casse: bool) -> void:
+	if jv.vie.etoiles: jv.dire("Pas avec la police aux trousses", "bad"); return
+	if brule("s%d" % o.id): jv.dire("« Toi ? Dehors, ou j’appelle la police ! »" if not casse else "Ils ont changé les serrures depuis ta visite", "bad"); return
+	jv.noir(func(): _entree_magasin(o, casse))
+func _entree_magasin(o: Dictionary, casse: bool) -> void:
+	jv.bat = o; soupcon = 0.0; regard = 0.0; var S := Magasin.new(o, jv.ville.nuit, casse); jv._dedans(S, S.pts.entree, PI); jv.hud.carte(S.nom, "", "")
+	if casse: jv.dire("Personne. Sers-toi dans les rayons, et vide la caisse" if S.rayons else "Personne. La caisse est derrière le comptoir", "aide")
+	if casse and randf() < 0.6: jv.alerte = 24.0; jv.dire("Une alarme ! Elle sonnera dans 24 secondes", "bad")
+	if not casse and S.rayons and not V().vu.has("rayons"): V().vu.rayons = 1; jv.hud.conseil("Tu peux glisser des choses dans ton sac. Fais-le quand personne ne te regarde : le vendeur tourne la tête, le vigile fait le tour.", 9.0)
+func _magasin(S: Magasin, q: Vector3, A: Callable) -> void:
+	var e := q.distance_to(S.pts.comptoir); if e < 1.6: A.call("comptoir", {"s_bar": "Commander", "s_pharma": "Parler au pharmacien", "s_market": "Passer à la caisse"}[S.k], e, 0.3, func(): jv.ouvrir("comptoir"))
+	if S.k == "s_bar":
+		e = _pres(q, S.pts.flech); if e < 1.4: A.call("flech", "Jouer aux fléchettes contre Momo" if reste_defis("flech") else "Momo : « Demain, champion »", e, 0.3, func(): if reste_defis("flech"): jv.ouvrir("defi", "flech"))
+		e = _pres(q, S.pts.billard); if e < 1.3: A.call("billard", "Jouer au billard contre René" if reste_defis("billard") else "René : « J’ai mal au dos. Demain »", e, 0.3, func(): if reste_defis("billard"): jv.ouvrir("defi", "billard"))
+		if S.pts.has("receleur"): e = _pres(q, S.pts.receleur); if e < 1.4: A.call("receleur", "Parler au type du fond", e, 0.3, func(): jv.ouvrir("receleur"))
+	_rayons(S, q, A)
+## ce qui reste dans un rayon : la journée du dernier vol et combien on en a pris, pour tout le gang
+func reste(S: Magasin, i: int) -> int: var x := int(V().rayons.get("%s_%d" % [S.cle, i], 0)); return Magasin.STOCK - (x % 10 if x / 10 == int(V().jour) else 0)
+func _rayons(S: Magasin, q: Vector3, A: Callable) -> void:
+	for i in S.rayons.size():
+		var R: Dictionary = S.rayons[i]; var e := _pres(q, R.p); if e < 1.35 and reste(S, i) > 0: A.call("rayon%d" % i, ("Rafler : %s × %d" % [R.n, reste(S, i)]) if S.ferme else "Glisser dans ton sac : %s" % R.n, e, 2.0 if S.ferme else 1.3, voler.bind(i))
+	if S.ferme and S.pts.has("armoire") and _pres(q, S.pts.armoire) < 1.3 and not brule(S.cle + "a"): A.call("armoire", "Crocheter l’armoire fermée", 0.2, 6.0 * Progression.duree_serrure(), _armoire)
+func voler(i: int) -> void:
+	var S: Magasin = jv.piece; var R: Dictionary = S.rayons[i]; var n := reste(S, i); if n <= 0: return
+	var p := _prendre(R.obj, n if S.ferme else 1); if p == 0: return
+	for k in V().rayons.keys(): if int(V().rayons[k]) / 10 != int(V().jour): V().rayons.erase(k)
+	V().rayons["%s_%d" % [S.cle, i]] = int(V().jour) * 10 + Magasin.STOCK - n + p; jv.sons.jouer("sac"); jv.dire("%s%s" % [R.n, " × %d" % p if p > 1 else ""], "or"); Empire.stat("rayons", p); jv.garder()
+func _prendre(obj: String, n: int) -> int:   # combien sont entrés dans le sac
+	if obj == "":
+		var c := mini(n, POCHE - int(V().encas)); V().encas = int(V().encas) + maxi(0, c); if c <= 0: jv.dire("Tes poches sont pleines de sandwichs. Touche H pour en manger un", "aide")
+		return maxi(0, c)
+	var B: Dictionary = V().get_or_add("butin", {}); var p := 0
+	for z in n: if jv.poids() + Campagne.OBJ[obj].p <= jv.sac_max(): B[obj] = int(B.get(obj, 0)) + 1; p += 1
+	if p == 0: jv.dire("Ton sac est plein : rapporte le butin à la planque", "bad")
+	return p
+func _armoire() -> void:
+	var S := salle(); var n := _prendre("medicament", 14); if n == 0: return
+	V().vides["caisse_" + S.cle + "a"] = V().jour + 3; jv.sons.jouer("sac"); jv.dire("Boîtes de pharmacie × %d. Odette les reprend" % n, "or"); Progression.gain("serrure"); if int(V().trousse) < TROUSSES: V().trousse = int(V().trousse) + 1; jv.dire("Et une trousse de soins (touche H)", "or")
+	jv.garder()
+func _surveiller(dt: float) -> void:
+	var S: Magasin = jv.piece; if S.peur or S.rayons.is_empty(): soupcon = 0.0; regard = 0.0; return
+	var r := 0.0; var m: Vector3 = jv.j.position - S.o
+	for q in S.gens:
+		if not q.role in ["caisse", "vigile"]: continue
+		var d: Vector3 = m - q.p; d.y = 0; var e := d.length(); if e > 10.0 or Vector3(sin(q.r), 0, cos(q.r)).dot(d / maxf(e, 0.01)) < (0.35 if e > 1.2 else -0.4): continue
+		if jv.vie._voit(S.o + q.p + Vector3.UP * 1.62, jv.j.position + Vector3.UP * (0.8 if jv.j.bas else 1.4)): r = maxf(r, clampf(1.3 - e / 12.0, 0.3, 1.0))
+	regard = lerpf(regard, r, 1.0 - exp(-dt * 8.0)); var fait: bool = jv.act != null and jv.tenu > 0 and str(jv.act.id).begins_with("rayon") and jv.etat == "pied"
+	if r > 0 and fait: soupcon += 1.5 * r * dt
+	elif r > 0 and jv.j.bas: soupcon += 0.10 * r * dt
+	else: soupcon = maxf(0.0, soupcon - 0.10 * dt)
+	if soupcon >= 1.0: _pris(S)
+func _pris(S: Magasin) -> void:
+	S.peur = true; soupcon = 0.0; regard = 0.0; V().vides["caisse_" + S.cle] = V().jour + 1; jv.sons.jouer("sting"); jv.vie.chercher(1); jv.dire("« Au voleur ! » On t’a vu. Sors, vite", "bad"); jv.garder()
+
+func avaler(n: String, s: float, h: float, prix: float) -> bool:
+	if not Empire.payer(prix, false, "sale"): return false
+	_manger([n, prix, s, h]); return true
+func boire() -> bool:
+	if ivre >= 3.0 or not Empire.payer(BIERE, false, "sale"): return false
+	ivre += 1.0; jv.sons.jouer("verre", null, -8); jv.dire(["Ça réchauffe", "Tu te sens plus fort", "Le sol bouge un peu"][clampi(int(ivre) - 1, 0, 2)], "aide"); return true
+func soigner() -> bool:
+	if V().sante >= 100.0 or not Empire.payer(SOIN, false, "sale"): return false
+	V().sante = minf(100.0, V().sante + 60.0); jv.sons.jouer("zip"); jv.garder(); return true
+func trousse() -> bool:
+	if int(V().trousse) >= TROUSSES or not Empire.payer(TROUSSE, false, "sale"): return false
+	V().trousse = int(V().trousse) + 1; jv.garder(); return true
+func vitamines() -> bool:
+	if not Empire.payer(VITAMINES, false, "sale"): return false
+	V().repos = maxf(float(V().repos), Empire.temps() + 8.0); jv.sons.jouer("ok"); jv.garder(); return true
+func sandwich() -> bool:
+	if int(V().encas) >= POCHE or not Empire.payer(SANDWICH, false, "sale"): return false
+	V().encas = int(V().encas) + 1; jv.garder(); return true
+func tickets() -> int: return 5 - (int(V().tickets[1]) if int(V().tickets[0]) == int(V().jour) else 0)
+func gratter() -> float:   # -1 : pas de ticket
+	if tickets() <= 0 or not Empire.payer(TICKET, false, "sale"): return -1.0
+	V().tickets = [int(V().jour), 5 - tickets() + 1]; var x := randf(); var g := 500.0 if x < 0.003 else (50.0 if x < 0.02 else (10.0 if x < 0.12 else (5.0 if x < 0.28 else 0.0)))
+	if g > 0: Empire.sale(g); jv.sons.jouer("billets")
+	else: jv.sons.jouer("clic")
+	jv.garder(); return g
+func prix_receleur(k: String) -> float: return roundf(Campagne.cote(k) * RECEL)
+func receler() -> float:
+	var B: Dictionary = V().get("butin", {}); var t := 0.0; for k in B: t += prix_receleur(k) * B[k]
+	V().butin = {}; Empire.sale(t); Empire.stat("recel", t); jv.garder(); return t
+
+# ───── les fléchettes de Momo, le billard de René
+func reste_defis(m: String) -> int: var D: Array = V().defis.get(m, [0, 0]); return PARTIES - (int(D[1]) if int(D[0]) == int(V().jour) else 0)
+func defier(m: String, mise: float) -> bool:
+	if reste_defis(m) <= 0 or Campagne.C.argent < mise: return false
+	var S: Magasin = jv.piece; Campagne.C.argent -= mise; V().defis[m] = [int(V().jour), PARTIES - reste_defis(m) + 1]; _mise = mise; _pts = 0.0; jv.fermer(); mode = m
+	if m == "flech": _tot = 3; _adv = [45, 60, 70, 80, 95, 110].pick_random(); _fixer(S.o + S.pts.flech, PI / 2, "", 1.62); jv.j.recul = 1.7; jv.dire("Momo a fait %d. À toi" % _adv, "aide")
+	else: _tot = 4; _adv = [1, 2, 2, 3].pick_random(); S._ranger(); jv.dire("René en a rentré %d sur 4. À toi" % _adv, "aide")
+	_n = _tot; _suivant(); return true
+func _suivant() -> void:
+	if mode == "billard": _placer()
+	_aiguille()
+func _lancer(x: float) -> void:
+	_n -= 1; var S: Magasin = jv.piece; var pt := 50 if x > 0.93 else (int(lerpf(20, 40, (x - 0.6) / 0.33)) if x > 0.6 else (int(lerpf(3, 18, x / 0.6)) if x > 0.12 else 0)); _pts += pt; var ec := 0.0 if pt == 50 else lerpf(0.34, 0.05, x); var an := randf() * TAU
+	if _dard == null: _dard = _flechette()
+	var d := _dard; _dard = null; _plantes.append(d); jv.j.boxer(1); fin = 1.3; var a: Vector3 = S.o + S.pts.flech + Vector3(0.35, 1.68, 0.12); var z: Vector3 = S.o + S.pts.cible + Vector3(-0.05, sin(an) * ec, cos(an) * ec); d.position = a; var t := create_tween()
+	t.tween_method(func(k: float): d.position = a.lerp(z, k) + Vector3.UP * sin(k * PI) * 0.10, 0.0, 1.0, 0.28); t.tween_callback(func(): jv.sons.jouer("clic"); jv.dire("%d points. Total : %d" % [pt, int(_pts)] if pt else "Dans le mur", "or" if pt >= 20 else "aide"))
+func _flechette() -> MeshInstance3D:
+	var L := Places.Lot.new(); var B := Basis(Vector3.BACK, PI / 2); L.cyl(Vector3(0.03, 0, 0), 0.004, 0.08, Piece.mat("", Color(0.8, 0.8, 0.82), 1, 0.2, 0.9), B); L.cyl(Vector3(-0.03, 0, 0), 0.008, 0.06, Piece.mat("laiton", Color(0.95, 0.8, 0.5), 1, 0.3, 1.0), B); for r in [Vector3(0.05, 0.035, 0.002), Vector3(0.05, 0.002, 0.035)]: L.b(Vector3(-0.09, 0, 0), r, Piece.mat("", Color(0.85, 0.08, 0.06), 1, 0.6))
+	var m := MeshInstance3D.new(); m.mesh = L.mesh(); add_child(m); return m
+## le billard : on se place derrière la blanche, face à une bille et à son trou
+var _tir := {}
+func _placer() -> void:
+	var S: Magasin = jv.piece; var w: Vector3 = S.billes[0].position; var L := range(1, S.billes.size()).filter(func(i): return S.billes[i].visible); var top := -9.0; _tir = {}
+	for i in L:
+		for q in Magasin.trous():
+			var c: Vector3 = S.billes[i].position; var t: Vector3 = S.tapis + q + Vector3(0, 0.027, 0); var d := (t - c).normalized(); var f := c - d * 0.06; var a := (f - w).normalized().dot(d) - 0.25 * c.distance_to(t); if a > top: top = a; _tir = {"i": i, "f": f, "t": t, "d": (f - w).normalized()}
+	var d: Vector3 = _tir.d; var p: Vector3 = w; while absf(p.x - S.tapis.x) < 1.18 and absf(p.z - S.tapis.z) < 1.76: p -= d * 0.03
+	p.y = 0.0; _fixer(S.o + p, atan2(d.x, d.z), "table", 1.62); jv.j.recul = 1.0; jv.j.pitch = -0.46
+	for q in S.gens: if q.role == "rene" and Vector2(q.p.x - p.x, q.p.z - p.z).length() < 1.3: q.p.x = 2.0 * S.tapis.x - q.p.x; q.r = -q.r   # René fait le tour pour laisser la place
+	if _queue == null: var L2 := Places.Lot.new(); L2.cyl(Vector3.ZERO, 0.015, 1.42, Piece.mat("bois", Color(0.75, 0.55, 0.34), 1.0, 0.3), Basis(Vector3.RIGHT, PI / 2)); _queue = MeshInstance3D.new(); _queue.mesh = L2.mesh(); add_child(_queue)
+	_viser_queue(0.0)
+func _viser_queue(k: float) -> void: var S: Magasin = jv.piece; var d: Vector3 = _tir.d; var w: Vector3 = _tir.get_or_add("w", S.billes[0].position); _queue.global_transform = Transform3D(Basis.looking_at(-d, Vector3.UP) * Basis(Vector3.RIGHT, -0.10), S.o + w - d * (0.82 - k) + Vector3.UP * 0.09)
+func _coup(x: float) -> void:
+	_n -= 1; var S: Magasin = jv.piece; var ok := x > 0.70 or x > 0.42 and randf() < 0.45; if ok: _pts += 1
+	var w: MeshInstance3D = S.billes[0]; var c: MeshInstance3D = S.billes[_tir.i]; var Z := func(v: Vector3) -> Vector3: return Vector3(S.tapis.x + clampf(v.x - S.tapis.x, -0.56, 0.56), S.tapis.y + 0.027, S.tapis.z + clampf(v.z - S.tapis.z, -1.13, 1.13))
+	var t := create_tween(); fin = 2.2; t.tween_method(_viser_queue, 0.0, -0.10, 0.18); t.tween_method(_viser_queue, -0.10, 0.10, 0.07); t.tween_callback(func(): jv.sons.jouer("clic")); t.tween_property(w, "position", _tir.f, 0.10 + w.position.distance_to(_tir.f) * 0.18); t.tween_callback(func(): jv.sons.jouer("clic"))
+	var but: Vector3 = _tir.t if ok else Z.call(c.position + (_tir.t - c.position).rotated(Vector3.UP, 0.35 * (1 if randf() < 0.5 else -1)) * 0.9); t.tween_property(c, "position", but, 0.30 + c.position.distance_to(but) * 0.35).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD); t.parallel().tween_property(w, "position", Z.call(_tir.f + _tir.d.rotated(Vector3.UP, 0.7) * 0.32), 0.5).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	t.tween_callback(func(): if ok: c.visible = false; jv.sons.jouer("ok" if ok else "clic"); jv.dire("Rentrée ! %d" % int(_pts) if ok else "Raté", "or" if ok else "bad"))
+func _ranger_jeux() -> void:
+	for d in _plantes: d.queue_free()
+	_plantes.clear(); if _queue: _queue.queue_free(); _queue = null
+func _fin_defi() -> void:
+	var m := mode; lever(); var x := int(_pts)
+	if x > _adv: Empire.sale(_mise * 2); jv.sons.jouer("billets"); jv.hud.carte("%d à %d" % [x, _adv], "Gagné", "+ %s" % Campagne.eur(_mise)); Empire.stat(m, 1)
+	elif x == _adv: Empire.sale(_mise); jv.hud.carte("%d partout" % x, "Match nul", "Chacun reprend sa mise")
+	else: jv.hud.carte("%d à %d" % [x, _adv], "Perdu", "− %s" % Campagne.eur(_mise))
+	jv.garder()
+
 # ───── la caisse
 func braquer_caisse() -> void:
 	var S := salle(); jv.fermer(); S.peur = true; mode = "vol"; fin = 4.0; jv.j.cloue = true; jv.sons.jouer("aie"); jv.dire("« Prenez tout, ne me faites pas de mal ! »", "bad")
 func _butin_caisse(k: float) -> void:
-	var S := salle(); var C: Array = Salle.LIEUX[S.k].caisse; var x := roundf(randf_range(C[0], C[1]) * k); Empire.sale(x); V().vides["caisse_" + S.k] = V().jour + 3; jv.sons.jouer("caisse"); jv.sons.jouer("billets"); jv.dire("+ %s dans la caisse" % Campagne.eur(x), "or"); jv.chauffe_en(jv.bat.porte, 8.0); Empire.stat("caisses", 1); jv.garder()
+	var S := salle(); var C: Array = S.LIEUX[S.k].caisse; var x := roundf(randf_range(C[0], C[1]) * k); Empire.sale(x); V().vides["caisse_" + S.cle] = V().jour + 3; jv.sons.jouer("caisse"); jv.sons.jouer("billets"); jv.dire("+ %s dans la caisse" % Campagne.eur(x), "or"); jv.chauffe_en(jv.bat.porte, 8.0); Empire.stat("caisses", 1); jv.garder()
 func _forcer() -> void: _butin_caisse(0.45); Progression.gain("serrure")
 
 # ───── le coiffeur
@@ -168,10 +324,12 @@ func _machine(m: String, i: int) -> void:
 		"sac": _fixer(S.o + S.pts.sacs[i] + Vector3(0, 0, 0.74), PI); jv.j.garde = 60.0
 	jv.dire("Appuie sur E quand l’aiguille passe dans le vert", "aide"); _aiguille()
 func _aiguille() -> void:
-	var k := 1.0 - float(_n) / maxf(1, _tot); jauge = {"a": 0.0, "v": {"banc": 0.75, "tapis": 0.85, "sac": 1.35, "basket": 0.95}[mode] + 0.45 * k, "z": randf_range(0.35, 0.78), "t": "%d / %d" % [_tot - _n + 1, _tot]}
+	var k := 1.0 - float(_n) / maxf(1, _tot); jauge = {"a": 0.0, "v": {"banc": 0.75, "tapis": 0.85, "sac": 1.35, "basket": 0.95, "flech": 1.05, "billard": 0.90}[mode] * (1.0 + 0.16 * ivre) + 0.45 * k, "z": randf_range(0.35, 0.78), "t": "%d / %d" % [_tot - _n + 1, _tot]}
 func valider() -> void:
 	var x := juste(jauge); jauge = null; jv.relache = false
 	if mode == "basket": _tirer(x); return
+	if mode == "flech": _lancer(x); return
+	if mode == "billard": _coup(x); return
 	_pts += x; _n -= 1; jv.sons.jouer("coup" if mode == "sac" else ("ok" if x > 0.6 else "clic"), null, -4)
 	match mode:
 		"banc": _lev = 1.0; fin = 1.0
@@ -328,6 +486,7 @@ func pas(dt: float) -> void:
 		_tp -= dt; if _tp <= 0: _tp = 0.7; _peupler(); for q in jv.vie.gens: if q.has("poste") and q.has("sonne"): _absents[q.id] = int(V().jour)
 		_dribble()
 	if jv.piece is Salle and jv.alerte > 0: jv.alerte -= dt; if jv.alerte <= 0: jv.alerte = -1.0; jv.vie.chercher(1); jv.dire("L’alarme sonne : sors de là", "bad")
+	ivre = maxf(0.0, ivre - dt / 90.0); j.roulis = sin(Time.get_ticks_msec() * 0.0011) * 0.022 * ivre; if jv.piece is Magasin and not jv.piece.ferme: _surveiller(dt)
 	if mode == "" or jv.etat != "pied": return
 	if j.terre > 0 or jv.piece == null and mode != "basket": lever(); j.cloue = false; j.an = ""; j.collision_mask = 17; mode = ""; return
 	if jauge: jauge.a += dt * jauge.v; if jauge.a > 1.0 or jauge.a < 0.0: jauge.v = -jauge.v; jauge.a = clampf(jauge.a, 0, 1)
@@ -338,6 +497,9 @@ func pas(dt: float) -> void:
 	match mode:
 		"assis": if _plat: _manger(_plat); _plat = null
 		"vol": mode = ""; j.cloue = false; _butin_caisse(1.0); jv.vie.chercher(2); jv.dire("Quelqu’un a appuyé sur l’alarme : file !", "bad")
+		"flech", "billard":
+			if _n > 0: _suivant()
+			else: _fin_defi()
 		"basket":
 			if _n > 0: j.an = ""; _aiguille()
 			else: _fin_basket()

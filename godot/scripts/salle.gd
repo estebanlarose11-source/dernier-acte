@@ -9,10 +9,16 @@ const LIEUX := {   # type, largeur, longueur, ouverture, fermeture (26 : 2 h du 
 	"sport": {"n": "La Forge", "t": "sport", "W": 14.0, "L": 16.0, "de": 7, "a": 23, "caisse": [80, 260]},
 	"c_comptoir": {"n": "Le Comptoir", "t": "cafe", "W": 9.0, "L": 12.0, "de": 11, "a": 26, "caisse": [200, 520]},
 	"c_resto": {"n": "Chez Marius", "t": "resto", "W": 11.0, "L": 14.0, "de": 11, "a": 25, "caisse": [500, 1400]},
-	"c_salon": {"n": "Barber 21", "t": "coiffeur", "W": 7.6, "L": 10.0, "de": 10, "a": 20, "caisse": [120, 380]}}
+	"c_salon": {"n": "Barber 21", "t": "coiffeur", "W": 7.6, "L": 10.0, "de": 10, "a": 20, "caisse": [120, 380]},
+	"s_bar": {"n": "Bar", "t": "bar", "W": 11.0, "L": 13.0, "de": 10, "a": 26, "caisse": [180, 520]},       # ces trois-là : voir Magasin
+	"s_pharma": {"n": "Pharmacie", "t": "pharmacie", "W": 9.0, "L": 11.0, "de": 8, "a": 20, "caisse": [220, 640]},
+	"s_market": {"n": "Supérette", "t": "superette", "W": 12.0, "L": 14.0, "de": 7, "a": 23, "caisse": [200, 560]}}
 const CLIENTS := ["Male_Adult_01", "Female_Adult_04", "Male_Adult_05", "Female_Adult_08", "Business_Male_02", "Female_Adult_11", "Male_Adult_13", "Business_Female_03", "Male_Adult_18", "Female_Adult_15", "Male_Adult_10", "Female_Adult_01"]
 var k := ""
 var type := ""
+var nom := ""
+var cle := ""              # ce qui la distingue des autres salles, dans la sauvegarde
+var graine := 0
 var W := 9.0
 var L := 11.0
 var H := 3.1
@@ -28,7 +34,8 @@ var t := 0.0
 var nuit := 0.0
 
 func _init(lieu: String, nuit0 := 0.0, casse := false) -> void:
-	super._init(); ferme = casse; Maison.charger(); k = lieu; nuit = nuit0; var C: Dictionary = LIEUX[k]; type = C.t; W = C.W; L = C.L; o = Vector3(0, -800, 0); position = o; g.seed = hash(k); env.ambient_light_energy = 0.55; env.ambient_light_color = Color(0.95, 0.9, 0.84)
+	super._init(); ferme = casse; Maison.charger(); k = lieu; nuit = nuit0; var C: Dictionary = LIEUX[k]; type = C.t; W = C.W; L = C.L; o = Vector3(0, -800, 0); position = o; g.seed = graine if graine else hash(k); if nom == "": nom = C.n; cle = k
+	env.ambient_light_energy = 0.55; env.ambient_light_color = Color(0.95, 0.9, 0.84)
 	pts = {"entree": Vector3(0, 0, L / 2 - 1.3), "sortie": Vector3(0, 0, L / 2 - 0.5)}
 	call("_" + type); _facade(); finir(); if ferme: _eteindre()
 func _eteindre() -> void:

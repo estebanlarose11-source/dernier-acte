@@ -25,6 +25,7 @@ func reperes() -> Array:
 	if Progression.acces("techno") and Empire.techno().ce_soir and (jv.V.commerces.c_comptoir.a_moi or Empire.techno().ouvert): L.append([jv.nuit.porte("techno").porte, "♪", Color("5af07a"), "Soirée techno : %s" % Empire.techno().T.n, "g_techno"])
 	for q in jv.gangs.reperes(): L.append([q[0], q[3], q[2], q[1], "g_" + q[1]])
 	for i in jv.fourgon.A.size(): var z: Dictionary = jv.fourgon.A[i]; if jv.fourgon.connu(z.k): L.append([z.p, str(i + 1), Color("e8b030"), "Arrêt %d du fourgon : %s" % [i + 1, nom(z.k)], "f_" + z.k])
+	for o in jv.ville.magasins: var z: Array = {"s_bar": ["Y", "c08ae0"], "s_pharma": ["+", "3fd070"], "s_market": ["M", "f0a040"]}[o.salle]; if grand or o.porte.distance_to(jv.ici()) < 320.0: L.append([o.porte, z[0], Color(z[1]), Magasin.joli(o.nom), "m_%d" % o.id])
 	return L
 static func nom(k: String) -> String: return Immo.BIENS[k].n + ("" if Immo.B(k).a_moi else " (à vendre)") if Immo.BIENS.has(k) else Campagne.LIEUX[k].n if Campagne.LIEUX.has(k) else (Empire.COMMERCES[k].n if Empire.COMMERCES.has(k) else {"planque": "La planque", "garage": "Garage Mirko", "tailleur": "Lison, tailleur", "concession": "Prestige Automobiles", "avocat": "Maître Ferrand, avocat", "neon": "Néon, boîte de nuit", "velvet": "Le Velvet, boîte de nuit", "hangar": "Hangar 9", "kebab": "Istanbul Grill", "burger": "Burger Royal", "cafe": "Café du Marché", "sport": "La Forge, sport", "port": "Les docks", "fourriere": "La fourrière"}.get(k, k))
 func _c() -> Vector3: return Vector3(0, 0, 62) if grand else jv.ici()
