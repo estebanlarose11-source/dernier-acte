@@ -92,7 +92,7 @@ Messages coupés à l'envoi : fin de « Braquages », branche « Business, Auto 
 | Hangars et friches de la zone industrielle | ✅ `hangar.gd` : cinq métiers (stockage, atelier, grossiste, menuiserie, friche) |
 | Lounges VIP | ✅ carrés VIP du Néon et du Velvet (bouteille, ventes en gros), `nuit.gd` |
 | Passants : plus nombreux (30 à 60 autour du joueur), certains discutent ou téléphonent ; on peut leur parler, les embrouiller, leur faire les poches, les frapper, les assommer ; selon leur caractère ils fuient, appellent la police ou se battent, et d’autres s’en mêlent | ✅ |
-| Première voiture : Renault Twingo 2, offerte, garée devant la planque | ✅ |
+| Première voiture : Renault Twingo 2, offerte, garée devant le studio (devant la planque dans la campagne du gang) | ✅ |
 | Voler une voiture : rapide (moins d’une seconde pour une petite voiture) ; le conducteur chassé peut se battre ou appeler la police | ✅ |
 | Armes dans la ville à pied : viser, tirer, recharger, braquer un passant ; la police riposte ; depuis une voiture : penché à la fenêtre (arme de poing au volant, toutes les armes en passager), pneus crevés, conducteurs touchés, police et bandes qui tirent en roulant | ✅ `armes_ville.gd`, `portiere.gd` |
 | Fumée et gyrophares visibles de loin, caisses qui s'empilent dans la planque | ✅ `signaux.gd` : police devant le lieu braqué, incendies ; planque : marchandises, ballots de drogue, sacs du fourgon (`monde_lieu.gd`) |
@@ -111,3 +111,15 @@ Messages coupés à l'envoi : fin de « Braquages », branche « Business, Auto 
 | Poids de l'arme : inertie, recul, respiration, atterrissage | ✅ |
 | Résolution et effets qui s'adaptent tout seuls | ✅ ; à mesurer sur un vrai PC |
 | Chargement en avance, aucune saccade | ✅ `avance.gd` : voitures et passants lus et dessinés derrière l’écran de chargement ; à mesurer sur un vrai PC |
+
+## 10. Demandes de fin décembre 2026
+| Point | État |
+|---|---|
+| Début : sortie de prison en musique, sans paroles, jusqu'au studio ; plus de braquage guidé | ✅ `sortie_prison.gd` |
+| La planque s'achète (9 000 €) : plus de place pour l'argent, le butin et la drogue, l'équipe, l'établi | ✅ `Empire.acheter_planque` |
+| Jouer chacun sur son réseau, l'hôte sauvegarde | ✅ `passage.gd` ; à confirmer avec deux vraies box |
+| Toutes les voitures se volent vite, police comprise | ✅ |
+| Arme mieux tenue, à deux mains | ✅ |
+| Prison agrandie : 84 cellules, 28 détenus, cour, réfectoire, cachot ; on s'y bat | ✅ |
+| Téléphone à applications, menus et choix refaits | ✅ `mobile.gd`, `menu_ville.gd` `_face` |
+| Combats réalistes : enchaînements, garde, contre, esquive, homme sonné ou à terre ; policiers à la matraque, qui t'attrapent ; curieux qui regardent ou filment | ✅ `coups.gd` |

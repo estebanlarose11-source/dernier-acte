@@ -23,8 +23,10 @@ Répondre au propriétaire en français simple et court, tutoiement, sans mots t
 - **Les tenues et les masques changent à chaque braquage** : combinaisons, costume-cravate, survêtement, ouvriers… masques drôles (animaux,
   clowns) ou sérieux (cagoule, porcelaine). « Plein de styles différents ». On en achète d'autres dans la planque.
 - **Les armes s'achètent** : on commence avec une arme médiocre, les bonnes coûtent cher et s'améliorent.
-- **Le tout premier braquage d'une carrière = la grande banque**, guidée, pour apprendre le jeu. Ensuite seulement on arrive à la planque, presque
-  sans rien, et il faut **s'améliorer pour devenir un braqueur compétent**. La banque, refaite pour de bon, est le grand but.
+- **Le début (nouvelle demande, remplace l'ancien braquage guidé, supprimé)** : une cinématique sans paroles, en musique, où l'on sort de prison et où l'on rentre au
+  **studio** (`sortie_prison.gd`, 8 plans, Espace la passe). On a 300 €, la Twingo et un lit : on vole, on revend au téléphone, et on **achète la planque** (9 000 €,
+  `Empire.PLANQUE`, `Empire.abri()`) pour avoir la place, l'équipe et l'établi. Au studio : 10 000 €, 30 kg de butin, 150 doses. Dans la campagne du gang, la planque est
+  déjà là : elle sert de salon. La grande banque reste le grand but.
 - **Tout s'améliore, à fond** : équipes plus fortes, perceuses plus rapides, coffres, sacs, voiture, planque, le joueur lui-même.
 
 ### Progression, ville et drogue (décembre 2026)
@@ -47,6 +49,11 @@ Répondre au propriétaire en français simple et court, tutoiement, sans mots t
 - **Première voiture : la Renault Twingo 2** (demande du propriétaire), offerte et garée devant la planque (`jeu_ville.gd` `_ma_voiture`, `V.premiere`). Modèle fait maison : `python3 -W ignore tools/art/twingo2.py`.
 - `salle.gd` (restos, café, barbier, sport ; `ADRESSES` : les 88 autres, posées par `ville.gd` `_nommer`, images `--vueint=a_resto-1`), `places.gd` (port, fourrière, basket, skatepark), `sorties.gd` (leurs règles). Images : `--vueint=kebab,burger,cafe,c_resto,c_salon,sport`.
 - `immo.gd` (règles), `logis.gd` (décor), `foyer.gd` (gestes) : les six logements à acheter, commun au gang dans `Campagne.C.ville.biens`. Images : `--vueint=b_loft-2,b_pent-1-s,b_deux-1-cache-c` (logement, travaux 0 à 2, rôle ou `visite`, `-s` vers la porte, `-c` vers la cuisine). Nouveau logement : `Immo.BIENS`, `Logis.PLANS` et `CarteVille.ICONES`.
+- **Combats** : `coups.gd` (toutes les règles : cinq coups, garde, contre, esquive, équilibre, sonné, à terre), montré par `perso.gd` `_boxer`, appelé par `bagarre.gd` (rue), `rixe.gd` (prison)
+  et `vie.gd` `_corps_a_corps` (policiers à la matraque). Clic : enchaîner ; Maj + clic : pied ; clic droit : garde ; Espace : esquive. Essai : `--essaiville=combat,taule` ; images : `--jeuville=gestes` ou `gestes2,bagarre,rixe`.
+- **Téléphone** : `mobile.gd` (une application = une entrée de `APPS` et une fonction `_nom`), ouvert par `ouvrir("telephone", "butin")`. **Parler à quelqu'un** : `menu_ville.gd` `_face` (réponses numérotées, touches 1 à 6).
+  Cadres et boutons de tous les menus : `Menus.carte` et `Menus.styles`. Images : `--jeuville=telephone,tel_butin,tel_gang,parler,planquev` ; film du début : `film0` à `film7`.
+- `prison.gd` (84 cellules, réfectoire, cour, cachot), `rixe.gd` : essais `--essaiville=taule,vols,debut` ; images `rixe,courmuscu,table,couloir`.
 - `bagarre.gd` : les passants (parler, embrouiller, faire les poches, frapper au clic ou X, ils rendent les coups ou appellent la police). Le caractère d’un passant : `Bagarre.courage`. Voler une voiture doit rester **rapide** (demande du propriétaire : `duree_serrure`).
 - `acces.gd` (règles des accès volés et du chantage), `locaux.gd` (l’étage d’une société, une `Maison` : toujours passer par `Locaux.creer`), `bureaux.gd` (gardien, employés, méfiance, badges). Écrans : `tools/art/textures_bureaux.py`. Images : `--vueint=vigie_0,lormeau_1,credit_3 [--jour]`, `--jeuville=bureau,bureaujour,plateau,relais,acces` ; essais : `--essaiville=bureaux`, à plusieurs `--cas=ville --suite=4`.
 - `magasin.gd` (bars, pharmacies, supérettes), `hangar.gd` (intérieur des hangars), `geole.gd` (la prison vue de dehors), `signaux.gd` (fumée et police visibles de loin), `avance.gd` (chargement en avance), `cadre.gd` (cadres des écrans). Images : `--jeuville=zinc,billard,flech,vol,soin,chemist,geole,geolenuit,geolemur,geolehaut,fumee,gyros` (une vue par lancement), `--vueint=entrepot-atelier`, `--scenes=reserve` ; essais : `--essaiville=magasins,hangars,plans`. Sols des lieux de campagne : `Dehors.COURS` (12 au plus).
@@ -55,8 +62,8 @@ Répondre au propriétaire en français simple et court, tutoiement, sans mots t
 - `bandes.gd` (règles) et `gangs.gd` (la rue) : trois bandes rivales et le convoi du cartel. Un homme d’une bande = passant avec `clan`. Images : `--jeuville=coin_bande,clan,coin_feu,attaque,protege,suivi,rdv,cartel` ; à plusieurs : `--cas=ville --suite=2`.
 - Jouer en ville : `--essaiville[=rue,police,prison,maison,affaires,pages,armes,fourgon,chaleur,reperage,mecano,passants,sorties,port,immo,bandes,cartel]` ; images : `--jeuville=police,poursuite,viser,fusillade,vitesse,club,cellule,blinde,blindear,blindepris,ronde,cartechaude,observer,atelier,twingo,foule,bagarre,poings,skate,tir,port,garde,cargo,repas,coupe,banc,sac,vente,chezmoi,stock,agence,pancarte --sortie=/tmp/cap`.
 
-**Fait** : douze petits lieux + quatre petites banques (`agence`, `faubourg`, `boreale`, `delorme`) + bijouterie, `tenues.gd` (14 tenues, 9 familles de masques), dix armes, talents, prologue
-(`jeu.gd` : `GUIDE`, `apres_prologue`), penderie et page Réputation dans la planque.
+**Fait** : douze petits lieux + quatre petites banques (`agence`, `faubourg`, `boreale`, `delorme`) + bijouterie, `tenues.gd` (14 tenues, 9 familles de masques), dix armes, talents, conseils de la
+première banque (`jeu.gd` : `GUIDE`), penderie et page Réputation dans la planque.
 
 ### Jouer à 2 ou 3 (décembre 2026)
 
