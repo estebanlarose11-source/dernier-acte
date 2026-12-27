@@ -130,11 +130,7 @@ func _vip(p: Vector3) -> void:
 	mot = "« %s »" % Empire.livrer_vip(jv.V.sac).mot; refaire()
 func _fonction() -> void:
 	var a := Auto.new("logan", Color("3c4046")); jv.add_child(a); var p = jv.libre(jv.ici()); a.poser(p[0], p[1]); a.volee = true; jv.laissees.append(a); jv.dire("La Logan est garée à %d m" % int(a.position.distance_to(jv.ici())), "aide"); jv.gps = a.position; jv.fermer()
-func _carte() -> void:
-	var f := ColorRect.new(); f.color = Color(0.012, 0.018, 0.04, 0.94); racine.add_child(f); f.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); var t := _txt(racine, "Valmère", 50, Hud.T1); t.position = Vector2(60, 22); var s := _txt(racine, "Clique sur un endroit pour y être guidé.", 22, null, Color(Hud.IVOIRE, 0.8)); s.position = Vector2(300, 48)
-	var c = CarteVille.new(jv, true); racine.add_child(c); c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); c.offset_left = 60; c.offset_top = 96; c.offset_right = -60; c.offset_bottom = -92; c.choisi.connect(func(p, _n): jv.gps = p; jv.sons.jouer("ok"); jv.fermer())
-	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 12); racine.add_child(h); h.anchor_top = 1; h.anchor_bottom = 1; h.offset_left = 60; h.offset_top = -76; h.offset_bottom = -26; _b(h, "Fermer  (Échap)", jv.fermer); _b(h, "Effacer le repère", func(): jv.gps = null; jv.fermer(), jv.gps != null)
-	for q in [["D", "coin de vente", "8fd06a"], ["€", "commerce à acheter", "7fbf8a"], ["·", "lieu à braquer", "c8b48a"], ["C", "marchandise, à la campagne", "d07a50"], ["■", "la police surveille", "c8452e"]]: _txt(h, "%s  %s" % [q[0], q[1]], 20, null, Color(q[2])).size_flags_vertical = Control.SIZE_SHRINK_CENTER
+func _carte() -> void: racine.add_child(GrandeCarte.new(jv, self))
 
 # ───── la planque à vendre, et le retour d'un braquage quand on n'en a pas encore
 func _planque() -> void:

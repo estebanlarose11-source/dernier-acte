@@ -38,7 +38,7 @@ func _ready() -> void:
 	else: await _essai()
 	get_tree().quit(1 if rate else 0)
 func _essai() -> void:
-	for q in [["rue", _marche], ["police", _police], ["prison", _prison], ["taule", _taule], ["combat", _combat], ["vols", _vols], ["debut", _debut], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans]]:
+	for q in [["rue", _marche], ["carte", _essai_carte], ["police", _police], ["prison", _prison], ["taule", _taule], ["combat", _combat], ["vols", _vols], ["debut", _debut], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans]]:
 		if part in ["", q[0]]: seed(5); await neuf({"ou": "planque", "V": {"heure": 15.0}}); await q[1].call()
 	print("BILAN ville : %d bons, %d ratés" % [bon, rate])
 func _marche() -> void:
@@ -478,6 +478,22 @@ func _immo() -> void:
 	for z in ["agence", "telephone"]: jv.ouvrir(z); await att(0.05); v(jv.menu.racine.get_child_count() >= 1, "page " + z); jv.fermer()
 	for r in Immo.ROLES: Immo.B("b_pent").role = r; for z in ["bien", "cache", "atelier"]: jv.ouvrir(z, "b_pent"); await att(0.05); v(jv.menu.racine.get_child_count() >= 3, "page %s, %s" % [z, r]); jv.fermer()
 
+## la grande carte et le GPS
+func _essai_carte() -> void:
+	jv.ouvrir("carte"); await att(0.2); var C: GrandeCarte = jv.menu.racine.get_child(0); v(C.R.size() > 150, "%d endroits sur la carte" % C.R.size())
+	var p0 := Vector2(700, 400); var m0 := C.monde(p0); C.zoomer(2.0, p0); await att(0.8); v(C.monde(p0).distance_to(m0) < 1.0, "le zoom reste sous la souris"); var c0 := C.c
+	for q in [[true, 0], [false, 1]]:
+		if q[1] == 1: var mm := InputEventMouseMotion.new(); mm.relative = Vector2(120, 40); mm.position = Vector2(820, 440); C._gui_input(mm)
+		var b := InputEventMouseButton.new(); b.button_index = MOUSE_BUTTON_LEFT; b.pressed = q[0]; b.position = Vector2(900, 500); C._gui_input(b)
+	v(C.c.x < c0.x - 1.0 and C.sel == null, "glisser déplace la carte sans rien choisir")
+	for o in [true, false]: var b := InputEventMouseButton.new(); b.button_index = MOUSE_BUTTON_LEFT; b.pressed = o; b.position = Vector2(931, 517); C._gui_input(b)
+	v(C.sel != null and C.cadre.visible, "un clic choisit un point"); var ici := jv.ici(); C.garder(); v(jv.V.points_moi.size() == 1 and C._montres().any(func(q): return q[4] == "moi_0"), "garder un point à soi")
+	C.chercher("mirko"); v(C.liste.get_child_count() >= 1, "chercher un endroit"); var g: Vector3 = jv.place_de("garage")[0]; var q2: Vector3 = jv.place_de("port")[0]; C.aller(g, "Garage"); jv.guide.ajouter(q2, "Port"); C._trajet()
+	v(jv.guide.etapes().size() == 2 and jv.guide.reste > g.distance_to(ici) * 0.95, "deux étapes, %s à faire" % Guide.dist(jv.guide.reste)); jv.fermer(); var ok := true
+	for i in range(2, jv.guide.voie.size() - 2): var a: Vector2 = (jv.guide.voie[i] + jv.guide.voie[i + 1]) / 2.0; if Ville.sol(a.x, a.y) > 0.05: ok = false
+	v(ok, "le trajet reste sur la chaussée"); v(not jv.guide.virage.is_empty(), "prochain virage : %s" % str(jv.guide.virage)); jv.poser(g + Vector3(2, 0, 0), 0); await att(0.3); v(jv.gps != null and jv.guide.nom == "Port", "arrivé, étape suivante")
+	jv.gps = Vector3(Dehors.D.sites.ferme[0], 0, Dehors.D.sites.ferme[2]); await att(0.2); v(jv.guide.suite.is_empty() and jv.guide.voie.size() > 20, "GPS jusqu’à la campagne : %s" % Guide.dist(jv.guide.reste)); jv.gps = null; await att(0.2); v(jv.guide.voie.is_empty(), "trajet effacé"); jv.V.points_moi = []
+	for n in Dehors.D.sites: var L := PlanRues.trajet(ici, Vector3(Dehors.D.sites[n][0], 0, Dehors.D.sites[n][2])); if L[-2].distance_to(L[-1]) > 420.0: print("loin de la route : ", n, " ", L[-2].distance_to(L[-1]))
 ## les bandes rivales et le cartel, dans la rue
 func _bandes() -> void:
 	var G := jv.gangs; var V: Dictionary = jv.V; var C: Dictionary = Campagne.C; C.xp = 1600.0; C.argent = 90000.0; jv.vie.dens = 0.0; var o := jv.point("canal"); v(Bandes.tient("canal") and Bandes.de("canal") == "loups", "le canal est aux Loups"); v(not Bandes.tient("peupliers"), "les Peupliers à personne")
@@ -738,6 +754,15 @@ func _vue(n: String) -> void:
 		"parler":
 			jv.aller_en_prison(2); await att(0.4); jv.V.heure = 10.0; for i in 40: jv.detenu.pas(0.25, 0.0)
 			jv.ouvrir("gars", jv.detenu.gars.keys()[3])
+		"carte1", "carte2", "carte3", "carte4":
+			jv.V.points.halles.equipe = 2; jv.V.reperes = {}; jv.ouvrir("carte"); await att(0.1); var gc: GrandeCarte = jv.menu.racine.get_child(0)
+			match n:
+				"carte1": gc.c = Vector2(-180, 62); gc._vz = 0.78; gc.z = 0.78; jv.guide.aller(jv.place_de("port")[0], "Les docks"); jv.guide.ajouter(jv.place_de("garage")[0], "Garage Mirko"); gc._trajet()
+				"carte2": var bq: Vector3 = jv.place_de("banque")[0]; gc.c = Vector2(bq.x, bq.z); gc._vz = 2.1; gc.z = 2.1; for q in gc.R: if q[4] == "banque": gc.choisir(q)
+				"carte3": var bq: Vector3 = jv.ici(); gc.c = Vector2(bq.x, bq.z); gc._vz = 5.0; gc.z = 5.0; jv.guide.aller(jv.place_de("garage")[0], "Garage Mirko"); gc._trajet(); gc.chercher("gar")
+				"carte4": gc.c = Vector2(0, 0); gc._vz = 0.33; gc.z = 0.33; jv.guide.aller(Vector3(Dehors.D.sites.ferme[0], 0, Dehors.D.sites.ferme[2]), "La ferme"); gc._trajet()
+			await att(0.6)
+		"gps": jv.guide.aller(jv.place_de("garage")[0], "Garage Mirko"); await att(1.0)
 		"telephone", "carte", "garagep", "concession", "tailleur", "avocat": jv.ouvrir(n)
 		"point": jv.V.points.halles.equipe = 2; jv.V.points.halles.stock = {"herbe": {"g": 120.0, "pur": 0.6}}; jv.V.points.halles.caisse = 840.0; jv.ouvrir("point", "halles")
 		"arrete": jv.ouvrir("arrete", 2)

@@ -41,6 +41,7 @@ var relache := true
 var robot := false              # essais et captures : pas de souris, pas de pause
 var vite := 1.0                 # vitesse de l'horloge
 var gps = null                  # repère choisi sur la carte
+var guide := Guide.new(self)
 var radio := 0
 const RADIOS := [["Radio éteinte", ""], ["Radio Valmère", "club"], ["Nuit Électrique", "techno"], ["Le Port, jazz et soul", "planque"], ["Fréquence Rouge", "percee"]]
 var _grille := {}               # carré de 40 m -> bâtiments
@@ -155,7 +156,7 @@ func _process(dt: float) -> void:
 	dt = minf(dt, 0.05); if etat == "noir": return
 	var fige := etat == "menu" and (not Reseau.a_plusieurs() or menu.id == "arrete")   # à plusieurs, un menu n'arrête pas la rue
 	if not fige: _temps(dt)
-	coop.pas(dt)
+	coop.pas(dt); guide.pas(dt)
 	if etat == "pied": _a_pied(dt)
 	elif etat == "auto": _au_volant(dt)
 	elif passe >= 0: _passager()
@@ -495,6 +496,7 @@ func _unhandled_input(e: InputEvent) -> void:
 func touche(k: int) -> void:
 	if etat == "noir": return
 	if etat == "menu":
+		if get_viewport().gui_get_focus_owner() is LineEdit and k != KEY_ESCAPE: return
 		if k in [KEY_ESCAPE, KEY_T, KEY_M] and menu.fermable: fermer()
 		return
 	match k:

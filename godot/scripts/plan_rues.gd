@@ -1,0 +1,98 @@
+class_name PlanRues extends RefCounted
+## Le dessin de la ville vue du ciel, les noms des rues et le GPS. Rien ici ne dépend du joueur : fabriqué une fois, montré par CarteVille (le radar) et GrandeCarte (touche M).
+const VERT := ["Quai Ouest", "Rue des Forges", "Rue du Lavoir", "Rue des Peupliers", "Rue du Moulin", "Rue Saint-Clair", "Rue des Entrepôts", "Rue du Garage", "Rue des Halles", "Boulevard Carnot", "Rue du Marché", "Rue Neuve", "Avenue de la République", "Rue du Palais", "Rue des Orfèvres", "Boulevard Voltaire", "Rue Montclar", "Rue de la Banque", "Avenue de la Gare", "Rue Pasteur", "Rue des Tilleuls", "Avenue de la Tour", "Boulevard de la Nuit", "Rue des Cèdres", "Rue des Hauts", "Avenue du Phare", "Rue du Rempart Est"]
+const HORI := ["Boulevard Nord", "Rue des Acacias", "Rue du Belvédère", "Rue des Lilas", "Rue Jules-Ferry", "Rue de l’Église", "Rue Haute", "Rue des Marchands", "Grande Rue", "Rue Basse", "Quai de la Rive Nord", "Quai de la Rive Sud", "Rue du Canal", "Rue des Docks", "Rue des Tanneurs", "Rue de la Gare", "Rue des Vignes", "Rue Victor-Hugo", "Rue du Stade", "Rue des Peintres", "Boulevard Sud"]
+const DEHORS := {"ouest": "Route de l’Ouest", "est": "Route de l’Est", "sud": "Route du Sud", "ceinture_o": "Autoroute", "ceinture_e": "Autoroute", "nord": "Route du Nord", "cote": "Route de la Côte", "phare": "Route du Phare"}
+const EAU := Color("1b4a68")
+const RUE := Color("56667a")
+const AXE := Color("7c8ea3")          # les boulevards
+const ILOT := {"P": "2b6140", "V": "33473d", "T": "343f58", "I": "3d3b3a", "N": "42304f", "L": "36413c", "R": "34463c", "K": "4a3a28", "G": "3f4048"}
+const BAT := {"appart": "7f8a94", "maison": "8d8374", "villa": "a08f72", "bureau": "7f9cc0", "entrepot": "83796c", "eglise": "b8a884", "musee": "b8a884", "lieu": "c89a4e"}
+const GRANDS := [[9, 12, 15, 18, 21], [0, 8, 10, 11, 20]]   # les rues plus larges, verticales et horizontales
+static var fond: ArrayMesh
+static var relief: Texture2D
+static var quartiers := []            # [nom, centre]
+static var reseau: AStar2D
+static var _pts := []
+static var _noms := {}                # nœud -> route
+
+# ───── le dessin
+static func batir(v: Ville) -> void:
+	if fond: return
+	relief = load("res://assets/ui/terrain.webp"); var P := PackedVector2Array(); var C := PackedColorArray()
+	var q := func(a: Vector2, b: Vector2, c: Vector2, d: Vector2, k: Color) -> void: for x in [a, b, c, a, c, d]: P.append(x); C.append(k)
+	var r := func(x: float, z: float, w: float, h: float, k: Color) -> void: q.call(Vector2(x, z), Vector2(x + w, z), Vector2(x + w, z + h), Vector2(x, z + h), k)
+	# les routes de campagne : un liseré sombre, puis la chaussée
+	for tour in 2:
+		for n in Dehors.D.routes:
+			var L: Array = Dehors.D.routes[n].p; var grand: bool = n.begins_with("ceinture"); var w := (13.0 if grand else 8.5) if tour == 0 else (9.5 if grand else 5.8); var k := Color("141c22") if tour == 0 else (Color("d0a860") if grand else Color("a9a797")); var av := PackedVector2Array()
+			for i in L.size():
+				var a := Vector2(L[maxi(0, i - 1)][0], L[maxi(0, i - 1)][2]); var b := Vector2(L[mini(L.size() - 1, i + 1)][0], L[mini(L.size() - 1, i + 1)][2]); var t := (b - a).normalized().orthogonal() * w; var o := Vector2(L[i][0], L[i][2])
+				if av.size(): q.call(av[0], av[1], o + t, o - t, k)
+				av = PackedVector2Array([o - t, o + t])
+	# la ville : la chaussée partout, le fleuve, les ponts, les îlots
+	r.call(-Ville.HX - 16, Ville.OZ - 16, Ville.HX * 2 + 32, Ville.ZS - Ville.OZ + 32, RUE)
+	var rz := Ville.OZ + Ville.RIV * Ville.PZ; r.call(-Ville.HX - 60, rz + 9, Ville.HX * 2 + 120, Ville.PZ - 18, EAU); r.call(-Ville.HX - 60, rz + 9, Ville.HX * 2 + 120, 2.0, Color("9fb7c0")); r.call(-Ville.HX - 60, rz + Ville.PZ - 11, Ville.HX * 2 + 120, 2.0, Color("9fb7c0"))
+	for i in Ville.PONTS: r.call(Ville.OX + i * Ville.PX - 9.5, rz + 4, 19, Ville.PZ - 8, Color("a7b2bd")); r.call(Ville.OX + i * Ville.PX - 7, rz + 2, 14, Ville.PZ - 4, AXE)
+	for i in GRANDS[0]: r.call(Ville.OX + i * Ville.PX - 5.5, Ville.OZ - 12, 11, Ville.RIV * Ville.PZ + 14, AXE); r.call(Ville.OX + i * Ville.PX - 5.5, rz + Ville.PZ - 4, 11, Ville.ZS - rz - Ville.PZ + 16, AXE)
+	for i in GRANDS[1]: r.call(-Ville.HX - 12, Ville.OZ + i * Ville.PZ - 5.5, Ville.HX * 2 + 24, 11, AXE)
+	var som := {}
+	for z in Ville.NZ: for x in Ville.NX:
+		var o := Ville.centre(x, z); var k: String = Ville.PLAN[z][x]; if k == "~": continue
+		r.call(o.x - Ville.BX - 3.2, o.z - Ville.BZ - 3.2, Ville.BX * 2 + 6.4, Ville.BZ * 2 + 6.4, Color("8b97a4").darkened(0.42)); r.call(o.x - Ville.BX, o.z - Ville.BZ, Ville.BX * 2, Ville.BZ * 2, Color(ILOT.get(k, "3a4048")))
+		if k == "P": for i in 16: var h := hash(Vector3i(x, z, i)); var c := o + Vector3((h % 100) / 100.0 - 0.5, 0, (h / 100 % 100) / 100.0 - 0.5) * Vector3(58, 0, 36); _disque(P, C, Vector2(c.x, c.z), 2.6 + (h % 7) * 0.35, Color("3f8a55"))
+		var n := Ville.quartier(o.x, o.z); if not som.has(n): som[n] = []
+		som[n].append(Vector2(o.x, o.z))
+	for b in v.bats:
+		var B := Basis(Vector3.UP, b.r); var c := Color(BAT.get("lieu" if b.get("lieu", "") != "" else b.genre, "7f8a94")); c = c.lightened(clampf(b.t.y / 90.0, 0.0, 0.32)); var e := []
+		for u in [[-0.5, 0.0], [0.5, 0.0], [0.5, -1.0], [-0.5, -1.0]]: var w: Vector3 = b.p + B * Vector3(u[0] * b.t.x, 0, u[1] * b.t.z); e.append(Vector2(w.x, w.z))
+		var om := Vector2(1.5, 1.8); q.call(e[0] + om, e[1] + om, e[2] + om, e[3] + om, Color(0.05, 0.07, 0.10, 0.55)); q.call(e[0], e[1], e[2], e[3], c)
+		var m: Vector2 = (e[0] + e[2]) / 2.0; q.call(m + (e[0] - m) * 0.72, m + (e[1] - m) * 0.72, m + (e[2] - m) * 0.72, m + (e[3] - m) * 0.72, c.lightened(0.10))
+	for n in som:
+		var L: Array = som[n]; var s := Vector2.ZERO; for p in L: s += p
+		s /= L.size(); var m: Vector2 = L[0]; for p in L: if p.distance_to(s) < m.distance_to(s): m = p
+		quartiers.append([n, m])
+	var A := []; A.resize(Mesh.ARRAY_MAX); A[Mesh.ARRAY_VERTEX] = P; A[Mesh.ARRAY_COLOR] = C; fond = ArrayMesh.new(); fond.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A)
+static func _disque(P: PackedVector2Array, C: PackedColorArray, o: Vector2, r: float, k: Color) -> void:
+	for i in 7: P.append(o); P.append(o + Vector2.from_angle(i * TAU / 7) * r); P.append(o + Vector2.from_angle((i + 1) * TAU / 7) * r); for j in 3: C.append(k)
+static func dessiner(c: CanvasItem) -> void:   # en mètres : celui qui dessine règle sa place et son échelle
+	c.draw_rect(Rect2(-9000, -9000, 18000, 18000), Color("173f5b")); c.draw_rect(Rect2(-9000, -9000, 9000, 18000), Color("26382f")); c.draw_texture_rect(relief, Rect2(Dehors.X0, Dehors.Z0, 5128, 3848), false); c.draw_mesh(fond, null)
+
+# ───── les rues et le trajet
+static func rue(p: Vector3) -> String:
+	if not Dehors.dedans(p.x, p.z): var r := Dehors.route(p.x, p.z, 60.0); return DEHORS.get(r[2], "Un chemin") if r else ""
+	var x := (p.x - Ville.OX) / Ville.PX; var z := (p.z - Ville.OZ) / Ville.PZ; var i := clampi(roundi(x), 0, Ville.NX); var j := clampi(roundi(z), 0, Ville.NZ)
+	return VERT[i] if absf(x - i) * Ville.PX < absf(z - j) * Ville.PZ else HORI[j]
+static func _reseau() -> void:
+	if reseau: return
+	reseau = AStar2D.new(); var W := Ville.NX + 1; var id := func(i: int, j: int) -> int: return j * W + i
+	for j in Ville.NZ + 1: for i in W: var c := Vie.carref(Vector2i(i, j)); reseau.add_point(id.call(i, j), Vector2(c.x, c.z))
+	for j in Ville.NZ + 1: for i in W:
+		if i < Ville.NX: reseau.connect_points(id.call(i, j), id.call(i + 1, j))
+		if j < Ville.NZ and Vie.libre(Vector2i(i, j), Vector2i(0, 1)): reseau.connect_points(id.call(i, j), id.call(i, j + 1))
+	var n := 1000; var bouts := []; var ville := range((Ville.NZ + 1) * W)
+	for k in Dehors.D.routes:
+		var L: Array = Dehors.D.routes[k].p; var av := -1
+		for i in L.size():
+			if i % 4 and i != L.size() - 1: continue
+			reseau.add_point(n, Vector2(L[i][0], L[i][2])); _noms[n] = k
+			if av >= 0: reseau.connect_points(av, n)
+			if i == 0 or i == L.size() - 1: bouts.append(n)
+			av = n; n += 1
+	for b in bouts:   # un bout de route rejoint la ville, ou la route qu'il touche
+		var m := 90.0; var z := -1; var p := reseau.get_point_position(b)
+		for q in ville: var d := reseau.get_point_position(q).distance_to(p); if d < m: m = d; z = q
+		for q in _noms: if _noms[q] != _noms[b]: var d := reseau.get_point_position(q).distance_to(p); if d < m: m = d; z = q
+		if z >= 0: reseau.connect_points(b, z)
+## le trajet par les rues entre deux endroits : une suite de points au sol
+static func trajet(a: Vector3, z: Vector3) -> PackedVector2Array:
+	_reseau(); var A := Vector2(a.x, a.z); var Z := Vector2(z.x, z.z); var u := reseau.get_closest_point(A); var w := reseau.get_closest_point(Z); var L := reseau.get_point_path(u, w); if L.is_empty(): return PackedVector2Array([A, Z])
+	for s in 2:   # inutile de reculer jusqu'au carrefour qu'on vient de passer
+		var p := A if s == 0 else Z
+		if L.size() > 1: var q := Geometry2D.get_closest_point_to_segment(p, L[0], L[1]); if q.distance_to(p) < 14.0: L[0] = q
+		L.reverse()
+	var r := PackedVector2Array([A]); r.append_array(L); r.append(Z); return r
+static func longueur(L: PackedVector2Array) -> float:
+	var s := 0.0
+	for i in L.size() - 1: s += L[i].distance_to(L[i + 1])
+	return s

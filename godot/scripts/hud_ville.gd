@@ -87,7 +87,7 @@ func _draw() -> void:
 	y = 150.0; for i in infos: _tx(T2, 44, y, i.x, 25, Color({"or": Hud.OR, "bad": Hud.ROUGE.lightened(0.3), "aide": Color("a9d2ff")}.get(i.c, Hud.IVOIRE), clampf(i.l, 0, 1)), 0, W * 0.55); y += 34
 	if carton.t > 0: var a := clampf(minf(carton.t, 5.0 - carton.t) * 2, 0, 1); _tx(Hud.T4, W / 2, H * 0.24, carton.h, 32, Color(Hud.OR, a), 1); _tx(T1, W / 2, H * 0.24 + 66, carton.n, 70, Color(Hud.IVOIRE, a), 1, W * 0.8); _tx(T3, W / 2, H * 0.24 + 104, carton.s, 25, Color(Hud.IVOIRE, a * 0.9), 1, W * 0.8)
 	if pan.t > 0: _panneau(W, H)
-	if jv.gps != null and jv.piece == null: _repere(jv.gps, "%d m" % int(jv.ici().distance_to(jv.gps)), Hud.OR); if jv.ici().distance_to(jv.gps) < 12: jv.gps = null
+	if jv.gps != null and jv.piece == null: _repere(jv.gps, Guide.dist(jv.guide.reste), Hud.OR); _gps(W)
 	if jv.piece == null: for k in jv.ville.lieux: if CarteVille.ICONES.has(k): var p: Vector3 = jv.ville.lieux[k].porte; if p.distance_to(jv.ici()) < 70: _repere(p + Vector3.UP * 2.6, CarteVille.nom(k), Color(CarteVille.ICONES[k][1]))
 	if jv.piece == null: for k in Empire.POINTS: if jv.point(k).distance_to(jv.ici()) < 70: _repere(jv.point(k) + Vector3.UP * 2.3, Empire.POINTS[k].n, SALE.lightened(0.2))
 	if jv.piece == null:
@@ -120,6 +120,13 @@ func _argent(W: float) -> void:
 		y += 44; if not jv.vie.vus: _tx(Hud.T3, x, y + 16, "Ils te cherchent encore", 20, Hud.IVOIRE, 2); _barre(x - 190, y + 24, 190, 5, 1.0 - jv.vie.cache / jv.vie.temps_fuite(), CIEL)
 
 # ───── en bas à gauche : le radar, sa légende et les jauges
+## le GPS : le prochain virage et ce qu'il reste à faire
+func _gps(W: float) -> void:
+	var G := jv.guide; if jv.etat == "noir" or jv.vie.prise > 0 or G.voie.size() < 2: return
+	var v: Dictionary = G.virage; var w := 430.0; var x := W / 2 - w / 2; _boite(x, 26, w, 92); var c := Vector2(x + 50, 72); var s := 0 if v.is_empty() else int(v.s)
+	var P: PackedVector2Array = PackedVector2Array([c + Vector2(-13 * s, 24), c + Vector2(-13 * s, -4), c + Vector2(-13 * s + 9 * s, -13), c + Vector2(10 * s, -13)]) if s else PackedVector2Array([c + Vector2(0, 24), c + Vector2(0, -12)])
+	draw_polyline(P, Hud.OR, 8.0, true); var b := P[-1]; var d := Vector2(s, 0) if s else Vector2(0, -1); var n := d.orthogonal(); draw_colored_polygon(PackedVector2Array([b + d * 18, b + n * 14, b - n * 14]), Hud.OR)
+	_tx(Hud.T2, x + 96, 64, "%s   %s" % [Guide.dist(v.d), "à droite" if s > 0 else "à gauche"] if s else "Tout droit", 28, Hud.IVOIRE, 0, w - 116); _tx(Hud.T3, x + 96, 98, (v.rue if s and v.rue else (G.nom if G.nom else "Jusqu’au repère")), 22, Color(Hud.IVOIRE, 0.85), 0, w - 250); _tx(Hud.T3, x + w - 18, 98, "%s · %s" % [Guide.dist(G.reste), G.duree()], 21, Hud.OR, 2)
 func _radar(H: float) -> void:
 	var c := Vector2(192, H - 189); var e = jv.vie.etoiles; var clig := fposmod(t * 2.6, 1.0) < 0.5; var h := Color("2f7fd0") if e == 0 else (Color("ff2a1e") if e <= 2 or clig else Color("2a5cff")); var f := 0.30 if e == 0 else 0.75
 	for i in 9: draw_arc(c, R + 4 + i * 2.6, 0, TAU, 72, Color(h, f * (1.0 - i / 9.0) * 0.55), 3.2, true)
