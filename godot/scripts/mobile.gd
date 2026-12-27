@@ -3,7 +3,7 @@ class_name Mobile extends Control
 const LG := 486.0; const HT := 968.0; const W := 418.0        # coque, et largeur utile de l'écran
 const APPS := [   # nom, titre, dessin, deux couleurs
 	["messages", "Messages", "bulle", "35c759", "1f9a45"], ["carte", "Plan", "plan", "4aa3f0", "2f6fd0"], ["butin", "Revendre", "sac", "f0a53a", "d06a1c"], ["banque", "Argent", "billets", "3fb0a0", "1f7f78"],
-	["taxi", "Taxi", "auto", "f5c83a", "d89a12"], ["immo", "Immobilier", "maison", "e2604f", "a82f3a"], ["gang", "Le gang", "groupe", "8a6cf0", "5a3fc0"], ["cartel", "Cartel", "club", "c0466a", "7a1f48"],
+	["taxi", "Taxi", "auto", "f5c83a", "d89a12"], ["immo", "Immobilier", "maison", "e2604f", "a82f3a"], ["gang", "Le gang", "groupe", "8a6cf0", "5a3fc0"], ["roles", "Missions", "etoile", "e0913a", "a8561a"], ["quartiers", "La ville", "drapeau", "e8b93a", "a87a12"], ["cartel", "Cartel", "club", "c0466a", "7a1f48"],
 	["acces", "Accès", "cle", "5f7488", "35465a"], ["fourgon", "Valgarde", "gilet", "5a6f3a", "36481f"], ["amis", "Amis", "coeur", "f0568a", "b82a62"], ["reglages", "Réglages", "roue", "8a8f98", "565b64"]]
 var m: MenuVille; var jv: JeuVille; var app := ""
 var ecran := Panel.new()
@@ -94,6 +94,32 @@ func _gang(v: Node) -> void:
 	if V.fourn.ouvert:
 		b = _carte(v); _t(b, "Le contact du club", 23, Hud.T2, Color.WHITE); _t(b, JeuVille._chez("Cocaïne très pure, livrée à la planque. Encore %d g aujourd’hui." % int(Empire.fourn_reste())), 19, Hud.T3, Color(1, 1, 1, 0.65)); for g in [25.0, 50.0, 150.0]: _or(b, "%d g" % int(g), g * Empire.FOURN[1], func(): m._acheter(func(): return Empire.acheter_fourn(g)), Empire.fourn_reste() >= g)
 	if V.vip: b = _carte(v, Color(Hud.OR, 0.14)); _t(b, "Contrat : %s" % V.vip.qui, 23, Hud.T2, Hud.OR); _t(b, "%d %s de %s, %s au moins, avant 5 h. Il paie %s." % [int(V.vip.g), Empire.DROGUES[V.vip.d].u, Empire.DROGUES[V.vip.d].n.to_lower(), Empire.qualite(V.vip.pur), Campagne.eur(V.vip.prix)], 20, Hud.T3, Color.WHITE); var p = jv.point(V.vip.ou); _bouton(b, "Livrer maintenant" if p.distance_to(jv.ici()) < 30 else "Me guider jusqu’à lui", m._vip.bind(p))
+## ton rôle, ta mission du jour, et le gros coup du gang
+func _roles(v: Node) -> void:
+	var n := Roles.combien(); _t(v, "Seul, tu fais tout, un peu moins bien. Avec des amis, chacun son rôle." if not Reseau.a_plusieurs() else ("Choisis %s." % ("ton rôle" if n == 1 else "tes deux rôles")), 19, Hud.T3, Color(1, 1, 1, 0.75))
+	for r in Roles.R:
+		var D: Dictionary = Roles.R[r]; var moi: bool = r in Roles.de(); var b := _carte(v, Color(Color(D.coul), 0.20) if moi else Color(1, 1, 1, 0.07)); _t(b, D.n + ("  ·  toi" if moi else ""), 25, Hud.T2, Color(D.coul).lightened(0.25)); _t(b, D.d, 18, Hud.T3, Color(1, 1, 1, 0.72))
+		var Q: Array = Roles.qui(r).filter(func(x): return x != Reglages.pseudo()); if Q: _t(b, "Déjà pris par %s" % ", ".join(Q), 18, Hud.T4, Hud.OR)
+		if moi: var q := Roles.mission(r); _t(b, ("Fait aujourd’hui : " if q.fait >= q.but else "Aujourd’hui : ") + q.t, 20, Hud.T2, Color.WHITE); _t(b, "%d sur %d, payé %s" % [q.fait, q.but, Campagne.eur(q.prix)], 18, Hud.T3, Hud.OR)
+		if Reseau.a_plusieurs(): _bouton(b, "Laisser ce rôle" if moi else "Prendre ce rôle", func(): Roles.choisir(r); m.refaire())
+	var c := Roles.coup(); var b := _carte(v, Color(Hud.OR, 0.16)); _t(b, "Le gros coup", 25, Hud.T2, Hud.OR)
+	if c:
+		_t(b, "%s. Il reste %d h." % [c.n, ceili(float(c.fin) - Empire.temps())], 20, Hud.T3, Color.WHITE)
+		for r in Roles.R: _t(b, ("✓ " if c[r] else "○ ") + (Roles.R[r].part if r != "chimiste" else "Apporter %d %s de %s" % [int(c.q), Empire.DROGUES[c.d].u, Empire.DROGUES[c.d].n.to_lower()]) + (" (%s)" % c[r] if c[r] else ""), 19, Hud.T3, Color("7fd08a") if c[r] else Color(1, 1, 1, 0.8))
+		_bouton(b, "Aller sur place", func(): jv.guide.aller(jv.place_de(c.ou)[0], c.n); jv.fermer())
+	else:
+		var C := Roles.proposer(); _t(b, C[0], 22, Hud.T2, Color.WHITE); _t(b, C[1], 19, Hud.T3, Color(1, 1, 1, 0.75)); _t(b, "Trois parts à faire dans le même temps : une voiture volée, %d %s de %s, et les gardes à dégager. Gain : %s." % [int(C[5]), Empire.DROGUES[C[4]].u, Empire.DROGUES[C[4]].n.to_lower(), Campagne.eur(Roles.prix_coup())], 19, Hud.T3, Color(1, 1, 1, 0.75)); _bouton(b, "Lancer le coup" if Roles.attendre() == 0 else "Pas avant %d jour%s" % [Roles.attendre(), "s" if Roles.attendre() > 1 else ""], func(): Roles.monter(); m.refaire(), Roles.attendre() == 0)
+## les neuf quartiers : à qui, ce qu'ils donnent, et les prendre
+func _quartiers(v: Node) -> void:
+	_t(v, "%d quartier%s sur %d à toi" % [Territoire.nb(), "s" if Territoire.nb() > 1 else "", Territoire.Q.size()], 24, Hud.T1, Hud.OR); var L := Territoire.Q.keys(); L.sort_custom(func(a, b): return Territoire.influence(a) > Territoire.influence(b))
+	for q in L:
+		var D: Dictionary = Territoire.Q[q]; var moi := Territoire.a_moi(q); var g := Territoire.bande(q); var b := _carte(v, Color(Hud.OR, 0.17) if moi else Color(1, 1, 1, 0.07)); _t(b, q, 24, Hud.T2, Hud.OR if moi else Color.WHITE); var pr := Territoire.presence(q)
+		_t(b, "À toi" if moi else ("Tenu par %s" % Bandes.GANGS[g].n if g and Bandes.tient(D.k) else "À personne"), 18, Hud.T3, Color(Bandes.GANGS[g].coul).lightened(0.3) if g and not moi and Bandes.tient(D.k) else Color(1, 1, 1, 0.7)); m._jauge(b, Territoire.influence(q) / 100.0, Hud.OR if moi else Color("5fb0f0"))
+		_t(b, "%s : %s" % [D.n, D.d], 18, Hud.T3, Color(1, 1, 1, 0.78)); _t(b, "Ce qui compte ici : %s" % (", ".join(pr[1]) if pr[1] else "rien encore. Un vendeur, un commerce, un logement, un gérant qui paie"), 17, Hud.T3, Color(1, 1, 1, 0.55)); if moi: continue
+		var x := Territoire.manque(q)
+		if g: _bouton(b, "Prendre le quartier" if x == "" else x, func(): if Territoire.prendre(q): jv.guide.aller(jv.point(D.k), q); jv.fermer(), x == "")
+		elif x: _bouton(b, x, func(): pass, false)
+		else: _or(b, "Payer les anciens", Territoire.prix(q), func(): m._acheter(Territoire.prendre.bind(q)))
 func _hommes() -> int: return Empire.POINTS.keys().reduce(func(n, k): return n + int(jv.V.points[k].equipe), 0)
 func _fourgon(v: Node) -> void: _t(v, "Le fourgon blindé Valgarde", 24, Hud.T2, Hud.OR); for x in jv.fourgon.resume(): _bulle(v, x, false)
 func _amis(v: Node) -> void:

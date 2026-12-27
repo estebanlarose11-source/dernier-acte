@@ -51,7 +51,7 @@ func neuf() -> Dictionary:
 		"badges": 0, "fourn": {"ouvert": false, "jour": 0, "g": 0.0}, "tuyaux": [], "vip": null, "soiree": {}, "acces": {}, "chantages": {},
 		"fourgon": {"sem": "", "vus": [], "libre": 1, "pris": 0}, "fonds": [], "balise": false, "sacs_planque": [], "chaleur": {}, "arrose": 0, "reperes": {}, "butin_chaud": {}, "pieces": 0, "premiere": false,
 		"scenes": [], "scene": "", "feu": 0.0, "dedans": {"amis": 0, "jour": -1, "colis": 0.0}, "repas": 0.0, "encas": 0, "trousse": 0, "defis": {}, "rayons": {}, "tickets": [0, 0], "force": 0.0, "cardio": 0.0, "sport": {"jour": 0, "force": 0, "cardio": 0}, "look": "", "tournee": 0, "basket": [0, 0], "manifeste": 0, "cargo": [0, 0],
-		"gangs": Bandes.neuf(), "attaque": null, "biens": Immo.neuf(), "usine": Usine.neuf(), "labo": Usine.neuf(), "enquete": {"x": 0.0, "notes": []}, "points_moi": [], "planque": true, "chez": "", "repos": 0.0, "frigo": 0.0}
+		"gangs": Bandes.neuf(), "attaque": null, "biens": Immo.neuf(), "usine": Usine.neuf(), "labo": Usine.neuf(), "territoire": Territoire.neuf(), "roles": {}, "missions": {}, "coup": null, "coup_j": 0, "enquete": {"x": 0.0, "notes": []}, "points_moi": [], "planque": true, "chez": "", "repos": 0.0, "frigo": 0.0}
 func V() -> Dictionary:
 	if not Campagne.C.get("ville") is Dictionary or Campagne.C.ville.is_empty(): Campagne.C.ville = neuf()
 	elif not is_same(_ok, Campagne.C.ville): _completer(Campagne.C.ville, neuf()); _ok = Campagne.C.ville
@@ -60,7 +60,7 @@ var _ok = null
 static func _completer(a: Dictionary, b: Dictionary) -> void:
 	for k in b:
 		if not a.has(k): a[k] = b[k]
-		elif a[k] is Dictionary and b[k] is Dictionary and k in ["points", "clubs", "commerces", "techno", "biens", "usine", "labo", "mat"] + POINTS.keys() + CLUBS.keys() + COMMERCES.keys() + Immo.BIENS.keys(): _completer(a[k], b[k])
+		elif a[k] is Dictionary and b[k] is Dictionary and k in ["points", "clubs", "commerces", "techno", "biens", "usine", "labo", "mat", "territoire"] + POINTS.keys() + CLUBS.keys() + COMMERCES.keys() + Immo.BIENS.keys(): _completer(a[k], b[k])
 func dire(t: String, x: String, g := "or") -> void:
 	var v := V(); v.journal.push_front([v.jour, v.heure, t, x, g]); if v.journal.size() > 40: v.journal.resize(40)
 	nouvelle.emit(t, x, g)
@@ -164,7 +164,7 @@ func _point(id: String) -> void:
 			var l: Dictionary = p.stock[d]; var vise: float = p.get("vise", P.pur + 0.06)
 			if l.pur > vise * 1.08: l.g *= 1.0 + (l.pur / vise - 1.0) * Progression.rendement(qui); l.pur = vise
 	for d in p.stock.keys():
-		var pur: float = p.stock[d].pur; var n := retirer(p.stock, d, gout(id, d) * randf_range(0.8, 1.2)); if n <= 0: continue
+		var pur: float = p.stock[d].pur; var n := retirer(p.stock, d, gout(id, d) * randf_range(0.8, 1.2) * Territoire.clients()); if n <= 0: continue
 		vendu += n * detail(d, pur, P.pur) * Progression.marge(qui); p.clients = clampf(p.clients + (0.012 if pur >= P.pur else -0.02), 0.05, 1.0); p.chaud += n * DROGUES[d].prix * 0.0035
 	if vendu > 0: p.caisse += vendu * (0.62 if p.taxe else 0.78); p.vendu += vendu; p.vide = 0
 	else:
@@ -188,7 +188,7 @@ func _livraison(id: String) -> void:
 ## vendre soi-même à un client : {ok, prix, n, mot, balance}
 func vente(d: String, D: Dictionary, attendu: float, k := 1.0, gros := 1, qui = "", ou := "detail") -> Dictionary:   # ou : detail, livraison, club, techno
 	if not D.has(d): return {"ok": false, "mot": "Tu n’as pas ça sur toi."}
-	var pur: float = D[d].pur; var n := retirer(D, d, float(gros)); var x := roundf(n * detail(d, pur, attendu, k) * Progression.marge(qui) * (Progression.livreur(qui) if ou == "livraison" else 1.0)); Progression.gain(ou, qui, clampf(0.3 + pur - attendu + n / 60.0, 0, 1)); stat("ventes", x, qui); V().rep = clampf(V().rep + (0.12 if pur >= attendu else -0.25), 0, 100); sale(x)
+	var pur: float = D[d].pur; var n := retirer(D, d, float(gros)); var x := roundf(n * detail(d, pur, attendu, k) * Progression.marge(qui) * (Progression.livreur(qui) if ou == "livraison" else (Territoire.boites() if ou == "club" else 1.0))); Progression.gain(ou, qui, clampf(0.3 + pur - attendu + n / 60.0, 0, 1)); stat("ventes", x, qui); V().rep = clampf(V().rep + (0.12 if pur >= attendu else -0.25), 0, 100); sale(x)
 	return {"ok": true, "n": n, "prix": x, "mot": "Toujours aussi bon chez toi." if pur >= attendu + 0.15 else ("Ça ira." if pur >= attendu else "C’est coupé à mort, ton truc…"), "embrouille": pur < attendu * 0.7 and randf() < 0.35, "balance": randf() < (0.05 + 0.02 * V().casier) * Progression.risque(qui)}
 
 # ───── la nuit : clubs et soirées techno
@@ -321,7 +321,7 @@ func briefing() -> Dictionary:   # {tourne: [], manque: [], chaud: [], ce_soir: 
 		if p.chaud > 45: r.chaud.append("%s attire la police" % n)
 		if p.bande > 60: r.chaud.append("%s : une autre bande tourne autour" % n)
 	for k in COMMERCES: var c: Dictionary = v.commerces[k]; if c.a_moi: (r.tourne if c.sale > 0 else r.manque).append("%s blanchit encore %s" % [COMMERCES[k].n, Campagne.eur(c.sale)] if c.sale > 0 else "%s n’a plus rien à blanchir" % COMMERCES[k].n)
-	Immo.resume(r); Bandes.resume(r); Acces.resume(r); Usine.resume(r)
+	Immo.resume(r); Bandes.resume(r); Acces.resume(r); Usine.resume(r); Territoire.resume(r); Roles.resume(r)
 	for d in DROGUES: if v.drogue.has(d): r.tourne.append("À la planque : %d %s de %s, %s" % [int(v.drogue[d].g), DROGUES[d].u, DROGUES[d].n.to_lower(), qualite(v.drogue[d].pur)])
 	if v.drogue.is_empty() and tenus() > 0: r.manque.append("Plus rien en réserve à la planque")
 	for q in v.chaleur: if degre(q): r.chaud.append("%s : quartier %s" % [q, degre(q)])
@@ -364,15 +364,16 @@ func acheter_silence(q: String) -> bool:   # le commissaire regarde ailleurs : u
 # ───── l'horloge
 func heure() -> void:
 	for k in POINTS: _point(k)
-	Bandes.heure(); Usine.heure()
+	Bandes.heure(); Usine.heure(); Territoire.heure(); Roles.heure()
 	for k in CLUBS: _club(k)
 	for k in COMMERCES: _commerce(k)
 	_vip(); var h: Dictionary = V().chaleur
 	for q in h.keys():
 		h[q] = float(h[q]) - REFROIDIT; if h[q] <= 0: h.erase(q)
 func matin() -> void:
-	_fisc(); _rackets(); Acces.matin(); Immo.matin(); Usine.matin(); var v := V(); var s := 0.0
+	_fisc(); _rackets(); Acces.matin(); Immo.matin(); Usine.matin(); Territoire.matin(); var v := V(); var s := 0.0
 	for k in POINTS: s += EQUIPES[v.points[k].equipe][2]
+	s = roundf(s * Territoire.salaires())
 	if s > 0 and Campagne.C.argent >= s: Campagne.C.argent -= s
 	elif s > 0:
 		dire("Salaires", "Tu n’as pas pu payer tout le monde. Des hommes sont partis.", "bad")

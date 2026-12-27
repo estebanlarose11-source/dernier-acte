@@ -19,7 +19,7 @@ func _dedans() -> void: jv.bat = jv.ville.lieux.usine; var X := Usine.U("usine")
 func quitter() -> void: arreter(); jv.sortir()
 func _process(dt: float) -> void:
 	_t -= dt; if _t > 0: return
-	_t = 0.5; var F := fab(); if F == null or jv.etat == "noir": return
+	_t = 0.5; jv.vie.fuite = Progression.fuite(); var F := fab(); if F == null or jv.etat == "noir": return
 	var X := Usine.U("usine"); if not X.a_moi: quitter(); return
 	if _vu != [X.cocaine, X.ecstasy] and en == null:   # une machine de plus : on refait la salle sans en sortir
 		var p: Vector3 = jv.j.position; var c: float = jv.j.lacet; jv.piece = null; F.queue_free(); _dedans(); jv.j.poser(p, c); return

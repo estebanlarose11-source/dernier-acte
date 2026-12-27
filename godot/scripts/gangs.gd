@@ -4,7 +4,7 @@ class_name Gangs extends Node3D
 ## Rôles : coin (il tient un coin), attaque (il vient prendre le tien), porte (il garde un commerce), descente (il te cherche). Règles et nombres : Bandes.
 const VUE := 95.0
 const ID := 8000000            # numéros fixes : à plusieurs, personne n'apparaît deux fois
-const ROLES := ["coin", "attaque", "porte", "descente"]
+const ROLES := ["coin", "attaque", "porte", "descente", "op"]
 const SEMER := 200.0           # une voiture de la bande te perd à cette distance
 const DUREE := 5.0             # heures pour livrer le cartel
 const MOTS := {
@@ -33,7 +33,7 @@ func est_van() -> bool: return is_instance_valid(van) and van != null and not va
 
 # ───── un homme d'une bande
 static var _tissu := {}
-static func de_id(id: int) -> String: return Bandes.GANGS.keys()[(id / 1000) % 10 % Bandes.GANGS.size()] if id >= ID and id < ID + 40000 else ""
+static func de_id(id: int) -> String: return Bandes.GANGS.keys()[(id / 1000) % 10 % Bandes.GANGS.size()] if id >= ID and id < ID + 50000 else ""
 static func _id(r: String, g: String, x: int) -> int: return ID + ROLES.find(r) * 10000 + Bandes.GANGS.keys().find(g) * 1000 + x % 1000
 ## le brassard à la couleur de la bande
 static func brassard(n: Perso, g: String) -> void:
@@ -126,6 +126,7 @@ func perdu(q: Dictionary) -> void:
 		"attaque":
 			if V().attaque == null or V().attaque.k != c.k: return
 			V().attaque.reste = int(V().attaque.reste) - 1; if V().attaque.reste <= 0: Bandes.repousser(); jv.sons.jouer("ok")
+		"op": Roles.un_de_moins(); jv.sons.jouer("ok")
 		"porte": Bandes.hair(c.g, 3.0); if debout("porte", c.k, base) == 0: Bandes.liberer(c.k)
 		"descente": if miens("descente", c.k).is_empty() and not autos.any(func(f): return f.g == c.g and f.n > 0): _calmes(c.g, 18.0); Progression.gain("bande", "", 0.6); jv.dire("« %s » ont leur compte. Pour l’instant" % Bandes.GANGS[c.g].n, "or")
 func _calmes(g: String, x: float) -> void: Bandes.hair(g, -x); _prochaine = maxf(_prochaine, 240.0); jv.garder()
@@ -146,6 +147,13 @@ func _peupler() -> void:
 				var id := _id("attaque", a.g, n * 10 + i); var cle := "%d-%.2f" % [id, float(a.deb)]
 				if _hs.has(cle) or _la(id) or miens("attaque", k).size() >= int(a.reste): continue
 				var s := 1.0 if i % 2 else -1.0; _homme("attaque", a.g, k, i, id, o + Vector3(s * (17.0 + i * 1.5), 0, 0.5 * i), o + Vector3(-1.2 + i * 1.1, 0, 0.6), cle, Bandes.arme(a.g, i))
+	var co := Roles.coup()
+	if co and co.bras == "" and jv.ville.lieux.has(co.ou):
+		var o: Vector3 = jv.place_de(co.ou)[0]
+		if o.distance_to(p) < VUE:
+			for i in int(co.nb):
+				var id := _id("op", co.g, i); var cle := "%d-%.2f" % [id, float(co.deb)]; if _hs.has(cle) or _la(id) or miens("op", co.ou).size() >= int(co.reste): continue
+				var ou := o + Vector3(-3.0 + i * 1.7, 0, 1.2 * (i % 2)); _homme("op", co.g, co.ou, i, id, ou, ou, cle, i == 0 and Progression.palier() >= 2)
 	n = 0
 	for m in v.rackets:
 		n += 1; var r: Dictionary = v.rackets[m]; if not r.get("garde", false): continue
@@ -230,6 +238,18 @@ func echec(mot: String) -> void:
 func saisie(ou: Vector3) -> void: if a_moi_convoi() and est_van() and van.position.distance_to(ou) < 150.0: Empire.finir_convoi(false); _oter_van(); jv.dire("Le chargement du cartel est saisi", "bad")
 func au_volant(a: Auto, L: Array) -> void:
 	if est_van() and a == van and a_moi_convoi() and a.position.distance_to(rdv()) < 15.0: L.append(JeuVille._a("cartel", "Remettre la marchandise : %s" % Campagne.eur(V().convoi.prix), 0.0, 1.6, livrer))
+func au_coup(p: Vector3, a: Auto, L: Array) -> void:   # sa part du gros coup, sur place
+	var c := Roles.coup(); if c.is_empty() or not jv.ville.lieux.has(c.ou): return
+	var e: float = p.distance_to(jv.place_de(c.ou)[0])
+	if a and e < 22.0 and c.chauffeur == "" and a.volee and a != jv.mienne: L.append(JeuVille._a("part_auto", "Laisser cette voiture pour le coup", 0.0, 1.0, _part_auto.bind(a)))
+	if a == null and e < 7.0 and c.chimiste == "": var g: float = V().sac.get(c.d, {"g": 0.0}).g; L.append(JeuVille._a("part_doses", "Remettre %d %s de %s" % [int(c.q), Empire.DROGUES[c.d].u, Empire.DROGUES[c.d].n.to_lower()] if g >= c.q else "Il faut %d %s de %s (tu en as %d)" % [int(c.q), Empire.DROGUES[c.d].u, Empire.DROGUES[c.d].n.to_lower(), int(g)], e * 0.3, 1.0, _part_doses))
+func _part_auto(a: Auto) -> void:
+	if vie.etoiles: jv.dire("Pas avec la police derrière toi", "bad"); return
+	if jv.auto == a: jv._descendre()
+	jv.laissees.erase(a); a.queue_free(); jv.sons.jouer("ok"); Roles.fait("chauffeur"); jv.garder()
+func _part_doses() -> void:
+	var c := Roles.coup(); if V().sac.get(c.d, {"g": 0.0}).g < c.q: jv.sons.jouer("non"); return
+	Empire.retirer(V().sac, c.d, c.q); jv.sons.jouer("sac"); Roles.fait("chimiste"); jv.garder()
 func livrer() -> void:
 	if vie.etoiles or autos: jv.dire("« Tu nous amènes du monde ? Débarrasse-t’en d’abord. »", "bad"); return
 	var x := Empire.finir_convoi(true); jv._descendre(); van.queue_free(); van = null; jv.gps = null; jv.sons.jouer("billets"); jv.hud.carte("Livré", "Le cartel paie %s" % Campagne.eur(x), "Confiance : %d sur 100" % int(V().cartel)); jv.garder()
@@ -272,6 +292,7 @@ func chercher() -> bool:   # la bande la plus fâchée se décide, ou pas
 func reperes() -> Array:   # [où, texte, couleur, sur la carte]
 	var L := []; var v := V()
 	if v.attaque != null: L.append([jv.point(v.attaque.k), "%s attaqué, encore %d" % [Empire.POINTS[v.attaque.k].n, int(v.attaque.reste)], Color("ff4a3a"), "!"])
+	var co := Roles.coup(); if co and jv.ville.lieux.has(co.ou): L.append([jv.place_de(co.ou)[0] + Vector3.UP * 2.4, "%s, encore %d h" % [co.n, ceili(float(co.fin) - Empire.temps())], Color("ffb23a"), "!"])
 	if a_moi_convoi():
 		if est_van() and jv.auto != van: L.append([van.position + Vector3.UP * 1.8, "Le chargement du cartel", Hud.OR, "C"])
 		L.append([rdv() + Vector3.UP * 2.4, "Rendez-vous du cartel", Color("e8c060"), "R"])
@@ -281,5 +302,6 @@ func objectif() -> String:
 	var v := V(); if autos: return "Une voiture te suit : sème-la, ou arrête-toi et bats-toi"
 	if vie.gens.any(func(q): return q.has("clan") and q.get("rage", 0.0) > 0): return "Bats-toi, ou cours : ils finissent par lâcher"
 	if v.attaque != null: return "Va défendre %s : encore %d homme%s" % [Empire.POINTS[v.attaque.k].n, int(v.attaque.reste), "s" if v.attaque.reste > 1 else ""]
+	var co := Roles.coup(); if co: for r in Roles.R: if co[r] == "" and (r in Roles.de() or not Reseau.a_plusieurs()): return "%s : %s" % [co.n, (Roles.R[r].part as String).to_lower() + (" (%d %s de %s)" % [int(co.q), Empire.DROGUES[co.d].u, Empire.DROGUES[co.d].n.to_lower()] if r == "chimiste" else "")]
 	if a_moi_convoi(): return "Conduis le chargement au rendez-vous du cartel" if jv.auto == van else "Monte dans le Duster chargé, devant la planque"
 	return ""

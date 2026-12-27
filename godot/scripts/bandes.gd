@@ -45,7 +45,7 @@ static func prix_coin(k: String) -> float:
 static func racheter(k: String) -> bool:
 	if not tient(k) or not Empire.payer(prix_coin(k), false, "sale"): return false
 	V().points[k].bande = LIBRE - 10.0; hair(de(k), -5.0); Campagne.garder(); return true
-static func chance_peur(g: String, longue: bool) -> float: return clampf(0.22 + 0.10 * Progression.palier() + (0.18 if longue else 0.0) - etat(g).haine / 250.0 - GANGS[g].arme * 0.4, 0.05, 0.85)
+static func chance_peur(g: String, longue: bool) -> float: return clampf(0.22 + 0.10 * Progression.palier() + (0.18 if longue else 0.0) - etat(g).haine / 250.0 + 0.15 * Roles.force("bras") - GANGS[g].arme * 0.4, 0.05, 0.85)
 static func intimider(k: String, longue: bool) -> int:   # 1 : ils partent ; 0 : ils se battent ; -1 : déjà fait aujourd'hui
 	var g := de(k); if int(etat(g).dit) == int(V().jour): return -1
 	etat(g).dit = int(V().jour); hair(g, 6.0); if randf() > chance_peur(g, longue): return 0
@@ -54,18 +54,18 @@ static func intimider(k: String, longue: bool) -> int:   # 1 : ils partent ; 0 :
 # ───── prendre un coin, défendre les siens
 static func un_de_moins(k: String) -> void: V().points[k].bande = maxf(LIBRE, V().points[k].bande - 14.0); hair(de(k), 3.0)
 static func chasser(k: String) -> void:   # plus personne debout
-	V().points[k].bande = minf(V().points[k].bande, LIBRE); hair(de(k), 20.0); Progression.gain("bande", "", 0.7); Empire.dire(Empire.POINTS[k].n, "%s ont lâché le coin. Mets-y tes hommes avant qu’ils reviennent." % GANGS[de(k)].n); Campagne.garder()
+	V().points[k].bande = minf(V().points[k].bande, LIBRE); hair(de(k), 20.0); Territoire.gagner(Territoire.quartier_du_coin(k), 12.0); Progression.gain("bande", "", 0.7); Empire.dire(Empire.POINTS[k].n, "%s ont lâché le coin. Mets-y tes hommes avant qu’ils reviennent." % GANGS[de(k)].n); Campagne.garder()
 static func attaquer(k: String) -> void:
 	var g := de(k); var h: float = etat(g).haine; var n := 2 + int(h > 40) + int(h > 75); V().attaque = {"k": k, "g": g, "fin": Empire.temps() + DELAI, "deb": Empire.temps(), "reste": n, "n": n}
 	Empire.dire("On nous attaque !", "%s : %d hommes de « %s ». Tu as deux heures pour venir, sinon tes vendeurs se débrouillent." % [Empire.POINTS[k].n, n, GANGS[g].n], "bad")
 static func repousser() -> void:
-	var a: Dictionary = V().attaque; V().attaque = null; var p: Dictionary = V().points[a.k]; p.bande = maxf(0, p.bande - 35.0); p.clients = minf(1.0, p.clients + 0.08); hair(a.g, -12.0); Progression.gain("bande", "", 0.8)
+	var a: Dictionary = V().attaque; V().attaque = null; Territoire.apres(a, true); var p: Dictionary = V().points[a.k]; p.bande = maxf(0, p.bande - 35.0); p.clients = minf(1.0, p.clients + 0.08); hair(a.g, -12.0); Progression.gain("bande", "", 0.8)
 	Empire.dire(Empire.POINTS[a.k].n, "Attaque repoussée. Le quartier sait maintenant à qui est ce coin."); Campagne.garder()
 static func tenir(a: Dictionary) -> float: return clampf(0.10 + 0.20 * V().points[a.k].equipe + 0.08 * Progression.palier() - 0.10 * (int(a.reste) - 2), 0.05, 0.9)
 static func _seuls() -> void:   # personne n'est venu : tes hommes se débrouillent
 	var a: Dictionary = V().attaque; V().attaque = null; var p: Dictionary = V().points[a.k]; var n: String = Empire.POINTS[a.k].n
-	if randf() < tenir(a): p.bande = maxf(0, p.bande - 10.0); hair(a.g, -6.0); Empire.dire(n, "Tes hommes ont tenu tout seuls. Ils comptent sur toi la prochaine fois."); return
-	var x := roundf(p.caisse); p.caisse = 0.0; for d in p.stock.keys(): Empire.retirer(p.stock, d, p.stock[d].g * 0.6)
+	if not a.has("prise") and randf() < tenir(a): p.bande = maxf(0, p.bande - 10.0); hair(a.g, -6.0); Empire.dire(n, "Tes hommes ont tenu tout seuls. Ils comptent sur toi la prochaine fois."); return
+	Territoire.apres(a, false); var x := roundf(p.caisse); p.caisse = 0.0; for d in p.stock.keys(): Empire.retirer(p.stock, d, p.stock[d].g * 0.6)
 	p.bande = clampf(p.bande + 28.0, 0, 100); p.clients *= 0.7; if p.bande > 80: p.equipe = maxi(0, p.equipe - 1); p.a_moi = p.equipe > 0
 	Empire.dire(n, "« %s » ont tout pris : %s et plus de la moitié du stock." % [GANGS[a.g].n, Campagne.eur(x)], "bad")
 static func heure() -> void:

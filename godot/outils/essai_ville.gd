@@ -38,7 +38,7 @@ func _ready() -> void:
 	else: await _essai()
 	get_tree().quit(1 if rate else 0)
 func _essai() -> void:
-	for q in [["rue", _marche], ["carte", _essai_carte], ["perso", _essai_perso], ["conso", _essai_conso], ["usine", _essai_usine], ["police", _police], ["prison", _prison], ["taule", _taule], ["combat", _combat], ["vols", _vols], ["debut", _debut], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans]]:
+	for q in [["rue", _marche], ["carte", _essai_carte], ["perso", _essai_perso], ["conso", _essai_conso], ["usine", _essai_usine], ["quartiers", _essai_quartiers], ["police", _police], ["prison", _prison], ["taule", _taule], ["combat", _combat], ["vols", _vols], ["debut", _debut], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans]]:
 		if part in ["", q[0]]: seed(5); await neuf({"ou": "planque", "V": {"heure": 15.0}}); await q[1].call()
 	print("BILAN ville : %d bons, %d ratés" % [bon, rate])
 func _marche() -> void:
@@ -529,6 +529,26 @@ func _essai_usine() -> void:
 	v(V.usine.affaire != null, "quelqu’un trahit"); id = V.usine.affaire.id; jv.ouvrir("employe", id); await att(0.1); v(jv.menu._touches.size() == 4, "quatre réponses"); jv.menu._repondre(0); await att(0.1); v(V.usine.affaire == null and Usine.gens()[id].moral >= 30, "pardonné : " + Usine.gens()[id].mem); jv.fermer()
 	var g0 := Empire.total(V.usine.stock); jv.ouvrir("reserve_u"); await att(0.1); v(Usine.porter() and Empire.total(V.drogue) > 0 and Empire.total(V.usine.stock) < g0, "porté à la planque : %d doses" % int(Empire.total(V.drogue))); jv.fermer(); V.usine.stock = {"herbe": {"g": 1000.0, "pur": 0.6}}; Usine.descente(); v(V.usine.stock.herbe.g < 500 and V.usine.odeur <= 25, "descente de police"); for pg in ["usine", "embauche"]: jv.ouvrir(pg); await att(0.1); jv.fermer()
 	jv.ouvrir("fournir", "usine"); await att(0.1); jv.fermer(); jv.j.poser(F.o + F.pts.sortie, 0); await att(0.2); v(await faire("sortie"), "sortir"); await att(1.2); v(jv.piece == null, "dehors")
+## les quartiers à prendre, les rôles, la mission du jour et le gros coup
+func _essai_quartiers() -> void:
+	var V: Dictionary = jv.V; var C: Dictionary = Campagne.C; C.argent = 90000.0; C.xp = 1600.0; jv.vie.dens = 0.0; var q := "Rive sud"; v(Territoire.quartier_du_coin("gare") == q and Territoire.bande(q) == "freres", "la Rive sud, tenue par la Fratrie")
+	for k in Empire.POINTS: v(Ville.quartier(jv.point(k).x, jv.point(k).z) == Territoire.quartier_du_coin(k), "%s est bien dans « %s »" % [k, Territoire.quartier_du_coin(k)])
+	v(Territoire.couleur(q).a > 0 and not Territoire.prendre(q), "pas encore prenable : " + Territoire.manque(q)); V.points.gare.bande = 10.0; V.points.gare.equipe = 1; V.points.gare.a_moi = true; V.jour = 1; var a := 0
+	while Territoire.influence(q) < Territoire.PRISE and a < 200: a += 1; Territoire.heure()
+	v(a > 8 and a < 80, "influence suffisante après %d heures" % a); v(Territoire.prendre(q) and V.attaque.n >= 4 and V.attaque.prise == q, "la prise commence : %d hommes" % int(V.attaque.n))
+	jv.poser(jv.point("gare") + Vector3(0, 0, 9), PI); await att(1.8); v(jv.gangs.miens("attaque", "gare").size() >= 4, "ils sont là"); var n := 0
+	while V.attaque != null and n < 40: n += 1; for z in jv.gangs.miens("attaque", "gare").duplicate(): jv.j.terre = 0.0; V.sante = 100.0; jv.bagarre.encaisser(z, 500.0); await att(0.1)
+	v(V.attaque == null and Territoire.a_moi(q) and Territoire.convoi() < 1.0, "quartier pris, l’avantage est là"); C.argent = 500.0; var m0: float = C.argent; Territoire.matin(); v(C.argent > m0, "il rapporte : %d €" % int(C.argent - m0))
+	V.points.gare.equipe = 0; for i in 90: Territoire.heure()
+	v(not Territoire.a_moi(q), "abandonné, il se perd"); Territoire.gagner("Cité des Peupliers", 90.0); C.argent = 90000.0; V.points.peupliers.equipe = 1; v(Territoire.prendre("Cité des Peupliers") and Progression.fuite() < 0.9, "un quartier sans bande s’achète"); jv.vie.calmer()
+	# les rôles
+	v(Roles.de().size() == 3 and Roles.force("chauffeur") == 0.4, "seul, les trois rôles, un peu"); V.roles[Progression.moi()] = ["chimiste"]; v(Roles.force("chimiste") == 1.0 and Usine.aisance("herbe") < 0.9, "un seul rôle : bien meilleur"); V.roles = {}
+	V.missions = {"chimiste": {"jour": V.jour, "i": 1, "fait": 0}}; C.argent = 500.0; m0 = C.argent; for i in 3: Progression.gain("metier_herbe", "", 0.5)
+	v(Roles.mission("chimiste").fait == 3 and C.argent > m0, "mission du jour payée : %d €" % int(C.argent - m0)); jv.ouvrir("telephone", "roles"); await att(0.1); v(jv.menu.id == "telephone", "les missions au téléphone"); jv.ouvrir("telephone", "quartiers"); await att(0.1); jv.fermer()
+	v(Roles.monter() and not Roles.coup().is_empty(), "le gros coup : " + str(Roles.coup().get("n"))); var c := Roles.coup(); var ou: Vector3 = jv.place_de(c.ou)[0]; jv.poser(ou + Vector3(0, 0, 6), 0); await att(1.6); v(jv.gangs.miens("op", c.ou).size() == int(c.nb), "%d gardes sur place" % int(c.nb)); n = 0
+	while Roles.coup().get("bras", "x") == "" and n < 40: n += 1; for z in jv.gangs.miens("op", c.ou).duplicate(): jv.j.terre = 0.0; V.sante = 100.0; jv.bagarre.encaisser(z, 500.0); await att(0.1)
+	v(c.bras != "", "gardes dégagés"); V.sac = {c.d: {"g": c.q + 5.0, "pur": 0.6}}; jv.j.terre = 0.0; jv.poser(ou, 0); await att(0.3); v(await faire("part_doses") and c.chimiste != "", "marchandise remise"); var au := Auto.new("golf"); jv.add_child(au); au.poser(ou + Vector3(5, 0, 5), 0); au.volee = true; jv.laissees.append(au); jv.vie.calmer(); jv.gangs._part_auto(au); m0 = 0.0
+	v(Roles.coup().is_empty() and V.journal[0][3].begins_with("Trois parts"), "les trois parts : payé"); v(Roles.attendre() == 2, "pas deux coups de suite")
 func _essai_carte() -> void:
 	jv.ouvrir("carte"); await att(0.2); var C: GrandeCarte = jv.menu.racine.get_child(0); v(C.R.size() > 150, "%d endroits sur la carte" % C.R.size())
 	var p0 := Vector2(700, 400); var m0 := C.monde(p0); C.zoomer(2.0, p0); await att(0.8); v(C.monde(p0).distance_to(m0) < 1.0, "le zoom reste sous la souris"); var c0 := C.c
@@ -830,6 +850,12 @@ func _vue(n: String) -> void:
 				elif n == "usineh": jv.j.poser(F.o + F.pts.herbe + Vector3(-0.6, 0, 3.0), PI / 2 + 0.5)
 				else: jv.ouvrage.commencer("usine", "cocaine")
 				await att(1.5)
+		"tel_roles", "tel_quartiers", "carte_q":
+			Campagne.C.argent = 60000.0; Campagne.C.xp = 1700.0; for q in [["Cité des Peupliers", 100, true], ["Vieille ville", 100, true], ["Rive sud", 72, false], ["Les Acacias", 40, false], ["Quartier de la nuit", 65, false]]: Territoire.T()[q[0]] = {"x": float(q[1]), "a_moi": q[2], "jour": 1}
+			for k in ["peupliers", "halles", "gare"]: jv.V.points[k].merge({"equipe": 1, "a_moi": true, "bande": 5.0}, true)
+			if n == "tel_roles": Roles.monter(); Roles.coup().bras = "Patron"
+			if n == "carte_q": jv.ouvrir("carte"); await att(0.4); var gc: GrandeCarte = jv.menu.racine.get_child(0); gc.c = Vector2(0, 0); gc._vz = 0.78; gc.z = 0.78; await att(0.6)
+			else: jv.ouvrir("telephone", n.trim_prefix("tel_")); await att(0.8)
 		"poche", "joint", "coke", "rose", "goulot", "gestes3":
 			Conso.oublier(); jv.poser(jv.place_de("bijouterie")[0] + Vector3(0, 0, 3), jv.place_de("bijouterie")[1]); Reglages.v.moi = "Male_Adult_10|#1.0.0.0.5.5"; jv.V.look = ""; jv.habit(); await att(0.5); jv.V.sac = {"herbe": {"g": 12.0, "pur": 0.6}, "cocaine": {"g": 20.0, "pur": 0.8}, "ecstasy": {"g": 4.0, "pur": 0.6}}; jv.V.butin = {"cartouche": 1, "whisky": 1, "medicament": 1}; jv.V.sante = 74.0
 			jv.j.cap = jv.j.lacet + PI * 0.86

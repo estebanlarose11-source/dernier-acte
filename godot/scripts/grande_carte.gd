@@ -183,7 +183,7 @@ func _dessiner() -> void:
 		for q in L:
 			var petit: bool = q[4].begins_with("m_"); if petit != (tour == 1) or z < (2.6 if petit else (0.95 if q[4] in ["planque", "banque", "bijouterie", "garage", "neon", "velvet", "prison"] else 1.55)): continue
 			_texte(ecran(Vector2(q[0].x, q[0].z)) + Vector2(0, ray * 1.2 + 17), (q[3] as String).get_slice(" (", 0).get_slice(", ", 0) if not q[1] == "moi" else q[3], 17 if petit else 19, Color(q[2]).lightened(0.5), Hud.T2)
-	if loin > 0: for q in PlanRues.quartiers: _texte(ecran(q[1]), (q[0] as String).to_upper(), int(clampf(17.0 + z * 7.0, 19, 30)), Color(1, 1, 1, 0.80 * loin), Hud.T1)
+	if loin > 0: for q in PlanRues.quartiers: _texte(ecran(q[1]), (q[0] as String).to_upper(), int(clampf(17.0 + z * 7.0, 19, 30)), Color(1, 1, 1, 0.80 * loin), Hud.T1); _texte(ecran(q[1]) + Vector2(0, 24), "À toi" if Territoire.a_moi(q[0]) else "%d %%" % int(Territoire.influence(q[0])), 18, Color(Hud.OR if Territoire.a_moi(q[0]) else Hud.IVOIRE, 0.85 * loin if Territoire.T().has(q[0]) else 0.0), Hud.T2, true)
 	# les gens : police, fourgon, amis, ta voiture, toi
 	var F = jv.fourgon; if F.etat != "absent" and (F.a != null and jv.vie.dist(F.ici()) < 140 or Progression.acces("hacker")): CarteVille.pastille(D, ecran(Vector2(F.ici().x, F.ici().z)), 15, "fourgon", Color("ffc53a"), 0.4)
 	for a in jv.vie.flics.map(func(f): return f.a) + jv.vie.circ.filter(func(q): return q.a.modele == "police").map(func(q): return q.a): CarteVille.pastille(D, ecran(Vector2(a.position.x, a.position.z)), 12, "gyro", Color("ff5a48") if fposmod(t * 2, 1) < 0.5 else Color("5a8cff"), 0.2)
@@ -205,5 +205,10 @@ func _echelle() -> void:   # combien de mètres fait ce trait
 func _zones(zo: Vector2) -> void:
 	for r in Ville.NZ: for i in Ville.NX:
 		var o := Ville.centre(i, r); var p := ecran(Vector2(o.x, o.z)); if p.x < -zo.x or p.y < -zo.y or p.x > size.x + zo.x or p.y > size.y + zo.y or Ville.PLAN[r][i] == "~": continue
-		var g := Bandes.territoire(o); if g: dessus.draw_rect(Rect2(p - zo / 2, zo), Color(Color(Bandes.GANGS[g].coul), 0.17))
+		var qu := Ville.quartier(o.x, o.z); var k := Territoire.couleur(qu)
+		if k.a > 0: dessus.draw_rect(Rect2(p - zo / 2, zo), Color(k, 0.30 if Territoire.a_moi(qu) else 0.17))
+		elif Bandes.territoire(o): dessus.draw_rect(Rect2(p - zo / 2, zo), Color(Color(Bandes.GANGS[Bandes.territoire(o)].coul), 0.10))
+		if Territoire.a_moi(qu):   # le bord du quartier pris
+			for u in [[1, 0, Vector2(1, -1), Vector2(1, 1)], [-1, 0, Vector2(-1, -1), Vector2(-1, 1)], [0, 1, Vector2(-1, 1), Vector2(1, 1)], [0, -1, Vector2(-1, -1), Vector2(1, -1)]]:
+				var w := Ville.centre(i + u[0], r + u[1]); if Ville.quartier(w.x, w.z) != qu: dessus.draw_line(p + zo / 2 * u[2], p + zo / 2 * u[3], Color(k, 0.95), 4.0)
 		var h := Empire.chaleur(Ville.quartier(o.x, o.z)); if h > 8: dessus.draw_rect(Rect2(p - zo / 2, zo), Color(0.95, 0.15, 0.08, 0.05 + h * 0.0032))

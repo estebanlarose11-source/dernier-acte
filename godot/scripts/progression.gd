@@ -77,26 +77,27 @@ func meilleur(b: String, L: Array) -> int:
 	return m
 
 # ───── les bonus, chacun à un seul endroit
-func duree_drogue(p = "") -> float: return 0.85 if a("trafic", 2, p) else 1.0
-func marge(p = "") -> float: return 1.10 if a("trafic", 3, p) else 1.0
+func duree_drogue(p = "") -> float: return (0.85 if a("trafic", 2, p) else 1.0) * (1.0 - 0.25 * Roles.force("chimiste", p))
+func marge(p = "") -> float: return (1.10 if a("trafic", 3, p) else 1.0) * Territoire.marge()
 func usure(p = "") -> float: return 0.80 if a("trafic", 4, p) else 1.0
 func rendement(p = "") -> float: return 1.20 if a("trafic", 5, p) else 1.0
 func risque(p = "") -> float: return 0.65 if a("trafic", 5, p) else 1.0
-func duree_serrure(p = "") -> float: return 0.85 if a("braquage", 2, p) else 1.0
+func duree_serrure(p = "") -> float: return (0.85 if a("braquage", 2, p) else 1.0) * Territoire.porte()
 func bruit(p = "") -> float: return 0.60 if a("braquage", 3, p) else 1.0
 func alarme(L: Array) -> float: return 5.0 if meilleur("braquage", L) >= 4 else 0.0
 func sac(p = "") -> float: return 1.15 if a("braquage", 5, p) else 1.0
-func resiste(p = "") -> float: return 0.75 if a("braquage", 5, p) else 1.0
-func duree_vol(p = "") -> float: return 0.85 if a("conduite", 2, p) else 1.0
+func resiste(p = "") -> float: return (0.75 if a("braquage", 5, p) else 1.0) * (1.0 - 0.22 * Roles.force("bras", p))
+func duree_vol(p = "") -> float: return (0.85 if a("conduite", 2, p) else 1.0) * (1.0 - 0.35 * Roles.force("chauffeur", p))
 func livreur(p = "") -> float: return 1.10 if a("conduite", 2, p) else 1.0
-func blanchir(p = "") -> float: return 1.20 if a("conduite", 3, p) else 1.0
+func blanchir(p = "") -> float: return (1.20 if a("conduite", 3, p) else 1.0) * Territoire.blanchir()
 func avocat(p = "") -> float: return 0.85 if a("conduite", 4, p) else 1.0
-func fuite(p = "") -> float: return 0.80 if a("conduite", 4, p) else 1.0
-func convoi(p = "") -> float: return 0.60 if a("conduite", 5, p) else 1.0
+func fuite(p = "") -> float: return (0.80 if a("conduite", 4, p) else 1.0) * Territoire.fuite() * (1.0 - 0.18 * Roles.force("chauffeur", p))
+func convoi(p = "") -> float: return (0.60 if a("conduite", 5, p) else 1.0) * Territoire.convoi() * (1.0 - 0.2 * Roles.force("chauffeur", p))
 
 # ───── gagner : toujours chez l'hôte (ou seul)
 ## source : clé de SOURCES ; p : qui l'a fait ; q : qualité du travail, de 0 à 1 (elle place le gain entre le minimum et le maximum)
 func gain(source: String, p = "", q := 0.5) -> int:
+	Roles.compte(source, p, q)
 	if Reseau.role == "invite":
 		if not Reseau._sim() and multiplayer.get_unique_id() != 1: Reseau.gang.gagne.rpc_id(1, source, q)
 		return 0

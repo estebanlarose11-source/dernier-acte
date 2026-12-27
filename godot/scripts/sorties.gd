@@ -59,7 +59,7 @@ static func juste(j: Dictionary) -> float: return clampf(1.0 - maxf(0, absf(j.a 
 ## bien nourri : on récupère plus vite et on court plus longtemps
 func repu() -> bool: return Empire.temps() < float(V().repas)
 func souffle() -> float: return (1.0 + 0.05 * float(V().cardio)) * (1.25 if repu() else 1.0) * (1.15 if Empire.temps() < float(V().repos) else 1.0)
-func poing() -> float: return Conso.force() +  0.06 * float(V().force) + 0.08 * ivre
+func poing() -> float: return Conso.force() + 0.18 * Roles.force("bras") +  0.06 * float(V().force) + 0.08 * ivre
 func gagner(k: String, x: float) -> void:
 	if int(V().sport[k]) == int(V().jour): jv.dire("Tu as déjà travaillé ça aujourd’hui : le corps a besoin de repos", "aide"); return
 	V().sport[k] = int(V().jour); var a := int(V()[k]); V()[k] = minf(FORCE_MAX, float(V()[k]) + x); var b := int(V()[k]); jv.sons.jouer("ok")

@@ -43,13 +43,13 @@ static func ameliorer(q: String) -> bool:
 	var x := prix_de(q); if x < 0 or not a_moi() or not Empire.payer(x, false, "sale"): return false
 	U("usine")[q] = int(U("usine")[q]) + 1; Campagne.garder(); return true
 static func commander(w: String, d: String, n: float) -> bool:
-	if not Empire.payer(n * COTES[d].prix, false, "sale"): return false
+	if not Empire.payer(roundf(n * COTES[d].prix * Territoire.fourniture()), false, "sale"): return false
 	U(w).mat[d] = float(U(w).mat[d]) + n; Campagne.garder(); return true
 
 # ───── le métier : on apprend chaque marchandise en la travaillant (par joueur, comme les spécialités)
 static func metier(d: String, p = "") -> int: return Progression.niveau("m_" + d, p)
-static func aisance(d: String, p = "") -> float: return 1.0 - 0.07 * (metier(d, p) - 1)      # vitesse de l'aiguille
-static func rendement(d: String, p = "") -> float: return 1.0 + 0.08 * (metier(d, p) - 1)
+static func aisance(d: String, p = "") -> float: return (1.0 - 0.07 * (metier(d, p) - 1)) * (1.0 - 0.15 * Roles.force("chimiste", p))      # vitesse de l'aiguille
+static func rendement(d: String, p = "") -> float: return (1.0 + 0.08 * (metier(d, p) - 1)) * (1.0 + 0.15 * Roles.force("chimiste", p))
 static func purete(d: String, q: float, p = "") -> float: return clampf(0.32 + 0.38 * q + 0.055 * (metier(d, p) - 1), 0.15, 0.97)   # q : le soin, de 0 à 1
 
 # ───── le cannabis : planter, arroser, attendre, couper
@@ -147,7 +147,7 @@ static func heure() -> void:
 			if b.eau < 0.3: b.soin = maxf(0.0, b.soin - 0.09)
 		for d in X.lots: if X.lots[d].reste > 0: X.lots[d].reste = maxf(0.0, X.lots[d].reste - 1.0); actif += 2.0
 		if w == "labo": if X.ou != "" and actif > 0: Immo.mefier(X.ou, 0.22 * actif); continue
-		_travail(); X.odeur = clampf(X.odeur + actif * 0.10 * FILTRE[int(X.filtre)][1] - 0.45 - 0.35 * _tal("garde"), 0.0, 100.0)
+		_travail(); X.odeur = clampf(X.odeur + actif * 0.10 * FILTRE[int(X.filtre)][1] * Territoire.odeur() - 0.45 - 0.35 * _tal("garde"), 0.0, 100.0)
 		if X.odeur >= 80.0 and randf() < 0.10: descente()
 static func _travail() -> void:
 	var h := _tal("herbe")
@@ -163,7 +163,7 @@ static func descente() -> void:
 	Empire.V().casier += 1; Empire.dossier(10.0, "La descente à l’usine"); Empire.dire("Descente à l’usine", "%d doses saisies, des bacs arrachés. Des filtres ou un gardien l’auraient évité." % int(n), "bad")
 static func matin() -> void:
 	if not a_moi(): return
-	var X := U("usine"); var G := gens(); var du := 0.0; for q in G.values(): du += q.paye
+	var X := U("usine"); var G := gens(); var du := 0.0; for q in G.values(): du += roundf(q.paye * Territoire.salaires())
 	if du > 0:
 		if Campagne.C.argent >= du:
 			Campagne.C.argent -= du; for id in G: G[id].retards = 0; bouger(id, 3.0 if G[id].moral < 78 else 0.0)
