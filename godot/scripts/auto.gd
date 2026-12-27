@@ -7,9 +7,9 @@ const CAT := {
 	"208": ["Peugeot 208", 17500, 208, 8.3, 0.92, 1, 9, 0], "206": ["Peugeot 206 Rallye", 24000, 212, 6.6, 1.04, 1, 2, 0], "model3": ["Tesla Model 3", 38000, 225, 5.3, 0.95, 2, 4, 1], "evoque": ["Range Rover Evoque", 41000, 217, 7.6, 0.90, 2, 3, 1], "gta": ["Alpine GTA Turbo", 48000, 250, 6.3, 0.98, 2, 1, 1],
 	"e30": ["BMW M3 E30", 64000, 241, 6.5, 1.02, 2, 1, 1], "classeg": ["Mercedes Classe G", 92000, 210, 5.8, 0.82, 3, 2, 1], "a110": ["Alpine A110 Berlinette", 98000, 215, 6.4, 1.04, 2, 0.6, 1], "mustang": ["Ford Mustang GT500", 105000, 290, 3.6, 0.95, 3, 1, 1], "911": ["Porsche 911 S", 125000, 230, 6.0, 1.05, 3, 0.8, 1],
 	"r34": ["Nissan Skyline GT-R", 150000, 268, 4.7, 1.10, 3, 0.4, 1], "gtr": ["Nissan GT-R", 118000, 315, 2.9, 1.14, 3, 0.6, 1], "720s": ["McLaren 720S", 270000, 341, 2.9, 1.18, 4, 0.25, 1], "aventador": ["Lamborghini Aventador SV", 430000, 350, 2.8, 1.16, 4, 0.22, 1], "one": ["Koenigsegg One:1", 2800000, 440, 2.6, 1.25, 4, 0.05, 1],
-	"police": ["Voiture de police", 30000, 238, 6.2, 1.02, 9, 0, 0], "taxi": ["Taxi", 9000, 190, 9.5, 0.86, 1, 0, 0], "ambulance": ["Ambulance", 22000, 165, 11.0, 0.78, 2, 0, 0]}
+	"police": ["Voiture de police", 30000, 238, 6.2, 1.02, 9, 0, 0], "taxi": ["Taxi", 9000, 190, 9.5, 0.86, 1, 0, 0], "ambulance": ["Ambulance", 22000, 165, 11.0, 0.78, 2, 0, 0], "fourgon": ["Fourgon blindé", 60000, 120, 22.0, 0.70, 9, 0, 0]}
 const TEINTES := ["d8d8d6", "1a1b1e", "8b8f94", "3c4046", "7d1414", "14315e", "20456b", "3f4a3a", "a89c84", "5b1f28", "c9c4b6", "0f3b32", "b5541c", "c79a1c"]
-const LIVREE := ["police", "taxi", "ambulance", "206", "a110"]   # celles-là gardent leurs couleurs
+const LIVREE := ["police", "taxi", "ambulance", "fourgon", "206", "a110"]   # celles-là gardent leurs couleurs
 static var MOD := {}     # modèle -> {caisse, r0…r3, c: centres, t: taille, r: rayon}
 var modele := ""
 var coul := Color.BLACK
@@ -35,6 +35,7 @@ var volee := false
 var a_moi := -1              # numéro dans le garage du joueur
 var coffre := {}
 var sirene := false
+var _ouvrants := {}          # fourgon : portes arrière et argent
 var _gy: Array = []
 var _ph: SpotLight3D
 var lisse := 1.0             # bonus de tenue (police)
@@ -52,7 +53,7 @@ static func modeles(m: String) -> Dictionary:
 			var nom := str(me.surface_get_material(k).resource_name).get_slice(".", 0); var a := ShaderMaterial.new(); a.shader = load("res://shaders/auto.gdshader"); a.set_shader_parameter("base", Vector3(b.r, b.g, b.b)); a.set_shader_parameter("imagee", nom != "plat"); a.set_shader_parameter("decoupe", J.jantes != "")
 			if nom != "plat": a.set_shader_parameter("image", load("res://assets/ville/autos/%s.webp" % nom))
 			me.surface_set_material(k, a)
-		o[str(n.name)] = me
+		o[str(n.name)] = me; o[str(n.name) + "_p"] = n.position
 	s.free()
 	if J.jantes != "":   # les roues viennent d'un autre modèle, mises à la taille
 		var q := modeles(J.jantes); for i in 4: o["r%d" % i] = q["r%d" % i]
@@ -78,10 +79,14 @@ func _init(m: String, c = null) -> void:
 	var s := CollisionShape3D.new(); var b := BoxShape3D.new(); b.size = Vector3(M.t.x * 0.9, minf(M.t.y, 1.6) - 0.35, M.t.z * 0.97); s.shape = b; s.position.y = 0.35 + b.size.y / 2; add_child(s)
 	caisse = MeshInstance3D.new(); caisse.mesh = M.caisse; add_child(caisse); caisse.visibility_range_end = 420.0
 	for i in 4: if M.has("r%d" % i): var r := MeshInstance3D.new(); r.mesh = M["r%d" % i]; r.position = M.c[i]; r.scale = Vector3.ONE * M.get("k", 1.0); r.visibility_range_end = 140.0; add_child(r); roues.append(r)
+	for k in ["porte_g", "porte_d", "butin"]: if M.has(k): var r := MeshInstance3D.new(); r.name = k; r.mesh = M[k]; r.position = M[k + "_p"]; r.visibility_range_end = 200.0; r.visible = k != "butin"; caisse.add_child(r); _ouvrants[k] = r
 	repeindre(coul, repeinte)
 	if m == "police": for x in [-0.32, 0.32]: var l := OmniLight3D.new(); l.light_color = Color(0.12, 0.3, 1.0); l.omni_range = 16; l.light_energy = 0; l.position = Vector3(x, M.t.y - 0.1, 0.0); add_child(l); _gy.append(l)
 func repeindre(c: Color, o := true) -> void:
 	coul = c; repeinte = o; var l := c.srgb_to_linear(); for m in [caisse] + roues: (m as MeshInstance3D).set_instance_shader_parameter("peinture", Vector4(l.r, l.g, l.b, 1.0 if o and m == caisse else 0.0))
+func portes(o: float) -> void: _ouvrants.porte_g.rotation.y = -1.95 * smoothstep(0, 1, o); _ouvrants.porte_d.rotation.y = 1.95 * smoothstep(0, 1, o)
+func butin(o: bool) -> void:
+	_ouvrants.butin.visible = o; if o and not _ouvrants.has("lampe"): var l := OmniLight3D.new(); l.position = Vector3(0, 2.4, -1.6); l.omni_range = 5.0; l.light_energy = 1.6; l.light_color = Color(1, 0.96, 0.88); caisse.add_child(l); _ouvrants.lampe = l
 func t() -> Vector3: return MOD[modele].t
 func avant() -> Vector3: return Vector3(sin(cap), 0, cos(cap))
 func kmh() -> float: return vit.length() / vmax(modele) * CAT[modele][2]

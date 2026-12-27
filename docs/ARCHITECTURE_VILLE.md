@@ -15,6 +15,7 @@ Les règles (`empire.gd`, `progression.gd`, `taule.gd`, `casse.gd`, `braquage.gd
 | `jeu_ville.gd` | ce que le joueur fait dans la ville |
 | `vie.gd` | circulation, passants, police |
 | `auto.gd`, `pieton.gd` | conduire, marcher |
+| `fourgon.gd` | le fourgon blindé : tournée de la semaine, arrêts, convoyeurs, attaque, sacs, balise. Loin du joueur il avance sans être dessiné ; près, c’est une voiture de `vie.circ` avec la clé `plan`. Modèle : `tools/art/fourgon.py` |
 | `armes_ville.gd` | armes à la main dans la rue (les mains viennent de `joueur.gd`) ; ce que touchent les balles : `vie.gd` `tirer` |
 | `detenu.gd`, `prison.gd`, `taule.gd` | jouer en prison, bâtiment, règles |
 | `hud_ville.gd`, `carte_ville.gd`, `menu_ville.gd` | affichage, radar et carte, menus |

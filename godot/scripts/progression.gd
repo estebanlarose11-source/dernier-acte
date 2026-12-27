@@ -26,7 +26,7 @@ const BRANCHES := {
 # ───── d'où vient l'expérience : [gang au moins, gang au plus, branche, points de spécialité]
 const SOURCES := {
 	"detail": [10, 25, "trafic", 6], "livraison": [10, 25, "trafic", 10], "club": [40, 80, "trafic", 22], "techno": [40, 80, "trafic", 22], "vip": [60, 80, "trafic", 30], "cartel": [60, 80, "trafic", 30], "recette": [50, 50, "trafic", 14], "blanchiment": [60, 60, "conduite", 16],
-	"taule": [15, 15, "trafic", 10], "maison": [30, 60, "braquage", 28],
+	"taule": [15, 15, "trafic", 10], "maison": [30, 60, "braquage", 28], "fourgon": [110, 220, "braquage", 70],
 	# gestes : rien pour le gang, un peu pour celui qui les fait
 	"coupe": [0, 0, "trafic", 5], "emballage": [0, 0, "trafic", 2], "serrure": [0, 0, "braquage", 5], "coffre": [0, 0, "braquage", 9], "vol_voiture": [0, 0, "conduite", 10], "voiture_vendue": [0, 0, "conduite", 14], "fuite": [0, 0, "conduite", 22], "semer": [0, 0, "conduite", 18]}
 ## un braquage : [gang au moins, gang au plus], selon ce que vaut le lieu

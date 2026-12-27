@@ -38,7 +38,7 @@ func _ready() -> void:
 	else: await _essai()
 	get_tree().quit(1 if rate else 0)
 func _essai() -> void:
-	for q in [["rue", _marche], ["police", _police], ["prison", _prison], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes]]:
+	for q in [["rue", _marche], ["police", _police], ["prison", _prison], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon]]:
 		if part in ["", q[0]]: seed(5); await neuf({"ou": "planque", "V": {"heure": 15.0}}); await q[1].call()
 	print("BILAN ville : %d bons, %d ratés" % [bon, rate])
 func _marche() -> void:
@@ -98,6 +98,40 @@ func _armes() -> void:
 		await get_tree().process_frame
 	A.gachette = false; A.vise_ = false; v(jv.vie.tombes.size() > 0, "agents à terre : %d (%d images)" % [jv.vie.tombes.size(), n]); v(jv.vie.etoiles >= 4, "%d étoiles" % jv.vie.etoiles)
 	A.reste()[0] = 0; A.reste()[1] = 20; jv.touche(KEY_R); await att(3.0); v(A.reste()[0] > 0, "recharger : %d / %d" % A.reste()); jv.touche(KEY_1); await att(0.2); v(not A.sortie and jv.j.cam.current, "ranger son arme"); jv.vie.calmer(); jv.touche(KEY_1); var a := Auto.new("logan"); jv.add_child(a); a.volee = true; a.poser(jv.j.position, 0); jv.monter(a); await att(0.2); v(not A.sortie and jv.camA.current, "rangée en montant en voiture")
+## le fourgon s'arrête devant le joueur : k = combien d'arrêts plus loin
+func _attend_fourgon(vu := true) -> bool:
+	var F = jv.fourgon; F._force = true; F.retirer(); F.V().libre = 1; F._h = -1.0; F.pas(0.01); var z: Dictionary = F.A[F.k]; jv.vie.calmer(); jv.poser(z.p - Vector3(z.d.x, 0, z.d.y) * 9.0 + Vie.droite(z.d) * 5.0, atan2(z.d.x, z.d.y)); F.apparaitre(); if not vu: return true
+	var o := await fin(func(): return F.etat == "arret", 900); if not o: print("ville : pas arrivé ", F.etat, " ", F.c, " but ", F.A[F.k], " att ", F.attaque, " moi ", jv.vie.moi, " ", jv.vie.circ.map(func(q): return [q.a.modele, q.a.position.snappedf(0.1), snappedf(q.v, 0.1)]).filter(func(q): return q[1].distance_to(F.ici()) < 25))
+	return o
+func _fourgon() -> void:
+	var F = jv.fourgon; jv.V.heure = 9.5; await att(0.2); v(F.etat == "route" and F.A.size() == 8, "la tournée de la semaine : %s" % ", ".join(F.A.map(func(z): return z.k)))
+	var n0: String = F.sem; var faits := {}; for i in 400: F._loin(20.0); faits[F.k] = 1
+	v(faits.size() == 8, "de loin, il passe partout (%d arrêts)" % faits.size()); jv.V.jour = 8; F.preparer(); v(F.sem != n0 and F.A[0].k == "banque", "une autre tournée la semaine d’après"); jv.V.jour = 7; F._force = false; v(not F.service(), "pas de fourgon le dimanche"); jv.V.jour = 2; F.sem = ""
+	v(await _attend_fourgon(), "il arrive et s’arrête"); await att(1.0); v(F.gardes.size() == 2 and F.V().vus.size() == 1, "deux convoyeurs descendent, arrêt repéré"); var ch: int = F.charge; v(await fin(func(): return F.etat == "route", 3600), "il repart"); v(F.charge == ch + 1 or F.charge == 3, "un sac de plus à bord (%d)" % F.charge)
+	var p0 = F.a.position; await att(6.0); v(F.a != null and F.a.position.distance_to(p0) > 12.0, "il roule (%.0f m)" % (F.a.position.distance_to(p0) if F.a else -1.0))
+	# à l'arrêt : percer, prendre, ranger dans une voiture, rapporter
+	await _attend_fourgon(); await att(1.0); jv.j.poser(F.arriere(0.65), 0); await att(0.1); v(action("f_percer").is_valid(), "la serrure se perce en %.0f s" % F.duree_percer()); jv.appui = true; await att(1.5); v(F.attaque and F.chrono > 0 and F.etat == "bloque", "percer donne l’alerte"); jv.V.sante = 100.0
+	v(await fin(func(): jv.V.sante = 100.0; return jv.vie.etoiles >= 3, 900), "la police est prévenue"); v(await fin(func():
+		jv.V.sante = 100.0; jv.j.terre = 0.0; if jv.vie.etoiles: jv.vie.calmer()
+		return F.etat == "ouvert", 2600), "les portes s’ouvrent"); jv.appui = false; jv.vie.calmer(); F._renvoyer()
+	var s: int = F.sacs.size(); for i in 9: if F.sacs and jv.poids() + F.KILO <= jv.sac_max(): await faire("f_sac")
+	v(jv.V.fonds.size() == 3, "trois sacs sur le dos, %d restent" % F.sacs.size()); var a := Auto.new("clio"); jv.add_child(a); a.volee = true; jv.laissees.append(a); a.poser(jv.j.position + Vector3(30, 0.02, 0), 0); jv.j.poser(a.position - a.avant() * 2.6, 0); v(await faire("f_coffre") and jv.V.fonds.is_empty() and a.coffre.sacs.size() == 3, "dans le coffre d’une voiture")
+	jv.V.balise = true; F.balise = 0.0; jv.vie.calmer(); await att(0.4); v(jv.vie.etoiles >= 2, "la balise prévient la police"); jv.appui = false; jv.relache = true; v(await faire("f_balise") and not jv.V.balise, "trouver la balise"); jv.vie.calmer(); var m: float = Campagne.C.argent; a.position = jv.place_de("planque")[0] + Vector3(6, 0, 4); jv.poser(jv.place_de("planque")[0], 0); var x: float = F.livrer(); v(x > 0 and Campagne.C.argent > m and not a.coffre.has("sacs"), "rapporté à la planque : %d € (%d sacs attendent)" % [int(x), jv.V.sacs_planque.size()])
+	# la charge explosive
+	await _attend_fourgon(); await att(1.0); Campagne.C.conso.explosif = 1; jv.j.poser(F.arriere(-0.65), 0); await att(0.1); v(await faire("f_charge") and Campagne.C.conso.explosif == 0, "poser la charge"); jv.j.poser(F.arriere() + Vector3(9, 0, 9), 0); jv.j.terre = 0; v(await fin(func(): jv.V.sante = 100.0; return F.etat == "ouvert", 500) and jv.vie.etoiles >= 4, "elle saute, quatre étoiles"); jv.vie.calmer()
+	# un convoyeur sous la menace
+	var ok := false
+	for i in 6:
+		if ok: break
+		await _attend_fourgon(); await att(0.8); if F.gardes.is_empty(): continue
+		var g: Dictionary = F.gardes[-1]; g.brave = 0.0; jv.j.poser(g.n.position + Vector3(2.4, 0, 0), -PI / 2); jv.j.pitch = -0.06; jv.j.tiers = false; if not jv.armes.sortie: jv.touche(KEY_1); await att(0.8)
+		jv.armes.vise_ = true; for q in 40: var o = jv.armes.jr.cam.global_position; var d: Vector3 = (g.n.position + Vector3.UP * 1.2 - o).normalized(); jv.j.lacet = atan2(d.x, d.z); jv.j.pitch = asin(d.y); jv.V.sante = 100.0; await get_tree().process_frame
+		ok = await faire("f_garde")
+	v(ok and F.cle, "un convoyeur se rend et donne sa clé"); jv.armes.vise_ = false; jv.armes.ranger(); jv.j.poser(F.arriere(0.65), 0); await att(0.05); jv.j.terre = 0; v(action("f_cle").is_valid(), "ouvrir avec la clé"); jv.vie.calmer()
+	# les pneus, puis une voiture en travers
+	await _attend_fourgon(false); await att(0.3); for i in 2: F.touche(F.a.position + Basis(Vector3.UP, F.a.cap) * (Auto.MOD.fourgon.c[i * 2] as Vector3))
+	v(F.etat == "bloque", "deux pneus crevés : il s’arrête"); jv.vie.calmer(); await _attend_fourgon(false); a.poser(F.a.position + F.a.avant() * 15.0, F.a.cap + PI / 2); v(await fin(func(): return F.etat == "coince", 1500), "une voiture en travers le bloque"); a.position += Vector3(60, 0, 60); v(await fin(func(): return F.etat == "route", 200), "la voie est libre : il repart")
+	jv.ouvrir("telephone"); await att(0.1); jv.fermer(); jv.ouvrir("carte"); await att(0.1); jv.fermer(); v(true, "téléphone et carte")
 func _pages() -> void:
 	Campagne.C.xp = 7000.0; jv.V.fourn.ouvert = true; var b: Dictionary = jv.ville.bats.filter(func(q): return q.genre == "boutique" and q.get("lieu", "") == "")[0]
 	for q in [["pause"], ["telephone"], ["carte"], ["lieu", "bijouterie"], ["lieu", "banque"], ["gerant", b], ["point", "halles"], ["commerce", "c_auto"], ["garage"], ["concession"], ["tailleur"], ["club", "neon"], ["avocat"], ["arrete", 2]]: jv.ouvrir(q[0], q[1] if q.size() > 1 else null); await att(0.05); v(jv.menu.racine.get_child_count() >= 3, "page " + q[0]); jv.fermer()
@@ -105,10 +139,10 @@ func _pages() -> void:
 
 # ───── captures
 func _vue(n: String) -> void:
-	var h: float = {"nuit": 23.6, "file": 23.7, "club": 23.8, "techno": 1.0, "cellule": 15.0, "cour": 15.0}.get(n, 16.5); var x := {"V": {"heure": h, "vu": {"rue": 1, "volant": 1, "maison": 1, "taule": 1}}}; seed(4)
+	var h: float = {"nuit": 23.6, "file": 23.7, "club": 23.8, "techno": 1.0, "cellule": 15.0, "cour": 15.0, "blinde": 10.0, "blindear": 11.0, "blindepris": 15.0}.get(n, 16.5); var x := {"V": {"heure": h, "vu": {"rue": 1, "volant": 1, "maison": 1, "taule": 1}}}; seed(4)
 	match n:
 		"rue": x.ou = "bijouterie"
-		"volant", "police", "poursuite", "vitesse", "nuit": x.ou = "planque"
+		"volant", "police", "poursuite", "vitesse", "nuit", "blinde", "blindear", "blindepris": x.ou = "planque"
 		"file", "club": x.ou = "neon"
 		"garage": x.ou = "garage"
 	# rien n'est dessiné pendant l'attente : bien plus rapide, mais il faut lancer avec --fixed-fps 60 (à enlever si le jeu reçoit des particules)
@@ -129,6 +163,15 @@ func _vue(n: String) -> void:
 			if n == "fusillade":
 				jv.vie.chercher(3); for k in 2: var f := {"a": Auto.new("police"), "bloc": 0.0, "rec": 0.0, "perdu": 0.0, "agents": 0}; jv.vie.add_child(f.a); f.a.poser(jv.j.position + Vector3(13 + k * 3, 0.02, 2.6 - k * 5.4), PI * (0.3 + k * 0.4)); jv.vie.flics.append(f); jv.vie._descendre(f); jv.vie._descendre(f)
 				await att(2.5); jv.armes.tir_ = 9.0
+		"blinde", "blindear", "blindepris":
+			jv.V.fourgon.vus = []; jv.vie.dens = 0.5; await _attend_fourgon(false); var F = jv.fourgon; var B := Basis(Vector3.UP, F.a.cap); F.a.poser(F.A[F.k].p + Vector3(0, 0.02, 0), F.a.cap); F.c.v = 0.0; F.limite(F.A[F.k].r); for i in (80 if n == "blinde" else 30): F._pres(0.033)
+			if n == "blinde": jv.j.poser(F.a.position + B * Vector3(-3.3, 0, 6.6), F.a.cap + PI - 0.62); jv.j.tiers = false
+			else:
+				F.assaut(); F.ouvrir(false); F._ouvre = 1.0; jv.j.poser(F.arriere() + B * Vector3(0.7 if n == "blindear" else -1.6, 0, -2.6 if n == "blindear" else -5.0), F.a.cap - (0.2 if n == "blindear" else -0.12)); F.chrono = -1.0
+				if n == "blindear": F._renvoyer(); F._renfort = -1; jv.j.tiers = false; jv.j.pitch = -0.1
+				else: for g in F.gardes: g.etat = "rendu"; g.mains = 60.0; g.n.position = F.arriere() + B * Vector3(-1.9 if g.role == "guet" else 2.0, 0, -0.9)
+				if n == "blindepris": jv.armes.prendre(0)
+			for i in 12: F._pres(0.033)
 		"cellule": jv.aller_en_prison(2); jv.detenu.T.P.pochons = {"herbe": {"n": 8, "pur": 0.6}}; jv.detenu.P.montrer(jv.detenu.T.P); jv.detenu.P.television(true)
 		"cour":
 			jv.aller_en_prison(2); jv.j.poser(jv.piece.o + jv.piece.pts.retour + Vector3(0, 0, 3), 0.2); for g in jv.detenu.gars.values(): g.t = 0.0

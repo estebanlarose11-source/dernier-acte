@@ -19,6 +19,8 @@ var prise := 0.0                       # 0 à 1 : l'arrestation en cours
 var der := Vector3.ZERO                # dernier endroit où elle t'a vu
 var arme := false                      # le joueur a une arme à la main
 var allure := 0.0                      # à quelle vitesse il bouge
+var gardes: Array = []                 # convoyeurs du fourgon (tenus par Fourgon)
+var obst: Array = []                   # voitures arrêtées par le joueur, à contourner ou à attendre
 var tombes: Array = []                 # agents à terre
 var tues := 0                          # depuis le début de la poursuite
 var fuite := 1.0                       # bonus de spécialité
@@ -68,16 +70,19 @@ func _rouler(c: Dictionary, dt: float) -> void:
 	var a: Auto = c.a; var e := dist(a.position); if e > 250 or a.volee: circ.erase(c); if not a.volee: a.queue_free()
 	if not circ.has(c): return
 	var but := carref(c.n); var d := Vector3(c.d.x, 0, c.d.y); var reste: float = (but - a.position).dot(d); var vv: float = c.vm * (1.35 if c.peur > 0 else 1.0); c.peur = maxf(0, c.peur - dt)
+	if c.suite == Vector2i.ZERO and c.has("plan"): c.suite = c.plan.tourner()
 	if c.suite == Vector2i.ZERO:
 		var D := [c.d, c.d, Vector2i(c.d.y, -c.d.x), Vector2i(-c.d.y, c.d.x)].filter(func(q): return libre(c.n, q)); c.suite = D[g.randi() % D.size()] if D.size() else -c.d
 	var tourne: bool = c.suite != c.d; if reste < 24 and tourne: vv = minf(vv, 5.2)
 	if reste > 7.0 and reste < 20.0 and not feu(c.n, c.d) and c.peur <= 0: vv = clampf((reste - 8.5) * 0.9, 0, vv)
+	if c.has("plan"): vv = minf(vv, c.plan.limite(reste))
 	if reste < (5.8 if tourne else 0.0): c.d = c.suite; c.n += c.d; c.suite = Vector2i.ZERO; d = Vector3(c.d.x, 0, c.d.y); but = carref(c.n)
 	# ce qu'il y a devant
 	var f := a.avant(); var L := 4.0 + a.vit.length() * 1.1
 	for o in circ: if o != c and e < 160: vv = _devant(a, f, o.a.position, o.a.avant(), L, vv)
 	for o in flics: if o.a.sirene and o.a.position.distance_to(a.position) < 34: vv = minf(vv, 3.0)
-	if auto: vv = _devant(a, f, auto.position, auto.avant(), L, vv)
+	if e < 120: for o in obst: if o != a: vv = _devant(a, f, o.position, f, L, vv)
+	if auto: vv = _devant(a, f, auto.position, f if c.has("plan") else auto.avant(), L, vv)
 	elif e < 14: vv = _devant(a, f, moi, f, L, vv, 1.3)
 	if e < 45: for q in gens: if q.terre <= 0: vv = _devant(a, f, q.n.position, f, L, vv, 1.1)
 	if vv < 0.3 and c.arret < 40: c.arret += dt
@@ -248,14 +253,15 @@ func tirer(o: Vector3, d: Vector3, dmg: float) -> Dictionary:
 	var r := {"t": 160.0, "n": Vector3.ZERO, "qui": null, "tete": false, "tole": false}; var m := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(o, o + d * 160.0, 17))
 	if not m.is_empty(): r.t = o.distance_to(m.position); r.n = m.normal; r.tole = m.collider is Auto
 	elif d.y < -0.001: var y := Ville.sol(o.x, o.z); var t0 := (y - o.y) / d.y; if t0 < r.t: r.t = t0; r.n = Vector3.UP
-	for q in agents + gens:
-		if q.get("terre", 0.0) > 0: continue
+	for q in agents + gens + gardes:
+		if q.get("terre", 0.0) > 0 or not q.n.visible: continue
 		var p: Vector3 = q.n.position; var a := _sphere(o, d, p + Vector3.UP * 1.63, 0.17); var b := _corps(o, d, p); var k := a if a < b else b
 		if k < r.t: r.t = k; r.qui = q; r.tete = a <= b; r.n = Vector3.ZERO; r.tole = false
 	if r.qui: _blesser(r.qui, dmg * (2.6 if r.tete else 1.0) * (1.0 if r.t < 40 else 0.8))
 	elif r.tole:
 		var a: Auto = m.collider; a.etat = maxf(0.0, a.etat - dmg / 1100.0); for c in circ: if c.a == a: c.peur = 9.0
 		if a.modele == "police": chercher(3)
+		if a.modele == "fourgon": evt.emit("blinde", m.position)
 	return r
 static func _sphere(o: Vector3, d: Vector3, c: Vector3, ray: float) -> float:
 	var l := c - o; var t0 := l.dot(d); if t0 < 0: return 1e9
@@ -266,6 +272,7 @@ static func _corps(o: Vector3, d: Vector3, p: Vector3) -> float:   # un cylindre
 	var k := (-b - sqrt(q)) / a; var y := o.y + d.y * k - p.y; return k if k > 0 and y > 0.1 and y < 1.5 else 1e9
 func _blesser(q: Dictionary, x: float) -> void:
 	q.pv = q.get("pv", 100.0) - x; var flic := agents.has(q)
+	if q.has("garde"): evt.emit("garde", q); return
 	if q.pv > 0:
 		if flic: q.cd = maxf(q.get("cd", 1.0), 0.8); chercher(3)
 		else: q.fuit = 14.0; q.mains = 0.0; chercher(2)
@@ -283,5 +290,5 @@ func patrouille(p: Vector3, r: float) -> bool: return circ.any(func(c): return c
 ## le passant au bout du canon
 func vise_par(o: Vector3, d: Vector3, r := 6.0) -> Dictionary:
 	var b := {}; var m := r
-	for q in gens: if q.terre <= 0: var c: Vector3 = q.n.position + Vector3.UP * 1.2; var l := (c - o).dot(d); if l > 0.3 and l < m + 3.0 and moi.distance_to(q.n.position) < m and (o + d * l).distance_to(c) < 0.65: m = moi.distance_to(q.n.position); b = q
+	for q in gens + gardes: if q.terre <= 0 and q.n.visible: var c: Vector3 = q.n.position + Vector3.UP * 1.2; var l := (c - o).dot(d); if l > 0.3 and l < m + 3.0 and moi.distance_to(q.n.position) < m and (o + d * l).distance_to(c) < 0.65: m = moi.distance_to(q.n.position); b = q
 	return b

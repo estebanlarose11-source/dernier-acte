@@ -48,7 +48,8 @@ func neuf() -> Dictionary:
 	var co := {}; for k in COMMERCES: co[k] = {"a_moi": false, "niv": 0, "sale": 0.0, "blanchi": 0.0, "gain": 0.0}
 	return {"v": 1, "heure": 9.0, "jour": 1, "pos": [], "propre": 0.0, "declare": 0.0, "fisc": 0.0, "luxe": 0.0, "drogue": {}, "sac": {}, "reserve": 0, "points": po, "clubs": cl, "techno": {"rep": 0.0, "der": 0}, "commerces": co,
 		"rackets": {}, "garage": [], "auto": -1, "vides": {}, "casier": 0, "avocat": 0.0, "prison": null, "rep": 0.0, "cartel": 0.0, "convoi": null, "journal": [], "gilet": 100.0, "commande": "", "etoiles": 0, "dab": {}, "vu": {}, "sante": 100.0,
-		"badges": 0, "fourn": {"ouvert": false, "jour": 0, "g": 0.0}, "tuyaux": [], "vip": null, "soiree": {}}
+		"badges": 0, "fourn": {"ouvert": false, "jour": 0, "g": 0.0}, "tuyaux": [], "vip": null, "soiree": {},
+		"fourgon": {"sem": "", "vus": [], "libre": 1, "pris": 0}, "fonds": [], "balise": false, "sacs_planque": []}
 func V() -> Dictionary:
 	if not Campagne.C.get("ville") is Dictionary or Campagne.C.ville.is_empty(): Campagne.C.ville = neuf()
 	elif not is_same(_ok, Campagne.C.ville): _completer(Campagne.C.ville, neuf()); _ok = Campagne.C.ville
@@ -252,7 +253,7 @@ func finir_convoi(ok: bool) -> float:
 func amende(etoiles: int) -> float: return roundf(clampf(Campagne.C.argent * 0.03, 0, 6000) + 120.0 + 90.0 * etoiles + 40.0 * mini(10, V().casier))
 func peine(etoiles: int) -> int: return clampi(2 + etoiles * 2 + V().casier / 2, 3, 14)   # en jours
 func saisir(qui = "") -> Dictionary:   # ce qu'on a sur soi : la drogue part, un peu d'argent aussi, on garde de quoi repartir
-	var v := V(); var g := total(v.sac); v.sac = {}; var x := roundf(clampf((Campagne.C.argent - 400.0) * 0.06, 0, 15000)); Campagne.C.argent -= x; v.casier += 1; return {"doses": g, "argent": x}
+	var v := V(); var g := total(v.sac); v.sac = {}; v.fonds = []; var x := roundf(clampf((Campagne.C.argent - 400.0) * 0.06, 0, 15000)); Campagne.C.argent -= x; v.casier += 1; return {"doses": g, "argent": x}
 func honoraires() -> float: var p = V().prison; return roundf((250.0 + 160.0 * (p.reste if p else 3) + 60.0 * V().casier) * (1.0 + clampf(Campagne.C.gagne / 400000.0, 0, 9)) * (0.8 if Progression.acces("avocat") else 1.0) * Progression.avocat())
 
 # ───── contrats VIP : une livraison de nuit, à forte marge (palier 5)

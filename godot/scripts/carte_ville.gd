@@ -20,6 +20,7 @@ func reperes() -> Array:
 	var L := []; for k in jv.ville.lieux: var i: Array = ICONES.get(k, ["€" if Empire.COMMERCES.has(k) else "·", "7fbf8a" if Empire.COMMERCES.has(k) else "c8b48a"]); L.append([jv.ville.lieux[k].porte, i[0], Color(i[1]), nom(k), k])
 	for k in Empire.POINTS: L.append([jv.point(k), "D", Color("7fbf5a") if jv.V.points[k].equipe else Color("8a9a78"), Empire.POINTS[k].n + (" (à toi)" if jv.V.points[k].equipe else ""), "p_" + k])
 	for k in Empire.ZONES: var s: Array = Dehors.D.sites[k]; L.append([Vector3(s[0], 0, s[2]), "C", Color("d07a50"), Empire.ZONES[k].n, "z_" + k])
+	for i in jv.fourgon.A.size(): var z: Dictionary = jv.fourgon.A[i]; if jv.fourgon.connu(z.k): L.append([z.p, str(i + 1), Color("e8b030"), "Arrêt %d du fourgon : %s" % [i + 1, nom(z.k)], "f_" + z.k])
 	return L
 static func nom(k: String) -> String: return Campagne.LIEUX[k].n if Campagne.LIEUX.has(k) else (Empire.COMMERCES[k].n if Empire.COMMERCES.has(k) else {"planque": "La planque", "garage": "Garage Mirko", "tailleur": "Lison, tailleur", "concession": "Prestige Automobiles", "avocat": "Maître Ferrand, avocat", "neon": "Néon, boîte de nuit", "velvet": "Le Velvet, boîte de nuit", "hangar": "Hangar 9"}.get(k, k))
 func _c() -> Vector3: return Vector3(0, 0, 62) if grand else jv.ici()
@@ -55,6 +56,7 @@ func _draw() -> void:
 	for a2: Auto in P: if pr == null or jv.vie.dist(a2.position) < jv.vie.dist(pr.position): pr = a2
 	if pr and not grand and jv.vie.dist(pr.position) < 170: _cone(pos(pr.position) - size / 2)
 	for a2: Auto in P: var q := pos(a2.position); draw_circle(q, 9, Color(1, 0.2, 0.15, 0.4)); draw_texture_rect(HudVille.icone("gyro"), Rect2(q - Vector2(8, 8), Vector2(16, 16)), false, Color("ff5a48") if fposmod(jv.vie.t * 2, 1) < 0.5 or jv.vie.etoiles == 0 else Color("5a8cff"))
+	var F := jv.fourgon; if F.etat != "absent" and (F.a != null and jv.vie.dist(F.ici()) < 140 or Progression.acces("hacker")): var q := pos(F.ici()); if Rect2(Vector2.ZERO, size).has_point(q) and (grand or q.distance_to(size / 2) < size.x / 2 - 8): draw_rect(Rect2(q - Vector2(9, 6), Vector2(18, 12)), Color("10131f")); draw_rect(Rect2(q - Vector2(7, 4), Vector2(14, 8)), Color("ffc53a")); draw_rect(Rect2(q + Vector2(2, -4), Vector2(3, 8)), Color("10131f"))
 	if jv.vie.etoiles and not jv.vie.vus: draw_circle(pos(jv.vie.der), 60 * ech, Color(1, 0.3, 0.2, 0.18))
 	if is_instance_valid(jv.mienne) and jv.mienne and jv.mienne != jv.auto: draw_circle(pos(jv.mienne.position), 4.5, Hud.IVOIRE)
 	var m := pos(jv.ici()); var c2 = jv.auto.cap if jv.auto else jv.j.lacet; var f2 := Vector2(sin(c2), cos(c2)); var g2 := Vector2(-f2.y, f2.x); draw_colored_polygon(PackedVector2Array([m + f2 * 12, m - f2 * 7 + g2 * 7, m - f2 * 3, m - f2 * 7 - g2 * 7]), Color.WHITE)
