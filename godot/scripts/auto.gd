@@ -68,6 +68,11 @@ static func au_hasard(riche: bool, g: RandomNumberGenerator) -> String:
 	for k in CAT: x -= CAT[k][6] * (4.0 if riche and CAT[k][7] else 1.0) * (0.3 if riche and not CAT[k][7] else 1.0) * (0.35 if not riche and CAT[k][7] else 1.0); if x <= 0 and CAT[k][6] > 0: return k
 	return "clio"
 
+var essence := randf_range(0.35, 1.0)     # le réservoir, de 0 à 1 : un plein fait environ 45 km
+var plaque := "%s%s-%03d-%s%s" % [_L(), _L(), randi() % 1000, _L(), _L()]
+static func _L() -> String: return "ABCDEFGHJKLMNPQRSTVWXYZ"[randi() % 23]
+func rapport() -> String:   # la vitesse engagée, affichée au compteur
+	var v := vit.dot(Vector2(sin(cap), cos(cap))); return "R" if v < -0.4 else ("N" if v < 0.4 else "D%d" % clampi(1 + int(vit.length() / vmax(modele) * 6.0), 1, 6))
 func _init(m: String, c = null) -> void:
 	modele = m; collision_layer = 16; collision_mask = 17; motion_mode = MOTION_MODE_FLOATING; var M := modeles(m); repeinte = c != null and not m in LIVREE; coul = c if repeinte else Color(infos(m).peinture[0], infos(m).peinture[1], infos(m).peinture[2])
 	var s := CollisionShape3D.new(); var b := BoxShape3D.new(); b.size = Vector3(M.t.x * 0.9, minf(M.t.y, 1.6) - 0.35, M.t.z * 0.97); s.shape = b; s.position.y = 0.35 + b.size.y / 2; add_child(s)
@@ -94,7 +99,7 @@ func grands_phares(o: bool) -> void:   # une vraie lampe, seulement pour la voit
 func conduire(dt: float) -> void:
 	var f := Vector2(sin(cap), cos(cap)); var r := Vector2(f.y, -f.x); var vf := vit.dot(f); var vl := vit.dot(r); var C: Array = CAT[modele]; var vm := vmax(modele) * (0.55 + 0.45 * etat); var ac := accel(modele) * (0.5 + 0.5 * etat)
 	var mou := 1.0; if not Dehors.dedans(position.x, position.z): var q := Dehors.route(position.x, position.z, 6.0); mou = 1.0 if q else (0.72 if modele in ["duster", "classeg", "evoque"] else 0.5)
-	if etat <= 0.02: gaz = 0
+	essence = maxf(0, essence - vit.length() * dt / 45000.0 * (1.0 + gaz)); if etat <= 0.02 or essence <= 0: gaz = 0
 	var a := gaz * ac * (1.0 - pow(clampf(vf / vm, 0, 1), 1.7)) * (0.55 + 0.45 * mou)
 	if frein > 0: a = -frein * 13.0 if vf > 0.6 else (-frein * ac * 0.55 if vf > -7.0 else 0.0)
 	a -= signf(vf) * (0.35 + 0.0016 * vf * vf + (1.0 - mou) * absf(vf) * 0.16); if frein_main: a -= signf(vf) * 5.0

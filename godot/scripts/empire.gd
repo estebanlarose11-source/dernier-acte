@@ -47,7 +47,7 @@ func neuf() -> Dictionary:
 	var cl := {}; for k in CLUBS: cl[k] = {"contact": false, "rep": 0.0, "stock": {}, "caisse": 0.0, "grille": 0}
 	var co := {}; for k in COMMERCES: co[k] = {"a_moi": false, "niv": 0, "sale": 0.0, "blanchi": 0.0, "gain": 0.0}
 	return {"v": 1, "heure": 9.0, "jour": 1, "pos": [], "propre": 0.0, "declare": 0.0, "fisc": 0.0, "luxe": 0.0, "drogue": {}, "sac": {}, "reserve": 0, "points": po, "clubs": cl, "techno": {"rep": 0.0, "der": 0}, "commerces": co,
-		"rackets": {}, "garage": [], "auto": -1, "vides": {}, "casier": 0, "avocat": 0.0, "prison": null, "rep": 0.0, "cartel": 0.0, "convoi": null, "journal": [], "commande": "", "etoiles": 0, "dab": {}, "vu": {}, "sante": 100.0,
+		"rackets": {}, "garage": [], "auto": -1, "vides": {}, "casier": 0, "avocat": 0.0, "prison": null, "rep": 0.0, "cartel": 0.0, "convoi": null, "journal": [], "gilet": 100.0, "commande": "", "etoiles": 0, "dab": {}, "vu": {}, "sante": 100.0,
 		"badges": 0, "fourn": {"ouvert": false, "jour": 0, "g": 0.0}, "tuyaux": [], "vip": null, "soiree": {}}
 func V() -> Dictionary:
 	if not Campagne.C.get("ville") is Dictionary or Campagne.C.ville.is_empty(): Campagne.C.ville = neuf()

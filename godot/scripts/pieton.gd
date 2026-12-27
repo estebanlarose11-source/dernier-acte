@@ -18,6 +18,8 @@ var an := ""                # animation imposée (téléphone, table…)
 var recul := 3.0
 var charge := 1.0           # vitesse quand le sac est plein
 var haut := 1.62
+var souffle := 1.0          # l’endurance : courir la vide, marcher la remplit
+var _creve := false
 var _pas := 0.0
 var _mod := ""
 signal pied(court: bool)
@@ -34,7 +36,9 @@ func poser(p: Vector3, c := 0.0) -> void:
 func regarder(rel: Vector2) -> void: var k: float = 0.0021 * Reglages.v.souris; lacet = wrapf(lacet - rel.x * k, -PI, PI); pitch = clampf(pitch - rel.y * k, -1.3, 1.1)
 func avant() -> Vector3: return Vector3(sin(lacet), 0, cos(lacet))
 func bouger(dt: float) -> void:
-	terre = maxf(0, terre - dt); var v := bouge.limit_length(1) if terre <= 0 and an == "" else Vector2.ZERO; var vm := (1.7 if bas else (5.7 if court and v.y > -0.2 else 3.1)) * charge; var f := avant(); var r := Vector3(-f.z, 0, f.x)
+	terre = maxf(0, terre - dt); var v := bouge.limit_length(1) if terre <= 0 and an == "" else Vector2.ZERO; if souffle <= 0.01: _creve = true
+	elif souffle > 0.3: _creve = false
+	var fonce := court and not bas and v.y > -0.2 and v != Vector2.ZERO and not _creve; souffle = clampf(souffle + (-dt / 15.0 if fonce else dt / (7.0 if mv < 0.5 else 11.0)), 0, 1); var vm := (1.7 if bas else (5.7 if fonce else 3.1)) * charge; var f := avant(); var r := Vector3(-f.z, 0, f.x)
 	velocity = velocity.lerp((f * v.y + r * v.x) * vm, 1 - exp(-dt * 11)); velocity.y = 0; position.y = y; move_and_slide()
 	var s: float = sol.call(position.x, y, position.z) if sol.is_valid() else 0.0
 	if s < y - 0.7: vy += 12.0 * dt; y = maxf(s, y - vy * dt)

@@ -38,7 +38,9 @@ func _vivre(q: Dictionary, dt: float, garde: bool, nom: String) -> void:
 	if garde and q.t <= 0: q.t = randf_range(5, 12); q.but = Vector3(randf_range(-12, 12), 0, randf_range(42, 60)) if q.cour else Vector3(randf_range(-18, 7), 0, randf_range(-0.9, 1.6))
 	elif not garde and q.t <= 0:
 		q.t = randf_range(8, 22); var dehors: bool = cour and q.c % 3 != 0; var haut: bool = q.c >= 20
-		if dehors: q.but = Vector3(randf_range(-13, 13), 0, randf_range(43, 65)); if q.z < 30: q.x = q.but.x; q.z = 41.5; q.y = 0.0; q.ch = 0
+		if dehors:
+			q.but = Vector3(randf_range(-13, 13), 0, randf_range(43, 65))
+			if q.z < 30: q.x = q.but.x; q.z = 41.5; q.y = 0.0
 		elif q.z > 30 or not T.ouvertes(): var c := Prison.centre(q.c); q.x = c.x; q.y = c.y; q.z = c.z; q.but = c
 		elif haut: var s := Prison.seuil(q.c); q.but = s if randf() < 0.6 else Prison.centre(q.c)
 		else: q.but = Vector3(Prison.seuil(q.c).x + randf_range(-0.2, 0.2), 0, signf(Prison.seuil(q.c).z) * randf_range(1.6, 2.4)) if randf() < 0.65 else Prison.centre(q.c)

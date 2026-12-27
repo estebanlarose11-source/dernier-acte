@@ -1,6 +1,7 @@
 extends Node
 ## Le quartier test joué tout seul : --essaiville (contrôles, sans image) ou --jeuville=rue,volant,… --sortie=dossier (captures).
 var main: Node
+const INT := ["villa", "maison", "appart", "club", "techno", "cellule", "cour", "nef"]
 var jv: JeuVille
 var bon := 0
 var rate := 0
@@ -11,7 +12,7 @@ func v(o: bool, t: String) -> void:
 	if o: bon += 1
 	else: rate += 1
 	print("OK   " if o else "ESSAI RATÉ : ", t)
-func att(s: float) -> void: for i in int(s * (12 if DisplayServer.get_name() != "headless" and RenderingServer.render_loop_enabled else 60)): await get_tree().process_frame
+func att(s: float) -> void: for i in int(s * (8 if DisplayServer.get_name() != "headless" and RenderingServer.render_loop_enabled else 60)): await get_tree().process_frame
 func fin(f: Callable, n := 600) -> bool:
 	var i := 0
 	while i < n and not f.call(): i += 1; await get_tree().process_frame
@@ -93,15 +94,15 @@ func _vue(n: String) -> void:
 	var h: float = {"nuit": 23.6, "file": 23.7, "club": 23.8, "techno": 1.0, "cellule": 15.0, "cour": 15.0}.get(n, 16.5); var x := {"V": {"heure": h, "vu": {"rue": 1, "volant": 1, "maison": 1, "taule": 1}}}; seed(4)
 	match n:
 		"rue": x.ou = "bijouterie"
-		"volant", "police", "nuit": x.ou = "planque"
+		"volant", "police", "poursuite", "nuit": x.ou = "planque"
 		"file", "club": x.ou = "neon"
 		"garage": x.ou = "garage"
 	# rien n'est dessiné pendant l'attente : bien plus rapide, mais il faut lancer avec --fixed-fps 60 (à enlever si le jeu reçoit des particules)
-	DirAccess.make_dir_recursive_absolute(dos); RenderingServer.render_loop_enabled = not n in ["villa", "maison", "appart", "club", "techno", "cellule", "cour", "nef"]   # en ville, la première image serait trop longue
+	DirAccess.make_dir_recursive_absolute(dos); 	RenderingServer.render_loop_enabled = not n in INT   # en ville, la première image demande que tout soit déjà dessiné
 	await neuf(x, 48200.0, 1800.0); jv.V.sac = {"herbe": {"g": 85.0, "pur": 0.62}}; jv.set_process(true)
 	match n:
-		"volant", "nuit", "police":
-			var a := Auto.new("i8" if Auto.CAT.has("i8") else "logan", Color("b01820")); jv.add_child(a); a.volee = true; var c := Vie.carref(Vector2i(14, 8)); a.poser(c + Vector3(6, 0.02, Vie.VOIE), PI / 2); a.eclairer(jv.ville.nuit > 0.4); jv.monter(a); a.gaz = 0.8; await att(2.0); if n == "police": jv.vie.chercher(3); await att(5.0)
+		"volant", "nuit", "police", "poursuite":
+			var a := Auto.new("i8" if Auto.CAT.has("i8") else "logan", Color("b01820")); jv.add_child(a); a.volee = true; var c := Vie.carref(Vector2i(14, 8)); a.poser(c + Vector3(6, 0.02, Vie.VOIE), PI / 2); a.eclairer(jv.ville.nuit > 0.4); jv.monter(a); a.gaz = 0.8; await att(2.0); if n in ["police", "poursuite"]: jv.vie.chercher(2 if n == "police" else 4); await att(3.0)
 		"halles", "vendeurs": jv.poser(jv.point("halles") + Vector3(2.6, 0, 3.0), -2.6); if n == "vendeurs": jv.V.points.halles.equipe = 2
 		"file": var q: Array = jv.place_de("neon"); jv.poser(q[0] + (jv.ville.lieux.neon.dir as Vector3) * 5.0, q[1] + PI + 0.5)
 		"club", "techno": jv.bat = jv.ville.lieux.neon; var C := Club.new("neon" if n == "club" else "techno"); jv._dedans(C, C.pts.entree + Vector3(0, 0, -2.5), PI)
@@ -114,5 +115,5 @@ func _vue(n: String) -> void:
 		"telephone", "carte", "garagep", "concession", "tailleur", "avocat": jv.ouvrir(n)
 		"point": jv.V.points.halles.equipe = 2; jv.V.points.halles.stock = {"herbe": {"g": 120.0, "pur": 0.6}}; jv.V.points.halles.caisse = 840.0; jv.ouvrir("point", "halles")
 		"arrete": jv.ouvrir("arrete", 2)
-	print("CAPTURE prépare ", Time.get_ticks_msec()); jv.hud.conseil("", 0.0); await att(1.5); RenderingServer.render_loop_enabled = true; for i in (5 if jv.piece else 3): await RenderingServer.frame_post_draw; pass
+	print("CAPTURE prépare ", Time.get_ticks_msec()); await att(1.5); jv.hud.activite(20.0); await att(0.8); RenderingServer.render_loop_enabled = true; for i in (5 if jv.piece else 3): await RenderingServer.frame_post_draw; pass
 	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dos, n]); print("CAPTURE ", n, " dessins ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))

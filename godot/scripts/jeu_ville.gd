@@ -65,9 +65,35 @@ func _ready() -> void:
 	if _x.get("ou", "") != "" and ville.lieux.has(_x.ou): p = place_de(_x.ou)
 	poser(p[0], p[1]); j.cam.make_current(); vie.fuite = Progression.fuite()
 	if V.prison: _entrer_taule()
-	elif _x.get("ou", "") != "" and not robot: hud.carte(Empire.jour_nom().capitalize() + ", " + heure_txt(), ville.quartier(j.position.x, j.position.z), "")
+	elif not robot: hud.carte(Empire.jour_nom().capitalize() + ", " + heure_txt(), ville.quartier(j.position.x, j.position.z), "")
 	if not V.vu.has("rue"): V.vu.rue = 1; hud.conseil("Marche avec Z Q S D. E pour agir, F pour monter en voiture. T : ton téléphone. M : la carte.", 12.0)
 	if not robot: capturer(true)
+## ce qu'il y a de plus utile à faire, là, maintenant : [où l'on en est, quoi faire]
+func objectif() -> Array:
+	var ou := "Dans la rue" if auto == null else "Au volant"
+	if detenu:
+		var T := detenu.T; var P: Dictionary = T.P; ou = "En prison, encore %d jours" % P.reste
+		if P.alerte > 0: return [ou, "Cache tes pochons avant la fouille"]
+		if P.colis != null: return [ou, "Ton colis est arrivé : ramasse-le" if P.colis.la else "Ton colis est en route. Dors, ou fais-toi des amis"]
+		if P.vrac: return [ou, "Pèse la marchandise à la table"]
+		if P.doses: return [ou, "Emballe tes doses à la table"]
+		if Taule.nb(P.poche) + Taule.nb(P.pochons) > 0: return [ou, "Vends tes pochons, de cellule en cellule ou dans la cour (14 h à 17 h)"]
+		return [ou, "Commande un colis au téléphone, ou appelle l’avocat (%s)" % Campagne.eur(Empire.honoraires())]
+	if piece is Maison: return ["Chez quelqu’un", "Remplis ton sac sans bruit et ressors par la porte"]
+	if piece is Club: return ["En soirée", "Propose ta marchandise aux clients, loin des videurs"]
+	if vie.etoiles: return ["Recherché", "Sème la police : disparais de sa vue et ne bouge plus" if not auto else "Sème la police : tourne aux carrefours, sors de sa vue"]
+	if auto and auto.essence < 0.12: return [ou, "Presque plus d’essence : passe à la station"]
+	if auto and auto.volee and auto != mienne and auto.modele != "logan": return [ou, "Revends cette %s à Mirko, au garage (%s)" % [Auto.CAT[auto.modele][0], Campagne.eur(prix_volee(auto))]]
+	if V.vip: return [ou, "Livre %s avant 5 h : %s" % [str(V.vip.qui).to_lower(), Campagne.eur(V.vip.prix)]]
+	if poids() > sac_max() * 0.6: return [ou, "Ton sac est plein : rapporte le butin à la planque"]
+	for k in Empire.POINTS:
+		var p: Dictionary = V.points[k]; if not p.equipe: continue
+		var s: float = Empire.total(p.stock); if s < 40: return [ou, "Ravitaille %s (stock : %d doses)" % [Empire.POINTS[k].n, int(s)]]
+		if p.caisse > 800: return [ou, "Va chercher la caisse de %s : %s" % [Empire.POINTS[k].n, Campagne.eur(p.caisse)]]
+	if Empire.club_ouvert() and Empire.total(V.sac) >= 1 and (V.sac.has("cocaine") or V.sac.has("ecstasy")): return [ou, "Les boîtes sont ouvertes : le Néon attend ta marchandise"]
+	if Empire.total(V.sac) >= 5: return [ou, "Vends au détail au coin des Halles : les clients viennent à toi"]
+	if Progression.acces("equipe") and not Empire.POINTS.keys().any(func(k): return V.points[k].equipe): return [ou, "Engage un vendeur : le coin des Halles peut tourner sans toi"]
+	return [ou, "Cambriole une maison, vole une voiture, ou achète à Nadir pour revendre" if Progression.palier() == 0 else "Prépare un braquage à la planque, ou ravitaille-toi à la campagne"]
 func heure_txt() -> String: return "%d h %02d" % [int(V.heure), int(fmod(V.heure, 1.0) * 60)]
 func capturer(o: bool) -> void: if not robot and DisplayServer.get_name() != "headless": Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if o else Input.MOUSE_MODE_VISIBLE
 ## la tenue choisie dans la penderie se voit dans la rue
@@ -109,13 +135,22 @@ func _a_pied(dt: float) -> void:
 		j.bouge = Vector2(k.call(KEY_D, KEY_RIGHT) - k.call(KEY_A, KEY_LEFT), k.call(KEY_W, KEY_UP) - k.call(KEY_S, KEY_DOWN)) + _manche(JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y); j.court = Input.is_physical_key_pressed(KEY_SHIFT) or Input.is_joy_button_pressed(0, JOY_BUTTON_LEFT_STICK); var r := _manche(JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y); if r: j.regarder(Vector2(r.x, -r.y) * dt * 1100)
 	j.recul = 3.1 if piece == null else (1.9 if piece is Maison else 2.3); j.charge = 1.0 - 0.22 * clampf(poids() / maxf(1, sac_max()), 0, 1); j.bouger(dt); _agir(dt)
 	if piece is Maison: _cambriole(dt)
-	if auto_proche_choc(): j.terre = 2.2; sons.jouer("coup"); Empire.stat("terre", 1)
+	if auto_proche_choc(): blesser(_fc)
+	elif V.sante < 100: V.sante = minf(100, V.sante + dt * (0.5 if j.mv > 0.5 else 1.1))
+## un coup : le gilet en prend une bonne partie, puis la santé ; à zéro, on se réveille chez soi, plus léger
+var _fc := 0.0
+func blesser(x: float) -> void:
+	x *= Progression.resiste(); var g: float = minf(V.gilet, x * 0.6 * clampf(Campagne.val("gilet") / 75.0, 0.25, 1.0)); V.gilet -= g; V.sante = maxf(0, V.sante - (x - g)); hud.secousse = 1.0; sons.jouer("coup"); Empire.stat("terre", 1); j.terre = 2.2 if x > 14 else 0.0; relache = false
+	if V.sante <= 0: _reveil()
+func _reveil() -> void:
+	var x := roundf(minf(Campagne.C.argent * 0.08, 2500)); Campagne.C.argent -= x; Empire.saisir(); V.butin = {}; V.sante = 60.0; vie.calmer()
+	noir(func(): Empire.avancer(6.0); poser(place_de("planque")[0], place_de("planque")[1]); j.terre = 0.0; hud.carte("Un inconnu t’a ramassé", Empire.jour_nom().capitalize() + ", " + heure_txt(), "Soins : %s. Ce que tu portais a disparu." % Campagne.eur(x)), 0.8)
 func auto_proche_choc() -> bool:
 	# se faire renverser
 	if piece != null or j.terre > 0: return false
 	for f in vie.flics + vie.circ:
 		var a: Auto = f.a; var s := a.vit.length(); if s < 5.0: continue
-		var r := j.position - a.position; var q := a.avant(); if absf(r.dot(q)) < a.t().z / 2 + 0.2 and absf(r.x * q.z - r.z * q.x) < a.t().x / 2 + 0.15: return true
+		var r := j.position - a.position; var q := a.avant(); if absf(r.dot(q)) < a.t().z / 2 + 0.2 and absf(r.x * q.z - r.z * q.x) < a.t().x / 2 + 0.15: _fc = s * 3.2; return true
 	return false
 func _manche(x: int, y: int) -> Vector2: var q := Vector2(Input.get_joy_axis(0, x), -Input.get_joy_axis(0, y)); return q if q.length() > 0.18 else Vector2.ZERO
 func _au_volant(dt: float) -> void:
@@ -172,6 +207,7 @@ func _descendre() -> void:
 	p.y = Ville.sol(p.x, p.z); j.poser(p, a.cap); j.cam.make_current(); sons.cam = j.cam; sons.jouer("porte"); act = null
 func _choc(f: float, quoi: Object) -> void:
 	sons.jouer("tole", null, clampf(f * 0.6 - 4, -8, 6)); hud.secousse = minf(1.0, f / 14.0); Empire.stat("choc", auto.kmh() + f * 3.6 if auto else f * 3.6)
+	if f > 9.0: V.sante = maxf(12, V.sante - (f - 8.0) * 1.6 * Progression.resiste())
 	if quoi is Auto and quoi.modele == "police": vie.chercher(maxi(2, vie.etoiles)); return
 	if quoi is Auto and f > 7 and vie.temoin(ici()): vie.chercher(1)
 	if auto and auto.etat <= 0.03: dire("Le moteur a rendu l’âme", "bad")
@@ -189,6 +225,7 @@ func actions() -> Array:
 	if auto:
 		if auto.vit.length() < 3.0:
 			for k in ["garage", "c_auto"]: if ville.lieux.has(k) and ville.lieux[k].porte.distance_to(auto.position) < 16.0 and auto != mienne and (k == "garage" or V.commerces.c_auto.a_moi): L.append(_a("vendre", "Vendre la voiture à Mirko : %s" % Campagne.eur(prix_volee(auto)), 0.0, 0.9, vendre_auto))
+			for k in ["station", "c_lavage"]: if ville.lieux.has(k) and ville.lieux[k].porte.distance_to(auto.position) < 18.0 and auto.essence < 0.95: L.append(_a("plein", "Faire le plein : %s" % Campagne.eur(prix_plein()), 0.4, 1.4, faire_le_plein))
 			if auto == mienne and ville.lieux.garage.porte.distance_to(auto.position) < 16.0: L.append(_a("rentrer", "Rentrer la voiture au garage", 0.0, 0.6, rentrer_auto))
 		return L
 	if j.terre > 0: return L
@@ -223,8 +260,9 @@ func _agir(dt: float) -> void:
 	_ta -= dt
 	if _ta <= 0:
 		_ta = 0.12; var L := actions(); L.sort_custom(func(a, b): return a.d < b.d); var n = L[0] if L else null
-		if n == null or act == null or n.id != act.id or n.t != act.t: if tenu <= 0 or n == null or act == null or n.id != act.id: act = n; tenu = 0
-		else: act.f = n.f
+		var pareil: bool = n != null and act != null and n.id == act.id
+		if pareil: act.f = n.f; act.t = n.t
+		else: act = n; tenu = 0
 	var o := not robot and (Input.is_physical_key_pressed(KEY_E) or Input.is_joy_button_pressed(0, JOY_BUTTON_X)) or appui
 	if not o: relache = true; tenu = 0; vole = 0 if not appuiF else vole
 	if o and act and relache:
@@ -282,6 +320,10 @@ func prix_volee(a: Auto) -> float: return roundf(a.prix(0.32 if Progression.acce
 func vendre_auto() -> void:
 	var a := auto; if vie.etoiles: dire("Mirko : « Pas avec les flics aux fesses ! »", "bad"); return
 	var x := prix_volee(a); _descendre(); laissees.erase(a); a.queue_free(); Empire.sale(x); Progression.gain("voiture_vendue"); sons.jouer("billets"); dire("%s vendue : %s" % [Auto.CAT[a.modele][0], Campagne.eur(x)], "or"); garder()
+func prix_plein() -> float: return roundf((1.0 - auto.essence) * 85.0)
+func faire_le_plein() -> void:
+	if not Empire.payer(prix_plein(), false, "sale"): dire("Pas assez d’argent pour le plein", "bad"); return
+	auto.essence = 1.0; sons.jouer("ok"); dire("Le plein est fait", "or")
 func rentrer_auto() -> void: var a := auto; V.garage[mienne_i].etat = a.etat; _descendre(); a.queue_free(); mienne = null; mienne_i = -1; dire("Elle est au chaud.", "aide"); garder()
 func sortir_auto(i: int, ou := "garage") -> void:
 	if is_instance_valid(mienne) and mienne: if auto == mienne: _descendre(); mienne.queue_free()
@@ -305,7 +347,7 @@ func _course(p: Vector3, nom: String, x: float) -> void:
 # ───── entrer, sortir
 func entrer_planque() -> void:
 	if vie.etoiles: dire("Pas ici : tu mènerais la police droit à la planque", "bad"); return
-	ranger(); garder(); V.pos = []; voyage.emit("planque", "planque", {"ou": "sortie"})
+	V.gilet = 100.0; ranger(); garder(); V.pos = []; voyage.emit("planque", "planque", {"ou": "sortie"})
 ## ce qu'on rapporte va dans les réserves de la planque
 func ranger() -> Dictionary:
 	var B: Dictionary = V.get_or_add("butin", {}); var r := {"objets": B.duplicate(), "doses": Empire.total(V.sac)}
@@ -399,7 +441,7 @@ func vendre_client(c: Dictionary) -> void:
 	var r := Empire.vente(c.d, V.sac, Empire.POINTS[c.k].pur, 1.0, c.q); c.etat = "part"; c.t = 0.0; if not r.ok: dire(r.mot, "bad"); return
 	sons.jouer("billets"); dire("+ %s   « %s »" % [Campagne.eur(r.prix), r.mot], "or"); var p: Dictionary = V.points[c.k]; p.clients = clampf(p.clients + 0.01, 0, 1); p.bande = maxf(0, p.bande - 0.6); p.chaud += 0.6
 	if r.balance: vie.chercher(1); dire("C’était une balance. La police est prévenue", "bad")
-	elif r.embrouille: j.terre = 2.0; sons.jouer("coup"); var x := roundf(minf(Campagne.C.argent * 0.05, 300)); Campagne.C.argent -= x; dire("Il n’a pas aimé la qualité : tu y laisses %s" % Campagne.eur(x), "bad"); Empire.stat("terre", 1)
+	elif r.embrouille: blesser(18.0); var x := roundf(minf(Campagne.C.argent * 0.05, 300)); Campagne.C.argent -= x; dire("Il n’a pas aimé la qualité : tu y laisses %s" % Campagne.eur(x), "bad")
 func prendre_caisse(i: int) -> void:
 	var c: Array = dehors.caisses[i]; var D: Dictionary = Empire.DROGUES[c[2]]; var n := minf(D.caisse, POCHES * (3.0 if _sur(j.position, 14.0) and a_soi(_sur(j.position, 14.0)) else 1.0) - Empire.total(V.sac)); if n < 10: dire("Tu ne peux rien porter de plus", "bad"); return
 	Empire.melanger(V.sac, c[2], n, randf_range(0.78, 0.94)); V.vides["caisse%d" % i] = 1; sons.jouer("sac"); dire("+ %d %s de %s" % [int(n), D.u, D.n.to_lower()], "or"); if randf() < 0.45: vie.chercher(2)

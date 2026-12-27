@@ -20,7 +20,7 @@ const ACCES := {"detail": 0, "maison": 0, "commerce": 0, "prison": 0, "equipe": 
 const SEUILS := [0, 150, 400, 800, 1500]
 const BRANCHES := {
 	"trafic": {"n": "Drogue et trafic", "niv": ["Les bases", "Découpe et emballage 15 % plus rapides, en prison aussi", "+10 % sur les ventes : rue, clubs, techno", "En rupture, les clients partent 20 % moins vite", "+20 % de volume à la coupe, moins de contrôles et de balances"]},
-	"braquage": {"n": "Braquages et action", "niv": ["Les bases", "Serrures et coffres ouverts 15 % plus vite", "Moins de bruit dans les maisons", "+5 secondes avant l’alarme", "Ton sac porte 15 % de plus"]},
+	"braquage": {"n": "Braquages et action", "niv": ["Les bases", "Serrures et coffres ouverts 15 % plus vite", "Moins de bruit dans les maisons", "+5 secondes avant l’alarme", "Ton sac porte 15 % de plus, les coups font 25 % moins mal"]},
 	"conduite": {"n": "Business, auto et logistique", "niv": ["Les bases", "Voitures volées 15 % plus vite, revendues 10 % plus cher", "L’argent se blanchit 20 % plus vite", "La police te perd 20 % plus facilement, avocat 15 % moins cher", "Convois et livraisons 40 % moins risqués"]}}
 
 # ───── d'où vient l'expérience : [gang au moins, gang au plus, branche, points de spécialité]
@@ -86,6 +86,7 @@ func duree_serrure(p = "") -> float: return 0.85 if a("braquage", 2, p) else 1.0
 func bruit(p = "") -> float: return 0.60 if a("braquage", 3, p) else 1.0
 func alarme(L: Array) -> float: return 5.0 if meilleur("braquage", L) >= 4 else 0.0
 func sac(p = "") -> float: return 1.15 if a("braquage", 5, p) else 1.0
+func resiste(p = "") -> float: return 0.75 if a("braquage", 5, p) else 1.0
 func duree_vol(p = "") -> float: return 0.85 if a("conduite", 2, p) else 1.0
 func livreur(p = "") -> float: return 1.10 if a("conduite", 2, p) else 1.0
 func blanchir(p = "") -> float: return 1.20 if a("conduite", 3, p) else 1.0
