@@ -10,6 +10,7 @@ const LIEUX := {   # type, largeur, longueur, ouverture, fermeture (26 : 2 h du 
 	"c_comptoir": {"n": "Le Comptoir", "t": "cafe", "W": 9.0, "L": 12.0, "de": 11, "a": 26, "caisse": [200, 520]},
 	"c_resto": {"n": "Chez Marius", "t": "resto", "W": 11.0, "L": 14.0, "de": 11, "a": 25, "caisse": [500, 1400]},
 	"c_salon": {"n": "Barber 21", "t": "coiffeur", "W": 7.6, "L": 10.0, "de": 10, "a": 20, "caisse": [120, 380]},
+	"casino": {"n": "Casino du Lac", "t": "casino", "W": 36.0, "L": 44.0, "de": 10, "a": 28, "caisse": [38000, 82000]},   # voir Casino
 	"s_bar": {"n": "Bar", "t": "bar", "W": 11.0, "L": 13.0, "de": 10, "a": 26, "caisse": [180, 520]},       # ces trois-là : voir Magasin
 	"s_pharma": {"n": "Pharmacie", "t": "pharmacie", "W": 9.0, "L": 11.0, "de": 8, "a": 20, "caisse": [220, 640]},
 	"s_market": {"n": "Supérette", "t": "superette", "W": 12.0, "L": 14.0, "de": 7, "a": 23, "caisse": [200, 560]},

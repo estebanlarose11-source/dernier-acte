@@ -62,6 +62,16 @@ def gros():
     for v in(1,2): ecrit(f'barr_{v}',rev(mix(.8,(0,f_(nz(.2),[250,1400],'band')*ex(.2,.0008,.03),2.4),(0,ch(240,95,.2,.02)*ex(.2,.001,.04),1.3),(.18,f_(nz(.15),[400,2000],'band')*ex(.15,.001,.02),1)),HALL,.35),.85)
     v=np.zeros(int(1.6*SR)); [v.__iadd__(mix(1.6,(q,np.sin(TAU*rng.uniform(2600,9000)*T(.3))*np.exp(-T(.3)/rng.uniform(.01,.07)),rng.uniform(.1,.6)*np.exp(-q*2)))) for q in rng.exponential(.18,70) if q<1.2]; ecrit('verre',rev(mix(1.6,(0,v,.5),(0,f_(nz(.3),2500,'high')*ex(.3,.0005,.05),2)),HALL,.35),.7)
     t=T(3.2); g=sum(np.sin(TAU*f*t)*np.exp(-t/k)*a for f,k,a in((73.4,1.6,1),(110,1.2,.7),(146.8,1,.5),(220.5,.6,.25))); ecrit('sting',np.tanh(rev(mix(3.2,(0,g,1),(0,f_(nz(1),700)*ex(1,.001,.16),2.5)),HALL,.7,4.5)*1.3),.95)
+@son
+def casino():                               # rouleaux, points, bonus, cartes, jetons, bille
+    c=lambda f,k,d=.12:f_(nz(d),[f*.7,f*1.4],'band')*ex(d,.0004,k); clo=lambda f,k,d=1.2:sum(np.sin(TAU*f*h*T(d))*np.exp(-T(d)/k*h**.7)*g for h,g in((1,1),(2.0,.45),(3.01,.22),(4.2,.12)))
+    ecrit('c_rouleau',rev(mix(.3,(0,c(520,.02),1.6),(0,ch(180,90,.1,.02)*ex(.1,.001,.03),.9),(.02,c(2400,.006),.5)),PETIT,.25),.5)
+    ecrit('c_point',rev(mix(1,(0,clo(880,.16),.5),(.07,clo(1174.7,.2),.5)),HALL,.25),.4); ecrit('c_eclat',rev(mix(.5,(0,f_(nz(.2),[1800,7000],'band')*ex(.2,.001,.035),1.4),(0,ch(900,240,.16,.04)*ex(.16,.001,.04),.6)),PETIT,.3),.45)
+    ecrit('c_gain',rev(mix(1.6,*[(i*.085,clo(f,.24),.4) for i,f in enumerate((659.3,784,987.8,1318.5))]),HALL,.3),.45)
+    ecrit('c_bonus',rev(mix(2.2,*[(i*.07,clo(f,.35),.35) for i,f in enumerate((523.3,659.3,784,1046.5,784,1046.5,1318.5,1568))]),HALL,.35),.55)
+    ecrit('c_gros',rev(mix(3.6,*([(i*.11,clo(f,.4),.32) for i,f in enumerate((523.3,659.3,784,1046.5,659.3,784,1046.5,1318.5,784,1046.5,1318.5,1568))]+[(1.35,clo(f,1.0,2.2),.35) for f in(523.3,659.3,784,1046.5)]+[(1.4+q,clo(rng.uniform(2600,4200),.05,.2),.16) for q in rng.uniform(0,1.6,26)])),HALL,.4),.6)
+    for v in(1,2,3): ecrit(f'carte_{v}',mix(.22,(0,f_(nz(.12),[1400+200*v,7500],'band')*np.minimum(1,T(.12)/.03)*np.exp(-T(.12)/.03),1.3),(.075,c(1500,.008),.8)),.4); ecrit(f'jeton_{v}',rev(mix(.3,(0,c(3300+260*v,.007),1),(.035+.01*v,c(4100,.006),.7),(.08,c(2900,.005),.35)),PETIT,.2),.45)
+    d=6.2; t=T(d); q=np.minimum(1,t/.15)*np.clip((5.0-t)/2.2,0,1); b=f_(nz(d),[700,2600],'band')*q*(.7+.3*np.sin(TAU*np.cumsum(9*np.clip(1-t/6,.12,1))/SR)); ecrit('c_bille',rev(mix(d,(0,b,1),*[(p,c(2300+rng.uniform(-300,500),.008),1.5*g) for p,g in((4.75,.8),(4.95,.9),(5.12,.7),(5.27,.8),(5.42,.5),(5.55,.45),(5.68,.3))]),PETIT,.2),.6)
 def boucle(d,s,h=None,w=0):
     n=int(d*SR); s=np.asarray(s); o=np.zeros(n)
     for i in range(0,len(s),n): c=s[i:i+n]; o[:len(c)]+=c

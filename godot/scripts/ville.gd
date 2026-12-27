@@ -270,7 +270,7 @@ func _ilot(c: int, r: int, k: String) -> void:
 			var o := batir("eglise", C + Vector3(4, 0.13, 20), 0, "eglise", 0.95, 1.1, 0.86); o.nom = "SAINT-AUBIN"
 			for z in [-16.0, -6.0, 4.0, 14.0]: arbre(C + Vector3(-27, 0.13, z)); arbre(C + Vector3(27, 0.13, z))
 			for z in [-10.0, 0.0, 10.0]: semer("banc", C + Vector3(-22, 0.13, z), PI / 2)
-		"K": var o := batir("palais", C + Vector3(0, 0.13, 17), 0, "musee", 1.5, 1.3, 0.95); o.nom = "LE CASINO DU LAC"; enseigne(o, "LE CASINO DU LAC", "6e1420", 0, 7.2, 13, 1.5, 0.35)
+		"K": var o := batir("palais", C + Vector3(0, 0.13, 17), 0, "musee", 1.5, 1.3, 0.95); o.nom = "LE CASINO DU LAC"; o.lieu = "casino"; lieux["casino"] = o; enseigne(o, "LE CASINO DU LAC", "6e1420", 0, 7.2, 13, 1.5, 0.35)
 		"M":
 			var o := batir("couvent" if T.has("couvent") else "palais", C + Vector3(0, 0.13, 17), 0, "musee"); o.nom = "GALERIE MONTCLAR"; enseigne(o, "GALERIE MONTCLAR", "1c1f26", T[o.m].porte, 5.2, 9, 1.5, 0.35)
 			for x in [-30.0, 30.0]: for z in [-14.0, 0.0, 14.0]: arbre(C + Vector3(x, 0.13, z))

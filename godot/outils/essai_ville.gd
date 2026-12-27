@@ -38,9 +38,82 @@ func _ready() -> void:
 	else: await _essai()
 	get_tree().quit(1 if rate else 0)
 func _essai() -> void:
-	for q in [["rue", _marche], ["carte", _essai_carte], ["perso", _essai_perso], ["conso", _essai_conso], ["usine", _essai_usine], ["quartiers", _essai_quartiers], ["histoire", _essai_histoire], ["police", _police], ["prison", _prison], ["taule", _taule], ["combat", _combat], ["vols", _vols], ["debut", _debut], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans], ["motos", _motos], ["garages", _garages], ["dessous", _dessous]]:
+	for q in [["rue", _marche], ["carte", _essai_carte], ["perso", _essai_perso], ["conso", _essai_conso], ["usine", _essai_usine], ["quartiers", _essai_quartiers], ["histoire", _essai_histoire], ["police", _police], ["prison", _prison], ["taule", _taule], ["combat", _combat], ["vols", _vols], ["debut", _debut], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans], ["motos", _motos], ["garages", _garages], ["casino", _essai_casino], ["dessous", _dessous]]:
 		if part in ["", q[0]]: seed(5); await neuf({"ou": "planque", "V": {"heure": 15.0}}); await q[1].call()
 	print("BILAN ville : %d bons, %d ratés" % [bon, rate])
+func _essai_casino() -> void:
+	# les règles
+	var c := func(t: String) -> Array: return Array(t.split(" ")).map(func(x): return "23456789TJQKA".find(x[0]) + 13 * "phtc".find(x[1]))
+	v(Cartes.nom(c.call("Ap Kp Qp Jp Tp 2h 3h")) == "quinte royale" and Cartes.nom(c.call("Ah 2c 3t 4p 5h Kh Kc")).begins_with("suite") and Cartes.nom(c.call("9p 9h 9t 2c 2h 5p 7c")) == "full" or Cartes.nom(c.call("9p 9h 9t 2c 2h 5p 7c")).begins_with("full"), "les mains du poker : %s" % Cartes.nom(c.call("9p 9h 9t 2c 2h 5p 7c")))
+	v(Cartes.force(c.call("Ap Ah 3t 3c Kp")) > Cartes.force(c.call("Ap Ah 3t 3c Qp")) and Cartes.force(c.call("2p 2h 2t 5c 5h")) > Cartes.force(c.call("Ap Kp 9p 4p 3p")) and Cartes.force(c.call("2p 3p 4p 5p 6p")) > Cartes.force(c.call("Ap Ah At Ac Kp")), "la plus forte gagne")
+	var P := Cartes.poker([100.0, 300.0, 300.0, 0.0, 0.0], 10.0, 0); P.p.append_array(c.call("4t 6c 8h Jt 2p")); P.J[0].c = c.call("Ap Ah"); P.J[1].c = c.call("Kp Kh"); P.J[2].c = c.call("Qp Qh"); var tot := 700.0
+	for z in 40: if P.fini: break
+	while not P.fini:
+		if P.tour < 0: Cartes.rue(P)
+		else: Cartes.poker_jouer(P, "relancer", 1000.0)
+	v(absf(P.J[0].tapis - 300.0) < 0.1 and absf(P.J[1].tapis - 400.0) < 0.1 and absf(P.J[0].tapis + P.J[1].tapis + P.J[2].tapis - tot) < 0.1, "trois tapis différents : chacun ne gagne que ce qu’il a couvert (%d, %d, %d)" % [P.J[0].tapis, P.J[1].tapis, P.J[2].tapis])
+	var ok := true; for z in 60:
+		var S := [1000.0, 1000.0, 800.0, 1500.0, 600.0]; var q := Cartes.poker(S, 20.0, z % 5); var g := 0
+		while not q.fini and g < 200: g += 1; if q.tour < 0: Cartes.rue(q)
+		else: var a := Cartes.habitue(q, maxi(1, q.tour)) if q.tour > 0 else ["suivre", 0.0]; Cartes.poker_jouer(q, a[0], a[1])
+		var s := 0.0; for j in q.J: s += j.tapis
+		if absf(s - 4900.0) > 0.5 or g >= 200: ok = false
+	v(ok, "soixante mains de poker : aucun jeton perdu ni créé")
+	var sab := []; var m := 0.0; var r := 0.0; for z in 20000:
+		var B := Cartes.bj(sab, 1.0); while B.etat == "jeu": var M: Array = Cartes.bj_main(B).c; var t := Cartes.points(M); var d := Cartes.points([B.banque[0]]); Cartes.bj_jouer(B, "carte" if t < 12 or (t < 17 and d > 6) or (Cartes.souple(M) and t < 18) else "rester")
+		m += 1.0; r += B.rend
+	v(r / m > 0.93 and r / m < 1.01, "le blackjack rend %.1f %%" % (r / m * 100))
+	for k in ["n17", "n0", "rouge", "noir", "pair", "passe", "d1", "col2"]:
+		var s := 0.0; for n in 37: s += Cartes.paye(k, n)
+		if absf(s - 36.0) > 0.01: ok = false
+		var u := Cartes.centre(k); if Cartes.case_en(u.x, u.y) != k: ok = false; print("case ", k, " ", Cartes.case_en(u.x, u.y))
+	v(ok, "la roulette : chaque case paie juste, et on clique au bon endroit")
+	# y aller
+	Campagne.C.argent = 20000.0; jv.V.propre = 5000.0; jv.vie.dens = 0.0; var pl := jv.place_de("casino"); jv.poser(pl[0], pl[1]); await att(0.3); v(await faire("casino"), "la porte du casino"); await att(0.6); v(jv.piece is Casino and jv.piece.jeux.size() == 35, "la salle : trente machines et cinq tables")
+	var S: Casino = jv.piece; var N := jv.jetons; jv.j.poser(S.o + S.pts.caisse, PI / 2); await att(0.3); v(await faire("caisse") and jv.menu.id == "caisse_casino", "la caisse"); N.acheter(10000.0, false); N.acheter(2000.0, true); v(N.C().jetons == 12000.0 and Campagne.C.argent == 10000.0 and jv.V.propre == 3000.0, "des jetons, en liquide et par la banque"); v(N.lavable() == 2000.0, "rien n’est lavé tant qu’on n’a pas joué"); jv.fermer()
+	# les quinze machines
+	var bons := 0; for z in S.jeux.size():
+		if S.jeux[z].t != "sous" or S.jeux[z].pris or z > 17: continue
+		N.asseoir(z); await att(0.1); var av: float = N.C().jetons; N.mise = 10.0; N.lancer(); var g := 0
+		while N.bandit.occupe and g < 3000: g += 1; await get_tree().process_frame
+		if not N.bandit.occupe and N.C().joue >= 10.0: bons += 1
+		else: print("machine bloquée : ", S.jeux[z].k)
+		jv.fermer(); await att(0.1)
+	v(bons >= 10, "%d machines différentes jouées jusqu’au bout" % bons)
+	for k in Machines.M:   # et le bonus de chacune
+		var X := {}; for z in 6000: X = Bandit.prevoir(k); if X.B: break
+		var b := Bandit.new(k); add_child(b); b.vite = 60.0; b.jouer(X, 10.0); var g := 0
+		while b.occupe and g < 6000: g += 1; await get_tree().process_frame
+		if b.occupe or X.B.is_empty() or absf(b.gain - X.x * 10.0) > 0.1: ok = false; print("bonus : ", k, " ", b.occupe, " ", X.B.size(), " ", b.gain, " ", X.x * 10)
+		b.queue_free()
+	v(ok, "les quinze bonus se jouent jusqu’au bout, et paient ce qui est annoncé")
+	# blackjack
+	var i := S.jeux.find_custom(func(J): return J.t == "bj"); N.C().jetons = 10000.0; N.asseoir(i); await att(0.3); v(jv.menu.id == "casino_jeu" and jv.j.cloue, "assis au blackjack"); N.mise = 100.0; ok = true
+	for z in 12:
+		var av: float = N.C().jetons; N.distribuer(); var g := 0; while N.phase != "mise" and g < 900:
+			g += 1; if N.phase == "joue": N.jouer_bj("separer" if Cartes.bj_paire(N.B) else ("doubler" if Cartes.points(Cartes.bj_main(N.B).c) in [9, 10, 11] and Cartes.bj_double(N.B) else ("carte" if Cartes.points(Cartes.bj_main(N.B).c) < 15 else "rester")))
+			await get_tree().process_frame
+		var mi := 0.0; for q in N.B.mains: mi += q.mise
+		if g >= 900 or absf(N.C().jetons - (av - mi + N.B.rend)) > 0.1: ok = false; print("main ", z, " ", N.phase, " ", av, " ", N.C().jetons, " ", mi, " ", N.B.rend)
+	v(ok, "douze mains de blackjack, au jeton près"); jv.fermer(); await att(0.2); v(N.D.is_empty() and not jv.j.cloue, "on se lève")
+	# roulette
+	i = S.jeux.find_custom(func(J): return J.t == "rou"); N.asseoir(i); await att(0.2); N.C().jetons = 1000.0; N.mise = 100.0; N.poser("rouge"); N.poser("n17"); N.poser("n17"); N.enlever("n17"); N.poser("n7"); v(N.C().jetons == 800.0 and N.total_mise() == 200.0, "des jetons sur le tapis"); N.lancer_bille(7); v(await fin(func(): return N.phase == "mise", 900) and N.C().jetons == 800.0 + 3600.0 + 200.0, "le 7 rouge : %s" % Campagne.eur(N.C().jetons)); var bi: Vector3 = N.tapis.bille.global_position; var cy: Node3D = N.D.cyl
+	var lo: Vector3 = cy.global_transform.affine_inverse() * bi; v(absf(angle_difference(atan2(lo.x, -lo.z), Cartes.CYLINDRE.find(7) * TAU / 37.0)) < 0.06, "la bille est dans la case du 7"); N.poser("noir"); jv.fermer(); await att(0.2); v(N.C().jetons == 4600.0, "ce qui n’a pas été joué revient en se levant")
+	# poker
+	i = S.jeux.find_custom(func(J): return J.t == "pok"); N.asseoir(i); await att(0.2); N.cave(20.0); v(N.C().jetons == 3600.0 and N.tp.size() == 5, "une cave de mille"); var mains := 0; ok = true
+	for z in 4:
+		var g := 0; while N.phase != "fini" and g < 3000:
+			g += 1; if N.phase == "toi": N.jouer_poker(["suivre", "suivre", "relancer", "suivre", "coucher"][randi() % 5])
+			await get_tree().process_frame
+		if g >= 3000: ok = false; print("poker ", N.phase, " ", N.P.tour, " ", N.P.rue); break
+		mains += 1; if N.tp[0] < 20: break
+		N.donner(); await get_tree().process_frame
+	v(ok and mains >= 1, "%d mains de poker" % mains); var dv: float = N.P.J[0].tapis if not N.P.fini else N.tp[0]; jv.fermer(); await att(0.2); v(absf(N.C().jetons - 3600.0 - dv) < 0.1, "on se lève avec ce qui reste devant soi (%d)" % dv)
+	# laver, boire, la roue
+	var pr: float = jv.V.propre; var la := N.lavable(); var x := N.rendre("propre"); v(x > 0 and absf(x - la) < 0.1 and absf(jv.V.propre - pr - x) < 0.1, "%s ressortent propres" % Campagne.eur(x)); N.C().jetons = 200000.0; N.C().joue = 200000.0; N.C().pur = 0.0; v(N.lavable() <= Jetons.LIMITE, "pas plus que la limite du jour"); var fi: float = jv.V.fisc; N.rendre("force"); v(jv.V.fisc > fi, "au-delà, le fisc le voit")
+	v(N.boire(1) and jv.sorties.ivre >= 1.0, "un verre au bar"); jv.j.poser(S.o + S.pts.roue, PI); await att(0.3); v(await faire("roue"), "la roue du jour"); await att(2.2); v(N.roue_t < 0 and int(N.C().roue) == int(jv.V.jour) and not jv.j.cloue, "elle s’est arrêtée sur : %s" % str(Jetons.ROUE[N._lot][0])); N._lot = 12; var ga: int = jv.V.garage.size(); N._donner_lot(); v(jv.V.garage.size() == ga + 1 and Auto.CAT.has(jv.V.garage[-1].m), "et la voiture, un jour")
+	# braquer
+	Campagne.C.argent = 0.0; jv.V.sante = 100.0; jv.j.poser(S.o + S.pts.caisse, PI / 2); jv.ouvrir("caisse_casino"); N.braquer(); v(await fin(func(): return N.vol < 0, 900) and Campagne.C.argent > 5000.0 and jv.vie.etoiles == 4, "le coffre du casino : %s, quatre étoiles" % Campagne.eur(Campagne.C.argent)); N.quitter(); await att(0.4); v(jv.piece == null and N.interdit(), "dehors, et interdit trois jours")
 func _marche() -> void:
 	print("ville : ", jv.ville.quartier(jv.j.position.x, jv.j.position.z)); v(jv.actions().any(func(a): return a.id == "planque"), "on sort devant la porte de la planque")
 	var p = jv.j.position; jv.j.lacet += PI / 2; jv.j.bouge = Vector2(0, 1); await att(1.2); v(jv.j.position.distance_to(p) > 1.5, "marcher (%.1f m)" % jv.j.position.distance_to(p)); jv.j.bouge = Vector2.ZERO
@@ -957,6 +1030,29 @@ func _vue(n: String) -> void:
 				var k: String = {"joint": "herbe", "coke": "cocaine", "rose": "ecstasy", "goulot": "whisky"}[n]; for q in jv.conso.poche(): if q[0] == k: jv.conso.prendre(q)
 				if n in ["joint", "goulot"]: jv.j.recul = 1.6; jv.j.cap = jv.j.lacet + PI * 0.8; jv.j.cloue = true; await att(1.5 if n == "goulot" else 1.75)
 				else: Conso.E[k] = 90.0; await att(3.0)
+		"cas_slot", "cas_zeus", "cas_gains", "cas_grand", "cas_bj", "cas_rl", "cas_bille", "cas_pk", "cas_caisse", "cas_zinc", "cas_jour":
+			var N := jv.jetons; Campagne.C.argent = 38400.0; N._entree(); await att(0.6); var S: Casino = jv.piece; N.C().jetons = 12850.0; N.C().joue = 9000.0; N.C().total = 21400.0; N.C().top = 4200.0; N.mise = 100.0
+			var va := func(t: String, k := "") -> void: for z in S.jeux.size(): if S.jeux[z].t == t and (k == "" or S.jeux[z].k == k) and not S.jeux[z].pris: N.asseoir(z); break
+			match n:
+				"cas_slot", "cas_zeus", "cas_gains", "cas_grand":
+					var kk: String = {"cas_slot": "viking", "cas_zeus": "zeus", "cas_gains": "pharaon", "cas_grand": "dragons"}[n]; for z in S.jeux: if z.k == kk: z.pris = false
+					va.call("sous", kk); await att(0.5); var X := {}
+					if n == "cas_gains": N.bandit.regles = true
+					elif n == "cas_grand": X = {"T": {"etapes": [{"g": N.bandit.g, "v": {}, "mm": {}, "gains": [], "x": 0.0, "m": 1.0}], "x": 0.0, "m": 1.0, "bonus": false}, "B": [], "x": 84.0}; N.bandit.jouer(X, 100.0); await att(2.6)
+					else:
+						for z in 4000: X = Bandit.prevoir(kk); if X.T.etapes[0].gains.size() >= 2 and not X.B: break
+						N.bandit.jouer(X, 100.0); while N.bandit.clair.is_empty(): await get_tree().process_frame
+						await att(0.25)
+				"cas_bj": va.call("bj"); await att(0.5); N.sabot = Cartes.paquet(6); N.sabot.append_array([5, 21, 9, 47]); N.distribuer(); await att(2.4)
+				"cas_rl": va.call("rou"); await att(0.5); N.sorties = [17, 0, 32, 5, 11, 26]; for q in ["n17", "n8", "rouge", "d1", "n32", "col2"]: N.poser(q)
+				"cas_bille": va.call("rou"); await att(0.5); N.poser("n17"); N.poser("rouge"); N.lancer_bille(17); await att(5.7)
+				"cas_pk":
+					va.call("pok"); await att(0.4); N.cave(200.0); for z in 400: if N.phase == "toi" and N.P.rue >= 1: break
+					else: await att(0.1); if N.phase == "toi": N.jouer_poker("suivre")
+					await att(0.6)
+				"cas_caisse": jv.j.poser(S.o + S.pts.caisse, PI / 2); jv.j.lacet = PI / 2; jv.ouvrir("caisse_casino")
+				"cas_zinc": jv.j.poser(S.o + S.pts.bar + Vector3(0.8, 0, 0.6), 0); jv.j.lacet = 0; jv.ouvrir("bar_casino")
+				"cas_jour": N.tourner_roue(); await att(2.5)
 		"createur", "createur2": Reglages.v.moi = "Male_Adult_10|#12.1.3.4.7.6" if n == "createur" else "Female_Adult_04|#8.11.0.6.4.4"; jv.ouvrir("miroir"); await att(0.4); if n == "createur2": (jv.menu.racine.get_child(0) as Createur)._vers = 1.0; await att(1.2)
 		"allures":
 			jv.poser(jv.place_de("bijouterie")[0] + Vector3(0, 0, 3), jv.place_de("bijouterie")[1]); await att(0.5); var B := Basis(Vector3.UP, jv.j.lacet); var k := 0

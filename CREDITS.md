@@ -38,7 +38,7 @@ Modèles repris de Sketchfab (allégés, textures réduites) :
 | Saiga-9 (arme : rwroclav, bras : DJMaesen) | [FPS Saiga animations](https://sketchfab.com/models/8c911e4dbe9145dfaf7b269bb351f6b4) | Cransh | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Saiga-9, course | [FPS Arms saiga animations remake](https://sketchfab.com/models/74e30b71e4a049b2a82b9d18f58e623c) | Cransh | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Carabine à lunette (fusil : Oleg Anufriev « Naches », bras : DJMaesen) | [FPS animations sniper rifle](https://sketchfab.com/models/c15ae8393d824f5b929e3f69691cdd31) | Cransh | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
-| Walther P38 | [Service Pistol](https://polyhaven.com/a/service_pistol) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
+| Walther P38 | [Service Pistol](https://polyhaven.com/a/service_pistol) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | Voiture ou moto | [Peugeot 205 GTI](https://sketchfab.com/3d-models/peugeot-205-gti-53f6d81a51c84a9598b2853bb8ab5456) | victor.r.art | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Voiture ou moto | [VEHICLE - PEUGEOT 206](https://sketchfab.com/3d-models/vehicle-peugeot-206-f342081c28304bf9a7c3322defc33e95) | Thcyrax | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Voiture ou moto | [Nouvelle Peugeot 208 - lowpoly](https://sketchfab.com/3d-models/nouvelle-peugeot-208-lowpoly-3d4a1578573645de9a2915e93b7edcf7) | Gruny | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
@@ -128,72 +128,72 @@ Modèles repris de Sketchfab (allégés, textures réduites) :
 | Campagne | [VW Bus 1971](https://sketchfab.com/3d-models/vw-bus-1971-4e19f98e9e804a309ddd81e8b235ab88) | Batuhan13 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Campagne | [Low Poly Cargo Ship](https://sketchfab.com/3d-models/low-poly-cargo-ship-4c22cbaf01c1427f8ab60b3a07b1b32c) | Javier_Fernandez | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Campagne | [LOW POLY - DERELICT FACTORY](https://sketchfab.com/3d-models/low-poly-derelict-factory-4e033f90eaaa4e68931af60f0309f537) | Colin.Greenall | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [Sofa 01](https://polyhaven.com/a/Sofa_01) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [sofa 02](https://polyhaven.com/a/sofa_02) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [sofa 03](https://polyhaven.com/a/sofa_03) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [ArmChair 01](https://polyhaven.com/a/ArmChair_01) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [modern arm chair 01](https://polyhaven.com/a/modern_arm_chair_01) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [mid century lounge chair](https://polyhaven.com/a/mid_century_lounge_chair) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [CoffeeTable 01](https://polyhaven.com/a/CoffeeTable_01) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [modern coffee table 01](https://polyhaven.com/a/modern_coffee_table_01) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [WoodenTable 01](https://polyhaven.com/a/WoodenTable_01) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [WoodenTable 03](https://polyhaven.com/a/WoodenTable_03) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [dining table](https://polyhaven.com/a/dining_table) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [dining chair 02](https://polyhaven.com/a/dining_chair_02) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [GothicBed 01](https://polyhaven.com/a/GothicBed_01) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [ClassicNightstand 01](https://polyhaven.com/a/ClassicNightstand_01) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [painted wooden nightstand](https://polyhaven.com/a/painted_wooden_nightstand) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [GothicCabinet 01](https://polyhaven.com/a/GothicCabinet_01) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [GothicCommode 01](https://polyhaven.com/a/GothicCommode_01) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [vintage cabinet 01](https://polyhaven.com/a/vintage_cabinet_01) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [modern wooden cabinet](https://polyhaven.com/a/modern_wooden_cabinet) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [chinese cabinet](https://polyhaven.com/a/chinese_cabinet) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [drawer cabinet](https://polyhaven.com/a/drawer_cabinet) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [wooden bookshelf worn](https://polyhaven.com/a/wooden_bookshelf_worn) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [Shelf 01](https://polyhaven.com/a/Shelf_01) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [wooden display shelves 01](https://polyhaven.com/a/wooden_display_shelves_01) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [metal office desk](https://polyhaven.com/a/metal_office_desk) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [Television 01](https://polyhaven.com/a/Television_01) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [television 02](https://polyhaven.com/a/television_02) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [classic laptop](https://polyhaven.com/a/classic_laptop) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [boombox](https://polyhaven.com/a/boombox) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [Camera 01](https://polyhaven.com/a/Camera_01) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [desk lamp arm 01](https://polyhaven.com/a/desk_lamp_arm_01) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [Chandelier 01](https://polyhaven.com/a/Chandelier_01) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [modern ceiling lamp 01](https://polyhaven.com/a/modern_ceiling_lamp_01) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [ornate mirror 01](https://polyhaven.com/a/ornate_mirror_01) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [fancy picture frame 01](https://polyhaven.com/a/fancy_picture_frame_01) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [hanging picture frame 01](https://polyhaven.com/a/hanging_picture_frame_01) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [potted plant 04](https://polyhaven.com/a/potted_plant_04) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [vintage grandfather clock 01](https://polyhaven.com/a/vintage_grandfather_clock_01) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [electric stove](https://polyhaven.com/a/electric_stove) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [vintage microwave](https://polyhaven.com/a/vintage_microwave) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [cardboard box 01](https://polyhaven.com/a/cardboard_box_01) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [wooden crate 01](https://polyhaven.com/a/wooden_crate_01) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [barrel 03](https://polyhaven.com/a/barrel_03) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [hand truck](https://polyhaven.com/a/hand_truck) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [marble bust 01](https://polyhaven.com/a/marble_bust_01) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [ceramic vase 01](https://polyhaven.com/a/ceramic_vase_01) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [fire hydrant](https://polyhaven.com/a/fire_hydrant) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [metal trash can](https://polyhaven.com/a/metal_trash_can) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [concrete road barrier](https://polyhaven.com/a/concrete_road_barrier) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [large iron gate](https://polyhaven.com/a/large_iron_gate) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [covered car](https://polyhaven.com/a/covered_car) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [wooden picnic table](https://polyhaven.com/a/wooden_picnic_table) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [treasure chest](https://polyhaven.com/a/treasure_chest) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [side table 01](https://polyhaven.com/a/side_table_01) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [gaming console](https://polyhaven.com/a/gaming_console) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [standing picture frame 01](https://polyhaven.com/a/standing_picture_frame_01) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [vintage day bed](https://polyhaven.com/a/vintage_day_bed) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [throw pillows 01](https://polyhaven.com/a/throw_pillows_01) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [painted wooden bench](https://polyhaven.com/a/painted_wooden_bench) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [tool cart](https://polyhaven.com/a/tool_cart) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [metal tool chest](https://polyhaven.com/a/metal_tool_chest) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [old tyre](https://polyhaven.com/a/old_tyre) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [ladder sectioned 01](https://polyhaven.com/a/ladder_sectioned_01) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [horse statue 01](https://polyhaven.com/a/horse_statue_01) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [brass vase 01](https://polyhaven.com/a/brass_vase_01) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
-| Meuble | [planter box 01](https://polyhaven.com/a/planter_box_01) | Poly Haven | [CC0](https://creativecommons.org/licenses/by/4.0/) |
+| Meuble | [Sofa 01](https://polyhaven.com/a/Sofa_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [sofa 02](https://polyhaven.com/a/sofa_02) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [sofa 03](https://polyhaven.com/a/sofa_03) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [ArmChair 01](https://polyhaven.com/a/ArmChair_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [modern arm chair 01](https://polyhaven.com/a/modern_arm_chair_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [mid century lounge chair](https://polyhaven.com/a/mid_century_lounge_chair) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [CoffeeTable 01](https://polyhaven.com/a/CoffeeTable_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [modern coffee table 01](https://polyhaven.com/a/modern_coffee_table_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [WoodenTable 01](https://polyhaven.com/a/WoodenTable_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [WoodenTable 03](https://polyhaven.com/a/WoodenTable_03) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [dining table](https://polyhaven.com/a/dining_table) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [dining chair 02](https://polyhaven.com/a/dining_chair_02) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [GothicBed 01](https://polyhaven.com/a/GothicBed_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [ClassicNightstand 01](https://polyhaven.com/a/ClassicNightstand_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [painted wooden nightstand](https://polyhaven.com/a/painted_wooden_nightstand) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [GothicCabinet 01](https://polyhaven.com/a/GothicCabinet_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [GothicCommode 01](https://polyhaven.com/a/GothicCommode_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [vintage cabinet 01](https://polyhaven.com/a/vintage_cabinet_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [modern wooden cabinet](https://polyhaven.com/a/modern_wooden_cabinet) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [chinese cabinet](https://polyhaven.com/a/chinese_cabinet) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [drawer cabinet](https://polyhaven.com/a/drawer_cabinet) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [wooden bookshelf worn](https://polyhaven.com/a/wooden_bookshelf_worn) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [Shelf 01](https://polyhaven.com/a/Shelf_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [wooden display shelves 01](https://polyhaven.com/a/wooden_display_shelves_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [metal office desk](https://polyhaven.com/a/metal_office_desk) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [Television 01](https://polyhaven.com/a/Television_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [television 02](https://polyhaven.com/a/television_02) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [classic laptop](https://polyhaven.com/a/classic_laptop) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [boombox](https://polyhaven.com/a/boombox) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [Camera 01](https://polyhaven.com/a/Camera_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [desk lamp arm 01](https://polyhaven.com/a/desk_lamp_arm_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [Chandelier 01](https://polyhaven.com/a/Chandelier_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [modern ceiling lamp 01](https://polyhaven.com/a/modern_ceiling_lamp_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [ornate mirror 01](https://polyhaven.com/a/ornate_mirror_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [fancy picture frame 01](https://polyhaven.com/a/fancy_picture_frame_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [hanging picture frame 01](https://polyhaven.com/a/hanging_picture_frame_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [potted plant 04](https://polyhaven.com/a/potted_plant_04) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [vintage grandfather clock 01](https://polyhaven.com/a/vintage_grandfather_clock_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [electric stove](https://polyhaven.com/a/electric_stove) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [vintage microwave](https://polyhaven.com/a/vintage_microwave) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [cardboard box 01](https://polyhaven.com/a/cardboard_box_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [wooden crate 01](https://polyhaven.com/a/wooden_crate_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [barrel 03](https://polyhaven.com/a/barrel_03) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [hand truck](https://polyhaven.com/a/hand_truck) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [marble bust 01](https://polyhaven.com/a/marble_bust_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [ceramic vase 01](https://polyhaven.com/a/ceramic_vase_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [fire hydrant](https://polyhaven.com/a/fire_hydrant) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [metal trash can](https://polyhaven.com/a/metal_trash_can) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [concrete road barrier](https://polyhaven.com/a/concrete_road_barrier) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [large iron gate](https://polyhaven.com/a/large_iron_gate) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [covered car](https://polyhaven.com/a/covered_car) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [wooden picnic table](https://polyhaven.com/a/wooden_picnic_table) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [treasure chest](https://polyhaven.com/a/treasure_chest) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [side table 01](https://polyhaven.com/a/side_table_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [gaming console](https://polyhaven.com/a/gaming_console) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [standing picture frame 01](https://polyhaven.com/a/standing_picture_frame_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [vintage day bed](https://polyhaven.com/a/vintage_day_bed) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [throw pillows 01](https://polyhaven.com/a/throw_pillows_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [painted wooden bench](https://polyhaven.com/a/painted_wooden_bench) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [tool cart](https://polyhaven.com/a/tool_cart) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [metal tool chest](https://polyhaven.com/a/metal_tool_chest) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [old tyre](https://polyhaven.com/a/old_tyre) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [ladder sectioned 01](https://polyhaven.com/a/ladder_sectioned_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [horse statue 01](https://polyhaven.com/a/horse_statue_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [brass vase 01](https://polyhaven.com/a/brass_vase_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Meuble | [planter box 01](https://polyhaven.com/a/planter_box_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | Meuble | [Wooden Bookcases with Books](https://sketchfab.com/3d-models/wooden-bookcases-with-books-d0618ac16b2a4a87b9b6c7d5e6765626) | Matthew Collings | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Meuble | [Bathroom Furniture Set - Game Ready](https://sketchfab.com/3d-models/bathroom-furniture-set-game-ready-0aabe78df5be407ea48e7ed70afd16a0) | Melon Polygons | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 

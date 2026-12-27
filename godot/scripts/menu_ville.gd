@@ -8,8 +8,12 @@ var id := ""
 var arg = null
 var mot := ""
 var fermable := true
-func _init(v: JeuVille) -> void: jv = v; layer = 5; process_mode = PROCESS_MODE_ALWAYS; pg = PagesGarage.new(self)
+func _init(v: JeuVille) -> void: jv = v; layer = 5; process_mode = PROCESS_MODE_ALWAYS; pg = PagesGarage.new(self); pc = PagesCasino.new(self)
 var pg: PagesGarage
+var pc: PagesCasino
+func _caisse_casino() -> void: pc.caisse()
+func _bar_casino() -> void: pc.bar()
+func _casino_jeu() -> void: pc.jeu()
 func _ready() -> void: Hud.polices(); add_child(racine); racine.mouse_filter = Control.MOUSE_FILTER_IGNORE; racine.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); racine.theme = th; Menus.styles(th)
 func fermer() -> void:
 	id = ""; mot = ""; _mob = "-"; fermable = true; _vider()

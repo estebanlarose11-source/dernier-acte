@@ -15,3 +15,7 @@ for f in glob.glob('godot/assets/armes/*.webp')+glob.glob('godot/assets/decor/*.
     s=open(q).read()
     if 'compress/mode=0' in s and not f.endswith(('_lum.webp','_dir.webp')): open(q,'w').write(s.replace('compress/mode=0','compress/mode=2').replace('mipmaps/generate=false','mipmaps/generate=true') if '/autos/' in f else s.replace('compress/mode=0','compress/mode=2')); n+=1
 print(n,'images de modèles compressées')
+# le casino : compressé en haute qualité (dégradés des symboles), avec des tailles réduites pour les écrans vus de loin
+for f in glob.glob('godot/assets/casino/*.webp'):
+    q=f+'.import'
+    if os.path.exists(q): s=open(q).read(); open(q,'w').write(s.replace('compress/mode=0','compress/mode=2').replace('compress/high_quality=false','compress/high_quality=true').replace('mipmaps/generate=false','mipmaps/generate=true'))
