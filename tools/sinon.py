@@ -1,5 +1,6 @@
 # repère les « else » qui se rattachent au mauvais « if » : une ligne « if a: … if b: … » suivie d'un else au même niveau (GDScript le donne au dernier if)
 import re, glob, sys
+import os; os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))   # marche d'où qu'on le lance
 n = 0
 for f in glob.glob('godot/scripts/*.gd') + glob.glob('godot/outils/*.gd'):
     L = open(f).read().split('\n')

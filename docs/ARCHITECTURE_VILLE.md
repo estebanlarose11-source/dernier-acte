@@ -15,6 +15,12 @@ Les règles (`empire.gd`, `progression.gd`, `taule.gd`, `casse.gd`, `braquage.gd
 | `jeu_ville.gd` | ce que le joueur fait dans la ville |
 | `vie.gd` | circulation, passants, police |
 | `salle.gd` | restos, café, barbier, salle de sport (base `piece.gd`) ; miroirs `_glace` : une seconde caméra, éteinte quand on ne voit pas la glace |
+| `magasin.gd` | bars, pharmacies, supérettes (base `salle.gd`) : rayons, comptoir, alarme, rayon vidé partagé avec le gang (`V.rayons`) |
+| `hangar.gd` | intérieur des hangars, appelé par `maison.gd` ; le métier vient du numéro du bâtiment |
+| `geole.gd` | la prison vue de dehors, posée dans la campagne (`D.sites.prison`), sa route, ses projecteurs |
+| `signaux.gd` | ce qui se voit de loin : `V.scenes` (police, incendie), partagé avec le gang ; `Empire.V().scene` est posé au retour d’un braquage bruyant |
+| `avance.gd` | lit et dessine d’avance voitures et personnages pendant le chargement de la ville |
+| `cadre.gd` | cadres et jauges communs aux écrans de la ville et des braquages |
 | `places.gd` | décor du port, de la fourrière, du basket et du skatepark |
 | `sorties.gd` | règles : repas, coupe, sport, basket, conteneurs, cargo, fourrière ; gens à poste fixe (`poste` dans `vie.gens`) |
 | `immo.gd` | règles des logements (achat, crédit, huissier, rôles, cache, voisins, perquisition) ; état `V().biens`, commun au gang ; `placer` choisit le bâtiment libre le plus proche de l’îlot |

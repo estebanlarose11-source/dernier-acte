@@ -52,6 +52,7 @@ func _batir() -> void:
 	for i in 4: b(Vector3(14.0, 0.5, Z + 6.0 + i * 2.2), Vector3(0.5, 1.0, 0.5), mat("beton", Color(0.7, 0.7, 0.68), 0.4), true)
 	pose("van", Vector3(20, 0.05, Z + 12), 0.1); pose("covered_car", Vector3(-21.6, 0.05, Z + 21), 0.02); pose("covered_car", Vector3(-13.2, 0.05, Z + 21), 0.05); for i in 2: pose("painted_wooden_bench", Vector3(-12.5, 0.05, Z + 5.0 + i * 2.6), -PI / 2, 1.2)
 	cyl(Vector3(9.2, 1.0, Z + 24.0), 0.09, 2.0, fer); b(Vector3(6.0, 1.1, Z + 24.0), Vector3(6.6, 0.12, 0.08), mat("danger", Color.WHITE, 1.0)); b(Vector3(10.6, 1.3, Z + 23.0), Vector3(1.8, 2.6, 1.8), bleu, true); b(Vector3(10.6, 1.7, Z + 23.0), Vector3(1.86, 0.9, 1.5), mat("", Color(0.10, 0.15, 0.18), 1, 0.08, 0.5))
+	for x: float in [-22.0, 2.0, 22.0]: cyl(Vector3(x, 3.0, Z + 24.8), 0.07, 6.0, fer); b(Vector3(x, 6.0, Z + 24.3), Vector3(0.28, 0.10, 1.1), fer); b(Vector3(x, 5.94, Z + 24.0), Vector3(0.22, 0.04, 0.5), lum(Color(1.0, 0.82, 0.55), 2.5)); lampe(Vector3(x, 5.4, Z + 23.5), Color(1.0, 0.80, 0.52), 3.2, 17.0)
 	# les bâtiments de détention : une grande nef et deux ailes
 	for q in [[Vector3(0, 0, -10), Vector3(78, 14, 15)], [Vector3(-27, 0, -34), Vector3(15, 14, 34)], [Vector3(27, 0, -34), Vector3(15, 14, 34)], [Vector3(0, 0, 14), Vector3(13, 10.5, 34)]]:
 		var c: Vector3 = q[0]; var s: Vector3 = q[1]; b(c + Vector3(0, s.y / 2, 0), s, br, true); b(c + Vector3(0, s.y + 0.2, 0), s * Vector3(1, 0, 1) + Vector3(0.9, 0.4, 0.9), bet); b(c + Vector3(0, 0.6, 0), s * Vector3(1, 0, 1) + Vector3(0.16, 1.2, 0.16), bet); var nt := int(maxf(s.x, s.z) / 9.0)

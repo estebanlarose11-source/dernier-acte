@@ -25,7 +25,7 @@ func _ready() -> void:
 			elif quoi in ["neon", "velvet", "techno"]: P = Club.new(quoi)
 			elif quoi.begins_with("b_"): P = _bien(quoi, nuit)
 			elif Acces.BOITES.has(quoi): P = Locaux.new({"id": 412, "m": "x", "genre": "bureau", "nom": quoi, "boite": quoi}, nuit)
-			else: P = Maison.new({"id": 412, "m": "x", "genre": quoi.get_slice("-", 0), "nom": quoi}.merged({"sorte": quoi.get_slice("-", 1)} if quoi.begins_with("entrepot-") else {}), nuit)
+			else: P = Maison.new({"id": int(quoi.get_slice("-", 1)) if quoi.count("-") and not quoi.begins_with("entrepot-") else 412, "m": "x", "genre": quoi.get_slice("-", 0), "nom": quoi}.merged({"sorte": quoi.get_slice("-", 1)} if quoi.begins_with("entrepot-") else {}), nuit)
 			add_child(P)
 		if P is Prison: P.soleil.light_energy = 2.4 if v[3] > 20 else 0.0; P.env.ambient_light_energy = 0.9 if v[3] > 20 else 0.42; for i in 40: P.porte(i, true, 5.0)
 		W.environment = P.env; c.position = P.o + Vector3(v[1], v[2], v[3]); c.rotation = Vector3(v[5], v[4], 0)

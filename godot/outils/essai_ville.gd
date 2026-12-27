@@ -38,7 +38,7 @@ func _ready() -> void:
 	else: await _essai()
 	get_tree().quit(1 if rate else 0)
 func _essai() -> void:
-	for q in [["rue", _marche], ["police", _police], ["prison", _prison], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars]]:
+	for q in [["rue", _marche], ["police", _police], ["prison", _prison], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans]]:
 		if part in ["", q[0]]: seed(5); await neuf({"ou": "planque", "V": {"heure": 15.0}}); await q[1].call()
 	print("BILAN ville : %d bons, %d ratés" % [bon, rate])
 func _marche() -> void:
@@ -129,6 +129,23 @@ func _hangars() -> void:
 	var sc: Dictionary = jv.V.scenes.filter(func(s): return s.k == "braquage")[0]; jv.poser(Vector3(sc.x + 12.0, 0, sc.z + 6.0), 0); await fin(func(): return si.actifs.values().any(func(a): return a.autos.size() > 5), 300); v(si.actifs.values().any(func(a): return a.autos.size() > 5), "de près : voitures, ruban et agents"); jv.vie.calmer(); jv.armes.prendre(0); await att(0.3); v(jv.vie.etoiles >= 2, "une arme devant le cordon"); jv.armes.ranger(); jv.vie.calmer()
 	jv.V.feu = 1e9; jv.V.jour += 1; await att(1.6); v(si.actifs.is_empty() and jv.V.scenes.is_empty(), "le lendemain, tout est parti")
 	jv.aller_en_prison(1); await att(0.2); Campagne.C.argent = 90000.0; jv.liberer(true); await att(0.2); v(jv.piece == null and jv.j.position.distance_to(G.porte().porte) < 4.0, "libéré devant la prison")
+func _plans() -> void:   # chaque plan de maison : un lit par dormeur, toutes les cachettes accessibles depuis la porte
+	jv.set_process(false); var ps := PhysicsShapeQueryParameters3D.new(); var sh := CapsuleShape3D.new(); sh.radius = 0.24; sh.height = 1.5; ps.shape = sh; ps.collision_mask = 1
+	for ge in Maison.PROG:
+		var vus := {}; var id := 0; var rat := []; var nb := 0
+		while (vus.size() < Maison.PROG[ge].size() or vus.values().min() < 3) and id < 400:
+			id += 1; var k: int = absi(hash("plan-%d" % id)) % Maison.PROG[ge].size(); if vus.get(k, 0) >= 3: continue
+			vus[k] = vus.get(k, 0) + 1; var M := Maison.new({"id": id, "m": "essai", "genre": ge}, 0.5); jv.add_child(M); await get_tree().physics_frame; await get_tree().physics_frame
+			if M.lits.size() < Maison.PROG[ge][k].reduce(func(a, c): return a + c.filter(func(z): return z in ["chambre", "maitre", "enfant"]).size(), 0): rat.append("plan %d id %d : %d lits %s" % [k, id, M.lits.size(), M.butins.map(func(q): return q.n)])
+			var sp := M.get_world_3d().direct_space_state; var d0 := Vector2i(0, int((M.entree.z - 0.3) / 0.25)); var A := {d0: 1}; var F := [d0]
+			while F:
+				var c: Vector2i = F.pop_back()
+				for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+					var z: Vector2i = c + d; if A.has(z) or absf(z.x * 0.25) > M.W / 2 or absf(z.y * 0.25) > M.P / 2: continue
+					ps.transform = Transform3D(Basis.IDENTITY, M.o + Vector3(z.x * 0.25, 0.95, z.y * 0.25)); if sp.intersect_shape(ps, 1).is_empty(): A[z] = 1; F.append(z)
+			for q in M.butins: nb += 1; if not A.keys().any(func(z): return Vector2(z.x * 0.25 - q.p.x, z.y * 0.25 - q.p.z).length() < 1.45): rat.append("plan %d id %d : %s %s dans %.1f x %.1f" % [k, id, q.n, q.p, M.W, M.P])
+			M.free()
+		print("ville : ", ge, " ", vus, " manqués ", rat); v(vus.size() == Maison.PROG[ge].size() and rat.size() <= nb * 0.03, "%s : %d cachettes, %d hors de portée" % [ge, nb, rat.size()])
 func _magasins() -> void:
 	var V: Dictionary = jv.V; var o: Sorties = jv.sorties; jv.vie.calmer(); jv.vie.dens = 0.0; V.heure = 15.0; jv.ville.regler_heure(15.0); Campagne.C.argent = 3000.0; var K := {}; var pres := {}; var pl: Vector3 = jv.ville.lieux.planque.porte
 	for b in jv.ville.magasins: K[b.salle] = K.get(b.salle, 0) + 1; pres[b.salle] = minf(pres.get(b.salle, 1e9), b.porte.distance_to(pl))

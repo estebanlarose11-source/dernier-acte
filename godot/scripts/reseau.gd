@@ -106,6 +106,30 @@ var _progT := 0.0
 var mon_nom := ""
 func adresse() -> String: var a := adresses(); return a[0] if a else "?"
 
+# ───── à distance : la box ouvre elle-même le passage (UPnP), seulement quand l'hôte le demande, et le referme à la fin
+var loin := {"etat": "", "code": "", "mot": ""}      # "", "cherche", "ouvert", "rate"
+var _box: UPNP
+var _fil: Thread
+func ouvrir_loin() -> void:
+	if role != "hote" or loin.etat in ["cherche", "ouvert"]: return
+	loin = {"etat": "cherche", "code": "", "mot": "Je demande à ta box d’ouvrir le passage…"}; _finir_fil(); _fil = Thread.new(); _fil.start(_demander)
+func _demander() -> void:
+	var u := UPNP.new(); if u.discover(2500, 2, "InternetGatewayDevice") != UPNP.UPNP_RESULT_SUCCESS or u.get_gateway() == null or not u.get_gateway().is_valid_gateway(): _loin.call_deferred(null, "", "Ta box ne répond pas. Il faut activer « UPnP » dans ses réglages."); return
+	var ip := u.query_external_address(); if not joignable(ip): _loin.call_deferred(null, "", "Ta box partage son adresse avec d’autres clients : on ne peut pas te joindre d’ailleurs. Essaie chez un ami."); return
+	if u.add_port_mapping(PORT, PORT, "Dernier Acte", "UDP", 0) != UPNP.UPNP_RESULT_SUCCESS: _loin.call_deferred(null, "", "Ta box a refusé d’ouvrir le passage."); return
+	_loin.call_deferred(u, ip, "")
+func _loin(u: UPNP, ip: String, mot: String) -> void:
+	_finir_fil(); if role != "hote": _box = u; _refermer(); return
+	_box = u; loin = {"etat": "ouvert" if u else "rate", "code": coder(ip) if u else "", "mot": mot}
+func _finir_fil() -> void: if _fil and _fil.is_started(): _fil.wait_to_finish(); _fil = null
+func _refermer() -> void:
+	if _box: var u := _box; var t := Thread.new(); t.start(func(): u.delete_port_mapping(PORT, "UDP")); t.wait_to_finish()
+	_box = null; loin = {"etat": "", "code": "", "mot": ""}
+static func joignable(ip: String) -> bool:   # une vraie adresse, pas celle d'un réseau privé ou partagé par l'opérateur
+	var o := Array(ip.split(".")).map(func(z): return int(z)); if o.size() != 4 or o[0] in [0, 10, 127] or o[0] > 223: return false
+	return not (o[0] == 192 and o[1] == 168 or o[0] == 172 and o[1] >= 16 and o[1] < 32 or o[0] == 100 and o[1] >= 64 and o[1] < 128 or o[0] == 169 and o[1] == 254)
+func _exit_tree() -> void: _finir_fil(); _refermer()
+
 # ───── ouvrir, chercher, rejoindre, quitter
 func ouvrir(quoi := "suite") -> bool:   # quoi : quelle campagne du gang, voir Sauvegarde.ouvrir_gang
 	fermer(); _enet = ENetMultiplayerPeer.new()
@@ -122,9 +146,10 @@ func rejoindre(a: String) -> void:
 	if not "." in a:
 		a = decoder(a); if a == "": _rate("Ce code n’est pas bon. Vérifie-le chez l’hôte."); return
 	_enet = ENetMultiplayerPeer.new(); if _enet.create_client(a, PORT) != OK: _enet = null; _rate("Cette adresse n’est pas bonne."); return
-	multiplayer.multiplayer_peer = _enet; role = "invite"; _essai = 8.0
+	multiplayer.multiplayer_peer = _enet; role = "invite"; _essai = 8.0 if a.begins_with("192.168.") or a.begins_with("127.") else 15.0
 func _rate(why: String) -> void: fermer(); echec.emit(why)
 func fermer(why := "") -> void:
+	if loin.etat != "cherche": _refermer()
 	var r := role; gang.vider(); role = ""; moi_i = 0; Progression.recu = {}; couches = []; _brief = -1.0; amis = {}; voyage = []; bilan = {}; ou = {}; tirs = {}; _vise = {}; _essai = 0.0
 	if _enet: _enet.close(); _enet = null
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
@@ -347,7 +372,7 @@ func agir(s, n: String, a: Array = []) -> Variant:
 	elif n == "masquer": s.avec(q, func(): if s.masquable(): s.masquer(false))
 	else:
 		var r = s.avec(q, func(): return s.callv(n, a))
-		if n == "crier": aux_autres("voix", {"x": q.x, "y": q.y + 1.6, "z": q.z}, q.i); if r: amis[p].q.append(["info", {"txt": jeu.obeissent(r), "cl": ""}])
+		if n == "crier": aux_autres("voix", {"x": q.x, "y": q.y + 1.6, "z": q.z}, q.i); amis[p].q.append_array([["info", {"txt": jeu.obeissent(r), "cl": ""}]] if r else [])
 		elif n in ["fumiger", "brouiller"] and not r: amis[p].q.append(["non", null])
 	_vite = true
 func aux_autres(n: String, d: Variant, i: int) -> void:   # à tout le monde sauf au joueur n° i

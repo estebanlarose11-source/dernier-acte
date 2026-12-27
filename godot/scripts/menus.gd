@@ -144,9 +144,14 @@ func credits() -> void:
 	fermer(); ou = "credits"; _fond(0.96); var v := _colonne(110, 1500, 80, 40); _txt(v, "Crédits", 76, Hud.T1); var sc := ScrollContainer.new(); sc.size_flags_vertical = Control.SIZE_EXPAND_FILL; v.add_child(sc); var f := "res://data/credits.txt"; _txt(sc, FileAccess.get_file_as_string(f) if FileAccess.file_exists(f) else "", 21, Hud.T3, Color(Hud.IVOIRE, 0.9), 1460); var b := _bouton(v, "Retour", titre); b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN; _premier(b)
 
 # ───── pause
+func _loin(v: Node) -> void:   # inviter quelqu'un qui n'est pas sur la même box
+	var b := _bouton(v, "Inviter à distance, par Internet", Reseau.ouvrir_loin); var l := _txt(v, "", 22, Hud.T3, Hud.OR, 540); var t := Timer.new(); t.wait_time = 0.3; t.autostart = true; t.process_mode = Node.PROCESS_MODE_ALWAYS; v.add_child(t)
+	var f := func(): var q: Dictionary = Reseau.loin; b.disabled = q.etat in ["cherche", "ouvert"]; l.text = "Code à distance : %s" % q.code if q.etat == "ouvert" else q.mot; l.visible = l.text != ""
+	t.timeout.connect(f); f.call()
 func pause() -> void:
 	fermer(); ou = "pause"; _fond(0.8); var v := _colonne(110, 560, 190, 60); var cs: bool = jeu.s is Casse; _txt(v, "Entracte", 90, Hud.T1); _txt(v, ("Si tu pars maintenant, tu perds ce que tu portes." if jeu.S.masque else "Personne ne t’a vu : tu peux repartir sans risque.") if cs else "Partie enregistrée.", 24, Hud.T4, Hud.OR, 540); _vide(v, 24); _premier(_bouton(v, "Reprendre", func(): jeu.pause(false), 31)); _bouton(v, "Réglages", func(): reglages(pause)); _bouton(v, "Commandes", func(): commandes(pause))
 	if cs and not Reseau.a_plusieurs(): _bouton(v, "Abandonner et rentrer à la planque", func(): get_tree().paused = false; jeu.s.finir("arrete" if jeu.S.masque else "rate", "Tu as abandonné en plein casse." if jeu.S.masque else "Tu as préféré repartir."); jeu.rentrer(jeu.s.resultat()))
+	if Reseau.role == "hote" and Reseau.amis.size() < Reseau.INVITES: _loin(v)
 	if Reseau.actif(): racine.get_child(1).get_child(1).text = "La partie continue pendant que ce menu est ouvert."
 	elif jeu.s is Repaire: _bouton(v, "Ouvrir la partie à des amis", heberger)
 	if jeu.s is Repaire and Reseau.role != "invite": _bouton(v, "Finir la soirée", func(): jeu.pause(false); jeu.finir_soiree())

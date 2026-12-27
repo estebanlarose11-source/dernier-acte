@@ -61,6 +61,9 @@ func _telephone() -> void:
 	if Reseau.actif():
 		b = _boite(v); _txt(b, "Mes amis", 25, Hud.T2, Hud.OR)
 		if Reseau.role == "hote" and Reseau.amis.size() < Reseau.INVITES: _couple(b, "Le code pour te rejoindre", Reseau.code(), Hud.OR)
+		if Reseau.role == "hote" and Reseau.amis.size() < Reseau.INVITES:
+			if Reseau.loin.etat == "ouvert": _couple(b, "À distance, par Internet", Reseau.loin.code, Hud.OR)
+			else: _txt(b, Reseau.loin.mot if Reseau.loin.mot else "Un ami est chez lui ? Ta box peut ouvrir le passage.", 20, null, Color(Hud.IVOIRE, 0.8), L - 70); _b(_ligne(b), "Inviter à distance", Reseau.ouvrir_loin, Reseau.loin.etat != "cherche", 20)
 		for a in Reseau.amis.values():
 			var h2 := _ligne(b); var la: Dictionary = jv.coop.A.get(a.i, {}); var ou := "à la planque" if la.is_empty() else ("dans un bâtiment" if la.dans != -1 else "%s, à %d m" % [Ville.quartier(la.p.x, la.p.z), int(la.p.distance_to(jv.ici()))]); _etire(_txt(h2, "%s : %s" % [a.n, ou], 22, null, Reseau.COUL[a.i]))
 			_b(h2, "Le rejoindre", func(): jv.gps = la.p; jv.coop.suivi = a.i; jv.fermer(), not la.is_empty() and la.dans == -1, 20)

@@ -53,7 +53,7 @@ func _init(ville: Ville) -> void: v = ville; charger(); name = "Dehors"
 func _ready() -> void: _terrain(); _routes(); _arbres(); _lieux()
 ## les cours des lieux : [lieu, décalage x, z, demi-largeurs, couleur, dalle]. Ni herbe ni blé dessus.
 const COURS := [["ferme", 26, 20, 34, 22, Color(0.135, 0.112, 0.084), 0], ["ferme", -10, -26, 26, 26, Color(0.125, 0.104, 0.078), 0], ["ferme", -61, -7, 20, 36, Color(0.10, 0.068, 0.046), 0],
-	["piste", 0, -29, 118, 16, Color(0.25, 0.225, 0.185), 0], ["usine", 0, 0, 73, 58, Color(0.86, 0.90, 0.95), 1], ["casse", 0, 8, 46, 36, Color(0.17, 0.15, 0.13), 0], ["station", 0, -14, 26, 18, Color(0.86, 0.90, 0.95), 1], ["port", 0, 4, 44, 30, Color(0.26, 0.245, 0.22), 0], ["piste", 0, 0, 260, 11, Color(0.2, 0.2, 0.2), 0]]
+	["piste", 0, -29, 118, 16, Color(0.25, 0.225, 0.185), 0], ["usine", 0, 0, 73, 58, Color(0.86, 0.90, 0.95), 1], ["casse", 0, 8, 46, 36, Color(0.17, 0.15, 0.13), 0], ["station", 0, -14, 26, 18, Color(0.86, 0.90, 0.95), 1], ["port", 0, 4, 44, 30, Color(0.26, 0.245, 0.22), 0], ["piste", 0, 0, 260, 11, Color(0.2, 0.2, 0.2), 0], ["prison", 0, 0, 62, 58, Color(0.6, 0.6, 0.6), 1], ["prison", -74, 0, 11, 25.5, Color(0.5, 0.5, 0.5), 1]]
 static func _cours(k: int) -> PackedVector4Array:
 	var L := PackedVector4Array(); L.resize(12)
 	for i in COURS.size(): var q: Array = COURS[i]; var s: Array = D.sites[q[0]]; L[i] = Vector4(s[0] + q[1], s[2] + q[2], q[3], q[4]) if k == 0 else Vector4(q[5].r, q[5].g, q[5].b, q[6])

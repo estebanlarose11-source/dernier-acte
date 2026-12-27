@@ -18,7 +18,7 @@ Messages coupés à l'envoi : fin de « Braquages », branche « Business, Auto 
 | Campagne du gang chez l'hôte : version, date, hôte, état du gang, état de chaque joueur | ✅ |
 | Solo et gang séparés, copie datée avant tout remplacement, version la plus récente reconnue | ✅ |
 | Fichier à partager, copie reçue par les amis (l'un d'eux peut reprendre la campagne) | ✅ |
-| Journal du gang daté | 🟡 sur le téléphone ; à montrer aussi au lancement |
+| Journal du gang daté | ✅ sur le téléphone et à l’écran titre (`menus.gd` `_journal`) |
 | Panneau de l'hôte (F10) | ✅ |
 | Briefing, sommeil collectif, débrief de soirée | ✅ |
 | Ville à plusieurs (2 ou 3) : rue partagée, voitures, passager, cambriolage et fourgon ensemble, relever un ami, donner de l’argent, tirs visibles | ✅ essayé par robots sur un seul PC ; à essayer sur de vrais PC |
@@ -35,7 +35,7 @@ Messages coupés à l'envoi : fin de « Braquages », branche « Business, Auto 
 ## 3. Drogue
 | Point | État |
 |---|---|
-| Trois zones hors de la ville, une par produit | 🟡 en place ; défauts de décor à corriger |
+| Trois zones hors de la ville, une par produit | ✅ cours en terre, en gravier ou en béton (`dehors.gd` `COURS`), matériel, lampes, braseros, arbres |
 | Qualité et coupe, vente lente ou gros coup | ✅ |
 | Points de deal, équipes, stock qui tourne | ✅ |
 | Boîtes de nuit et soirées techno : deux boîtes, trois fêtes (hangar, docks, casse), videurs qui surveillent, danse, DJ, table VIP, descente de police | ✅ |
@@ -62,7 +62,7 @@ Messages coupés à l'envoi : fin de « Braquages », branche « Business, Auto 
 | Cellule détaillée, bloc, cour, codétenus | ✅ |
 | Livraison, coupe, emballage, cachette, revente | ✅ |
 | Fouilles, tensions, réputation, avocat à tout moment | ✅ |
-| Bâtiment vu de l'extérieur | ⬜ |
+| Bâtiment vu de l'extérieur | ✅ `geole.gd` : murs, miradors, projecteurs la nuit, parloir (mandat), colis par-dessus le mur ; on est libéré devant la porte |
 | Bruits de clés et de portes | ✅ (`detenu.gd` `_ambiance`) |
 
 ## 6. Argent et affaires
@@ -81,20 +81,20 @@ Messages coupés à l'envoi : fin de « Braquages », branche « Business, Auto 
 | Voler, revendre, acheter des voitures de vraies marques | ✅ |
 | Police de 0 à 5 étoiles, semée plus vite avec une voiture puissante | ✅ |
 | Taxi, voiture de fonction, radio, files devant les clubs, basses étouffées | ✅ |
-| Affichage selon l'image de référence, radar rouge puis bleu et rouge, message passager | ✅ en ville ; ⬜ dans les braquages |
+| Affichage selon l'image de référence, radar rouge puis bleu et rouge, message passager | ✅ en ville et dans les braquages (cadres communs : `cadre.gd`) |
 | Station : essence et lavage | ✅ |
-| Restos, kebabs, fast-foods, cafés, coiffeur, salle de sport : de vraies salles où l’on entre, s’assoit, mange, change de tête, s’entraîne ; caisse à braquer ou à forcer la nuit | ✅ `salle.gd`, `sorties.gd` ; une salle de chaque sorte pour l’instant ; ⬜ bars |
+| Restos, kebabs, fast-foods, cafés, coiffeur, salle de sport : de vraies salles où l’on entre, s’assoit, mange, change de tête, s’entraîne ; caisse à braquer ou à forcer la nuit | ✅ `salle.gd`, `sorties.gd` ; bars : `magasin.gd` (bière, billard, fléchettes) |
 | Terrain de basket (parier contre Malik) et skatepark | ✅ `places.gd`, `sorties.gd` |
-| Pharmacies, supérettes | 🟡 façades cambriolables ; intérieurs propres à faire |
+| Pharmacies, supérettes | ✅ `magasin.gd` : 177 bars, pharmacies et supérettes où l’on entre, achète, vole à l’étalage, braque la caisse |
 | Carrossier (plaques, couleurs), désossage, fourrière | ✅ chez Mirko : plaques signalées et changées, démontage en pièces, moteur préparé, fourrière à payer (`jeu_ville.gd` `_plaques`, `demonter`, `_fourriere`) ; fourrière en 3D (`places.gd`), payer ou reprendre sa voiture la nuit |
 | Port : quai, cargo, grues, conteneurs à forcer, gardiens la nuit, départs de marchandise par bateau | ✅ `places.gd`, `sorties.gd` |
-| Hangars et friches de la zone industrielle | 🟡 façades cambriolables ; intérieurs propres à faire |
+| Hangars et friches de la zone industrielle | ✅ `hangar.gd` : cinq métiers (stockage, atelier, grossiste, menuiserie, friche) |
 | Lounges VIP | ✅ carrés VIP du Néon et du Velvet (bouteille, ventes en gros), `nuit.gd` |
 | Passants : plus nombreux (30 à 60 autour du joueur), certains discutent ou téléphonent ; on peut leur parler, les embrouiller, leur faire les poches, les frapper, les assommer ; selon leur caractère ils fuient, appellent la police ou se battent, et d’autres s’en mêlent | ✅ |
 | Première voiture : Renault Twingo 2, offerte, garée devant la planque | ✅ |
 | Voler une voiture : rapide (moins d’une seconde pour une petite voiture) ; le conducteur chassé peut se battre ou appeler la police | ✅ |
 | Armes dans la ville à pied : viser, tirer, recharger, braquer un passant ; la police riposte ; depuis une voiture : penché à la fenêtre (arme de poing au volant, toutes les armes en passager), pneus crevés, conducteurs touchés, police et bandes qui tirent en roulant | ✅ `armes_ville.gd`, `portiere.gd` |
-| Fumée et gyrophares visibles de loin, caisses qui s'empilent dans la planque | ⬜ |
+| Fumée et gyrophares visibles de loin, caisses qui s'empilent dans la planque | ✅ `signaux.gd` : police devant le lieu braqué, incendies ; planque : marchandises, ballots de drogue, sacs du fourgon (`monde_lieu.gd`) |
 
 ## 8. Liens entre les systèmes
 | Point | État |
@@ -109,4 +109,4 @@ Messages coupés à l'envoi : fin de « Braquages », branche « Business, Auto 
 | Flou de mouvement : **éteint par défaut** (demande du propriétaire, il y en avait beaucoup trop), réglable | ✅ |
 | Poids de l'arme : inertie, recul, respiration, atterrissage | ✅ |
 | Résolution et effets qui s'adaptent tout seuls | ✅ ; à mesurer sur un vrai PC |
-| Chargement en avance, aucune saccade | ⬜ |
+| Chargement en avance, aucune saccade | ✅ `avance.gd` : voitures et passants lus et dessinés derrière l’écran de chargement ; à mesurer sur un vrai PC |

@@ -135,8 +135,7 @@ func _objectifs(M: float, y: float) -> float:
 		_tx(T3 if o.sec else T2, M + 24, y, o.t, z, c); y += 27 if o.sec else 31
 	return y
 func _banque(W: float, H: float, M: float) -> void:
-	_tx(T1, M, 74, "Acte %s" % ACT[S.act], 30, OR); _tx(T1, M + T1.get_string_size("Acte %s  " % ACT[S.act], 0, -1, 30).x, 74, Donnees.ACTES[S.act].n, 30)
-	var y := _objectifs(M, 108)
+	_panneau_objectifs(M, "Acte %s  ·  %s" % [ACT[S.act], Donnees.ACTES[S.act].n]); var y := 0.0
 	# chronomètre
 	var t1 := ""; var t2 := 0.0; var al := false; var k := s.k
 	if S.act == 5: t1 = "Assaut final"; t2 = S.tFinal - S.t; al = t2 < 60
@@ -144,7 +143,7 @@ func _banque(W: float, H: float, M: float) -> void:
 	elif S.siege: t1 = "Prochain assaut"; t2 = S.vT - S.t
 	elif S.masque: t1 = "La police arrive"; t2 = S.tSiege - S.t
 	else: t1 = "Entrée discrète"; t2 = 300 / k - S.t
-	if t2 < 1e6: _tx(T3, W / 2, 56, t1, 21, Color(IVOIRE, 0.85), 1); _tx(T1, W / 2, 104, mmss(t2), 50, ROUGE if al else IVOIRE, 1)
+	if t2 < 1e6: _bloc(W / 2 - 150, 28, 300, 92 if not (S.act == 1 and S.susp > 1) else 136); _tx(T3, W / 2, 56, t1, 21, Color(IVOIRE, 0.85), 1); _tx(T1, W / 2, 104, mmss(t2), 50, ROUGE if al else IVOIRE, 1)
 	if S.act == 1 and S.susp > 1: _tx(T2, W / 2, 142, "On t’observe" if S.vu > 0 else "Soupçons", 20, ROUGE if S.vu > 0 else IVOIRE, 1); _barre(W / 2 - 110, 152, 220, 7, S.susp / 100, ROUGE if S.susp > 60 else OR)
 	if S.sonneOn and S.dlg == null: _tx(T2, W / 2, 146, "Le téléphone sonne  ·  T pour décrocher", 23, OR.lerp(Color.WHITE, 0.5 + 0.5 * sin(t * 12)), 1)
 	# la Troupe et les perceuses
@@ -168,11 +167,11 @@ func _banque(W: float, H: float, M: float) -> void:
 	# jauges et butin
 	if S.masque:
 		var ok := s.ok(); var mor := 0.0; for c in S.crew: if not c.st in ["mort", "capture", "distance"]: mor += c.moral
-		var J := {"conf": S.conf, "peur": S.peur, "press": S.press, "moral": mor / maxf(1, S.crew.filter(func(c): return not c.st in ["mort", "capture", "distance"]).size())}; y = H - M - 3 * 40 - 8
+		var J := {"conf": S.conf, "peur": S.peur, "press": S.press, "moral": mor / maxf(1, S.crew.filter(func(c): return not c.st in ["mort", "capture", "distance"]).size())}; y = H - M - 3 * 40 - 8; _bloc(M - 18, y - 30, 266, 172)
 		for q in JG:
 			var v: float = J[q[0]]; var bad: bool = v >= 70 if q[0] == "press" else (v > 85 or v < 25 if q[0] == "peur" else v < 25); var f: float = flash.get(q[0], 0.0)
 			_tx(T2, M, y, q[1], 20, IVOIRE.lerp(Color.WHITE, f)); _tx(T2, M + 230, y, str(roundi(v)), 20, ROUGE if bad else IVOIRE, 2); _barre(M, y + 7, 230, 6 + 3 * f, v / 100, ROUGE if bad else OR); y += 40
-		if S.porte >= 1: _tx(T1, M + 280, H - M - 6, "%s M€" % Braquage.nb(s.somme(S.quai) + s.somme(S.ch)), 44, OR); _tx(T3, M + 280, H - M + 18, "à l’abri  ·  %d pièces  ·  %d bidons" % [S.pieces, S.bidons], 18, Color(IVOIRE, 0.8))
+		if S.porte >= 1: _bloc(M + 262, H - M - 52, 340, 84); _tx(T1, M + 280, H - M - 6, "%s M€" % Braquage.nb(s.somme(S.quai) + s.somme(S.ch)), 44, OR); _tx(T3, M + 280, H - M + 18, "à l’abri  ·  %d pièces  ·  %d bidons" % [S.pieces, S.bidons], 18, Color(IVOIRE, 0.8))
 func _sante(W: float, H: float, M: float) -> void:
 	var p: Dictionary = S.pl
 	# santé et arme, dans leur cadre
@@ -227,7 +226,7 @@ func _planque(W: float, H: float, M: float) -> void:
 	if Reseau.actif():
 		var y := 206.0; _tx(T2, W - M, y, "Partie à plusieurs : %d sur 3" % (1 + Reseau.amis.size()), 23, OR, 2); y += 30
 		for a in Reseau.amis.values(): _tx(T2, W - M, y, a.n + ("  (hôte)" if a.i == 0 else ""), 21, Reseau.COUL[a.i], 2); y += 27
-		if Reseau.role == "hote" and Reseau.amis.size() < 2: _tx(T3, W - M, y + 4, "Code pour tes amis", 19, Color(IVOIRE, 0.8), 2); _tx(T1, W - M, y + 50, Reseau.code(), 46, OR, 2)
+		if Reseau.role == "hote" and Reseau.amis.size() < 2: _tx(T3, W - M, y + 4, "Code pour tes amis", 19, Color(IVOIRE, 0.8), 2); _tx(T1, W - M, y + 50, Reseau.code(), 46, OR, 2); _tx(T3, W - M, y + 84, ("À distance : %s" % Reseau.loin.code) if Reseau.loin.etat == "ouvert" else "", 22, IVOIRE, 2)
 		elif Reseau.role == "invite": _tx(T3, W - M, y, "L’hôte choisit le coup et donne le départ", 19, Color(IVOIRE, 0.8), 2)
 	_tx(T3, W - M, H - M + 6, "E : agir   ·   Tab : le plan   ·   V : changer de vue", 19, Color(IVOIRE, 0.7), 2)
 
