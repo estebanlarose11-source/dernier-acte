@@ -42,5 +42,15 @@ Les règles (`empire.gd`, `progression.gd`, `taule.gd`, `casse.gd`, `braquage.gd
 | Sauvegardes | `--sauvegarde` | 0 raté |
 | Progression, économie | `--progression`, `--empire` | 0 ratée |
 | À plusieurs | `--coop=hote --nb=3 --lieu=bijouterie` et `--coop=invite` | 0 raté de chaque côté |
+| Ville à plusieurs | `--coop=hote\|invite --cas=ville` puis `--suite=1` (images : `--suite=image`) | 0 raté de chaque côté |
 | Viseurs | `--mires` | 0 à revoir |
 | Toute la boucle | `--parcours` | 0 mauvais |
+
+## La ville à plusieurs
+- **Chacun fait vivre ce qui est près de lui.** Un passant, une voiture ou un policier appartient au joueur le plus proche, qui le calcule ; les autres en voient une copie
+  (`vie.fant`, `ville_reseau.gd` `F`). Il change de main quand un ami devient plus proche. Joueurs : 20 envois par seconde ; rue : 10.
+- **L'état du gang est chez l'hôte** (`gang_reseau.gd`) : l'invité envoie des différences (+50, −300), jamais une valeur entière, pour que deux gestes simultanés comptent tous les deux.
+  L'argent de poche reste à chacun ; stocks, points de deal, commerces et compte propre sont communs. L'hôte seul fait avancer l'heure.
+- **Le fourgon** a un seul chef (le plus proche) ; il passe en entier à un autre (`confier` / `prendre_main`).
+- **La police** : chacun a ses étoiles ; le passager prend celles du conducteur. Tirer sur un passant d'un ami met la police sur le tireur.
+- Message d'un joueur à l'autre : `jv.coop.dit("nom", [...])` (tous) ou `envoyer(i, …)`, reçu dans `VilleReseau.recu`.

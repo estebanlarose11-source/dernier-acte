@@ -39,7 +39,7 @@ func faire(k: String) -> String:
 		"chaleur":
 			if jv: jv.vie.calmer()
 			V.etoiles = 0; V.casier = 0; V.fisc = 0.0; V.chaleur = {}; Campagne.C.vigi = {}; for p in V.points.values(): p.chaud = 0.0
-		"heure": Empire.avancer(6.0); r = Empire.jour_nom().capitalize() + ", %d h" % int(V.heure)
+		"heure": Empire.avancer(6.0, true); r = Empire.jour_nom().capitalize() + ", %d h" % int(V.heure)
 		"export": var p = Sauvegarde.exporter(); return p if p else "Pas encore de campagne du gang."
 		"copie": Campagne.garder(); var n := "campagne.dat" if Sauvegarde.slot == "solo" else "gang.dat"; var c = Sauvegarde.copier(n, "solo" if Sauvegarde.slot == "solo" else "gang"); return c if c else "Rien à copier."
 	Campagne.garder(); return r

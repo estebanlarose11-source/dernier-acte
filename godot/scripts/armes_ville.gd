@@ -108,11 +108,13 @@ func _feu() -> void:
 	_t = 60.0 / a.rpm; m[0] -= 1; jr.jouer("fire", 0.0); _pose = 1.2; var b := jr.cam.global_basis; var o := jr.cam.global_position; var bo := jr.bout()
 	if jv.j.tiers: o += -b.z * (1.35 if jr.vise else 2.3); bo = jv.j.position + Vector3(0, 1.42 - (0.4 if jv.j.bas else 0.0), 0) + jv.j.avant() * 0.8 - b.x * -0.12
 	var e: float = a.spr * (0.12 if jr.vise and a.pel == 1 else (0.75 if jr.vise else 1.0)) * (1 + jv.j.mv * 0.14 + jr.kick * 0.18) * (0.75 if jv.j.bas else 1.0)
+	var vus := []   # les traits, pour les amis
 	for i in int(a.pel):
 		var an := randf() * TAU; var r := sqrt(randf()) * e; var d := (-b.z + b.x * cos(an) * r + b.y * sin(an) * r).normalized(); var q = jv.vie.tirer(o, d, a.dmg); var p: Vector3 = o + d * float(q.t)
-		if i < 4: trace(bo, p)
+		if i < 4: trace(bo, p); vus.append(p)
 		if q.qui: touche_ = 1.0; tete = tete and touche_ > 0 or q.tete; _bouffee(p, 3, 0.16, 0.4)
 		elif q.n != Vector3.ZERO: _impact(p, q.n, q.tole); if i < 2: jv.sons.jouer("impact", p)
+	jv.coop.dit("tir", [jr.arme, bo, vus])
 	if touche_ >= 1.0: jv.sons.jouer("touche", null, 3 if tete else 0)
 	else: tete = false
 	_eclat(bo); jv.sons.jouer("tir_" + jr.arme); if randf() < 0.5: jv.sons.jouer("douille")

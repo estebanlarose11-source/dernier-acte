@@ -19,8 +19,10 @@ static func charger() -> void:
 		for i in N: a.position_track_insert_key(p, c.dur * i / (N - 1), Vector3(0, c.p[i * 3 + 1], 0))
 		biblio.add_animation(n, a)
 
-func _init(modele: String) -> void:
-	charger()
+var modele := ""
+var vu := {}                   # la dernière pose : ce qu'un ami doit voir chez lui
+func _init(m: String) -> void:
+	modele = m; charger()
 	var s: Node3D = load("res://assets/persos/%s.glb" % modele).instantiate(); add_child(s)
 	sq = s.find_children("*", "Skeleton3D", true, false)[0]; sq.name = "S"
 	for mi: MeshInstance3D in s.find_children("*", "MeshInstance3D", true, false): mi.layers = 2
@@ -94,6 +96,7 @@ var ombre := true
 func _ombre(o: bool) -> void:   # une ombre portée du soleil coûte un deuxième dessin du personnage : seulement là où le soleil arrive
 	ombre = o; for m: GeometryInstance3D in find_children("*", "GeometryInstance3D", true, false): m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if o else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 func vivre(e: Dictionary, dt: float, loin: bool) -> void:
+	vu = e
 	var o: bool = not loin and e.y > -1.0 and (Carte.lieu != "banque" or e.z > 2.0); if o != ombre: _ombre(o)
 	var a: String = e.an if e.an else "idle"; var couche := a == "lie"; position = Vector3(e.x, e.y, e.z)
 	rotation.y = lerp_angle(rotation.y, e.yaw, minf(1, dt * 9)) if fige else float(e.yaw)

@@ -48,19 +48,26 @@ func _jauge(p: Node, a: float, c := Hud.OR) -> void:
 
 # ───── pause, téléphone, carte
 func _pause() -> void:
-	var v := _page("Pause", "La ville t’attend. Ta partie s’enregistre toute seule.", [["Quitter vers le titre", jv.quitter]]); var b := _boite(v); for q in [["Z Q S D", "marcher, conduire"], ["Maj / C", "courir, marcher sans bruit"], ["E", "agir, garder appuyé"], ["F", "monter, voler une voiture, descendre"], ["V", "changer de vue"], ["T  ·  M", "téléphone, carte"], ["R  ·  K", "radio, klaxon"]]: _couple(b, q[1].capitalize(), q[0], Hud.OR)
+	var v := _page("Pause", "La ville t’attend. Ta partie s’enregistre toute seule." if not Reseau.a_plusieurs() else "La rue continue pendant que ce menu est ouvert.", [["Quitter vers le titre", jv.quitter]]); var b := _boite(v); for q in [["Z Q S D", "marcher, conduire"], ["Maj / C", "courir, marcher sans bruit"], ["E", "agir, garder appuyé"], ["F", "monter, voler une voiture, descendre"], ["V", "changer de vue"], ["T  ·  M", "téléphone, carte"], ["R  ·  K", "radio, klaxon"]]: _couple(b, q[1].capitalize(), q[0], Hud.OR)
 	var h := _ligne(v); _txt(h, "Souris", 23, Hud.T2, Hud.OR); var s := HSlider.new(); s.min_value = 0.3; s.max_value = 2.5; s.step = 0.05; s.value = Reglages.v.souris; s.custom_minimum_size = Vector2(320, 30); h.add_child(s); s.value_changed.connect(func(x): Reglages.v.souris = x; Reglages.garder())
 	h = _ligne(v); _txt(h, "Musique", 23, Hud.T2, Hud.OR); var s2 := HSlider.new(); s2.max_value = 1.0; s2.step = 0.02; s2.value = Reglages.v.musique; s2.custom_minimum_size = Vector2(320, 30); h.add_child(s2); s2.value_changed.connect(func(x): Reglages.v.musique = x; jv.sons.regler(); Reglages.garder())
 	h = _ligne(v); _txt(h, "Flou de mouvement", 23, Hud.T2, Hud.OR); var s3 := HSlider.new(); s3.max_value = 1.0; s3.step = 0.05; s3.value = Reglages.v.flou_mvt; s3.custom_minimum_size = Vector2(320, 30); h.add_child(s3); s3.value_changed.connect(func(x): Reglages.v.flou_mvt = x; Reglages.garder())
 func _telephone() -> void:
 	if jv.detenu: _avocat(); return
-	var V := jv.V; var v := _page("Téléphone", "%s, %s" % [Empire.jour_nom().capitalize(), jv.heure_txt()], [["Voir la carte", func(): ouvrir("carte")]])
+	var V = jv.V; var v := _page("Téléphone", "%s, %s" % [Empire.jour_nom().capitalize(), jv.heure_txt()], [["Voir la carte", func(): ouvrir("carte")]])
 	var D := Empire.briefing(); var b := _boite(v); _txt(b, "Pixel", 25, Hud.T2, Hud.OR); for t in (D.ce_soir + D.chaud + D.manque).slice(0, 5): _txt(b, "·  " + t, 21, null, Hud.IVOIRE, L - 70)
 	var J = Sauvegarde.journal(5); if J: b = _boite(v); _txt(b, "Journal du gang", 25, Hud.T2, Hud.OR)
 	for q in J: _txt(b, "%s   %s" % [q[0], q[1]], 20, null, Color(Hud.IVOIRE, 0.85), L - 70)
+	if Reseau.actif():
+		b = _boite(v); _txt(b, "Mes amis", 25, Hud.T2, Hud.OR)
+		if Reseau.role == "hote" and Reseau.amis.size() < Reseau.INVITES: _couple(b, "Le code pour te rejoindre", Reseau.code(), Hud.OR)
+		for a in Reseau.amis.values():
+			var h2 := _ligne(b); var la: Dictionary = jv.coop.A.get(a.i, {}); var ou := "à la planque" if la.is_empty() else ("dans un bâtiment" if la.dans != -1 else "%s, à %d m" % [Ville.quartier(la.p.x, la.p.z), int(la.p.distance_to(jv.ici()))]); _etire(_txt(h2, "%s : %s" % [a.n, ou], 22, null, Reseau.COUL[a.i]))
+			_b(h2, "Le rejoindre", func(): jv.gps = la.p; jv.coop.suivi = a.i; jv.fermer(), not la.is_empty() and la.dans == -1, 20)
+			for x in [100.0, 1000.0]: _b(h2, "Donner %d €" % int(x), func(): if Reseau.gang.donner(a.i, x): jv.sons.jouer("billets"); mot = "%s a reçu %s." % [a.n, Campagne.eur(x)]; refaire(), Campagne.C.argent >= x, 20)
 	b = _boite(v); _txt(b, "Taxi", 25, Hud.T2, Hud.OR); var g := GridContainer.new(); g.columns = 2; g.add_theme_constant_override("h_separation", 10); g.add_theme_constant_override("v_separation", 8); b.add_child(g)
 	for k in ["planque", "garage", "bijouterie", "neon", "velvet", "avocat", "concession", "tailleur"]: var p: Vector3 = jv.place_de(k)[0]; _b(g, "%s   %s" % [CarteVille.nom(k), Campagne.eur(jv.prix_taxi(p))], func(): jv.taxi(p, CarteVille.nom(k)), jv.vie.etoiles == 0 and Empire.peut(jv.prix_taxi(p)), 21)
-	for k in Empire.POINTS: if V.points[k].equipe or k == "halles": var p := jv.point(k); _b(g, "%s   %s" % [Empire.POINTS[k].n, Campagne.eur(jv.prix_taxi(p))], func(): jv.taxi(p, Empire.POINTS[k].n), jv.vie.etoiles == 0 and Empire.peut(jv.prix_taxi(p)), 21)
+	for k in Empire.POINTS: if V.points[k].equipe or k == "halles": var p = jv.point(k); _b(g, "%s   %s" % [Empire.POINTS[k].n, Campagne.eur(jv.prix_taxi(p))], func(): jv.taxi(p, Empire.POINTS[k].n), jv.vie.etoiles == 0 and Empire.peut(jv.prix_taxi(p)), 21)
 	b = _boite(v); var h := _ligne(b); var c := VBoxContainer.new(); _etire(c); h.add_child(c); _txt(c, "Une voiture du gang", 25, Hud.T2, Hud.OR); _txt(c, "Une Dacia Logan sans histoire, garée au coin de la rue." if Progression.acces("equipe") else Progression.manque("equipe"), 20, null, Color(Hud.IVOIRE, 0.75), 520); _b(h, "Appeler", _fonction, Progression.acces("equipe") and jv.auto == null and jv.piece == null)
 	var qq := Ville.quartier(jv.ici().x, jv.ici().z)
 	if Empire.chaleur(qq) >= 10:
@@ -68,15 +75,15 @@ func _telephone() -> void:
 		if Progression.acces("commissaire"): _achat(_ligne(b), "Déjà vu aujourd’hui" if V.arrose == V.jour else "Donner l’enveloppe", Empire.prix_silence(qq), Empire.acheter_silence.bind(qq), V.arrose != V.jour)
 	b = _boite(v); _txt(b, "Le fourgon blindé Valgarde", 25, Hud.T2, Hud.OR); for t in jv.fourgon.resume(): _txt(b, t, 21, null, Color(Hud.IVOIRE, 0.88), L - 70)
 	if V.fourn.ouvert: b = _boite(v); _txt(b, "Le contact du club", 25, Hud.T2, Hud.OR); _txt(b, "Cocaïne très pure, livrée à la planque. Encore %d g aujourd’hui." % int(Empire.fourn_reste()), 21); h = _ligne(b); for q in [25.0, 50.0, 150.0]: _achat(h, "%d g" % int(q), q * Empire.FOURN[1], func(): return Empire.acheter_fourn(q), Empire.fourn_reste() >= q)
-	if V.vip: b = _boite(v, Color(Hud.OR, 0.1)); _txt(b, "Contrat VIP : %s" % V.vip.qui, 25, Hud.T2, Hud.OR); _txt(b, "%d %s de %s, %s au moins, avant 5 h. Il paie %s." % [int(V.vip.g), Empire.DROGUES[V.vip.d].u, Empire.DROGUES[V.vip.d].n.to_lower(), Empire.qualite(V.vip.pur), Campagne.eur(V.vip.prix)], 21, null, Hud.IVOIRE, L - 70); var pv := jv.point(V.vip.ou); _b(b, "Livrer maintenant" if pv.distance_to(jv.ici()) < 30 else "Me guider jusqu’à lui", _vip.bind(pv))
+	if V.vip: b = _boite(v, Color(Hud.OR, 0.1)); _txt(b, "Contrat VIP : %s" % V.vip.qui, 25, Hud.T2, Hud.OR); _txt(b, "%d %s de %s, %s au moins, avant 5 h. Il paie %s." % [int(V.vip.g), Empire.DROGUES[V.vip.d].u, Empire.DROGUES[V.vip.d].n.to_lower(), Empire.qualite(V.vip.pur), Campagne.eur(V.vip.prix)], 21, null, Hud.IVOIRE, L - 70); var pv = jv.point(V.vip.ou); _b(b, "Livrer maintenant" if pv.distance_to(jv.ici()) < 30 else "Me guider jusqu’à lui", _vip.bind(pv))
 func _vip(p: Vector3) -> void:
 	if p.distance_to(jv.ici()) > 30: jv.gps = p; jv.fermer(); return
 	mot = "« %s »" % Empire.livrer_vip(jv.V.sac).mot; refaire()
 func _fonction() -> void:
-	var a := Auto.new("logan", Color("3c4046")); jv.add_child(a); var p := jv.libre(jv.ici()); a.poser(p[0], p[1]); a.volee = true; jv.laissees.append(a); jv.dire("La Logan est garée à %d m" % int(a.position.distance_to(jv.ici())), "aide"); jv.gps = a.position; jv.fermer()
+	var a := Auto.new("logan", Color("3c4046")); jv.add_child(a); var p = jv.libre(jv.ici()); a.poser(p[0], p[1]); a.volee = true; jv.laissees.append(a); jv.dire("La Logan est garée à %d m" % int(a.position.distance_to(jv.ici())), "aide"); jv.gps = a.position; jv.fermer()
 func _carte() -> void:
 	var f := ColorRect.new(); f.color = Color(0.012, 0.018, 0.04, 0.94); racine.add_child(f); f.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); var t := _txt(racine, "Valmère", 50, Hud.T1); t.position = Vector2(60, 22); var s := _txt(racine, "Clique sur un endroit pour y être guidé.", 22, null, Color(Hud.IVOIRE, 0.8)); s.position = Vector2(300, 48)
-	var c := CarteVille.new(jv, true); racine.add_child(c); c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); c.offset_left = 60; c.offset_top = 96; c.offset_right = -60; c.offset_bottom = -92; c.choisi.connect(func(p, _n): jv.gps = p; jv.sons.jouer("ok"); jv.fermer())
+	var c = CarteVille.new(jv, true); racine.add_child(c); c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); c.offset_left = 60; c.offset_top = 96; c.offset_right = -60; c.offset_bottom = -92; c.choisi.connect(func(p, _n): jv.gps = p; jv.sons.jouer("ok"); jv.fermer())
 	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 12); racine.add_child(h); h.anchor_top = 1; h.anchor_bottom = 1; h.offset_left = 60; h.offset_top = -76; h.offset_bottom = -26; _b(h, "Fermer  (Échap)", jv.fermer); _b(h, "Effacer le repère", func(): jv.gps = null; jv.fermer(), jv.gps != null)
 	for q in [["D", "coin de vente", "8fd06a"], ["€", "commerce à acheter", "7fbf8a"], ["·", "lieu à braquer", "c8b48a"], ["C", "marchandise, à la campagne", "d07a50"], ["■", "la police surveille", "c8452e"]]: _txt(h, "%s  %s" % [q[0], q[1]], 20, null, Color(q[2])).size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
@@ -120,9 +127,9 @@ func _commerce() -> void:
 	for q in [500.0, 5000.0, 1e9]: _b(h, "Déposer %s" % ("tout" if q > 1e8 else Campagne.eur(q)), _acheter.bind(func(): return Empire.deposer(k, q) > 0), Campagne.C.argent >= 1 and c.sale < Empire.plafond(k))
 	var pr := Empire.prix_amelio(k); if pr > 0: b = _boite(v); _txt(b, "Aujourd’hui : %s" % Empire.AMELIO[c.niv][0], 22); _achat(b, Empire.AMELIO[c.niv + 1][0], pr, func(): return Empire.ameliorer_commerce(k))
 func _garage() -> void:
-	var V := jv.V; var v := _page("Garage Mirko", "« Amène-moi ce que tu trouves. Je ne demande jamais d’où ça vient. » Arrête une voiture volée devant l’atelier pour la vendre."); if V.commande: var b := _boite(v, Color(Hud.OR, 0.1)); _txt(b, "Commande du jour : %s, payée 30 %% de plus" % Auto.CAT[V.commande][0], 25, Hud.T2, Hud.OR)
+	var V = jv.V; var v := _page("Garage Mirko", "« Amène-moi ce que tu trouves. Je ne demande jamais d’où ça vient. » Arrête une voiture volée devant l’atelier pour la vendre."); if V.commande: var b := _boite(v, Color(Hud.OR, 0.1)); _txt(b, "Commande du jour : %s, payée 30 %% de plus" % Auto.CAT[V.commande][0], 25, Hud.T2, Hud.OR)
 	if not Progression.acces("garagiste"): _txt(v, "Il te prend encore pour un débutant et paie mal. " + Progression.manque("garagiste"), 21, Hud.T4, Color(Hud.IVOIRE, 0.75), L - 30)
-	var dv := jv.devant_atelier()
+	var dv = jv.devant_atelier()
 	if dv:
 		var bd := _boite(v, Color(Hud.OR, 0.1)); _txt(bd, "Devant l’atelier : %s%s" % [Auto.CAT[dv.modele][0], ", plaques signalées" if dv.connue else ""], 26, Hud.T2, Hud.OR); var hd := _ligne(bd)
 		_b(hd, "Vendre entière : %s" % Campagne.eur(jv.prix_volee(dv)), func(): if jv._ceder(dv, jv.prix_volee(dv)): jv.sons.jouer("billets"); refaire(), true, 22)
@@ -168,7 +175,7 @@ func _barman(c: Dictionary, d: String) -> void:
 
 # ───── justice
 func _avocat() -> void:
-	var V := jv.V
+	var V = jv.V
 	if V.prison: var x := Empire.honoraires(); var v := _page("Maître Ferrand", "« Je connais bien le juge. Un mot de moi, et vous dormez chez vous ce soir. »", [["Sortir tout de suite   %s" % Campagne.eur(x), func(): jv.liberer(true), Empire.peut(x) or Campagne.C.argent + V.prison.argent >= x]]); var b := _boite(v); _couple(b, "Il te reste", "%d jours" % V.prison.reste); _couple(b, "Ta planque, tes voitures, tes coins", "rien n’a bougé", Hud.OR); _couple(b, "L’argent gagné ici", "%s, il sort avec toi" % Campagne.eur(V.prison.argent)); return
 	var v := _page("Maître Ferrand", "« Moins vous me voyez, mieux vous vous portez. »"); var b := _boite(v); _couple(b, "Ton casier", "vierge" if V.casier == 0 else "%d affaires" % V.casier); _couple(b, "S’il t’arrivait malheur aujourd’hui", "%d jours, ou %s d’amende" % [Empire.peine(2), Campagne.eur(Empire.amende(2))]); if V.casier: _achat(b, "Effacer une affaire", 1500.0 * V.casier, _effacer)
 func _effacer() -> bool:
@@ -179,15 +186,15 @@ func _arrete() -> void:
 
 # ───── en prison
 func _colis() -> void:
-	var T := jv.detenu.T; var v := _page("Le téléphone", "Un appel, et la marchandise se met en route. Si ta planque en a, tu ne paies que le passage."); if T.P.colis != null: _txt(v, "Un colis est en route : %s." % Taule.VOIES[T.P.colis.voie][0].to_lower(), 25, Hud.T4, Hud.OR); return
+	var T = jv.detenu.T; var v := _page("Le téléphone", "Un appel, et la marchandise se met en route. Si ta planque en a, tu ne paies que le passage."); if T.P.colis != null: _txt(v, "Un colis est en route : %s." % Taule.VOIES[T.P.colis.voie][0].to_lower(), 25, Hud.T4, Hud.OR); return
 	for d in Taule.LOTS: var b := _boite(v); _txt(b, "%s : %d %s" % [Empire.DROGUES[d].n, Taule.LOTS[d][0], Empire.DROGUES[d].u], 26, Hud.T2, Hud.OR); for k in Taule.VOIES: var h := _ligne(b); var O: Array = Taule.VOIES[k]; var c := VBoxContainer.new(); _etire(c); h.add_child(c); _txt(c, "%s, %d h environ" % [O[0], int(O[1])], 23, Hud.T2); _txt(c, O[4], 19, null, Color(Hud.IVOIRE, 0.7)); _b(h, Campagne.eur(T.prix_colis(d, k)), _commander.bind(d, k), T.P.argent >= T.prix_colis(d, k) or Campagne.C.argent >= T.prix_colis(d, k), 22)
-func _commander(d: String, k: String) -> void: var r := jv.detenu.T.commander(d, k); mot = r if r else "« C’est noté. Sois là. »"; jv.sons.jouer("ok" if r == "" else "non"); refaire()
+func _commander(d: String, k: String) -> void: var r = jv.detenu.T.commander(d, k); mot = r if r else "« C’est noté. Sois là. »"; jv.sons.jouer("ok" if r == "" else "non"); refaire()
 func _gars() -> void:
-	var T := jv.detenu.T; var n: String = arg; var q := T.gars(n); var e: Dictionary = T.P.gars[n]; var o := T.veut(n); var v := _page(n, "%s, cellule %d. En poche : %s." % [{"calme": "Tranquille", "nerveux": "Nerveux", "riche": "Il a les moyens", "caïd": "Un caïd", "balance": "On dit qu’il parle aux surveillants"}[q[4]], q[5] + 1, Campagne.eur(e.argent)]); var b := _boite(v); _couple(b, "Humeur", ""); _jauge(b, e.humeur); _txt(b, "« %s »" % o.mot, 27, Hud.T4, Hud.OR, L - 70)
+	var T = jv.detenu.T; var n: String = arg; var q = T.gars(n); var e: Dictionary = T.P.gars[n]; var o = T.veut(n); var v := _page(n, "%s, cellule %d. En poche : %s." % [{"calme": "Tranquille", "nerveux": "Nerveux", "riche": "Il a les moyens", "caïd": "Un caïd", "balance": "On dit qu’il parle aux surveillants"}[q[4]], q[5] + 1, Campagne.eur(e.argent)]); var b := _boite(v); _couple(b, "Humeur", ""); _jauge(b, e.humeur); _txt(b, "« %s »" % o.mot, 27, Hud.T4, Hud.OR, L - 70)
 	if not o.has("d"): return
 	_couple(b, "Il prend %d de %s" % [o.n, Empire.DROGUES[o.d].n.to_lower()], "%s pièce" % Campagne.eur(o.prix), Hud.OR); var h := _ligne(b); for z in [["D’accord", 1.0], ["Plus cher", 1.3], ["Prix d’ami", 0.8]]: _b(h, z[0], _vendre_gars.bind(n, o, z[1]))
-func _vendre_gars(n: String, o: Dictionary, k: float) -> void: var r := jv.detenu.T.vendre(n, o, k); mot = "« %s »" % r.mot; jv.sons.jouer("billets" if r.ok else "non"); refaire()
+func _vendre_gars(n: String, o: Dictionary, k: float) -> void: var r = jv.detenu.T.vendre(n, o, k); mot = "« %s »" % r.mot; jv.sons.jouer("billets" if r.ok else "non"); refaire()
 func _caid() -> void:
-	var r: Dictionary = arg; var T := jv.detenu.T; _page("%s te barre la route" % r.qui, "« Ici, on partage. %s, et on reste amis. »" % Campagne.eur(r.x), [["Payer", func(): T.payer_caid(r); jv.fermer()], ["Se battre", _bagarre.bind(r.qui)]])
+	var r: Dictionary = arg; var T = jv.detenu.T; _page("%s te barre la route" % r.qui, "« Ici, on partage. %s, et on reste amis. »" % Campagne.eur(r.x), [["Payer", func(): T.payer_caid(r); jv.fermer()], ["Se battre", _bagarre.bind(r.qui)]])
 func _bagarre(q: String) -> void:
 	var g = randf() < 0.42 + jv.V.prison.rep / 250.0; jv.detenu.T.bagarre(q, g); jv.fermer(); jv.sons.jouer("coup"); jv.dire("%s est au tapis. Personne n’a rien vu." % q if g else "Tu te réveilles par terre. Une partie de ton argent a disparu.", "or" if g else "bad"); if not g: jv.j.terre = 2.5; Empire.stat("terre", 1)

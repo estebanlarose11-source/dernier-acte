@@ -21,7 +21,7 @@ Messages coupés à l'envoi : fin de « Braquages », branche « Business, Auto 
 | Journal du gang daté | 🟡 sur le téléphone ; à montrer aussi au lancement |
 | Panneau de l'hôte (F10) | ✅ |
 | Briefing, sommeil collectif, débrief de soirée | ✅ |
-| Ville à plusieurs | ⬜ |
+| Ville à plusieurs (2 ou 3) : rue partagée, voitures, passager, cambriolage et fourgon ensemble, relever un ami, donner de l’argent, tirs visibles | ✅ essayé par robots sur un seul PC ; à essayer sur de vrais PC |
 | Relais à distance | ⬜ après la ville à plusieurs |
 
 ## 2. Progression

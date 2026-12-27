@@ -63,6 +63,8 @@ Répondre au propriétaire en français simple et court, tutoiement, sans mots t
 - À plusieurs : ni pause ni ralenti ; coffres en plus (`data/coop.json`, `tools/art/coffres_coop.py` : à 2 le **coffre à deux clés** `jumele`, à 3 un coffre de plus
   à percer), plus d'argent, de clients et de police ; butin en parts égales (`Reseau.partager`), chacun garde sa carrière. Arrêté = pas de part.
 - **Changer `Reseau.VERSION`** quand les règles ou les lieux changent : deux versions différentes ne peuvent pas jouer ensemble.
+- **La ville à plusieurs** (demande du propriétaire) : `ville_reseau.gd` (la rue partagée) et `gang_reseau.gd` (comptes du gang), expliqués dans `docs/ARCHITECTURE_VILLE.md`.
+  Un geste nouveau en ville qui touche un passant, une voiture ou le fourgon doit marcher sur ceux d'un ami (`vie.fant`, `fourgon._ailleurs`). Essai : `--cas=ville`, puis `--cas=ville --suite=1`.
 - Essais : `--coop=hote --nb=3 --lieu=bijouterie` et `--coop=invite` (plusieurs copies sur le même PC ; `--lieu=banque`, `--cas=ami`, `--cas=hote`) ;
   `--valeurs` : ce qu'il y a à voler à 1, 2 et 3 ; `--scenes=tabac_cooptrio,tabac_coopcle,tabac_coopclef,tabac_cooppercer` : captures.
 

@@ -32,6 +32,14 @@ var dens := 1.0
 var t := 0.0
 var g := RandomNumberGenerator.new()
 var decor: Node                        # qui fabrique les armes tenues
+var fant: Array = []                   # à plusieurs : les passants et policiers que font vivre les amis (VilleReseau)
+var fant_autos := 0                    # combien de leurs voitures roulent autour de moi
+var fant_gens := 0
+var amis: Array = []                   # où sont les amis
+var autrui := -1                       # la faute revient à cet ami : c'est lui que la police cherche
+static var _num := 0
+static func neuf() -> int: _num += 1; return (Reseau.moi_i + 1) * 2000000 + _num % 2000000
+func _sous_les_yeux(p: Vector3, r: float) -> bool: return amis.any(func(a): return Vector2(a.x - p.x, a.z - p.z).length() < r)
 var _t := 0.0
 var _parc: Array = []
 var _pool: Array = []
@@ -60,14 +68,14 @@ func _peupler() -> void:
 		for c in circ: c.a.queue_free()
 		for q in gens: q.n.queue_free()
 		circ.clear(); gens.clear(); return
-	if circ.size() < _nb([9, 14, 18]): _naitre(g.randf_range(95, 190) if circ.size() > 5 else g.randf_range(45, 170))
+	if circ.size() + fant_autos < _nb([9, 14, 18]): _naitre(g.randf_range(95, 190) if circ.size() > 5 else g.randf_range(45, 170))
 	var j := _nb([30, 44, 60]); if v.heure > 22.5 or v.heure < 6.5: j = int(j * 0.7)
-	for i in (6 if t > 3 else 60): if gens.size() < j: _passant()
+	for i in (6 if t > 3 else 60): if gens.size() + fant_gens < j: _passant()
 	if chaud >= 0.45 and etoiles == 0 and gens.filter(func(q): return q.has("ronde")).size() < (4 if chaud > 0.75 else 2): _ronde()
 func _naitre(loin: float) -> void:
 	var a := g.randf() * TAU; var p := moi + Vector3(sin(a), 0, cos(a)) * loin; var n := pres(p); var D := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)].filter(func(d): return libre(n, d)); if D.is_empty(): return
 	var d: Vector2i = D[g.randi() % D.size()]; var L := Ville.PX if d.x else Ville.PZ; var q := carref(n) + Vector3(d.x, 0, d.y) * g.randf_range(12, L - 14) + droite(d) * VOIE
-	if dist(q) < 40 or circ.any(func(c): return c.a.position.distance_to(q) < 14) or flics.any(func(c): return c.a.position.distance_to(q) < 14): return
+	if dist(q) < 40 or _sous_les_yeux(q, 38.0) or circ.any(func(c): return c.a.position.distance_to(q) < 14) or flics.any(func(c): return c.a.position.distance_to(q) < 14): return
 	var riche := Ville.ilot(q.x, q.z) in ["V", "T"]; var m: String = "taxi" if g.randf() < 0.10 else "police" if g.randf() < 0.07 + 0.25 * chaud else Auto.au_hasard(riche, g); var au := Auto.new(m, Color(Auto.TEINTES[g.randi() % Auto.TEINTES.size()])); add_child(au); au.poser(q + Vector3(0, 0.02, 0), atan2(d.x, d.y)); au.eclairer(v.nuit > 0.4)
 	circ.append({"a": au, "n": n + d, "d": d, "v": 7.0, "vm": g.randf_range(8.5, 12.0), "suite": Vector2i.ZERO, "arret": 0.0, "peur": 0.0})
 func _oter(c: Dictionary) -> void: circ.erase(c); c.a.queue_free()
@@ -88,7 +96,7 @@ func _rouler(c: Dictionary, dt: float) -> void:
 	var f := a.avant(); var L := 4.0 + a.vit.length() * 1.1
 	for o in circ: if o != c and e < 160: vv = _devant(a, f, o.a.position, o.a.avant(), L, vv)
 	for o in flics: if o.a.sirene and o.a.position.distance_to(a.position) < 34: vv = minf(vv, 3.0)
-	if e < 120: for o in obst: if o != a: vv = _devant(a, f, o.position, f, L, vv)
+	if e < 120: for o in obst: if o != a: vv = _devant(a, f, o.position, o.avant() if o is Auto and o.vit.length() > 1.0 else f, L, vv)
 	if auto: vv = _devant(a, f, auto.position, f if c.has("plan") else auto.avant(), L, vv)
 	elif e < 14: vv = _devant(a, f, moi, f, L, vv, 1.3)
 	if e < 45: for q in gens: if q.terre <= 0: vv = _devant(a, f, q.n.position, f, L, vv, 1.1)
@@ -111,7 +119,7 @@ func _garer() -> void:
 	if _parc.size() != v.places.size(): _parc = v.places
 	var mx := _nb([14, 22, 30]); var cx := Ville.col(moi.x); var cz := Ville.rang(moi.z)
 	for k in garees.keys():
-		var a = garees[k]; if not is_instance_valid(a) or a.volee: parties[k] = true; garees.erase(k); continue
+		var a = garees[k]; if not is_instance_valid(a) or a.volee: parties[k] = true; garees.erase(k); evt.emit("place", k); continue
 		if dist(a.position) > 135: a.queue_free(); garees.erase(k)
 	if garees.size() >= mx: return
 	var n := 0
@@ -136,22 +144,22 @@ func _pose(q: Dictionary) -> void:
 	q.pose = "talk"
 	for i in (1 if g.randf() < 0.65 else 2):
 		var a := c + (0.0 if i == 0 else 0.9); var z := p + Vector3(sin(a), 0, cos(a)) * 1.05; if not _voit(p + Vector3.UP, z + Vector3.UP): continue
-		var n := _quelqu_un(); n.visible = true; n.position = Vector3(z.x, Ville.sol(z.x, z.z), z.z); var r := q.duplicate(); r.n = n; r.id = g.randi(); r.mod = n.get_meta("mod"); r.pose = "ecoute" if i == 0 else "idle"; r.pose_yaw = a + PI; r.yaw = a + PI; gens.append(r)
+		var n := _quelqu_un(); n.visible = true; n.position = Vector3(z.x, Ville.sol(z.x, z.z), z.z); var r := q.duplicate(); r.n = n; r.id = neuf(); r.mod = n.get_meta("mod"); r.pose = "ecoute" if i == 0 else "idle"; r.pose_yaw = a + PI; r.yaw = a + PI; gens.append(r)
 func _coin(b: Vector2i, k: int) -> Vector3: var c := Ville.centre(b.x, b.y); return c + Vector3([1, 1, -1, -1][k % 4] * 34.4, 0.13, [1, -1, -1, 1][k % 4] * 23.3)
 func _passant() -> void:
 	var b := Vector2i(Ville.col(moi.x) + g.randi_range(-1, 1), Ville.rang(moi.z) + g.randi_range(-1, 1)); if b.x < 0 or b.y < 0 or b.x >= Ville.NX or b.y >= Ville.NZ or b.y == Ville.RIV: return
 	var k := g.randi() % 4; var s := 1 if g.randf() < 0.5 else -1; var p := _coin(b, k).lerp(_coin(b, k + s + 4), g.randf()); var e := dist(p); if e < (26.0 if t > 3 else 4.0) or e > (62.0 if g.randf() < 0.75 else 90.0): return   # surtout là où le joueur les voit
-	if gens.any(func(q): return q.n.position.distance_to(p) < 1.6): return
+	if _sous_les_yeux(p, 24.0) or gens.any(func(q): return q.n.position.distance_to(p) < 1.6): return
 	if g.randf() < 0.8 and not _voit(p + Vector3.UP * 1.6, moi + Vector3.UP * 1.6): return   # quatre sur cinq dans une rue que le joueur a sous les yeux
 	var n := _quelqu_un()
-	n.visible = true; n.position = p; gens.append({"n": n, "b": b, "k": (k + s + 4) % 4, "s": s, "v": g.randf_range(1.05, 1.5), "terre": 0.0, "fuit": 0.0, "yaw": 0.0, "dec": g.randf_range(-0.6, 0.6), "id": g.randi(), "mod": n.get_meta("mod")})
+	n.visible = true; n.position = p; gens.append({"n": n, "b": b, "k": (k + s + 4) % 4, "s": s, "v": g.randf_range(1.05, 1.5), "terre": 0.0, "fuit": 0.0, "yaw": 0.0, "dec": g.randf_range(-0.6, 0.6), "id": neuf(), "mod": n.get_meta("mod")})
 	if g.randf() < 0.2: _pose(gens[-1])
 ## deux agents à pied, dans un quartier chaud
 func _ronde() -> void:
 	var a := gens.size(); _passant(); if gens.size() == a: return
 	var q: Dictionary = gens[-1]; var p: Vector3 = q.n.position; _ranger(q)
 	for i in 2:
-		var n := Perso.new(["Police_Male_02", "Police_Female_01"][i]); n.equiper(null); add_child(n); n.position = p + Vector3(0.45 - i * 0.9, 0, 0.45 - i * 0.9); var r := q.duplicate(); r.n = n; r.v = 1.25; r.dec = 0.45 - i * 0.9; r.ronde = true; r.erase("pose"); r.mains = 0.0; r.id = g.randi(); gens.append(r)
+		var n := Perso.new(["Police_Male_02", "Police_Female_01"][i]); n.equiper(null); add_child(n); n.position = p + Vector3(0.45 - i * 0.9, 0, 0.45 - i * 0.9); var r := q.duplicate(); r.n = n; r.v = 1.25; r.dec = 0.45 - i * 0.9; r.ronde = true; r.erase("pose"); r.mains = 0.0; r.id = neuf(); gens.append(r)
 var controle := {}                     # {q, t} : un agent te demande de t'arrêter
 func _surveiller(q: Dictionary, dt: float) -> bool:   # vrai : il s'occupe du joueur
 	if etoiles or not porte or auto or q.has("vu"): return false
@@ -208,6 +216,7 @@ func _voit(a: Vector3, b: Vector3) -> bool: var q := PhysicsRayQueryParameters3D
 
 # ───── police
 func chercher(n: int) -> void:   # au moins n étoiles
+	if autrui >= 0: evt.emit("autrui", [autrui, n]); return
 	if n > etoiles: evt.emit("repere", n)
 	if n > etoiles and n < 3 and chaud > 0.75: n += 1   # ici, ils ne prennent plus de gants
 	etoiles = clampi(maxi(etoiles, n), 0, 5); cache = 0.0; der = moi
@@ -311,7 +320,7 @@ func tirer(o: Vector3, d: Vector3, dmg: float) -> Dictionary:
 	var r := {"t": 160.0, "n": Vector3.ZERO, "qui": null, "tete": false, "tole": false}; var m := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(o, o + d * 160.0, 17))
 	if not m.is_empty(): r.t = o.distance_to(m.position); r.n = m.normal; r.tole = m.collider is Auto
 	elif d.y < -0.001: var y := Ville.sol(o.x, o.z); var t0 := (y - o.y) / d.y; if t0 < r.t: r.t = t0; r.n = Vector3.UP
-	for q in agents + gens + gardes:
+	for q in agents + gens + gardes + fant:
 		if q.get("terre", 0.0) > 0 or not q.n.visible: continue
 		var p: Vector3 = q.n.position; var a := _sphere(o, d, p + Vector3.UP * 1.63, 0.17); var b := _corps(o, d, p); var k := a if a < b else b
 		if k < r.t: r.t = k; r.qui = q; r.tete = a <= b; r.n = Vector3.ZERO; r.tole = false
@@ -329,6 +338,7 @@ static func _corps(o: Vector3, d: Vector3, p: Vector3) -> float:   # un cylindre
 	var x := o.x - p.x; var z := o.z - p.z; var b := x * d.x + z * d.z; var q := b * b - a * (x * x + z * z - 0.0784); if q < 0: return 1e9
 	var k := (-b - sqrt(q)) / a; var y := o.y + d.y * k - p.y; return k if k > 0 and y > 0.1 and y < 1.5 else 1e9
 func _blesser(q: Dictionary, x: float) -> void:
+	if q.has("fant"): evt.emit("fant", [q, x]); return   # il vit chez un ami : c'est à lui de le dire
 	if q.has("ronde"): chercher(3); _renfort(q); q = agents[-1]
 	q.pv = q.get("pv", 100.0) - x; var flic := agents.has(q)
 	if q.has("garde"): evt.emit("garde", q); return

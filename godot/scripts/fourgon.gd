@@ -35,7 +35,20 @@ var _bip := 0.0
 var _ouvre := 0.0
 var _force := false            # essais : il sort même un dimanche
 
+# à plusieurs, un seul joueur fait vivre le fourgon : le plus proche. Les autres en voient la copie et lui demandent leurs gestes.
+var chef := -1
+var _vu := 0.0                 # depuis quand on n'a rien reçu de lui
+var _envoi := 0.0
+var _choix := 0.0
+var _dem := 0.0
+var _des := {}                 # sa dernière image
+
 func _init(v: JeuVille) -> void: jv = v; name = "Fourgon"
+func a_moi() -> bool: return chef == Reseau.moi_i or not Reseau.a_plusieurs()
+func _ailleurs(n: String, x := []) -> bool:
+	if a_moi(): return false
+	if chef >= 0: jv.coop.envoyer(chef, "fourgon", [n, x])
+	return true
 func V() -> Dictionary: return jv.V.fourgon
 func nb_gardes() -> int: return 3 if Progression.palier() >= 2 else 2
 func service() -> bool: var j := int(jv.V.jour); return _force or (j - 1) % 7 != 6 and jv.V.heure >= 9.0 and jv.V.heure < 18.0 and j >= int(V().libre)
@@ -81,6 +94,10 @@ func _servi() -> void:
 
 func pas(dt: float) -> void:
 	var h: float = jv.V.jour * 24.0 + jv.V.heure; var dh := h - _h if _h >= 0 else 0.0; _h = h
+	if not Reseau.a_plusieurs(): chef = Reseau.moi_i
+	if not a_moi():
+		_copie(dt); if jv.V.fonds or jv.V.get("balise", false): _balise(dt)
+		return
 	if etat == "absent":
 		if service(): _depart()
 		else: return
@@ -89,6 +106,7 @@ func pas(dt: float) -> void:
 		a = null; _renvoyer(); attaque = false; chrono = -1.0; if etat != "absent": etat = "route"
 	elif jv.piece == null: _pres(dt)
 	if jv.V.fonds or jv.V.get("balise", false): _balise(dt)
+	if Reseau.a_plusieurs(): _partager(dt)
 func _loin(s: float) -> void:   # personne ne le voit : il suit sa route sans être dessiné
 	if not service(): etat = "absent"; return
 	while s > 0:
@@ -98,7 +116,7 @@ func _loin(s: float) -> void:   # personne ne le voit : il suit sa route sans ê
 		if c.suite == Vector2i.ZERO: c.suite = tourner()
 		var but: float = c.r - z.r if _sur_arret() and c.r > z.r else c.r; var l := minf(but, s * 8.5); c.r -= l; s -= maxf(l / 8.5, 0.001)
 		if c.r <= 0.01: c.d = c.suite; c.n += c.d; c.suite = Vector2i.ZERO; c.r = Ville.PX if c.d.x else Ville.PZ
-	var e := jv.vie.dist(ici()); if jv.piece == null and e < 215 and (e > 75 or jv.vie.t < 2.0) and Dehors.dedans(jv.ici().x, jv.ici().z) and c.r > 9.0 and c.r < 50.0: apparaitre()
+	var e = jv.vie.dist(ici()); if jv.piece == null and e < 215 and (e > 75 or jv.vie.t < 2.0) and Dehors.dedans(jv.ici().x, jv.ici().z) and c.r > 9.0 and c.r < 50.0: apparaitre()
 func apparaitre() -> void:
 	var p := ici(); for q in jv.vie.circ.duplicate(): if q.a.position.distance_to(p) < 13: jv.vie._oter(q)
 	a = Auto.new("fourgon"); jv.vie.add_child(a); a.poser(p + Vector3(0, 0.02, 0), atan2(c.d.x, c.d.y)); c.a = a; c.v = 6.0; c.arret = 0.0; jv.vie.circ.append(c); a.eclairer(jv.ville.nuit > 0.4)
@@ -128,7 +146,7 @@ func _sac_en_main(g: Dictionary) -> void:
 	if g.has("sac"): return
 	var m := MeshInstance3D.new(); m.mesh = Dehors.MES.sac if Dehors.MES.has("sac") else null; m.scale = Vector3.ONE * 0.55; m.position = Vector3(0.34, 0.62, 0.05); m.rotation.y = PI / 2; g.n.add_child(m); g.sac = m
 func _vivre(g: Dictionary, dt: float) -> void:
-	var n: Perso = g.n; var p := n.position; g.mains = maxf(0, g.mains - dt); g.t += dt; var moi := jv.ici(); var vers := atan2(moi.x - p.x, moi.z - p.z)
+	var n: Perso = g.n; var p := n.position; g.mains = maxf(0, g.mains - dt); g.t += dt; var moi = jv.ici(); var vers := atan2(moi.x - p.x, moi.z - p.z)
 	match g.etat:
 		"va":
 			if _marche(g, A[k].porte, 1.6, dt) or g.t > 25: g.etat = "dedans"; g.t = 0.0; n.visible = false
@@ -137,7 +155,7 @@ func _vivre(g: Dictionary, dt: float) -> void:
 		"guet": g.yaw = lerp_angle(g.yaw, a.cap + PI * 0.75 + sin(ta * 0.5) * 1.1, dt * 2.0); _poser(g, p, "", 0.0, dt)
 		"sort": if _marche(g, _porte("guet" if g.role == "guet" else "porteur") + Basis(Vector3.UP, a.cap) * Vector3(-1.4, 0, 0), 3.0, dt) or g.t > 2.0: g.etat = "tire"
 		"tire":
-			var e := jv.vie.dist(p); g.yaw = lerp_angle(g.yaw, vers, 1 - exp(-dt * 8)); g.cd -= dt; var voit := e < 38 and jv.vie._voit(p + Vector3.UP * 1.5, moi + Vector3.UP * 1.2)
+			var e = jv.vie.dist(p); g.yaw = lerp_angle(g.yaw, vers, 1 - exp(-dt * 8)); g.cd -= dt; var voit = e < 38 and jv.vie._voit(p + Vector3.UP * 1.5, moi + Vector3.UP * 1.2)
 			if voit and jv.auto == null and g.cd <= 0: g.cd = randf_range(1.0, 2.0); jv.vie.evt.emit("tir", {"n": n, "ok": randf() < clampf(0.55 - e * 0.012 - jv.vie.allure * 0.05, 0.08, 0.5)})
 			_poser(g, p, "aim" if voit else "", 0.0, dt)
 		"rendu":
@@ -146,13 +164,21 @@ func _vivre(g: Dictionary, dt: float) -> void:
 func _fin_arret() -> void: _renvoyer(); jv.sons.jouer("porte", a.position); _servi()
 ## l'arme est pointée sur un convoyeur : il se rend, ou pas
 func menace(g: Dictionary) -> Array:
-	assaut(); if g.etat in ["terre", "mort"]: return []
+	var longue: bool = not jv.armes.arme() in Campagne.POCHE
+	if not a_moi():
+		if g.etat != "rendu": if _dem <= 0: _dem = 0.4; _ailleurs("menace", [_id(g), longue])
+		return [JeuVille._a("f_garde", "Le désarmer et prendre sa clé", 0.1, 0.9, _desarmer.bind(g))] if g.etat == "rendu" else []
+	return [JeuVille._a("f_garde", "Le désarmer et prendre sa clé", 0.1, 0.9, _desarmer.bind(g))] if _menacer(g, longue) else []
+func _menacer(g: Dictionary, longue: bool) -> bool:
+	assaut(); if g.etat in ["terre", "mort"]: return false
 	if g.etat != "rendu":
-		var longue: bool = not jv.armes.arme() in Campagne.POCHE; var seul: bool = gardes.filter(func(q): return q.etat in ["tire", "sort"]).size() <= 1
+		var seul: bool = gardes.filter(func(q): return q.etat in ["tire", "sort"]).size() <= 1
 		if g.brave < 0.45 + (0.25 if longue else 0.0) + (0.25 if seul else 0.0): g.etat = "rendu"; g.n.visible = true
-		else: return []
-	g.mains = 9.0; return [JeuVille._a("f_garde", "Le désarmer et prendre sa clé", 0.1, 0.9, _desarmer.bind(g))]
-func _desarmer(g: Dictionary) -> void: g.etat = "terre"; g.terre = 9.0; jv.sons.jouer("zip"); jv.dire("Il est à terre%s" % (" : tu as la clé des portes arrière" if not cle else ""), "or"); cle = true
+		else: return false
+	g.mains = 9.0; return true
+func _desarmer(g: Dictionary) -> void:
+	if _ailleurs("desarmer", [_id(g)]): return
+	g.etat = "terre"; g.terre = 9.0; jv.sons.jouer("zip"); jv.dire("Il est à terre%s" % (" : tu as la clé des portes arrière" if not cle else ""), "or"); cle = true
 func garde_touche(g: Dictionary) -> void:   # une balle l'a touché ; ses points de vie sont déjà ôtés
 	assaut(); if g.pv > 0: g.cd = maxf(g.cd, 0.9); g.etat = "tire" if g.etat != "terre" else "terre"; return
 	g.etat = "mort"; g.terre = 9.0; jv.vie.tues += 1; jv.vie.evt.emit("atterre", {"p": g.n.position, "flic": false}); jv.vie.chercher(4)
@@ -161,22 +187,27 @@ func garde_touche(g: Dictionary) -> void:   # une balle l'a touché ; ses points
 # ───── l'attaque
 func assaut() -> void:
 	if attaque or a == null or etat == "ouvert": return
+	if not a_moi():
+		if _dem <= 0: _dem = 0.4; _ailleurs("assaut")
+		return
 	attaque = true; chrono = 14.0; var C: Dictionary = Campagne.C.conso; if C.get("brouilleur", 0) > 0: C.brouilleur -= 1; chrono = 30.0; jv.dire("Brouilleur allumé : leur radio se tait 30 secondes", "or")
 	else: jv.dire("Ils appellent la police !", "bad")
 	jv.sons.jouer("sting"); Empire.stat("fourgons", 1); jv.chauffe(18.0); jv.vie.effrayer(a.position, 40.0)
 	if etat in ["arret", "coince"]: bloquer()
 	else: c.peur = 9.0
 	for g in gardes: g.n.visible = true; if g.etat != "rendu": g.etat = "tire"
+	_partout()
 func bloquer() -> void:   # il ne repartira plus
 	if etat in ["bloque", "ouvert"]: return
 	etat = "bloque"; jv.vie.circ.erase(c); a.vit = Vector2.ZERO; _renfort = 1.6
 ## les balles et les coups de pare-chocs : la tôle est blindée, pas les roues
 func touche(p: Vector3) -> void:
+	if _ailleurs("touche", [p]): return
 	var l := (p - a.position).rotated(Vector3.UP, -a.cap); assaut(); if l.y > 1.0: return
 	for i in 4: var q: Vector3 = Auto.MOD.fourgon.c[i]; if absf(l.z - q.z) < 0.55 and signf(l.x) == signf(q.x) and not pneus.has(i): pneus[i] = true; jv.sons.jouer("boum", p, -12); jv.dire("Pneu crevé%s" % ("" if pneus.size() < 2 else " : il s’arrête"), "or")
 	if pneus.size() >= 2: bloquer()
 func choc(f: float) -> void:
-	if f < 4.0 or a == null: return
+	if f < 4.0 or a == null or _ailleurs("choc", [f]): return
 	tole -= f * 0.022; assaut(); if tole < 0.35 and etat == "route": jv.dire("Le moteur du fourgon a lâché", "or"); bloquer()
 func arriere(x := 0.0) -> Vector3: return a.position + Basis(Vector3.UP, a.cap) * Vector3(x, 0, -3.75)
 func duree_percer() -> float: return PERCER / Campagne.val("outils") * Progression.duree_serrure()
@@ -196,22 +227,34 @@ func actions(p: Vector3) -> Array:
 func _pleine(p: Vector3, r: float) -> bool: return pleines(p, r).size() > 0
 func pleines(p: Vector3, r: float) -> Array: return (jv.laissees + [jv.mienne]).filter(func(v): return is_instance_valid(v) and v and v.coffre.get("sacs", []) and v.position.distance_to(p) < r)
 func ranger(v: Auto) -> void: v.coffre.get_or_add("sacs", []).append_array(jv.V.fonds); jv.dire("%d sac%s dans le coffre" % [jv.V.fonds.size(), "s" if jv.V.fonds.size() > 1 else ""], "or"); jv.V.fonds = []; jv.sons.jouer("sac")
-func _charge() -> void: assaut(); Campagne.C.conso.explosif -= 1; meche = 4.0; jv.dire("Recule ! Elle saute dans 4 secondes", "bad")
+func _charge() -> void:
+	Campagne.C.conso.explosif -= 1; if not _ailleurs("charge"): assaut(); meche = 4.0
+	jv.dire("Recule ! Elle saute dans 4 secondes", "bad")
 func ouvrir(brule: bool) -> void:
+	if _ailleurs("ouvrir", [brule]): return
 	assaut(); if etat != "bloque": bloquer()
 	etat = "ouvert"; var m := VALEUR * (1.0 + 0.4 * Progression.palier()); for i in charge: sacs.append(roundf(m * randf_range(0.75, 1.25) * (randf_range(0.4, 0.7) if brule else 1.0) / 10.0) * 10.0)
 	a.butin(true); jv.sons.jouer("coffre", a.position); jv.dire("%d sacs à bord : %s%s" % [charge, Campagne.eur(sacs.reduce(func(x, y): return x + y, 0.0)), ", une partie a brûlé" if brule else ""], "or")
 func _boum() -> void:
-	meche = -1.0; var p := arriere() + Vector3.UP * 1.5; var R := jv.armes; R.eclair.position = p; R.eclair.light_energy = 40.0; for i in 46: R.feu.add(p, Vector3(randf_range(-7, 7), randf_range(-1, 8), randf_range(-7, 7)), randf_range(0.2, 0.9), randf_range(0.03, 0.09), Color(7, randf_range(2, 4), 0.7), 9)
+	meche = -1.0; var p := arriere() + Vector3.UP * 1.5; boum_vu(p); jv.coop.dit("boum", [p])
+	for g in gardes: if g.n.position.distance_to(arriere()) < 4.5 and g.etat != "mort": g.pv = 0.0; garde_touche(g)
+	ouvrir(true); _ouvre = 1.0; jv.vie.effrayer(p, 90.0); _police(4)
+func boum_vu(p: Vector3) -> void:
+	if jv.vie.dist(p) > 220 or jv.piece: return
+	var R = jv.armes; R.eclair.position = p; R.eclair.light_energy = 40.0; for i in 46: R.feu.add(p, Vector3(randf_range(-7, 7), randf_range(-1, 8), randf_range(-7, 7)), randf_range(0.2, 0.9), randf_range(0.03, 0.09), Color(7, randf_range(2, 4), 0.7), 9)
 	for i in 5: R.feu.add(p, Vector3(randf_range(-2, 2), randf_range(0, 2), randf_range(-2, 2)), 0.22, 2.2, Color(6, 3, 0.9))
 	for i in 26: R.fumee.add(p, Vector3(randf_range(-2.4, 2.4), randf_range(0.4, 3.2), randf_range(-2.4, 2.4)), randf_range(1.6, 4.0), 0.7, Color(0.16, 0.15, 0.14, 0.6), -0.3, 3.0)
-	jv.sons.jouer("boum", p, 6); jv.hud.secousse = 1.0; var e: float = jv.j.position.distance_to(arriere()); if e < 6.5 and jv.auto == null: jv.blesser(60.0 * (1.0 - e / 7.0))
-	for g in gardes: if g.n.position.distance_to(arriere()) < 4.5 and g.etat != "mort": g.pv = 0.0; garde_touche(g)
-	ouvrir(true); _ouvre = 1.0; jv.vie.effrayer(p, 90.0); jv.vie.chercher(4)
+	jv.sons.jouer("boum", p, 6); jv.hud.secousse = 1.0; var e: float = jv.j.position.distance_to(p - Vector3.UP * 1.5); if e < 6.5 and jv.auto == null: jv.blesser(60.0 * (1.0 - e / 7.0))
 func prendre() -> void:
 	if jv.poids() + KILO > jv.sac_max(): jv.dire("Trop lourd : pose tes sacs dans le coffre d’une voiture", "bad"); return
-	jv.V.fonds.append(sacs.pop_back()); pris += 1; jv.sons.jouer("sac"); jv.dire("+ un sac de %s" % Campagne.eur(jv.V.fonds[-1]), "or")
-	if pris == 1: V().libre = int(jv.V.jour) + 3; V().pris += 1; jv.V.balise = randf() < 0.55; balise = 22.0
+	if _ailleurs("prendre"): return
+	var q := _donner(); sac_recu(q[0], q[1])
+func sac_recu(x: float, premier: bool) -> void:
+	jv.V.fonds.append(x); jv.sons.jouer("sac"); jv.dire("+ un sac de %s" % Campagne.eur(x), "or"); if premier: jv.V.balise = randf() < 0.55; balise = 22.0
+func _donner() -> Array:
+	var x: float = sacs.pop_back(); pris += 1; if pris == 1: V().libre = int(jv.V.jour) + 3; V().pris += 1
+	_vide(); return [x, pris == 1]
+func _vide() -> void:
 	if sacs.is_empty(): a.butin(false); jv.dire("Le fourgon est vide. File !", "or")
 func trouver_balise() -> void: jv.V.balise = false; jv.sons.jouer("ok"); jv.dire("Balise trouvée et écrasée. Tu peux disparaître", "or")
 func _balise(dt: float) -> void:
@@ -224,7 +267,7 @@ func _balise(dt: float) -> void:
 
 # ───── près du joueur
 func _pres(dt: float) -> void:
-	var e := jv.vie.dist(a.position); if chrono > 0: chrono -= dt; if chrono <= 0: jv.vie.chercher(3)
+	var e = jv.vie.dist(a.position); if chrono > 0: chrono -= dt; if chrono <= 0: _police(3)
 	if meche > 0: meche -= dt; _bip -= dt; if _bip <= 0: _bip = 0.4; jv.sons.jouer("touche", arriere()); 
 	if meche != -1.0 and meche <= 0: _boum()
 	_ouvre = move_toward(_ouvre, 1.0 if etat == "ouvert" else 0.0, dt * 0.9); a.portes(_ouvre)
@@ -246,10 +289,10 @@ func _pres(dt: float) -> void:
 			if _renfort > 0:
 				_renfort -= dt; if _renfort <= 0: 
 					if gardes.size() < nb_gardes(): var g := _garde("guet" if gardes.size() % 2 else "porteur", "sort"); jv.sons.jouer("porte", a.position); g.brave = clampf(g.brave + 0.1, 0, 1); _renfort = 1.3
-			if e > 130: _abandon()
+			if e > 130 and not jv.coop.dehors().any(func(q): return q.p.distance_to(a.position) < 130.0): _abandon()
 	for g in gardes.duplicate(): if gardes.has(g): _vivre(g, dt)
 func _devant() -> bool:   # la voiture du joueur en travers de sa route
-	for v in [jv.auto, jv.mienne] + jv.laissees:
+	for v in [jv.auto, jv.mienne] + jv.laissees + jv.coop.autos_amis():
 		if not is_instance_valid(v) or v == null: continue
 		var r: Vector3 = v.position - a.position; var f := a.avant(); var z := r.dot(f); if z > 0 and z < 10.5 and absf(r.x * f.z - r.z * f.x) < 2.6: return true
 	return false
@@ -279,3 +322,104 @@ func resume() -> Array:
 	if etat != "absent" and connu(A[k].k): L.append("Prochain arrêt : %s, avec environ %d sacs à bord." % [CarteVille.nom(A[k].k), charge])
 	if connu("banque"): L.append("Il se vide à la banque : c’est juste avant qu’il est le plus plein.")
 	return L
+
+
+# ───── à plusieurs
+## la police cherche tous ceux qui sont autour du fourgon
+func _police(n: int) -> void:
+	if a == null: return
+	if not Reseau.a_plusieurs() or jv.piece == null and jv.vie.dist(a.position) < 70.0: jv.vie.chercher(n)
+	for q in jv.coop.dehors(): if q.p.distance_to(a.position) < 70.0: jv.coop.envoyer(q.i, "cherche", [n])
+func _partout() -> void: for q in jv.coop.dehors(): if a and q.p.distance_to(a.position) < 90.0: jv.coop.dit("annonce", ["Le fourgon est attaqué : la police est prévenue", "bad"]); return
+const CLES := ["k", "ta", "charge", "sacs", "attaque", "cle", "chrono", "pneus", "tole", "pris", "meche", "route", "_bloc", "_renfort", "sem"]
+const PLACE := ["n", "d", "v", "vm", "suite", "arret", "peur", "r"]
+func _image() -> Dictionary:   # ce que les autres voient, dix fois par seconde
+	var d := {"etat": etat, "k": k, "charge": charge, "sacs": sacs, "attaque": attaque, "cle": cle, "meche": meche, "pn": pneus.size(), "pris": pris, "ta": ta, "c": {}, "g": []}
+	for z in PLACE: if c.has(z): d.c[z] = c[z]
+	if a: d.p = a.position; d.cap = a.cap; d.v = a.vit
+	for g in gardes: d.g.append([_id(g), g.role, g.etat, g.n.position, g.yaw, str(g.n.vu.get("an", "")), g.n.vu.get("mv", 0.0), g.n.visible, g.n.modele])
+	return d
+func _id(g: Dictionary) -> int:
+	if not g.has("id"): g.id = Vie.neuf()
+	return g.id
+func _partager(dt: float) -> void:
+	_envoi -= dt; _choix -= dt; if etat == "absent" and _envoi > -1.0 or _envoi > 0: return
+	var p := ici(); var D = jv.coop.dehors(); var pres: bool = a != null and D.any(func(q): return Vector2(q.p.x - p.x, q.p.z - p.z).length() < 260.0); _envoi = 0.1 if pres else 1.0
+	var d := _image(); for q in Reseau.amis.values(): var z := Reseau.gang.pair_de(q.i); if z and jv.coop.A.has(q.i): Reseau.gang.fourgon.rpc_id(z, d)
+	if _choix <= 0: _choix = 0.8; confier()
+## le passer au joueur le plus proche, tel quel, en pleine attaque s'il le faut ; tout : je quitte la rue
+func confier(tout := false) -> void:
+	if not Reseau.a_plusieurs() or chef != Reseau.moi_i or etat == "absent" and not tout or meche > 0 and not tout: return
+	var p := ici(); var m = 1e9 if tout or jv.piece else jv.vie.dist(p) * 0.6 - 4.0; var i := -1
+	for q in jv.coop.dehors() if not tout else jv.coop.A.values(): var e := Vector2(q.p.x - p.x, q.p.z - p.z).length(); if e < m and (tout or e < 230.0): m = e; i = q.i
+	if i < 0: return
+	var d := {"etat": etat, "c": {}, "g": []}; for z in CLES: d[z] = get(z)
+	for z in PLACE: if c.has(z): d.c[z] = c[z]
+	if is_instance_valid(a) and a and not a.is_queued_for_deletion(): d.p = a.position; d.cap = a.cap; d.v = a.vit
+	for g in gardes:
+		var x := {}; for z in g: if not g[z] is Object: x[z] = g[z]
+		x.id = _id(g); x.p = g.n.position; x.m = g.n.modele; x.vis = g.n.visible; d.g.append(x)
+	jv.coop.envoyer(i, "fourgon_a_toi", [d]); chef = i; _vu = 0.0; if tout: return
+	jv.vie.circ.erase(c); c = {}; for g in gardes: g.fant = true; g.i = i
+func prendre_main(d: Dictionary) -> void:
+	chef = Reseau.moi_i; etat = d.etat; for z in CLES: set(z, d[z])
+	c = d.c; c.plan = self; c.a = null; _envoi = 0.0; _choix = 1.5
+	if d.has("p"):
+		if a == null: a = Auto.new("fourgon"); jv.vie.add_child(a); a.poser(d.p, d.cap)
+		a.vit = d.v; c.a = a; if etat in ["route", "arret"]: jv.vie.circ.append(c)
+	elif a: a.queue_free(); a = null
+	var L := gardes; gardes = []
+	for x in d.g:
+		var g := {}; for y in L: if y.id == x.id: g = y
+		var n: Perso = g.n if g else _corps(x.m); L.erase(g); var vis: bool = x.vis; if not g: n.position = x.p
+		x.erase("p"); x.erase("m"); x.erase("vis"); x.erase("fant"); x.erase("i"); x.n = n; n.visible = vis; gardes.append(x)
+	for y in L: y.n.queue_free()
+	jv.vie.gardes = gardes
+func _corps(m: String) -> Perso: var n := Perso.new(m if m.begins_with("Security") else "Security_Male_01"); n.equiper(null); jv.vie.add_child(n); n.armer(jv.vie.decor, "xd"); return n
+func recopier(i: int, d: Dictionary) -> void:
+	if a_moi() and i > Reseau.moi_i and chef >= 0: return   # deux joueurs croient le tenir : le premier de la liste le garde
+	if a_moi(): jv.vie.circ.erase(c)
+	chef = i; _vu = 0.0; _des = d; etat = d.etat; k = d.k; charge = d.charge; sacs = d.sacs; cle = d.cle; meche = d.meche; pris = d.pris; ta = d.ta; c = d.c
+	if d.attaque and not attaque: jv.sons.jouer("sting")
+	attaque = d.attaque
+func _copie(dt: float) -> void:
+	_vu += dt; _dem -= dt; preparer()
+	if chef < 0 or not jv.coop.A.has(chef) or _vu > 6.0:   # plus personne ne s'en occupe : le premier de la liste le reprend
+		if _vu > 2.5 and jv.coop.A.keys().all(func(i): return i > Reseau.moi_i):
+			chef = Reseau.moi_i; _des = {}; if a: a.queue_free(); a = null
+			_renvoyer(); etat = "absent"; attaque = false; c = {}
+		return
+	var d := _des; var la: bool = d.has("p") and jv.piece == null and jv.vie.dist(d.p) < 240.0
+	if not la:
+		if a: a.queue_free(); a = null
+		if gardes: _renvoyer()
+		return
+	if a == null: a = Auto.new("fourgon"); jv.vie.add_child(a); a.poser(d.p, d.cap); _ouvre = 0.0
+	var v := Vector3(d.v.x, 0, d.v.y); if _vu < 0.4: d.p += v * dt
+	var p := a.position + v * dt; a.suivre(d.p if p.distance_to(d.p) > 9.0 else p.lerp(d.p, 1 - exp(-dt * 9.0)), lerp_angle(a.cap, d.cap, 1 - exp(-dt * 10.0)), v.length(), dt); a.eclairer(jv.ville.nuit > 0.4)
+	_ouvre = move_toward(_ouvre, 1.0 if etat == "ouvert" else 0.0, dt * 0.9); a.portes(_ouvre); a.butin(etat == "ouvert" and not sacs.is_empty())
+	var e = jv.vie.dist(a.position); if etat == "arret" and e < 75 and not A[k].k in V().vus and not attaque: V().vus.append(A[k].k); jv.dire("Arrêt du fourgon repéré : %s (%d sur %d)" % [CarteVille.nom(A[k].k), V().vus.size(), NB], "or")
+	if jv.act and jv.tenu > 0.4 and str(jv.act.id) in ["f_percer", "f_cle", "f_charge"]: assaut(); jv.sons.boucle("perceuse", 0.5 if jv.act.id == "f_percer" else 0.0, a.position, dt)
+	else: jv.sons.boucle("perceuse", 0.0, null, dt)
+	var vus := []
+	for x in d.g:
+		var g := {}; for y in gardes: if y.id == x[0]: g = y
+		if not g: g = {"n": _corps(x[8]), "id": x[0], "garde": true, "yaw": x[4], "mains": 0.0, "pv": 130.0}; g.n.position = x[3]; gardes.append(g)
+		g.merge({"fant": true, "i": chef, "role": x[1], "etat": x[2], "terre": 9.0 if x[2] in ["terre", "mort"] else 0.0}, true); g.n.visible = x[7]; vus.append(x[0])
+		var q: Vector3 = g.n.position.lerp(x[3], 1 - exp(-dt * 9.0)); g.yaw = lerp_angle(g.yaw, x[4], 1 - exp(-dt * 10.0)); g.n.vivre({"x": q.x, "y": q.y, "z": q.z, "yaw": g.yaw, "an": x[5], "mv": x[6], "arme": "xd", "pit": 0.0}, dt, false)
+	for y in gardes.duplicate(): if not y.id in vus: gardes.erase(y); y.n.queue_free()
+	jv.vie.gardes = gardes
+## un ami me demande un geste sur le fourgon que je tiens
+func demande(i: int, n: String, x: Array) -> void:
+	if not a_moi() or a == null: return
+	var g := {}; if n in ["menace", "desarmer"]: for y in gardes: if y.get("id", 0) == x[0]: g = y
+	match n:
+		"assaut": assaut()
+		"touche": touche(x[0])
+		"choc": choc(clampf(x[0], 0, 40))
+		"menace": if g: _menacer(g, x[1])
+		"desarmer": if g and g.etat == "rendu": _desarmer(g)
+		"charge": if meche < 0 and etat in ["arret", "coince", "bloque"]: assaut(); meche = 4.0
+		"ouvrir": if etat in ["arret", "coince", "bloque"]: ouvrir(x[0])
+		"prendre": if etat == "ouvert" and sacs: jv.coop.envoyer(i, "sac", _donner())
+	_envoi = 0.0

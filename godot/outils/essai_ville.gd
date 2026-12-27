@@ -59,7 +59,11 @@ func _police() -> void:
 func _prison() -> void:
 	jv.aller_en_prison(2); await att(0.3); v(jv.detenu != null and jv.piece is Prison, "en cellule")
 	var T = jv.detenu.T; var P := jv.piece as Prison; var va := func(k: String): jv.j.poser(P.o + Vector3(P.pts[k].x, 0, P.pts[k].z), 0)
-	va.call("tel"); v(action("tel").is_valid(), "le téléphone de la cellule"); Campagne.C.argent = 5000; v(T.commander("herbe", Taule.VOIES.keys()[0]) == "", "commander un colis"); v(await fin(func(): Empire.avancer(0.05); T.avancer(0.05); return T.P.colis != null and T.P.colis.la, 800), "le colis arrive")
+	va.call("tel"); v(action("tel").is_valid(), "le téléphone de la cellule"); Campagne.C.argent = 5000; v(T.commander("herbe", Taule.VOIES.keys()[0]) == "", "commander un colis")
+	var attend := func() -> bool:
+		Empire.avancer(0.05); T.avancer(0.05); if T.P.colis == null: T.commander("herbe", "ripou")   # intercepté, ça arrive : on recommande
+		return T.P.colis != null and T.P.colis.la
+	v(await fin(attend, 800), "le colis arrive")
 	if T.P.colis: var z: Vector3 = P.pts.mur if T.P.colis.voie == "mur" else P.pts.porte; jv.j.poser(P.o + Vector3(z.x, 0, z.z), 0); v(await faire("colis"), "ramasser le colis")
 	va.call("table"); v(await faire("pese"), "balance"); if jv.detenu.jauge: jv.detenu.jauge.a = jv.detenu.jauge.z; v(await faire("peser"), "arrêter l’aiguille"); print("ville : prison ", T.P.doses, T.P.vrac.keys())
 	T.P.sachets = 40; v(await faire("emb"), "emballer"); while T.P.vrac: jv.detenu._balance(T.P.vrac.keys()[0]); jv.detenu.jauge.a = jv.detenu.jauge.z; jv.detenu._pese()

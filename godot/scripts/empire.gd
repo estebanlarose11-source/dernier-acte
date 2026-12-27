@@ -123,7 +123,7 @@ func ramasser(id: String, qui = "") -> float:
 	var p: Dictionary = V().points[id]; var x: float = roundf(p.caisse); p.caisse = 0.0; p.passe = temps(); sale(x); if x >= RECETTE: Progression.gain("recette", qui)
 	Campagne.garder(); return x
 func tenus() -> int: return V().points.values().filter(func(p): return p.equipe > 0).size()
-func points_max() -> int: return Progression.PALIERS[Campagne.rang()].points
+func points_max() -> int: return Progression.PALIERS[Progression.palier()].points
 func bloque_point(id: String) -> String:   # pourquoi on ne peut pas y mettre du monde, ou ""
 	var p: Dictionary = V().points[id]
 	if p.equipe < 1 and not Progression.acces("equipe"): return Progression.manque("equipe")
@@ -293,7 +293,9 @@ func tuyau(qui: String) -> String:
 
 # ───── la soirée : briefing, sommeil, statistiques pour rire
 func stat(k: String, x: float, p = "") -> void:
-	if Reseau.role == "invite": return
+	if Reseau.role == "invite":
+		if not Reseau._sim(): Reseau.gang.compte.rpc_id(1, k, x)
+		return
 	var q := Progression.de(p); var S: Dictionary = V().soiree; if not S.has(q): S[q] = {"n": p.n if p is Dictionary and p.has("n") else Progression.fiche(q).get("n", Reglages.pseudo() if q == Progression.moi() else q)}
 	S[q][k] = maxf(S[q].get(k, 0.0), x) if k == "choc" else S[q].get(k, 0.0) + x
 func briefing() -> Dictionary:   # {tourne: [], manque: [], chaud: [], ce_soir: []}
@@ -320,7 +322,7 @@ func briefing() -> Dictionary:   # {tourne: [], manque: [], chaud: [], ce_soir: 
 	return r
 ## dormir jusqu'au soir ou jusqu'au matin : le temps passe pour de vrai, les coins vendent, les commerces blanchissent
 func prochain() -> Array: var h: float = V().heure; return [21.0, "ce soir, 21 h"] if h >= 6.0 and h < 20.0 else [8.0, "demain matin, 8 h"]
-func dormir() -> float: var h: float = V().heure; var d := fposmod(prochain()[0] - h, 24.0); avancer(d); Campagne.garder(); return d
+func dormir() -> float: var h: float = V().heure; var d := fposmod(prochain()[0] - h, 24.0); avancer(d, true); Campagne.garder(); return d
 const PRIX_RIRE := [["ventes", "Meilleur dealer", "%s vendus", true], ["prison", "Abonné à la prison", "%d jours", false], ["choc", "Plus gros carton au volant", "%d km/h dans le mur", false], ["semees", "Roi de la fuite", "%d poursuites semées", false], ["volees", "Voleur de voitures", "%d voitures", false], ["maisons", "Fléau des serrures", "%d cambriolages", false], ["butin", "Plus gros sac", "%s de butin", true], ["terre", "Le plus souvent par terre", "%d fois", false]]
 func debrief() -> Array:   # [titre, joueur, texte] ; on ne garde que ce qui s'est passé
 	var r := []; var S: Dictionary = V().soiree
@@ -365,11 +367,13 @@ func matin() -> void:
 	if techno().ce_soir and v.commerces.c_comptoir.a_moi: dire("Ce soir", "Soirée techno : %s, à partir de 23 h." % techno().T.n, "aide")
 	Campagne.garder()
 ## fait passer le temps, heure par heure ; renvoie vrai si la journée a changé
-func avancer(dh: float) -> bool:
-	var v := V(); var a: float = v.heure; var b := a + dh; var n := int(floorf(b)) - int(floorf(a)); var change := false
+var tourne := false     # le temps est en train de passer : les nouvelles concernent tout le gang
+func avancer(dh: float, ensemble := false) -> bool:   # à plusieurs, personne ne fait sauter le temps tout seul
+	if Reseau.role == "invite" or dh > 0.1 and Reseau.a_plusieurs() and not ensemble: return false
+	var v := V(); var a: float = v.heure; var b := a + dh; var n := int(floorf(b)) - int(floorf(a)); var change := false; tourne = true
 	for i in n:
 		v.heure = fposmod(floorf(a) + i + 1.0, 24.0)
 		if v.heure == 0.0: v.jour += 1; change = true
 		if v.heure == 7.0: matin()
 		heure()
-	v.heure = fposmod(b, 24.0); return change
+	tourne = false; v.heure = fposmod(b, 24.0); return change

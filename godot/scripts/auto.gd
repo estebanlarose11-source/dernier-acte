@@ -12,6 +12,7 @@ const TEINTES := ["d8d8d6", "1a1b1e", "8b8f94", "3c4046", "7d1414", "14315e", "2
 const LIVREE := ["police", "taxi", "ambulance", "fourgon", "206", "a110"]   # celles-là gardent leurs couleurs
 static var MOD := {}     # modèle -> {caisse, r0…r3, c: centres, t: taille, r: rayon}
 var modele := ""
+var num := 0                 # son numéro pour tous les joueurs d'une partie
 var coul := Color.BLACK
 var repeinte := false
 var cap := 0.0

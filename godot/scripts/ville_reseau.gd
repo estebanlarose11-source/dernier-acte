@@ -1,0 +1,257 @@
+class_name VilleReseau extends Node3D
+## Les amis dans la ville. Chacun fait vivre les passants et les voitures les plus proches de lui et les montre aux autres ; quand un ami s'en approche davantage,
+## ils passent chez lui (« donne ») : on n'agit donc jamais que sur des gens qui sont à soi, et toutes les règles de la rue marchent à plusieurs.
+## Chacun a sa propre police ; en voiture ensemble, c'est celle du conducteur. Les messages passent par GangReseau (toujours là).
+const MODS := Vie.GENS + ["Police_Male_02", "Police_Female_01", "Police_Male_07", "Security_Male_01", "Security_Female_01"]
+const AN := ["", "lie", "panic", "phone", "idle", "talk", "ecoute", "boxe", "aim", "crouch"]
+const VU := 165.0              # jusqu'où on montre ses voitures à un ami
+const VUG := 80.0              # et ses passants
+const OUBLI := 1.4             # secondes sans nouvelles avant d'effacer quelqu'un
+const L := 11                  # nombres par voiture ou personne envoyée
+var jv: JeuVille
+var vie: Vie
+var A := {}                    # numéro du joueur -> {p, yaw, mv, pit, f, dans, etoiles, arme, bord, coup, main, age, corps, nom, auto (numéro de sa voiture)}
+var F := {}                    # numéro -> ce qu'un ami nous montre : {n: Auto ou Perso, id, auto: oui/non, i, p, cap, v, age, an, mv…}
+var maisons := {}              # bâtiment -> {jour, pris: {objet: reste}, coupee, reveil}
+var tirs := 0                   # coups de feu d'amis vus
+var essais := {}               # outils/essai_coop.gd : à quelle étape en est chacun
+var suivi := -1                # l'ami que le trajet de la carte suit
+var _t := 0.0
+var _tr := 0.0
+var _td := 0.0
+var _tenue := ""
+
+func _init(v: JeuVille) -> void: jv = v; vie = v.vie; name = "Amis"
+func actif() -> bool: return Reseau.a_plusieurs()
+func ami(i: int) -> Dictionary:
+	for a in Reseau.amis.values(): if a.i == i: return a
+	return {}
+func nom(i: int) -> String: return str(ami(i).get("n", "Ton ami"))
+func dit(n: String, a: Array) -> void: if actif(): Reseau.gang.a_tous(n, a)
+func envoyer(i: int, n: String, a: Array) -> void: Reseau.gang.envoyer(i, n, a)
+## où l'on est : -1 la rue, sinon le numéro de l'intérieur
+func dans() -> int: return -1 if jv.piece == null else (900010 if jv.detenu else (900001 + ["neon", "velvet"].find(jv.piece.genre) if jv.piece is Club else int(jv.bat.get("id", 900020))))
+func dehors() -> Array: return A.values().filter(func(a): return a.dans == -1)
+func pietons() -> Array: return A.values().filter(func(a): return a.dans == -1 and a.corps != null and a.corps.visible).map(func(a): return a.corps)   # les voitures les évitent
+func autos_amis() -> Array: return F.values().filter(func(e): return e.auto and is_instance_valid(e.n)).map(func(e): return e.n)
+
+# ───── chaque image
+func pas(dt: float) -> void:
+	if not actif() and A.is_empty() and F.is_empty(): return
+	for i in A.keys():
+		A[i].age += dt; if A[i].age > 3.0 or ami(i).is_empty(): _partir(i)
+	_t += dt; _tr += dt; _td += dt
+	if actif():
+		if _t >= 0.045: _t = 0.0; _moi()
+		if _tr >= 0.1 and jv.piece == null: _tr = 0.0; _rue()
+		if _td >= 0.2 and jv.piece == null: _td = 0.0; _donner()
+	var ga := 0; var gg := 0; vie.fant = []
+	for id in F.keys():
+		var e: Dictionary = F[id]; e.age += dt; if e.age > OUBLI or not is_instance_valid(e.n): _oter(id); continue
+		if e.auto:
+			_auto(e, dt); if vie.dist(e.p) < 120.0 and not e.garee: ga += 1
+		else:
+			_gens(e, dt); vie.fant.append(e); if vie.dist(e.p) < 70.0: gg += 1
+	vie.fant_autos = ga; vie.fant_gens = gg; vie.amis = dehors().map(func(a): return a.p)
+	for i in A: _corps(i, A[i], dt)
+	if suivi >= 0 and jv.gps != null and A.has(suivi) and A[suivi].dans == -1: jv.gps = A[suivi].p
+	elif jv.gps == null: suivi = -1
+func _partir(i: int) -> void:
+	var a: Dictionary = A[i]; A.erase(i); if a.corps: a.corps.queue_free()
+	a.nom.queue_free(); if jv.passe == i: jv.debarquer("%s est parti" % nom(i))
+	if ami(i).has("lieu") and ami(i).lieu == "ville": ami(i).lieu = "planque"
+func _oter(id: int) -> void:
+	var e: Dictionary = F[id]; F.erase(id); if not is_instance_valid(e.n): return
+	if e.auto or not str(e.mod) in Vie.GENS: e.n.queue_free()
+	else: e.n.visible = false; e.n.chute = 0.0; vie._pool.append(e.n)
+
+# ───── envoyer : où je suis, 20 fois par seconde
+func _moi() -> void:
+	var j: Pieton = jv.j; var p = jv.ici(); if jv.auto == null and jv.passe < 0: p.y = j.y
+	var f := int(j.bas) | int(j.joue) << 1 | int(j.garde > 0) << 2 | int(j.terre > 0) << 3 | int(jv.auto != null) << 4 | int(jv.a_terre) << 5
+	var r := PackedFloat32Array([p.x, p.y, p.z, jv.auto.cap if jv.auto else j.cap, j.mv if jv.auto == null and jv.passe < 0 else 0.0, j.pitch, f, dans(), vie.etoiles, Donnees.ARMES.keys().find(j.arme) + 1 if j.arme else 0, jv.passe, j._coup, j._main])
+	if jv.auto: r.append_array(_ligne_auto(jv.auto, 0))
+	for a in Reseau.amis.values(): var q = Reseau.gang.pair_de(a.i); if q: Reseau.gang.moi_ici.rpc_id(q, r)
+	if _tenue != j._mod + "|" + str(j.corps.get_meta("coul", "")): _tenue = j._mod + "|" + str(j.corps.get_meta("coul", "")); dit("tenue", [j.corps.modele, j.corps.get_meta("coul", "")])
+static func _teinte(c: Color) -> int: return c.to_rgba32() >> 8
+func _ligne_auto(a: Auto, garee: int) -> PackedFloat32Array:
+	if a.num == 0: a.num = vie.neuf()
+	return PackedFloat32Array([1, a.num, Auto.CAT.keys().find(a.modele), _teinte(a.coul) if a.repeinte else -1, a.position.x, a.position.y, a.position.z, a.cap, a.vit.x, a.vit.y, int(a.phares) | int(a.sirene) << 1 | int(a.volee) << 2 | garee << 3 | int(a == jv.mienne) << 4])
+func _ligne_gens(q: Dictionary, id: int) -> PackedFloat32Array:
+	var n: Perso = q.n; var e: Dictionary = n.vu; var y: float = q.get("yaw", n.rotation.y)
+	return PackedFloat32Array([2, id, MODS.find(n.modele), n.variante | int(n.gk != "") << 2 | int(e.get("main", 0)) << 3, n.position.x, n.position.y, n.position.z, y, e.get("mv", 0.0), maxi(0, AN.find(str(e.get("an", "")))), e.get("coup", 0.0)])
+## et ce qui vit autour de moi, 10 fois par seconde, à ceux qui peuvent le voir
+func _rue() -> void:
+	var D := A.keys().filter(func(i): return A[i].dans == -1 and vie.dist(A[i].p) < 420.0); if D.is_empty(): return
+	var C := []; var P := []
+	for c in vie.circ: if not c.has("plan"): C.append([c.a.position, _ligne_auto(c.a, 0)])
+	for f in vie.flics: C.append([f.a.position, _ligne_auto(f.a, 0)])
+	for a in jv.laissees + [jv.mienne]: if is_instance_valid(a) and a and a != jv.auto: C.append([a.position, _ligne_auto(a, 1)])
+	for q in vie.gens + vie.agents + vie.tombes + jv.clients:
+		if not q.has("id"): q.id = vie.neuf()
+		if q.n.visible and q.n.modele in MODS: P.append([q.n.position, _ligne_gens(q, q.id)])
+	for i in D:
+		var m: Vector3 = A[i].p; var r := PackedFloat32Array(); var q = Reseau.gang.pair_de(i); if q == 0: continue
+		for z in [[C, VU], [P, VUG]]:
+			for x in z[0]:
+				if Vector2(x[0].x - m.x, x[0].z - m.z).length() > z[1]: continue
+				r.append_array(x[1]); if r.size() >= L * 26: Reseau.gang.ma_rue.rpc_id(q, r); r = PackedFloat32Array()
+		if r.size(): Reseau.gang.ma_rue.rpc_id(q, r)
+
+# ───── recevoir
+func ami_ici(i: int, r: PackedFloat32Array) -> void:
+	if r.size() < 13: return
+	if not A.has(i):
+		var l := Label3D.new(); l.billboard = BaseMaterial3D.BILLBOARD_ENABLED; l.no_depth_test = true; l.fixed_size = true; l.pixel_size = 0.0011; l.font = Hud.T2; l.font_size = 30; l.outline_size = 9; l.outline_modulate = Color(0, 0, 0, 0.7); l.render_priority = 5; l.outline_render_priority = 4; l.layers = 2; add_child(l)
+		A[i] = {"i": i, "p": Vector3(r[0], r[1], r[2]), "yaw": r[3], "corps": null, "nom": l, "auto": 0, "tenue": [], "pos": Vector3(r[0], r[1], r[2])}; _tenue = ""
+		for id in maisons: if maisons[id].jour == int(jv.V.jour): envoyer(i, "maison", [id, maisons[id]])
+	var a: Dictionary = A[i]; a.merge({"p": Vector3(r[0], r[1], r[2]), "yaw": r[3], "mv": r[4], "pit": r[5], "f": int(r[6]), "dans": int(r[7]), "etoiles": int(r[8]), "arme": Donnees.ARMES.keys()[int(r[9]) - 1] if r[9] > 0 and r[9] <= Donnees.ARMES.size() else "", "bord": int(r[10]), "coup": r[11], "main": int(r[12]), "age": 0.0}, true)
+	a.auto = 0; if r.size() >= 13 + L: a.auto = int(r[14]); _recevoir(i, r, 13)
+func rue_de(i: int, r: PackedFloat32Array) -> void: for k in range(0, r.size() - L + 1, L): _recevoir(i, r, k)
+func _recevoir(i: int, r: PackedFloat32Array, k: int) -> void:
+	var id := int(r[k + 1]); var p := Vector3(r[k + 4], r[k + 5], r[k + 6]); if not p.is_finite() or _a_moi(id): return
+	var e: Dictionary = F.get(id, {})
+	if r[k] == 1.0:
+		if e.is_empty():
+			var m := int(r[k + 2]); if m < 0 or m >= Auto.CAT.size(): return
+			var a := Auto.new(Auto.CAT.keys()[m], Color.hex(int(r[k + 3]) << 8 | 255) if r[k + 3] >= 0 else null); a.num = id; vie.add_child(a); a.poser(p, r[k + 7]); e = {"n": a, "id": id, "auto": true}; F[id] = e
+		var f := int(r[k + 10]); e.merge({"i": i, "p": p, "cap": r[k + 7], "v": Vector2(r[k + 8], r[k + 9]), "age": 0.0, "f": f, "garee": f & 8 > 0, "a_lui": f & 16 > 0}, true); e.n.volee = f & 4 > 0
+	else:
+		if e.is_empty():
+			var m := int(r[k + 2]); if m < 0 or m >= MODS.size(): return
+			var n: Perso = null; for z in vie._pool: if z.modele == MODS[m] and n == null: n = z
+			if n: vie._pool.erase(n)
+			else: n = Perso.new(MODS[m]); n.set_meta("mod", MODS[m]); n.equiper(null); vie.add_child(n)
+			n.variante = int(r[k + 3]) & 3; if int(r[k + 3]) & 4: n.armer(vie.decor, "xd")
+			n.visible = true; n.position = p; e = {"n": n, "id": id, "auto": false, "mod": MODS[m], "yaw": r[k + 7], "fant": true, "terre": 0.0, "flic": "Police" in MODS[m]}; F[id] = e
+		var an: String = AN[clampi(int(r[k + 9]), 0, AN.size() - 1)]; e.merge({"i": i, "p": p, "cap": r[k + 7], "mv": r[k + 8], "an": an, "coup": r[k + 10], "main": int(r[k + 3]) >> 3 & 1, "age": 0.0, "terre": 1.0 if an == "lie" else 0.0}, true)
+func _a_moi(id: int) -> bool:   # un message en retard sur ce qui vient de passer chez moi
+	if jv.auto and jv.auto.num == id: return true
+	return vie.gens.any(func(q): return q.id == id) or vie.circ.any(func(c): return c.a.num == id) or jv.laissees.any(func(a): return is_instance_valid(a) and a.num == id)
+func _auto(e: Dictionary, dt: float) -> void:
+	var a: Auto = e.n; var v := Vector3(e.v.x, 0, e.v.y); if e.age < 0.4: e.p += v * dt
+	var p := a.position + v * dt; p = e.p if p.distance_to(e.p) > 9.0 else p.lerp(e.p, 1 - exp(-dt * 9.0)); var c := lerp_angle(a.cap, e.cap, 1 - exp(-dt * 10.0)); a.suivre(p, wrapf(c, -PI, PI), v.dot(Vector3(sin(c), 0, cos(c))), dt)
+	a.eclairer(e.f & 1 > 0); a.sirene = e.f & 2 > 0; if a.modele == "police": a.gyro(vie.t)
+func _gens(e: Dictionary, dt: float) -> void:
+	var n: Perso = e.n; var d := Vector3(sin(e.cap), 0, cos(e.cap)) * float(e.mv); if e.age < 0.35: e.p += d * dt
+	var p := n.position + d * dt; p = e.p if p.distance_to(e.p) > 5.0 else p.lerp(e.p, 1 - exp(-dt * 9.0)); e.yaw = lerp_angle(e.yaw, e.cap, 1 - exp(-dt * 10.0)); var l := vie.dist(p); var s := 3 if l > 45 else (2 if l > 24 else 1)
+	if (Engine.get_process_frames() + e.id) % s: n.position = p; return
+	n.vivre({"x": p.x, "y": p.y, "z": p.z, "yaw": e.yaw, "an": e.an, "mv": e.mv, "arme": n.gk, "pit": 0.0, "coup": e.coup, "main": e.main}, dt * s, l > 45)
+## l'ami lui-même : son corps, son nom, et ses étoiles
+func _corps(i: int, a: Dictionary, dt: float) -> void:
+	var la: bool = a.dans == dans(); var pied: bool = a.f & 16 == 0 and a.bord < 0
+	if a.corps == null:
+		var f: bool = ami(i).get("f", false); var h: Array = a.tenue if a.tenue else ["Female_Adult_13" if f else "Male_Adult_05", ""]; a.corps = Perso.new(h[0]); a.corps.femme = "Female" in h[0]; a.corps.equiper(null); add_child(a.corps); Tenues.teindre(a.corps, h[0], h[1]); a.pos = a.p
+	var c: Perso = a.corps; c.visible = la and pied; a.nom.visible = la and a.bord < 0 and jv.passe != i
+	var d := Vector3(sin(a.yaw), 0, cos(a.yaw)) * float(a.mv); if a.age < 0.3 and pied: a.p += d * dt
+	a.pos = a.p if a.pos.distance_to(a.p) > 4.0 else (a.pos + d * dt).lerp(a.p, 1 - exp(-dt * 12.0)); var o: Vector3 = a.pos
+	if not pied: var n := auto_de(a.bord if a.bord >= 0 else i); if n: o = n.position
+	a.nom.position = o + Vector3.UP * (2.12 if pied and a.f & 40 == 0 else (1.0 if pied else 2.3)); a.nom.modulate = Color(1, 0.3, 0.2) if a.f & 32 else Reseau.COUL[i]; a.nom.text = nom(i) + ("\nà terre" if a.f & 32 else ("\n" + "★".repeat(a.etoiles) if a.etoiles else ""))
+	if not c.visible: return
+	var an := "lie" if a.f & 8 else ("boxe" if a.f & 4 else ("aim" if a.f & 2 else ("crouch" if a.f & 1 and a.mv < 0.2 else ""))); if a.arme: c.armer(jv.armes, a.arme)
+	c.vivre({"x": o.x, "y": o.y, "z": o.z, "yaw": lerp_angle(c.rotation.y, a.yaw, 1 - exp(-dt * 14.0)), "an": an, "mv": a.mv if a.mv > 0.15 else 0.0, "arme": a.arme, "pit": a.pit, "coup": 1.0 - absf(a.coup / 0.36 * 2.0 - 1.0) if a.coup > 0 else 0.0, "main": a.main}, dt, false)
+## la voiture que conduit un ami, si on la voit
+func auto_de(i: int) -> Auto:
+	if i == Reseau.moi_i: return jv.auto
+	if not A.has(i) or A[i].auto == 0: return null
+	var e: Dictionary = F.get(A[i].auto, {}); return e.n if e and is_instance_valid(e.n) else null
+## l'ami au volant près de qui on peut monter
+func a_bord(p: Vector3) -> int:
+	for i in A:
+		if A[i].f & 16 == 0 or A[i].dans != -1: continue
+		var a := auto_de(i); if a == null or a.vit.length() > 4.0: continue
+		var q := p - a.position; var f := a.avant(); if Vector2(maxf(0, absf(q.dot(f)) - a.t().z / 2), maxf(0, absf(q.x * f.z - q.z * f.x) - a.t().x / 2)).length() < 2.2: return i
+	return -1
+func proprietaire(a: Auto) -> int:   # la voiture personnelle d'un ami, garée
+	for e in F.values(): if e.auto and is_same(e.n, a) and e.a_lui: return e.i
+	return -1
+
+# ───── à qui sont les gens : au plus proche
+func _donner() -> void:
+	var D := dehors(); if D.is_empty(): return
+	var mieux := func(p: Vector3, loin: float, marge: float) -> int:
+		var m := vie.dist(p) - marge; var r := -1
+		for a in D: var e := Vector2(a.p.x - p.x, a.p.z - p.z).length(); if e < loin and e < m: m = e; r = a.i
+		return r
+	for q in vie.gens.duplicate():
+		if q.get("rage", 0.0) > 0 or q.get("mains", 0.0) > 0 or q.has("appel") or vie.controle.get("q") == q or not q.n.modele in MODS: continue
+		var i: int = mieux.call(q.n.position, 24.0, 4.0); if i < 0: continue
+		vie.gens.erase(q); var d := {}; for k in q: if not (q[k] is Object or q[k] is Callable): d[k] = q[k]
+		envoyer(i, "gens", [q.id, q.n.modele, q.n.position, d]); F[q.id] = {"n": q.n, "id": q.id, "auto": false, "mod": q.n.modele, "yaw": q.yaw, "cap": q.yaw, "p": q.n.position, "mv": q.n.vu.get("mv", 0.0), "an": str(q.n.vu.get("an", "")), "coup": 0.0, "main": 0, "i": i, "age": 0.0, "fant": true, "terre": q.terre, "flic": q.has("ronde")}
+	for c in vie.circ.duplicate():
+		if c.has("plan") or c.a.volee: continue
+		var i: int = mieux.call(c.a.position, 34.0, 5.0); if i < 0: continue
+		vie.circ.erase(c); var d = c.duplicate(); d.erase("a"); _ceder(i, "circ", c.a, d)
+	for a in jv.laissees.duplicate():
+		if not is_instance_valid(a) or a == jv.auto or a.vit.length() > 1.0: continue
+		var i: int = mieux.call(a.position, 4.0, 0.6); if i < 0: continue
+		jv.laissees.erase(a); if a.get_parent() != vie: a.reparent(vie)
+		_ceder(i, "laissee", a, {})
+func _ceder(i: int, n: String, a: Auto, d: Dictionary) -> void:
+	if a.num == 0: a.num = vie.neuf()
+	envoyer(i, n, [a.num, fiche(a), d]); F[a.num] = {"n": a, "id": a.num, "auto": true, "i": i, "p": a.position, "cap": a.cap, "v": a.vit, "age": 0.0, "f": int(a.phares), "garee": n == "laissee", "a_lui": false}
+static func fiche(a: Auto) -> Dictionary: return {"m": a.modele, "c": a.coul if a.repeinte else null, "p": a.position, "cap": a.cap, "vit": a.vit, "etat": a.etat, "volee": a.volee, "connue": a.connue, "age": a.age, "essence": a.essence, "plaque": a.plaque, "coffre": a.coffre, "prep": a.prep}
+func _auto_recue(id: int, f: Dictionary) -> Auto:
+	if not Auto.CAT.has(f.get("m", "")): return null
+	var a: Auto = null; if F.has(id): var e: Dictionary = F[id]; F.erase(id); if is_instance_valid(e.n): a = e.n
+	if a == null: a = Auto.new(f.m, f.c); a.num = id; vie.add_child(a); a.poser(f.p, f.cap)
+	a.vit = f.vit; a.etat = f.etat; a.volee = f.volee; a.connue = f.connue; a.age = f.age; a.essence = f.essence; a.plaque = f.plaque; a.coffre = f.coffre; a.prep = f.prep; return a
+
+# ───── les messages
+func recu(i: int, n: String, a: Array) -> void:
+	match n:
+		"tenue": if A.has(i) and str(a[0]).is_valid_identifier() and ResourceLoader.exists("res://assets/persos/%s.glb" % a[0]): A[i].tenue = [str(a[0]), str(a[1])]; if A[i].corps: A[i].corps.queue_free(); A[i].corps = null
+		"gens":
+			if _a_moi(int(a[0])): return
+			var q: Dictionary = a[3]; var id := int(a[0]); if not a[1] in MODS: return
+			var p: Perso = null; if F.has(id): p = F[id].n; F.erase(id)
+			if not is_instance_valid(p) or p == null: p = Perso.new(a[1]); p.set_meta("mod", a[1]); p.equiper(null); vie.add_child(p); p.position = a[2]
+			q.n = p; q.id = id; p.visible = true; vie.gens.append(q)
+		"circ": if not _a_moi(int(a[0])): var c: Dictionary = a[2]; c.a = _auto_recue(int(a[0]), a[1]); if c.a: vie.circ.append(c)
+		"laissee": if not _a_moi(int(a[0])): var z := _auto_recue(int(a[0]), a[1]); if z: jv.laissees.append(z)
+		"place": var k := int(a[0]); vie.parties[k] = true; if vie.garees.has(k): var g = vie.garees[k]; vie.garees.erase(k); if is_instance_valid(g) and g != jv.auto and not g.volee: g.queue_free()
+		"tir": _tir(i, a)
+		"touche": _touche(i, int(a[0]), clampf(float(a[1]), 0, 400))
+		"cherche": if jv.piece == null and jv.detenu == null and jv.passe < 0: vie.chercher(clampi(int(a[0]), 1, 5))
+		"releve": jv.relever(nom(i))
+		"maison": maisons[int(a[0])] = a[1]
+		"pris": _pris(int(a[0]), int(a[1]), a[2])
+		"coupee": _fiche_maison(int(a[0])).coupee = true; if jv.piece is Maison and dans() == int(a[0]): jv.alerte = -1.0; jv.piece.alarme = false; jv.dire("%s a coupé l’alarme" % nom(i), "or")
+		"reveil": _fiche_maison(int(a[0])).reveil = true; if jv.piece is Maison and dans() == int(a[0]) and not jv.reveil: jv.reveiller()
+		"fourgon": jv.fourgon.demande(i, str(a[0]), a[1])
+		"fourgon_a_toi": jv.fourgon.prendre_main(a[0])
+		"sac": jv.fourgon.sac_recu(float(a[0]), bool(a[1]))
+		"boum": jv.fourgon.boum_vu(a[0])
+		"essai": essais[i] = int(a[0])
+func _tir(i: int, a: Array) -> void:
+	if not A.has(i) or A[i].dans != dans() or not Donnees.ARMES.has(a[0]): return
+	tirs += 1; var o: Vector3 = a[1]; jv.armes._eclat(o); for z in a[2].slice(0, 4): jv.armes.trace(o, z)
+	jv.sons.jouer("tir_" + str(a[0]), o); vie.effrayer(o, 45.0)
+func _touche(i: int, id: int, x: float) -> void:   # un ami a tiré sur quelqu'un qui est encore chez moi : la police le cherche lui, pas moi
+	for q in vie.agents + vie.gens + jv.fourgon.gardes: if q.get("id", 0) == id: var z := vie.autrui; vie.autrui = i; vie._blesser(q, x); vie.autrui = z; return
+func toucher(q: Dictionary, x: float) -> void: envoyer(q.i, "touche", [q.id, x]); vie.chercher(3 if q.get("flic", false) or q.has("garde") else 2)
+
+# ───── cambrioler ensemble : ce que l'un prend n'est plus là pour l'autre
+func _fiche_maison(id: int) -> Dictionary:
+	if not maisons.has(id) or maisons[id].jour != int(jv.V.jour): maisons[id] = {"jour": int(jv.V.jour), "pris": {}, "coupee": false, "reveil": false}
+	return maisons[id]
+func habitee(id: int) -> bool: return A.values().any(func(a): return a.dans == id)
+func prendre(b: Dictionary) -> void:
+	if not actif(): return
+	var h := hash(b.p); var r: Array = [b.pris, b.obj, b.cash]; _fiche_maison(int(jv.bat.id)).pris[h] = r; dit("pris", [int(jv.bat.id), h, r])
+func _pris(id: int, h: int, r: Array) -> void:
+	_fiche_maison(id).pris[h] = r; if jv.piece is Maison and dans() == id: _appliquer(jv.piece)
+func _appliquer(M: Maison) -> void:
+	var P: Dictionary = _fiche_maison(int(jv.bat.id)).pris
+	for b in M.butins: var r = P.get(hash(b.p)); if r is Array: b.pris = r[0]; b.obj = r[1]; b.cash = r[2]; if b.pris and b.has("noeud") and is_instance_valid(b.noeud): b.noeud.queue_free()
+func entrer(M: Maison) -> void:   # un ami est peut-être déjà passé
+	if not actif(): return
+	_appliquer(M); if _fiche_maison(int(jv.bat.id)).coupee: M.alarme = false; jv.alerte = -1.0
+
+# ───── ce qu'on peut faire pour un ami
+func actions(R: Array, p: Vector3) -> void:
+	for i in A:
+		var a: Dictionary = A[i]; if a.dans != dans() or a.f & 32 == 0: continue
+		var e: float = p.distance_to(a.p); if e < 2.3: R.append(JeuVille._a("relever%d" % i, "Relever %s" % nom(i), e * 0.1, 2.5, func(): envoyer(i, "releve", []); jv.sons.jouer("zip"); jv.dire("%s est debout" % nom(i), "or")))
+## quelqu'un peut-il encore venir me relever ?
+func secours() -> bool: return actif() and A.values().any(func(a): return a.dans == dans() and a.f & 32 == 0 and a.p.distance_to(jv.ici()) < 160.0)

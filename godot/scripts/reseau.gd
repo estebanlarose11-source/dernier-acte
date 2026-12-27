@@ -3,7 +3,7 @@ extends Node
 ## demandent leurs gestes à l'hôte et recopient ce qu'il leur envoie : positions 20 fois par seconde, changements d'état et événements par la voie sûre.
 const PORT := 47664
 const PORTD := 47665
-const VERSION := 5
+const VERSION := 6
 const INVITES := 2
 const COUL := [Color("d9a653"), Color("7fb2ea"), Color("9fd89f")]
 signal trouvees            # la liste des parties ouvertes a changé
@@ -13,6 +13,8 @@ var amis := {}             # pair -> {i, n, f, tal, conso, pret, lieu, q (évén
 var moi_i := 0
 var main: Node
 var jeu                    # la scène en cours (Jeu)
+var rue                    # la ville en cours (VilleReseau), quand on y est
+var gang = GangReseau.new()   # ce que tout le gang partage
 var parties := {}          # adresse -> {n, nj, lieu, v, t}
 var ou := {}               # hôte : le lieu où l'on est, pour ceux qui arrivent en cours de route
 var voyage := []           # déplacement demandé, dès que le chargement en cours est fini
@@ -33,7 +35,7 @@ var _vise := {}            # invité : clé -> [x, y, z, yaw]
 var _essai := 0.0
 
 func _ready() -> void:
-	process_mode = Node.PROCESS_MODE_ALWAYS; process_priority = -10; Progression.change.connect(func(): _prog = true)
+	add_child(gang); process_mode = Node.PROCESS_MODE_ALWAYS; process_priority = -10; Progression.change.connect(func(): _prog = true)
 	multiplayer.peer_connected.connect(func(_p): pass); multiplayer.peer_disconnected.connect(_perdu); multiplayer.connected_to_server.connect(_connecte); multiplayer.connection_failed.connect(func(): _rate("Personne n’a répondu à cette adresse.")); multiplayer.server_disconnected.connect(func(): if role == "invite": fermer("L’hôte a quitté la partie."))
 func actif() -> bool: return role != ""
 func a_plusieurs() -> bool: return role == "invite" or role == "hote" and not amis.is_empty()
@@ -123,7 +125,7 @@ func rejoindre(a: String) -> void:
 	multiplayer.multiplayer_peer = _enet; role = "invite"; _essai = 8.0
 func _rate(why: String) -> void: fermer(); echec.emit(why)
 func fermer(why := "") -> void:
-	var r := role; role = ""; moi_i = 0; Progression.recu = {}; couches = []; _brief = -1.0; amis = {}; voyage = []; bilan = {}; ou = {}; tirs = {}; _vise = {}; _essai = 0.0
+	var r := role; gang.vider(); role = ""; moi_i = 0; Progression.recu = {}; couches = []; _brief = -1.0; amis = {}; voyage = []; bilan = {}; ou = {}; tirs = {}; _vise = {}; _essai = 0.0
 	if _enet: _enet.close(); _enet = null
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 	if _ecoute: _ecoute.close(); _ecoute = null
@@ -135,11 +137,16 @@ func _perdu(p: int) -> void:
 	if couches: _couche(-1, false)
 	Sauvegarde.garder(); Sauvegarde.noter(a.n + " s’en va"); _dire(a.n + " a quitté la partie", "warn")
 func _dire(t: String, cl := "") -> void:   # un mot pour tout le monde
-	if jeu and is_instance_valid(jeu) and jeu.s: jeu.hud._evt("info", {"txt": t, "cl": cl})
-	for p in amis: amis[p].q.append(["info", {"txt": t, "cl": cl}])
+	mot(t, cl)
+	for p in amis:
+		if amis[p].pret: amis[p].q.append(["info", {"txt": t, "cl": cl}])
+		else: gang.message.rpc_id(p, "annonce", [t, cl])
 	_vite = true
+func mot(t: String, cl := "") -> void:   # chez soi, où que l'on soit
+	if is_instance_valid(rue) and rue: rue.jv.dire(t, {"ok": "or", "warn": "bad", "bad": "bad"}.get(cl, "aide"))
+	elif is_instance_valid(jeu) and jeu != null and jeu.s: jeu.hud._evt("info", {"txt": t, "cl": cl})
 func _noms() -> void:
-	var L := [{"i": 0, "n": Reglages.pseudo(), "f": Reglages.v.femme}]; for p in amis: L.append({"i": amis[p].i, "n": amis[p].n, "f": amis[p].f})
+	var L := [{"i": 0, "n": Reglages.pseudo(), "f": Reglages.v.femme}]; for p in amis: L.append({"i": amis[p].i, "n": amis[p].n, "f": amis[p].f, "p": p})
 	for p in amis: les_noms.rpc_id(p, L)
 
 @rpc("any_peer", "reliable") func bonjour(d: Dictionary) -> void:
@@ -165,7 +172,7 @@ func donner_copie() -> void:
 	for q in L:
 		if int(q.i) == moi_i: mon_nom = str(q.n); continue
 		var a := {}; for k in v: if v[k].i == q.i: a = v[k]
-		a.merge({"i": int(q.i), "n": q.n, "f": q.f, "lieu": a.get("lieu", ""), "q": []}, true); amis[1 if q.i == 0 else 100 + int(q.i)] = a
+		a.merge({"i": int(q.i), "n": q.n, "f": q.f, "p": int(q.get("p", 1)), "lieu": a.get("lieu", ""), "pret": false, "q": []}, true); amis[1 if q.i == 0 else 100 + int(q.i)] = a
 
 # ───── les déplacements : tout le monde suit l'hôte
 func partir(lieu: String, mode: String, x: Dictionary) -> void:   # appelé par main au départ de chaque voyage de l'hôte
@@ -173,7 +180,9 @@ func partir(lieu: String, mode: String, x: Dictionary) -> void:   # appelé par 
 	ou = {"lieu": lieu, "mode": mode, "x": x}; _der = {}; _pos = {}
 	if mode == "titre": fermer(); return
 	for p in amis: amis[p].pret = false; amis[p].q = []; if mode in ["casse", "banque"]: venez.rpc_id(p, lieu, mode, x)
-@rpc("authority", "reliable") func venez(lieu: String, mode: String, x: Dictionary) -> void: bilan = {}; voyage = [lieu, mode, x]
+@rpc("authority", "reliable") func venez(lieu: String, mode: String, x: Dictionary) -> void:
+	if is_instance_valid(rue) and rue: rue.jv.garder()
+	bilan = {}; voyage = [lieu, mode, x]
 func absents() -> Array: return amis.values().filter(func(a): return not a.pret).map(func(a): return a.n)
 func je_suis_la(lieu: String) -> void: if role == "invite": pret.rpc_id(1, lieu)
 @rpc("any_peer", "reliable") func pret(lieu: String) -> void:

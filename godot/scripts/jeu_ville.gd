@@ -12,6 +12,9 @@ var armes: ArmesVille
 var hud: HudVille
 var fourgon: Fourgon
 var bagarre: Bagarre
+var coop: VilleReseau            # les amis dans la rue
+var passe := -1                  # l'ami qui conduit, quand on est son passager
+var a_terre := false             # à terre, un ami peut encore venir
 var menu: MenuVille
 var sons := Sons.new()
 var camA := Camera3D.new()
@@ -56,7 +59,7 @@ func _init(x := {}) -> void: _x = x
 var _x := {}
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE; V = Empire.V(); add_child(sons); Maison.charger()
-	ville = Ville.new(); ville.heure = V.heure; ville.jour = int(V.jour); add_child(ville); dehors = Dehors.new(ville); ville.add_child(dehors); vie = Vie.new(ville); add_child(vie); vie.evt.connect(_evt); armes = ArmesVille.new(self); add_child(armes); j.decor = armes; vie.decor = armes; fourgon = Fourgon.new(self); add_child(fourgon); bagarre = Bagarre.new(self); add_child(bagarre); vie.bagarre = bagarre
+	ville = Ville.new(); ville.heure = V.heure; ville.jour = int(V.jour); add_child(ville); dehors = Dehors.new(ville); ville.add_child(dehors); vie = Vie.new(ville); add_child(vie); vie.evt.connect(_evt); armes = ArmesVille.new(self); add_child(armes); j.decor = armes; vie.decor = armes; fourgon = Fourgon.new(self); add_child(fourgon); bagarre = Bagarre.new(self); add_child(bagarre); vie.bagarre = bagarre; coop = VilleReseau.new(self); add_child(coop); Reseau.rue = coop
 	for w in ville.find_children("*", "WorldEnvironment", true, false): monde = w
 	for o in ville.bats: var k := Vector2i(int(floor(o.porte.x / 40.0)), int(floor(o.porte.z / 40.0))); _grille.get_or_add(k, []).append(o)
 	add_child(j); j.sol = _sol; j.tiers = Reglages.v.get("tiers_ville", true); habit(); j.pied.connect(func(c): sons.jouer("pas_beton" if piece == null or piece is Prison else "pas_marbre", null, 3 if c else -4))
@@ -67,6 +70,7 @@ func _ready() -> void:
 	if DisplayServer.get_name() != "headless": Reglages.appliquer(ville.env, ville.soleil, get_viewport())
 	vie.dens = 1.0; ville.regler_heure(V.heure); var p := place_de("planque"); if _x.get("ou", "") == "" and V.pos.size() == 4: p = [Vector3(V.pos[0], 0, V.pos[2]), V.pos[3]]
 	if _x.get("ou", "") != "" and ville.lieux.has(_x.ou): p = place_de(_x.ou)
+	if Reseau.a_plusieurs(): p = [p[0] + Vector3(cos(p[1]), 0, -sin(p[1])) * (Reseau.moi_i * 1.3), p[1]]   # chacun sa place sur le trottoir
 	poser(p[0], p[1]); j.cam.make_current(); vie.fuite = Progression.fuite()
 	if not V.prison: _ma_voiture()
 	if V.prison: _entrer_taule()
@@ -108,13 +112,14 @@ func capturer(o: bool) -> void: if not robot and DisplayServer.get_name() != "he
 ## la tenue choisie dans la penderie se voit dans la rue
 func habit() -> void:
 	if V.prison: j.habiller("Male_Adult_17" if not Reglages.v.get("femme", false) else "Female_Adult_13", ""); return
-	var t: String = Campagne.C.tenue if Campagne.C.tenue in Campagne.C.tenues else "rue"; var h := Tenues.habit({"tenue": t, "masque": "cagoules", "g": 0}, 0, Reglages.v.get("femme", false)); j.habiller(h[0], h[1])
+	var t: String = Campagne.C.tenue if Campagne.C.tenue in Campagne.C.tenues else "rue"; var h := Tenues.habit({"tenue": t, "masque": "cagoules", "g": 0}, Reseau.moi_i, Reglages.v.get("femme", false)); j.habiller(h[0], h[1])
 func _sol(x: float, y: float, z: float) -> float:
 	if piece == null: return Ville.sol(x, z)
 	return piece.o.y + ((piece as Prison).sol(x - piece.o.x, z - piece.o.z, y - piece.o.y) if piece is Prison else 0.0)
 func poser(p: Vector3, c: float) -> void: p.y = Ville.sol(p.x, p.z); j.poser(p, c); vie.moi = p; vie.t = 0.0; vie._t = 0.0; ville.autour(p)
 func place_de(k: String) -> Array: var o: Dictionary = ville.lieux[k]; return [o.porte + o.dir * 1.6, atan2(o.dir.x, o.dir.z)]
 func chauffe(x: float) -> void: Empire.chauffer(Ville.quartier(ici().x, ici().z), x)
+func _debout() -> String: return "auto" if auto else ("passager" if passe >= 0 else "pied")
 func ici() -> Vector3: return auto.position if auto else j.position
 func dire(t: String, c := "") -> void: hud.info(t, c)
 func _nouvelle(t: String, x: String, g: String) -> void: hud.info(t + " : " + x, {"or": "or", "bad": "bad"}.get(g, "aide"))
@@ -122,23 +127,30 @@ func _nouvelle(t: String, x: String, g: String) -> void: hud.info(t + " : " + x,
 # ───── chaque image
 func _process(dt: float) -> void:
 	dt = minf(dt, 0.05); if etat == "noir": return
-	if etat != "menu": _temps(dt)
+	var fige := etat == "menu" and (not Reseau.a_plusieurs() or menu.id == "arrete")   # à plusieurs, un menu n'arrête pas la rue
+	if not fige: _temps(dt)
+	coop.pas(dt)
 	if etat == "pied": _a_pied(dt)
 	elif etat == "auto": _au_volant(dt)
+	elif passe >= 0: _passager()
 	if piece == null:
-		vie.moi = ici(); vie.auto = auto; vie.allure = j.mv; vie.chaud = Empire.chaleur(Ville.quartier(ici().x, ici().z)) / 100.0; vie.porte = Empire.total(V.sac) >= 3 or poids() > 0; vie.obst = (laissees + [mienne] + ([fourgon.a] if fourgon.etat in ["coince", "bloque", "ouvert"] else [])).filter(func(a): return is_instance_valid(a) and a and a != auto); if etat != "menu": vie.pas(dt); _affaires(dt)
+		vie.moi = ici(); vie.auto = auto if passe < 0 else coop.auto_de(passe); vie.allure = j.mv; vie.chaud = Empire.chaleur(Ville.quartier(ici().x, ici().z)) / 100.0; vie.porte = Empire.total(V.sac) >= 3 or poids() > 0; vie.obst = (laissees + [mienne] + ([fourgon.a] if fourgon.etat in ["coince", "bloque", "ouvert"] or not fourgon.a_moi() else []) + coop.autos_amis() + coop.pietons()).filter(func(a): return is_instance_valid(a) and a and a != auto); if not fige: vie.pas(dt); _affaires(dt)
 		_tv -= dt; if _tv <= 0: _tv = 0.4; ville.autour(ici()); _rue()
 		V.etoiles = vie.etoiles
 	if etat == "pied": j.image(dt)
-	elif etat == "auto": _camera(dt)
+	elif etat == "auto": _camera(dt, auto)
+	elif passe >= 0: var a := coop.auto_de(passe); if a: _camera(dt, a)
 	armes.pas(dt)
-	if etat != "menu":
+	if not fige:
 		fourgon.pas(dt); if piece == null: bagarre.pas(dt)
 	_ambiance(dt); _tg += dt; if _tg > 45.0: _tg = 0.0; garder()
 func _temps(dt: float) -> void:
-	var dh := dt * 24.0 / JOUR * vite; if detenu: dh = dt * 0.021 * vite
-	Empire.avancer(dh); ville.jour = int(V.jour); ville._t_ciel += dh; ville.heure = V.heure; if ville._t_ciel > 0.03: ville._t_ciel = 0.0; ville.regler_heure(V.heure)
-	if detenu: detenu.pas(dt, dh)
+	var dh := dt * 24.0 / JOUR * vite; var dp := dt * 0.021 * vite
+	if detenu and not Reseau.a_plusieurs(): dh = dp
+	if Reseau.role == "invite": V.heure = fposmod(V.heure + dh, 24.0)   # l'hôte donne l'heure
+	else: Empire.avancer(dh)
+	ville.jour = int(V.jour); ville._t_ciel += dh; ville.heure = V.heure; if ville._t_ciel > 0.03: ville._t_ciel = 0.0; ville.regler_heure(V.heure)
+	if detenu: detenu.pas(dt, dp)
 func garder() -> void:
 	if piece == null: var p := ici(); V.pos = [p.x, 0.0, p.z, auto.cap if auto else j.lacet]
 	Campagne.garder()
@@ -148,15 +160,22 @@ func _a_pied(dt: float) -> void:
 		j.bouge = Vector2(k.call(KEY_D, KEY_RIGHT) - k.call(KEY_A, KEY_LEFT), k.call(KEY_W, KEY_UP) - k.call(KEY_S, KEY_DOWN)) + _manche(JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y); j.court = Input.is_physical_key_pressed(KEY_SHIFT) or Input.is_joy_button_pressed(0, JOY_BUTTON_LEFT_STICK); var r := _manche(JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y); if r: j.regarder(Vector2(r.x, -r.y) * dt * 1100)
 	j.recul = 3.1 if piece == null else (1.9 if piece is Maison else 2.3); j.charge = 1.0 - 0.22 * clampf(poids() / maxf(1, sac_max()), 0, 1); j.bouger(dt); _agir(dt)
 	if piece is Maison: _cambriole(dt)
+	if a_terre and j.terre <= 0: a_terre = false; _reveil(); return
 	if auto_proche_choc(): blesser(_fc)
 	elif V.sante < 100: V.sante = minf(100, V.sante + dt * (0.5 if j.mv > 0.5 else 1.1))
 ## un coup : le gilet en prend une bonne partie, puis la santé ; à zéro, on se réveille chez soi, plus léger
 var _fc := 0.0
 func blesser(x: float) -> void:
+	if a_terre: return
 	x *= Progression.resiste(); var g: float = minf(V.gilet, x * 0.6 * clampf(Campagne.val("gilet") / 75.0, 0.25, 1.0)); V.gilet -= g; V.sante = maxf(0, V.sante - (x - g)); hud.secousse = 1.0 if x > 14 else 0.45; sons.jouer("coup")
 	if x > 14: Empire.stat("terre", 1); j.terre = 2.2; relache = false
-	if V.sante <= 0: _reveil()
+	if V.sante <= 0:
+		if coop.secours(): a_terre = true; V.sante = 1.0; j.terre = 30.0; armes.ranger(); dire("Tu es à terre. Un ami a 30 secondes pour te relever", "bad"); coop.dit("annonce", ["%s est à terre !" % Reglages.pseudo(), "bad"])
+		else: _reveil()
+func relever(qui: String) -> void:
+	if a_terre: a_terre = false; j.terre = 0.0; V.sante = 45.0; dire("%s t’a relevé" % qui, "or"); sons.jouer("ok")
 func _reveil() -> void:
+	a_terre = false
 	var x := roundf(minf(Campagne.C.argent * 0.08, 2500)); Campagne.C.argent -= x; Empire.saisir(); V.butin = {}; V.sante = 60.0; vie.calmer()
 	noir(func(): Empire.avancer(6.0); poser(place_de("planque")[0], place_de("planque")[1]); j.terre = 0.0; hud.carte("Un inconnu t’a ramassé", Empire.jour_nom().capitalize() + ", " + heure_txt(), "Soins : %s. Ce que tu portais a disparu." % Campagne.eur(x)), 0.8)
 func auto_proche_choc() -> bool:
@@ -186,7 +205,7 @@ func _plaques(dt: float) -> void:
 	_reco = maxf(_reco, -45.0) + dt if _reco < 0 else (_reco + dt if auto.connue and vie.etoiles == 0 and vie.patrouille(auto.position, 22.0) else 0.0)
 	if _reco > 1.5: _reco = -45.0; vie.chercher(1); dire("Une patrouille a reconnu tes plaques", "bad")
 func _tourner(r: Vector2) -> void: camL = wrapf(camL - r.x * 0.0022 * Reglages.v.souris, -PI, PI); camP = clampf(camP + r.y * 0.0018 * Reglages.v.souris, -0.05, 1.1); _rot = 0.0
-func _camera(dt: float) -> void:
+func _camera(dt: float, auto: Auto) -> void:
 	_rot += dt; var s := auto.vit.length(); if _rot > 1.6 and s > 2.0: camL = lerp_angle(camL, 0.0, 1 - exp(-dt * 2.5)); camP = lerpf(camP, 0.16, 1 - exp(-dt * 2.5))
 	var der := auto.cap if s < 1.0 else lerp_angle(auto.cap, atan2(auto.vit.x, auto.vit.y), 0.35 if auto.vit.dot(Vector2(auto.avant().x, auto.avant().z)) > 0 else 0.0); _camD = lerpf(_camD, auto.t().z * 1.05 + 1.5 + s * 0.035, 1 - exp(-dt * 4)); var a := der + camL + PI
 	var c := auto.position + Vector3(0, auto.t().y * 0.72 + 0.35, 0); var z := c + Vector3(sin(a) * cos(camP), sin(camP) + 0.12, cos(a) * cos(camP)) * _camD; var q := PhysicsRayQueryParameters3D.create(c, z, 1); var m := get_world_3d().direct_space_state.intersect_ray(q); if not m.is_empty(): z = c.lerp(m.position, 0.9)
@@ -224,6 +243,22 @@ func monter(a: Auto) -> void:
 	armes.ranger(); auto = a; etat = "auto"; act = null; tenu = 0; a.sirene = false; if not a.choc.is_connected(_choc): a.choc.connect(_choc)
 	j.collision_mask = 0; j.corps.visible = false; j.set_process(false); camL = 0; camP = 0.16; camA.global_position = j.cam.global_position; camA.make_current(); sons.cam = camA; sons.jouer("porte"); vie.effrayer(a.position, 6.0)
 	if not V.vu.has("volant"): V.vu.volant = 1; hud.conseil("Z accélérer, S freiner, Espace frein à main, F descendre, R la radio. Une voiture puissante sème mieux la police.", 10.0)
+## monter à côté d'un ami : sa voiture, sa police
+func embarquer(i: int) -> void:
+	if vie.etoiles: coop.envoyer(i, "cherche", [vie.etoiles])
+	vie.calmer(); vie.autrui = i; armes.ranger(); passe = i; etat = "passager"; act = null; tenu = 0; j.collision_mask = 0; j.corps.visible = false; j.set_process(false); camL = 0; camP = 0.16; camA.global_position = j.cam.global_position; camA.make_current(); sons.cam = camA; sons.jouer("porte"); dire("Tu montes avec %s. F pour descendre" % coop.nom(i), "aide")
+func debarquer(mot := "") -> void:
+	var a := coop.auto_de(passe); var n: int = coop.A[passe].etoiles if coop.A.has(passe) else 0; passe = -1; vie.autrui = -1; vie.auto = null; if etat == "passager": etat = "pied"
+	j.corps.visible = true; j.collision_mask = 17; var p = j.position
+	if a:
+		var c := Basis(Vector3.UP, a.cap) * Vector3(a.t().x / 2 + 0.6, 0, 0); p = a.position - c; if not vie._voit(a.position + Vector3.UP, p + Vector3.UP): p = a.position + c
+	p.y = Ville.sol(p.x, p.z); j.poser(p, a.cap if a else j.lacet); vie.moi = p; j.cam.make_current(); sons.cam = j.cam; sons.jouer("porte"); act = null
+	if n: vie.chercher(n)
+	if mot: dire(mot, "aide")
+func _passager() -> void:
+	var a := coop.auto_de(passe)
+	if a == null: debarquer(); return
+	j.position = a.position
 func _chasser(a: Auto) -> void:
 	# le conducteur se retrouve sur le trottoir
 	vie._passant(); if vie.gens.is_empty(): return
@@ -260,6 +295,9 @@ func _evt(n: String, d: Variant) -> void:
 		"arrete": _arrete(d)
 		"klaxon": sons.jouer("klaxon", d)
 		"blinde": fourgon.touche(d)
+		"fant": coop.toucher(d[0], d[1])
+		"autrui": coop.envoyer(d[0], "cherche", [d[1]])
+		"place": coop.dit("place", [d])
 		"garde": fourgon.garde_touche(d)
 		"tir":
 			armes.riposte(d.n, j.position + Vector3.UP * 1.2, d.ok); if d.ok and etat == "pied" and j.terre <= 0: blesser(7.0)
@@ -280,7 +318,8 @@ func actions() -> Array:
 			for k in ["station", "c_lavage"]: if ville.lieux.has(k) and ville.lieux[k].porte.distance_to(auto.position) < 18.0 and auto.essence < 0.95: L.append(_a("plein", "Faire le plein : %s" % Campagne.eur(prix_plein()), 0.4, 1.4, faire_le_plein))
 			if auto == mienne and ville.lieux.garage.porte.distance_to(auto.position) < 16.0: L.append(_a("rentrer", "Rentrer la voiture au garage", 0.0, 0.6, rentrer_auto))
 		return L
-	if j.terre > 0: return L
+	if j.terre > 0 or passe >= 0: return L
+	coop.actions(L, p); if L: return L
 	if detenu: return detenu.actions(p)
 	if piece is Club: return _actions_club(p)
 	if piece is Maison: return _actions_maison(p)
@@ -335,7 +374,7 @@ func _dort(o: Dictionary, M: Maison, nuit: bool) -> Array:   # [lit, qui] : le m
 	for i in mini(Maison.DORMEUR.get(M.genre, 0), M.lits.size()): var x := g.randf(); var q := g.randi() % 4; if x < (0.8 if nuit else 0.22): L.append([i, q])
 	return L
 func duree_porte(o: Dictionary) -> float: return (0.7 if repere(o) else 1.0) * {"villa": 7.0, "bureau": 6.0, "musee": 9.0, "boutique": 5.0, "entrepot": 5.0}.get(o.genre, 3.2) * Progression.duree_serrure() * (1.0 - 0.09 * Campagne.niv("crochets"))
-func vide(o: Dictionary) -> bool: return V.jour < float(V.vides.get(str(o.id), 0))
+func vide(o: Dictionary) -> bool: return V.jour < float(V.vides.get(str(o.id), 0)) and not coop.habitee(int(o.id))   # un ami y est encore : on peut le rejoindre
 func _agir(dt: float) -> void:
 	_ta -= dt
 	if _ta <= 0:
@@ -351,8 +390,11 @@ func _agir(dt: float) -> void:
 		if tenu >= act.dur: var f: Callable = act.f; tenu = 0; relache = false; act = null; _ta = 0; f.call()
 	# F : monter, forcer une portière
 	if auto == null and piece == null:
-		var a := _sur(j.position); cible = a; var f := not robot and (Input.is_physical_key_pressed(KEY_F) or Input.is_joy_button_pressed(0, JOY_BUTTON_Y)) or appuiF
+		var a := _sur(j.position); bord = coop.a_bord(j.position) if coop.A else -1; if bord >= 0: a = null
+		elif a and coop.proprietaire(a) >= 0: a = null
+		cible = a; var f := not robot and (Input.is_physical_key_pressed(KEY_F) or Input.is_joy_button_pressed(0, JOY_BUTTON_Y)) or appuiF
 		if not f: vole = 0; relF = true
+		elif bord >= 0 and relF: relF = false; vole = 0; embarquer(bord)
 		elif a and relF and not a.modele in ["police", "fourgon"]:
 			if vole == 0 and not a_soi(a): sons.jouer("serrure", a.position)
 			vole += dt; if a_soi(a) or a.vit.length() < 7.0 and vie.circ.any(func(c): return c.a == a) and vole > 0.3 or vole >= duree_serrure(a): vole = 0; relF = false; monter(a)
@@ -361,6 +403,7 @@ var appuiF := false
 var vole := 0.0
 var relF := true
 var cible: Auto
+var bord := -1                 # l'ami arrêté à côté, au volant
 
 # ───── commandes
 func _unhandled_input(e: InputEvent) -> void:
@@ -383,7 +426,9 @@ func touche(k: int) -> void:
 		KEY_M: if not detenu: ouvrir("carte")
 		KEY_V: j.tiers = not j.tiers; Reglages.v.tiers_ville = j.tiers
 		KEY_C: j.bas = not j.bas
-		KEY_F: if auto and auto.vit.length() < 6.0: relF = false; _descendre()
+		KEY_F:
+			if auto and auto.vit.length() < 6.0: relF = false; _descendre()
+			elif passe >= 0: relF = false; debarquer()
 		KEY_1, KEY_2, KEY_3: if etat == "pied": armes.prendre(k - KEY_1)
 		KEY_R:
 			if armes.sortie: armes.recharger()
@@ -393,12 +438,14 @@ func touche(k: int) -> void:
 func ouvrir(k: String, a = null) -> void:
 	if etat != "menu": avant_menu = etat
 	etat = "menu"; act = null; capturer(false); menu.ouvrir(k, a)
-func fermer() -> void: menu.fermer(); etat = "auto" if auto else "pied"; relache = false; relF = false; capturer(true); habit()
+func fermer() -> void: menu.fermer(); etat = _debout(); relache = false; relF = false; capturer(true); habit()
 ## un fondu au noir pendant qu'on change d'endroit
 func noir(f: Callable, d := 0.35) -> void:
 	etat = "noir"; act = null; if menu.id: menu.fermer()
-	if robot: f.call(); etat = "auto" if auto else "pied" if etat == "noir" else etat; return
-	await hud.voile(1.0, d); f.call(); await get_tree().process_frame; if etat == "noir": etat = "auto" if auto else "pied"
+	if robot:
+		f.call(); if etat == "noir": etat = _debout()
+		return
+	await hud.voile(1.0, d); f.call(); await get_tree().process_frame; if etat == "noir": etat = _debout()
 	capturer(etat != "menu"); await hud.voile(0.0, d)
 
 # ───── voitures : vendre, garer, sortir
@@ -461,10 +508,13 @@ func sortir_auto(i: int, ou := "garage", dit := true) -> void:
 	if dit: dire("%s t’attend devant" % Auto.CAT[q.m][0], "aide")
 func libre(p: Vector3) -> Array:
 	# la place de stationnement la plus proche ; ce qui y est garé s'en va
-	var b := 1e9; var n := 0
-	for i in ville.places.size(): var q: Array = ville.places[i]; var e := Vector2(q[0] - p.x, q[1] - p.z).length(); if e < b: b = e; n = i
+	var b := 1e9; var n := 0; var prises := (coop.autos_amis() + laissees).filter(func(a): return is_instance_valid(a))
+	for i in ville.places.size():
+		var q: Array = ville.places[i]; var e := Vector2(q[0] - p.x, q[1] - p.z).length()
+		if Reseau.moi_i > 0: e = absf(e - 7.0 * Reseau.moi_i)   # à plusieurs, chacun se gare un peu plus loin
+		if e < b and not prises.any(func(a): return Vector2(a.position.x - q[0], a.position.z - q[1]).length() < 3.5): b = e; n = i
 	if vie.garees.has(n): if is_instance_valid(vie.garees[n]) and vie.garees[n] != auto: vie.garees[n].queue_free(); vie.garees.erase(n)
-	vie.parties[n] = true; var r: Array = ville.places[n]; return [Vector3(r[0], 0.02, r[1]), r[2]]
+	vie.parties[n] = true; coop.dit("place", [n]); var r: Array = ville.places[n]; return [Vector3(r[0], 0.02, r[1]), r[2]]
 ## un taxi : on paie, le temps passe, on arrive
 func prix_taxi(p: Vector3) -> float: return roundf(6.0 + ici().distance_to(p) * 0.022)
 func taxi(p: Vector3, nom: String) -> void:
@@ -473,6 +523,7 @@ func taxi(p: Vector3, nom: String) -> void:
 	noir(_course.bind(p, nom, x))
 func _course(p: Vector3, nom: String, x: float) -> void:
 	if auto: _descendre()
+	if passe >= 0: debarquer()
 	Empire.avancer(clampf(ici().distance_to(p) / 4000.0, 0.05, 0.5)); poser(p, j.lacet); hud.carte(nom, "Course : %s" % Campagne.eur(x), "")
 
 # ───── entrer, sortir
@@ -488,6 +539,7 @@ func ranger() -> Dictionary:
 	V.butin = {}; V.butin_chaud = {}; for d in V.sac.keys(): var pur: float = V.sac[d].pur; Empire.melanger(V.drogue, d, Empire.retirer(V.sac, d, Empire.place()), pur)
 	return r
 func braquer(k: String) -> void:
+	if Reseau.role == "invite": dire("C’est l’hôte qui donne le départ. Ton idée est envoyée", "aide"); coop.dit("annonce", ["%s propose un coup : %s" % [Reglages.pseudo(), Campagne.LIEUX[k].n], "ok"]); return
 	# depuis la rue, avec le plan déjà choisi à la planque
 	Campagne.C.cible = k; if Campagne.manque() != "": dire(Campagne.manque(), "bad"); return
 	var o := Campagne.options(); if o.badge: V.badges -= 1
@@ -511,11 +563,12 @@ func cambrioler(o: Dictionary) -> void:
 func entrer_maison(o: Dictionary) -> void:
 	bat = o; var M := Maison.new(o, ville.nuit); _dedans(M, M.entree, PI); bruit = 0; reveil = false; alerte = (38.0 * (1.0 - 0.35 * Empire.chaleur(Ville.quartier(o.porte.x, o.porte.z)) / 100.0) + Progression.alarme([Progression.moi()]) + (10.0 if repere(o) else 0.0)) if M.alarme else -1.0; dormeurs = []
 	for z in _dort(o, M, ville.nuit > 0.6): var q: Array = M.lits[z[0]]; var c := Perso.new(["Male_Adult_08", "Female_Adult_15", "Male_Adult_20", "Female_Adult_05"][z[1]]); c.equiper(null); M.add_child(c); c.chute = 1.0; dormeurs.append({"n": c, "x": q[0].x, "y": q[0].y, "z": q[0].z, "yaw": q[1], "debout": false, "but": Vector3.ZERO}); c.position = q[0]
+	coop.entrer(M)
 	if M.alarme: dire("Une alarme ! Trouve le boîtier près de la porte, ou fais vite", "bad"); sons.jouer("touche")
 	elif not V.vu.has("maison"): hud.conseil("C pour marcher accroupi : moins de bruit. Remplis ton sac et ressors par la porte.", 8.0); V.vu.maison = 1
 func _actions_maison(p: Vector3) -> Array:
 	var L := []; var M: Maison = piece; var q := p - M.o; var e := q.distance_to(M.sortie); if e < 1.8: L.append(_a("sortie", "Sortir", e, 0.4, sortir))
-	if M.alarme and alerte > 0 and not reveil: var b := Vector3(0.9, 0, M.P / 2 - 0.5); if q.distance_to(b) < 1.5: L.append(_a("boitier", "Neutraliser l’alarme", q.distance_to(b) - 0.6, 6.5 * Progression.duree_serrure(), func(): alerte = -1.0; M.alarme = false; sons.jouer("ok"); dire("Alarme coupée", "or"); Progression.gain("serrure"))); if V.badges > 0 and M.genre in ["bureau", "musee"]: L.append(_a("badge", "Passer le badge volé", q.distance_to(b) - 0.8, 0.6, func(): V.badges -= 1; alerte = -1.0; M.alarme = false; sons.jouer("ok"); dire("Badge accepté : l’alarme est coupée", "or")))
+	if M.alarme and alerte > 0 and not reveil: var b := Vector3(0.9, 0, M.P / 2 - 0.5); if q.distance_to(b) < 1.5: L.append(_a("boitier", "Neutraliser l’alarme", q.distance_to(b) - 0.6, 6.5 * Progression.duree_serrure(), func(): alerte = -1.0; M.alarme = false; coop._fiche_maison(int(bat.id)).coupee = true; coop.dit("coupee", [int(bat.id)]); sons.jouer("ok"); dire("Alarme coupée", "or"); Progression.gain("serrure"))); if V.badges > 0 and M.genre in ["bureau", "musee"]: L.append(_a("badge", "Passer le badge volé", q.distance_to(b) - 0.8, 0.6, func(): V.badges -= 1; alerte = -1.0; M.alarme = false; sons.jouer("ok"); dire("Badge accepté : l’alarme est coupée", "or")))
 	for b in M.butins: var d := Vector2(b.p.x - q.x, b.p.z - q.z).length(); if d < 1.55 and not b.get("pris", false): L.append(_a("butin%d" % hash(b.p), b.n, d + (0.0 if j.avant().dot((b.p - q).normalized()) > 0.3 else 1.0), b.dur * (Progression.duree_serrure() if b.type == "coffre" else 1.0), prendre.bind(b)))
 	return L
 func prendre(b: Dictionary) -> void:
@@ -533,7 +586,7 @@ func prendre(b: Dictionary) -> void:
 	if b.type == "coffre": Progression.gain("coffre")
 	if b.type == "donnees" and randf() < 0.55: Empire.badge()
 	if b.has("noeud") and b.pris and is_instance_valid(b.noeud): b.noeud.queue_free()
-	dire(", ".join(mots) if mots else "Rien d’intéressant", "or" if mots else ""); piece.set_meta("vole", int(piece.get_meta("vole", 0)) + (1 if mots else 0))
+	coop.prendre(b); dire(", ".join(mots) if mots else "Rien d’intéressant", "or" if mots else ""); piece.set_meta("vole", int(piece.get_meta("vole", 0)) + (1 if mots else 0))
 	if piece.get_meta("vole", 0) == 2: V.vides[str(bat.id)] = V.jour + 7; Progression.gain("maison", "", clampf((piece as Maison).riche / 2.0, 0.15, 1)); Empire.chauffer(Ville.quartier(bat.porte.x, bat.porte.z), 9.0); Empire.stat("maisons", 1)
 func _cambriole(dt: float) -> void:
 	var k := Progression.bruit(); bruit = maxf(0, bruit - dt * 7.0) + (0.0 if j.mv < 0.3 else (1.5 if j.bas else (26.0 if j.mv > 4 else 10.5))) * k * dt; if tenu > 0 and act: bruit += dt * (2.0 if act.id != "boitier" else 0.5)
@@ -541,7 +594,7 @@ func _cambriole(dt: float) -> void:
 	for d in dormeurs:
 		var n: Perso = d.n; var e := Vector2(d.x + piece.o.x - j.position.x, d.z + piece.o.z - j.position.z).length()
 		if not d.debout:
-			if bruit > 52.0 + e * 2.2: d.debout = true; d.y = 0.0; d.x += sin(d.yaw + PI / 2) * 0.9; if not reveil: reveil = true; alerte = 14.0; sons.jouer("aie", n.global_position); dire("Quelqu’un s’est réveillé ! Il appelle la police", "bad"); sons.jouer("sting")
+			if bruit > 52.0 + e * 2.2: d.debout = true; d.y = 0.0; d.x += sin(d.yaw + PI / 2) * 0.9; if not reveil: sons.jouer("aie", n.global_position); reveiller(); coop._fiche_maison(int(bat.id)).reveil = true; coop.dit("reveil", [int(bat.id)])
 			n.vivre({"x": d.x, "y": d.y, "z": d.z, "yaw": d.yaw, "an": "" if d.debout else "lie", "mv": 0.0}, dt, false)
 		else: d.yaw = lerp_angle(d.yaw, atan2(j.position.x - piece.o.x - d.x, j.position.z - piece.o.z - d.z), dt * 5); n.vivre({"x": d.x, "y": 0.0, "z": d.z, "yaw": d.yaw, "an": "phone" if alerte > 0 else "panic", "mv": 0.0}, dt, false)
 	if alerte > 0:
@@ -549,6 +602,7 @@ func _cambriole(dt: float) -> void:
 		if alerte <= 0: alerte = -2.0; vie.chercher(2); dire("La police arrive. Sors de là !", "bad"); prisT = 26.0
 	if alerte == -2.0: prisT -= dt; if prisT <= 0: _arrete(vie.etoiles)   # ils entrent
 var prisT := 0.0
+func reveiller() -> void: reveil = true; alerte = 14.0; dire("Quelqu’un s’est réveillé ! Il appelle la police", "bad"); sons.jouer("sting")
 
 # ───── coins de vente
 func point(k: String) -> Vector3: var c: Array = Empire.POINTS[k].c; return Ville.centre(c[0], c[1]) + Vector3(-9.0, 0.13, 23.4)
@@ -633,7 +687,8 @@ func vendre_nuit(f: Dictionary) -> void:
 
 # ───── la justice
 func _arrete(n: int) -> void:
-	if etat == "menu" or detenu: return
+	if detenu or etat == "menu" and (not Reseau.a_plusieurs() or menu.id == "arrete"): return
+	a_terre = false; j.terre = 0.0; if passe >= 0: debarquer()
 	if auto: _descendre()
 	j.bouge = Vector2.ZERO; sons.jouer("sting"); if piece: _dehors(bat)
 	ouvrir("arrete", n)
@@ -649,5 +704,7 @@ func _entrer_taule() -> void:
 func liberer(paye: bool) -> void:
 	if paye: var x := Empire.honoraires(); if not Empire.payer(x, false, "sale"): dire("Maître Ferrand veut être payé d’abord : %s" % Campagne.eur(x), "bad"); return
 	Empire.sale(V.prison.argent); V.prison = null; noir(func(): detenu.queue_free(); detenu = null; _dehors(ville.lieux.avocat); habit(); hud.carte("Libre", Empire.jour_nom().capitalize() + ", " + heure_txt(), "Ta planque et tes voitures t’attendent"); garder(), 0.7)
-func quitter() -> void: garder(); get_tree().paused = false; voyage.emit("planque", "titre", {})
-func _exit_tree() -> void: if Empire.nouvelle.is_connected(_nouvelle): Empire.nouvelle.disconnect(_nouvelle)
+func quitter() -> void: garder(); Reseau.fermer(); get_tree().paused = false; voyage.emit("planque", "titre", {})
+func _exit_tree() -> void:
+	fourgon.confier(true); if Reseau.rue == coop: Reseau.rue = null
+	if Empire.nouvelle.is_connected(_nouvelle): Empire.nouvelle.disconnect(_nouvelle)
