@@ -22,3 +22,4 @@ T : téléphone      M : carte      V : changer de vue      C : s'accroupir     
 H : manger ce que tu as acheté à emporter
 Restos, café, barbier, salle de sport : entre par la porte (E). Sport et basket : appuie sur E quand l'aiguille passe dans le vert.
 Port (la nuit) : force les conteneurs sans te faire voir par les gardiens et leur lampe.
+Logements : pancarte « À vendre » ou T puis « Voir les logements ». Visite, achète comptant ou à crédit ; le meuble de l'entrée sert à tout régler.
