@@ -11,7 +11,7 @@ var c := Vector2.ZERO             # le centre, en mètres
 var z := 1.35                     # points d'écran par mètre
 var _vz := 1.35                   # le zoom vers lequel on glisse
 var _anc := Vector2.ZERO
-var fond := Control.new()
+var fond := Node2D.new()   # pas un Control : Godot ne dessine plus un Control dont le cadre sort de l’écran
 var dessus := Control.new()
 var fiche := VBoxContainer.new()
 var cadre: PanelContainer
@@ -26,7 +26,7 @@ var t := 0.0
 
 func _init(v: JeuVille, menu: MenuVille) -> void:
 	jv = v; m = menu; clip_contents = true; mouse_filter = MOUSE_FILTER_STOP; focus_mode = FOCUS_ALL; PlanRues.batir(v.ville); z = der_z; _vz = z; var p := v.ici(); c = Vector2(p.x, p.z)
-	for n in [fond, dessus]: n.mouse_filter = MOUSE_FILTER_IGNORE; add_child(n)
+	add_child(fond); add_child(dessus); dessus.mouse_filter = MOUSE_FILTER_IGNORE
 	fond.draw.connect(func(): PlanRues.dessiner(fond)); dessus.draw.connect(_dessiner)
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT); dessus.set_anchors_and_offsets_preset(PRESET_FULL_RECT); R = jv.hud.mini.reperes(true); _cadres(); grab_focus()

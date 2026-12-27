@@ -112,7 +112,7 @@ func dedans(p: Vector3) -> Array:
 		e = q.distance_to(S.pts.frigo); if e < 1.2: A.call("frigo", "Manger un morceau" if Empire.temps() >= jv.V.frigo else "Le frigo est vide pour l’instant", e, 0.6, manger)
 	return L
 func asseoir() -> void: var S := logis(); jv.sorties._fixer(S.o + S.pts.canape + Vector3(-0.12, 0, 0), -PI / 2, "assis", 1.18); jv.sorties.mode = "assis"
-func baigner() -> void: var S := logis(); jv.sorties._fixer(S.o + S.pts.bain + Vector3(0, 0.12, 0), 0.0, "assis", 1.05); jv.sorties.mode = "assis"; jv.dire("Eau chaude, vue sur la ville. Tu récupères deux fois plus vite", "or")
+func baigner() -> void: var S := logis(); jv.sorties._fixer(S.o + S.pts.bain + Vector3(0, 0.12, 0), PI, "assis", 1.05); jv.sorties.mode = "assis"; jv.dire("Eau chaude, plus un bruit. Tu récupères deux fois plus vite", "or")
 func manger() -> void:
 	if Empire.temps() < jv.V.frigo: jv.dire("Rien de frais avant quelques heures", "aide"); return
 	jv.V.frigo = Empire.temps() + 8.0; jv.sorties._manger(["Chez toi", 0, 30, 8.0])

@@ -1039,10 +1039,11 @@ func _vue(n: String) -> void:
 		"parler":
 			jv.aller_en_prison(2); await att(0.4); jv.V.heure = 10.0; for i in 40: jv.detenu.pas(0.25, 0.0)
 			jv.ouvrir("gars", jv.detenu.gars.keys()[3])
-		"carte1", "carte2", "carte3", "carte4":
+		"carte1", "carte2", "carte3", "carte4", "carte5":
 			jv.V.points.halles.equipe = 2; jv.V.reperes = {}; jv.ouvrir("carte"); await att(0.1); var gc: GrandeCarte = jv.menu.racine.get_child(0)
 			match n:
 				"carte1": gc.c = Vector2(-180, 62); gc._vz = 0.78; gc.z = 0.78; jv.guide.aller(jv.place_de("port")[0], "Les docks"); jv.guide.ajouter(jv.place_de("garage")[0], "Garage Mirko"); gc._trajet()
+				"carte5": jv.fermer(); jv.j.poser(Vector3(Montee.depart("sommet").x + 6, Montee.depart("sommet").y + 0.3, Montee.depart("sommet").z), 0.0); await att(0.8); await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_png(dos + "/radar_mont.png"); jv.ouvrir("carte"); await att(0.1); gc = jv.menu.racine.get_child(0); gc.c = Vector2(-250, -1700); gc._vz = 0.62; gc.z = 0.62
 				"carte2": var bq: Vector3 = jv.place_de("banque")[0]; gc.c = Vector2(bq.x, bq.z); gc._vz = 2.1; gc.z = 2.1; for q in gc.R: if q[4] == "banque": gc.choisir(q)
 				"carte3": var bq: Vector3 = jv.ici(); gc.c = Vector2(bq.x, bq.z); gc._vz = 5.0; gc.z = 5.0; jv.guide.aller(jv.place_de("garage")[0], "Garage Mirko"); gc._trajet(); gc.chercher("gar")
 				"carte4": gc.c = Vector2(0, 0); gc._vz = 0.33; gc.z = 0.33; jv.guide.aller(Vector3(Dehors.D.sites.ferme[0], 0, Dehors.D.sites.ferme[2]), "La ferme"); gc._trajet()

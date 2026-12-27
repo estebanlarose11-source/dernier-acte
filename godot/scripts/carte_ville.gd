@@ -7,14 +7,14 @@ var jv: JeuVille
 var ech := 1.0               # points par mètre
 const ROND := "shader_type canvas_item; uniform float r = 150.0; uniform int mode = 0; varying vec2 p; void vertex(){ p = VERTEX - vec2(r); } void fragment(){ float d = length(p); vec3 c = COLOR.rgb; float l = dot(c, vec3(0.3, 0.6, 0.1)); if (mode == 1) c = mix(c, vec3(0.42 + l * 1.3, 0.05 + l * 0.25, 0.05 + l * 0.2), 0.82); if (mode == 2) c = mix(c, vec3(0.05 + l * 0.25, 0.12 + l * 0.5, 0.55 + l * 1.3), 0.82); COLOR = vec4(c * mix(1.0, 0.62, smoothstep(r * 0.4, r, d)), COLOR.a * (1.0 - smoothstep(r - 1.5, r, d))); }"
 static var _sh: Shader
-var _fond: Control
+var _fond: Node2D   # pas un Control : hors du centre-ville, le radar se viderait
 var _mf := ShaderMaterial.new()
 func teinter(k: int) -> void: (material as ShaderMaterial).set_shader_parameter("mode", k); _mf.set_shader_parameter("mode", k)
 func _init(v: JeuVille) -> void:
 	if _sh == null: _sh = Shader.new(); _sh.code = ROND
 	var m := ShaderMaterial.new(); m.shader = _sh; material = m; jv = v; clip_contents = true; mouse_filter = MOUSE_FILTER_IGNORE; PlanRues.batir(jv.ville)
 	_mf.shader = Shader.new(); _mf.shader.code = ROND.replace("varying vec2 p;", "uniform vec2 centre; uniform float ech = 1.0; varying vec2 p;").replace("p = VERTEX - vec2(r);", "p = (VERTEX - centre) * ech;")
-	_fond = Control.new(); _fond.material = _mf; _fond.show_behind_parent = true; _fond.mouse_filter = MOUSE_FILTER_IGNORE; _fond.draw.connect(func(): PlanRues.dessiner(_fond)); add_child(_fond)
+	_fond = Node2D.new(); _fond.material = _mf; _fond.show_behind_parent = true; _fond.draw.connect(func(): PlanRues.dessiner(_fond)); add_child(_fond)
 func _process(dt: float) -> void:
 	var v: float = jv.auto.vit.length() if jv.auto else 0.0; ech = lerpf(ech, clampf(0.95 - v * 0.016, 0.42, 0.95) if jv.auto else 1.05, 1.0 - exp(-dt * 1.6))
 	var i := jv.ici(); var c := Vector2(i.x, i.z); _fond.scale = Vector2.ONE * ech; _fond.position = size / 2 - c * ech; _mf.set_shader_parameter("centre", c); _mf.set_shader_parameter("ech", ech); queue_redraw()
