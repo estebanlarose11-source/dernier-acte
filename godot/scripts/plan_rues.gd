@@ -2,7 +2,7 @@ class_name PlanRues extends RefCounted
 ## Le dessin de la ville vue du ciel, les noms des rues et le GPS. Rien ici ne dépend du joueur : fabriqué une fois, montré par CarteVille (le radar) et GrandeCarte (touche M).
 const VERT := ["Quai Ouest", "Rue des Forges", "Rue du Lavoir", "Rue des Peupliers", "Rue du Moulin", "Rue Saint-Clair", "Rue des Entrepôts", "Rue du Garage", "Rue des Halles", "Boulevard Carnot", "Rue du Marché", "Rue Neuve", "Avenue de la République", "Rue du Palais", "Rue des Orfèvres", "Boulevard Voltaire", "Rue Montclar", "Rue de la Banque", "Avenue de la Gare", "Rue Pasteur", "Rue des Tilleuls", "Avenue de la Tour", "Boulevard de la Nuit", "Rue des Cèdres", "Rue des Hauts", "Avenue du Phare", "Rue du Rempart Est"]
 const HORI := ["Boulevard Nord", "Rue des Acacias", "Rue du Belvédère", "Rue des Lilas", "Rue Jules-Ferry", "Rue de l’Église", "Rue Haute", "Rue des Marchands", "Grande Rue", "Rue Basse", "Quai de la Rive Nord", "Quai de la Rive Sud", "Rue du Canal", "Rue des Docks", "Rue des Tanneurs", "Rue de la Gare", "Rue des Vignes", "Rue Victor-Hugo", "Rue du Stade", "Rue des Peintres", "Boulevard Sud"]
-const DEHORS := {"ouest": "Route de l’Ouest", "est": "Route de l’Est", "sud": "Route du Sud", "ceinture_o": "Autoroute", "ceinture_e": "Autoroute", "nord": "Route du Nord", "cote": "Route de la Côte", "phare": "Route du Phare"}
+const DEHORS := {"ouest": "Route de l’Ouest", "est": "Route de l’Est", "sud": "Route du Sud", "ceinture_o": "Autoroute", "ceinture_e": "Autoroute", "nord": "Route du Nord", "cote": "Route de la Côte", "phare": "Route du Phare", "col": "Route du Col", "sommet": "Route du Sommet", "corniche": "La Corniche"}
 const EAU := Color("1b4a68")
 const RUE := Color("56667a")
 const AXE := Color("7c8ea3")          # les boulevards
@@ -56,11 +56,11 @@ static func batir(v: Ville) -> void:
 static func _disque(P: PackedVector2Array, C: PackedColorArray, o: Vector2, r: float, k: Color) -> void:
 	for i in 7: P.append(o); P.append(o + Vector2.from_angle(i * TAU / 7) * r); P.append(o + Vector2.from_angle((i + 1) * TAU / 7) * r); for j in 3: C.append(k)
 static func dessiner(c: CanvasItem) -> void:   # en mètres : celui qui dessine règle sa place et son échelle
-	c.draw_rect(Rect2(-9000, -9000, 18000, 18000), Color("173f5b")); c.draw_rect(Rect2(-9000, -9000, 9000, 18000), Color("26382f")); c.draw_texture_rect(relief, Rect2(Dehors.X0, Dehors.Z0, 5128, 3848), false); c.draw_mesh(fond, null)
+	c.draw_rect(Rect2(-9000, -9000, 18000, 18000), Color("173f5b")); c.draw_rect(Rect2(-9000, -9000, 9000, 18000), Color("26382f")); c.draw_texture_rect(relief, Rect2(Dehors.X0, Dehors.Z0, Dehors.NX * Dehors.PAS, Dehors.NZ * Dehors.PAS), false); c.draw_mesh(fond, null)
 
 # ───── les rues et le trajet
 static func rue(p: Vector3) -> String:
-	if not Dehors.dedans(p.x, p.z): var r := Dehors.route(p.x, p.z, 60.0); return DEHORS.get(r[2], "Un chemin") if r else ""
+	if not Dehors.dedans(p.x, p.z): var r := Dehors.route(p.x, p.z, 60.0); return DEHORS.get(r[2], "Un chemin") if r else ("La montagne" if Dehors.terrain(p.x, p.z) > 60.0 else "")
 	var x := (p.x - Ville.OX) / Ville.PX; var z := (p.z - Ville.OZ) / Ville.PZ; var i := clampi(roundi(x), 0, Ville.NX); var j := clampi(roundi(z), 0, Ville.NZ)
 	return VERT[i] if absf(x - i) * Ville.PX < absf(z - j) * Ville.PZ else HORI[j]
 static func _reseau() -> void:

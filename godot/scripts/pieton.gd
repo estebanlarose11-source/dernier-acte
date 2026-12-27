@@ -61,7 +61,7 @@ func esquiver() -> bool:
 
 func _init() -> void:
 	collision_layer = 32; collision_mask = 17; motion_mode = MOTION_MODE_FLOATING; var c := CollisionShape3D.new(); var s := CylinderShape3D.new(); s.radius = 0.3; s.height = 1.2; c.shape = s; c.position.y = 1.05; add_child(c)
-	add_child(cam); cam.top_level = true; cam.near = 0.06; cam.far = 2600; cam.fov = 72
+	add_child(cam); cam.top_level = true; cam.near = 0.06; cam.far = 6500; cam.fov = 72
 func habiller(mod: String, coul := "") -> void:
 	if _mod == mod + coul: return
 	_mod = mod + coul; if corps: corps.queue_free()

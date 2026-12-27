@@ -255,6 +255,8 @@ func recu(i: int, n: String, a: Array) -> void:
 			q.n = p; q.id = id; p.visible = true; vie.gens.append(q); if q.has("clan"): jv.gangs.habiller(q)
 		"circ": if not _a_moi(int(a[0])): var c: Dictionary = a[2]; c.a = _auto_recue(int(a[0]), a[1]); if c.a: vie.circ.append(c)
 		"laissee": if not _a_moi(int(a[0])): var z := _auto_recue(int(a[0]), a[1]); if z: jv.laissees.append(z)
+		"depart": jv.montee.invite(str(a[0]), nom(i))
+		"montee": if Montee.E.has(str(a[0])): jv.dire("%s : %s à « %s »" % [nom(i), Montee.chrono(clampf(float(a[1]), 1.0, 3599.0)), Montee.E[str(a[0])].n], "or")
 		"repere": if a[0] is Vector3 and a[0].is_finite(): jv.guide.aller(a[0], str(a[1]).left(60)); jv.dire("%s te montre un endroit : %s" % [nom(i), str(a[1]).left(60)], "or")
 		"main", "don", "mur": jv.complice.recu(i, n, a)
 		"clan_hs": jv.gangs._hs[str(a[0])] = true

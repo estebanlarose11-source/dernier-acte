@@ -1,10 +1,10 @@
 class_name Dehors extends Node3D
 ## La campagne autour de Valmère : relief, routes, champs, forêts, mer, et les endroits où l'on va (tools/art/campagne.py en fabrique les données).
 const PAS := 8.0
-const NX := 641
-const NZ := 481
-const X0 := -2560.0
-const Z0 := -1920.0
+const NX := 769
+const NZ := 737
+const X0 := -3584.0        # agrandie par tools/art/montagne.py
+const Z0 := -3200.0
 const LARG := 3.9          # demi-largeur d'une route
 ## l'autoroute qui fait le tour est deux fois plus large
 static func larg(n: String) -> float: return 7.6 if n.begins_with("ceinture") else LARG
@@ -50,7 +50,7 @@ static func sol(x: float, z: float) -> float:
 static func mouille(x: float, z: float) -> bool: return not dedans(x, z) and sol(x, z) < -2.6
 
 func _init(ville: Ville) -> void: v = ville; charger(); name = "Dehors"
-func _ready() -> void: _terrain(); _routes(); _arbres(); _lieux()
+func _ready() -> void: _terrain(); _routes(); _arbres(); _lieux(); add_child(Montagne.new(self))
 ## les cours des lieux : [lieu, décalage x, z, demi-largeurs, couleur, dalle]. Ni herbe ni blé dessus.
 const COURS := [["ferme", 26, 20, 34, 22, Color(0.135, 0.112, 0.084), 0], ["ferme", -10, -26, 26, 26, Color(0.125, 0.104, 0.078), 0], ["ferme", -61, -7, 20, 36, Color(0.10, 0.068, 0.046), 0],
 	["piste", 0, -29, 118, 16, Color(0.25, 0.225, 0.185), 0], ["usine", 0, 0, 73, 58, Color(0.86, 0.90, 0.95), 1], ["casse", 0, 8, 46, 36, Color(0.17, 0.15, 0.13), 0], ["station", 0, -14, 26, 18, Color(0.86, 0.90, 0.95), 1], ["port", 0, 4, 44, 30, Color(0.26, 0.245, 0.22), 0], ["piste", 0, 0, 260, 11, Color(0.2, 0.2, 0.2), 0], ["prison", 0, 0, 62, 58, Color(0.6, 0.6, 0.6), 1], ["prison", -74, 0, 11, 25.5, Color(0.5, 0.5, 0.5), 1]]
@@ -59,16 +59,25 @@ static func _cours(k: int) -> PackedVector4Array:
 	for i in COURS.size(): var q: Array = COURS[i]; var s: Array = D.sites[q[0]]; L[i] = Vector4(s[0] + q[1], s[2] + q[2], q[3], q[4]) if k == 0 else Vector4(q[5].r, q[5].g, q[5].b, q[6])
 	return L
 var msol := ShaderMaterial.new()
+## une dalle de 256 m coupée en n × n, avec une jupe qui cache les fentes entre dalles fines et grosses
+static func _grille(n: int) -> ArrayMesh:
+	var V := PackedVector3Array(); var I := PackedInt32Array(); var N := n + 3
+	for j in N: for i in N: V.append(Vector3(clampi(i - 1, 0, n) * 256.0 / n - 128.0, -14.0 if i == 0 or j == 0 or i == N - 1 or j == N - 1 else 0.0, clampi(j - 1, 0, n) * 256.0 / n - 128.0))
+	for j in N - 1: for i in N - 1: var k := j * N + i; for w in [0, 1, N + 1, 0, N + 1, N]: I.append(k + w)
+	var A := []; A.resize(Mesh.ARRAY_MAX); A[Mesh.ARRAY_VERTEX] = V; A[Mesh.ARRAY_INDEX] = I; var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A); return m
 func _terrain() -> void:
 	var im := Image.create_from_data(NX, NZ, false, Image.FORMAT_RF, H.to_byte_array()); var th := ImageTexture.create_from_image(im); msol.shader = load("res://shaders/campagne_sol.gdshader"); var tc: Texture2D = load("res://assets/ville/tex/campagne_sol.webp")
 	for q in [["hauteurs", th], ["couleur", tc], ["herbe", load("res://assets/ville/tex/s_herbe.webp")], ["herbe_n", load("res://assets/ville/tex/s_herbe_n.webp")], ["gravier", load("res://assets/ville/tex/s_gravier.webp")], ["dalle", load("res://assets/tex/beton_sol.webp")], ["cours", _cours(0)], ["cours_t", _cours(1)]]: msol.set_shader_parameter(q[0], q[1])
-	var pm := PlaneMesh.new(); pm.size = Vector2(256, 256); pm.subdivide_width = 31; pm.subdivide_depth = 31
-	for i in 20: for j in 15:
+	msol.set_shader_parameter("roche", load("res://assets/ville/tex/m_roche.webp")); msol.set_shader_parameter("roche_n", load("res://assets/ville/tex/m_roche_n.webp")); var fin := _grille(32); var gros := _grille(8)
+	for i in (NX - 1) / 32: for j in (NZ - 1) / 32:
 		var c := Vector3(X0 + 128 + i * 256, 0, Z0 + 128 + j * 256); if absf(c.x) + 128 < Ville.HX + 37 and c.z - 128 > Ville.OZ - 33 and c.z + 128 < Ville.ZS + 33: continue
 		var lo := 1e9; var hi := -1e9
-		for a in range(0, 33, 4): for b in range(0, 33, 4): var h := H[mini(j * 32 + b, NZ - 1) * NX + mini(i * 32 + a, NX - 1)]; lo = minf(lo, h); hi = maxf(hi, h)
+		for a in range(0, 33, 2): for b in range(0, 33, 2): var h := H[mini(j * 32 + b, NZ - 1) * NX + mini(i * 32 + a, NX - 1)]; lo = minf(lo, h); hi = maxf(hi, h)
 		if hi < -7.0: continue
-		var m := MeshInstance3D.new(); m.mesh = pm; m.position = c; m.material_override = msol; m.custom_aabb = AABB(Vector3(-128, lo - 6, -128), Vector3(256, hi - lo + 12, 256)); m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.visibility_range_end = 2300; add_child(m)
+		for q in 2:   # de près, le relief fin ; au loin, seize fois moins de triangles
+			var m := MeshInstance3D.new(); m.mesh = gros if q else fin; m.position = c; m.material_override = msol; m.custom_aabb = AABB(Vector3(-128, lo - 30, -128), Vector3(256, hi - lo + 40, 256)); m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(m)
+			if q: m.visibility_range_begin = 900; m.visibility_range_end = 6000
+			else: m.visibility_range_end = 900
 	# la mer
 	var e := MeshInstance3D.new(); var p := PlaneMesh.new(); p.size = Vector2(3000, 5200); e.mesh = p; var me := ShaderMaterial.new(); me.shader = load("res://shaders/ville_eau.gdshader"); e.material_override = me; e.position = Vector3(3560, -3.38, 0); e.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(e)
 	# l'herbe haute, autour de la caméra
@@ -97,7 +106,7 @@ func _routes() -> void:
 				for q in [-1.0, 0.0, 1.0]: st.set_uv(Vector2(q, s)); st.set_normal(Vector3.UP); st.set_tangent(Plane(1, 0, 0, 1)); st.add_vertex(p + c * q + (Vector3(0, 0.04, 0) if q == 0 else Vector3.ZERO) - o)
 				if k > i: for q in 2: for w in [0, 1, 3, 1, 4, 3]: st.add_index(no - 3 + q + w)
 				no += 3
-			var m := MeshInstance3D.new(); m.mesh = st.commit(); m.position = o; var mr := matroute(2.0 if larg(n) > 5 else 0.0, larg(n)); m.material_override = mr; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED if false else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.visibility_range_end = 1500; add_child(m); i = f
+			var m := MeshInstance3D.new(); m.mesh = st.commit(); m.position = o; var mr := matroute(2.0 if larg(n) > 5 else 0.0, larg(n)); m.material_override = mr; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED if false else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.visibility_range_end = 2200 if P[0][1] < 300 else 1500; add_child(m); i = f
 		var po: Array = D.routes[n].pont
 		if po:
 			for k in range(int(po[0]) - 1, int(po[1]) + 1):
@@ -114,12 +123,12 @@ func _arbres() -> void:
 	for i in A.size() / 4:
 		var k := Vector2i(int(floor(A[i * 4] / 12.0)), int(floor(A[i * 4 + 2] / 12.0)))
 		if not troncs.has(k): troncs[k] = []
-		troncs[k].append(Vector2(A[i * 4], A[i * 4 + 2]))
+		troncs[k].append(Vector3(A[i * 4], A[i * 4 + 2], 0.25))
 static var troncs := {}
 ## un tronc touché ? renvoie de combien il faut s'écarter
 static func tronc(x: float, z: float, r: float) -> Vector2:
 	var k := Vector2i(int(floor(x / 12.0)), int(floor(z / 12.0)))
-	for i in range(-1, 2): for j in range(-1, 2): for t: Vector2 in troncs.get(k + Vector2i(i, j), []): var d := Vector2(x, z) - t; var l := d.length(); if l < r + 0.25: return d / maxf(l, 0.01) * (r + 0.25 - l)
+	for i in range(-1, 2): for j in range(-1, 2): for t: Vector3 in troncs.get(k + Vector2i(i, j), []): var d := Vector2(x - t.x, z - t.y); var l := d.length(); if l < r + t.z: return d / maxf(l, 0.01) * (r + t.z - l)
 	return Vector2.ZERO
 func _serie(m: Mesh, L: Array, loin: float, ombre := false) -> void:
 	if L.is_empty(): return

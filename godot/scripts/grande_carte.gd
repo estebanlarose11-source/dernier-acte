@@ -103,6 +103,7 @@ func infos(k: String) -> Array:
 		elif Bandes.tient(k.trim_prefix("p_")): L.append("Tenu par %s" % Bandes.GANGS[g].n)
 		else: L.append("Personne ne le tient")
 	elif k.begins_with("z_"): var D: Dictionary = Empire.ZONES[k.trim_prefix("z_")]; L.append("%s à voler" % Empire.DROGUES[D.d].n); L.append(D.mot)
+	elif k.begins_with("t_"): L.append_array(Montee.infos(k.trim_prefix("t_")))
 	elif k in ["neon", "velvet"]: L.append("Ouvert en ce moment" if Empire.club_ouvert() else "Fermé : ouvre le soir")
 	return L
 
@@ -117,7 +118,7 @@ func _process(dt: float) -> void:
 		var d := Vector2(k.call(KEY_D, KEY_RIGHT) - k.call(KEY_A, KEY_LEFT), k.call(KEY_S, KEY_DOWN) - k.call(KEY_W, KEY_UP)) + jv._manche(JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y) * Vector2(1, -1); c += d * dt * 900.0 / z
 		var r := k.call(KEY_KP_ADD, KEY_PAGEUP) - k.call(KEY_KP_SUBTRACT, KEY_PAGEDOWN) + jv._manche(JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y).y as float; if r: _vz = clampf(_vz * exp(r * dt * 1.6), ZMIN, ZMAX); _anc = size / 2
 	if absf(_vz - z) > 0.0005: var a := monde(_anc); z = lerpf(z, _vz, 1.0 - exp(-dt * 14.0)); c += a - monde(_anc)
-	c = c.clamp(Vector2(-2450, -1800), Vector2(2450, 1800)); fond.scale = Vector2.ONE * z; fond.position = size / 2 - c * z
+	c = c.clamp(Vector2(-3400, -3050), Vector2(2450, 2550)); fond.scale = Vector2.ONE * z; fond.position = size / 2 - c * z
 	sous = null; var s := get_local_mouse_position(); if not _prise and not jv.robot: sous = _dessous(s)
 	mouse_default_cursor_shape = CURSOR_DRAG if _prise and _bouge > 6 else (CURSOR_POINTING_HAND if sous else CURSOR_ARROW); dessus.queue_redraw()
 func _dessous(s: Vector2) -> Variant:

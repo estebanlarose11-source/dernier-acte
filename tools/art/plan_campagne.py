@@ -2,7 +2,7 @@
 import numpy as np, json, os
 from PIL import Image, ImageFilter
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'godot')
-NX, NZ, P, X0, Z0, K = 641, 481, 8.0, -2560.0, -1920.0, 3
+NX, NZ, P, X0, Z0, K = 769, 737, 8.0, -3584.0, -3200.0, 3
 H = np.fromfile(R + '/data/campagne_h.bin', '<f4')[:NX * NZ].reshape(NZ, NX)
 im = Image.fromarray(H).resize((NX * K, NZ * K), Image.BICUBIC); h = np.asarray(im).astype(float)
 gz, gx = np.gradient(h, P / K); n = np.sqrt(gx**2 + gz**2 + 1); om = np.clip((-gx * -0.6 - gz * -0.6 + 0.75) / n / 0.75, 0.55, 1.35)

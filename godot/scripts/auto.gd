@@ -180,6 +180,7 @@ func conduire(dt: float) -> void:
 	if frein > 0: a = -frein * 13.0 * kf if vf > 0.6 else (-frein * ac * 0.55 if vf > -7.0 else 0.0)
 	a -= signf(vf) * (0.35 + 0.0016 * vf * vf + (1.0 - mou) * absf(vf) * 0.16); if frein_main: a -= signf(vf) * 5.0
 	if gaz <= 0 and frein <= 0 and absf(vf) < 0.5: a = -vf / dt * 0.2
+	if gaz > 0 or absf(vf) > 0.6: a += 4.6 * sin(rotation.x)   # la pente freine en montée, pousse en descente
 	vf += a * dt; var adh: float = C[4] * mou ** 0.5 * lisse * kh * (1.0 - 0.12 * creves()); var bm := lerpf(0.62, 0.075, clampf(absf(vf) / 38.0, 0, 1) ** 0.6) * (1.25 if frein_main else 1.0); braq = lerpf(braq, clampf(volant + _tire, -1.2, 1.2) * bm, 1 - exp(-dt * 9.0))
 	var emp: float = t().z * 0.6; var w := vf / emp * tan(braq); var wmax := 15.5 * adh / maxf(3.0, absf(vf)); var trop := maxf(0.0, absf(w) - wmax); w = clampf(w, -wmax * (1.45 if frein_main else 1.0), wmax * (1.45 if frein_main else 1.0)); cap += w * dt
 	vl *= exp(-dt * (1.5 if frein_main else 7.5 * adh)); glisse = clampf(absf(vl) / 6.0 + (trop * 0.25 if absf(vf) > 9 else 0.0), 0, 1)

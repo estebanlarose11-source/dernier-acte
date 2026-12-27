@@ -20,6 +20,7 @@ var gangs: Gangs                # les bandes rivales et le cartel
 var complice: Complice           # les gestes, donner, l’évasion
 var recit: Recit                 # l’histoire, dans la rue
 var jetons: Jetons              # le casino
+var montee: Montee              # les montées chronométrées
 var antre: Antre                # les dessous de la planque et les garages
 var ouvrage: Ouvrage             # l’usine et le coin de travail
 var foyer: Foyer                # chez toi : les logements du gang
@@ -78,7 +79,7 @@ func _ready() -> void:
 	for w in ville.find_children("*", "WorldEnvironment", true, false): monde = w
 	for o in ville.bats: var k := Vector2i(int(floor(o.porte.x / 40.0)), int(floor(o.porte.z / 40.0))); _grille.get_or_add(k, []).append(o)
 	add_child(j); j.sol = _sol; j.tiers = Reglages.v.get("tiers_ville", true); habit(); j.pied.connect(func(c): sons.jouer("pas_beton" if piece == null or piece is Prison else "pas_marbre", null, 3 if c else -4))
-	add_child(camA); camA.far = 2600; camA.fov = 70; var c := CanvasLayer.new(); add_child(c); hud = HudVille.new(self); c.add_child(hud); menu = MenuVille.new(self); add_child(menu)
+	montee = Montee.new(self); add_child(montee); add_child(camA); camA.far = 6500; camA.fov = 70; var c := CanvasLayer.new(); add_child(c); hud = HudVille.new(self); c.add_child(hud); menu = MenuVille.new(self); add_child(menu)
 	sons.cam = j.cam; Empire.nouvelle.connect(_nouvelle); Progression.palier_gagne.connect(func(n): hud.carte("Palier %d" % (n + 1), Progression.titre(n), ", ".join(Progression.PALIERS[n].ouvre)); sons.jouer("sting"))
 	if AudioServer.get_bus_index("Mur") < 0: var n := AudioServer.bus_count; AudioServer.add_bus(); AudioServer.set_bus_name(n, "Mur"); AudioServer.set_bus_send(n, "Musique"); var f := AudioEffectLowPassFilter.new(); f.cutoff_hz = 210; AudioServer.add_bus_effect(n, f)
 	basse.bus = "Mur"; basse.max_distance = 75; basse.unit_size = 16; add_child(basse)
@@ -121,6 +122,7 @@ func _objectif() -> Array:
 	if piece is Fabrique: return ["L’usine", "Arrose, coupe, prépare des lots. Des employés le font sans toi : passe au bureau"]
 	if piece is Club: return nuit.objectif()
 	if vie.etoiles: return ["Recherché", "Sème la police : disparais de sa vue et ne bouge plus" if not auto else "Sème la police : tourne aux carrefours, sors de sa vue"]
+	if montee.en_cours(): return [Montee.E[montee.id].n, "Passe sous chaque portique, le plus vite possible"]
 	var og := gangs.objectif(); if og: return [ou, og]
 	if auto and auto.essence < 0.12: return [ou, "Presque plus d’essence : passe à la station"]
 	if auto and auto.volee and auto != mienne and auto.modele != "logan": return [ou, "Revends cette %s à Mirko, au garage (%s)" % [Auto.CAT[auto.modele][0], Campagne.eur(prix_volee(auto))]]
@@ -175,7 +177,7 @@ func _process(dt: float) -> void:
 		vie.moi = ici(); vie.auto = auto if passe < 0 else coop.auto_de(passe); vie.allure = j.mv; vie.chaud = Empire.chaleur(Ville.quartier(ici().x, ici().z)) / 100.0; vie.porte = Empire.total(V.sac) >= 3 or poids() > 0; vie.obst = (laissees + [mienne] + gangs.voitures() + ([fourgon.a] if fourgon.etat in ["coince", "bloque", "ouvert"] or not fourgon.a_moi() else []) + coop.autos_amis() + coop.pietons()).filter(func(a): return is_instance_valid(a) and a and a != auto); if not fige: vie.pas(dt); _affaires(dt)
 		_tv -= dt; if _tv <= 0: _tv = 0.4; ville.autour(ici()); _rue()
 		V.etoiles = vie.etoiles
-	j.pare = parade()
+	montee.pas(dt); j.pare = parade()
 	if etat == "pied": j.image(dt)
 	elif etat == "auto": _camera(dt, auto)
 	elif etat == "menu" and sorties.mode == "coupe": j.image(dt)   # on se voit dans le fauteuil
@@ -391,7 +393,7 @@ func actions() -> Array:
 		if auto.vit.length() < 3.0:
 			for k in ["garage", "c_auto"]: if ville.lieux.has(k) and ville.lieux[k].porte.distance_to(auto.position) < 16.0 and auto != mienne and auto != gangs.van and (k == "garage" or V.commerces.c_auto.a_moi): L.append(_a("vendre", "Vendre la voiture à Mirko : %s" % Campagne.eur(prix_volee(auto)), 0.0, 0.9, vendre_auto))
 			for k in ["station", "c_lavage"]: if ville.lieux.has(k) and ville.lieux[k].porte.distance_to(auto.position) < 18.0 and auto.essence < 0.95: L.append(_a("plein", "Faire le plein : %s" % Campagne.eur(prix_plein()), 0.4, 1.4, faire_le_plein))
-			sorties.au_volant(auto, L); antre.au_volant(auto, L); gangs.au_volant(auto, L); gangs.au_coup(auto.position, auto, L)
+			sorties.au_volant(auto, L); montee.au_volant(auto, L); antre.au_volant(auto, L); gangs.au_volant(auto, L); gangs.au_coup(auto.position, auto, L)
 			if auto == mienne and ville.lieux.garage.porte.distance_to(auto.position) < 16.0: L.append(_a("rentrer", "Rentrer la voiture au garage", 0.0, 0.6, rentrer_auto))
 		return L
 	if j.terre > 0 or passe >= 0: return L

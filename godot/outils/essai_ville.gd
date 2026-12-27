@@ -1,7 +1,7 @@
 extends Node
 ## Le quartier test joué tout seul : --essaiville (contrôles, sans image) ou --jeuville=rue,volant,… --sortie=dossier (captures).
 var main: Node
-const INT := ["rixe", "courmuscu", "table", "couloir", "villa", "maison", "appart", "club", "techno", "velvet", "docks", "epaves", "vip", "descente", "danser", "bar", "cellule", "cour", "nef", "vente", "chezmoi", "stock", "repas", "coupe", "banc", "sac", "bureau", "bureaujour", "plateau", "relais", "acces", "zinc", "billard", "flech", "vol", "soin", "chemist", "geole", "geolenuit", "geolemur", "geolehaut"]
+const INT := ["mont_tout", "mont_tout2", "cas_tout", "cas_tout2", "rixe", "courmuscu", "table", "couloir", "villa", "maison", "appart", "club", "techno", "velvet", "docks", "epaves", "vip", "descente", "danser", "bar", "cellule", "cour", "nef", "vente", "chezmoi", "stock", "repas", "coupe", "banc", "sac", "bureau", "bureaujour", "plateau", "relais", "acces", "zinc", "billard", "flech", "vol", "soin", "chemist", "geole", "geolenuit", "geolemur", "geolehaut"]
 var jv: JeuVille
 var bon := 0
 var rate := 0
@@ -38,7 +38,7 @@ func _ready() -> void:
 	else: await _essai()
 	get_tree().quit(1 if rate else 0)
 func _essai() -> void:
-	for q in [["rue", _marche], ["carte", _essai_carte], ["perso", _essai_perso], ["conso", _essai_conso], ["usine", _essai_usine], ["quartiers", _essai_quartiers], ["histoire", _essai_histoire], ["police", _police], ["prison", _prison], ["taule", _taule], ["combat", _combat], ["vols", _vols], ["debut", _debut], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans], ["motos", _motos], ["garages", _garages], ["casino", _essai_casino], ["dessous", _dessous]]:
+	for q in [["rue", _marche], ["montagne", _essai_montagne], ["montees", _essai_montees], ["carte", _essai_carte], ["perso", _essai_perso], ["conso", _essai_conso], ["usine", _essai_usine], ["quartiers", _essai_quartiers], ["histoire", _essai_histoire], ["police", _police], ["prison", _prison], ["taule", _taule], ["combat", _combat], ["vols", _vols], ["debut", _debut], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans], ["motos", _motos], ["garages", _garages], ["casino", _essai_casino], ["dessous", _dessous]]:
 		if part in ["", q[0]]: seed(5); await neuf({"ou": "planque", "V": {"heure": 15.0}}); await q[1].call()
 	print("BILAN ville : %d bons, %d ratés" % [bon, rate])
 func _essai_casino() -> void:
@@ -114,6 +114,76 @@ func _essai_casino() -> void:
 	v(N.boire(1) and jv.sorties.ivre >= 1.0, "un verre au bar"); jv.j.poser(S.o + S.pts.roue, PI); await att(0.3); v(await faire("roue"), "la roue du jour"); await att(2.2); v(N.roue_t < 0 and int(N.C().roue) == int(jv.V.jour) and not jv.j.cloue, "elle s’est arrêtée sur : %s" % str(Jetons.ROUE[N._lot][0])); N._lot = 12; var ga: int = jv.V.garage.size(); N._donner_lot(); v(jv.V.garage.size() == ga + 1 and Auto.CAT.has(jv.V.garage[-1].m), "et la voiture, un jour")
 	# braquer
 	Campagne.C.argent = 0.0; jv.V.sante = 100.0; jv.j.poser(S.o + S.pts.caisse, PI / 2); jv.ouvrir("caisse_casino"); N.braquer(); v(await fin(func(): return N.vol < 0, 900) and Campagne.C.argent > 5000.0 and jv.vie.etoiles == 4, "le coffre du casino : %s, quatre étoiles" % Campagne.eur(Campagne.C.argent)); N.quitter(); await att(0.4); v(jv.piece == null and N.interdit(), "dehors, et interdit trois jours")
+func _vue_casino(n: String) -> void:
+	var N := jv.jetons; Campagne.C.argent = 38400.0; if not jv.piece is Casino: N._entree()
+	if jv.menu.id: jv.fermer()
+	jv.j.cloue = false; await att(0.4); var S: Casino = jv.piece; N.C().jetons = 12850.0; N.C().joue = 9000.0; N.C().total = 21400.0; N.C().top = 4200.0; N.mise = 100.0
+	var va := func(t: String, k := "") -> void: for z in S.jeux.size(): if S.jeux[z].t == t and (k == "" or S.jeux[z].k == k) and not S.jeux[z].pris: N.asseoir(z); break
+	match n:
+		"cas_slot", "cas_zeus", "cas_gains", "cas_grand":
+			var kk: String = {"cas_slot": "viking", "cas_zeus": "zeus", "cas_gains": "pharaon", "cas_grand": "dragons"}[n]; for z in S.jeux: if z.k == kk: z.pris = false
+			va.call("sous", kk); await att(0.5); var X := {}
+			if n == "cas_gains": N.bandit.regles = true
+			elif n == "cas_grand": X = {"T": {"etapes": [{"g": N.bandit.g, "v": {}, "mm": {}, "gains": [], "x": 0.0, "m": 1.0}], "x": 0.0, "m": 1.0, "bonus": false}, "B": [], "x": 84.0}; N.bandit.jouer(X, 100.0); await att(2.6)
+			else:
+				for z in 4000: X = Bandit.prevoir(kk); if X.T.etapes[0].gains.size() >= 2 and not X.B: break
+				N.bandit.jouer(X, 100.0); while N.bandit.clair.is_empty(): await get_tree().process_frame
+				await att(0.25)
+		"cas_bj": va.call("bj"); await att(0.5); N.sabot = Cartes.paquet(6); N.sabot.append_array([5, 21, 9, 47]); N.distribuer(); await att(2.4)
+		"cas_rl": va.call("rou"); await att(0.5); N.sorties = [17, 0, 32, 5, 11, 26]; for q in ["n17", "n8", "rouge", "d1", "n32", "col2"]: N.poser(q)
+		"cas_bille": va.call("rou"); await att(0.5); N.poser("n17"); N.poser("rouge"); N.lancer_bille(17); await att(5.7)
+		"cas_pk":
+			va.call("pok"); await att(0.4); N.cave(200.0); for z in 400: if N.phase == "toi" and N.P.rue >= 1: break
+			else: await att(0.1); if N.phase == "toi": N.jouer_poker("suivre")
+			await att(0.6)
+		"cas_caisse": jv.j.poser(S.o + S.pts.caisse, PI / 2); jv.j.lacet = PI / 2; jv.ouvrir("caisse_casino")
+		"cas_zinc": jv.j.poser(S.o + S.pts.bar + Vector3(0.8, 0, 0.6), 0); jv.j.lacet = 0; jv.ouvrir("bar_casino")
+		"cas_jour": N.tourner_roue(); await att(2.5)
+## un pilote automatique suit la route : renvoie [secondes, km/h de moyenne, écart le plus grand]
+func _pilote(k: String, m: String, lim := 420.0) -> Array:
+	var M := jv.montee; var P := Montee.trace(k); var a := Auto.new(m, Color("a01512")); jv.add_child(a); jv.laissees.append(a); var u := P[1] - P[0]; a.poser(P[0], atan2(u.x, u.z)); a.collision_mask = 0; jv.monter(a); await att(0.2)
+	Campagne.C.argent = 5000.0; if not await faire("montee_" + k): return []
+	var i := 0; var ec := 0.0; var n := 0; var haut := 0.0
+	while M.en_cours() and n < int(lim * 60):
+		n += 1; await get_tree().process_frame; if jv.auto == null: break
+		var p := a.position; while i < P.size() - 2 and Vector2(P[i + 1].x - p.x, P[i + 1].z - p.z).length() < Vector2(P[i].x - p.x, P[i].z - p.z).length(): i += 1
+		ec = maxf(ec, Vector2(P[i].x - p.x, P[i].z - p.z).length()); haut = maxf(haut, absf(p.y - P[i].y)); var s := a.vit.length(); var c := P[mini(P.size() - 1, i + 1 + int(s * 0.10) + 1)]; var an := wrapf(atan2(c.x - p.x, c.z - p.z) - a.cap, -PI, PI); a.volant = clampf(an * 3.2, -1, 1)
+		var cible := 60.0
+		for q in range(2, 16, 2):
+			if i + q + 3 >= P.size(): break
+			var d1 := P[i + q] - P[i + q - 2]; var d2 := P[i + q + 3] - P[i + q + 1]; var w := absf(Vector2(d1.x, d1.z).angle_to(Vector2(d2.x, d2.z))) / 16.5; var v1 := sqrt(9.0 / maxf(w, 0.002)); cible = minf(cible, sqrt(v1 * v1 + 2.0 * 7.0 * q * 5.5))
+		a.gaz = 1.0 if s < cible else 0.0; a.frein = 1.0 if s > cible + 1.5 else 0.0
+	a.gaz = 0.0; a.frein = 0.0; var t := M.t; return [t, Montee.longueur(k) / maxf(t, 0.1) * 3.6, ec, haut]
+func _essai_montagne() -> void:
+	jv.vie.dens = 0.0; jv.vie.calmer(); var pire := 0.0; var dess := 0; var n := 0
+	for r in Montagne.ROUTES:
+		var P: Array = Dehors.D.routes[r].p
+		for i in P.size() - 1: var e := absf(P[i + 1][1] - P[i][1]) / maxf(0.1, Vector2(P[i + 1][0] - P[i][0], P[i + 1][2] - P[i][2]).length()); pire = maxf(pire, e)
+		for i in range(6, P.size() - 6, 3):   # le terrain ne perce pas la chaussée
+			var u := Vector3(P[i + 1][0] - P[i][0], 0, P[i + 1][2] - P[i][2]).normalized(); for q in [-3.6, 0.0, 3.6]: n += 1; if Dehors.terrain(P[i][0] + u.z * q, P[i][2] - u.x * q) > P[i][1] + 0.03: dess += 1; 
+	v(pire < 0.20, "les routes de montagne montent en douceur (%.0f %% au plus)" % (pire * 100)); v(dess < n * 0.004, "la chaussée reste au-dessus de l’herbe (%d points sur %d)" % [dess, n])
+	var S: Array = Dehors.D.plats.sommet; v(S[1] > 340 and absf(Ville.sol(S[0], S[2]) - S[1]) < 0.4, "le parking du sommet est à %d m, bien plat" % int(S[1]))
+	v(PlanRues.rue(Vector3(S[0], 0, S[2] + 5)) == "Route du Sommet", "la carte connaît la route"); var T := PlanRues.trajet(jv.place_de("planque")[0], Vector3(S[0], 0, S[2])); v(PlanRues.longueur(T) > 4000 and T[T.size() - 2].distance_to(Vector2(S[0], S[2])) < 60, "le GPS mène au sommet : %s" % Guide.dist(PlanRues.longueur(T)))
+	jv.ouvrir("carte"); await att(0.1); jv.fermer(); v(jv.hud.mini.reperes(true).filter(func(q): return q[4].begins_with("t_")).size() == 4, "les quatre départs sont sur la carte")
+	await _monter([["corniche", "twingo"]])
+func _vue_mont(z: String) -> void:
+	if jv.menu.id: jv.fermer()
+	jv.vie.dens = 0.0; jv.vie.calmer(); jv.V.heure = {"mont_nuit": 22.5, "mont_neige": 10.5}.get(z, 17.4); jv.ville.regler_heure(jv.V.heure); Campagne.C.argent = 26000.0; var S: Array = Dehors.D.plats.belvedere; var N: Array = Dehors.D.plats.sommet
+	match z:
+		"mont_col", "mont_neige":
+			if jv.montee.en_cours(): jv.montee.finir(false)
+			var a: Auto = jv.auto
+			if a == null: a = Auto.new("i8", Color("d0d6dc")); jv.add_child(a); jv.laissees.append(a); a.poser(Montee.depart("sommet"), 0.0); jv.monter(a); await att(0.1)
+			jv.montee.partir("sommet"); var M := jv.montee; M.compte = 0.0; var i := 395 if z == "mont_col" else M.P.size() - 150; var s := 0.0; for q in i: s += M.P[q].distance_to(M.P[q + 1])
+			M.ip = int(s / Montee.PAS); M.t = s / 25.0; var u := M.P[i + 1] - M.P[i]; a.poser(M.P[i], atan2(u.x, u.z)); a.vit = Vector2(u.x, u.z).normalized() * 22.0; a.gaz = 0.6; jv.camL = 0.0 if false else jv.camL; await att(0.35)
+		"mont_carte": jv.ouvrir("carte"); await att(0.2); for q in jv.menu.find_children("*", "GrandeCarte", true, false): q.c = Vector2(-250, -1700); q.z = 0.62; q._vz = 0.62
+		"mont_bel", "mont_nuit": jv.poser(Vector3(S[0] - 1.5, 0, S[2] + 12.5), PI); await att(0.3)
+		"mont_refuge": jv.poser(Vector3(N[0] + 6, 0, N[2] + 12), 0.35); await att(0.3)
+func _essai_montees() -> void: jv.vie.dens = 0.0; await _monter([["ouest", "golf"], ["sommet", "i8"]])
+func _monter(L: Array) -> void:
+	for q in L:
+		var a0: float = Campagne.C.argent; var r: Array = await _pilote(q[0], q[1] if Auto.CAT.has(q[1]) else "logan"); if r.is_empty(): v(false, "départ de " + q[0]); continue
+		v(r[2] < 8.0 and r[3] < 1.5, "%s en %s : %s, %d km/h de moyenne, au plus à %.1f m du milieu" % [q[0], q[1], Montee.chrono(r[0]), int(r[1]), r[2]]); print("        temps : ", range(3).map(func(m): return Montee.chrono(Montee.temps(q[0], m))), " record ", jv.montee.de(q[0]).t, " argent ", Campagne.C.argent)
 func _marche() -> void:
 	print("ville : ", jv.ville.quartier(jv.j.position.x, jv.j.position.z)); v(jv.actions().any(func(a): return a.id == "planque"), "on sort devant la porte de la planque")
 	var p = jv.j.position; jv.j.lacet += PI / 2; jv.j.bouge = Vector2(0, 1); await att(1.2); v(jv.j.position.distance_to(p) > 1.5, "marcher (%.1f m)" % jv.j.position.distance_to(p)); jv.j.bouge = Vector2.ZERO
@@ -1030,29 +1100,14 @@ func _vue(n: String) -> void:
 				var k: String = {"joint": "herbe", "coke": "cocaine", "rose": "ecstasy", "goulot": "whisky"}[n]; for q in jv.conso.poche(): if q[0] == k: jv.conso.prendre(q)
 				if n in ["joint", "goulot"]: jv.j.recul = 1.6; jv.j.cap = jv.j.lacet + PI * 0.8; jv.j.cloue = true; await att(1.5 if n == "goulot" else 1.75)
 				else: Conso.E[k] = 90.0; await att(3.0)
-		"cas_slot", "cas_zeus", "cas_gains", "cas_grand", "cas_bj", "cas_rl", "cas_bille", "cas_pk", "cas_caisse", "cas_zinc", "cas_jour":
-			var N := jv.jetons; Campagne.C.argent = 38400.0; N._entree(); await att(0.6); var S: Casino = jv.piece; N.C().jetons = 12850.0; N.C().joue = 9000.0; N.C().total = 21400.0; N.C().top = 4200.0; N.mise = 100.0
-			var va := func(t: String, k := "") -> void: for z in S.jeux.size(): if S.jeux[z].t == t and (k == "" or S.jeux[z].k == k) and not S.jeux[z].pris: N.asseoir(z); break
-			match n:
-				"cas_slot", "cas_zeus", "cas_gains", "cas_grand":
-					var kk: String = {"cas_slot": "viking", "cas_zeus": "zeus", "cas_gains": "pharaon", "cas_grand": "dragons"}[n]; for z in S.jeux: if z.k == kk: z.pris = false
-					va.call("sous", kk); await att(0.5); var X := {}
-					if n == "cas_gains": N.bandit.regles = true
-					elif n == "cas_grand": X = {"T": {"etapes": [{"g": N.bandit.g, "v": {}, "mm": {}, "gains": [], "x": 0.0, "m": 1.0}], "x": 0.0, "m": 1.0, "bonus": false}, "B": [], "x": 84.0}; N.bandit.jouer(X, 100.0); await att(2.6)
-					else:
-						for z in 4000: X = Bandit.prevoir(kk); if X.T.etapes[0].gains.size() >= 2 and not X.B: break
-						N.bandit.jouer(X, 100.0); while N.bandit.clair.is_empty(): await get_tree().process_frame
-						await att(0.25)
-				"cas_bj": va.call("bj"); await att(0.5); N.sabot = Cartes.paquet(6); N.sabot.append_array([5, 21, 9, 47]); N.distribuer(); await att(2.4)
-				"cas_rl": va.call("rou"); await att(0.5); N.sorties = [17, 0, 32, 5, 11, 26]; for q in ["n17", "n8", "rouge", "d1", "n32", "col2"]: N.poser(q)
-				"cas_bille": va.call("rou"); await att(0.5); N.poser("n17"); N.poser("rouge"); N.lancer_bille(17); await att(5.7)
-				"cas_pk":
-					va.call("pok"); await att(0.4); N.cave(200.0); for z in 400: if N.phase == "toi" and N.P.rue >= 1: break
-					else: await att(0.1); if N.phase == "toi": N.jouer_poker("suivre")
-					await att(0.6)
-				"cas_caisse": jv.j.poser(S.o + S.pts.caisse, PI / 2); jv.j.lacet = PI / 2; jv.ouvrir("caisse_casino")
-				"cas_zinc": jv.j.poser(S.o + S.pts.bar + Vector3(0.8, 0, 0.6), 0); jv.j.lacet = 0; jv.ouvrir("bar_casino")
-				"cas_jour": N.tourner_roue(); await att(2.5)
+		"mont_tout", "mont_tout2":
+			for z in (["mont_col", "mont_neige", "mont_carte"] if n == "mont_tout" else ["mont_bel", "mont_nuit", "mont_refuge"]):
+				await _vue_mont(z); RenderingServer.render_loop_enabled = true; for i in 5: await RenderingServer.frame_post_draw; pass
+				get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dos, z]); print("CAPTURE ", z, " dessins ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " triangles ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)); RenderingServer.render_loop_enabled = false
+		"cas_tout", "cas_tout2":   # plusieurs vues d'un seul lancement
+			for z in (["cas_zeus", "cas_gains", "cas_grand", "cas_bj", "cas_rl"] if n == "cas_tout" else ["cas_slot", "cas_bille", "cas_pk", "cas_caisse", "cas_zinc", "cas_jour"]):
+				await _vue_casino(z); print("CAPTURE t ", Time.get_ticks_msec(), " ", int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576), " Mo, textures ", int(Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576)); await att(0.5); RenderingServer.render_loop_enabled = true; for i in 4: await RenderingServer.frame_post_draw; pass
+				get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dos, z]); print("CAPTURE ", z, " dessins ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)); RenderingServer.render_loop_enabled = false
 		"createur", "createur2": Reglages.v.moi = "Male_Adult_10|#12.1.3.4.7.6" if n == "createur" else "Female_Adult_04|#8.11.0.6.4.4"; jv.ouvrir("miroir"); await att(0.4); if n == "createur2": (jv.menu.racine.get_child(0) as Createur)._vers = 1.0; await att(1.2)
 		"allures":
 			jv.poser(jv.place_de("bijouterie")[0] + Vector3(0, 0, 3), jv.place_de("bijouterie")[1]); await att(0.5); var B := Basis(Vector3.UP, jv.j.lacet); var k := 0
@@ -1062,7 +1117,7 @@ func _vue(n: String) -> void:
 		"telephone", "carte", "garagep", "concession", "tailleur", "avocat": jv.ouvrir(n)
 		"point": jv.V.points.halles.equipe = 2; jv.V.points.halles.stock = {"herbe": {"g": 120.0, "pur": 0.6}}; jv.V.points.halles.caisse = 840.0; jv.ouvrir("point", "halles")
 		"arrete": jv.ouvrir("arrete", 2)
-	print("CAPTURE prépare ", Time.get_ticks_msec()); await att(1.5); jv.hud.activite(20.0); await att(0.8)
+	print("CAPTURE prépare ", Time.get_ticks_msec(), " mémoire image ", int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576), " Mo dont textures ", int(Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576)); await att(1.5); jv.hud.activite(20.0); await att(0.8)
 	if n == "rixe": var q: Dictionary = jv.detenu.gars["Igor"]; q.x = jv.j.position.x - jv.piece.o.x + 0.25; q.z = jv.j.position.z - jv.piece.o.z - 1.15; q.cd = 30.0; jv.j.lacet = 2.95; jv.detenu.rixe._cd = 0.0; jv.detenu.rixe.cote = 0; jv.bagarre.pied_ = true; jv.detenu.rixe.frapper(); jv.bagarre.pied_ = false; jv.bagarre._file.clear(); q.ou = 1; jv.j._coup = 0.31; jv.j.lacet = 3.75; q.choc = 0.7
 	if _fige_bagarre: var q := _fige_bagarre; jv.vie.calmer(); jv.bagarre.enrager(q); await att(0.1); q.n.position = jv.j.position + jv.j.avant() * 1.3; jv.j.lacet = atan2(q.n.position.x - jv.j.position.x, q.n.position.z - jv.j.position.z); jv.j.cap = jv.j.lacet; jv.j.terre = 0.0; q.cd = 9.0; jv.bagarre._cd = 0.0; jv.bagarre.cote = 0; jv.bagarre._n = 2; jv.bagarre._nT = 1.0; jv.bagarre.frapper(); jv.bagarre._file.clear(); q.ou = 0; q.sens = -1.0; jv.j.souffle = 0.8; jv.j.lacet += 0.85 if jv.j.tiers else 0.0; jv.j._coup = 0.235; q.choc = 0.8
 	RenderingServer.render_loop_enabled = true; for i in (5 if jv.piece else 3): await RenderingServer.frame_post_draw; pass

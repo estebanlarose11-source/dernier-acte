@@ -94,6 +94,7 @@ func asseoir(i: int) -> void:
 	if C().jetons < 5: jv.dire("Il te faut des jetons : passe à la caisse, à gauche de l’entrée", "aide"); return
 	sess += 1; i_jeu = i; D = J; phase = "mise"; mot = ""; auto = 0; mise = clampf(mise, 10.0, maxf(10.0, C().jetons)); mise = _cran(mise, 0); J.pris = true
 	jv.sorties._fixer(S.o + J.p, J.r + PI if J.t == "sous" else PI, "" if J.t == "rou" else "assis", 1.22 if J.t != "rou" else 0.0); jv.j.lacet = atan2(-(J.c.x - J.p.x), -(J.c.z - J.p.z)); jv.j.cap = jv.j.lacet
+	jv.j.visible = false   # à table, on voit par ses yeux
 	if J.t == "sous":
 		_sv = SubViewport.new(); _sv.size = Vector2i(1024, 768); _sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS; _sv.disable_3d = true; bandit = Bandit.new(J.k, jv.sons); bandit.mise = mise; bandit.ou = S.o + J.c; _sv.add_child(bandit); add_child(_sv)
 		var a := StandardMaterial3D.new(); a.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; a.albedo_texture = _sv.get_texture(); (J.ecran as MeshInstance3D).material_override = a
@@ -120,7 +121,7 @@ func lever() -> void:
 	if _sv: _sv.queue_free(); _sv = null; bandit = null
 	if is_instance_valid(tapis) and tapis: tapis.queue_free()
 	tapis = null; _halo = null; _bille_vue = false; _pn = {"main": [], "table": [], "j": [[], [], [], [], []], "mots": [], "pot": null, "piles": []}; P = {}; B = {}; R = {}; auto = 0; phase = ""; D.pris = false; var J := D; D = {}; i_jeu = -1; var j = jv.j
-	j.cloue = false; j.an = ""; j.oeil = 0.0; j.hausse = 0.0; j.collision_mask = 17; if K(): j.poser(K().o + J.p + (J.p - J.c) * Vector3(1, 0, 1).normalized() * (0.0 if J.t == "rou" else 0.55), j.lacet)
+	j.visible = true; j.cloue = false; j.an = ""; j.oeil = 0.0; j.hausse = 0.0; j.collision_mask = 17; if K(): j.poser(K().o + J.p + (J.p - J.c) * Vector3(1, 0, 1).normalized() * (0.0 if J.t == "rou" else 0.55), j.lacet)
 	jv.garder()
 
 # ───── les jetons
@@ -171,8 +172,8 @@ func _camera(dt: float) -> void:
 	else:
 		var c: Vector3 = S.o + D.c
 		match D.t:
-			"sous": var a: Vector3 = D.f; o = c + a * 0.98 + Vector3.UP * 0.12; v = c + Vector3.UP * -0.015; f = 41
-			"bj": o = c + Vector3(0, 1.02, 0.98); v = c + Vector3(0, 0.0, 0.10); f = 62
+			"sous": var a: Vector3 = D.f; o = c + a * 0.60 + Vector3.UP * 0.075; v = c + Vector3.UP * -0.045; f = 62
+			"bj": o = c + Vector3(0, 1.12, 1.06); v = c + Vector3(0, 0.0, 0.24); f = 62
 			"pok": o = c + Vector3(0, 0.92, 1.18); v = c + Vector3(0, 0.06, -0.12); f = 66
 			"rou":
 				if _bille_vue: o = c + Vector3(-1.02, 0.86, 0.52); v = c + Vector3(-1.02, 0.08, 0.0); f = 52
@@ -209,7 +210,7 @@ func lancer() -> void:
 	else: jv.garder()
 
 # ───── le blackjack
-func _place_main(m: int, n: int, i: int, nb: int) -> Vector3: var x := 0.0 if n == 1 else (m - (n - 1) / 2.0) * 0.46; return Vector3(x + (i - (nb - 1) / 2.0) * 0.062, 0.0012 * i, 0.33 - 0.022 * i)
+func _place_main(m: int, n: int, i: int, nb: int) -> Vector3: var x := 0.0 if n == 1 else (m - (n - 1) / 2.0) * 0.46; return Vector3(x + (i - (nb - 1) / 2.0) * 0.062, 0.0012 * i, 0.40 - 0.022 * i)
 func _place_banque(i: int) -> Vector3: return Vector3(-0.09 + i * 0.165, 0.0012 * i, -0.13)
 func distribuer() -> void:
 	if phase != "mise": return

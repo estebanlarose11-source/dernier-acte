@@ -13,7 +13,7 @@ func vider() -> void:
 	L.clear()
 func oter(n: Node) -> void: L.erase(n); if is_instance_valid(n): n.queue_free()
 static func _mat(i: int) -> StandardMaterial3D:
-	if not _m.has(i): var a := StandardMaterial3D.new(); a.albedo_texture = Casino.image("cartes"); a.uv1_scale = Vector3(1.0 / 13, 0.2, 1); a.uv1_offset = Vector3((i % 13) / 13.0, i / 13 * 0.2, 0) if i >= 0 else Vector3(0, 0.8, 0); a.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR; a.roughness = 0.45; a.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC; _m[i] = a
+	if not _m.has(i): var a := StandardMaterial3D.new(); a.albedo_texture = Casino.image("cartes"); a.uv1_scale = Vector3(1.0 / 13, 0.2, 1); a.uv1_offset = Vector3((i % 13) / 13.0, i / 13 * 0.2, 0) if i >= 0 else Vector3(0, 0.8, 0); a.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR; a.albedo_color = Color(0.72, 0.71, 0.68); a.roughness = 0.75; a.metallic_specular = 0.2; a.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC; _m[i] = a
 	return _m[i]
 ## une carte part du sabot « de », glisse jusqu'à p et se retourne si face ; i = -1 : elle reste cachée
 func carte(i: int, p: Vector3, r := 0.0, z := 1.0, retard := 0.0, de := Vector3(-0.72, 0.12, -0.12), vite := 1.0) -> Node3D:

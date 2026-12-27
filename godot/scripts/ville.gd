@@ -209,7 +209,7 @@ func _nommer(o: Dictionary, k := "") -> void:   # une boutique : son enseigne
 
 ## la ville vue de très loin : une boîte par bâtiment, un seul dessin par grand carré
 func _lointain() -> void:
-	var L := {}; var bm := BoxMesh.new(); bm.size = Vector3.ONE; var a := StandardMaterial3D.new(); a.vertex_color_use_as_albedo = true; a.roughness = 0.95; bm.material = a
+	var L := {}; var bm := BoxMesh.new(); bm.size = Vector3.ONE; var a := ShaderMaterial.new(); a.shader = load("res://shaders/ville_loin.gdshader"); bm.material = a
 	for o in bats:
 		if o.t.y < 5.0: continue
 		var k := Vector2i(int(floor(o.p.x / 336.0)), int(floor(o.p.z / 310.0))); if not L.has(k): L[k] = []
@@ -376,7 +376,7 @@ func _ciel() -> void:
 	env = Environment.new(); var s := Sky.new(); ciel.shader = load("res://shaders/ville_ciel.gdshader"); s.sky_material = ciel; s.radiance_size = Sky.RADIANCE_SIZE_128; s.process_mode = Sky.PROCESS_MODE_INCREMENTAL
 	env.background_mode = Environment.BG_SKY; env.sky = s; env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY; env.tonemap_mode = Environment.TONE_MAPPER_AGX; env.tonemap_exposure = 1.15; env.tonemap_white = 8.0
 	env.ssao_enabled = true; env.ssao_radius = 1.2; env.ssao_intensity = 2.0; env.glow_enabled = true; env.glow_intensity = 0.5; env.glow_bloom = 0.03; env.glow_hdr_threshold = 1.2; env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
-	env.fog_enabled = true; env.fog_mode = Environment.FOG_MODE_EXPONENTIAL; env.fog_density = 0.00075; env.fog_sky_affect = 0.0; env.fog_aerial_perspective = 0.35; env.adjustment_enabled = true; env.adjustment_contrast = 1.06; env.adjustment_saturation = 1.08
+	env.fog_enabled = true; env.fog_mode = Environment.FOG_MODE_EXPONENTIAL; env.fog_density = 0.00026; env.fog_sky_affect = 0.0; env.fog_aerial_perspective = 0.35; env.adjustment_enabled = true; env.adjustment_contrast = 1.06; env.adjustment_saturation = 1.08
 	var w := WorldEnvironment.new(); w.environment = env; add_child(w); Reglages.flouter(w); soleil.shadow_enabled = true; soleil.directional_shadow_max_distance = 170.0; soleil.directional_shadow_blend_splits = true; soleil.shadow_normal_bias = 1.2; soleil.shadow_bias = 0.05; add_child(soleil)
 	Reglages.appliquer(env, soleil, get_viewport()); env.volumetric_fog_enabled = false; env.ssil_enabled = false
 var nuit := 0.0

@@ -59,7 +59,7 @@ func _lustre(p: Vector3) -> void:   # trois couronnes de cristal
 func _abatjour(p: Vector3) -> void:   # un abat-jour vert et or au-dessus de chaque table
 	cyl(p + Vector3(0, (H - p.y) / 2, 0), 0.012, H - p.y, or_m)
 	for s in [-0.75, 0.0, 0.75]: cyl(p + Vector3(s, -0.62, 0), 0.24, 0.20, mat("", Color(0.05, 0.22, 0.15), 1, 0.3), Basis.IDENTITY, 0.08); cyl(p + Vector3(s, -0.73, 0), 0.25, 0.02, or_m); cyl(p + Vector3(s, -0.72, 0), 0.20, 0.03, lum(Color(1.0, 0.86, 0.62), 4.0)); cyl(p + Vector3(s, -0.26, 0), 0.008, 0.52, or_m)
-	b(p, Vector3(1.7, 0.035, 0.035), or_m); var l := lampe(p + Vector3(0, -0.95, 0), Color(1.0, 0.88, 0.70), 3.0, 5.2); l.light_specular = 0.2
+	b(p, Vector3(1.7, 0.035, 0.035), or_m); var l := lampe(p + Vector3(0, -0.95, 0), Color(1.0, 0.88, 0.70), 2.1, 5.2); l.light_specular = 0.05
 
 # ───── l'entrée : la porte, la caisse et ses barreaux, la roue du jour, la voiture
 func _entree() -> void:

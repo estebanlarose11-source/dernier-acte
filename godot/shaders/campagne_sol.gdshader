@@ -9,14 +9,16 @@ uniform sampler2D gravier : source_color, filter_linear_mipmap_anisotropic, repe
 uniform sampler2D dalle : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec4 cours[12];        // cours des lieux : centre x, z, demi-largeurs ; au bord, l'herbe reprend par taches
 uniform vec4 cours_t[12];      // couleur, et 1 si c'est une dalle de béton
-varying vec3 mp;
-float H(ivec2 i) { return texelFetch(hauteurs, clamp(i, ivec2(0), ivec2(640, 480)), 0).r; }
+uniform sampler2D roche : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D roche_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+varying vec3 mp; varying vec3 nw;
+float H(ivec2 i) { return texelFetch(hauteurs, clamp(i, ivec2(0), ivec2(768, 736)), 0).r; }
 void vertex() {
-	mp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; ivec2 i = ivec2(round((mp.xz + vec2(2560.0, 1920.0)) / 8.0)); float h = H(i); VERTEX.y = h; mp.y = h;
-	NORMAL = normalize(vec3(H(i - ivec2(1, 0)) - H(i + ivec2(1, 0)), 16.0, H(i - ivec2(0, 1)) - H(i + ivec2(0, 1)))); TANGENT = vec3(1.0, 0.0, 0.0); BINORMAL = vec3(0.0, 0.0, 1.0);
+	mp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; ivec2 i = ivec2(round((mp.xz + vec2(3584.0, 3200.0)) / 8.0)); float h = H(i); VERTEX.y += h; mp.y = VERTEX.y;
+	NORMAL = normalize(vec3(H(i - ivec2(1, 0)) - H(i + ivec2(1, 0)), 16.0, H(i - ivec2(0, 1)) - H(i + ivec2(0, 1)))); nw = NORMAL; TANGENT = vec3(1.0, 0.0, 0.0); BINORMAL = vec3(0.0, 0.0, 1.0);
 }
 void fragment() {
-	vec3 c = texture(couleur, (mp.xz + vec2(2560.0, 1920.0)) / vec2(5120.0, 3840.0)).rgb; float d = length(mp - CAMERA_POSITION_WORLD);
+	vec3 c = texture(couleur, (mp.xz + vec2(3584.0, 3200.0)) / vec2(6144.0, 5888.0)).rgb; float d = length(mp - CAMERA_POSITION_WORLD);
 	vec3 a = texture(herbe, mp.xz / 2.7).rgb; vec3 g = texture(gravier, mp.xz / 2.2).rgb; float v = smoothstep(-0.02, 0.10, c.g - c.r); vec3 t = mix(g, a, max(v, 0.35)); vec3 t2 = texture(herbe, mp.xz / 31.0).rgb;
 	float l = dot(t, vec3(0.33)) / 0.26; float l2 = dot(t2, vec3(0.33)) / 0.26; c *= mix(mix(l, 1.0, smoothstep(30.0, 160.0, d)), l2, 0.35) * 0.95; float gr = dot(c, vec3(0.35, 0.5, 0.15)); c = mix(vec3(gr), c, 0.72) * vec3(0.86, 0.80, 0.80); ALBEDO = c;
 	float dur = 0.0;
@@ -27,5 +29,14 @@ void fragment() {
 		vec3 s = mix(mix(g, g2, 0.45) / 0.42 * cours_t[i].rgb, texture(dalle, mp.xz / 4.0).rgb / 0.5 * cours_t[i].rgb * mix(1.0, dot(g2, vec3(0.33)) / 0.42, 0.35), cours_t[i].a);
 		ALBEDO = mix(ALBEDO, s * mix(0.82, 1.06, tache), m); dur = max(dur, m * mix(0.45, 0.95, cours_t[i].a));
 	}
-	NORMAL_MAP = texture(herbe_n, mp.xz / 2.7).rgb; NORMAL_MAP_DEPTH = 1.1 * (1.0 - dur) * (1.0 - smoothstep(20.0, 90.0, d)); ROUGHNESS = 1.0; SPECULAR = 0.1;
+	vec3 nn = texture(herbe_n, mp.xz / 2.7).rgb; float nk = 1.1 * (1.0 - dur) * (1.0 - smoothstep(20.0, 90.0, d)); ROUGHNESS = 1.0; SPECULAR = 0.1;
+	// la montagne : la roche perce dans les pentes, la neige tient sur les hauteurs
+	float haut = smoothstep(26.0, 60.0, mp.y);
+	if (haut > 0.0) {
+		vec3 n = normalize(nw); vec2 r1 = abs(n.x) > abs(n.z) ? mp.zy : mp.xy; float w = smoothstep(0.80, 0.66, n.y); vec3 ra = texture(roche, mp.xz / 13.0).rgb; vec3 rb = texture(roche, r1 / vec2(15.0, 19.0)).rgb; vec3 rc = texture(roche, r1.yx / vec2(53.0, 41.0) + 0.37).rgb; rb = mix(rb, rc * 1.05, smoothstep(0.30, 0.46, texture(roche, r1 / 173.0).g) * 0.75) * (0.62 + rc.g * 1.15); vec3 rl = texture(roche, mp.xz / 97.0).rgb;
+		vec3 ro = mix(ra, rb, w) * (0.55 + rl.g * 1.1); float br = dot(ro, vec3(0.33)); float pente = 1.0 - n.y; float rk = smoothstep(0.13, 0.27, pente + (br - 0.30) * 0.30 + (rl.r - 0.35) * 0.22 + smoothstep(210.0, 330.0, mp.y) * 0.05) * haut * (1.0 - dur);
+		ALBEDO = mix(ALBEDO, mix(vec3(br), ro, 0.62) * vec3(0.98, 0.98, 1.02) * 1.02, rk); nn = mix(nn, texture(roche_n, w > 0.5 ? r1 / vec2(15.0, 19.0) : mp.xz / 13.0).rgb, rk); nk = mix(nk, 1.5, rk);
+		float ne = smoothstep(268.0, 318.0, mp.y + (rl.g - 0.35) * 70.0 + (br - 0.3) * 40.0 - pente * 105.0); ALBEDO = mix(ALBEDO, vec3(0.60, 0.655, 0.735) * (0.80 + 0.16 * l2 + 0.10 * texture(gravier, mp.xz / 9.0).g), ne); nk = mix(nk, 0.35, ne); ROUGHNESS = mix(1.0, 0.72, ne); SPECULAR = mix(0.1, 0.35, ne);
+	}
+	NORMAL_MAP = nn; NORMAL_MAP_DEPTH = nk;
 }
