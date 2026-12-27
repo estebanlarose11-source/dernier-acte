@@ -33,8 +33,13 @@ func mur(c: Vector3, t: Vector3, r := 0.0) -> CollisionShape3D: var s := Collisi
 func finir() -> void:
 	for m in lots: var i := MeshInstance3D.new(); i.mesh = lots[m].commit(); i.material_override = m; add_child(i)
 	lots.clear()
+static var _toiles := {}
+func _toile(m: MeshInstance3D, i: int) -> void:
+	if not _toiles.has(i): var x := StandardMaterial3D.new(); x.albedo_texture = load("res://assets/tex/tableaux.webp"); x.uv1_scale = Vector3(0.242, 0.492, 1); x.uv1_offset = Vector3(i % 4 / 4.0 + 0.004, i / 4 / 2.0 + 0.004, 0); x.roughness = 0.5; _toiles[i] = x
+	var a := m.mesh.get_aabb(); var q := MeshInstance3D.new(); var s := QuadMesh.new(); s.size = Vector2(a.size.x * 0.80, a.size.y * 0.72); q.mesh = s; q.material_override = _toiles[i]; q.position = a.get_center(); q.position.z = a.end.z + 0.003; q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.add_child(q)
 func pose(n: String, p: Vector3, r := 0.0, e := 1.0, plein := true) -> MeshInstance3D:
 	var i := MeshInstance3D.new(); i.mesh = Dehors.MES[n] if Dehors.MES.has(n) else Maison.mesh(n); i.transform = Transform3D(Basis(Vector3.UP, r).scaled(Vector3.ONE * e), p); add_child(i)
+	if n == "hanging_picture_frame_01": _toile(i, absi(int(p.x * 7.0 + p.z * 13.0)) % 8)   # le cadre du modèle est vide
 	if plein: var a := i.mesh.get_aabb(); mur(p + Basis(Vector3.UP, r) * a.get_center() * e, a.size * e * Vector3(0.94, 1, 0.94), r)
 	return i
 func lampe(p: Vector3, c := Color(1, 0.84, 0.64), f := 1.6, ray := 6.0, ombre := false) -> OmniLight3D:

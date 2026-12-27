@@ -311,7 +311,7 @@ func _receleur() -> void:
 	else: _b(b, "Tout lui vendre : %s" % Campagne.eur(tot), func(): o.receler(); jv.sons.jouer("billets"); refaire(), true)
 	_txt(v, "Il est là tous les soirs, dans tous les bars. Il prend aussi ce que la police recherche.", 21, null, Color(Hud.IVOIRE, 0.75), L - 30)
 func _salon() -> void:
-	var o = jv.sorties; var v := _page("Barber 21", "« Assieds-toi. Quand tu te lèves, même ta mère hésite. » Une nouvelle tête fait oublier la tienne : videurs, patrouilles, voisins."); var F: bool = Reglages.v.get("femme", false); var L0: Array = Sorties.TETES[F]; var vu: String = arg if arg is String else ""
+	var o = jv.sorties; var v := _page(jv.piece.nom if jv.piece is Salle else "Barber 21", "« Assieds-toi. Quand tu te lèves, même ta mère hésite. » Une nouvelle tête fait oublier la tienne : videurs, patrouilles, voisins."); var F: bool = Reglages.v.get("femme", false); var L0: Array = Sorties.TETES[F]; var vu: String = arg if arg is String else ""
 	var g := GridContainer.new(); g.columns = 2; g.add_theme_constant_override("h_separation", 10); g.add_theme_constant_override("v_separation", 8); v.add_child(g)
 	for i in L0.size(): var m: String = L0[i]; _b(g, "Tête %d%s" % [i + 1, " (la tienne)" if jv.V.look == m else ""], func(): o.essayer(m); ouvrir("salon", m), vu != m, 24)
 	if vu: var b := _boite(v, Color(Hud.OR, 0.1)); _txt(b, "Regarde-toi dans le miroir.", 23); _achat(b, "Garder cette tête", o.prix_coupe(), o.coiffer.bind(vu), jv.V.look != vu)

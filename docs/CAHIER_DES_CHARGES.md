@@ -22,7 +22,7 @@ Messages coupés à l'envoi : fin de « Braquages », branche « Business, Auto 
 | Panneau de l'hôte (F10) | ✅ |
 | Briefing, sommeil collectif, débrief de soirée | ✅ |
 | Ville à plusieurs (2 ou 3) : rue partagée, voitures, passager, cambriolage et fourgon ensemble, relever un ami, donner de l’argent, tirs visibles | ✅ essayé par robots sur un seul PC ; à essayer sur de vrais PC |
-| Relais à distance | ⬜ après la ville à plusieurs |
+| Jouer à distance, par Internet | 🟡 écrit (`reseau.gd` `ouvrir_loin`) : la box de l’hôte ouvre le passage quand il le demande (UPnP), code de 7 lettres, refermé à la fin ; **pas encore essayé sur une vraie box**. Si l’opérateur partage l’adresse, il faudrait un serveur relais (payant), non fait |
 
 ## 2. Progression
 | Point | État |
@@ -46,7 +46,7 @@ Messages coupés à l'envoi : fin de « Braquages », branche « Business, Auto 
 | Point | État |
 |---|---|
 | Petits commerces, bijouterie, grande banque | ✅ |
-| Maisons, villas, appartements de la ville | ✅ cambriolage ; pièces à varier |
+| Maisons, villas, appartements de la ville | ✅ cambriolage ; seize plans, dix sortes de pièces (`maison.gd` `PROG`), essai `--essaiville=plans` |
 | Fourgons blindés et leurs itinéraires | ✅ tournée de 8 arrêts par semaine, à repérer ; à l’arrêt, bloqué par une voiture ou pneus crevés ; clé, perceuse ou explosif |
 | Repérage avant le coup, outils à prévoir | ✅ plan et outils ; on observe le fourgon et les bâtiments depuis le trottoir : occupants, alarme, coffre (`jeu_ville.gd` `reperer`) |
 | Otages et pression | ✅ banque (Varga) et tous les petits lieux (`pourparlers.gd`) : dès deux otages tenus, la police encercle au lieu d’entrer ; tension 0 à 100, téléphone (relâcher, promettre, preuve, menacer, médecin, exiger la ruelle libre, piège possible), otage emmené comme bouclier, malaise, blessé, assaut |
@@ -83,7 +83,7 @@ Messages coupés à l'envoi : fin de « Braquages », branche « Business, Auto 
 | Taxi, voiture de fonction, radio, files devant les clubs, basses étouffées | ✅ |
 | Affichage selon l'image de référence, radar rouge puis bleu et rouge, message passager | ✅ en ville et dans les braquages (cadres communs : `cadre.gd`) |
 | Station : essence et lavage | ✅ |
-| Restos, kebabs, fast-foods, cafés, coiffeur, salle de sport : de vraies salles où l’on entre, s’assoit, mange, change de tête, s’entraîne ; caisse à braquer ou à forcer la nuit | ✅ `salle.gd`, `sorties.gd` ; bars : `magasin.gd` (bière, billard, fléchettes) |
+| Restos, kebabs, fast-foods, cafés, coiffeur, salle de sport : de vraies salles où l’on entre, s’assoit, mange, change de tête, s’entraîne ; caisse à braquer ou à forcer la nuit | ✅ `salle.gd`, `sorties.gd` ; bars : `magasin.gd` (bière, billard, fléchettes) ; 88 autres cafés, kebabs, restaurants, coiffeurs et fast-foods dans tous les quartiers (`Salle.ADRESSES`) |
 | Terrain de basket (parier contre Malik) et skatepark | ✅ `places.gd`, `sorties.gd` |
 | Pharmacies, supérettes | ✅ `magasin.gd` : 177 bars, pharmacies et supérettes où l’on entre, achète, vole à l’étalage, braque la caisse |
 | Carrossier (plaques, couleurs), désossage, fourrière | ✅ chez Mirko : plaques signalées et changées, démontage en pièces, moteur préparé, fourrière à payer (`jeu_ville.gd` `_plaques`, `demonter`, `_fourriere`) ; fourrière en 3D (`places.gd`), payer ou reprendre sa voiture la nuit |

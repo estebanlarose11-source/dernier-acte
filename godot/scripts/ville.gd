@@ -188,6 +188,8 @@ func batir(m: String, p: Vector3, r: float, genre: String, sx := 1.0, sy := 1.0,
 static var _lettres := {}
 var magasins: Array = []       # bars, pharmacies et supérettes où l'on entre (Magasin)
 var _nbo := 0
+var _nba := 0
+var _nbm := 0
 func enseigne(o: Dictionary, txt: String, coul: String, x := 0.0, y := 3.4, w := 8.0, h := 0.9, av := 0.12) -> void:
 	var n := Node3D.new(); n.transform = Transform3D(Basis(Vector3.UP, o.r), o.p); _aj(n); o.noeud_ens = n; var c := Color(coul); o.nom = txt
 	var f := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = Vector3(w, h, 0.16); f.mesh = b; f.position = Vector3(x, y, av); var a := StandardMaterial3D.new(); a.albedo_color = c; a.roughness = 0.45; f.material_override = a; n.add_child(f)
@@ -200,8 +202,10 @@ func enseigne(o: Dictionary, txt: String, coul: String, x := 0.0, y := 3.4, w :=
 func _nommer(o: Dictionary, k := "") -> void:   # une boutique : son enseigne
 	var e: Array = ENS[k] if k else ENS2[g.randi() % ENS2.size()]; var f: Array = FASCIA[o.m]; enseigne(o, e[0], e[1], f[0], f[1], f[2], f[3], f[4])
 	o.genre = "boutique"; if k: o.genre = "lieu"; o.lieu = k; lieux[k] = o
-	else:   # deux sur cinq : un bar, une pharmacie ou une supérette où l'on entre
-		_nbo += 1; if _nbo % 5 in [1, 3]: var t: String = ["s_bar", "s_market", "s_pharma"][magasins.size() % 3]; var N: Array = Magasin.NOMS[t]; var q: Array = N[(magasins.size() / 3) % N.size()]; o.salle = t; magasins.append(o); o.noeud_ens.queue_free(); enseigne(o, q[0], q[1], f[0], f[1], f[2], f[3], f[4])
+	else:   # quatre sur dix : un bar, une pharmacie ou une supérette où l'on entre
+		_nbo += 1; if _nbo % 5 in [1, 3]: var t: String = ["s_bar", "s_market", "s_pharma"][_nbm % 3]; var N: Array = Magasin.NOMS[t]; var q: Array = N[(_nbm / 3) % N.size()]; _nbm += 1; o.salle = t; magasins.append(o); o.noeud_ens.queue_free(); enseigne(o, q[0], q[1], f[0], f[1], f[2], f[3], f[4])
+		# deux sur dix : un café, un kebab, un restaurant, un coiffeur ou un fast-food
+		if _nbo % 5 == 4: var t: String = Salle.ADRESSES.keys()[_nba % 5]; var N: Array = Salle.ADRESSES[t]; var q: Array = N[(_nba / 5) % N.size()]; _nba += 1; o.salle = t; magasins.append(o); o.noeud_ens.queue_free(); enseigne(o, q[0], q[1], f[0], f[1], f[2], f[3], f[4])
 
 ## la ville vue de très loin : une boîte par bâtiment, un seul dessin par grand carré
 func _lointain() -> void:

@@ -149,6 +149,7 @@ func _banque(W: float, H: float, M: float) -> void:
 	# la Troupe et les perceuses
 	y = _amis(W, M, 66.0)
 	if S.masque or S.act > 1:
+		_bloc(W - M - 262, y - 28, 280, 27 * S.crew.size() + 18)
 		for c in S.crew:
 			var cc := IVOIRE; var tt: String = Donnees.JOBS[c.job].n
 			match c.st:

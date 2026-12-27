@@ -160,14 +160,14 @@ func porte_magasin(o: Dictionary, e: float) -> Dictionary:
 	if ouvert(o.salle, V().heure): return JeuVille._a("magasin", "Entrer : " + n, e, 0.35, entrer_magasin.bind(o, false))
 	return JeuVille._a("maison", "%s, fermé jusqu’à %d h : forcer la porte" % [n, S.de], e, 5.0 * Progression.duree_serrure() * (1.0 - 0.09 * Campagne.niv("crochets")), entrer_magasin.bind(o, true))
 func entrer_magasin(o: Dictionary, casse: bool) -> void:
-	if jv.vie.etoiles: jv.dire("Pas avec la police aux trousses", "bad"); return
+	if jv.vie.etoiles and (jv.vie.vus or o.salle != "a_salon"): jv.dire("Pas avec la police aux trousses", "bad"); return
 	if brule("s%d" % o.id): jv.dire("« Toi ? Dehors, ou j’appelle la police ! »" if not casse else "Ils ont changé les serrures depuis ta visite", "bad"); return
 	jv.noir(func(): _entree_magasin(o, casse))
 func _entree_magasin(o: Dictionary, casse: bool) -> void:
-	jv.bat = o; soupcon = 0.0; regard = 0.0; var S := Magasin.new(o, jv.ville.nuit, casse); jv._dedans(S, S.pts.entree, PI); jv.hud.carte(S.nom, "", "")
-	if casse: jv.dire("Personne. Sers-toi dans les rayons, et vide la caisse" if S.rayons else "Personne. La caisse est derrière le comptoir", "aide")
+	jv.bat = o; soupcon = 0.0; regard = 0.0; var S: Salle = Magasin.new(o, jv.ville.nuit, casse) if o.salle.begins_with("s_") else Salle.new(o.salle, jv.ville.nuit, casse, o); var R: bool = S is Magasin and S.rayons; jv._dedans(S, S.pts.entree, PI); jv.hud.carte(S.nom, "", "")
+	if casse: jv.dire("Personne. Sers-toi dans les rayons, et vide la caisse" if R else "Personne. La caisse est derrière le comptoir", "aide")
 	if casse and randf() < 0.6: jv.alerte = 24.0; jv.dire("Une alarme ! Elle sonnera dans 24 secondes", "bad")
-	if not casse and S.rayons and not V().vu.has("rayons"): V().vu.rayons = 1; jv.hud.conseil("Tu peux glisser des choses dans ton sac. Fais-le quand personne ne te regarde : le vendeur tourne la tête, le vigile fait le tour.", 9.0)
+	if not casse and R and not V().vu.has("rayons"): V().vu.rayons = 1; jv.hud.conseil("Tu peux glisser des choses dans ton sac. Fais-le quand personne ne te regarde : le vendeur tourne la tête, le vigile fait le tour.", 9.0)
 func _magasin(S: Magasin, q: Vector3, A: Callable) -> void:
 	var e := q.distance_to(S.pts.comptoir); if e < 1.6: A.call("comptoir", {"s_bar": "Commander", "s_pharma": "Parler au pharmacien", "s_market": "Passer à la caisse"}[S.k], e, 0.3, func(): jv.ouvrir("comptoir"))
 	if S.k == "s_bar":

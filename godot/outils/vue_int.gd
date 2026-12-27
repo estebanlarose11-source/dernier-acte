@@ -16,11 +16,12 @@ func _ready() -> void:
 		if a == "--jour": nuit = 0.0
 	DirAccess.make_dir_recursive_absolute(dos); var W := WorldEnvironment.new(); add_child(W); var c := Camera3D.new(); c.fov = 78; add_child(c); c.make_current(); var P: Node3D; var quoi := ""
 	for n: String in L:
-		var v: Array = V.get(n, [n, 1.2 if Salle.LIEUX.has(n) else 0.0, 1.65, Salle.LIEUX[n].L / 2 - 0.7, 0.12, -0.08] if Salle.LIEUX.has(n) else (_logis(n) if n.begins_with("b_") else ["_".join(n.split("_").slice(0, 2)), 0.0, 1.65, 0.0, 0.0, -0.1] if n.begins_with("s_") else [n.get_slice("_", 0) if Acces.BOITES.has(n.get_slice("_", 0)) else n, 0.0, 1.65, 0.0, 0.0, -0.1])); if quoi != v[0]:
+		var sa: String = n.get_slice("-", 0); var v: Array = [n, 1.2, 1.65, Salle.LIEUX[sa].L / 2 - 0.7, 0.12, -0.08] if n.begins_with("a_") else V.get(n, [n, 1.2 if Salle.LIEUX.has(n) else 0.0, 1.65, Salle.LIEUX[n].L / 2 - 0.7, 0.12, -0.08] if Salle.LIEUX.has(n) else (_logis(n) if n.begins_with("b_") else ["_".join(n.split("_").slice(0, 2)), 0.0, 1.65, 0.0, 0.0, -0.1] if n.begins_with("s_") else [n.get_slice("_", 0) if Acces.BOITES.has(n.get_slice("_", 0)) else n, 0.0, 1.65, 0.0, 0.0, -0.1])); if quoi != v[0]:
 			if P: P.queue_free()
 			quoi = v[0]
 			if quoi == "prison": P = Prison.new(); P.montrer({"vrac": {"herbe": {"g": 60.0}}, "doses": {"herbe": {"n": 8}}, "pochons": {"cocaine": {"n": 10}}}); P.television(true)
 			elif quoi.begins_with("s_"): var N: Array = Magasin.NOMS[quoi.get_slice("-", 0)]; P = Magasin.new({"nom": N[int(quoi.get_slice("-", 1))][0], "id": 40 + int(quoi.get_slice("-", 1)), "salle": quoi.get_slice("-", 0)}, nuit)
+			elif quoi.begins_with("a_"): var ka: String = quoi.get_slice("-", 0); var ia := int(quoi.get_slice("-", 1)); P = Salle.new(ka, nuit, false, {"nom": Salle.ADRESSES[ka][ia][0], "id": 40 + ia})
 			elif Salle.LIEUX.has(quoi): P = Salle.new(quoi, nuit)
 			elif quoi in ["neon", "velvet", "techno"]: P = Club.new(quoi)
 			elif quoi.begins_with("b_"): P = _bien(quoi, nuit)

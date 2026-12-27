@@ -149,7 +149,7 @@ func _plans() -> void:   # chaque plan de maison : un lit par dormeur, toutes le
 func _magasins() -> void:
 	var V: Dictionary = jv.V; var o: Sorties = jv.sorties; jv.vie.calmer(); jv.vie.dens = 0.0; V.heure = 15.0; jv.ville.regler_heure(15.0); Campagne.C.argent = 3000.0; var K := {}; var pres := {}; var pl: Vector3 = jv.ville.lieux.planque.porte
 	for b in jv.ville.magasins: K[b.salle] = K.get(b.salle, 0) + 1; pres[b.salle] = minf(pres.get(b.salle, 1e9), b.porte.distance_to(pl))
-	print("ville : magasins ", K, " à ", pres); v(K.size() == 3 and K.values().min() >= 4, "des bars, des pharmacies et des supérettes")
+	print("ville : magasins ", K, " à ", pres); v(K.size() == 3 + Salle.ADRESSES.size() and K.values().min() >= 4, "des bars, des pharmacies et des supérettes")
 	var un := func(t: String, n := 0) -> Dictionary: return jv.ville.magasins.filter(func(b): return b.salle == t)[n]
 	var aller := func(b: Dictionary) -> void: jv.poser(b.porte + b.dir, 0)
 	var va := func(p: Vector3) -> void: jv.j.poser(jv.piece.o + p, 0)
@@ -185,6 +185,10 @@ func _magasins() -> void:
 				v(o.mode == "" and not jv.j.cloue and Campagne.C.argent == a0 + 100.0 and o.reste_defis(m) == 2, "gagné : %d €" % int(Campagne.C.argent - a0)); await att(0.2); var p0: Vector3 = jv.j.position; jv.j.bouge = Vector2(0, 1); jv.j.lacet = PI; await att(0.6); var d0: float = jv.j.position.distance_to(p0); jv.j.lacet = 0.0; await att(0.6); jv.j.bouge = Vector2.ZERO; v(d0 + jv.j.position.distance_to(p0) > 0.5, "pas coincé après")
 		jv.sortir(); await att(0.4); v(jv.piece == null, "ressorti")
 	# le soir : le receleur ; la nuit : on force la porte
+	for t in Salle.ADRESSES:   # les autres restos, cafés et coiffeurs
+		var L2: Array = jv.ville.magasins.filter(func(b): return b.salle == t); v(L2.size() >= 3, "%s : %d adresses" % [t, L2.size()]); aller.call(L2[0]); await att(0.2); v(await faire("magasin") and jv.piece is Salle and not jv.piece is Magasin and jv.piece.k == t and jv.piece.nom == Magasin.joli(L2[0].nom), "entrer : " + L2[0].nom); await att(0.2)
+		v(jv.piece.pts.has("caisse") and jv.piece.gens.size() > 0, "une caisse et du monde"); jv.j.poser(jv.piece.o + jv.piece.pts.comptoir, PI); await att(0.2); print("ville : ", jv.actions().map(func(x): return x.id)); if t != "a_salon": jv.ouvrir("manger"); v(jv.sorties.commander(0, true) or int(V.encas) >= 3, "on y mange"); jv.fermer()
+		jv.sortir(); await att(0.2)
 	V.heure = 22.0; jv.ville.regler_heure(22.0); aller.call(un.call("s_bar", 1)); await att(0.2); await faire("magasin"); await att(0.2); V.butin = {"mobile": 2, "montre": 1}; var a1: float = Campagne.C.argent; v(jv.piece and jv.piece.pts.has("receleur"), "le type du fond est là"); va.call(jv.piece.pts.receleur); await att(0.2); v(await faire("receleur") and jv.menu.id == "receleur", "il écoute"); o.receler(); v(Campagne.C.argent > a1 + 900 and V.butin.is_empty(), "tout vendu : %d €" % int(Campagne.C.argent - a1)); jv.fermer(); jv.sortir(); await att(0.4)
 	V.heure = 3.0; jv.ville.regler_heure(3.0); aller.call(un.call("s_pharma", 1)); await att(0.2); v(await faire("maison") and jv.piece is Magasin and jv.piece.ferme and jv.piece.gens.is_empty(), "la nuit, on force la porte"); var S2: Magasin = jv.piece; va.call(S2.pts.armoire); await att(0.2); V.trousse = 0; v(await faire("armoire") and V.butin.get("medicament", 0) == 14 and V.trousse == 1, "l’armoire fermée"); va.call(S2.rayons[0].p); await att(0.2); v(await faire("rayon0") and V.butin.get("parfum", 0) == 3, "un rayon raflé d’un coup"); a1 = Campagne.C.argent; va.call(Vector3(1.3, 0, S2.pts.caisse.z - 0.8)); await att(0.2); v(await faire("tiroir") and Campagne.C.argent > a1, "la caisse forcée"); jv.sortir(); await att(0.4); jv.vie.calmer(); jv.alerte = -1.0
 func _bureaux() -> void:
