@@ -3,6 +3,10 @@ class_name Foyer extends Node
 var jv: JeuVille
 var _vu := []                  # ce que montre l'intérieur, pour le refaire quand un ami ou un menu change quelque chose
 var _t := 0.0
+var essai := "-"               # l’intérieur qu’on regarde avant de payer (« - » : aucun)
+var _vote: PanelContainer      # la proposition d’un ami, avec oui et non
+var _vq := ""
+var _vt := {}
 var _panneaux := {}            # logement -> la pancarte « À vendre »
 
 func _init(v: JeuVille) -> void: jv = v; name = "Foyer"
@@ -49,14 +53,31 @@ func _poser(k: String) -> void:
 	if n > reste: jv.dire("%d objet%s sous le lit. Téléphone, « Revendre »" % [n - reste, "s" if n - reste > 1 else ""], "or")
 	if reste: jv.dire("Plus de place ici : %d objets restent dans ton sac. Il te faudrait une planque" % reste, "bad")
 func _dedans(k: String, vis: bool) -> void:
-	jv.bat = jv.ville.lieux[k]; var L := Logis.new(k, jv.ville.nuit, Immo.B(k), vis); jv._dedans(L, L.pts.entree, PI); _vu = _etat(k, vis)
-func _etat(k: String, vis: bool) -> Array: var b := Immo.B(k); return [b.deco, b.role, b.a_moi, vis, b.porte, b.drogue.hash(), b.butin.hash(), b.cash, _labo(k)]
+	jv.bat = jv.ville.lieux[k]; var L := Logis.new(k, jv.ville.nuit, vu(k), vis); jv._dedans(L, L.pts.entree, PI); _vu = _etat(k, vis)
+## le logement tel qu’on le montre : l’intérieur qu’on essaie passe devant le vrai
+func vu(k: String) -> Dictionary:
+	var b := Immo.B(k); if essai == "-": return b
+	var c := b.duplicate(); c.style = essai; c.deco = 2 if essai else 0; c.ret = {}; c.erase("mil"); return c
+func essayer(k: String, s: String) -> void:
+	essai = s; if logis() and logis().k == k: refaire(); jv.capturer(false)
+func _etat(k: String, vis: bool) -> Array: var b := vu(k); return [str([b.deco, b.get("style", ""), b.get("mil", ""), b.get("ret", {})]), b.role, b.a_moi, vis, b.porte, b.drogue.hash(), b.butin.hash(), b.cash, _labo(k)]
 func _labo(k: String) -> int: var X := Usine.U("labo"); return ([X.lots.keys()] + X.bacs.keys().map(func(i): return [i, roundi(X.bacs[i].t * 8), X.bacs[i].eau < 0.3])).hash() if X.a_moi and X.ou == k else 0
 func quitter() -> void: jv.sorties.lever(); jv.sortir()
+var _pose := false
+## pendant qu'on choisit son intérieur, la pièce se montre à gauche du menu
+func _camera() -> void:
+	var S := logis(); var voir: bool = S != null and jv.menu.id in ["bien", "interieur"] and S.k == jv.menu.arg
+	if not voir:
+		if _pose: _pose = false; if jv.auto == null and jv.piece: jv.j.cam.make_current()
+		return
+	if not _pose: _pose = true; jv.camA.make_current()
+	jv.camA.global_transform = S.vue(); jv.camA.rotate_y(-0.42); jv.camA.fov = S.vue_fov()
 func _process(dt: float) -> void:
+	_camera()
 	_t -= dt; if _t > 0: return
-	_t = 0.4; _afficher(); var L := logis(); if L == null or jv.etat == "noir": return
-	if jv.sorties.mode == "assis" and jv.V.sante < 100.0: jv.V.sante = minf(100.0, jv.V.sante + 1.6)
+	_t = 0.4; _afficher(); _votes(); if essai != "-" and not jv.menu.id in ["bien", "interieur"]: essai = "-"
+	var L := logis(); if L == null or jv.etat == "noir": return
+	if jv.sorties.mode == "assis" and jv.V.sante < 100.0: jv.V.sante = minf(100.0, jv.V.sante + (1.6 if L.pts.get("bain") == null or jv.j.position.distance_to(L.o + L.pts.bain) > 1.0 else 3.6))
 	var b := Immo.B(L.k); var n := _etat(L.k, L.visite); if n == _vu: return
 	if not L.visite and (not b.a_moi or b.role == "location"):
 		if jv.etat == "menu": jv.fermer()
@@ -80,6 +101,10 @@ func dedans(p: Vector3) -> Array:
 	e = q.distance_to(S.pts.cache); if e < 1.8: A.call("cache", "Ouvrir la cache", e, 0.3, func(): jv.ouvrir("cache", k))
 	e = q.distance_to(S.pts.canape + Vector3(-0.2, 0, 0)); if e < 1.7: A.call("canape", "S’asseoir", e, 0.4, asseoir)
 	if b.role == "atelier": e = q.distance_to(S.pts.table); if e < 1.6: A.call("table", "Couper la marchandise", e, 0.3, func(): jv.ouvrir("atelier", k))
+	if S.jeux: for i in S.jeux.size():
+		var J: Dictionary = S.jeux[i]; e = Vector2(q.x - J.p.x, q.z - J.p.z).length(); if e < 1.0 and not J.pris and jv.jetons.D.is_empty(): A.call("jeu%d" % i, "Jouer : %s, %s de jetons" % [Machines.M[J.k].n, Campagne.eur(jv.jetons.C().jetons)], e, 0.35, jv.jetons.asseoir.bind(i))
+	if S.pts.has("bain"): e = q.distance_to(S.pts.bain); if e < 2.3: A.call("bain", "Se glisser dans le jacuzzi", e, 0.5, baigner)
+	if S.pts.has("danse"): e = q.distance_to(S.pts.danse); if e < 2.0: A.call("danse", "Arrêter de danser" if jv.j.an == "danse" else "Danser", e, 0.3, func(): Danse.preparer(self); jv.nuit.danser(jv.j.an != "danse"))
 	if b.role == "logement":
 		jv.ouvrage.chez_moi(k, q, S, A)
 		e = q.distance_to(S.pts.lit); if e < 1.5: A.call("lit", "Dormir jusqu’%s" % ("au soir" if Empire.prochain()[0] > 12.0 else "au matin") if not Reseau.a_plusieurs() else "S’allonger un moment", e, 0.6, dormir)
@@ -87,6 +112,7 @@ func dedans(p: Vector3) -> Array:
 		e = q.distance_to(S.pts.frigo); if e < 1.2: A.call("frigo", "Manger un morceau" if Empire.temps() >= jv.V.frigo else "Le frigo est vide pour l’instant", e, 0.6, manger)
 	return L
 func asseoir() -> void: var S := logis(); jv.sorties._fixer(S.o + S.pts.canape + Vector3(-0.12, 0, 0), -PI / 2, "assis", 1.18); jv.sorties.mode = "assis"
+func baigner() -> void: var S := logis(); jv.sorties._fixer(S.o + S.pts.bain + Vector3(0, 0.12, 0), 0.0, "assis", 1.05); jv.sorties.mode = "assis"; jv.dire("Eau chaude, vue sur la ville. Tu récupères deux fois plus vite", "or")
 func manger() -> void:
 	if Empire.temps() < jv.V.frigo: jv.dire("Rien de frais avant quelques heures", "aide"); return
 	jv.V.frigo = Empire.temps() + 8.0; jv.sorties._manger(["Chez toi", 0, 30, 8.0])
@@ -98,3 +124,29 @@ func _sommeil() -> void:
 	V.sante = 100.0; V.repos = Empire.temps() + 14.0; var L := logis(); if L == null: return
 	if not Immo.B(L.k).a_moi: _vu = []; return   # l'huissier est passé pendant la nuit
 	refaire(); L = logis(); jv.j.poser(L.o + L.pts.lit, PI); jv.hud.carte(Empire.jour_nom().capitalize() + ", " + jv.heure_txt() if h > 0 else "Un peu de repos", "", "Reposé : tu cours plus longtemps aujourd’hui"); jv.garder()
+
+# ───── à plusieurs, on choisit ensemble (règles : Styles)
+static func equipe() -> int: return 1 + (Reseau.amis.size() if Reseau.a_plusieurs() else 0)
+func proposer(k: String, quoi: String, s: String) -> bool:
+	if not Styles.proposer(k, quoi, s, Reseau.moi_i, equipe(), Reglages.pseudo()): return false
+	_vt[k] = 0.0; jv.dire("Proposé à l’équipe : sans refus, c’est fait dans %d secondes" % int(Styles.ATTENTE), "or"); return true
+func _votes() -> void:   # appelé toutes les 0,4 s : montrer la question, compter les voix de ce que j'ai proposé
+	var q := ""
+	for k in Immo.BIENS:
+		var x := Styles.vote(k); if x.is_empty(): _vt.erase(k); continue
+		if int(x.par) == Reseau.moi_i:
+			_vt[k] = _vt.get(k, 0.0) + 0.4; x.n = equipe(); var c := Styles.compte(x, _vt[k]); if c == 0: continue
+			var t := Styles.intitule(x); var ok := Styles.conclure(k, c > 0); var m := "%s : %s, %s" % [Immo.BIENS[k].n, t, "c’est fait" if ok else ("refusé par l’équipe" if c < 0 else "pas assez d’argent")]; jv.dire(m, "or" if ok else "bad"); jv.coop.dit("annonce", [m, "ok" if ok else "bad"]); if ok: jv.sons.jouer("billets")
+			if ok and jv.menu.id in ["bien", "interieur"]: essai = "-"; jv.menu.refaire()
+		elif Reseau.role == "hote" and not Reseau.amis.values().any(func(a): return int(a.i) == int(x.par)): Immo.B(k).erase("vote")   # celui qui proposait est parti
+		elif not x.v.has(str(Reseau.moi_i)): q = k
+	if q == _vq: return
+	_vq = q; if is_instance_valid(_vote) and _vote: _vote.queue_free()
+	_vote = null; if q == "": return
+	var x := Styles.vote(q); _vote = PanelContainer.new(); _vote.add_theme_stylebox_override("panel", Menus.carte(Color(0.03, 0.06, 0.10, 0.94), Hud.OR, 20, 14)); jv.hud.add_child(_vote); _vote.anchor_left = 0.5; _vote.anchor_right = 0.5; _vote.offset_top = 150; _vote.grow_horizontal = Control.GROW_DIRECTION_BOTH; var v := VBoxContainer.new(); _vote.add_child(v)
+	for z in [["%s propose %s" % [x.nom, Styles.intitule(x)], 26, Hud.OR], ["%s, pour %s" % [Immo.BIENS[q].n, Campagne.eur(Styles.cout(q, x.quoi, x.s))], 22, Hud.IVOIRE], ["F1 : oui        F2 : non", 24, Color.WHITE]]: var l := Label.new(); l.text = z[0]; l.add_theme_font_override("font", Hud.T2); l.add_theme_font_size_override("font_size", z[1]); l.add_theme_color_override("font_color", z[2]); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; v.add_child(l)
+func repondre(oui: bool) -> bool:
+	if _vq == "": return false
+	Styles.voter(_vq, Reseau.moi_i, oui); jv.sons.jouer("clic"); jv.dire("Tu as dit %s" % ("oui" if oui else "non"), "aide"); _t = 0.0; return true
+func _unhandled_key_input(e: InputEvent) -> void:
+	if e is InputEventKey and e.pressed and not e.echo and e.physical_keycode in [KEY_F1, KEY_F2] and repondre(e.physical_keycode == KEY_F1): get_viewport().set_input_as_handled()

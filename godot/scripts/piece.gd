@@ -16,7 +16,7 @@ static func mat(t: String, c := Color.WHITE, e := 0.5, r := 0.85, m := 0.0) -> S
 	var k := "%s%s%.2f%.2f%.2f" % [t, c.to_html(), e, r, m]; if mats.has(k): return mats[k]
 	var a := StandardMaterial3D.new(); a.albedo_color = c; a.roughness = r; a.metallic = m
 	if t:
-		a.albedo_texture = load("res://assets/tex/%s.webp" % t); a.uv1_triplanar = true; a.uv1_world_triplanar = true; a.uv1_scale = Vector3.ONE * e; if ResourceLoader.exists("res://assets/tex/%s_n.webp" % t): a.normal_enabled = true; a.normal_texture = load("res://assets/tex/%s_n.webp" % t); a.normal_scale = 0.7
+		a.albedo_texture = load("res://assets/tex/%s.webp" % t); a.uv1_triplanar = true; a.uv1_world_triplanar = true; a.uv1_scale = Vector3.ONE * e; var tn := t.trim_suffix("_clair"); if ResourceLoader.exists("res://assets/tex/%s_n.webp" % tn): a.normal_enabled = true; a.normal_texture = load("res://assets/tex/%s_n.webp" % tn); a.normal_scale = 0.7
 	mats[k] = a; return a
 static func lum(c: Color, f := 2.0) -> StandardMaterial3D:
 	var k := "L%s%.1f" % [c.to_html(), f]

@@ -56,7 +56,7 @@ static func batir(v: Ville) -> void:
 static func _disque(P: PackedVector2Array, C: PackedColorArray, o: Vector2, r: float, k: Color) -> void:
 	for i in 7: P.append(o); P.append(o + Vector2.from_angle(i * TAU / 7) * r); P.append(o + Vector2.from_angle((i + 1) * TAU / 7) * r); for j in 3: C.append(k)
 static func dessiner(c: CanvasItem) -> void:   # en mètres : celui qui dessine règle sa place et son échelle
-	c.draw_rect(Rect2(-9000, -9000, 18000, 18000), Color("173f5b")); c.draw_rect(Rect2(-9000, -9000, 9000, 18000), Color("26382f")); c.draw_texture_rect(relief, Rect2(Dehors.X0, Dehors.Z0, Dehors.NX * Dehors.PAS, Dehors.NZ * Dehors.PAS), false); c.draw_mesh(fond, null)
+	c.draw_rect(Rect2(-6000, -6000, 12000, 12000), Color("173f5b")); c.draw_rect(Rect2(-6000, -6000, 6000, 12000), Color("26382f")); c.draw_texture_rect(relief, Rect2(Dehors.X0, Dehors.Z0, Dehors.NX * Dehors.PAS, Dehors.NZ * Dehors.PAS), false); c.draw_mesh(fond, null)
 
 # ───── les rues et le trajet
 static func rue(p: Vector3) -> String:

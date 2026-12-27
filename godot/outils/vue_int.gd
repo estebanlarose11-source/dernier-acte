@@ -46,6 +46,7 @@ func _ready() -> void:
 		elif P is Maison:
 			var h: float = 9.0 if P.W < 13 else 14.0; c.position = P.o + Vector3(0, 1.65, P.P / 2 - 0.6); c.rotation = Vector3(-0.05, 0, 0); print("BUTINS ", n, " ", P.butins.map(func(q): return q.n))
 			if "--dessus" in OS.get_cmdline_user_args(): c.position = P.o + Vector3(0, 2.62 if false else h, 0.1); c.rotation = Vector3(-PI / 2, 0, 0); c.near = h - 2.5; W.environment.ambient_light_energy = 1.0
+		if "--vignettes" in OS.get_cmdline_user_args() and P is Logis: c.fov = P.vue_fov(); c.global_transform = P.vue()
 		for i in 6: await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dos, n]); print("CAPTURE ", n, " dessins ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
 	get_tree().quit()
@@ -57,7 +58,8 @@ func _logis(n: String) -> Array:
 	return [q, C.W * 0.10, 1.65, C.L / 2 - 0.9, 0.12, -0.08]
 func _bien(n: String, nuit: float) -> Logis:
 	var S := n.split("-"); if S[-1] == "labo": S = PackedStringArray([S[0], S[1]]); var X := Usine.U("labo"); X.a_moi = true; X.ou = S[0]; X.bacs = {"0": {"t": 0.95, "eau": 1.0, "soin": 1.0}, "1": {"t": 0.6, "eau": 1.0, "soin": 1.0}}; X.lots = {"cocaine": {"g": 9.0, "pur": 0.5, "reste": 1.0}, "ecstasy": {"g": 9.0, "pur": 0.5, "reste": 1.0}}
-	var B: Dictionary = Immo.B(S[0]); B.deco = int(S[1]) if S.size() > 1 else 1; B.role = S[2] if S.size() > 2 and S[2] != "visite" else "logement"; B.a_moi = true
+	if S.size() > 1 and Styles.S.has(S[1]): Immo.B(S[0]).a_moi = true; Styles.poser(S[0], S[1]); Empire.V().garage = [{"m": "aventador", "c": "e0a010", "etat": 1.0}]; return Logis.new(S[0], nuit, Immo.B(S[0]), false)
+	var B: Dictionary = Immo.B(S[0]); B.style = ""; B.erase("mil"); B.deco = int(S[1]) if S.size() > 1 else 1; B.role = S[2] if S.size() > 2 and S[2] != "visite" else "logement"; B.a_moi = true
 	if S.size() > 2 and S[2] != "visite": B.drogue = {"herbe": {"g": Immo.BIENS[S[0]].doses * 0.4, "pur": 0.8}, "cocaine": {"g": Immo.BIENS[S[0]].doses * 0.3, "pur": 0.7}}; B.cash = Immo.BIENS[S[0]].cash * 0.4; B.butin = {"montre_or": 40}; B.porte = true
 	return Logis.new(S[0], nuit, B, "visite" in S)
 

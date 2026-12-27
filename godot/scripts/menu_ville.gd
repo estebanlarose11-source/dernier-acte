@@ -269,8 +269,14 @@ func _bien() -> void:
 	if not B.a_moi:
 		var b := _boite(v); _couple(b, "Prix", Campagne.eur(C.prix), Hud.OR); _couple(b, "Loyer si tu le loues", "%s par jour" % Campagne.eur(C.loyer)); _couple(b, "En faire une cache", "%d doses, %d kg, %s" % [C.doses, C.kg, Campagne.eur(C.cash)])
 		_couple(b, "Voisins", "Presque personne" if C.vois < 0.5 else ("Tranquilles" if C.vois <= 0.8 else ("Normaux" if C.vois <= 1.1 else "Très curieux"))); _couple(b, "Gardien", "Oui : il voit tout, mais il s’achète" if C.gardien else "Non")
-		b = _boite(v); _txt(b, "Comptant", 25, Hud.T2, Hud.OR); _achat(_ligne(b), "Acheter", C.prix, Immo.acheter.bind(k))
-		b = _boite(v); _txt(b, "À crédit", 25, Hud.T2, Hud.OR); _txt(b, "%s tout de suite, puis %s chaque matin pendant %d jours. Au troisième oubli, l’huissier prend tout." % [Campagne.eur(Immo.apport(k)), Campagne.eur(Immo.mensualite(k)), Immo.JOURS], 21, null, Color(Hud.IVOIRE, 0.88), L - 70); _achat(_ligne(b), "Signer", Immo.apport(k), Immo.acheter.bind(k, true)); return
+		var F := jv.foyer; var s: String = F.essai if F.essai != "-" else ""; _txt(v, "Choisis ton intérieur : la pièce se transforme sous tes yeux", 25, Hud.T2, Hud.OR); _interieurs(v, k, s, true); var eq: bool = Foyer.equipe() > 1; var nom: String = Styles.S[s].n if s else "Dans son jus"
+		b = _boite(v); _couple(b, "Le logement, intérieur « %s »" % nom, Campagne.eur(Immo.total(k, s)), Hud.OR); var hh := _ligne(b)
+		if eq: _achat(hh, "Proposer à l’équipe, comptant", Immo.total(k, s), F.proposer.bind(k, "achat", s), Styles.vote(k).is_empty())
+		else: _achat(hh, "Acheter comptant", Immo.total(k, s), Immo.acheter.bind(k, false, s))
+		_txt(b, "Ou à crédit : %s tout de suite, puis %s chaque matin pendant %d jours. Au troisième oubli, l’huissier prend tout." % [Campagne.eur(Immo.apport(k, s)), Campagne.eur(Immo.mensualite(k, s)), Immo.JOURS], 21, null, Color(Hud.IVOIRE, 0.88), L - 70)
+		if eq: _achat(_ligne(b), "Proposer à l’équipe, à crédit", Immo.apport(k, s), F.proposer.bind(k, "credit", s), Styles.vote(k).is_empty())
+		else: _achat(_ligne(b), "Signer à crédit", Immo.apport(k, s), Immo.acheter.bind(k, true, s))
+		return
 	var b := _boite(v); _txt(b, "À quoi il sert", 25, Hud.T2, Hud.OR)
 	for r in Immo.ROLES: var R: Array = Immo.ROLES[r]; var h := _ligne(b); var c := VBoxContainer.new(); _etire(c); h.add_child(c); _txt(c, R[0], 23, Hud.T2); _txt(c, R[1] if B.role == r or Immo.bloque_role(k, r) == "" else Immo.bloque_role(k, r), 19, null, Color(Hud.IVOIRE, 0.7), 520); _b(h, "En ce moment" if B.role == r else "Choisir", func(): Immo.changer(k, r); refaire(), B.role != r and Immo.bloque_role(k, r) == "", 21)
 	if B.role == "logement": _b(b, "Tu te réveilles ici après un coup dur" if Immo.chez() == k else "Me réveiller ici après un coup dur", func(): jv.V.chez = k; jv.garder(); refaire(), Immo.chez() != k, 21)
@@ -278,13 +284,39 @@ func _bien() -> void:
 	b = _boite(v); _txt(b, "Les voisins", 25, Hud.T2, Hud.OR); _txt(b, Immo.humeur(k), 21); _jauge(b, B.voisins / 100.0, Hud.ROUGE if B.voisins >= 50 else Hud.OR); var h := _ligne(b); var jour := int(jv.V.jour)
 	_achat(h, "Apéro offert aujourd’hui" if int(B.apero_j) == jour else "Offrir l’apéro", Immo.prix_apero(k), Immo.apero.bind(k), int(B.apero_j) != jour)
 	if C.gardien: _achat(h, "Gardien payé, %d j" % (int(B.garde_j) - jour) if Immo.garde_paye(k) else "Payer le gardien", Immo.prix_gardien(k), Immo.payer_gardien.bind(k), not Immo.garde_paye(k))
-	b = _boite(v); _txt(b, "Les travaux", 25, Hud.T2, Hud.OR); _couple(b, "État", Immo.DECO[Immo.deco(k)][0]); h = _ligne(b); var x := Immo.prix_deco(k); if x > 0: _achat(h, ["Meubler", "Tout refaire à neuf"][Immo.deco(k)], x, Immo.decorer.bind(k))
+	b = _boite(v); _txt(b, "L’intérieur", 25, Hud.T2, Hud.OR); _couple(b, "En ce moment", Styles.nom(k)); h = _ligne(b); _b(h, "Changer d’intérieur", func(): jv.ouvrir("interieur", k), B.role != "location", 23)
 	if B.porte: _txt(h, "Porte blindée posée", 21)
 	else: _achat(h, "Porte blindée", Immo.prix_porte(k), Immo.blinder.bind(k))
 	if B.dette > 0: b = _boite(v); _txt(b, "Le crédit", 25, Hud.T2, Hud.OR); _couple(b, "Reste à payer", "%s, %s chaque matin" % [Campagne.eur(B.dette), Campagne.eur(B.mens)], Hud.ROUGE.lightened(0.2) if B.retard else Hud.IVOIRE); if B.retard: _txt(b, "%d paiement(s) en retard sur %d" % [B.retard, Immo.RETARDS], 21, null, Hud.ROUGE.lightened(0.3))
 	if B.dette > 0: _achat(_ligne(b), "Tout rembourser", B.dette, Immo.solder.bind(k))
 	b = _boite(v); var non := Immo.bloque_vente(k); _couple(b, "Revendre", non if non else Campagne.eur(maxf(0, Immo.valeur(k))))
 	if non == "": _b(b, "Oui, vendre pour de bon" if _sur == k else "Vendre", _revendre.bind(k), true, 21)
+## les intérieurs tout faits, avec leur photo : un clic pour voir (la pièce change derrière le menu), un clic pour prendre
+func _interieurs(v: Node, k: String, choisi: String, achat := false) -> void:
+	var g := GridContainer.new(); g.columns = 3; g.add_theme_constant_override("h_separation", 10); g.add_theme_constant_override("v_separation", 10); v.add_child(g); var w := (L - 40.0) / 3.0
+	for s: String in ([""] if achat else []) + Styles.CHOIX[k]:
+		var b := Button.new(); b.custom_minimum_size = Vector2(w, w * 0.5625 + 62); b.focus_mode = Control.FOCUS_NONE; g.add_child(b); var actif: bool = s == choisi
+		for q in [["normal", 0.55], ["hover", 0.9], ["pressed", 1.0]]: b.add_theme_stylebox_override(q[0], Menus.carte(Color(0.10, 0.17, 0.25, q[1]), Hud.OR if actif else (Color(HudVille.BORD, 0.9) if q[0] == "hover" else Color(1, 1, 1, 0.10)), 14, 0))
+		var im := TextureRect.new(); var f := "res://assets/ui/int/%s_%s.webp" % [k, s if s else "brut"]; if ResourceLoader.exists(f): im.texture = load(f)
+		im.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; im.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; im.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(im); im.position = Vector2(6, 6); im.size = Vector2(w - 12, (w - 12) * 0.5625)
+		var t := _txt(b, Styles.S[s].n if s else "Dans son jus", 22, Hud.T2, Hud.OR if actif else Hud.IVOIRE); t.position = Vector2(12, w * 0.5625 + 2); var p := Styles.prix(k, s); var t2 := _txt(b, "C’est chez toi" if not achat and s == Styles.de(k) else ("Compris" if p == 0 else "+ " + Campagne.eur(p) if achat else Campagne.eur(p)), 19, null, Color(Hud.IVOIRE, 0.75)); t2.position = Vector2(12, w * 0.5625 + 29)
+		b.tooltip_text = Styles.S[s].d if s else "Tel que l’ancien locataire l’a laissé."; b.pressed.connect(func(): jv.sons.jouer("clic"); jv.foyer.essayer(k, s); refaire())
+	if choisi and Styles.S.has(choisi): _txt(v, Styles.S[choisi].d, 21, Hud.T4, Color(Hud.IVOIRE, 0.9), L - 40)
+func _interieur() -> void:
+	var k: String = arg; var F := jv.foyer; var ici := Styles.de(k); var s: String = F.essai if F.essai != "-" else ici; var v := _page("Ton intérieur", "%s. Clique sur une photo pour voir, puis prends celui qui te plaît." % Immo.BIENS[k].n, [["Retour", func(): F.essai = "-"; jv.ouvrir("bien", k)]]); var eq: bool = Foyer.equipe() > 1; var x := Styles.vote(k)
+	if x: _txt(v, "L’équipe vote : %s propose %s. %d oui sur %d." % [x.nom, Styles.intitule(x), x.v.values().count(1), int(x.n)], 23, Hud.T2, Hud.OR, L - 40)
+	_interieurs(v, k, s)
+	if s and s != ici: var h := _ligne(_boite(v)); _achat(h, ("Proposer à l’équipe « %s »" if eq else "Prendre « %s »") % Styles.S[s].n, Styles.prix(k, s), (func(): return F.proposer(k, "style", s)) if eq else (func(): var ok := Styles.refaire(k, s); F.essai = "-"; return ok), x.is_empty()); _b(h, "Garder le mien", func(): F.essayer(k, ici); F.essai = "-"; refaire(), true, 22); return
+	if Logis.PLANS[k].W >= 9:
+		var b := _boite(v); _txt(b, "Au milieu de la pièce", 25, Hud.T2, Hud.OR); var g := GridContainer.new(); g.columns = 2; g.add_theme_constant_override("h_separation", 10); b.add_child(g); var m0 := Styles.milieu(k)
+		for m: String in Styles.MIL:
+			var n: String = Styles.MIL[m][0]
+			if m == m0: _b(g, n + ", en place", func(): pass, false, 20)
+			else: _achat(g, n, Styles.prix_mil(m), (func(): return F.proposer(k, "mil", m)) if eq else Styles.placer.bind(k, m), x.is_empty())
+	var b2 := _boite(v); _txt(b2, "Les retouches, %s chacune" % Campagne.eur(Styles.prix_ret(k)), 25, Hud.T2, Hud.OR)
+	for q in Styles.RET:
+		var h := _ligne(b2); _txt(h, Styles.RET[q][0], 21).custom_minimum_size.x = 130; var f := HFlowContainer.new(); _etire(f); f.add_theme_constant_override("h_separation", 6); f.add_theme_constant_override("v_separation", 6); h.add_child(f)
+		for i in Styles.RET[q][1].size(): var bb := _b(f, Styles.RET[q][1][i][0], func(): _acheter(Styles.retoucher.bind(k, q, i)), Styles.retouche(k, q) != i and Empire.peut(Styles.prix_ret(k)), 18); if Styles.retouche(k, q) == i: bb.add_theme_color_override("font_disabled_color", Hud.OR)
 func _revendre(k: String) -> void:
 	if _sur != k: _sur = k; refaire(); return
 	_sur = ""; Immo.vendre(k); jv.fermer()

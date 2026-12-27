@@ -27,7 +27,7 @@ static var Q := {}             # logement -> quartier, connu quand la ville est 
 
 static func neuf() -> Dictionary:
 	var r := {}
-	for k in BIENS: r[k] = {"a_moi": false, "role": "logement", "deco": 0, "porte": false, "dette": 0.0, "mens": 0.0, "retard": 0, "voisins": 0.0, "garde_j": 0, "apero_j": 0, "achat_j": 0, "drogue": {}, "butin": {}, "cash": 0.0, "gagne": 0.0, "don": false}
+	for k in BIENS: r[k] = {"a_moi": false, "role": "logement", "deco": 0, "porte": false, "dette": 0.0, "mens": 0.0, "retard": 0, "voisins": 0.0, "garde_j": 0, "apero_j": 0, "achat_j": 0, "drogue": {}, "butin": {}, "cash": 0.0, "gagne": 0.0, "don": false, "style": "", "ret": {}}
 	return r
 static func B(k: String) -> Dictionary: return Empire.V().biens[k]
 static func a_moi() -> Array: return BIENS.keys().filter(func(k): return B(k).a_moi)
@@ -36,19 +36,22 @@ static func deco(k: String) -> int: return clampi(int(B(k).deco), 0, DECO.size()
 static func chez() -> String: var k: String = Empire.V().get("chez", ""); return k if BIENS.has(k) and B(k).a_moi and B(k).role == "logement" else "planque"
 
 # ───── acheter, payer, revendre
-static func apport(k: String) -> float: return roundf(BIENS[k].prix * APPORT)
-static func mensualite(k: String) -> float: return roundf(BIENS[k].prix * (1.0 - APPORT) * INTERET / JOURS)
-static func acheter(k: String, credit := false) -> bool:
-	var b := B(k); if b.a_moi or not Empire.payer(apport(k) if credit else float(BIENS[k].prix), true): return false
-	b.merge(neuf()[k], true); b.a_moi = true; b.achat_j = int(Empire.V().jour)
-	if credit: b.mens = mensualite(k); b.dette = b.mens * JOURS
+## l’intérieur choisi à la signature (Styles.S) est compris dans le prix et dans le crédit
+static func total(k: String, s := "") -> float: return BIENS[k].prix + Styles.prix(k, s)
+static func apport(k: String, s := "") -> float: return roundf(total(k, s) * APPORT)
+static func mensualite(k: String, s := "") -> float: return roundf(total(k, s) * (1.0 - APPORT) * INTERET / JOURS)
+static func acheter(k: String, credit := false, s := "") -> bool:
+	var b := B(k); if s and not Styles.S.has(s) or b.a_moi or not Empire.payer(apport(k, s) if credit else total(k, s), true): return false
+	b.merge(neuf()[k], true); b.erase("mil"); b.erase("vote"); b.a_moi = true; if s: Styles.poser(k, s)
+	b.achat_j = int(Empire.V().jour)
+	if credit: b.mens = mensualite(k, s); b.dette = b.mens * JOURS
 	if chez() == "planque": Empire.V().chez = k
 	Empire.dire("Les clés sont à toi", "%s%s" % [BIENS[k].n, " : %s par jour pendant %d jours" % [Campagne.eur(b.mens), JOURS] if credit else ""]); Campagne.garder(); return true
 static func solder(k: String) -> bool:
 	var b := B(k); if b.dette <= 0 or not Empire.payer(b.dette, true): return false
 	b.dette = 0.0; b.mens = 0.0; b.retard = 0; Empire.dire("Crédit remboursé", "%s est entièrement à toi." % BIENS[k].n); Campagne.garder(); return true
 static func vide(k: String) -> bool: var b := B(k); return Empire.total(b.drogue) < 0.5 and b.butin.is_empty() and b.cash < 1.0
-static func valeur(k: String) -> float: return roundf(BIENS[k].prix * (REVENTE + DECO[deco(k)][1] * 0.6) - B(k).dette)
+static func valeur(k: String) -> float: return roundf(BIENS[k].prix * (REVENTE + (Styles.S[Styles.de(k)].part if Styles.de(k) else DECO[deco(k)][1]) * 0.6) - B(k).dette)
 static func bloque_vente(k: String) -> String:
 	if B(k).don: return "On te l’a prêté à ta sortie : il n’est pas à vendre"
 	var j: int = int(B(k).achat_j) + GARDE - int(Empire.V().jour)
@@ -58,7 +61,7 @@ static func vendre(k: String) -> bool:
 	if not B(k).a_moi or bloque_vente(k) != "": return false
 	Empire.propre(maxf(0.0, valeur(k))); _perdre(k); Empire.dire("Vendu", "%s a trouvé preneur." % BIENS[k].n); Campagne.garder(); return true
 static func _perdre(k: String) -> void:
-	B(k).merge(neuf()[k], true)
+	B(k).merge(neuf()[k], true); B(k).erase("mil"); B(k).erase("vote")
 	if Empire.V().get("chez", "") == k: Empire.V().chez = ""
 
 # ───── à quoi il sert, ce qu'on y améliore
@@ -66,10 +69,6 @@ static func bloque_role(k: String, r: String) -> String: return "Vide d’abord 
 static func changer(k: String, r: String) -> bool:
 	if not B(k).a_moi or not ROLES.has(r) or bloque_role(k, r) != "": return false
 	B(k).role = r; Campagne.garder(); return true
-static func prix_deco(k: String) -> float: return roundf(BIENS[k].prix * DECO[deco(k) + 1][1]) if deco(k) + 1 < DECO.size() else -1.0
-static func decorer(k: String) -> bool:
-	var x := prix_deco(k); if x < 0 or not Empire.payer(x, true): return false
-	B(k).deco = deco(k) + 1; Campagne.garder(); return true
 static func prix_porte(k: String) -> float: return roundf(BIENS[k].prix * PORTE)
 static func blinder(k: String) -> bool:
 	if B(k).porte or not Empire.payer(prix_porte(k), true): return false

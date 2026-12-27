@@ -173,6 +173,7 @@ func ville(hote_: bool) -> void:
 	if arg("suite") == "4": await bureaux_v(jv, hote_); return
 	if arg("suite") == "5": await complices_v(jv, hote_, o); return
 	if arg("suite") == "6": await autos_v(jv, hote_, o); return
+	if arg("suite") == "7": await equipe_v(jv, hote_); return
 	if arg("suite"): await ville2(jv, hote_, o); return
 	# les comptes du gang : les deux y touchent en même temps
 	await etape(1)
@@ -351,6 +352,20 @@ func fourgon_v(jv: JeuVille, hote_: bool, o: Vector3) -> void:
 	await jusqua("il est ouvert chez tous", func(): return F.etat == "ouvert" and F.sacs.size() > 0, 8); var n := F.sacs.size(); await att(1.0)
 	if Reseau.moi_i == 1: F.prendre(); await jusqua("j’ai un sac", func(): return jv.V.fonds.size() == 1, 5)
 	await jusqua("un sac de moins", func(): return F.sacs.size() < n, 5); await att(1.0); if hote_: jv.V.fonds = []
+## choisir un logement et son intérieur ensemble : --suite=7
+func equipe_v(jv: JeuVille, hote_: bool) -> void:
+	var F := jv.foyer; var k := "b_deux"; var B := func() -> Dictionary: return Immo.B(k)
+	if hote_: jv.V.propre = 900000.0; Campagne.C.argent = 900000.0
+	await jusqua("l’argent propre est commun", func(): return jv.V.propre > 800000.0, 10); await etape(1)
+	if Reseau.moi_i == 1: ok("l’invité propose d’acheter", F.proposer(k, "achat", "jap")); ok("pas deux propositions à la fois", not F.proposer(k, "achat", "cosy"))
+	else: await jusqua("la question s’affiche", func(): return F._vq == k and F._vote != null, 10); ok("répondre oui", F.repondre(true))
+	await jusqua("acheté ensemble, avec l’intérieur choisi", func(): return B.call().a_moi and Styles.de(k) == "jap" and Styles.vote(k).is_empty(), 15); await etape(2); await att(0.6); ok("la question a disparu", F._vq == "")
+	if hote_: ok("l’hôte propose un autre intérieur", F.proposer(k, "style", "gamer"))
+	else: await jusqua("l’invité la voit", func(): return F._vq == k, 10); ok("répondre non", F.repondre(false))
+	await jusqua("refusé : rien ne change", func(): return Styles.vote(k).is_empty() and Styles.de(k) == "jap", 15); await etape(3)
+	F._dedans(k, false); await att(0.5); ok("le même logement chez les deux", jv.piece is Logis and jv.piece.st == "jap"); await etape(4)
+	if Reseau.moi_i == 1: ok("retoucher les murs, sans vote", Styles.retoucher(k, "mur", 2))
+	await jusqua("le mur change chez tous", func(): return Styles.retouche(k, "mur") == 2 and int((jv.piece as Logis).ret.get("mur", -1)) == 2, 10); await etape(5)
 ## motos, tuning, garages et dessous à plusieurs : --suite=6
 func autos_v(jv: JeuVille, hote_: bool, o: Vector3) -> void:
 	await att(1.5); var V: Dictionary = jv.V; var R := jv.coop; var i := Reseau.moi_i; var r := Vie.carref(Vie.pres(o)) + Vector3(30, 0, 0); jv.vie.dens = 0.0; jv.poser(r + Vector3(4.0 * i, 0, 9.0), 0.0); await etape(1)

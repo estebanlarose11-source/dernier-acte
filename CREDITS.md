@@ -128,6 +128,10 @@ Modèles repris de Sketchfab (allégés, textures réduites) :
 | Campagne | [VW Bus 1971](https://sketchfab.com/3d-models/vw-bus-1971-4e19f98e9e804a309ddd81e8b235ab88) | Batuhan13 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Campagne | [Low Poly Cargo Ship](https://sketchfab.com/3d-models/low-poly-cargo-ship-4c22cbaf01c1427f8ab60b3a07b1b32c) | Javier_Fernandez | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Campagne | [LOW POLY - DERELICT FACTORY](https://sketchfab.com/3d-models/low-poly-derelict-factory-4e033f90eaaa4e68931af60f0309f537) | Colin.Greenall | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Campagne | [fir tree 01](https://polyhaven.com/a/fir_tree_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Campagne | [rock 07](https://polyhaven.com/a/rock_07) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Campagne | [rock 09](https://polyhaven.com/a/rock_09) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Campagne | [aerial rocks 02](https://polyhaven.com/a/aerial_rocks_02) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | Meuble | [Sofa 01](https://polyhaven.com/a/Sofa_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | Meuble | [sofa 02](https://polyhaven.com/a/sofa_02) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | Meuble | [sofa 03](https://polyhaven.com/a/sofa_03) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |

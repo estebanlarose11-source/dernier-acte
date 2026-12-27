@@ -54,7 +54,7 @@ var _r1 := 0.0
 var _lot := 0
 
 func _init(v: JeuVille) -> void: jv = v; name = "Jetons"
-func K() -> Casino: return jv.piece as Casino
+func K() -> Variant: return jv.piece if jv.piece is Casino or jv.piece is Logis and not jv.piece.jeux.is_empty() else null   # le casino, ou chez soi avec ses propres machines
 func C() -> Dictionary:
 	if not jv.V.get("casino") is Dictionary: jv.V.casino = {"jetons": 0.0, "joue": 0.0, "pur": 0.0, "jour": 0, "blanchi": 0.0, "roue": 0, "total": 0.0, "du_jour": 0.0, "top": 0.0}
 	var c: Dictionary = jv.V.casino
@@ -78,9 +78,9 @@ func quitter() -> void: lever(); jv.sortir()
 
 # ───── ce qu'on peut faire, debout
 func actions(p: Vector3) -> Array:
-	var L := []; var S := K(); var q := p - S.o; var A := func(id: String, t: String, d: float, dur: float, f: Callable) -> void: L.append(JeuVille._a(id, t, d, dur, f))
+	var L := []; var S = K(); var q: Vector3 = p - S.o; var A := func(id: String, t: String, d: float, dur: float, f: Callable) -> void: L.append(JeuVille._a(id, t, d, dur, f))
 	if vol >= 0 or roue_t >= 0 or D: return L
-	var e := q.distance_to(S.pts.sortie); if e < 1.8: A.call("sortie", "Sortir", e, 0.35, quitter)
+	var e: float = q.distance_to(S.pts.sortie); if e < 1.8: A.call("sortie", "Sortir", e, 0.35, quitter)
 	if S.peur: return L
 	e = Vector2(q.x - S.pts.caisse.x, clampf(absf(q.z - S.pts.caisse.z) - 3.0, 0, 99)).length(); if e < 1.3: A.call("caisse", "La caisse : jetons, %s en poche" % Campagne.eur(C().jetons), e, 0.3, func(): jv.ouvrir("caisse_casino"))
 	e = Vector2(clampf(absf(q.x - S.pts.bar.x) - 5.6, 0, 99), q.z - S.pts.bar.z).length(); if e < 1.5: A.call("bar", "Commander un verre", e + 0.5, 0.3, func(): jv.ouvrir("bar_casino"))
@@ -90,8 +90,8 @@ func actions(p: Vector3) -> Array:
 		A.call("jeu%d" % i, "Jouer : %s" % Machines.M[J.k].n if J.t == "sous" else {"bj": "S’asseoir au blackjack", "rou": "Jouer à la roulette", "pok": "S’asseoir au poker"}[J.t], e, 0.35, asseoir.bind(i))
 	return L
 func asseoir(i: int) -> void:
-	var S := K(); var J: Dictionary = S.jeux[i]
-	if C().jetons < 5: jv.dire("Il te faut des jetons : passe à la caisse, à gauche de l’entrée", "aide"); return
+	var S = K(); var J: Dictionary = S.jeux[i]
+	if C().jetons < 5: jv.dire("Il te faut des jetons : passe à la caisse, à gauche de l’entrée" if S is Casino else "Il te faut des jetons du Casino du Lac : prends-en à sa caisse", "aide"); return
 	sess += 1; i_jeu = i; D = J; phase = "mise"; mot = ""; auto = 0; mise = clampf(mise, 10.0, maxf(10.0, C().jetons)); mise = _cran(mise, 0); J.pris = true
 	jv.sorties._fixer(S.o + J.p, J.r + PI if J.t == "sous" else PI, "" if J.t == "rou" else "assis", 1.22 if J.t != "rou" else 0.0); jv.j.lacet = atan2(-(J.c.x - J.p.x), -(J.c.z - J.p.z)); jv.j.cap = jv.j.lacet
 	jv.j.visible = false   # à table, on voit par ses yeux
@@ -117,7 +117,7 @@ func lever() -> void:
 		"pok":
 			if P and not P.fini: tp[0] = P.J[0].tapis
 			if bl > 0: c.jetons += tp[0]; c.erase("cave")
-	if D.has("ecran") and is_instance_valid(D.ecran): D.ecran.material_override = Casino.ecran_mat(D.k)
+	if D.has("ecran") and is_instance_valid(D.ecran): (D.ecran as MeshInstance3D).material_override = Casino.ecran_mat(D.k)
 	if _sv: _sv.queue_free(); _sv = null; bandit = null
 	if is_instance_valid(tapis) and tapis: tapis.queue_free()
 	tapis = null; _halo = null; _bille_vue = false; _pn = {"main": [], "table": [], "j": [[], [], [], [], []], "mots": [], "pot": null, "piles": []}; P = {}; B = {}; R = {}; auto = 0; phase = ""; D.pris = false; var J := D; D = {}; i_jeu = -1; var j = jv.j
@@ -167,7 +167,7 @@ func _camera(dt: float) -> void:
 	if D.is_empty() and roue_t < 0:
 		if _pose: _pose = false; if jv.auto == null and jv.piece: jv.j.cam.make_current()
 		return
-	var S := K(); var o: Vector3; var v: Vector3; var f := 60.0
+	var S = K(); var o: Vector3; var v: Vector3; var f := 60.0
 	if roue_t >= 0: o = S.o + S.pts.roue + Vector3(-0.5, 1.9, -0.9); v = S.o + S.pts.roue + Vector3(0, 2.15, 3.1); f = 58
 	else:
 		var c: Vector3 = S.o + D.c
@@ -352,7 +352,7 @@ func tourner_roue() -> void:
 	c.roue = int(jv.V.jour); _lot = Machines.tire(range(16).map(func(i): return [i, ROUE[i][1]])); jv.garder(); roue_t = 0.0; _r0 = fposmod(K().roue.rotation.z, TAU); jv.j.cloue = true; jv.sons.jouer("c_bille")
 	_r1 = TAU * 6.0 + _lot * TAU / 16.0 + randf_range(-0.13, 0.13)
 func _roue(dt: float) -> void:
-	var av := roue_t; roue_t += dt * (6.0 if jv.robot else 1.0); var x := minf(1.0, roue_t / 6.0); var S := K(); var a := lerpf(_r0, _r1, 1.0 - pow(1.0 - x, 3.0)); var pas := TAU / 16.0; if int(a / pas) != int(S.roue.rotation.z / pas) and av < 6.0: jv.sons.jouer("clic", null, -4)
+	var av := roue_t; roue_t += dt * (6.0 if jv.robot else 1.0); var x := minf(1.0, roue_t / 6.0); var S = K(); var a := lerpf(_r0, _r1, 1.0 - pow(1.0 - x, 3.0)); var pas := TAU / 16.0; if int(a / pas) != int(S.roue.rotation.z / pas) and av < 6.0: jv.sons.jouer("clic", null, -4)
 	S.roue.rotation = Vector3(0, PI, a); if av < 6.0 and roue_t >= 6.0: _donner_lot()
 	if roue_t > 8.2: roue_t = -1.0; jv.j.cloue = false
 func _donner_lot() -> void:
@@ -366,10 +366,10 @@ func _donner_lot() -> void:
 
 # ───── braquer la caisse : dix secondes sous le feu des vigiles
 func braquer() -> void:
-	var S := K(); if S.peur: return
+	var S = K(); if S.peur: return
 	jv.fermer(); S.peur = true; vol = 10.0; _coup = 2.6; jv.j.cloue = true; jv.V.vides["caisse_casino"] = jv.V.jour + 3; jv.sons.jouer("aie"); jv.sons.jouer("sting"); jv.dire("« Le coffre, vite ! » Tiens bon dix secondes, les vigiles tirent", "bad")
 func _vol(dt: float) -> void:
-	vol -= dt * (8.0 if jv.robot else 1.0); _coup -= dt; var S := K()
+	vol -= dt * (8.0 if jv.robot else 1.0); _coup -= dt; var S = K()
 	if _coup < 0 and vol > 0:
 		_coup = randf_range(1.1, 1.8); var q: Array = S.gens.filter(func(g): return g.role == "vigile"); if q: jv.sons.jouer("tir_xd", S.o + q.pick_random().p)
 		if randf() < 0.75: jv.blesser(randf_range(7, 12))

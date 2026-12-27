@@ -16,6 +16,13 @@ var deco := 0
 var role := "logement"
 var nuit := 0.0
 var visite := false
+var st := ""                   # l’intérieur choisi (Styles.S), ce qu’il contient, et les retouches
+var S := {}
+var ret := {}
+var mil := ""                  # ce qui trône au milieu
+var jeux: Array = []           # les machines à sous de la maison (comme Casino.jeux)
+var vivants: Array = []        # ce qui bouge (Ecrin.animer)
+var peur := false
 var pts := {}
 var agent: Perso               # la dame de l'agence, pendant une visite
 var stock := Node3D.new()      # les rayonnages et ce qu'il y a dessus
@@ -23,13 +30,17 @@ var _im := 0
 var _t := 0.0
 
 func _init(id: String, nuit0: float, b0: Dictionary, vis := false) -> void:
-	super._init(); Maison.charger(); k = id; nuit = nuit0; visite = vis; deco = clampi(int(b0.get("deco", 0)), 0, 2); role = b0.get("role", "logement"); var C: Dictionary = PLANS[k]; W = C.W; L = C.L; H = C.H
+	super._init(); Maison.charger(); k = id; nuit = nuit0; visite = vis; deco = clampi(int(b0.get("deco", 0)), 0, 2); role = b0.get("role", "logement"); st = str(b0.get("style", "")); if not Styles.S.has(st): st = ""
+	S = Styles.S[st] if st else {}; ret = b0.get("ret", {}) if b0.get("ret") is Dictionary else {}; if st: deco = 2
+	mil = Styles.milieu(k, b0); var C: Dictionary = PLANS[k]; W = C.W; L = C.L; H = C.H
 	o = Vector3(0, -1000, 0); position = o; g.seed = hash(k); env.ambient_light_energy = lerpf(0.62, 0.44, nuit); env.ambient_light_color = Color(0.93, 0.92, 0.92).lerp(Color(0.95, 0.88, 0.80), nuit)
 	pts = {"entree": Vector3(0, 0, L / 2 - 1.3), "sortie": Vector3(0, 0, L / 2 - 0.5)}
 	_boite(C); _fenetres(C); _salon(); _cuisine(C.cu); _chambre(C.ch); _grande_table(); _milieu(); _entree(); _lumieres(); add_child(stock); finir(); ranger(b0)
 	if visite: agent = Perso.new("Business_Female_03"); add_child(agent); agent.equiper(null); agent.position = Vector3(-0.95, 0, L / 2 - 2.6) if C.ch.is_empty() else Vector3(1.0, 0, L / 2 - 2.7); agent.rotation.y = 0.35
 ## les matières de chaque logement
 func _m(q: String) -> Material:
+	if S.has(q) or ret.has(q) and int(ret[q]) >= 0:   # l’intérieur choisi, et par-dessus les retouches
+		var x: Array = Styles.RET[q][1][clampi(int(ret[q]), 0, 6)][1] if ret.has(q) and Styles.RET.has(q) else S[q]; return mat(x[0], Color(x[1]), x[2], x[3], x[4] if x.size() > 4 else 0.0)
 	var neuf := deco == 2; var use := Color(0.80, 0.77, 0.70) if deco == 0 else Color.WHITE
 	match q:
 		"mur": return {"b_studio": mat("papier_peint", Color(0.80, 0.74, 0.60) if deco == 0 else Color(0.76, 0.82, 0.80), 0.5), "b_deux": mat("platre", Color(0.90, 0.87, 0.80) * use, 0.4), "b_loft": mat("brique", Color(0.95, 0.86, 0.80), 0.42), "b_bourg": mat("platre", Color(0.93, 0.91, 0.86) * use, 0.35), "b_villa": mat("platre", Color(0.95, 0.94, 0.91) * use, 0.3), "b_pent": mat("platre", (Color(0.36, 0.38, 0.42) if neuf else Color(0.90, 0.90, 0.90)) * use, 0.3)}[k]
@@ -38,23 +49,29 @@ func _m(q: String) -> Material:
 		"facade": return mat("", [Color(0.82, 0.80, 0.74), Color(0.90, 0.90, 0.88), Color(0.12, 0.13, 0.15)][deco], 1, [0.6, 0.35, 0.16][deco])
 		"plan": return mat("", Color(0.55, 0.50, 0.44), 1, 0.5) if deco == 0 else mat("marbre_noir" if deco == 1 else "marbre", Color(0.9, 0.9, 0.9), 0.5, 0.14)
 		"tissu": return mat("rideau", {"b_studio": Color(0.45, 0.52, 0.60), "b_deux": Color(0.62, 0.46, 0.36), "b_loft": Color(0.30, 0.32, 0.34), "b_bourg": Color(0.42, 0.14, 0.14), "b_villa": Color(0.80, 0.76, 0.68), "b_pent": Color(0.22, 0.24, 0.30)}[k], 0.8, 1.0)
+		"cuir": return mat("", Color(0.80, 0.76, 0.69), 1, 0.6) if deco == 2 and k in ["b_villa", "b_pent"] else (mat("cuir", Color(0.16, 0.11, 0.09), 0.9, 0.4) if deco == 2 else _m("tissu"))
 	return mat("", Color.WHITE)
+func teinte_led(i: int) -> Color: return Color(S.led[i]) if S.has("led") else (Color(1.0, 0.72, 0.42) if i == 0 else Color(1.0, 0.45, 0.30))
+func _cadre() -> String: return "fancy_picture_frame_01" if S.is_empty() or st in ["chic", "or", "casino", "signature"] else "hanging_picture_frame_01"
+func _tapis() -> Material: return mat("tapis" if S.get("motif", false) or S.is_empty() else "moquette", Color(S.tapis) if S.has("tapis") else (Color.WHITE if k in ["b_bourg", "b_deux"] else Color(0.62, 0.62, 0.66)), 0.4, 1.0)
 func _acier() -> Material: return mat("", Color(0.74, 0.75, 0.78), 1, 0.22, 0.95)
 func _noir() -> Material: return mat("", Color(0.05, 0.05, 0.06), 1, 0.4)
-func _or() -> Material: return mat("laiton", Color(0.95, 0.80, 0.50), 0.6, 0.25, 1.0)
+func _or() -> Material: return _m("acc") if S.has("acc") else mat("laiton", Color(0.95, 0.80, 0.50), 0.6, 0.25, 1.0)
 func _coin(n: String, p: Vector3, r: float) -> Vector3:   # un meuble, le dos contre un mur
 	var a := Maison.mesh(n).get_aabb(); var q := p + Basis(Vector3.UP, r) * Vector3(0, 0, -a.position.z + 0.02); pose(n, q, r); return q
 
 # ───── murs, fenêtres
 func _boite(C: Dictionary) -> void:
-	var m := _m("mur"); b(Vector3(0, -0.05, 0), Vector3(W, 0.1, L), _m("sol")); b(Vector3(0, H + 0.05, 0), Vector3(W, 0.1, L), mat("plafond" if k != "b_loft" else "beton", Color(0.94, 0.93, 0.90) if deco else Color(0.80, 0.77, 0.70), 0.3))
+	var m := _m("mur"); b(Vector3(0, -0.05, 0), Vector3(W, 0.1, L), _m("sol")); b(Vector3(0, H + 0.05, 0), Vector3(W, 0.1, L), mat("plafond" if k != "b_loft" else "beton", (Color(0.94, 0.93, 0.90) if st not in ["gamer", "boite", "noir"] else Color(0.24, 0.24, 0.28)) if deco else Color(0.80, 0.77, 0.70), 0.3))
 	cloison(Vector2(-W / 2, -L / 2), Vector2(-W / 2, L / 2), 0, H, m); cloison(Vector2(W / 2, -L / 2), Vector2(W / 2, L / 2), 0, H, m); cloison(Vector2(-W / 2, L / 2), Vector2(W / 2, L / 2), 0, H, m)
 	var tr := []; for f in C.f: tr.append([f[0] + W / 2, f[1], f[2] + f[3], f[3]])
 	cloison(Vector2(-W / 2, -L / 2), Vector2(W / 2, -L / 2), 0, H, m, tr); mur(Vector3(0, H / 2, -L / 2 - 0.1), Vector3(W, H, 0.2))
 	var pl := _m("bois") if k in ["b_deux", "b_villa"] else mat("", Color(0.92, 0.91, 0.88) if k != "b_loft" else Color(0.14, 0.14, 0.15), 1, 0.5)
 	for s in [-1.0, 1.0]: b(Vector3(s * (W / 2 - 0.075), 0.06, 0), Vector3(0.03, 0.12, L), pl)
 	b(Vector3(0, 0.06, L / 2 - 0.075), Vector3(W, 0.12, 0.03), pl)
-	if k == "b_bourg":   # corniche, soubassement et cheminée
+	if S.has("led"): Ecrin.bandes(self)
+	if S.get("moulures", false) and k != "b_loft": Ecrin.moulures(self)
+	elif k == "b_bourg":   # corniche, soubassement et cheminée
 		var bl := mat("", Color(0.95, 0.94, 0.90), 1, 0.5)
 		for s in [-1.0, 1.0]: b(Vector3(s * (W / 2 - 0.12), H - 0.08, 0), Vector3(0.14, 0.16, L), bl); b(Vector3(s * (W / 2 - 0.08), 0.95, 0), Vector3(0.05, 0.05, L), bl)
 		b(Vector3(0, H - 0.08, -L / 2 + 0.12), Vector3(W, 0.16, 0.14), bl); b(Vector3(0, H - 0.08, L / 2 - 0.12), Vector3(W, 0.16, 0.14), bl)
@@ -82,26 +99,32 @@ static func verre() -> StandardMaterial3D:
 
 # ───── le salon : à l'ouest, sous les fenêtres
 func _salon() -> void:
+	var S_ := self.S
 	var z := -L / 2 + (2.1 if L < 10 else 3.0); var x := -W / 2; var ec := 2.75 if W < 9 else 3.7; var S := Vector3(x + ec, 0, z); pts.canape = S
 	pts.debout = S + Vector3(1.1, 0, 0.2)
 	if deco == 0:
 		pose("sofa_02", S, -PI / 2); pose("wooden_crate_01", S + Vector3(-1.1, 0, 0), 0.2); pose("wooden_crate_01", Vector3(x + 0.45, 0, z), PI / 2); pose("Television_01", Vector3(x + 0.42, 0.35, z), PI / 2, 1, false)
 		for q in [[0.5, -1.5, 0.3], [0.9, -1.35, 1.1], [0.55, -1.4, 0.8]]: pose("cardboard_box_01", Vector3(x + q[0], 0.34 if q[2] == 0.8 else 0.0, z + 1.5 - q[1] * 0.25), q[2], 1, false)
 		pts.assise = 0.42; return
-	var gr := W > 9; b(Vector3(S.x - 1.0, 0.012, z), Vector3(3.4 if gr else 2.4, 0.02, 3.4 if gr else 2.4), mat("tapis", Color.WHITE if k in ["b_bourg", "b_deux"] else Color(0.62, 0.62, 0.66), 0.4, 1.0)); pts.assise = 0.44
+	var gr := W > 9; b(Vector3(S.x - 1.0, 0.012, z), Vector3(3.4 if gr else 2.4, 0.02, 3.4 if gr else 2.4), _tapis()); pts.assise = 0.44
+	if S_.has("fond"): Ecrin.fond(self, S_.fond, x + 0.06, z, 3.6 if gr else 2.9)
 	_canape(S, 2.8 if gr else 2.0); pose("modern_coffee_table_01" if deco == 2 else "CoffeeTable_01", S + Vector3(-1.35, 0, 0), 0.0 if deco == 2 else PI / 2)
-	pose("modern_wooden_cabinet", Vector3(x + 0.38, 0, z), PI / 2); _tele(Vector3(x + 0.12, 1.45, z), 1.5 if gr else 1.1)
-	pose("potted_plant_04", Vector3(x + 0.5, 0, z - (1.85 if gr else 1.5)), 0.4, 3.6, false); pose("ceramic_vase_01", Vector3(x + 0.38, 0.68, z + 0.95), 0, 1, false)
+	if S_.has("mur"): Ecrin.meuble_tele(self, Vector3(x, 0, z), 2.6 if gr else 1.9)
+	else: pose("modern_wooden_cabinet", Vector3(x + 0.38, 0, z), PI / 2)
+	_tele(Vector3(x + (0.12 if not S_.has("fond") else 0.20), 1.45, z), 1.5 if gr else 1.1)
+	if not S_.has("mur"): pose("ceramic_vase_01", Vector3(x + 0.38, 0.68, z + 0.95), 0, 1, false); Ecrin.arbre(self, Vector3(x + 0.5, 0, z - (1.85 if gr else 1.5)), 1.4)
 	if gr: pose("mid_century_lounge_chair" if k != "b_bourg" else "ArmChair_01", S + Vector3(-1.5, 0, 2.1), PI - 0.35); pose("biblio", Vector3(x + 0.28, 0, z + 2.6), PI / 2); pose("biblio", Vector3(x + 0.28, 0, z + 3.55), PI / 2)
+	var np: int = S_.get("plantes", 0)   # des plantes, plus ou moins selon l’intérieur
+	for i in mini(np, 9): var q: Array = [[x + 0.45, -L / 2 + 0.45, 1.9], [W / 2 - 0.5, L / 2 - 0.5, 1.9], [S.x + 0.85, -L / 2 + 0.45, 1.4], [x + 0.45, z + 1.85, 1.3], [-1.05, L / 2 - 0.45, 1.7], [0.35, -L / 2 + 0.45, 1.5], [W * 0.22, -L / 2 + 0.45, 1.9], [-W * 0.27, -L / 2 + 0.45, 2.1], [W * 0.31, -L / 2 + 0.45, 1.6]][i]; if (gr or i in [0, 3, 2]) and Vector2(q[0], q[1] - L / 2).length() > 1.0: Ecrin.arbre(self, Vector3(q[0], 0, q[1]), q[2] * (0.85 if not gr else 1.0))
 	if deco == 2:
 		pose("throw_pillows_01", S + Vector3(0.12, 0.44, -0.75), -PI / 2, 0.9, false); b(Vector3(x + 0.075, H - 0.25, z), Vector3(0.02, 0.03, 4.0 if gr else 2.6), lum(Color(1.0, 0.78, 0.52), 4.0)); lampe(Vector3(x + 0.5, H - 0.5, z), Color(1.0, 0.76, 0.5), 1.0, 4.0)
 		if gr: pose("horse_statue_01", Vector3(x + 0.38, 0.68, z - 0.95), PI / 2, 1.8, false); pose("marble_bust_01", _socle(Vector3(S.x + 0.9, 0, -L / 2 + 0.55)), 0.3, 1.1, false)
-	for i in (3 if gr else 1): var pc := Vector3(W / 2 - 0.09, 1.7, -L / 2 + 1.6 + i * 1.5); if role == "logement": pose("fancy_picture_frame_01", pc, -PI / 2, 1.9 if i == 1 else 1.4, false)
+	for i in (3 if gr else 1): var pc := Vector3(W / 2 - 0.09, 1.7, -L / 2 + 1.6 + i * 1.5); if role == "logement": pose(_cadre(), pc, -PI / 2, 1.9 if i == 1 else 1.4, false)
 	if k == "b_bourg":
 		var ma := mat("marbre", Color(0.90, 0.88, 0.84), 0.6, 0.2); var cz := z + 5.4; var cx := x + 0.22; if cz < L / 2 - 5.2: b(Vector3(cx, 0.55, cz), Vector3(0.36, 1.1, 1.5), ma, true); b(Vector3(cx, 1.13, cz), Vector3(0.46, 0.07, 1.7), ma); b(Vector3(cx + 0.17, 0.42, cz), Vector3(0.04, 0.72, 0.85), _noir()); pose("ornate_mirror_01", Vector3(x + 0.09, 1.85, cz), PI / 2, 1.7, false)
 func _socle(p: Vector3) -> Vector3: b(p + Vector3(0, 0.5, 0), Vector3(0.36, 1.0, 0.36), mat("marbre", Color(0.90, 0.88, 0.85), 0.6, 0.2), true); return p + Vector3(0, 1.0, 0)
 func _canape(p: Vector3, l: float) -> void:   # tourné vers l'ouest, vers la télé
-	var t := mat("cuir", Color(0.16, 0.11, 0.09), 0.9, 0.4) if deco == 2 else _m("tissu"); if deco == 2 and k in ["b_villa", "b_pent"]: t = mat("", Color(0.80, 0.76, 0.69), 1, 0.6)
+	var t := _m("cuir")
 	b(p + Vector3(0, 0.21, 0), Vector3(0.95, 0.26, l), t); b(p + Vector3(0.40, 0.55, 0), Vector3(0.20, 0.62, l), t); var n := roundi(l / 0.85)
 	for s in [-1.0, 1.0]: b(p + Vector3(0, 0.38, s * (l / 2 - 0.09)), Vector3(0.95, 0.50, 0.18), t)
 	for i in n: var z := -l / 2 + 0.18 + (l - 0.36) * (i + 0.5) / n; var e := (l - 0.36) / n - 0.015; b(p + Vector3(-0.08, 0.40, z), Vector3(0.76, 0.14, e), t); b(p + Vector3(0.24, 0.66, z), Vector3(0.16, 0.42, e - 0.02), t)
@@ -113,14 +136,14 @@ func _tele(p: Vector3, w: float) -> void:
 # ───── la cuisine : le long du mur est
 func _cuisine(l: float) -> void:
 	var x := W / 2 - 0.06; var zs := L / 2 - 1.5; var zn := zs - l; var c := (zs + zn) / 2; var fa := _m("facade"); var pl := _m("plan")
-	b(Vector3(x - 0.30, 0.44, c), Vector3(0.60, 0.80, l), fa, true); b(Vector3(x - 0.31, 0.88, c), Vector3(0.66, 0.05, l + 0.02), pl); b(Vector3(x - 0.27, 0.05, c), Vector3(0.52, 0.10, l), _noir()); b(Vector3(x - 0.012, 1.17, c), Vector3(0.02, 0.54, l), mat("metro", Color(0.95, 0.95, 0.93) if deco < 2 else Color(0.30, 0.32, 0.35), 0.6, 0.2))
+	b(Vector3(x - 0.30, 0.44, c), Vector3(0.60, 0.80, l), fa, true); b(Vector3(x - 0.31, 0.88, c), Vector3(0.66, 0.05, l + 0.02), pl); b(Vector3(x - 0.27, 0.05, c), Vector3(0.52, 0.10, l), _noir()); b(Vector3(x - 0.012, 1.17, c), Vector3(0.02, 0.54, l), mat("metro", Color(0.95, 0.95, 0.93) if deco < 2 or st in ["cosy", "boheme", "aqua", "jungle"] else Color(0.30, 0.32, 0.35), 0.6, 0.2))
 	var n := roundi(l / 0.6)
 	for i in n: var z := zn + l * (i + 0.5) / n; b(Vector3(x - 0.605, 0.46, z), Vector3(0.016, 0.72, l / n - 0.02), fa); b(Vector3(x - 0.625, 0.74, z), Vector3(0.02, 0.02, 0.22), _acier() if deco < 2 else _or())
 	if deco: b(Vector3(x - 0.17, 1.82, c), Vector3(0.34, 0.68, l), fa); b(Vector3(x - 0.30, 1.47, c), Vector3(0.02, 0.015, l - 0.1), lum(Color(1.0, 0.88, 0.70), 3.0)); lampe(Vector3(x - 0.5, 1.4, c), Color(1.0, 0.88, 0.70), 0.7, 2.4)
 	b(Vector3(x - 0.31, 0.908, zn + l * 0.72), Vector3(0.42, 0.012, 0.50), _acier()); cyl(Vector3(x - 0.10, 1.05, zn + l * 0.72), 0.014, 0.30, _acier()); b(Vector3(x - 0.18, 1.20, zn + l * 0.72), Vector3(0.18, 0.02, 0.02), _acier())
 	b(Vector3(x - 0.31, 0.910, zn + l * 0.32), Vector3(0.50, 0.012, 0.56), _noir()); for s in [-0.13, 0.13]: cyl(Vector3(x - 0.31, 0.918, zn + l * 0.32 + s), 0.09, 0.006, mat("", Color(0.16, 0.16, 0.17), 1, 0.3))
 	if deco == 0: pose("vintage_microwave", Vector3(x - 0.32, 0.905, zs - 0.4), -PI / 2, 0.5, false)
-	var f := Vector3(x - 0.34, 0.95, zn - 0.38); b(f, Vector3(0.66, 1.9, 0.68), mat("", Color(0.88, 0.88, 0.86), 1, 0.3) if deco == 0 else _acier(), true); b(f + Vector3(-0.335, 0.25, 0), Vector3(0.01, 0.015, 0.67), _noir()); b(f + Vector3(-0.36, 0.50, 0.26), Vector3(0.03, 0.36, 0.03), _acier()); pts.frigo = f + Vector3(-0.75, -0.95, 0)
+	var f := Vector3(x - 0.34, 0.95, zn - 0.38); b(f, Vector3(0.66, 1.9, 0.68), mat("", Color(0.88, 0.88, 0.86), 1, 0.3) if deco == 0 or st in ["cosy", "boheme"] else _acier(), true); b(f + Vector3(-0.335, 0.25, 0), Vector3(0.01, 0.015, 0.67), _noir()); b(f + Vector3(-0.36, 0.50, 0.26), Vector3(0.03, 0.36, 0.03), _acier()); pts.frigo = f + Vector3(-0.75, -0.95, 0)
 	if deco and W > 9:   # l'îlot et ses tabourets
 		var i := Vector3(x - 2.35, 0, c); b(i + Vector3(0, 0.44, 0), Vector3(0.80, 0.86, l * 0.62), fa, true); b(i + Vector3(0, 0.90, 0), Vector3(1.0, 0.06, l * 0.62 + 0.2), pl)
 		for s in [-1.0, 0.0, 1.0]: var t := i + Vector3(-0.78, 0, s * 0.75); cyl(t + Vector3(0, 0.66, 0), 0.17, 0.06, mat("cuir", Color(0.20, 0.14, 0.11), 1.0, 0.4)); cyl(t + Vector3(0, 0.33, 0), 0.025, 0.62, _acier()); cyl(t + Vector3(0, 0.015, 0), 0.19, 0.03, _acier())
@@ -133,13 +156,13 @@ func _chambre(ch: Array) -> void:
 	if ch: b(Vector3(x + w, 2.15, z - d + 1.0), Vector3(0.17, 0.07, 1.1), _m("bois"))
 	if k == "b_loft": p = Vector3(x + 2.0, 0, z - 0.12)
 	_lit(p); pts.lit = p + Vector3(1.35 if ch.is_empty() or w > 4 else 1.2, 0, -1.3); pts.oreiller = p + Vector3(0, 0.62 if deco else 0.28, -0.75)
-	var pe := Vector3(x + 0.08, 0, z - d + 0.95) if ch else Vector3(x + 0.08, 0, z - 3.3); var q := _coin("drawer_cabinet" if deco < 2 else "vintage_cabinet_01", pe, PI / 2); pts.penderie = q + Vector3(0.85, 0, 0)
+	var pe := Vector3(x + 0.08, 0, z - d + 0.95) if ch else Vector3(x + 0.08, 0, z - 3.3); var q := Ecrin.armoire(self, pe) if S.has("mur") else _coin("drawer_cabinet" if deco < 2 else "vintage_cabinet_01", pe, PI / 2); pts.penderie = q + Vector3(0.85, 0, 0)
 	if deco:
 		for s in [-1.0, 1.0]:
 			if p.x + s * 1.2 - 0.3 < x + 0.05: continue
 			var t := p + Vector3(s * 1.2, 0, -0.32); if ch and absf(t.x - x) > w - 0.3: continue
 			pose("side_table_01", t, PI, 1, false); cyl(t + Vector3(0, 0.68, 0), 0.03, 0.26, _or()); cyl(t + Vector3(0, 0.88, 0), 0.13, 0.18, lum(Color(1.0, 0.82, 0.58), 2.4), Basis.IDENTITY, 0.09); lampe(t + Vector3(0, 1.0, -0.2), Color(1.0, 0.76, 0.5), 0.8, 2.8)
-		b(p + Vector3(0, 0.012, -1.7), Vector3(2.6 if w > 3 else 2.0, 0.02, 1.5), mat("tapis", Color(0.75, 0.75, 0.80), 0.4, 1.0)); pose("fancy_picture_frame_01", p + Vector3(0, 1.75, 0.03), PI, 1.6, false)
+		b(p + Vector3(0, 0.012, -1.7), Vector3(2.6 if w > 3 else 2.0, 0.02, 1.5), _tapis() if S.has("mur") else mat("tapis", Color(0.75, 0.75, 0.80), 0.4, 1.0)); pose(_cadre(), p + Vector3(0, 1.75, 0.03), PI, 1.6, false)
 	if ch: lampe(Vector3(x + w / 2, H - 0.6, z - d / 2), Color(1.0, 0.84, 0.64), 1.2, 5.0); b(Vector3(x + w / 2, H - 0.04, z - d / 2), Vector3(0.4, 0.06, 0.4), lum(Color(1.0, 0.88, 0.70), 2.2))
 func _lit(p: Vector3) -> void:   # la tête contre le mur sud
 	var dr := mat("", [Color(0.62, 0.62, 0.58), Color(0.88, 0.88, 0.86), Color(0.93, 0.92, 0.90)][deco], 1, 0.95); var co := mat("rideau", [Color(0.42, 0.46, 0.40), Color(0.36, 0.46, 0.58), Color(0.30, 0.27, 0.26)][deco], 0.9, 1.0)
@@ -160,23 +183,23 @@ func _grande_table() -> void:
 		for s in [-0.6, 0.6]: var a := p + Vector3(0, 1.95, s); b(a, Vector3(0.24, 0.05, 1.0), _noir()); b(a - Vector3(0, 0.03, 0), Vector3(0.16, 0.012, 0.92), lum(Color(0.92, 0.97, 1.0), 5.0)); cyl(a + Vector3(0, (H - 1.95) / 2, 0), 0.008, H - 1.95, _noir()); lampe(a - Vector3(0, 0.3, 0), Color(0.92, 0.97, 1.0), 1.6, 3.6)
 		return
 	if deco == 0: pose("WoodenTable_01", p, PI / 2) if W < 9 else pose("WoodenTable_03", p, PI / 2, 1.2); pose("dining_chair_02", p + Vector3(-0.75, 0, 0.1), PI / 2 + 0.3, 1, false); return
-	var gr := W > 9; if gr: pose("dining_table", p, PI / 2, 1.15)
+	var gr := W > 9; if gr and S.has("mur"): Ecrin.table(self, p)
+	elif gr: pose("dining_table", p, PI / 2, 1.15)
 	else: b(p + Vector3(0, 0.74, 0), Vector3(0.80, 0.04, 1.2), _m("bois"), false); cyl(p + Vector3(0, 0.37, 0), 0.05, 0.72, _noir()); cyl(p + Vector3(0, 0.02, 0), 0.30, 0.03, _noir()); mur(p + Vector3(0, 0.4, 0), Vector3(0.7, 0.8, 1.1))
 	for s in ([-0.75, 0.0, 0.75] if gr else [0.0]): for q in [-1.0, 1.0]: pose("dining_chair_02", p + Vector3(q * (1.05 if gr else 0.70), 0, s), -q * PI / 2, 1, false)
 	if gr and H < 4.0 and deco == 2: pose("Chandelier_01" if k == "b_bourg" else "modern_ceiling_lamp_01", p + Vector3(0, H - (0.85 if k == "b_bourg" else 0.98), 0), 0, 1, false); lampe(p + Vector3(0, H - 1.2, 0), Color(1.0, 0.84, 0.60), 1.6, 5.0)
-	pose("brass_vase_01" if deco == 2 else "ceramic_vase_01", p + Vector3(0, 1.0 if gr else 0.76, 0.1), 0, 0.6, false)
+	if not (gr and S.has("mur")): pose("brass_vase_01" if deco == 2 else "ceramic_vase_01", p + Vector3(0, 1.0 if gr else 0.76, 0.1), 0, 0.6, false)
 
 # ───── le milieu des grandes pièces : ce qui dit chez qui on est
 func _milieu() -> void:
-	if W < 9 or deco == 0: return
-	var x := -W / 2; var z := -L / 2; var pp := Vector3(W / 2 - 0.6, 0, z + 5.2) if k != "b_bourg" else Vector3(-0.55, 0, 1.2); pose("potted_plant_04", pp, 1.0, 4.6, false); cyl(pp + Vector3(0, 0.02, 0), 0.3, 0.04, _noir())
+	if W < 9: return
+	if mil: Ecrin.poser(self, mil, {"b_loft": Vector3(-0.2, 0, 2.1), "b_bourg": Vector3(0.45, 0, 1.9), "b_villa": Vector3(0.1, 0, -2.3), "b_pent": Vector3(0.1, 0, -2.3)}[k])
+	if deco == 0: return
+	var x := -W / 2; var z := -L / 2; var pp := Vector3(W / 2 - 0.6, 0, z + 5.2) if k != "b_bourg" else Vector3(-0.75, 0, 4.6); Ecrin.arbre(self, pp, 1.8)
 	match k:
-		"b_loft":   # l'établi, la caisse à outils et le sac de frappe
+		"b_loft":   # l'établi et la caisse à outils
 			_coin("metal_office_desk", Vector3(x + 0.08, 0, 2.1), PI / 2); pose("metal_tool_chest", Vector3(x + 0.5, 0.79, 1.6), PI / 2, 0.8, false); pose("boombox", Vector3(x + 0.4, 0.79, 2.6), PI / 2, 0.9, false); pose("desk_lamp_arm_01", Vector3(x + 0.35, 0.79, 2.1), PI / 2, 0.8, false)
-			var s := Vector3(-0.2, 0, 1.6); cyl(s + Vector3(0, 1.25, 0), 0.19, 1.1, mat("cuir", Color(0.34, 0.07, 0.06), 1.0, 0.5)); cyl(s + Vector3(0, (H + 1.8) / 2, 0), 0.012, H - 1.8, _acier()); for y in [0.75, 1.75]: cyl(s + Vector3(0, y, 0), 0.195, 0.05, _noir())
-			mur(s + Vector3(0, 1.2, 0), Vector3(0.36, 1.2, 0.36)); b(s + Vector3(0, 0.015, 0), Vector3(2.4, 0.03, 2.4), mat("", Color(0.09, 0.09, 0.10), 1, 0.9))
-		"b_bourg": _coin("GothicCabinet_01" if deco == 2 else "chinese_cabinet", Vector3(W / 2 - 0.08, 0, -1.25), -PI / 2); pose("vintage_grandfather_clock_01", Vector3(-1.6, 0, L / 2 - 0.40), PI); b(Vector3(0.4, 0.012, 1.2), Vector3(1.6, 0.02, 4.4), mat("tapis", Color.WHITE, 0.4, 1.0))
-		"b_villa", "b_pent": _billard(Vector3(0.1, 0, z + 3.7))
+		"b_bourg": if st in ["", "signature", "chic", "or", "casino"]: _coin("GothicCabinet_01" if deco == 2 else "chinese_cabinet", Vector3(W / 2 - 0.08, 0, -1.25), -PI / 2); pose("vintage_grandfather_clock_01", Vector3(-1.6, 0, L / 2 - 0.40), PI); if mil == "": b(Vector3(0.4, 0.012, 1.2), Vector3(1.6, 0.02, 4.4), _tapis())
 func _billard(p: Vector3) -> void:
 	var bo := mat("bois", Color(0.30, 0.18, 0.12), 0.8, 0.3); b(p + Vector3(0, 0.012, 0), Vector3(3.0, 0.02, 4.0), mat("tapis", Color(0.55, 0.55, 0.60), 0.4, 1.0)); b(p + Vector3(0, 0.70, 0), Vector3(1.44, 0.20, 2.64), bo, true); b(p + Vector3(0, 0.805, 0), Vector3(1.22, 0.02, 2.42), mat("", Color(0.05, 0.30, 0.24), 1, 1.0)); mur(p + Vector3(0, 0.4, 0), Vector3(1.4, 0.8, 2.6))
 	for s in [-1.0, 1.0]: b(p + Vector3(s * 0.67, 0.835, 0), Vector3(0.11, 0.06, 2.64), bo); b(p + Vector3(0, 0.835, s * 1.27), Vector3(1.44, 0.06, 0.11), bo); for q in [-1.0, 1.0]: cyl(p + Vector3(s * 0.55, 0.30, q * 1.1), 0.05, 0.60, bo, Basis.IDENTITY, 0.09)
@@ -200,7 +223,7 @@ func blinder() -> void:
 	var z := L / 2 - 0.125; for q in [[Vector3(0, 1.05, z), Vector3(0.92, 2.04, 0.03), mat("blinde", Color(0.42, 0.44, 0.47), 0.8, 0.4, 0.7)], [Vector3(0.30, 1.35, z - 0.03), Vector3(0.26, 0.07, 0.04), _acier()], [Vector3(0.30, 0.65, z - 0.03), Vector3(0.26, 0.07, 0.04), _acier()], [Vector3(0.30, 1.80, z - 0.03), Vector3(0.26, 0.07, 0.04), _acier()]]:
 		var m := MeshInstance3D.new(); var x := BoxMesh.new(); x.size = q[1]; m.mesh = x; m.material_override = q[2]; m.position = q[0]; stock.add_child(m)
 func _lumieres() -> void:
-	var f := lerpf(0.75, 1.35, nuit); var c := Color(1.0, 0.85, 0.66) if k != "b_loft" else Color(1.0, 0.90, 0.76); var P := [Vector3(-W * 0.22, H - 0.5, -L * 0.18), Vector3(W * 0.20, H - 0.5, -L * 0.12), Vector3(W * 0.12, H - 0.5, L * 0.28)]
+	var f := lerpf(0.75, 1.35, nuit); var c := Color(Styles.RET.lum[1][clampi(int(ret.lum), 0, 6)][1]) if ret.has("lum") else Color(S.lum) if S.has("lum") else Color(1.0, 0.85, 0.66) if k != "b_loft" else Color(1.0, 0.90, 0.76); var P := [Vector3(-W * 0.22, H - 0.5, -L * 0.18), Vector3(W * 0.20, H - 0.5, -L * 0.12), Vector3(W * 0.12, H - 0.5, L * 0.28)]
 	if k == "b_loft": P.append(Vector3(-W * 0.24, H - 0.7, L * 0.28))
 	for p in P:
 		lampe(p, c, f * (1.6 if H > 4 else 1.15), 6.5 + H, p == P[0])
@@ -243,4 +266,10 @@ func _process(dt: float) -> void:
 	_im += 1; _t += dt
 	if _im == 4:   # le sol et les vitres reflètent la pièce : une seule photo, quand les lampes sont allumées
 		var r := ReflectionProbe.new(); r.size = Vector3(W + 0.6, H + 0.6, L + 0.6); r.position = Vector3(0, H / 2, 0); r.interior = true; r.box_projection = true; r.update_mode = ReflectionProbe.UPDATE_ONCE; r.ambient_mode = ReflectionProbe.AMBIENT_COLOR; r.ambient_color = Color(1.0, 0.95, 0.88); r.ambient_color_energy = 0.5; r.max_distance = 40; add_child(r)
+	if vivants: Ecrin.animer(self, _t)
 	if agent: agent.vivre({"x": agent.position.x, "y": 0.0, "z": agent.position.z, "yaw": 0.35, "an": "talk", "mv": 0.0}, dt, false)
+## l'endroit d'où le logement se montre le mieux : photos du menu et caméra pendant qu'on choisit
+func vue() -> Transform3D:
+	var v: Array = {"b_loft": [2.3, 2.1, 0.55, 0.42, -0.24], "b_bourg": [1.0, 2.05, 0.5, 0.14, -0.2], "b_deux": [1.6, 1.75, 4.0, 0.50, -0.12]}.get(k, [W * 0.13, 1.75, 2.6 if W > 9 else 1.4, 0.16 if W > 9 else 0.34, -0.12])
+	return Transform3D(Basis.from_euler(Vector3(v[4], v[3], 0)), o + Vector3(v[0], v[1], self.L / 2 - v[2]))
+func vue_fov() -> float: return 74.0 if W > 9 else 80.0
