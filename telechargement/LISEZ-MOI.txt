@@ -14,5 +14,6 @@ JOUER À 2 OU 3 (même box ou même Wi-Fi)
 DANS LA VILLE
 Z Q S D : marcher ou conduire      Maj : courir      E : agir
 F : monter en voiture, forcer une portière, descendre
+Sans arme : Clic gauche : frapper      E près de quelqu'un : lui parler, l'embrouiller, ou lui faire les poches dans son dos
 1, 2, 3 : sortir ou ranger une arme      Clic droit : viser      Clic gauche : tirer      R : recharger
 T : téléphone      M : carte      V : changer de vue      C : s'accroupir      Échap : menu
