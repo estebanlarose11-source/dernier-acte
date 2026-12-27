@@ -8,6 +8,7 @@ var ville: Ville
 var dehors: Dehors
 var vie: Vie
 var j := Pieton.new()
+var armes: ArmesVille
 var hud: HudVille
 var menu: MenuVille
 var sons := Sons.new()
@@ -53,7 +54,7 @@ func _init(x := {}) -> void: _x = x
 var _x := {}
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE; V = Empire.V(); add_child(sons); Maison.charger()
-	ville = Ville.new(); ville.heure = V.heure; ville.jour = int(V.jour); add_child(ville); dehors = Dehors.new(ville); ville.add_child(dehors); vie = Vie.new(ville); add_child(vie); vie.evt.connect(_evt)
+	ville = Ville.new(); ville.heure = V.heure; ville.jour = int(V.jour); add_child(ville); dehors = Dehors.new(ville); ville.add_child(dehors); vie = Vie.new(ville); add_child(vie); vie.evt.connect(_evt); armes = ArmesVille.new(self); add_child(armes); j.decor = armes; vie.decor = armes
 	for w in ville.find_children("*", "WorldEnvironment", true, false): monde = w
 	for o in ville.bats: var k := Vector2i(int(floor(o.porte.x / 40.0)), int(floor(o.porte.z / 40.0))); _grille.get_or_add(k, []).append(o)
 	add_child(j); j.sol = _sol; j.tiers = Reglages.v.get("tiers_ville", true); habit(); j.pied.connect(func(c): sons.jouer("pas_beton" if piece == null or piece is Prison else "pas_marbre", null, 3 if c else -4))
@@ -117,11 +118,12 @@ func _process(dt: float) -> void:
 	if etat == "pied": _a_pied(dt)
 	elif etat == "auto": _au_volant(dt)
 	if piece == null:
-		vie.moi = ici(); vie.auto = auto; if etat != "menu": vie.pas(dt); _affaires(dt)
+		vie.moi = ici(); vie.auto = auto; vie.allure = j.mv; if etat != "menu": vie.pas(dt); _affaires(dt)
 		_tv -= dt; if _tv <= 0: _tv = 0.4; ville.autour(ici()); _rue()
 		V.etoiles = vie.etoiles
 	if etat == "pied": j.image(dt)
 	elif etat == "auto": _camera(dt)
+	armes.pas(dt)
 	_ambiance(dt); _tg += dt; if _tg > 45.0: _tg = 0.0; garder()
 func _temps(dt: float) -> void:
 	var dh := dt * 24.0 / JOUR * vite; if detenu: dh = dt * 0.021 * vite
@@ -141,7 +143,8 @@ func _a_pied(dt: float) -> void:
 ## un coup : le gilet en prend une bonne partie, puis la santé ; à zéro, on se réveille chez soi, plus léger
 var _fc := 0.0
 func blesser(x: float) -> void:
-	x *= Progression.resiste(); var g: float = minf(V.gilet, x * 0.6 * clampf(Campagne.val("gilet") / 75.0, 0.25, 1.0)); V.gilet -= g; V.sante = maxf(0, V.sante - (x - g)); hud.secousse = 1.0; sons.jouer("coup"); Empire.stat("terre", 1); j.terre = 2.2 if x > 14 else 0.0; relache = false
+	x *= Progression.resiste(); var g: float = minf(V.gilet, x * 0.6 * clampf(Campagne.val("gilet") / 75.0, 0.25, 1.0)); V.gilet -= g; V.sante = maxf(0, V.sante - (x - g)); hud.secousse = 1.0 if x > 14 else 0.45; sons.jouer("coup")
+	if x > 14: Empire.stat("terre", 1); j.terre = 2.2; relache = false
 	if V.sante <= 0: _reveil()
 func _reveil() -> void:
 	var x := roundf(minf(Campagne.C.argent * 0.08, 2500)); Campagne.C.argent -= x; Empire.saisir(); V.butin = {}; V.sante = 60.0; vie.calmer()
@@ -196,7 +199,7 @@ func monter(a: Auto) -> void:
 		elif vie.temoin(a.position): vie.chercher(1); dire("Quelqu’un t’a vu forcer la portière", "bad")
 		if a.get_parent() != self: a.reparent(self)
 	while laissees.size() > 5: var v0: Auto = laissees.pop_front(); if v0 != a and is_instance_valid(v0): v0.queue_free()
-	auto = a; etat = "auto"; act = null; tenu = 0; a.sirene = false; if not a.choc.is_connected(_choc): a.choc.connect(_choc)
+	armes.ranger(); auto = a; etat = "auto"; act = null; tenu = 0; a.sirene = false; if not a.choc.is_connected(_choc): a.choc.connect(_choc)
 	j.collision_mask = 0; j.corps.visible = false; j.set_process(false); camL = 0; camP = 0.16; camA.global_position = j.cam.global_position; camA.make_current(); sons.cam = camA; sons.jouer("porte"); vie.effrayer(a.position, 6.0)
 	if not V.vu.has("volant"): V.vu.volant = 1; hud.conseil("Z accélérer, S freiner, Espace frein à main, F descendre, R la radio. Une voiture puissante sème mieux la police.", 10.0)
 func _chasser(a: Auto) -> void:
@@ -219,6 +222,9 @@ func _evt(n: String, d: Variant) -> void:
 		"perdu": Progression.gain("semer" if d < 3 else "fuite", "", clampf(d / 5.0, 0, 1)); Empire.stat("semees", 1); dire("Tu les as semés", "or"); sons.jouer("ok")
 		"arrete": _arrete(d)
 		"klaxon": sons.jouer("klaxon", d)
+		"tir":
+			armes.riposte(d.n, j.position + Vector3.UP * 1.2, d.ok); if d.ok and etat == "pied" and j.terre <= 0: blesser(7.0)
+		"atterre": sons.jouer("aie", d.p); vie.effrayer(d.p, 45.0); Empire.stat("fusillades", 1)
 
 # ───── ce qu'on peut faire ici
 func actions() -> Array:
@@ -236,9 +242,14 @@ func actions() -> Array:
 	for o in _portes(p): L.append_array(_porte(o, p))
 	for k in Empire.POINTS: var q := point(k); var e := q.distance_to(p); if e < 4.0: L.append(_a("point", "%s : %s" % [Empire.POINTS[k].n, "gérer le coin" if V.points[k].equipe else "ton coin de vente"], e + 0.5, 0.25, func(): ouvrir("point", k)))
 	for c in clients: if c.etat == "attend" and c.n.position.distance_to(p) < 2.4: L.append(_a("client", _offre_txt(c), c.n.position.distance_to(p) * 0.5, 0.45, vendre_client.bind(c)))
+	if armes.vise():
+		var q := vie.vise_par(armes.jr.cam.global_position, -armes.jr.cam.global_basis.z); if q: q.mains = 2.5; if not q.get("vide", false): L.append(_a("passant", "Prendre son portefeuille", 0.1, 0.7, depouiller.bind(q)))
 	for i in dehors.caisses.size(): var c: Array = dehors.caisses[i]; if c[1].distance_to(p) < 2.2 and not V.vides.has("caisse%d" % i): L.append(_a("caisse", "Charger la caisse : %s" % Empire.DROGUES[c[2]].n.to_lower(), c[1].distance_to(p), 2.2, prendre_caisse.bind(i)))
 	return L
 static func _a(id: String, t: String, d: float, dur: float, f: Callable) -> Dictionary: return {"id": id, "t": t, "d": d, "dur": dur, "f": f}
+func depouiller(q: Dictionary) -> void:
+	q.vide = true; var x := float(randi_range(15, 140)); Empire.sale(x); q.mains = 1.2; sons.jouer("billets"); dire("%s dans son portefeuille" % Campagne.eur(x), "or"); Empire.stat("passants", 1)
+	if randf() < 0.55 or vie.temoin(j.position, 20.0): vie.chercher(1)
 func _portes(p: Vector3) -> Array:
 	var L := []; var c := Vector2i(int(floor(p.x / 40.0)), int(floor(p.z / 40.0)))
 	for x in range(-1, 2): for z in range(-1, 2): for o in _grille.get(c + Vector2i(x, z), []): if o.porte.distance_to(p) < 2.6: L.append(o)
@@ -289,8 +300,9 @@ func _unhandled_input(e: InputEvent) -> void:
 		if etat == "pied": j.regarder(e.relative)
 		elif etat == "auto": _tourner(e.relative)
 	elif e is InputEventKey and e.pressed and not e.echo: touche(e.physical_keycode)
-	elif e is InputEventMouseButton and e.pressed and etat in ["pied", "auto"]: capturer(true)
-	elif e is InputEventJoypadButton and e.pressed: var k: int = {JOY_BUTTON_START: KEY_ESCAPE, JOY_BUTTON_BACK: KEY_M, JOY_BUTTON_B: KEY_C, JOY_BUTTON_DPAD_UP: KEY_T, JOY_BUTTON_RIGHT_STICK: KEY_V, JOY_BUTTON_DPAD_RIGHT: KEY_R, JOY_BUTTON_Y: KEY_F if auto else 0}.get(e.button_index, 0); if k: touche(k)
+	elif e is InputEventMouseButton and e.pressed and etat in ["pied", "auto"]:
+		capturer(true); if e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] and etat == "pied": armes.roue(1 if e.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1)
+	elif e is InputEventJoypadButton and e.pressed: var k: int = {JOY_BUTTON_START: KEY_ESCAPE, JOY_BUTTON_BACK: KEY_M, JOY_BUTTON_B: KEY_C, JOY_BUTTON_DPAD_UP: KEY_T, JOY_BUTTON_RIGHT_STICK: KEY_V, JOY_BUTTON_DPAD_RIGHT: KEY_R, JOY_BUTTON_DPAD_LEFT: KEY_1, JOY_BUTTON_LEFT_SHOULDER: KEY_1, JOY_BUTTON_Y: KEY_F if auto else 0}.get(e.button_index, 0); if k: touche(k)
 func touche(k: int) -> void:
 	if etat == "noir": return
 	if etat == "menu":
@@ -303,7 +315,10 @@ func touche(k: int) -> void:
 		KEY_V: j.tiers = not j.tiers; Reglages.v.tiers_ville = j.tiers
 		KEY_C: j.bas = not j.bas
 		KEY_F: if auto and auto.vit.length() < 6.0: relF = false; _descendre()
-		KEY_R: if auto: radio = (radio + 1) % RADIOS.size(); dire(RADIOS[radio][0], "aide")
+		KEY_1, KEY_2, KEY_3: if etat == "pied": armes.prendre(k - KEY_1)
+		KEY_R:
+			if armes.sortie: armes.recharger()
+			elif auto: radio = (radio + 1) % RADIOS.size(); dire(RADIOS[radio][0], "aide")
 		KEY_K: if auto: sons.jouer("klaxon", auto.position); vie.effrayer(auto.position, 12.0)
 func ouvrir(k: String, a = null) -> void:
 	if etat != "menu": avant_menu = etat
@@ -348,7 +363,7 @@ func _course(p: Vector3, nom: String, x: float) -> void:
 # ───── entrer, sortir
 func entrer_planque() -> void:
 	if vie.etoiles: dire("Pas ici : tu mènerais la police droit à la planque", "bad"); return
-	V.gilet = 100.0; ranger(); garder(); V.pos = []; voyage.emit("planque", "planque", {"ou": "sortie"})
+	V.gilet = 100.0; V.mun = {}; ranger(); garder(); V.pos = []; voyage.emit("planque", "planque", {"ou": "sortie"})
 ## ce qu'on rapporte va dans les réserves de la planque
 func ranger() -> Dictionary:
 	var B: Dictionary = V.get_or_add("butin", {}); var r := {"objets": B.duplicate(), "doses": Empire.total(V.sac)}
@@ -361,7 +376,7 @@ func braquer(k: String) -> void:
 	var o := Campagne.options(); if o.badge: V.badges -= 1
 	Campagne.partir(); V.pos = []; voyage.emit(k, "casse", o)
 func _dedans(P: Piece, p: Vector3, c: float) -> void:
-	piece = P; add_child(P); ville.visible = false; vie.visible = false; ville.soleil.visible = false; monde.environment = P.env; j.poser(P.o + p, c); j.bas = false; j.recul = 2.0; for q in clients: q.n.queue_free()
+	armes.ranger(); piece = P; add_child(P); ville.visible = false; vie.visible = false; ville.soleil.visible = false; monde.environment = P.env; j.poser(P.o + p, c); j.bas = false; j.recul = 2.0; for q in clients: q.n.queue_free()
 	clients.clear()
 func _dehors(o: Dictionary) -> void:
 	piece.queue_free(); piece = null; bat = {}; ville.visible = true; vie.visible = true; ville.soleil.visible = true; monde.environment = ville.env; ville.regler_heure(V.heure); j.bas = false; var p: Vector3 = o.porte + o.dir * 1.4; poser(p, atan2(o.dir.x, o.dir.z))

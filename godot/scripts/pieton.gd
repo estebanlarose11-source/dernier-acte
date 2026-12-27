@@ -16,6 +16,11 @@ var cap := 0.0              # où regarde le corps
 var terre := 0.0            # par terre, en secondes
 var an := ""                # animation imposée (téléphone, table…)
 var recul := 3.0
+var arme := ""             # l’arme à la main, "" si elle est rangée (voir ArmesVille)
+var vise := false
+var joue := false           # l’arme est levée
+var sens := 1.0             # souris plus lente quand on vise
+var decor: Node             # qui fabrique l’arme tenue
 var charge := 1.0           # vitesse quand le sac est plein
 var haut := 1.62
 var souffle := 1.0          # l’endurance : courir la vide, marcher la remplit
@@ -33,22 +38,25 @@ func habiller(mod: String, coul := "") -> void:
 	corps = Perso.new(mod); corps.top_level = true; add_child(corps); corps.femme = "Female" in mod; corps.equiper(null); Tenues.teindre(corps, mod, coul)
 func poser(p: Vector3, c := 0.0) -> void:
 	position = p; y = p.y; vy = 0; velocity = Vector3.ZERO; lacet = c; cap = c; mv = 0; pitch = -0.08; if corps: corps.position = p; corps.rotation.y = c
-func regarder(rel: Vector2) -> void: var k: float = 0.0021 * Reglages.v.souris; lacet = wrapf(lacet - rel.x * k, -PI, PI); pitch = clampf(pitch - rel.y * k, -1.3, 1.1)
+func regarder(rel: Vector2) -> void: var k: float = 0.0021 * Reglages.v.souris * (sens if arme else 1.0); lacet = wrapf(lacet - rel.x * k, -PI, PI); pitch = clampf(pitch - rel.y * k, -1.3, 1.1)
 func avant() -> Vector3: return Vector3(sin(lacet), 0, cos(lacet))
 func bouger(dt: float) -> void:
 	terre = maxf(0, terre - dt); var v := bouge.limit_length(1) if terre <= 0 and an == "" else Vector2.ZERO; if souffle <= 0.01: _creve = true
 	elif souffle > 0.3: _creve = false
-	var fonce := court and not bas and v.y > -0.2 and v != Vector2.ZERO and not _creve; souffle = clampf(souffle + (-dt / 15.0 if fonce else dt / (7.0 if mv < 0.5 else 11.0)), 0, 1); var vm := (1.7 if bas else (5.7 if fonce else 3.1)) * charge; var f := avant(); var r := Vector3(-f.z, 0, f.x)
+	var fonce := court and not bas and not vise and v.y > -0.2 and v != Vector2.ZERO and not _creve; souffle = clampf(souffle + (-dt / 15.0 if fonce else dt / (7.0 if mv < 0.5 else 11.0)), 0, 1); var vm := (1.7 if bas or vise else (5.7 if fonce else 3.1)) * charge; var f := avant(); var r := Vector3(-f.z, 0, f.x)
 	velocity = velocity.lerp((f * v.y + r * v.x) * vm, 1 - exp(-dt * 11)); velocity.y = 0; position.y = y; move_and_slide()
 	var s: float = sol.call(position.x, y, position.z) if sol.is_valid() else 0.0
 	if s < y - 0.7: vy += 12.0 * dt; y = maxf(s, y - vy * dt)
 	else: vy = 0; y += (s - y) * minf(1, dt * 16)
 	position.y = y; mv = Vector2(velocity.x, velocity.z).length(); _pas += mv * dt; if _pas > (2.2 if court else 1.5): _pas = 0; if not bas: pied.emit(court)
-	if not tiers or an != "": cap = lerp_angle(cap, lacet, 1 - exp(-dt * 14))
+	if not tiers or an != "" or joue: cap = lerp_angle(cap, lacet, 1 - exp(-dt * 14))
 	elif mv > 0.35: cap = lerp_angle(cap, atan2(velocity.x, velocity.z), 1 - exp(-dt * 12))
 func image(dt: float) -> void:
 	var a := "lie" if terre > 0 else (an if an else ("crouch" if bas and mv < 0.2 else "idle"))
-	if corps: corps.visible = tiers; if tiers: corps.vivre({"x": position.x, "y": y, "z": position.z, "yaw": cap, "an": a, "mv": mv}, dt, false)
+	if corps:
+		corps.visible = tiers; if arme: corps.armer(decor, arme)
+		if joue and arme and terre <= 0 and an == "" and not (bas and mv < 0.2): a = "aim"
+		if tiers: corps.vivre({"x": position.x, "y": y, "z": position.z, "yaw": cap, "an": a, "mv": mv, "arme": arme, "pit": pitch}, dt, false)
 	haut += ((0.4 if terre > 0 else (1.15 if bas else 1.62)) - haut) * minf(1, dt * 9); var o := position + Vector3(0, haut, 0); var b := Basis(Vector3.UP, lacet + PI) * Basis(Vector3.RIGHT, pitch)
 	if tiers:
 		var e := o + b * Vector3(0.42, 0.18, 0); var z := e + b * Vector3(0, 0.05, recul); var q := PhysicsRayQueryParameters3D.create(o, z, 17); var m := get_world_3d().direct_space_state.intersect_ray(q) if is_inside_tree() else {}; o = z if m.is_empty() else o.lerp(m.position, 0.9)

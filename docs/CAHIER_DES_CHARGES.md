@@ -88,7 +88,7 @@ Messages coupés à l'envoi : fin de « Braquages », branche « Business, Auto 
 | Carrossier (plaques, couleurs), désossage, fourrière | ⬜ |
 | Port, zone industrielle, hangars, friches | ⬜ |
 | Lounges VIP | 🟡 espace VIP du Néon |
-| Armes utilisables dans la ville | ⬜ |
+| Armes dans la ville à pied : viser, tirer, recharger, braquer un passant ; la police riposte | ✅ ; ⬜ depuis une voiture |
 | Fumée et gyrophares visibles de loin, caisses qui s'empilent dans la planque | ⬜ |
 
 ## 8. Liens entre les systèmes

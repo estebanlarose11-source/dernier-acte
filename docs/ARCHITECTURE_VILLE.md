@@ -15,6 +15,7 @@ Les règles (`empire.gd`, `progression.gd`, `taule.gd`, `casse.gd`, `braquage.gd
 | `jeu_ville.gd` | ce que le joueur fait dans la ville |
 | `vie.gd` | circulation, passants, police |
 | `auto.gd`, `pieton.gd` | conduire, marcher |
+| `armes_ville.gd` | armes à la main dans la rue (les mains viennent de `joueur.gd`) ; ce que touchent les balles : `vie.gd` `tirer` |
 | `detenu.gd`, `prison.gd`, `taule.gd` | jouer en prison, bâtiment, règles |
 | `hud_ville.gd`, `carte_ville.gd`, `menu_ville.gd` | affichage, radar et carte, menus |
 | `sauvegarde.gd`, `panneau_hote.gd` | parties enregistrées, réglages de l'hôte |
@@ -35,7 +36,7 @@ Les règles (`empire.gd`, `progression.gd`, `taule.gd`, `casse.gd`, `braquage.gd
 ## Contrôles de chaque étape
 | Étape | Commande (après `godot --headless --path godot --`) | Réussi si |
 |---|---|---|
-| Ville, police, prison, maisons, affaires, menus | `--essaiville[=rue,police,prison,maison,affaires,pages]` | 0 raté |
+| Ville, police, prison, maisons, affaires, menus | `--essaiville[=rue,police,prison,maison,affaires,pages,armes]` | 0 raté |
 | Sauvegardes | `--sauvegarde` | 0 raté |
 | Progression, économie | `--progression`, `--empire` | 0 ratée |
 | À plusieurs | `--coop=hote --nb=3 --lieu=bijouterie` et `--coop=invite` | 0 raté de chaque côté |

@@ -1,6 +1,6 @@
 class_name Vie extends Node3D
 ## La rue : circulation, voitures garées, passants, et la police quand elle te cherche. Tout vit autour du joueur et disparaît au loin.
-signal evt(n: String, d: Variant)      # "renverse", "repere", "perdu", "arrete", "sirene"
+signal evt(n: String, d: Variant)      # "renverse", "repere", "perdu", "arrete", "sirene", "tir", "atterre"
 const VOIE := 1.95                     # écart à l'axe de la rue, à droite
 const GENS := ["Female_Adult_01", "Male_Adult_05", "Female_Adult_04", "Male_Adult_13", "Business_Male_02", "Female_Adult_08", "Male_Adult_01", "Business_Female_03", "Female_Adult_11", "Male_Adult_18", "Male_Adult_08", "Female_Adult_15"]
 var v: Ville
@@ -17,10 +17,15 @@ var vus := false                       # la police te voit en ce moment
 var cache := 0.0                       # depuis combien de temps elle t'a perdu
 var prise := 0.0                       # 0 à 1 : l'arrestation en cours
 var der := Vector3.ZERO                # dernier endroit où elle t'a vu
+var arme := false                      # le joueur a une arme à la main
+var allure := 0.0                      # à quelle vitesse il bouge
+var tombes: Array = []                 # agents à terre
+var tues := 0                          # depuis le début de la poursuite
 var fuite := 1.0                       # bonus de spécialité
 var dens := 1.0
 var t := 0.0
 var g := RandomNumberGenerator.new()
+var decor: Node                        # qui fabrique les armes tenues
 var _t := 0.0
 var _parc: Array = []
 var _pool: Array = []
@@ -114,10 +119,13 @@ func _passant() -> void:
 	var n: Perso = _pool.pop_back() if _pool.size() > 5 else null
 	if not n: n = Perso.new(GENS[g.randi() % GENS.size()]); n.equiper(null); add_child(n)
 	n.visible = true; n.position = p; gens.append({"n": n, "b": b, "k": (k + s + 4) % 4, "s": s, "v": g.randf_range(1.05, 1.5), "terre": 0.0, "fuit": 0.0, "yaw": 0.0, "dec": g.randf_range(-0.6, 0.6), "tel": g.randf() < 0.0, "id": g.randi()})
-func _ranger(q: Dictionary) -> void: gens.erase(q); q.n.visible = false; _pool.append(q.n)
+func _ranger(q: Dictionary) -> void: gens.erase(q); q.n.chute = 0.0; q.n.visible = false; _pool.append(q.n)
 func _marcher(q: Dictionary, dt: float) -> void:
 	var n: Perso = q.n; var e := dist(n.position); if e > 105: _ranger(q); return
 	var p := n.position
+	if q.get("mains", 0.0) > 0:   # braqué : il ne bouge plus, les mains en l'air
+		q.mains -= dt; var ve := atan2(moi.x - p.x, moi.z - p.z); q.yaw = lerp_angle(q.yaw, ve, 1 - exp(-dt * 8)); n.vivre({"x": p.x, "y": Ville.sol(p.x, p.z), "z": p.z, "yaw": q.yaw, "an": "panic", "mv": 0.0}, dt, false); if q.mains <= 0: q.fuit = 14.0
+		return
 	if q.terre > 0:
 		q.terre -= dt; n.vivre({"x": p.x, "y": Ville.sol(p.x, p.z), "z": p.z, "yaw": q.yaw, "an": "lie", "mv": 0.0}, dt, false); if q.terre <= 0: q.fuit = 12.0
 		return
@@ -146,26 +154,31 @@ func chercher(n: int) -> void:   # au moins n étoiles
 func calmer() -> void:
 	etoiles = 0; prise = 0; vus = false; cache = 0
 	for f in flics: f.a.queue_free()
-	for q in agents: q.n.queue_free()
-	flics.clear(); agents.clear()
+	for q in agents + tombes: q.n.queue_free()
+	flics.clear(); agents.clear(); tombes.clear(); tues = 0
 func temps_fuite() -> float: return (13.0 + 6.0 * etoiles) * fuite * (1.0 - 0.5 * (Auto.puissance(auto.modele) if auto else 0.0))
 func _police(dt: float) -> void:
 	for f in flics: f.a.sirene = etoiles > 0; f.a.gyro(t)
+	for q in tombes.duplicate():
+		if dist(q.n.position) > 90: tombes.erase(q); q.n.queue_free()
+		else: var z: Vector3 = q.n.position; q.n.vivre({"x": z.x, "y": Ville.sol(z.x, z.z), "z": z.z, "yaw": q.yaw, "an": "lie", "mv": 0.0}, dt, false)
+	for f in flics.duplicate(): if f.get("hs", 0) >= 2 and dist(f.a.position) > 100: flics.erase(f); f.a.queue_free()
 	if etoiles == 0:
 		for f in flics.duplicate():
 			if dist(f.a.position) > 120: f.a.queue_free(); flics.erase(f)
 			else: _conduire_flic(f, dt, f.a.position + f.a.avant() * 60.0, 7.0)
 		for q in agents: q.n.queue_free()
 		agents.clear(); return
-	var nb := [0, 1, 2, 3, 4, 5][etoiles] as int; if flics.size() < nb: _arriver()
+	var nb := [0, 1, 2, 3, 4, 5][etoiles] as int; if flics.filter(func(f): return f.get("hs", 0) < 2).size() < nb and flics.size() < 9: _arriver()
 	vus = false; var oeil := moi + Vector3.UP * 1.3; var porte := 58.0 * (0.75 if v.nuit > 0.7 and not (auto and auto.phares) else 1.0)
 	for f in flics:
+		if f.get("hs", 0) >= 2: f.a.vit = Vector2.ZERO; continue   # plus personne dans cette voiture
 		var a: Auto = f.a; var e := dist(a.position); var voit := e < porte and _voit(a.position + Vector3.UP * 1.5, oeil); if voit: vus = true; der = moi
 		var but := der if voit and e < 48 else _chemin(a, der); var vm := 30.0 + etoiles * 2.0
-		if voit and not auto and e < 13: vm = 0.0
+		if voit and not auto and e < (24.0 if arme else 13.0): vm = 0.0
 		elif voit and auto and e < 12: vm = maxf(8.0, auto.vit.length() + 4.0)
 		_conduire_flic(f, dt, but, vm)
-		if voit and e < 17 and (not auto or auto.vit.length() < 2.0) and f.agents < 2 and agents.size() < 6: _descendre(f)
+		if voit and e < (30.0 if arme else 17.0) and (not auto or auto.vit.length() < 2.0) and f.agents < 2 and agents.size() < 6: _descendre(f)
 		if e > 210: f.perdu += dt
 		else: f.perdu = 0.0
 		if f.perdu > 4.0: _placer(f)
@@ -173,7 +186,7 @@ func _police(dt: float) -> void:
 	if vus: cache = 0.0
 	else: cache += dt
 	if cache > temps_fuite(): var n := etoiles; calmer(); evt.emit("perdu", n); return
-	var tient := agents.any(func(q): return dist(q.n.position) < 2.0) and (not auto or auto.vit.length() < 2.5); prise = clampf(prise + (dt / 1.7 if tient else -dt * 0.6), 0, 1); if prise >= 1.0: prise = 0.0; evt.emit("arrete", etoiles)
+	var tient := agents.any(func(q): return dist(q.n.position) < 2.0) and not arme and (not auto or auto.vit.length() < 2.5); prise = clampf(prise + (dt / 1.7 if tient else -dt * 0.6), 0, 1); if prise >= 1.0: prise = 0.0; evt.emit("arrete", etoiles)
 func _arriver() -> void:
 	var a := Auto.new("police"); add_child(a); a.lisse = 1.25; var f := {"a": a, "bloc": 0.0, "rec": 0.0, "perdu": 0.0, "agents": 0}; flics.append(f); _placer(f); evt.emit("sirene", a.position)
 func _placer(f: Dictionary) -> void:   # au bout d'une rue, hors de vue
@@ -207,12 +220,17 @@ func _conduire_flic(f: Dictionary, dt: float, but: Vector3, vm: float) -> void:
 	a.volant = clampf(ec * 2.2, -1, 1); a.gaz = clampf((veut - s) * 0.5, 0, 1); a.frein = clampf((s - veut) * 0.25, 0, 1) if s > veut + 1.0 else 0.0; if vm <= 0.1: a.frein = 1.0 if s > 0.4 else 0.0; a.gaz = 0.0
 	a.eclairer(v.nuit > 0.4); a.conduire(dt); f.bloc = f.bloc + dt if s < 0.8 and vm > 3 else 0.0; if f.bloc > 1.1: f.bloc = 0.0; f.rec = 1.1
 func _descendre(f: Dictionary) -> void:
-	f.agents += 1; var n := Perso.new(["Police_Male_02", "Police_Female_01", "Police_Male_07"][g.randi() % 3]); n.equiper(null); add_child(n); var a: Auto = f.a; var p := a.position + Basis(Vector3.UP, a.cap) * Vector3(1.5 * (1 if f.agents == 1 else -1), 0, 0.4); n.position = p; agents.append({"n": n, "yaw": a.cap, "f": f, "bloc": 0.0, "der": p, "sens": 1.0})
+	f.agents += 1; var n := Perso.new(["Police_Male_02", "Police_Female_01", "Police_Male_07"][g.randi() % 3]); n.equiper(null); add_child(n); var a: Auto = f.a; var p := a.position + Basis(Vector3.UP, a.cap) * Vector3(1.5 * (1 if f.agents == 1 else -1), 0, 0.4); n.position = p; n.armer(decor, "xd"); agents.append({"n": n, "yaw": a.cap, "f": f, "bloc": 0.0, "der": p, "sens": 1.0})
 func _courir(q: Dictionary, dt: float) -> void:
 	var n: Perso = q.n; var p := n.position; var e := dist(p)
 	if e > 75 or auto and auto.vit.length() > 6.0 and e > 9: q.f.agents = maxi(0, q.f.agents - 1); n.queue_free(); agents.erase(q); return
 	var but := moi if vus else der; var d := Vector3(but.x - p.x, 0, but.z - p.z); var l := d.length(); var veut := atan2(d.x, d.z)
 	var vm := 0.0 if l < 1.3 else (5.0 if l > 3 else 3.6); q.bloc -= dt
+	# face à une arme, ou à quelqu'un de très recherché qui court : ils gardent leurs distances et tirent. Immobile et désarmé, on se fait seulement arrêter.
+	var an := ""; q.cd = q.get("cd", g.randf_range(0.7, 1.4));
+	if vus and not auto and (arme or etoiles >= 4 and allure > 1.0) and e < 32.0 and _voit(p + Vector3.UP * 1.5, moi + Vector3.UP * 1.2):
+		an = "aim"; q.cd -= dt; if e < 13.0 or q.cd < 0.45: vm = 0.0
+		if q.cd <= 0: q.cd = g.randf_range(0.9, 1.9); evt.emit("tir", {"n": n, "ok": g.randf() < clampf(0.66 - e * 0.013 - allure * 0.05, 0.10, 0.6)})
 	if vm > 0:   # contourner : le premier passage libre, d'abord du côté déjà choisi
 		var E := get_world_3d().direct_space_state; var libre_ := false; var c := p + Vector3.UP * 0.7
 		for k in ([0.0, 0.6, 1.2, 1.75, 2.3, -0.6, -1.2, -1.75] if q.bloc <= 0 else [0.9, 0.45, 1.35, 1.8, 2.3]):
@@ -222,4 +240,48 @@ func _courir(q: Dictionary, dt: float) -> void:
 			veut = h; libre_ = true; break
 		q.yaw = lerp_angle(q.yaw, veut, 1 - exp(-dt * 12)); if libre_: p += Vector3(sin(veut), 0, cos(veut)) * vm * dt
 	else: q.yaw = lerp_angle(q.yaw, veut, 1 - exp(-dt * 7))
-	n.vivre({"x": p.x, "y": lerpf(p.y, Ville.sol(p.x, p.z), 0.3), "z": p.z, "yaw": q.yaw, "an": "", "mv": vm}, dt, false)
+	n.vivre({"x": p.x, "y": lerpf(p.y, Ville.sol(p.x, p.z), 0.3), "z": p.z, "yaw": q.yaw, "an": an, "mv": vm, "arme": "xd", "pit": 0.0}, dt, false)
+
+# ───── les balles du joueur
+## le long d'un tir : la première chose touchée. {t: distance, n: normale du mur, qui: passant ou agent, tete, tole: une voiture}
+func tirer(o: Vector3, d: Vector3, dmg: float) -> Dictionary:
+	var r := {"t": 160.0, "n": Vector3.ZERO, "qui": null, "tete": false, "tole": false}; var m := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(o, o + d * 160.0, 17))
+	if not m.is_empty(): r.t = o.distance_to(m.position); r.n = m.normal; r.tole = m.collider is Auto
+	elif d.y < -0.001: var y := Ville.sol(o.x, o.z); var t0 := (y - o.y) / d.y; if t0 < r.t: r.t = t0; r.n = Vector3.UP
+	for q in agents + gens:
+		if q.get("terre", 0.0) > 0: continue
+		var p: Vector3 = q.n.position; var a := _sphere(o, d, p + Vector3.UP * 1.63, 0.17); var b := _corps(o, d, p); var k := a if a < b else b
+		if k < r.t: r.t = k; r.qui = q; r.tete = a <= b; r.n = Vector3.ZERO; r.tole = false
+	if r.qui: _blesser(r.qui, dmg * (2.6 if r.tete else 1.0) * (1.0 if r.t < 40 else 0.8))
+	elif r.tole:
+		var a: Auto = m.collider; a.etat = maxf(0.0, a.etat - dmg / 1100.0); for c in circ: if c.a == a: c.peur = 9.0
+		if a.modele == "police": chercher(3)
+	return r
+static func _sphere(o: Vector3, d: Vector3, c: Vector3, ray: float) -> float:
+	var l := c - o; var t0 := l.dot(d); if t0 < 0: return 1e9
+	var e := l.length_squared() - t0 * t0; return 1e9 if e > ray * ray else t0 - sqrt(ray * ray - e)
+static func _corps(o: Vector3, d: Vector3, p: Vector3) -> float:   # un cylindre debout, des chevilles aux épaules
+	var a := d.x * d.x + d.z * d.z; if a < 1e-6: return 1e9
+	var x := o.x - p.x; var z := o.z - p.z; var b := x * d.x + z * d.z; var q := b * b - a * (x * x + z * z - 0.0784); if q < 0: return 1e9
+	var k := (-b - sqrt(q)) / a; var y := o.y + d.y * k - p.y; return k if k > 0 and y > 0.1 and y < 1.5 else 1e9
+func _blesser(q: Dictionary, x: float) -> void:
+	q.pv = q.get("pv", 100.0) - x; var flic := agents.has(q)
+	if q.pv > 0:
+		if flic: q.cd = maxf(q.get("cd", 1.0), 0.8); chercher(3)
+		else: q.fuit = 14.0; q.mains = 0.0; chercher(2)
+		return
+	tues += 1; evt.emit("atterre", {"p": q.n.position, "flic": flic})
+	if flic: agents.erase(q); tombes.append(q); q.f.hs = q.f.get("hs", 0) + 1; chercher(5 if tues > 3 else 4)
+	else: q.terre = 200.0; q.mains = 0.0; chercher(3 if tues < 3 else 4)
+## la rue réagit à un coup de feu ; bruit : 0 silencieux, 3 très fort
+func coup_de_feu(p: Vector3, bruit: int) -> void:
+	effrayer(p, [9.0, 45.0, 60.0, 75.0][clampi(bruit, 0, 3)]); for c in circ: if c.a.position.distance_to(p) < 40 and bruit > 0: c.peur = 8.0
+	if bruit > 0 and etoiles < 2 and (temoin(p, 55.0) or patrouille(p, 90.0) or g.randf() < 0.18): chercher(2)
+	elif bruit > 0 and etoiles: der = moi; cache = minf(cache, 2.0)
+## une voiture de police qui passe dans le coin, et qui voit
+func patrouille(p: Vector3, r: float) -> bool: return circ.any(func(c): return c.a.modele == "police" and c.a.position.distance_to(p) < r and _voit(c.a.position + Vector3.UP * 1.5, p + Vector3.UP * 1.3))
+## le passant au bout du canon
+func vise_par(o: Vector3, d: Vector3, r := 6.0) -> Dictionary:
+	var b := {}; var m := r
+	for q in gens: if q.terre <= 0: var c: Vector3 = q.n.position + Vector3.UP * 1.2; var l := (c - o).dot(d); if l > 0.3 and l < m + 3.0 and moi.distance_to(q.n.position) < m and (o + d * l).distance_to(c) < 0.65: m = moi.distance_to(q.n.position); b = q
+	return b

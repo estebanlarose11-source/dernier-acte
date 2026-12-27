@@ -42,13 +42,13 @@ func carte(h: String, n: String, s: String) -> void: carton = {"h": h, "n": n, "
 ## le panneau du bas : il se montre quelques secondes, puis s'en va
 func conseil(x: String, d := 8.0) -> void: pan = {"titre": "CONSEIL", "mode": "", "x": x, "t": d, "d": d}
 func activite(d := 9.0) -> void:
-	var o := jv.objectif(); pan = {"titre": "ACTIVITÉ", "mode": o[0], "x": o[1], "t": d, "d": d, "touches": true}; _obj = o[1]; _calme = 0.0
+	var o = jv.objectif(); pan = {"titre": "ACTIVITÉ", "mode": o[0], "x": o[1], "t": d, "d": d, "touches": true}; _obj = o[1]; _calme = 0.0
 func _process(dt: float) -> void:
 	t += dt; secousse = maxf(0, secousse - dt * 2); etoile = maxf(0, etoile - dt); carton.t = maxf(0, carton.t - dt); pan.t = maxf(0, pan.t - dt); for i in infos: i.l -= dt
-	infos = infos.filter(func(i): return i.l > 0); var m := jv.etat != "menu" and affiche; visible = m; mini.visible = m and jv.piece == null; queue_redraw(); if not m or jv.etat == "noir": return
+	infos = infos.filter(func(i): return i.l > 0); var m = jv.etat != "menu" and affiche; visible = m; mini.visible = m and jv.piece == null; queue_redraw(); if not m or jv.etat == "noir": return
 	# un nouvel objectif, ou une minute et demie de silence : le panneau revient
 	_to -= dt; _calme += dt; if _to <= 0 and pan.t <= 0: _to = 1.5; if jv.objectif()[1] != _obj or _calme > 90.0: activite()
-	var e := jv.vie.etoiles if jv.piece == null else 0; var u := 0.0 if e == 0 else (1.0 if e <= 2 or fposmod(t * 2.6, 1.0) < 0.5 else 2.0); mini.teinter(int(u))
+	var e = jv.vie.etoiles if jv.piece == null else 0; var u := 0.0 if e == 0 else (1.0 if e <= 2 or fposmod(t * 2.6, 1.0) < 0.5 else 2.0); mini.teinter(int(u))
 func _tx(f: Font, x: float, y: float, s: String, z: int, c := Hud.IVOIRE, al := 0, w := -1.0) -> float:
 	var l := f.get_string_size(s, 0, -1, z).x; if w > 0 and l > w: z = int(z * w / l); l = w
 	var p := Vector2(x - (l / 2 if al == 1 else (l if al == 2 else 0.0)), y); draw_string_outline(f, p, s, 0, -1, z, 6, Color(0, 0, 0, 0.5 * c.a)); draw_string(f, p, s, 0, -1, z, c); return l
@@ -58,11 +58,11 @@ func _boite(x: float, y: float, w: float, h: float, a := 1.0) -> void:
 func _icone(n: String, x: float, y: float, z: float, c: Color) -> void: draw_texture_rect(icone(n), Rect2(x, y, z, z), false, c)
 func _draw() -> void:
 	if not affiche: return
-	var W := size.x; var H := size.y; var T1 := Hud.T1; var T2 := Hud.T2; var T3 := Hud.T3; var V := jv.V; var y := 0.0
+	var W := size.x; var H := size.y; var T1 := Hud.T1; var T2 := Hud.T2; var T3 := Hud.T3; var V = jv.V; var y := 0.0
 	_argent(W); if jv.piece == null: _radar(H)
 	elif not jv.detenu: _jauges(44, H - 148)
 	if V.prison: _prison(W, H)
-	elif jv.piece == null: _arme(W, H)
+	elif jv.piece == null: _arme(W, H); _mire(W, H)
 	if jv.piece is Maison:
 		_tx(T2, W / 2, 62, "Bruit", 20, Hud.IVOIRE, 1); _barre(W / 2 - 150, 74, 300, 9, jv.bruit / 60.0, Hud.ROUGE if jv.bruit > 42 else Hud.OR)
 		if jv.alerte > 0: _tx(T1, W / 2, 142, "%d s" % ceili(jv.alerte), 50, Hud.ROUGE.lightened(0.2), 1); _tx(T3, W / 2, 168, "avant l’appel à la police" if jv.reveil else "avant l’alarme", 20, Hud.IVOIRE, 1)
@@ -82,14 +82,14 @@ func _draw() -> void:
 
 # ───── en haut à droite : l'argent, la marchandise, le quartier
 func _argent(W: float) -> void:
-	var V := jv.V; var x := W - 38.0; var a := Campagne.gros(V.prison.argent if V.prison else Campagne.C.argent); var b := Campagne.gros(V.propre); var la := maxf(Hud.T2.get_string_size(a, 0, -1, 38).x, 74); var lb := maxf(Hud.T2.get_string_size(b, 0, -1, 38).x, 88); var w := la + lb + 206; var y := 34.0
+	var V = jv.V; var x := W - 38.0; var a := Campagne.gros(V.prison.argent if V.prison else Campagne.C.argent); var b := Campagne.gros(V.propre); var la := maxf(Hud.T2.get_string_size(a, 0, -1, 38).x, 74); var lb := maxf(Hud.T2.get_string_size(b, 0, -1, 38).x, 88); var w := la + lb + 206; var y := 34.0
 	if V.prison: w = la + 120
 	_boite(x - w, y, w, 104); _icone("billets", x - w + 18, y + 22, 58, Color("b9b26a")); _tx(Hud.T2, x - w + 88, y + 52, a, 38, SALE.lightened(0.12)); _tx(Hud.T3, x - w + 88, y + 82, "en prison" if V.prison else "(sale)", 22, SALE.lightened(0.12))
 	if not V.prison: _icone("banque", x - lb - 86, y + 24, 54, VERT); _tx(Hud.T2, x - lb - 20, y + 52, b, 38, VERT.lightened(0.1)); _tx(Hud.T3, x - lb - 20, y + 82, "(blanchi)", 22, VERT.lightened(0.1))
 	y += 112; var L := []
 	if not V.prison:
 		for d in V.sac: L.append(["sac", "%s : %d %s" % [Empire.DROGUES[d].n, int(V.sac[d].g), Empire.DROGUES[d].u], Color(Empire.DROGUES[d].coul).lightened(0.3)])
-		var po := jv.poids(); if po > 0 or jv.piece is Maison: L.append(["sac", "Butin : %.1f / %d kg" % [po, int(jv.sac_max())], Hud.ROUGE.lightened(0.3) if po > jv.sac_max() - 0.5 else Hud.IVOIRE])
+		var po = jv.poids(); if po > 0 or jv.piece is Maison: L.append(["sac", "Butin : %.1f / %d kg" % [po, int(jv.sac_max())], Hud.ROUGE.lightened(0.3) if po > jv.sac_max() - 0.5 else Hud.IVOIRE])
 	var titre: String = "%s, %s" % [Empire.jour_nom().capitalize(), jv.heure_txt()]
 	for q in L: var l := Hud.T2.get_string_size(q[1], 0, -1, 23).x + 62; _boite(x - l, y, l, 38); _icone(q[0], x - l + 12, y + 7, 24, q[2]); _tx(Hud.T2, x - 14, y + 27, q[1], 23, Hud.IVOIRE, 2); y += 46
 	if jv.piece == null: titre = jv.ville.quartier(jv.ici().x, jv.ici().z).to_upper() + "  ·  " + jv.heure_txt()
@@ -100,7 +100,7 @@ func _argent(W: float) -> void:
 
 # ───── en bas à gauche : le radar, sa légende et les jauges
 func _radar(H: float) -> void:
-	var c := Vector2(192, H - 189); var e := jv.vie.etoiles; var clig := fposmod(t * 2.6, 1.0) < 0.5; var h := Color("2f7fd0") if e == 0 else (Color("ff2a1e") if e <= 2 or clig else Color("2a5cff")); var f := 0.30 if e == 0 else 0.75
+	var c := Vector2(192, H - 189); var e = jv.vie.etoiles; var clig := fposmod(t * 2.6, 1.0) < 0.5; var h := Color("2f7fd0") if e == 0 else (Color("ff2a1e") if e <= 2 or clig else Color("2a5cff")); var f := 0.30 if e == 0 else 0.75
 	for i in 9: draw_arc(c, R + 4 + i * 2.6, 0, TAU, 72, Color(h, f * (1.0 - i / 9.0) * 0.55), 3.2, true)
 	draw_arc(c, R, 0, TAU, 96, h.lerp(Color("8fc6ee"), 0.35), 3.0, true)
 	for i in 72: var a := i * TAU / 72; var d := Vector2(sin(a), -cos(a)); draw_line(c + d * (R - (12 if i % 9 == 0 else 6)), c + d * (R - 2), Color(0.8, 0.9, 1.0, 0.75 if i % 9 == 0 else 0.35), 2.0 if i % 9 == 0 else 1.0)
@@ -114,9 +114,18 @@ func _radar(H: float) -> void:
 func _jauges(x: float, y: float) -> void:
 	_boite(x, y, 270, 108); var k := 0; for q in [["coeur", jv.V.sante / 100.0, SALE], ["gilet", jv.V.get("gilet", 0.0) / 100.0, Color("4f7fd0")], ["course", jv.j.souffle, Color("f0b040")]]:
 		var yy := y + 14 + k * 30; k += 1; _icone(q[0], x + 44, yy, 22, q[2]); draw_rect(Rect2(x + 78, yy + 5, 116, 12), Color(0.25, 0.32, 0.40, 0.6)); draw_rect(Rect2(x + 78, yy + 5, 116 * clampf(q[1], 0, 1), 12), q[2]); _tx(Hud.T3, x + 204, yy + 18, "%d %%" % roundi(q[1] * 100), 20)
+## le viseur, et la croix quand ça touche
+func _mire(W: float, H: float) -> void:
+	var A = jv.armes; if not A.sortie or jv.etat != "pied": return
+	var c := Vector2(W, H) / 2
+	if A.jr.lunette():
+		var r := H * 0.46; draw_rect(Rect2(0, 0, c.x - r, H), Color.BLACK); draw_rect(Rect2(c.x + r, 0, W, H), Color.BLACK); draw_arc(c, r * 1.22, 0, TAU, 96, Color.BLACK, r * 0.46, true); draw_line(c - Vector2(r, 0), c + Vector2(r, 0), Color(0, 0, 0, 0.9), 1.6); draw_line(c - Vector2(0, r), c + Vector2(0, r), Color(0, 0, 0, 0.9), 1.6)
+	elif not A.jr.vise or jv.j.tiers:
+		var e: float = (9 + A.chiffres().spr * 420) * (0.55 if A.jr.vise else 1.0) + jv.j.mv * 2.5 + A.jr.kick * 16; for q in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]: draw_line(c + q * e, c + q * (e + 9), Color(0, 0, 0, 0.5), 4); draw_line(c + q * e, c + q * (e + 9), Color(1, 1, 1, 0.9), 2)
+	if A.touche_ > 0: var cc := Color(1, 0.3, 0.2, A.touche_) if A.tete else Color(1, 1, 1, A.touche_); for q: Vector2 in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]: draw_line(c + q * 9, c + q * 18, cc, 3)
 # ───── en bas à droite : ce qu'on a en poche, et le compteur
 func _arme(W: float, H: float) -> void:
-	var C: Dictionary = Campagne.C; var au := jv.auto; var x := W - (460.0 if au else 312.0); var y := H - 152.0; _boite(x, y, 268, 112); _icone("arme", x + 20, y + 10, 70, Color("d5dbe0")); var n: String = Donnees.ARMES[C.poche].n; _tx(Hud.T2, x + 104, y + 44, n, 25, Hud.IVOIRE, 0, 150); _tx(Hud.T3, x + 104, y + 68, "rangée", 19, Color(1, 1, 1, 0.55)); var i := 0
+	var C: Dictionary = Campagne.C; var au = jv.auto; var x := W - (460.0 if au else 312.0); var y := H - 152.0; _boite(x, y, 268, 112); _icone("arme", x + 20, y + 10, 70, Color("d5dbe0")); var n: String = Donnees.ARMES[jv.armes.arme() if jv.armes.sortie else C.poche].n; _tx(Hud.T2, x + 104, y + 44, n, 25, Hud.IVOIRE, 0, 150); _tx(Hud.T3, x + 104, y + 70, ("%d / %d" % jv.armes.reste() if jv.armes.jr == null or jv.armes.jr.recharge <= 0 else "recharge…") if jv.armes.sortie else "rangée · touche 1", 24 if jv.armes.sortie else 18, Hud.IVOIRE if jv.armes.sortie else Color(1, 1, 1, 0.55)); var i := 0
 	for q in [["fumi", C.conso.fumigene], ["crochet", Campagne.niv("crochets")], ["onde", C.conso.brouilleur]]: _icone(q[0], x + 104 + i * 52, y + 78, 22, Color(1, 1, 1, 0.8 if q[1] else 0.3)); _tx(Hud.T2, x + 128 + i * 52, y + 97, str(int(q[1])), 19, Color(1, 1, 1, 0.8 if q[1] else 0.35)); i += 1
 	if au == null: return
 	var c := Vector2(W - 122, H - 118); draw_style_box(_st.rond, Rect2(c - Vector2(86, 86), Vector2(172, 172))); var a0 := PI * 0.75; var vm: float = Auto.CAT[au.modele][2]; var k := clampf(au.kmh() / vm, 0, 1)
