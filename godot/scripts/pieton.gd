@@ -25,9 +25,14 @@ var charge := 1.0           # vitesse quand le sac est plein
 var haut := 1.62
 var souffle := 1.0          # l’endurance : courir la vide, marcher la remplit
 var _creve := false
+var _tete := false
 var _pas := 0.0
 var _mod := ""
+var garde := 0.0            # les poings restent levés un moment après un coup
+var _coup := 0.0
+var _main := 0
 signal pied(court: bool)
+func boxer(m: int) -> void: garde = 2.6; _coup = 0.36; _main = m
 
 func _init() -> void:
 	collision_layer = 32; collision_mask = 17; motion_mode = MOTION_MODE_FLOATING; var c := CollisionShape3D.new(); var s := CylinderShape3D.new(); s.radius = 0.3; s.height = 1.2; c.shape = s; c.position.y = 1.05; add_child(c)
@@ -49,14 +54,17 @@ func bouger(dt: float) -> void:
 	if s < y - 0.7: vy += 12.0 * dt; y = maxf(s, y - vy * dt)
 	else: vy = 0; y += (s - y) * minf(1, dt * 16)
 	position.y = y; mv = Vector2(velocity.x, velocity.z).length(); _pas += mv * dt; if _pas > (2.2 if court else 1.5): _pas = 0; if not bas: pied.emit(court)
-	if not tiers or an != "" or joue: cap = lerp_angle(cap, lacet, 1 - exp(-dt * 14))
+	if not tiers or an != "" or joue or garde > 0: cap = lerp_angle(cap, lacet, 1 - exp(-dt * 14))
 	elif mv > 0.35: cap = lerp_angle(cap, atan2(velocity.x, velocity.z), 1 - exp(-dt * 12))
 func image(dt: float) -> void:
 	var a := "lie" if terre > 0 else (an if an else ("crouch" if bas and mv < 0.2 else "idle"))
+	garde = maxf(0, garde - dt); _coup = maxf(0, _coup - dt); var boxe := garde > 0 and terre <= 0 and an == "" and arme == ""; if boxe: a = "boxe"
 	if corps:
-		corps.visible = tiers; if arme: corps.armer(decor, arme)
+		corps.visible = tiers or boxe; if boxe or _tete: _tete = boxe and not tiers; corps.sq.set_bone_pose_scale(corps.os.Head, Vector3.ONE * (0.01 if _tete else 1.0))
+		if arme: corps.armer(decor, arme)
 		if joue and arme and terre <= 0 and an == "" and not (bas and mv < 0.2): a = "aim"
-		if tiers: corps.vivre({"x": position.x, "y": y, "z": position.z, "yaw": cap, "an": a, "mv": mv, "arme": arme, "pit": pitch}, dt, false)
+		var av := Vector3.ZERO if tiers else avant() * -0.10   # par les yeux : le corps un peu en arrière, sans tête, on voit ses poings
+		if corps.visible: corps.vivre({"x": position.x + av.x, "y": y + (0.0 if tiers else 0.02), "z": position.z + av.z, "yaw": cap, "an": a, "mv": mv, "arme": arme, "pit": pitch, "coup": 1.0 - absf(_coup / 0.36 * 2.0 - 1.0) if _coup > 0 else 0.0, "main": _main}, dt, false)
 	haut += ((0.4 if terre > 0 else (1.15 if bas else 1.62)) - haut) * minf(1, dt * 9); var o := position + Vector3(0, haut, 0); var b := Basis(Vector3.UP, lacet + PI) * Basis(Vector3.RIGHT, pitch)
 	if tiers:
 		var e := o + b * Vector3(0.42, 0.18, 0); var z := e + b * Vector3(0, 0.05, recul); var q := PhysicsRayQueryParameters3D.create(o, z, 17); var m := get_world_3d().direct_space_state.intersect_ray(q) if is_inside_tree() else {}; o = z if m.is_empty() else o.lerp(m.position, 0.9)

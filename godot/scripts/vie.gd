@@ -2,7 +2,8 @@ class_name Vie extends Node3D
 ## La rue : circulation, voitures garées, passants, et la police quand elle te cherche. Tout vit autour du joueur et disparaît au loin.
 signal evt(n: String, d: Variant)      # "renverse", "repere", "perdu", "arrete", "sirene", "tir", "atterre"
 const VOIE := 1.95                     # écart à l'axe de la rue, à droite
-const GENS := ["Female_Adult_01", "Male_Adult_05", "Female_Adult_04", "Male_Adult_13", "Business_Male_02", "Female_Adult_08", "Male_Adult_01", "Business_Female_03", "Female_Adult_11", "Male_Adult_18", "Male_Adult_08", "Female_Adult_15"]
+const GENS := ["Female_Adult_01", "Male_Adult_05", "Female_Adult_04", "Male_Adult_13", "Business_Male_02", "Female_Adult_08", "Male_Adult_01", "Business_Female_03", "Female_Adult_11", "Male_Adult_18", "Male_Adult_08", "Female_Adult_15",
+	"Male_Adult_02", "Female_Adult_02", "Male_Adult_10", "Female_Adult_05", "Male_Adult_14", "Business_Female_01", "Male_Adult_20", "Female_Adult_09", "Business_Male_05", "Construction_Male_04", "Sports_Male_02", "Delivery_Male_01", "Sports_Female_02", "Medical_Female_02"]
 var v: Ville
 var moi := Vector3.ZERO                # où est le joueur
 var auto: Auto                         # la voiture qu'il conduit, ou null
@@ -19,6 +20,7 @@ var prise := 0.0                       # 0 à 1 : l'arrestation en cours
 var der := Vector3.ZERO                # dernier endroit où elle t'a vu
 var arme := false                      # le joueur a une arme à la main
 var allure := 0.0                      # à quelle vitesse il bouge
+var bagarre: Bagarre                   # ceux avec qui il se passe quelque chose
 var gardes: Array = []                 # convoyeurs du fourgon (tenus par Fourgon)
 var obst: Array = []                   # voitures arrêtées par le joueur, à contourner ou à attendre
 var tombes: Array = []                 # agents à terre
@@ -59,8 +61,8 @@ func _peupler() -> void:
 		for q in gens: q.n.queue_free()
 		circ.clear(); gens.clear(); return
 	if circ.size() < _nb([9, 14, 18]): _naitre(g.randf_range(95, 190) if circ.size() > 5 else g.randf_range(45, 170))
-	var j := _nb([7, 12, 16]); if v.heure > 22.5 or v.heure < 6.5: j = j / 2
-	for i in 2: if gens.size() < j: _passant()
+	var j := _nb([30, 44, 60]); if v.heure > 22.5 or v.heure < 6.5: j = int(j * 0.7)
+	for i in (6 if t > 3 else 60): if gens.size() < j: _passant()
 	if chaud >= 0.45 and etoiles == 0 and gens.filter(func(q): return q.has("ronde")).size() < (4 if chaud > 0.75 else 2): _ronde()
 func _naitre(loin: float) -> void:
 	var a := g.randf() * TAU; var p := moi + Vector3(sin(a), 0, cos(a)) * loin; var n := pres(p); var D := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)].filter(func(d): return libre(n, d)); if D.is_empty(): return
@@ -122,19 +124,34 @@ func _garer() -> void:
 func autos() -> Array: return garees.values().filter(func(a): return is_instance_valid(a)) + circ.map(func(c): return c.a)
 
 # ───── passants : ils font le tour de leur pâté de maisons
+func _quelqu_un() -> Perso:
+	var n: Perso = _pool.pop_at(g.randi() % _pool.size()) if _pool.size() > 8 else null
+	if not n: var m: String = GENS[g.randi() % GENS.size()]; n = Perso.new(m); n.set_meta("mod", m); n.variante = g.randi() % 3; n.equiper(null); add_child(n)
+	return n
+## certains ne marchent pas : ils téléphonent, attendent, ou discutent à deux ou trois
+func _pose(q: Dictionary) -> void:
+	var p: Vector3 = q.n.position; var x := g.randf(); var c := g.randf() * TAU; q.pose_yaw = c; q.yaw = c
+	if x < 0.35: q.pose = "phone"; return
+	if x < 0.5: q.pose = "idle"; return
+	q.pose = "talk"
+	for i in (1 if g.randf() < 0.65 else 2):
+		var a := c + (0.0 if i == 0 else 0.9); var z := p + Vector3(sin(a), 0, cos(a)) * 1.05; if not _voit(p + Vector3.UP, z + Vector3.UP): continue
+		var n := _quelqu_un(); n.visible = true; n.position = Vector3(z.x, Ville.sol(z.x, z.z), z.z); var r := q.duplicate(); r.n = n; r.id = g.randi(); r.mod = n.get_meta("mod"); r.pose = "ecoute" if i == 0 else "idle"; r.pose_yaw = a + PI; r.yaw = a + PI; gens.append(r)
 func _coin(b: Vector2i, k: int) -> Vector3: var c := Ville.centre(b.x, b.y); return c + Vector3([1, 1, -1, -1][k % 4] * 34.4, 0.13, [1, -1, -1, 1][k % 4] * 23.3)
 func _passant() -> void:
 	var b := Vector2i(Ville.col(moi.x) + g.randi_range(-1, 1), Ville.rang(moi.z) + g.randi_range(-1, 1)); if b.x < 0 or b.y < 0 or b.x >= Ville.NX or b.y >= Ville.NZ or b.y == Ville.RIV: return
-	var k := g.randi() % 4; var s := 1 if g.randf() < 0.5 else -1; var p := _coin(b, k).lerp(_coin(b, k + s + 4), g.randf()); var e := dist(p); if e < (28.0 if t > 3 else 5.0) or e > 90: return
-	var n: Perso = _pool.pop_back() if _pool.size() > 5 else null
-	if not n: n = Perso.new(GENS[g.randi() % GENS.size()]); n.equiper(null); add_child(n)
-	n.visible = true; n.position = p; gens.append({"n": n, "b": b, "k": (k + s + 4) % 4, "s": s, "v": g.randf_range(1.05, 1.5), "terre": 0.0, "fuit": 0.0, "yaw": 0.0, "dec": g.randf_range(-0.6, 0.6), "tel": g.randf() < 0.0, "id": g.randi()})
+	var k := g.randi() % 4; var s := 1 if g.randf() < 0.5 else -1; var p := _coin(b, k).lerp(_coin(b, k + s + 4), g.randf()); var e := dist(p); if e < (26.0 if t > 3 else 4.0) or e > (62.0 if g.randf() < 0.75 else 90.0): return   # surtout là où le joueur les voit
+	if gens.any(func(q): return q.n.position.distance_to(p) < 1.6): return
+	if g.randf() < 0.8 and not _voit(p + Vector3.UP * 1.6, moi + Vector3.UP * 1.6): return   # quatre sur cinq dans une rue que le joueur a sous les yeux
+	var n := _quelqu_un()
+	n.visible = true; n.position = p; gens.append({"n": n, "b": b, "k": (k + s + 4) % 4, "s": s, "v": g.randf_range(1.05, 1.5), "terre": 0.0, "fuit": 0.0, "yaw": 0.0, "dec": g.randf_range(-0.6, 0.6), "id": g.randi(), "mod": n.get_meta("mod")})
+	if g.randf() < 0.2: _pose(gens[-1])
 ## deux agents à pied, dans un quartier chaud
 func _ronde() -> void:
 	var a := gens.size(); _passant(); if gens.size() == a: return
 	var q: Dictionary = gens[-1]; var p: Vector3 = q.n.position; _ranger(q)
 	for i in 2:
-		var n := Perso.new(["Police_Male_02", "Police_Female_01"][i]); n.equiper(null); add_child(n); n.position = p + Vector3(0.45 - i * 0.9, 0, 0.45 - i * 0.9); var r := q.duplicate(); r.n = n; r.v = 1.25; r.dec = 0.45 - i * 0.9; r.ronde = true; r.mains = 0.0; r.id = g.randi(); gens.append(r)
+		var n := Perso.new(["Police_Male_02", "Police_Female_01"][i]); n.equiper(null); add_child(n); n.position = p + Vector3(0.45 - i * 0.9, 0, 0.45 - i * 0.9); var r := q.duplicate(); r.n = n; r.v = 1.25; r.dec = 0.45 - i * 0.9; r.ronde = true; r.erase("pose"); r.mains = 0.0; r.id = g.randi(); gens.append(r)
 var controle := {}                     # {q, t} : un agent te demande de t'arrêter
 func _surveiller(q: Dictionary, dt: float) -> bool:   # vrai : il s'occupe du joueur
 	if etoiles or not porte or auto or q.has("vu"): return false
@@ -151,7 +168,8 @@ func _surveiller(q: Dictionary, dt: float) -> bool:   # vrai : il s'occupe du jo
 	return true
 func _ranger(q: Dictionary) -> void:
 	if q.has("ronde"): gens.erase(q); q.n.queue_free(); return
-	gens.erase(q); q.n.chute = 0.0; q.n.visible = false; _pool.append(q.n)
+	gens.erase(q); var bu = q.n.get_node_or_null("bulle"); if bu: bu.visible = false
+	q.n.chute = 0.0; q.n.visible = false; _pool.append(q.n)
 func _marcher(q: Dictionary, dt: float) -> void:
 	var n: Perso = q.n; var e := dist(n.position); if e > 105: _ranger(q); return
 	var p := n.position
@@ -159,11 +177,13 @@ func _marcher(q: Dictionary, dt: float) -> void:
 		if etoiles: _renfort(q); return
 		if _surveiller(q, dt): return
 		q.fuit = 0.0
+	if q.terre <= 0 and q.get("mains", 0.0) <= 0 and bagarre and bagarre.vivre(q, dt): return
 	if q.get("mains", 0.0) > 0:   # braqué : il ne bouge plus, les mains en l'air
 		q.mains -= dt; var ve := atan2(moi.x - p.x, moi.z - p.z); q.yaw = lerp_angle(q.yaw, ve, 1 - exp(-dt * 8)); n.vivre({"x": p.x, "y": Ville.sol(p.x, p.z), "z": p.z, "yaw": q.yaw, "an": "panic", "mv": 0.0}, dt, false); if q.mains <= 0: q.fuit = 14.0
 		return
 	if q.terre > 0:
-		q.terre -= dt; n.vivre({"x": p.x, "y": Ville.sol(p.x, p.z), "z": p.z, "yaw": q.yaw, "an": "lie", "mv": 0.0}, dt, false); if q.terre <= 0: q.fuit = 12.0
+		q.terre -= dt; if q.terre <= 0: q.erase("sonne")
+		n.vivre({"x": p.x, "y": Ville.sol(p.x, p.z), "z": p.z, "yaw": q.yaw, "an": "lie", "mv": 0.0}, dt, false); if q.terre <= 0: q.fuit = 12.0
 		return
 	var but := _coin(q.b, q.k) + Vector3(q.dec, 0, q.dec); var vm: float = q.v
 	if q.fuit > 0: q.fuit -= dt; vm = 4.4
@@ -173,13 +193,13 @@ func _marcher(q: Dictionary, dt: float) -> void:
 		var r := p - auto.position; var f := auto.avant(); var z := r.dot(f); var l := r.x * f.z - r.z * f.x
 		if absf(z) < auto.t().z / 2 + 0.35 and absf(l) < auto.t().x / 2 + 0.25: q.terre = 9.0; p += Vector3(auto.vit.x, 0, auto.vit.y) * 0.12; evt.emit("renverse", {"v": auto.vit.length(), "p": p})
 		elif z * signf(auto.vit.dot(Vector2(f.x, f.z))) > 0 and absf(l) < 2.4: p += Vector3(f.z, 0, -f.x) * signf(l) * dt * 4.0
-	var loin := e > 45
-	if loin and (Engine.get_process_frames() + q.id) % 3: n.position = Vector3(p.x, n.position.y, p.z); return
-	n.vivre({"x": p.x, "y": lerpf(n.position.y, Ville.sol(p.x, p.z), 0.3), "z": p.z, "yaw": q.yaw, "an": "", "mv": vm}, dt * (3.0 if loin else 1.0), loin)
+	var loin := e > 45; var saute := 3 if loin else (2 if e > 24 else 1)   # au loin, les gestes sont calculés moins souvent
+	if saute > 1 and (Engine.get_process_frames() + q.id) % saute: n.position = Vector3(p.x, n.position.y, p.z); return
+	n.vivre({"x": p.x, "y": lerpf(n.position.y, Ville.sol(p.x, p.z), 0.3), "z": p.z, "yaw": q.yaw, "an": "", "mv": vm}, dt * saute, loin)
 ## une ronde qui te cherche devient une vraie poursuite à pied
 func _renfort(q: Dictionary) -> void:
 	gens.erase(q); q.n.armer(decor, "xd"); agents.append({"n": q.n, "yaw": q.yaw, "f": {"agents": 1, "hs": 0}, "bloc": 0.0, "der": q.n.position, "sens": 1.0})
-func effrayer(p: Vector3, r: float) -> void: for q in gens: if q.n.position.distance_to(p) < r: q.fuit = maxf(q.fuit, 7.0)
+func effrayer(p: Vector3, r: float) -> void: for q in gens: if q.n.position.distance_to(p) < r and q.get("rage", 0.0) <= 0: q.fuit = maxf(q.fuit, 7.0); q.erase("pose")
 ## quelqu'un a-t-il vu ? (passant debout, à portée, sans mur entre)
 func temoin(p: Vector3, r := 26.0) -> bool:
 	for q in gens: if q.terre <= 0 and q.n.position.distance_to(p) < r * (0.6 if v.nuit > 0.7 else 1.0) and _voit(q.n.position + Vector3.UP * 1.6, p + Vector3.UP * 1.2): return true
@@ -221,7 +241,10 @@ func _police(dt: float) -> void:
 		if voit and e < (30.0 if arme else 17.0) and (not auto or auto.vit.length() < 2.0) and f.agents < 2 and agents.size() < 6: _descendre(f)
 		if e > 210: f.perdu += dt
 		else: f.perdu = 0.0
-		if f.perdu > 4.0: _placer(f)
+		# elle ne se rapproche plus (elle tourne en rond, ou elle est coincée au loin) : une autre prend sa place
+		if e < f.get("mieux", 1e9) - 5.0 or voit or e < 55.0: f.mieux = e; f.rien = 0.0
+		else: f.rien = f.get("rien", 0.0) + dt
+		if f.perdu > 4.0 or f.rien > 5.0: _placer(f)
 	for q in agents.duplicate(): _courir(q, dt)
 	if vus: cache = 0.0
 	else: cache += dt
@@ -230,7 +253,7 @@ func _police(dt: float) -> void:
 func _arriver() -> void:
 	var a := Auto.new("police"); add_child(a); a.lisse = 1.25; var f := {"a": a, "bloc": 0.0, "rec": 0.0, "perdu": 0.0, "agents": 0}; flics.append(f); _placer(f); evt.emit("sirene", a.position)
 func _placer(f: Dictionary) -> void:   # au bout d'une rue, hors de vue
-	f.perdu = 0.0; f.agents = 0
+	f.perdu = 0.0; f.agents = 0; f.mieux = 1e9; f.rien = 0.0
 	if not Dehors.dedans(moi.x, moi.z):
 		var ang := g.randf() * TAU; for i in 12: var p := moi + Vector3(sin(ang + i), 0, cos(ang + i)) * 130.0; var r := Dehors.route(p.x, p.z, 60.0); if r: f.a.poser(Vector3(p.x, r[1], p.z), r[4]); return
 		f.a.poser(moi + Vector3(130, 0, 0), 0); return

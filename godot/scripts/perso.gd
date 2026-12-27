@@ -80,7 +80,16 @@ func _tourne(i: int, de: Vector3, a: Vector3) -> void:
 	sq.set_bone_pose_rotation(i, (p.inverse() * q * g).normalized())
 func bras(c: String, v: Vector3, pole: Vector3) -> void: ik(c + "UpperArm", c + "Forearm", c + "Hand", v, pole)
 
-const CLIPS := {"work": "work_mid", "table": "work_table", "phone": "cell_phone_talk_01", "crouch": "crouch_idle", "panic": "idle_nervous_01", "talk": "gestic_talk_angry_01"}
+## fermer les mains : chaque doigt se replie, le pouce par-dessus
+var _ferme := false
+func poings(oui: bool) -> void:
+	if not oui and not _ferme: return
+	_ferme = oui
+	for c in ["L", "R"]: for d in 5: for x in ["", "1"]:
+		var i := sq.find_bone("Bip01 %s Finger%d%s" % [c, d, x]); if i < 0: continue
+		var r := sq.get_bone_rest(i).basis.get_rotation_quaternion(); sq.set_bone_pose_rotation(i, r * Quaternion(Vector3.BACK, POING * (0.35 if d == 0 else 1.0)) if oui else r)
+const POING := 1.45
+const CLIPS := {"work": "work_mid", "table": "work_table", "phone": "cell_phone_talk_01", "crouch": "crouch_idle", "panic": "idle_nervous_01", "talk": "gestic_talk_angry_01", "ecoute": "gestic_listen_nervous_01"}
 var ombre := true
 func _ombre(o: bool) -> void:   # une ombre portée du soleil coûte un deuxième dessin du personnage : seulement là où le soleil arrive
 	ombre = o; for m: GeometryInstance3D in find_children("*", "GeometryInstance3D", true, false): m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if o else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -88,12 +97,13 @@ func vivre(e: Dictionary, dt: float, loin: bool) -> void:
 	var o: bool = not loin and e.y > -1.0 and (Carte.lieu != "banque" or e.z > 2.0); if o != ombre: _ombre(o)
 	var a: String = e.an if e.an else "idle"; var couche := a == "lie"; position = Vector3(e.x, e.y, e.z)
 	rotation.y = lerp_angle(rotation.y, e.yaw, minf(1, dt * 9)) if fige else float(e.yaw)
-	chute = clampf(chute + (dt * 2 if couche else -dt * 2.5), 0, 1); var f := smoothstep(0, 1, chute); var m: Node3D = get_child(0); m.rotation.x = -f * PI / 2; m.position.y = f * 0.16
+	chute = clampf(chute + (dt * 2 if couche else -dt * 2.5), 0, 1); var f := smoothstep(0, 1, chute); var m: Node3D = get_child(0); m.rotation.x = -f * PI / 2 - 0.30 * float(e.get("choc", 0.0)); m.position.y = f * 0.16
 	if arme: arme.visible = e.get("arme", "") != "" and a in ["aim", "aimwalk", "run", "walk", "idle", "crouch"] and not couche
 	if masque and masque.visible != e.get("masque", false):   # la tête du modèle est repliée sous la capuche
 		masque.visible = e.get("masque", false); sq.set_bone_pose_scale(os.Head, Vector3.ONE * (0.01 if masque.visible else 1.0))
 	if etat == a and fige > (40 if couche else 14) and a in ["kneel", "lie", "panic"] and not e.mv: return
 	if etat != a: etat = a; fige = 0
+	if a != "boxe": poings(false)
 	fige += 1; var mv: float = e.mv; var c := "idle_neutral_01"; var k := cadence
 	if a == "run" or (mv > 2.8 and a != "push"): c = "run_neutral_01"; k = maxf(mv, 2.2) / 2.89
 	elif mv > 0.2: c = "walk_fast_01" if mv > 1.7 else "walk_neutral_01"; k = mv / (1.5 if mv > 1.7 else 1.01)
@@ -107,6 +117,10 @@ func vivre(e: Dictionary, dt: float, loin: bool) -> void:
 		var bp: Node3D = sq.get_parent(); bp.position.y *= 0.47 / 0.96
 		for s in [["L", 1.0], ["R", -1.0]]: ik(s[0] + "Thigh", s[0] + "Calf", s[0] + "Foot", Vector3(s[1] * 0.10, 0.10, -0.36), Vector3(s[1] * 0.1, -0.4, 1)); bras(s[0], Vector3(s[1] * 0.10, 1.17, -0.07), Vector3(s[1], 0.2, 0.15))
 	elif a == "panic": bras("L", Vector3(0.27, 1.78, 0.16), Vector3(1, -0.4, 0)); bras("R", Vector3(-0.27, 1.78, 0.16), Vector3(-1, -0.4, 0))
+	elif a == "boxe":   # les poings levés ; « coup » de 0 à 1 : le bras se tend
+		var x: float = e.get("coup", 0.0)
+		poings(true)
+		for s in [["L", 1.0, 0], ["R", -1.0, 1]]: var y: float = x if int(e.get("main", 0)) == s[2] else 0.0; bras(s[0], Vector3(s[1] * lerpf(0.15, 0.02, y), lerpf(1.40, 1.50, y), lerpf(0.30, 0.66, y)), Vector3(s[1] * 0.7, -1, -0.1))
 	elif arme and arme.visible:
 		var g: Array = MAINS[gk]; var bas := not a in ["aim", "aimwalk"]; var p: float = -0.62 if bas else e.get("pit", 0.0)
 		arme.position = g[0] + (Vector3(-0.02, -0.25, 0.07) if bas else Vector3.ZERO); arme.basis = Basis(Vector3.RIGHT, 0.75 if bas else -p) * Basis(Vector3.UP, 0.45 if bas else 0.0)

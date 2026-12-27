@@ -2,7 +2,7 @@ class_name Auto extends CharacterBody3D
 ## Une voiture : le modèle (assets/ville/autos), la conduite, les chocs. Avant vers +z.
 ## nom, prix neuf, vitesse de pointe km/h, 0 à 100 en s, tenue de route, serrure (0 à 4), rareté (poids dans la rue ; 0 = jamais), quartiers riches
 const CAT := {
-	"twingo": ["Renault Twingo", 2200, 151, 14.0, 0.80, 0, 10, 0], "clio": ["Renault Clio", 2600, 170, 12.0, 0.84, 0, 10, 0], "205": ["Peugeot 205", 3400, 172, 11.0, 0.88, 0, 8, 0], "logan": ["Dacia Logan", 5200, 165, 13.0, 0.80, 0, 8, 0],
+	"twingo2": ["Renault Twingo 2", 3000, 165, 12.6, 0.86, 0, 5, 0], "twingo": ["Renault Twingo", 2200, 151, 14.0, 0.80, 0, 10, 0], "clio": ["Renault Clio", 2600, 170, 12.0, 0.84, 0, 10, 0], "205": ["Peugeot 205", 3400, 172, 11.0, 0.88, 0, 8, 0], "logan": ["Dacia Logan", 5200, 165, 13.0, 0.80, 0, 8, 0],
 	"golf": ["Volkswagen Golf II", 5600, 180, 10.5, 0.86, 0, 8, 0], "500": ["Fiat 500", 9500, 110, 26.0, 0.85, 0, 3, 0], "e46": ["BMW Série 3", 8200, 220, 8.4, 0.90, 1, 7, 0], "mini": ["Mini Cooper S", 12500, 222, 7.4, 0.96, 1, 5, 0], "duster": ["Dacia Duster", 14500, 175, 11.0, 0.84, 1, 8, 0],
 	"208": ["Peugeot 208", 17500, 208, 8.3, 0.92, 1, 9, 0], "206": ["Peugeot 206 Rallye", 24000, 212, 6.6, 1.04, 1, 2, 0], "model3": ["Tesla Model 3", 38000, 225, 5.3, 0.95, 2, 4, 1], "evoque": ["Range Rover Evoque", 41000, 217, 7.6, 0.90, 2, 3, 1], "gta": ["Alpine GTA Turbo", 48000, 250, 6.3, 0.98, 2, 1, 1],
 	"e30": ["BMW M3 E30", 64000, 241, 6.5, 1.02, 2, 1, 1], "classeg": ["Mercedes Classe G", 92000, 210, 5.8, 0.82, 3, 2, 1], "a110": ["Alpine A110 Berlinette", 98000, 215, 6.4, 1.04, 2, 0.6, 1], "mustang": ["Ford Mustang GT500", 105000, 290, 3.6, 0.95, 3, 1, 1], "911": ["Porsche 911 S", 125000, 230, 6.0, 1.05, 3, 0.8, 1],

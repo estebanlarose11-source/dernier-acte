@@ -7,10 +7,11 @@ const POCHES := 600.0           # doses qu'on peut porter sur soi
 var ville: Ville
 var dehors: Dehors
 var vie: Vie
-var j := Pieton.new()
+var j = Pieton.new()
 var armes: ArmesVille
 var hud: HudVille
 var fourgon: Fourgon
+var bagarre: Bagarre
 var menu: MenuVille
 var sons := Sons.new()
 var camA := Camera3D.new()
@@ -55,7 +56,7 @@ func _init(x := {}) -> void: _x = x
 var _x := {}
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE; V = Empire.V(); add_child(sons); Maison.charger()
-	ville = Ville.new(); ville.heure = V.heure; ville.jour = int(V.jour); add_child(ville); dehors = Dehors.new(ville); ville.add_child(dehors); vie = Vie.new(ville); add_child(vie); vie.evt.connect(_evt); armes = ArmesVille.new(self); add_child(armes); j.decor = armes; vie.decor = armes; fourgon = Fourgon.new(self); add_child(fourgon)
+	ville = Ville.new(); ville.heure = V.heure; ville.jour = int(V.jour); add_child(ville); dehors = Dehors.new(ville); ville.add_child(dehors); vie = Vie.new(ville); add_child(vie); vie.evt.connect(_evt); armes = ArmesVille.new(self); add_child(armes); j.decor = armes; vie.decor = armes; fourgon = Fourgon.new(self); add_child(fourgon); bagarre = Bagarre.new(self); add_child(bagarre); vie.bagarre = bagarre
 	for w in ville.find_children("*", "WorldEnvironment", true, false): monde = w
 	for o in ville.bats: var k := Vector2i(int(floor(o.porte.x / 40.0)), int(floor(o.porte.z / 40.0))); _grille.get_or_add(k, []).append(o)
 	add_child(j); j.sol = _sol; j.tiers = Reglages.v.get("tiers_ville", true); habit(); j.pied.connect(func(c): sons.jouer("pas_beton" if piece == null or piece is Prison else "pas_marbre", null, 3 if c else -4))
@@ -67,8 +68,10 @@ func _ready() -> void:
 	vie.dens = 1.0; ville.regler_heure(V.heure); var p := place_de("planque"); if _x.get("ou", "") == "" and V.pos.size() == 4: p = [Vector3(V.pos[0], 0, V.pos[2]), V.pos[3]]
 	if _x.get("ou", "") != "" and ville.lieux.has(_x.ou): p = place_de(_x.ou)
 	poser(p[0], p[1]); j.cam.make_current(); vie.fuite = Progression.fuite()
+	if not V.prison: _ma_voiture()
 	if V.prison: _entrer_taule()
 	elif not robot: hud.carte(Empire.jour_nom().capitalize() + ", " + heure_txt(), ville.quartier(j.position.x, j.position.z), "")
+	if _apres_carte != "" and not robot: hud.info(_apres_carte, "or")
 	if not V.vu.has("rue"): V.vu.rue = 1; hud.conseil("Marche avec Z Q S D. E pour agir, F pour monter en voiture. T : ton téléphone. M : la carte.", 12.0)
 	if not robot: capturer(true)
 ## ce qu'il y a de plus utile à faire, là, maintenant : [où l'on en est, quoi faire]
@@ -128,7 +131,9 @@ func _process(dt: float) -> void:
 		V.etoiles = vie.etoiles
 	if etat == "pied": j.image(dt)
 	elif etat == "auto": _camera(dt)
-	armes.pas(dt); if etat != "menu": fourgon.pas(dt)
+	armes.pas(dt)
+	if etat != "menu":
+		fourgon.pas(dt); if piece == null: bagarre.pas(dt)
 	_ambiance(dt); _tg += dt; if _tg > 45.0: _tg = 0.0; garder()
 func _temps(dt: float) -> void:
 	var dh := dt * 24.0 / JOUR * vite; if detenu: dh = dt * 0.021 * vite
@@ -159,7 +164,7 @@ func auto_proche_choc() -> bool:
 	if piece != null or j.terre > 0: return false
 	for f in vie.flics + vie.circ:
 		var a: Auto = f.a; var s := a.vit.length(); if s < 5.0: continue
-		var r := j.position - a.position; var q := a.avant(); if absf(r.dot(q)) < a.t().z / 2 + 0.2 and absf(r.x * q.z - r.z * q.x) < a.t().x / 2 + 0.15: _fc = s * 3.2; return true
+		var r = j.position - a.position; var q := a.avant(); if absf(r.dot(q)) < a.t().z / 2 + 0.2 and absf(r.x * q.z - r.z * q.x) < a.t().x / 2 + 0.15: _fc = s * 3.2; return true
 	return false
 func _manche(x: int, y: int) -> Vector2: var q := Vector2(Input.get_joy_axis(0, x), -Input.get_joy_axis(0, y)); return q if q.length() > 0.18 else Vector2.ZERO
 func _au_volant(dt: float) -> void:
@@ -201,18 +206,19 @@ func _ambiance(dt: float) -> void:
 	elif not basse.playing: basse.stream = sons.flux("techno" if k == "hangar" else "club", "musique"); basse.position = ville.lieux[k].porte + Vector3.UP; basse.play(randf() * 20)
 
 # ───── monter, descendre, voler
-func _sur(p: Vector3, r := 2.6) -> Auto:
+func _sur(p: Vector3, r := 3.1) -> Auto:
 	var b: Auto = null; var m := r
 	for a in vie.autos() + ([mienne] if is_instance_valid(mienne) and mienne else []) + laissees: if is_instance_valid(a): var q: Vector3 = p - a.position; var f: Vector3 = a.avant(); var e := Vector2(maxf(0, absf(q.dot(f)) - a.t().z / 2), maxf(0, absf(q.x * f.z - q.z * f.x) - a.t().x / 2)).length(); if e < m and absf(q.y) < 2.5: m = e; b = a
 	return b
 var laissees: Array = []        # voitures volées puis quittées
 func a_soi(a: Auto) -> bool: return a.volee or a == mienne
-func duree_serrure(a: Auto) -> float: return [1.4, 2.6, 4.5, 7.5, 12.0][clampi(Auto.CAT[a.modele][5], 0, 4)] * Progression.duree_vol()
+func duree_serrure(a: Auto) -> float: return [0.5, 0.9, 1.6, 2.6, 4.0][clampi(Auto.CAT[a.modele][5], 0, 4)] * Progression.duree_vol()
 func monter(a: Auto) -> void:
 	if not a_soi(a):
 		var roulait := vie.circ.any(func(c): return c.a == a); a.volee = true; Progression.gain("vol_voiture"); chauffe(2.0); Empire.stat("volees", 1); laissees.append(a)
-		if roulait: _chasser(a); vie.chercher(1)
-		elif vie.temoin(a.position): vie.chercher(1); dire("Quelqu’un t’a vu forcer la portière", "bad")
+		if roulait:
+			_chasser(a); if vie.patrouille(a.position, 40.0): vie.chercher(1)
+		elif vie.patrouille(a.position, 40.0) or vie.temoin(a.position, 11.0) and randf() < 0.35: vie.chercher(1); dire("Quelqu’un t’a vu forcer la portière", "bad")
 		if a.get_parent() != self: a.reparent(self)
 	while laissees.size() > 5: var v0: Auto = laissees.pop_front(); if v0 != a and is_instance_valid(v0): v0.queue_free()
 	armes.ranger(); auto = a; etat = "auto"; act = null; tenu = 0; a.sirene = false; if not a.choc.is_connected(_choc): a.choc.connect(_choc)
@@ -220,7 +226,10 @@ func monter(a: Auto) -> void:
 	if not V.vu.has("volant"): V.vu.volant = 1; hud.conseil("Z accélérer, S freiner, Espace frein à main, F descendre, R la radio. Une voiture puissante sème mieux la police.", 10.0)
 func _chasser(a: Auto) -> void:
 	# le conducteur se retrouve sur le trottoir
-	vie._passant(); if vie.gens: var q: Dictionary = vie.gens[-1]; q.n.position = a.position + Basis(Vector3.UP, a.cap) * Vector3(1.6, 0, 0); q.b = Vector2i(Ville.col(a.position.x), Ville.rang(a.position.z)); q.fuit = 15.0; q.n.visible = true
+	vie._passant(); if vie.gens.is_empty(): return
+	var q: Dictionary = vie.gens[-1]; q.n.position = a.position + Basis(Vector3.UP, a.cap) * Vector3(1.6, 0, 0); q.b = Vector2i(Ville.col(a.position.x), Ville.rang(a.position.z)); q.erase("pose"); q.n.visible = true
+	if Bagarre.courage(q) > 0.5: bagarre.enrager(q)
+	else: bagarre.fuir(q); q.appel = 6.0
 func _descendre() -> void:
 	var a := auto; auto = null; etat = "pied"; a.gaz = 0; a.grands_phares(false); j.corps.visible = true; j.collision_mask = 17; var p := a.position + Basis(Vector3.UP, a.cap) * Vector3(a.t().x / 2 + 0.55, 0, 0.2)
 	if not vie._voit(a.position + Vector3.UP, p + Vector3.UP): p = a.position - Basis(Vector3.UP, a.cap) * Vector3(a.t().x / 2 + 0.55, 0, -0.2)
@@ -264,7 +273,7 @@ func _fouille() -> void:
 
 # ───── ce qu'on peut faire ici
 func actions() -> Array:
-	var L := []; var p := j.position
+	var L := []; var p = j.position
 	if auto:
 		if auto.vit.length() < 3.0:
 			for k in ["garage", "c_auto"]: if ville.lieux.has(k) and ville.lieux[k].porte.distance_to(auto.position) < 16.0 and auto != mienne and (k == "garage" or V.commerces.c_auto.a_moi): L.append(_a("vendre", "Vendre la voiture à Mirko : %s" % Campagne.eur(prix_volee(auto)), 0.0, 0.9, vendre_auto))
@@ -282,6 +291,7 @@ func actions() -> Array:
 	if armes.vise():
 		var q := vie.vise_par(armes.jr.cam.global_position, -armes.jr.cam.global_basis.z); if q.has("garde"): L.append_array(fourgon.menace(q))
 		elif q: q.mains = 2.5; if not q.get("vide", false): L.append(_a("passant", "Prendre son portefeuille", 0.1, 0.7, depouiller.bind(q)))
+	else: bagarre.actions(L)
 	L.append_array(fourgon.actions(p))
 	for i in dehors.caisses.size(): var c: Array = dehors.caisses[i]; if c[1].distance_to(p) < 2.2 and not V.vides.has("caisse%d" % i): L.append(_a("caisse", "Charger la caisse : %s" % Empire.DROGUES[c[2]].n.to_lower(), c[1].distance_to(p), 2.2, prendre_caisse.bind(i)))
 	return L
@@ -345,7 +355,7 @@ func _agir(dt: float) -> void:
 		if not f: vole = 0; relF = true
 		elif a and relF and not a.modele in ["police", "fourgon"]:
 			if vole == 0 and not a_soi(a): sons.jouer("serrure", a.position)
-			vole += dt; if a_soi(a) or a.vit.length() < 4.0 and vie.circ.any(func(c): return c.a == a) and vole > 0.7 or vole >= duree_serrure(a): vole = 0; relF = false; monter(a)
+			vole += dt; if a_soi(a) or a.vit.length() < 7.0 and vie.circ.any(func(c): return c.a == a) and vole > 0.3 or vole >= duree_serrure(a): vole = 0; relF = false; monter(a)
 var appui := false              # essais : la touche E tenue par le robot
 var appuiF := false
 var vole := 0.0
@@ -359,8 +369,9 @@ func _unhandled_input(e: InputEvent) -> void:
 		elif etat == "auto": _tourner(e.relative)
 	elif e is InputEventKey and e.pressed and not e.echo: touche(e.physical_keycode)
 	elif e is InputEventMouseButton and e.pressed and etat in ["pied", "auto"]:
+		if e.button_index == MOUSE_BUTTON_LEFT and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not armes.sortie: bagarre.frapper()
 		capturer(true); if e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] and etat == "pied": armes.roue(1 if e.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1)
-	elif e is InputEventJoypadButton and e.pressed: var k: int = {JOY_BUTTON_START: KEY_ESCAPE, JOY_BUTTON_BACK: KEY_M, JOY_BUTTON_B: KEY_C, JOY_BUTTON_DPAD_UP: KEY_T, JOY_BUTTON_RIGHT_STICK: KEY_V, JOY_BUTTON_DPAD_RIGHT: KEY_R, JOY_BUTTON_DPAD_LEFT: KEY_1, JOY_BUTTON_LEFT_SHOULDER: KEY_1, JOY_BUTTON_Y: KEY_F if auto else 0}.get(e.button_index, 0); if k: touche(k)
+	elif e is InputEventJoypadButton and e.pressed: var k: int = {JOY_BUTTON_START: KEY_ESCAPE, JOY_BUTTON_BACK: KEY_M, JOY_BUTTON_B: KEY_C, JOY_BUTTON_DPAD_UP: KEY_T, JOY_BUTTON_RIGHT_STICK: KEY_V, JOY_BUTTON_DPAD_RIGHT: KEY_R, JOY_BUTTON_DPAD_LEFT: KEY_1, JOY_BUTTON_LEFT_SHOULDER: KEY_1, JOY_BUTTON_Y: KEY_F if auto else 0, JOY_BUTTON_RIGHT_SHOULDER: KEY_X}.get(e.button_index, 0); if k: touche(k)
 func touche(k: int) -> void:
 	if etat == "noir": return
 	if etat == "menu":
@@ -377,6 +388,7 @@ func touche(k: int) -> void:
 		KEY_R:
 			if armes.sortie: armes.recharger()
 			elif auto: radio = (radio + 1) % RADIOS.size(); dire(RADIOS[radio][0], "aide")
+		KEY_X: bagarre.frapper()
 		KEY_K: if auto: sons.jouer("klaxon", auto.position); vie.effrayer(auto.position, 12.0)
 func ouvrir(k: String, a = null) -> void:
 	if etat != "menu": avant_menu = etat
@@ -432,13 +444,21 @@ func prix_plein() -> float: return roundf((1.0 - auto.essence) * 85.0)
 func faire_le_plein() -> void:
 	if not Empire.payer(prix_plein(), false, "sale"): dire("Pas assez d’argent pour le plein", "bad"); return
 	auto.essence = 1.0; sons.jouer("ok"); dire("Le plein est fait", "or")
-func rentrer_auto() -> void: var a := auto; V.garage[mienne_i].etat = a.etat; _descendre(); a.queue_free(); mienne = null; mienne_i = -1; dire("Elle est au chaud.", "aide"); garder()
-func sortir_auto(i: int, ou := "garage") -> void:
+func rentrer_auto() -> void: var a := auto; V.garage[mienne_i].etat = a.etat; _descendre(); a.queue_free(); mienne = null; mienne_i = -1; V.auto = -1; dire("Elle est au chaud.", "aide"); garder()
+## ta voiture t'attend dehors ; la toute première est offerte : une Twingo 2
+func _ma_voiture() -> void:
+	if not V.premiere:
+		V.premiere = true; V.garage.push_front({"m": "twingo2", "c": "3f73a0", "etat": 0.9}); V.auto = 0
+		_apres_carte = "Pixel : « Je t’ai trouvé une Twingo 2. Elle est garée devant, les clés sont dedans. Elle est à toi. »"
+	if V.auto >= 0 and V.auto < V.garage.size() and not V.garage[V.auto].get("four", false): sortir_auto(V.auto, _x.get("ou", ""), false)
+var _apres_carte := ""
+func sortir_auto(i: int, ou := "garage", dit := true) -> void:
 	if V.garage[i].get("four", false): dire("Elle est à la fourrière. Mirko peut la récupérer", "bad"); return
 	if is_instance_valid(mienne) and mienne:
 		if auto == mienne: _descendre()
 		mienne.queue_free()
-	var q: Dictionary = V.garage[i]; mienne = Auto.new(q.m, Color(q.c)); mienne.etat = q.get("etat", 1.0); mienne.connue = q.get("connue", false); mienne.prep = int(q.get("prep", 0)); add_child(mienne); mienne_i = i; var p := libre(ville.lieux[ou].porte if ou in ville.lieux else j.position); mienne.poser(p[0], p[1]); dire("%s t’attend devant" % Auto.CAT[q.m][0], "aide")
+	var q: Dictionary = V.garage[i]; mienne = Auto.new(q.m, Color(q.c)); mienne.etat = q.get("etat", 1.0); mienne.connue = q.get("connue", false); mienne.prep = int(q.get("prep", 0)); add_child(mienne); mienne_i = i; V.auto = i; var p := libre(ville.lieux[ou].porte if ou in ville.lieux else j.position); mienne.poser(p[0], p[1])
+	if dit: dire("%s t’attend devant" % Auto.CAT[q.m][0], "aide")
 func libre(p: Vector3) -> Array:
 	# la place de stationnement la plus proche ; ce qui y est garé s'en va
 	var b := 1e9; var n := 0

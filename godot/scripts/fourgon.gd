@@ -205,7 +205,7 @@ func _boum() -> void:
 	meche = -1.0; var p := arriere() + Vector3.UP * 1.5; var R := jv.armes; R.eclair.position = p; R.eclair.light_energy = 40.0; for i in 46: R.feu.add(p, Vector3(randf_range(-7, 7), randf_range(-1, 8), randf_range(-7, 7)), randf_range(0.2, 0.9), randf_range(0.03, 0.09), Color(7, randf_range(2, 4), 0.7), 9)
 	for i in 5: R.feu.add(p, Vector3(randf_range(-2, 2), randf_range(0, 2), randf_range(-2, 2)), 0.22, 2.2, Color(6, 3, 0.9))
 	for i in 26: R.fumee.add(p, Vector3(randf_range(-2.4, 2.4), randf_range(0.4, 3.2), randf_range(-2.4, 2.4)), randf_range(1.6, 4.0), 0.7, Color(0.16, 0.15, 0.14, 0.6), -0.3, 3.0)
-	jv.sons.jouer("boum", p, 6); jv.hud.secousse = 1.0; var e := jv.j.position.distance_to(arriere()); if e < 6.5 and jv.auto == null: jv.blesser(60.0 * (1.0 - e / 7.0))
+	jv.sons.jouer("boum", p, 6); jv.hud.secousse = 1.0; var e: float = jv.j.position.distance_to(arriere()); if e < 6.5 and jv.auto == null: jv.blesser(60.0 * (1.0 - e / 7.0))
 	for g in gardes: if g.n.position.distance_to(arriere()) < 4.5 and g.etat != "mort": g.pv = 0.0; garde_touche(g)
 	ouvrir(true); _ouvre = 1.0; jv.vie.effrayer(p, 90.0); jv.vie.chercher(4)
 func prendre() -> void:
