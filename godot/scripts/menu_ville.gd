@@ -180,7 +180,7 @@ func _garage() -> void:
 	for i in V.garage.size(): var q: Dictionary = V.garage[i]; var h := _ligne(v); _txt(h, "Repeindre la %s (150 €)" % Auto.CAT[q.m][0], 20, null, Color(Hud.IVOIRE, 0.7)).custom_minimum_size.x = 330; for c in Auto.TEINTES.slice(0, 11): var b := ColorRect.new(); b.color = Color(c); b.custom_minimum_size = Vector2(34, 28); h.add_child(b); b.gui_input.connect(_peindre.bind(i, c))
 func _reparer(i: int, x: float) -> bool:
 	if not Empire.payer(x): return false
-	jv.V.garage[i].etat = 1.0; if jv.mienne_i == i: jv.mienne.etat = 1.0
+	jv.V.garage[i].etat = 1.0; if jv.mienne_i == i: jv.mienne.reparer()
 	return true
 func _peindre(e: InputEvent, i: int, c: String) -> void:
 	if not (e is InputEventMouseButton and e.pressed and Empire.payer(150, false, "sale")): return

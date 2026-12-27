@@ -156,6 +156,7 @@ func ville(hote_: bool) -> void:
 	ok("personne en double", dbl == 0, dbl)
 	if arg("suite") == "image": await ville_image(jv, hote_, o); return
 	if arg("suite") == "2": await bandes_v(jv, hote_); return
+	if arg("suite") == "3": await portiere_v(jv, hote_, o); return
 	if arg("suite"): await ville2(jv, hote_, o); return
 	# les comptes du gang : les deux y touchent en même temps
 	await etape(1)
@@ -233,6 +234,25 @@ func ville2(jv: JeuVille, hote_: bool, o: Vector3) -> void:
 	await att(1.0)
 	if hote_: Campagne.C.cible = "epicerie"; jv.braquer("epicerie")
 	await jusqua("tout le monde au braquage", func(): return jeu() and jeu().mode == "casse" and jeu().s and not main.occupe, 60); await att(4.0)
+## un ami tire depuis ma voiture : --suite=3
+func portiere_v(jv: JeuVille, hote_: bool, o: Vector3) -> void:
+	var C := jv.coop; var P := jv.portiere; jv.vie.dens = 0.0; await etape(1); var f := {}
+	if hote_:
+		jv.monter(jv.mienne); jv.vie.calmer(); jv.auto.poser(Vie.carref(Vie.pres(o)) + Vector3(12, 0.02, Vie.VOIE), PI / 2); await jusqua("un ami est monté", func(): return C.A[1].bord == 0, 15); jv.vie.calmer()
+		f = {"a": Auto.new("police"), "bloc": 0.0, "rec": 0.0, "perdu": 0.0, "agents": 0, "panne": true, "sortis": true}; jv.vie.add_child(f.a); f.a.poser(jv.auto.position + jv.auto.avant() * 13.0, 0.0); jv.vie.flics.append(f)
+		await jusqua("je le vois penché à ma fenêtre, l’arme à la main", func(): return C.A[1].arme != "" and C.A[1].corps.visible and C.A[1].corps.position.distance_to(jv.auto.position) < 2.5, 15); await photo("portiere")
+		var n := C.tirs; await jusqua("ses tirs se voient et abîment la voiture de police", func(): return C.tirs > n and f.a.etat < 0.95, 20); await jusqua("on me recherche pour ça", func(): return jv.vie.etoiles >= 3, 8); ok("ma voiture n’a rien", jv.auto.creves() == 0)
+		await etape(2); await jusqua("il est redescendu", func(): return C.A[1].bord < 0, 10); await att(0.4); ok("il a retrouvé ses jambes", C.A[1].corps.sq.get_bone_pose_scale(C.A[1].corps.os.LThigh).x > 0.9); jv.vie.calmer()
+	elif Reseau.moi_i == 1:
+		await jusqua("l’hôte est au volant", func(): return C.auto_de(0) != null, 10); await att(1.0); jv.embarquer(0); await att(0.6); Campagne.C.armes = ["p38", "m4a1"]; Campagne.C.poche = "p38"; Campagne.C.prises = ["m4a1"]; for k in Campagne.C.armes: Donnees.mienne[k] = Campagne.arme(k)
+		P.prendre(0); ok("un fusil à la place du passager", P.sortie and P.arme == "m4a1", P.arme); var cib := func(): return C.F.values().filter(func(e): return e.auto and is_instance_valid(e.n) and e.n.modele == "police" and e.n.position.distance_to(jv.ici()) < 25.0)
+		await jusqua("je vois la police", func(): return cib.call().size() > 0, 12); await att(1.5); P.vise_ = true
+		for i in 90:
+			var L: Array = cib.call(); if L.is_empty(): break
+			var d: Vector3 = (L[0].n.position + Vector3.UP * 0.8 - jv.camA.global_position).normalized(); P.yaw = atan2(d.x, d.z); P.pitch = asin(d.y); P.gachette = true; await att(0.05)
+		P.gachette = false; ok("j’ai tiré", P.reste()[0] < 30, P.reste()); await photo("portiere"); await etape(2); jv.debarquer(); await att(0.5); ok("descendu", not P.sortie and jv.etat == "pied"); await att(3.0); jv.vie.calmer()
+	else: await etape(2)
+	await etape(3)
 ## les bandes et le cartel à plusieurs : --suite=2
 func bandes_v(jv: JeuVille, hote_: bool) -> void:
 	var C := jv.coop; var G := jv.gangs; var V := jv.V; var p := jv.point("canal"); if hote_: Campagne.C.xp = 1600.0; Campagne.C.argent = 90000.0

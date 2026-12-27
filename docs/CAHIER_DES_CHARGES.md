@@ -93,7 +93,7 @@ Messages coupés à l'envoi : fin de « Braquages », branche « Business, Auto 
 | Passants : plus nombreux (30 à 60 autour du joueur), certains discutent ou téléphonent ; on peut leur parler, les embrouiller, leur faire les poches, les frapper, les assommer ; selon leur caractère ils fuient, appellent la police ou se battent, et d’autres s’en mêlent | ✅ |
 | Première voiture : Renault Twingo 2, offerte, garée devant la planque | ✅ |
 | Voler une voiture : rapide (moins d’une seconde pour une petite voiture) ; le conducteur chassé peut se battre ou appeler la police | ✅ |
-| Armes dans la ville à pied : viser, tirer, recharger, braquer un passant ; la police riposte | ✅ ; ⬜ depuis une voiture |
+| Armes dans la ville à pied : viser, tirer, recharger, braquer un passant ; la police riposte ; depuis une voiture : penché à la fenêtre (arme de poing au volant, toutes les armes en passager), pneus crevés, conducteurs touchés, police et bandes qui tirent en roulant | ✅ `armes_ville.gd`, `portiere.gd` |
 | Fumée et gyrophares visibles de loin, caisses qui s'empilent dans la planque | ⬜ |
 
 ## 8. Liens entre les systèmes

@@ -38,7 +38,7 @@ func _ready() -> void:
 	else: await _essai()
 	get_tree().quit(1 if rate else 0)
 func _essai() -> void:
-	for q in [["rue", _marche], ["police", _police], ["prison", _prison], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit]]:
+	for q in [["rue", _marche], ["police", _police], ["prison", _prison], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere]]:
 		if part in ["", q[0]]: seed(5); await neuf({"ou": "planque", "V": {"heure": 15.0}}); await q[1].call()
 	print("BILAN ville : %d bons, %d ratés" % [bon, rate])
 func _marche() -> void:
@@ -305,6 +305,33 @@ func _bandes() -> void:
 		V.rackets["ESSAI"] = {"pct": 15, "peur": 50.0, "jours": 1, "vu": V.jour, "plainte": 0}; Bandes.racket("ESSAI", sh.porte); v(V.rackets.ESSAI.get("clan", "") == "loups", "c’est leur rue"); V.rackets.ESSAI.garde = true; jv.poser(sh.porte + sh.dir * 6.0, atan2(-sh.dir.x, -sh.dir.z)); await att(1.6); v(G.miens("porte", "ESSAI").size() == 2, "deux hommes devant la porte")
 		for z in G.miens("porte", "ESSAI").duplicate(): jv.bagarre.encaisser(z, 500.0); await att(0.15)
 		v(not V.rackets.ESSAI.garde, "le commerce paie de nouveau"); jv.vie.calmer()
+func _flic(p: Vector3, c: float) -> Dictionary:
+	var f := {"a": Auto.new("police"), "bloc": 0.0, "rec": 0.0, "perdu": 0.0, "agents": 0}; jv.vie.add_child(f.a); f.a.poser(Vector3(p.x, 0.02, p.z), c); jv.vie.flics.append(f); return f
+## tirer depuis une voiture : sortir l'arme, viser, crever des pneus, la riposte, changer, recharger, descendre
+func _portiere() -> void:
+	var P := jv.portiere; Campagne.C.armes = ["p38", "m4a1"]; Campagne.C.poche = "p38"; Campagne.C.prises = ["m4a1"]; for k in Campagne.C.armes: Donnees.mienne[k] = Campagne.arme(k)
+	var a := Auto.new("e46"); jv.add_child(a); a.volee = true; var c = Vie.carref(Vector2i(14, 8)); a.poser(c + Vector3(6, 0.02, Vie.VOIE), PI / 2); jv.monter(a); await att(0.3); jv.touche(KEY_1); await att(0.3)
+	v(P.sortie and P.arme == "p38" and jv.vie.arme, "sortir son arme au volant"); v(jv.j.corps.visible and jv.j.corps.position.distance_to(a.position) < 2.0, "on se voit à la fenêtre"); jv.touche(KEY_2); v(P.sortie and P.arme == "p38", "pas de fusil au volant")
+	var m0: int = P.reste()[0]; P.gachette = true; await att(0.1); P.gachette = false; v(P.reste()[0] == m0 - 1 and a.etat == 1.0, "tirer, sans toucher sa voiture"); var y0 := P.yaw; P.tourner(Vector2(200, 0)); v(absf(P.yaw - y0) > 0.2, "la souris vise"); P.yaw = a.cap - 1.4; await att(0.1); v(P.cote < 0 and not jv.j.corps.visible, "vers la droite : par l’autre fenêtre")
+	# une voiture de police devant : ses pneus
+	jv.vie.dens = 0.0; jv.vie.etoiles = 1; var f := _flic(a.position + a.avant() * 12.0 + Vector3(0, 0, 2.6), PI / 2); P.vise_ = true; var n := 0
+	while f.a.creves() < 2 and not f.get("panne", false) and n < 1500:
+		n += 1; f.a.vit = Vector2.ZERO; f.a.poser(a.position + a.avant() * 12.0 + Vector3(0, 0, 2.6), PI / 2); var k: int = 3 if f.a.pneus & 4 else 2; var z: Vector3 = f.a.to_global(Auto.MOD.police.c[k]); var d: Vector3 = (z - jv.camA.global_position).normalized(); P.yaw = atan2(d.x, d.z); P.pitch = asin(d.y); P.gachette = n % 24 < 4; P.reste()[1] = 24; if P.reste()[0] == 0: P.recharger()
+		jv.V.sante = 100.0; a.etat = 1.0; a.pneus = 0; await get_tree().process_frame
+	P.gachette = false; v(f.get("panne", false), "deux pneus crevés : elle s’arrête (%d images)" % n); v(jv.vie.etoiles >= 3, "%d étoiles" % jv.vie.etoiles); var vm := a.vit; a.crever(2); v(a.creves() == 1, "un pneu à moi"); a.reparer(); v(a.creves() == 0, "réparée")
+	# elle riposte en roulant
+	jv.vie.calmer(); jv.vie.chercher(3); await att(0.2); var e0 := a.etat; var g := _flic(a.position - a.avant() * 12.0, PI / 2); var vu := false; P.vise_ = false; n = 0
+	while (not vu or a.etat >= e0) and n < 2400:
+		n += 1; a.gaz = 0.6; if a.position.x > c.x + 60: a.poser(c + Vector3(6, 0.02, Vie.VOIE), PI / 2); g.a.poser(a.position - a.avant() * 12.0, PI / 2); a.vit = Vector2(8, 0)
+		jv.V.sante = 100.0; vu = vu or jv.vie.flics.any(func(q): return is_instance_valid(q.get("tireur"))); await get_tree().process_frame
+	v(vu, "un policier tire penché à la fenêtre"); v(a.etat < e0, "ma voiture encaisse : %.2f (%d images)" % [a.etat, n]); a.gaz = 0.0; jv.vie.calmer()
+	# un passant au volant : il s'enfuit et laisse sa voiture
+	var b := Auto.new("clio"); jv.vie.add_child(b); b.poser(a.position + Vector3(14, 0, 3), 0); jv.vie.circ.append({"a": b, "n": Vector2i(15, 8), "d": Vector2i(1, 0), "v": 0.0, "vm": 8.0, "suite": Vector2i.ZERO, "arret": 0.0, "peur": 0.0}); jv.vie.percer(b, Vector3(0.6, 0.3, Auto.MOD.clio.c[0].z), 30.0); jv.vie.percer(b, Vector3(0.6, 0.3, Auto.MOD.clio.c[2].z), 30.0); v(b in jv.laissees, "un conducteur abandonne sa voiture crevée")
+	# une bande qui poursuit
+	jv.vie.calmer(); jv.gangs.lancer("loups", 1); var q: Dictionary = jv.gangs.autos[-1]; q.n = 1; for i in 40: if q in jv.gangs.autos: jv.vie.percer(q.a, Vector3(0, q.a.t().y * 0.8, 0), 60.0)
+	v(not q in jv.gangs.autos, "plus personne au volant de la voiture des Loups")
+	P.reste()[0] = 0; P.reste()[1] = 20; jv.touche(KEY_R); await att(3.4); v(P.reste()[0] == 8, "recharger : %d / %d" % P.reste()); jv.touche(KEY_1); v(not P.sortie and not jv.j.corps.visible and not jv.vie.arme, "ranger"); jv.touche(KEY_1); a.vit = Vector2.ZERO; jv._descendre(); await att(0.2); v(not P.sortie and jv.etat == "pied" and jv.j.corps.sq.get_bone_pose_scale(jv.j.corps.os.LThigh).x > 0.9, "descendre : on retrouve ses jambes")
+	a.poser(jv.j.position, 0); jv.monter(a); jv.touche(KEY_1); a.etat = 0.02; jv.V.gilet = 0.0; jv.V.sante = 3.0; jv.blesser(9.0); await att(0.6); v(jv.auto == null and not P.sortie, "touché au volant : on ne reste pas dans la voiture")
 ## une soirée pour les captures : la salle, puis où l'on se tient
 func _soiree(n: String) -> void:
 	var tech := n in ["techno", "docks", "epaves", "descente"]; var g0 := "techno" if tech else ("velvet" if n in ["velvet", "vip"] else "neon"); jv.V.heure = 1.0 if tech else 23.8; if tech: jv.V.jour = 6
@@ -354,7 +381,7 @@ func _vue(n: String) -> void:
 	var h: float = {"nuit": 23.6, "file": 23.7, "club": 23.8, "techno": 1.0, "cellule": 15.0, "cour": 15.0, "blinde": 10.0, "blindear": 11.0, "blindepris": 15.0}.get(n, 16.5); var x: Dictionary = {"V": {"heure": h, "vu": {"rue": 1, "volant": 1, "maison": 1, "taule": 1}}}; seed(4)
 	match n:
 		"rue": x.ou = "bijouterie"
-		"volant", "police", "poursuite", "vitesse", "nuit", "blinde", "blindear", "blindepris", "ronde", "observer", "atelier", "cartechaude", "twingo", "foule", "bagarre", "poings", "skate", "tir", "coin_bande", "coin_feu", "attaque", "suivi", "rdv", "clan", "cartel", "protege": x.ou = "planque"
+		"volant", "police", "poursuite", "vitesse", "nuit", "blinde", "blindear", "blindepris", "ronde", "observer", "atelier", "cartechaude", "twingo", "foule", "bagarre", "poings", "skate", "tir", "coin_bande", "coin_feu", "attaque", "suivi", "rdv", "clan", "cartel", "protege", "drive", "drivevise", "riposte", "crevee": x.ou = "planque"
 		"port", "garde", "cargo": x.ou = "port"; x.V.heure = 23.6 if n == "garde" else 16.5
 		"repas", "coupe", "banc", "sac": x.ou = {"repas": "kebab", "coupe": "c_salon"}.get(n, "sport")
 		"vente", "agence", "pancarte": x.ou = "b_deux"
@@ -381,6 +408,18 @@ func _vue(n: String) -> void:
 				"coupe": jv.sorties.asseoir_coupe(); jv.menu.ouvrir("salon", Sorties.TETES[false][4]); jv.sorties.essayer(Sorties.TETES[false][4])
 				"banc": jv.sorties._machine("banc", 0); await att(0.3); jv.sorties._lev = 0.5; jv.sorties.jauge.a = 0.5
 				"sac": jv.sorties._machine("sac", 0); jv.j.lacet += 0.6; await att(0.3); jv.sorties.jauge.a = jv.sorties.jauge.z; jv.sorties.valider(); await att(0.14); jv.sorties._aiguille()
+		"drive", "drivevise", "riposte", "crevee":
+			var a := Auto.new("e46", Color("20456b")); jv.add_child(a); a.volee = true; var c = Vie.carref(Vector2i(14, 8)); a.poser(c + Vector3(4, 0.02, Vie.VOIE), PI / 2); jv.monter(a); jv.vie.dens = 0.3; jv.touche(KEY_1); var P := jv.portiere; P.vise_ = n != "drive"; jv.vie.etoiles = 3; jv.vie.der = a.position
+			var B := Basis(Vector3.UP, a.cap); var fl := _flic(a.position + B * (Vector3(3.2, 0, -9) if n == "riposte" else Vector3(3.6, 0, 13)), a.cap + (0.0 if n == "riposte" else PI + 0.5)); fl.panne = n == "crevee"; await att(0.4); a.vit = Vector2.ZERO
+			if n == "crevee": fl.a.crever(0); fl.a.crever(2); fl.a.etat = 0.08; fl.sortis = true
+			fl.a.vit = Vector2.ZERO; a.poser(c + Vector3(4, 0.02, Vie.VOIE), PI / 2); fl.a.poser(a.position + B * (Vector3(3.4, 0, -8.5) if n == "riposte" else Vector3(3.6, 0, 13)), a.cap + (0.0 if n == "riposte" else 2.6)); var d: Vector3 = fl.a.position - a.position; P.yaw = atan2(d.x, d.z) + (0.05 if n != "drive" else 0.0); P.pitch = -0.05
+			if n == "crevee": await att(4.0)
+			if n == "riposte":
+				jv.vie.etoiles = 0; for q in jv.vie.agents: q.n.queue_free()
+				jv.vie.agents.clear(); fl.agents = 0; for q in 14: P.yaw = a.cap + PI - 0.25; fl.penche = 3.0; fl.vers = 1.0; fl.a.poser(a.position + B * Vector3(3.4, 0, -7.0), a.cap); await get_tree().process_frame
+				P.tire_sur_toi(fl, false)
+			else: await att(0.7); P.gachette = n != "crevee"
+			await att(0.2)
 		"volant", "nuit", "police", "poursuite", "vitesse":
 			var a := Auto.new("i8" if Auto.CAT.has("i8") else "logan", Color("b01820")); jv.add_child(a); a.volee = true; var c = Vie.carref(Vector2i(14, 8)); a.poser(c + Vector3(6, 0.02, Vie.VOIE), PI / 2); a.eclairer(jv.ville.nuit > 0.4); jv.monter(a); a.gaz = 1.0 if n == "vitesse" else 0.8; if n == "vitesse": a.poser(c + Vector3(6, 0.02, Vie.VOIE), PI / 2); a.vit = Vector2(30, 0)
 			await att(2.0); if n in ["police", "poursuite"]: jv.vie.chercher(2 if n == "police" else 4); await att(3.0)

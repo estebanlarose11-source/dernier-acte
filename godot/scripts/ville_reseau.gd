@@ -69,14 +69,14 @@ func _oter(id: int) -> void:
 func _moi() -> void:
 	var j: Pieton = jv.j; var p = jv.ici(); if jv.auto == null and jv.passe < 0: p.y = j.y
 	var f := int(j.bas) | int(j.joue) << 1 | int(j.garde > 0) << 2 | int(j.terre > 0) << 3 | int(jv.auto != null) << 4 | int(jv.a_terre) << 5
-	var r := PackedFloat32Array([p.x, p.y, p.z, jv.auto.cap if jv.auto else j.cap, j.mv if jv.auto == null and jv.passe < 0 else 0.0, j.pitch, f, dans(), vie.etoiles, Donnees.ARMES.keys().find(j.arme) + 1 if j.arme else 0, jv.passe, j._coup, j._main])
+	var r := PackedFloat32Array([p.x, p.y, p.z, jv.portiere.yaw if jv.portiere.sortie else (jv.auto.cap if jv.auto else j.cap), j.mv if jv.auto == null and jv.passe < 0 else 0.0, jv.portiere.pitch if jv.portiere.sortie else j.pitch, f, dans(), vie.etoiles, Donnees.ARMES.keys().find(j.arme) + 1 if j.arme else 0, jv.passe, j._coup, j._main])
 	if jv.auto: r.append_array(_ligne_auto(jv.auto, 0))
 	for a in Reseau.amis.values(): var q = Reseau.gang.pair_de(a.i); if q: Reseau.gang.moi_ici.rpc_id(q, r)
 	if _tenue != j._mod + "|" + str(j.corps.get_meta("coul", "")): _tenue = j._mod + "|" + str(j.corps.get_meta("coul", "")); dit("tenue", [j.corps.modele, j.corps.get_meta("coul", "")])
 static func _teinte(c: Color) -> int: return c.to_rgba32() >> 8
 func _ligne_auto(a: Auto, garee: int) -> PackedFloat32Array:
 	if a.num == 0: a.num = vie.neuf()
-	return PackedFloat32Array([1, a.num, Auto.CAT.keys().find(a.modele), _teinte(a.coul) if a.repeinte else -1, a.position.x, a.position.y, a.position.z, a.cap, a.vit.x, a.vit.y, int(a.phares) | int(a.sirene) << 1 | int(a.volee) << 2 | garee << 3 | int(a == jv.mienne) << 4])
+	return PackedFloat32Array([1, a.num, Auto.CAT.keys().find(a.modele), _teinte(a.coul) if a.repeinte else -1, a.position.x, a.position.y, a.position.z, a.cap, a.vit.x, a.vit.y, a.pneus << 5 | int(a.etat < 0.35) << 9 | int(a.phares) | int(a.sirene) << 1 | int(a.volee) << 2 | garee << 3 | int(a == jv.mienne) << 4])
 func _ligne_gens(q: Dictionary, id: int) -> PackedFloat32Array:
 	var n: Perso = q.n; var e: Dictionary = n.vu; var y: float = q.get("yaw", n.rotation.y)
 	return PackedFloat32Array([2, id, MODS.find(n.modele), n.variante | int(n.gk != "") << 2 | int(e.get("main", 0)) << 3, n.position.x, n.position.y, n.position.z, y, e.get("mv", 0.0), maxi(0, AN.find(str(e.get("an", "")))), e.get("coup", 0.0)])
@@ -117,6 +117,8 @@ func _recevoir(i: int, r: PackedFloat32Array, k: int) -> void:
 			var m := int(r[k + 2]); if m < 0 or m >= Auto.CAT.size(): return
 			var a := Auto.new(Auto.CAT.keys()[m], Color.hex(int(r[k + 3]) << 8 | 255) if r[k + 3] >= 0 else null); a.num = id; vie.add_child(a); a.poser(p, r[k + 7]); e = {"n": a, "id": id, "auto": true}; F[id] = e
 		var f := int(r[k + 10]); e.merge({"i": i, "p": p, "cap": r[k + 7], "v": Vector2(r[k + 8], r[k + 9]), "age": 0.0, "f": f, "garee": f & 8 > 0, "a_lui": f & 16 > 0}, true); e.n.volee = f & 4 > 0
+		if e.n.pneus != (f >> 5 & 15): e.n.pneus = f >> 5 & 15; e.n._affaisser()
+		e.n.etat = 0.3 if f & 512 else 1.0
 	else:
 		if e.is_empty():
 			var m := int(r[k + 2]); if m < 0 or m >= MODS.size(): return
@@ -148,9 +150,30 @@ func _corps(i: int, a: Dictionary, dt: float) -> void:
 	a.pos = a.p if a.pos.distance_to(a.p) > 4.0 else (a.pos + d * dt).lerp(a.p, 1 - exp(-dt * 12.0)); var o: Vector3 = a.pos
 	if not pied: var n := auto_de(a.bord if a.bord >= 0 else i); if n: o = n.position
 	a.nom.position = o + Vector3.UP * (2.12 if pied and a.f & 40 == 0 else (1.0 if pied else 2.3)); a.nom.modulate = Color(1, 0.3, 0.2) if a.f & 32 else Reseau.COUL[i]; a.nom.text = nom(i) + ("\nà terre" if a.f & 32 else ("\n" + "★".repeat(a.etoiles) if a.etoiles else ""))
+	var au: Auto = auto_de(a.bord if a.bord >= 0 else i) if la and not pied and a.arme else null
+	if au:   # penché à la fenêtre, l'arme à la main
+		var g := 1.0 if a.bord < 0 else -1.0; var y: float = lerp_angle(c.rotation.y, a.yaw, 1 - exp(-dt * 14.0)); var rel := wrapf(a.yaw - au.cap, -PI, PI); c.visible = a.bord >= 0 or not (rel < -0.45 and rel > -2.7)
+		if c.visible: c.armer(jv.armes, a.arme); Portiere.percher(c, au, g, 0 if a.bord < 0 else _place(i, a.bord), a.yaw, a.pit, dt, a.arme); a.perche = true
+		return
+	if a.get("perche", false): a.perche = false; Portiere.rentrer(c)
 	if not c.visible: return
 	var an := "lie" if a.f & 8 else ("boxe" if a.f & 4 else ("aim" if a.f & 2 else ("crouch" if a.f & 1 and a.mv < 0.2 else ""))); if a.arme: c.armer(jv.armes, a.arme)
 	c.vivre({"x": o.x, "y": o.y, "z": o.z, "yaw": lerp_angle(c.rotation.y, a.yaw, 1 - exp(-dt * 14.0)), "an": an, "mv": a.mv if a.mv > 0.15 else 0.0, "arme": a.arme, "pit": a.pit, "coup": 1.0 - absf(a.coup / 0.36 * 2.0 - 1.0) if a.coup > 0 else 0.0, "main": a.main}, dt, false)
+func _place(i: int, bord: int) -> int:   # deux passagers : le premier devant, l'autre derrière
+	var n := 0
+	for k in A: if k < i and A[k].bord == bord: n += 1
+	return mini(n + (1 if jv.passe == bord and Reseau.moi_i < i else 0), 1)
+## une balle dans une voiture : la mienne, ou celle qu'un ami fait vivre. On n'abîme pas la voiture d'un ami.
+func percer(a: Auto, l: Vector3, dmg: float) -> void:
+	for id in F:
+		if not is_same(F[id].n, a): continue
+		var i: int = F[id].i; if F[id].a_lui or A.has(i) and A[i].auto == id: return
+		envoyer(i, "perce", [id, l, dmg]); if a.modele != "police": vie.chercher(1)
+		return
+	vie.percer(a, l, dmg)
+func _perce(i: int, id: int, l: Vector3, dmg: float) -> void:
+	for a in vie.autos() + vie.flics.map(func(f): return f.a) + jv.gangs.voitures() + jv.laissees:
+		if is_instance_valid(a) and a.num == id: var z := vie.autrui; vie.autrui = i; vie.percer(a, l, dmg); vie.autrui = z; return
 ## la voiture que conduit un ami, si on la voit
 func auto_de(i: int) -> Auto:
 	if i == Reseau.moi_i: return jv.auto
@@ -191,12 +214,12 @@ func _donner() -> void:
 func _ceder(i: int, n: String, a: Auto, d: Dictionary) -> void:
 	if a.num == 0: a.num = vie.neuf()
 	envoyer(i, n, [a.num, fiche(a), d]); F[a.num] = {"n": a, "id": a.num, "auto": true, "i": i, "p": a.position, "cap": a.cap, "v": a.vit, "age": 0.0, "f": int(a.phares), "garee": n == "laissee", "a_lui": false}
-static func fiche(a: Auto) -> Dictionary: return {"m": a.modele, "c": a.coul if a.repeinte else null, "p": a.position, "cap": a.cap, "vit": a.vit, "etat": a.etat, "volee": a.volee, "connue": a.connue, "age": a.age, "essence": a.essence, "plaque": a.plaque, "coffre": a.coffre, "prep": a.prep}
+static func fiche(a: Auto) -> Dictionary: return {"m": a.modele, "c": a.coul if a.repeinte else null, "p": a.position, "cap": a.cap, "vit": a.vit, "etat": a.etat, "volee": a.volee, "connue": a.connue, "age": a.age, "essence": a.essence, "plaque": a.plaque, "coffre": a.coffre, "prep": a.prep, "pneus": a.pneus}
 func _auto_recue(id: int, f: Dictionary) -> Auto:
 	if not Auto.CAT.has(f.get("m", "")): return null
 	var a: Auto = null; if F.has(id): var e: Dictionary = F[id]; F.erase(id); if is_instance_valid(e.n): a = e.n
 	if a == null: a = Auto.new(f.m, f.c); a.num = id; vie.add_child(a); a.poser(f.p, f.cap)
-	a.vit = f.vit; a.etat = f.etat; a.volee = f.volee; a.connue = f.connue; a.age = f.age; a.essence = f.essence; a.plaque = f.plaque; a.coffre = f.coffre; a.prep = f.prep; return a
+	a.vit = f.vit; a.etat = f.etat; a.volee = f.volee; a.connue = f.connue; a.age = f.age; a.essence = f.essence; a.plaque = f.plaque; a.coffre = f.coffre; a.prep = f.prep; a.pneus = int(f.get("pneus", 0)); a._affaisser(); return a
 
 # ───── les messages
 func recu(i: int, n: String, a: Array) -> void:
@@ -214,6 +237,7 @@ func recu(i: int, n: String, a: Array) -> void:
 		"poing": for q in vie.gens: if q.id == int(a[0]) and A.has(i): jv.bagarre.encaisser(q, clampf(float(a[1]), 0, 200)); break
 		"place": var k := int(a[0]); vie.parties[k] = true; if vie.garees.has(k): var g = vie.garees[k]; vie.garees.erase(k); if is_instance_valid(g) and g != jv.auto and not g.volee: g.queue_free()
 		"tir": _tir(i, a)
+		"perce": if a[1] is Vector3: _perce(i, int(a[0]), a[1], clampf(float(a[2]), 0, 400))
 		"touche": _touche(i, int(a[0]), clampf(float(a[1]), 0, 400))
 		"cherche": if jv.piece == null and jv.detenu == null and jv.passe < 0: vie.chercher(clampi(int(a[0]), 1, 5))
 		"releve": jv.relever(nom(i))

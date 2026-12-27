@@ -47,7 +47,8 @@ func _process(dt: float) -> void:
 	t += dt; secousse = maxf(0, secousse - dt * 2); etoile = maxf(0, etoile - dt); carton.t = maxf(0, carton.t - dt); pan.t = maxf(0, pan.t - dt); for i in infos: i.l -= dt
 	infos = infos.filter(func(i): return i.l > 0); var m = jv.etat != "menu" and affiche; visible = m; mini.visible = m and jv.piece == null; queue_redraw(); if not m or jv.etat == "noir": return
 	# un nouvel objectif, ou une minute et demie de silence : le panneau revient
-	_to -= dt; _calme += dt; if _to <= 0 and pan.t <= 0: _to = 1.5; if jv.objectif()[1] != _obj or _calme > 90.0: activite()
+	if jv.portiere.sortie: pan.t = 0.0   # rien devant le viseur
+	_to -= dt; _calme += dt; if _to <= 0 and pan.t <= 0 and not jv.portiere.sortie: _to = 1.5; if jv.objectif()[1] != _obj or _calme > 90.0: activite()
 	var e = jv.vie.etoiles if jv.piece == null else 0; var u := 0.0 if e == 0 else (1.0 if e <= 2 or fposmod(t * 2.6, 1.0) < 0.5 else 2.0); mini.teinter(int(u))
 func _tx(f: Font, x: float, y: float, s: String, z: int, c := Hud.IVOIRE, al := 0, w := -1.0) -> float:
 	var l := f.get_string_size(s, 0, -1, z).x; if w > 0 and l > w: z = int(z * w / l); l = w
@@ -129,16 +130,17 @@ func _jauges(x: float, y: float) -> void:
 		var yy := y + 14 + k * 30; k += 1; _icone(q[0], x + 44, yy, 22, q[2]); draw_rect(Rect2(x + 78, yy + 5, 116, 12), Color(0.25, 0.32, 0.40, 0.6)); draw_rect(Rect2(x + 78, yy + 5, 116 * clampf(q[1], 0, 1), 12), q[2]); _tx(Hud.T3, x + 204, yy + 18, "%d %%" % roundi(q[1] * 100), 20)
 ## le viseur, et la croix quand ça touche
 func _mire(W: float, H: float) -> void:
-	var A = jv.armes; if not A.sortie or jv.etat != "pied": return
-	var c := Vector2(W, H) / 2
-	if A.jr.lunette():
+	var A = jv.armes; var P := jv.portiere; var c := Vector2(W, H) / 2; if not P.sortie and (not A.sortie or jv.etat != "pied") or P.sortie and jv.etat == "menu": return
+	if P.sortie: _croix(c, 9 + P.ecart() * 520 + P.recul * 6); draw_circle(c, 3.2, Color(0, 0, 0, 0.5)); draw_circle(c, 2.0, Color.WHITE)
+	elif A.jr.lunette():
 		var r := H * 0.46; draw_rect(Rect2(0, 0, c.x - r, H), Color.BLACK); draw_rect(Rect2(c.x + r, 0, W, H), Color.BLACK); draw_arc(c, r * 1.22, 0, TAU, 96, Color.BLACK, r * 0.46, true); draw_line(c - Vector2(r, 0), c + Vector2(r, 0), Color(0, 0, 0, 0.9), 1.6); draw_line(c - Vector2(0, r), c + Vector2(0, r), Color(0, 0, 0, 0.9), 1.6)
 	elif not A.jr.vise or jv.j.tiers:
-		var e: float = (9 + A.chiffres().spr * 420) * (0.55 if A.jr.vise else 1.0) + jv.j.mv * 2.5 + A.jr.kick * 16; for q in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]: draw_line(c + q * e, c + q * (e + 9), Color(0, 0, 0, 0.5), 4); draw_line(c + q * e, c + q * (e + 9), Color(1, 1, 1, 0.9), 2)
+		var e: float = (9 + A.chiffres().spr * 420) * (0.55 if A.jr.vise else 1.0) + jv.j.mv * 2.5 + A.jr.kick * 16; _croix(c, e)
 	if A.touche_ > 0: var cc := Color(1, 0.3, 0.2, A.touche_) if A.tete else Color(1, 1, 1, A.touche_); for q: Vector2 in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]: draw_line(c + q * 9, c + q * 18, cc, 3)
+func _croix(c: Vector2, e: float) -> void: for q in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]: draw_line(c + q * (e - 1), c + q * (e + 13), Color(0, 0, 0, 0.55), 5); draw_line(c + q * e, c + q * (e + 12), Color(1, 1, 1, 0.95), 2.5)
 # ───── en bas à droite : ce qu'on a en poche, et le compteur
 func _arme(W: float, H: float) -> void:
-	var C: Dictionary = Campagne.C; var au = jv.auto; var x := W - (460.0 if au else 312.0); var y := H - 152.0; _boite(x, y, 268, 112); _icone("arme", x + 20, y + 10, 70, Color("d5dbe0")); var n: String = Donnees.ARMES[jv.armes.arme() if jv.armes.sortie else C.poche].n; _tx(Hud.T2, x + 104, y + 44, n, 25, Hud.IVOIRE, 0, 150); _tx(Hud.T3, x + 104, y + 70, ("%d / %d" % jv.armes.reste() if jv.armes.jr == null or jv.armes.jr.recharge <= 0 else "recharge…") if jv.armes.sortie else "rangée · touche 1", 24 if jv.armes.sortie else 18, Hud.IVOIRE if jv.armes.sortie else Color(1, 1, 1, 0.55)); var i := 0
+	var C: Dictionary = Campagne.C; var au = jv.auto; var x := W - (460.0 if au else 312.0); var y := H - 152.0; _boite(x, y, 268, 112); _icone("arme", x + 20, y + 10, 70, Color("d5dbe0")); var P := jv.portiere; var sort: bool = jv.armes.sortie or P.sortie; var n: String = Donnees.ARMES[P.arme if P.sortie else (jv.armes.arme() if jv.armes.sortie else C.poche)].n; _tx(Hud.T2, x + 104, y + 44, n, 25, Hud.IVOIRE, 0, 150); _tx(Hud.T3, x + 104, y + 70, ("recharge…" if P.recharge >= 0 or not P.sortie and jv.armes.jr and jv.armes.jr.recharge > 0 else "%d / %d" % (P.reste() if P.sortie else jv.armes.reste())) if sort else "rangée · touche 1", 24 if sort else 18, Hud.IVOIRE if sort else Color(1, 1, 1, 0.55)); var i := 0
 	for q in [["fumi", C.conso.fumigene], ["crochet", Campagne.niv("crochets")], ["onde", C.conso.brouilleur]]: _icone(q[0], x + 104 + i * 52, y + 78, 22, Color(1, 1, 1, 0.8 if q[1] else 0.3)); _tx(Hud.T2, x + 128 + i * 52, y + 97, str(int(q[1])), 19, Color(1, 1, 1, 0.8 if q[1] else 0.35)); i += 1
 	if au == null: return
 	var c := Vector2(W - 122, H - 118); draw_style_box(_st.rond, Rect2(c - Vector2(86, 86), Vector2(172, 172))); var a0 := PI * 0.75; var vm: float = Auto.CAT[au.modele][2]; var k := clampf(au.kmh() / vm, 0, 1)

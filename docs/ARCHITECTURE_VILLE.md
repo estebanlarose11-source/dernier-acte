@@ -69,3 +69,10 @@ Les règles (`empire.gd`, `progression.gd`, `taule.gd`, `casse.gd`, `braquage.gd
 - `danse.gd` : danses calculées une fois, jouées au tempo de la musique ; `Nuit.pas` recale `Club.temps` sur la musique.
 - `nuit.gd` : entrée et fouille, vente, méfiance des videurs (nombres en tête), verre, DJ, table VIP, descente de police. `Nuit.porte(k)` donne la porte de la soirée du jour.
 - À plusieurs, chacun a sa propre foule ; l'argent et la réputation suivent les règles du gang.
+
+## Tirer depuis une voiture
+
+- `portiere.gd` : sortir l'arme par la fenêtre, viser (la caméra ne tourne plus avec la voiture quand on vise), tirer, recharger. `percher` penche un personnage à une fenêtre : toi, un ami, un policier, une bande.
+- `Vie.tirer(..., sauf)` ignore la voiture d'où l'on tire, puis envoie « perce ». `VilleReseau.percer` décide : ma voiture (`Vie.percer`) ou celle d'un ami (message « perce »). On n'abîme jamais la voiture d'un ami.
+- Deux pneus crevés ou un moteur touché : la voiture de police est en panne (`panne`), ses agents descendent. Un conducteur ordinaire s'enfuit et laisse sa voiture.
+- La police tire en roulant à partir de trois étoiles (« tir_auto »), dès deux si ton arme est sortie. Pour le passager, la police et les étoiles sont celles du conducteur.

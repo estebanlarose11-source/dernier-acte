@@ -29,6 +29,9 @@ var moteur := false
 var caisse: MeshInstance3D
 var roues: Array = []
 var toit := Vector2.ZERO     # roulis, tangage
+var pneus := 0               # pneus crevés, un bit par roue
+var _pench := Vector2.ZERO   # la caisse s'affaisse du côté du pneu crevé
+var _tire := 0.0             # et la voiture tire de ce côté
 var roule := 0.0
 var glisse := 0.0
 var regime := 0.0
@@ -94,6 +97,15 @@ func butin(o: bool) -> void:
 	_ouvrants.butin.visible = o; if o and not _ouvrants.has("lampe"): var l := OmniLight3D.new(); l.position = Vector3(0, 2.4, -1.6); l.omni_range = 5.0; l.light_energy = 1.6; l.light_color = Color(1, 0.96, 0.88); caisse.add_child(l); _ouvrants.lampe = l
 func t() -> Vector3: return MOD[modele].t
 func avant() -> Vector3: return Vector3(sin(cap), 0, cos(cap))
+func creves() -> int: return (pneus & 1) + (pneus >> 1 & 1) + (pneus >> 2 & 1) + (pneus >> 3 & 1)
+func crever(i: int) -> bool:   # faux si c'est déjà fait, ou si les pneus sont blindés
+	if pneus & 1 << i or modele == "fourgon": return false
+	pneus |= 1 << i; _affaisser(); return true
+func reparer() -> void: etat = 1.0; pneus = 0; _affaisser()
+func _affaisser() -> void:
+	_pench = Vector2.ZERO; _tire = 0.0; var C: Array = MOD[modele].c
+	for i in 4: if pneus & 1 << i: _pench += Vector2(-0.012 * signf(C[i].x), 0.012 * signf(C[i].z)); _tire += 0.09 * signf(C[i].x)
+	for i in roues.size(): roues[i].position = C[i] - Vector3(0, 0.05 if pneus & 1 << i else 0.0, 0)
 func kmh() -> float: return vit.length() / vmax(modele) * CAT[modele][2]
 func poser(p: Vector3, c: float) -> void: position = p; y = p.y; cap = c; rotation = Vector3(0, c, 0); vit = Vector2.ZERO
 func eclairer(o: bool) -> void:
@@ -107,14 +119,14 @@ func grands_phares(o: bool) -> void:   # une vraie lampe, seulement pour la voit
 	if _ph: _ph.visible = o
 ## une image de conduite ; suppose gaz, frein, volant et frein_main réglés
 func conduire(dt: float) -> void:
-	var f := Vector2(sin(cap), cos(cap)); var r := Vector2(f.y, -f.x); var vf := vit.dot(f); var vl := vit.dot(r); var C: Array = CAT[modele]; var vm := vmax(modele) * (0.55 + 0.45 * etat) * (1.0 + 0.06 * prep); var ac := accel(modele) * (0.5 + 0.5 * etat) * (1.0 + 0.08 * prep)
+	var f := Vector2(sin(cap), cos(cap)); var r := Vector2(f.y, -f.x); var vf := vit.dot(f); var vl := vit.dot(r); var C: Array = CAT[modele]; var vm := vmax(modele) * (0.55 + 0.45 * etat) * (1.0 + 0.06 * prep) * (1.0 - 0.17 * creves()); var ac := accel(modele) * (0.5 + 0.5 * etat) * (1.0 + 0.08 * prep)
 	var mou := 1.0; if not Dehors.dedans(position.x, position.z): var q := Dehors.route(position.x, position.z, 6.0); mou = 1.0 if q else (0.72 if modele in ["duster", "classeg", "evoque"] else 0.5)
 	essence = maxf(0, essence - vit.length() * dt / 45000.0 * (1.0 + gaz)); if etat <= 0.02 or essence <= 0: gaz = 0
 	var a := gaz * ac * (1.0 - pow(clampf(vf / vm, 0, 1), 1.7)) * (0.55 + 0.45 * mou)
 	if frein > 0: a = -frein * 13.0 if vf > 0.6 else (-frein * ac * 0.55 if vf > -7.0 else 0.0)
 	a -= signf(vf) * (0.35 + 0.0016 * vf * vf + (1.0 - mou) * absf(vf) * 0.16); if frein_main: a -= signf(vf) * 5.0
 	if gaz <= 0 and frein <= 0 and absf(vf) < 0.5: a = -vf / dt * 0.2
-	vf += a * dt; var adh: float = C[4] * mou ** 0.5 * lisse; var bm := lerpf(0.62, 0.075, clampf(absf(vf) / 38.0, 0, 1) ** 0.6) * (1.25 if frein_main else 1.0); braq = lerpf(braq, volant * bm, 1 - exp(-dt * 9.0))
+	vf += a * dt; var adh: float = C[4] * mou ** 0.5 * lisse * (1.0 - 0.12 * creves()); var bm := lerpf(0.62, 0.075, clampf(absf(vf) / 38.0, 0, 1) ** 0.6) * (1.25 if frein_main else 1.0); braq = lerpf(braq, clampf(volant + _tire, -1.2, 1.2) * bm, 1 - exp(-dt * 9.0))
 	var emp: float = t().z * 0.6; var w := vf / emp * tan(braq); var wmax := 15.5 * adh / maxf(3.0, absf(vf)); var trop := maxf(0.0, absf(w) - wmax); w = clampf(w, -wmax * (1.45 if frein_main else 1.0), wmax * (1.45 if frein_main else 1.0)); cap += w * dt
 	vl *= exp(-dt * (1.5 if frein_main else 7.5 * adh)); glisse = clampf(absf(vl) / 6.0 + (trop * 0.25 if absf(vf) > 9 else 0.0), 0, 1)
 	vit = f * vf + r * vl; roule += vf * dt; regime = clampf(absf(vf) / vm, 0, 1)
@@ -131,11 +143,11 @@ func pousser(v: Vector2) -> void: elan += v
 func _assiette(dt: float) -> void:   # hauteur, pente et roues
 	var h := t().z * 0.32; var l := t().x * 0.4; var f := avant(); var r := Vector3(f.z, 0, -f.x); var a := Ville.sol(position.x + f.x * h, position.z + f.z * h); var b := Ville.sol(position.x - f.x * h, position.z - f.z * h); var c := Ville.sol(position.x + r.x * l, position.z + r.z * l); var d := Ville.sol(position.x - r.x * l, position.z - r.z * l)
 	y = lerpf(y, maxf((a + b) / 2, minf(a, b)), 1 - exp(-dt * 16)); position.y = y; rotation = Vector3(-atan2(a - b, h * 2) * 1.0, cap, 0); var ro := atan2(c - d, l * 2)
-	rotation.x = lerp_angle(rotation.x, -atan2(a - b, h * 2), 1.0); caisse.rotation = Vector3(toit.y, 0, toit.x + ro); _tourner()
+	rotation.x = lerp_angle(rotation.x, -atan2(a - b, h * 2), 1.0); caisse.rotation = Vector3(toit.y + _pench.y, 0, toit.x + ro + _pench.x); _tourner()
 func _tourner() -> void:
 	for i in roues.size(): var ry: float = MOD[modele].r; var s: float = MOD[modele].get("k", 1.0); roues[i].basis = (Basis(Vector3.UP, braq if i < 2 else 0.0) * Basis(Vector3.RIGHT, fposmod(roule / maxf(0.2, ry), TAU))).scaled(Vector3.ONE * s)
 func suivre(p: Vector3, c: float, v: float, dt: float) -> void:   # posée par la circulation, sans calcul de choc
-	braq = lerpf(braq, clampf(wrapf(c - cap, -PI, PI) / maxf(dt, 0.001) * 0.35, -0.5, 0.5), 0.2); cap = c; position = p + Vector3(elan.x, 0, elan.y) * 0.0; y = p.y; rotation = Vector3(0, c, 0); vit = Vector2(sin(c), cos(c)) * v; roule += v * dt; _tourner(); caisse.rotation = Vector3.ZERO
+	braq = lerpf(braq, clampf(wrapf(c - cap, -PI, PI) / maxf(dt, 0.001) * 0.35, -0.5, 0.5), 0.2); cap = c; position = p + Vector3(elan.x, 0, elan.y) * 0.0; y = p.y; rotation = Vector3(0, c, 0); vit = Vector2(sin(c), cos(c)) * v; roule += v * dt; _tourner(); caisse.rotation = Vector3(_pench.y, 0, _pench.x)
 func laisser(dt: float) -> void:   # garée ou abandonnée : ne bouge que si on la pousse
 	if elan.length() > 0.3 or vit.length() > 0.2: vit += elan; elan = Vector2.ZERO; gaz = 0; frein = 0; frein_main = true; volant = 0; conduire(dt)
 func gyro(s: float) -> void:

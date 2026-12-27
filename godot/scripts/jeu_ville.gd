@@ -14,6 +14,7 @@ var fourgon: Fourgon
 var bagarre: Bagarre
 var sorties: Sorties
 var nuit: Nuit                  # boîtes et fêtes
+var portiere: Portiere          # tirer depuis une voiture
 var gangs: Gangs                # les bandes rivales et le cartel
 var foyer: Foyer                # chez toi : les logements du gang
 var coop: VilleReseau            # les amis dans la rue
@@ -63,7 +64,7 @@ func _init(x := {}) -> void: _x = x
 var _x := {}
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE; V = Empire.V(); add_child(sons); Maison.charger()
-	ville = Ville.new(); ville.heure = V.heure; ville.jour = int(V.jour); add_child(ville); dehors = Dehors.new(ville); ville.add_child(dehors); vie = Vie.new(ville); add_child(vie); vie.evt.connect(_evt); armes = ArmesVille.new(self); add_child(armes); j.decor = armes; vie.decor = armes; fourgon = Fourgon.new(self); add_child(fourgon); bagarre = Bagarre.new(self); add_child(bagarre); vie.bagarre = bagarre; gangs = Gangs.new(self); add_child(gangs); vie.gangs = gangs; nuit = Nuit.new(self); add_child(nuit); sorties = Sorties.new(self); add_child(sorties); vie.sorties = sorties; foyer = Foyer.new(self); add_child(foyer); coop = VilleReseau.new(self); add_child(coop); Reseau.rue = coop
+	ville = Ville.new(); ville.heure = V.heure; ville.jour = int(V.jour); add_child(ville); dehors = Dehors.new(ville); ville.add_child(dehors); vie = Vie.new(ville); add_child(vie); vie.evt.connect(_evt); armes = ArmesVille.new(self); add_child(armes); j.decor = armes; vie.decor = armes; fourgon = Fourgon.new(self); add_child(fourgon); bagarre = Bagarre.new(self); add_child(bagarre); vie.bagarre = bagarre; gangs = Gangs.new(self); add_child(gangs); vie.gangs = gangs; nuit = Nuit.new(self); add_child(nuit); portiere = Portiere.new(self); add_child(portiere); sorties = Sorties.new(self); add_child(sorties); vie.sorties = sorties; foyer = Foyer.new(self); add_child(foyer); coop = VilleReseau.new(self); add_child(coop); Reseau.rue = coop
 	for w in ville.find_children("*", "WorldEnvironment", true, false): monde = w
 	for o in ville.bats: var k := Vector2i(int(floor(o.porte.x / 40.0)), int(floor(o.porte.z / 40.0))); _grille.get_or_add(k, []).append(o)
 	add_child(j); j.sol = _sol; j.tiers = Reglages.v.get("tiers_ville", true); habit(); j.pied.connect(func(c): sons.jouer("pas_beton" if piece == null or piece is Prison else "pas_marbre", null, 3 if c else -4))
@@ -150,7 +151,7 @@ func _process(dt: float) -> void:
 	elif etat == "auto": _camera(dt, auto)
 	elif etat == "menu" and sorties.mode == "coupe": j.image(dt)   # on se voit dans le fauteuil
 	elif passe >= 0: var a := coop.auto_de(passe); if a: _camera(dt, a)
-	armes.pas(dt)
+	armes.pas(dt); portiere.pas(dt)
 	if not fige:
 		fourgon.pas(dt); gangs.pas(dt); nuit.pas(dt); sorties.pas(dt); if piece == null: bagarre.pas(dt)
 	_ambiance(dt); _tg += dt; if _tg > 45.0: _tg = 0.0; garder()
@@ -180,6 +181,8 @@ func blesser(x: float) -> void:
 	x *= Progression.resiste(); var g: float = minf(V.gilet, x * 0.6 * clampf(Campagne.val("gilet") / 75.0, 0.25, 1.0)); V.gilet -= g; V.sante = maxf(0, V.sante - (x - g)); hud.secousse = 1.0 if x > 14 else 0.45; sons.jouer("coup")
 	if x > 14: Empire.stat("terre", 1); j.terre = 2.2; relache = false
 	if V.sante <= 0:
+		if auto: _descendre()
+		elif passe >= 0: debarquer()
 		if coop.secours(): a_terre = true; V.sante = 1.0; j.terre = 30.0; armes.ranger(); dire("Tu es à terre. Un ami a 30 secondes pour te relever", "bad"); coop.dit("annonce", ["%s est à terre !" % Reglages.pseudo(), "bad"])
 		else: _reveil()
 func relever(qui: String) -> void:
@@ -215,8 +218,11 @@ func _plaques(dt: float) -> void:
 		dire("Tes plaques sont signalées. Mirko peut les changer", "bad")
 	_reco = maxf(_reco, -45.0) + dt if _reco < 0 else (_reco + dt if auto.connue and vie.etoiles == 0 and vie.patrouille(auto.position, 22.0) else 0.0)
 	if _reco > 1.5: _reco = -45.0; vie.chercher(1); dire("Une patrouille a reconnu tes plaques", "bad")
-func _tourner(r: Vector2) -> void: camL = wrapf(camL - r.x * 0.0022 * Reglages.v.souris, -PI, PI); camP = clampf(camP + r.y * 0.0018 * Reglages.v.souris, -0.05, 1.1); _rot = 0.0
+func _tourner(r: Vector2) -> void:
+	if portiere.sortie: portiere.tourner(r); return
+	camL = wrapf(camL - r.x * 0.0022 * Reglages.v.souris, -PI, PI); camP = clampf(camP + r.y * 0.0018 * Reglages.v.souris, -0.05, 1.1); _rot = 0.0
 func _camera(dt: float, auto: Auto) -> void:
+	if portiere.sortie: portiere.camera(dt, auto); return
 	_rot += dt; var s := auto.vit.length(); if _rot > 1.6 and s > 2.0: camL = lerp_angle(camL, 0.0, 1 - exp(-dt * 2.5)); camP = lerpf(camP, 0.16, 1 - exp(-dt * 2.5))
 	var der := auto.cap if s < 1.0 else lerp_angle(auto.cap, atan2(auto.vit.x, auto.vit.y), 0.35 if auto.vit.dot(Vector2(auto.avant().x, auto.avant().z)) > 0 else 0.0); _camD = lerpf(_camD, auto.t().z * 1.05 + 1.5 + s * 0.035, 1 - exp(-dt * 4)); var a := der + camL + PI
 	var c := auto.position + Vector3(0, auto.t().y * 0.72 + 0.35, 0); var z := c + Vector3(sin(a) * cos(camP), sin(camP) + 0.12, cos(a) * cos(camP)) * _camD; var q := PhysicsRayQueryParameters3D.create(c, z, 1); var m := get_world_3d().direct_space_state.intersect_ray(q); if not m.is_empty(): z = c.lerp(m.position, 0.9)
@@ -253,12 +259,13 @@ func monter(a: Auto) -> void:
 	while laissees.size() > 5: var v0: Auto = laissees.pop_front(); if v0 != a and is_instance_valid(v0): v0.queue_free()
 	armes.ranger(); auto = a; etat = "auto"; act = null; tenu = 0; a.sirene = false; if not a.choc.is_connected(_choc): a.choc.connect(_choc)
 	j.collision_mask = 0; j.corps.visible = false; j.set_process(false); camL = 0; camP = 0.16; camA.global_position = j.cam.global_position; camA.make_current(); sons.cam = camA; sons.jouer("porte"); vie.effrayer(a.position, 6.0)
-	if not V.vu.has("volant"): V.vu.volant = 1; hud.conseil("Z accélérer, S freiner, Espace frein à main, F descendre, R la radio. Une voiture puissante sème mieux la police.", 10.0)
+	if not V.vu.has("volant"): V.vu.volant = 1; hud.conseil("Z accélérer, S freiner, Espace frein à main, F descendre, R la radio, 1 sortir ton arme par la fenêtre. Une voiture puissante sème mieux la police.", 10.0)
 ## monter à côté d'un ami : sa voiture, sa police
 func embarquer(i: int) -> void:
 	if vie.etoiles: coop.envoyer(i, "cherche", [vie.etoiles])
 	vie.calmer(); vie.autrui = i; armes.ranger(); passe = i; etat = "passager"; act = null; tenu = 0; j.collision_mask = 0; j.corps.visible = false; j.set_process(false); camL = 0; camP = 0.16; camA.global_position = j.cam.global_position; camA.make_current(); sons.cam = camA; sons.jouer("porte"); dire("Tu montes avec %s. F pour descendre" % coop.nom(i), "aide")
 func debarquer(mot := "") -> void:
+	portiere.ranger()
 	var a := coop.auto_de(passe); var n: int = coop.A[passe].etoiles if coop.A.has(passe) else 0; passe = -1; vie.autrui = -1; vie.auto = null; if etat == "passager": etat = "pied"
 	j.corps.visible = true; j.collision_mask = 17; var p = j.position
 	if a:
@@ -277,7 +284,7 @@ func _chasser(a: Auto) -> void:
 	if Bagarre.courage(q) > 0.5: bagarre.enrager(q)
 	else: bagarre.fuir(q); q.appel = 6.0
 func _descendre() -> void:
-	var a := auto; auto = null; etat = "pied"; a.gaz = 0; a.grands_phares(false); j.corps.visible = true; j.collision_mask = 17; var p := a.position + Basis(Vector3.UP, a.cap) * Vector3(a.t().x / 2 + 0.55, 0, 0.2)
+	portiere.ranger(); var a := auto; auto = null; etat = "pied"; a.gaz = 0; a.grands_phares(false); j.corps.visible = true; j.collision_mask = 17; var p := a.position + Basis(Vector3.UP, a.cap) * Vector3(a.t().x / 2 + 0.55, 0, 0.2)
 	if not vie._voit(a.position + Vector3.UP, p + Vector3.UP): p = a.position - Basis(Vector3.UP, a.cap) * Vector3(a.t().x / 2 + 0.55, 0, -0.2)
 	p.y = Ville.sol(p.x, p.z); j.poser(p, a.cap); j.cam.make_current(); sons.cam = j.cam; sons.jouer("porte"); act = null
 ## un gros choc, et ce qui est fragile dans le sac se brise
@@ -307,10 +314,16 @@ func _evt(n: String, d: Variant) -> void:
 		"klaxon": sons.jouer("klaxon", d)
 		"blinde": fourgon.touche(d)
 		"fant": coop.toucher(d[0], d[1])
+		"perce": coop.percer(d[0], d[1], d[2])
+		"pneu": sons.jouer("boum", d.position, -12.0); armes._bouffee(d.position + Vector3.UP * 0.3, 4, 0.3, 0.4)
+		"panne": sons.jouer("panne", d.position); dire("Voiture de police hors course", "or")
+		"fuyard": d.volee = true; d.vit = Vector2.ZERO; laissees.append(d); _chasser(d); if d.get_parent() != self: d.reparent(self)
+		"tir_auto": portiere.tire_sur_toi(d.f, d.ok)
 		"autrui": coop.envoyer(d[0], "cherche", [d[1]])
 		"place": coop.dit("place", [d])
 		"garde": fourgon.garde_touche(d)
 		"tir":
+			if auto: portiere.encaisser(d.n.position + Vector3.UP * 1.42 + Vector3(sin(d.n.rotation.y), 0, cos(d.n.rotation.y)) * 0.8, d.ok); return
 			armes.riposte(d.n, j.position + Vector3.UP * 1.2, d.ok); if d.ok and etat == "pied" and j.terre <= 0: blesser(7.0)
 		"atterre": sons.jouer("aie", d.p); vie.effrayer(d.p, 45.0); Empire.stat("fusillades", 1); chauffe(5.0)
 
@@ -429,11 +442,12 @@ var bord := -1                 # l'ami arrêté à côté, au volant
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		if etat == "pied": j.regarder(e.relative)
-		elif etat == "auto": _tourner(e.relative)
+		elif etat in ["auto", "passager"]: _tourner(e.relative)
 	elif e is InputEventKey and e.pressed and not e.echo: touche(e.physical_keycode)
-	elif e is InputEventMouseButton and e.pressed and etat in ["pied", "auto"]:
+	elif e is InputEventMouseButton and e.pressed and etat in ["pied", "auto", "passager"]:
 		if e.button_index == MOUSE_BUTTON_LEFT and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not armes.sortie: bagarre.frapper()
 		capturer(true); if e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] and etat == "pied": armes.roue(1 if e.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1)
+		elif e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]: portiere.roue(1 if e.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1)
 	elif e is InputEventJoypadButton and e.pressed: var k: int = {JOY_BUTTON_START: KEY_ESCAPE, JOY_BUTTON_BACK: KEY_M, JOY_BUTTON_B: KEY_C, JOY_BUTTON_DPAD_UP: KEY_T, JOY_BUTTON_RIGHT_STICK: KEY_V, JOY_BUTTON_DPAD_RIGHT: KEY_R, JOY_BUTTON_DPAD_LEFT: KEY_1, JOY_BUTTON_LEFT_SHOULDER: KEY_1, JOY_BUTTON_Y: KEY_F if auto else 0, JOY_BUTTON_RIGHT_SHOULDER: KEY_X}.get(e.button_index, 0); if k: touche(k)
 func touche(k: int) -> void:
 	if etat == "noir": return
@@ -449,9 +463,12 @@ func touche(k: int) -> void:
 		KEY_F:
 			if auto and auto.vit.length() < 6.0: relF = false; _descendre()
 			elif passe >= 0: relF = false; debarquer()
-		KEY_1, KEY_2, KEY_3: if etat == "pied": armes.prendre(k - KEY_1)
+		KEY_1, KEY_2, KEY_3:
+			if etat == "pied": armes.prendre(k - KEY_1)
+			else: portiere.prendre(k - KEY_1)
 		KEY_R:
 			if armes.sortie: armes.recharger()
+			elif portiere.sortie: portiere.recharger()
 			elif auto: radio = (radio + 1) % RADIOS.size(); dire(RADIOS[radio][0], "aide")
 		KEY_X: bagarre.frapper()
 		KEY_H: if not detenu and sorties.mode == "": sorties.encas()

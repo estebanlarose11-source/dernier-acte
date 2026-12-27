@@ -50,8 +50,8 @@ func objet(n: String) -> Node3D:
 func liste() -> Array: var L: Array = Campagne.C.get("prises", []).duplicate(); L.append(Campagne.C.poche); return L   # la même chose que dans un braquage
 func arme() -> String: return jr.arme if jr else str(Campagne.C.poche)
 func chiffres() -> Dictionary: return Donnees.arme(arme())
-func reste() -> Array:   # [dans le chargeur, en réserve] : gardé d'un jour à l'autre, plein en passant à la planque
-	var M: Dictionary = jv.V.get_or_add("mun", {}); var a := arme(); var A := Donnees.arme(a); if not M.has(a): M[a] = [int(A.mag), int(A.res)]
+func reste(k := "") -> Array:   # [dans le chargeur, en réserve] : gardé d'un jour à l'autre, plein en passant à la planque
+	var M: Dictionary = jv.V.get_or_add("mun", {}); var a := k if k else arme(); var A := Donnees.arme(a); if not M.has(a): M[a] = [int(A.mag), int(A.res)]
 	return M[a]
 func permis() -> bool: return jv.piece == null and jv.auto == null and jv.detenu == null and jv.etat in ["pied", "menu"] and jv.j.terre <= 0
 func vise() -> bool: return sortie and jr.vise

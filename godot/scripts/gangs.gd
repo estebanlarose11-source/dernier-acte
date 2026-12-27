@@ -109,6 +109,15 @@ func _balle(n: Perso, e: float, juste: float) -> void:
 func _tole(a: Auto) -> void: a.etat = maxf(0.0, a.etat - 0.030); jv.sons.jouer("tole", a.position, -6.0); jv.hud.secousse = maxf(jv.hud.secousse, 0.25); if randf() < 0.25: jv.blesser(4.0)
 
 ## il a eu son compte : assommé, tué, ou il a filé
+func percee(a: Auto, touche: bool, hs: bool) -> bool:   # une balle dans leur voiture
+	for f in autos:
+		if f.a != a: continue
+		f.tire = true
+		if touche: f.n -= 1; jv.sons.jouer("aie", a.position)
+		if hs: a.etat = minf(a.etat, 0.29)
+		if f.n <= 0: _laisser(f); _fini(f, "Plus personne au volant"); Progression.gain("bande", "", 0.5)
+		return true
+	return false
 func perdu(q: Dictionary) -> void:
 	var c: Dictionary = q.clan; c.hs = true; _hs[c.cle] = true; jv.coop.dit("clan_hs", [c.cle]); var base := int(q.id) - int(c.i)
 	for z in vie.gens: if z.has("clan") and z.clan.r == c.r and z.clan.k == c.k and not z.clan.hs and z.get("rage", 0.0) <= 0: jv.bagarre.enrager(z)
@@ -195,8 +204,8 @@ func _rouler(f: Dictionary, dt: float) -> void:
 	elif voit and au and e < 14.0: vm = maxf(9.0, au.vit.length() + 3.5)
 	vie._conduire_flic(f, dt, cible if voit and e < 48 else vie._chemin(a, cible), vm)
 	if vm == 0.0 and a.vit.length() < 1.5: _descendre(f); _laisser(f); return
-	if voit and au and e < 26.0 and f.cd <= 0 and (Bandes.etat(f.g).haine >= Bandes.ARMES or f.but == "van"):
-		f.cd = randf_range(1.0, 2.0); var ok := randf() < clampf(0.5 - e * 0.012, 0.1, 0.45); var o := a.position + Vector3.UP * 1.1 + a.avant() * 0.6; jv.armes._eclat(o); jv.armes.trace(o, au.position + Vector3.UP * (0.8 if ok else 1.9)); jv.sons.jouer("tir_xd", o); if ok and jv.auto == au: _tole(au)
+	if voit and au and e < 26.0 and f.cd <= 0 and (Bandes.etat(f.g).haine >= Bandes.ARMES or f.but == "van" or f.get("tire", false)):
+		f.cd = randf_range(1.0, 2.0); var ok := randf() < clampf(0.5 - e * 0.012, 0.1, 0.45); jv.portiere.tire_sur_toi(f, ok)
 func _fini(f: Dictionary, mot: String) -> void: _calmes(f.g, 8.0); jv.dire(mot, "or")
 
 # ───── le convoi du cartel : un Duster chargé, un rendez-vous dans la zone industrielle, et des gens que ça intéresse

@@ -235,23 +235,31 @@ func _police(dt: float) -> void:
 	for q in tombes.duplicate():
 		if dist(q.n.position) > 90: tombes.erase(q); q.n.queue_free()
 		else: var z: Vector3 = q.n.position; q.n.vivre({"x": z.x, "y": Ville.sol(z.x, z.z), "z": z.z, "yaw": q.yaw, "an": "lie", "mv": 0.0}, dt, false)
-	for f in flics.duplicate(): if f.get("hs", 0) >= 2 and dist(f.a.position) > 100: flics.erase(f); f.a.queue_free()
+	for f in flics.duplicate(): if (f.get("hs", 0) >= 2 or f.get("panne", false)) and dist(f.a.position) > 100: flics.erase(f); f.a.queue_free()
 	if etoiles == 0:
 		for f in flics.duplicate():
 			if dist(f.a.position) > 120: f.a.queue_free(); flics.erase(f)
-			else: _conduire_flic(f, dt, f.a.position + f.a.avant() * 60.0, 7.0)
+			elif f.get("hs", 0) < 2 and not f.get("panne", false): _conduire_flic(f, dt, f.a.position + f.a.avant() * 60.0, 7.0)
 		for q in agents: q.n.queue_free()
 		agents.clear(); return
-	var nb := [0, 1, 2, 3, 4, 5][etoiles] as int; if flics.filter(func(f): return f.get("hs", 0) < 2).size() < nb and flics.size() < 9: _arriver()
+	var nb := [0, 1, 2, 3, 4, 5][etoiles] as int; if flics.filter(func(f): return f.get("hs", 0) < 2 and not f.get("panne", false)).size() < nb and flics.size() < 9: _arriver()
 	vus = false; var oeil := moi + Vector3.UP * 1.3; var porte := 58.0 * (0.75 if v.nuit > 0.7 and not (auto and auto.phares) else 1.0)
 	for f in flics:
-		if f.get("hs", 0) >= 2: f.a.vit = Vector2.ZERO; continue   # plus personne dans cette voiture
+		if f.get("hs", 0) >= 2 or f.get("panne", false):   # plus personne dans cette voiture, ou elle ne roule plus
+			if f.a.vit.length() > 0.6: f.a.gaz = 0.0; f.a.frein = 0.0; f.a.volant = 0.0; f.a.frein_main = true; f.a.conduire(dt)
+			else:
+				f.a.vit = Vector2.ZERO
+				if not f.has("sortis") and dist(f.a.position) < 45.0 and f.get("hs", 0) < 2: f.sortis = true; for i in 2 - int(f.get("hs", 0)): _descendre(f)
+			continue
 		var a: Auto = f.a; var e := dist(a.position); var voit := e < porte and _voit(a.position + Vector3.UP * 1.5, oeil); if voit: vus = true; der = moi
 		var but := der if voit and e < 48 else _chemin(a, der); var vm := 30.0 + etoiles * 2.0
 		if voit and not auto and e < (24.0 if arme else 13.0): vm = 0.0
 		elif voit and auto and e < 12: vm = maxf(8.0, auto.vit.length() + 4.0)
 		_conduire_flic(f, dt, but, vm)
 		if voit and e < (30.0 if arme else 17.0) and (not auto or auto.vit.length() < 2.0) and f.agents < 2 and agents.size() < 6: _descendre(f)
+		# en poursuite, à partir de trois étoiles, le passager tire par la fenêtre
+		if voit and auto and e < 32.0 and auto.vit.length() > 2.0 and (etoiles >= 3 or etoiles == 2 and arme) and f.get("hs", 0) + f.agents < 2:
+			f.cd = f.get("cd", 1.6) - dt; if f.cd <= 0: f.cd = g.randf_range(1.6, 3.0) / (1.0 + 0.15 * (etoiles - 3)); evt.emit("tir_auto", {"f": f, "ok": g.randf() < clampf(0.48 - e * 0.012, 0.08, 0.42)})
 		if e > 210: f.perdu += dt
 		else: f.perdu = 0.0
 		# elle ne se rapproche plus (elle tourne en rond, ou elle est coincée au loin) : une autre prend sa place
@@ -304,7 +312,7 @@ func _courir(q: Dictionary, dt: float) -> void:
 	var vm := 0.0 if l < 1.3 else (5.0 if l > 3 else 3.6); q.bloc -= dt
 	# face à une arme, ou à quelqu'un de très recherché qui court : ils gardent leurs distances et tirent. Immobile et désarmé, on se fait seulement arrêter.
 	var an := ""; q.cd = q.get("cd", g.randf_range(0.7, 1.4));
-	if vus and not auto and (arme or etoiles >= 4 and allure > 1.0) and e < 32.0 and _voit(p + Vector3.UP * 1.5, moi + Vector3.UP * 1.2):
+	if vus and (not auto or arme) and (arme or etoiles >= 4 and allure > 1.0) and e < 32.0 and _voit(p + Vector3.UP * 1.5, moi + Vector3.UP * 1.2):
 		an = "aim"; q.cd -= dt; if e < 13.0 or q.cd < 0.45: vm = 0.0
 		if q.cd <= 0: q.cd = g.randf_range(0.9, 1.9); evt.emit("tir", {"n": n, "ok": g.randf() < clampf(0.66 - e * 0.013 - allure * 0.05, 0.10, 0.6)})
 	if vm > 0:   # contourner : le premier passage libre, d'abord du côté déjà choisi
@@ -320,8 +328,8 @@ func _courir(q: Dictionary, dt: float) -> void:
 
 # ───── les balles du joueur
 ## le long d'un tir : la première chose touchée. {t: distance, n: normale du mur, qui: passant ou agent, tete, tole: une voiture}
-func tirer(o: Vector3, d: Vector3, dmg: float) -> Dictionary:
-	var r := {"t": 160.0, "n": Vector3.ZERO, "qui": null, "tete": false, "tole": false}; var m := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(o, o + d * 160.0, 17))
+func tirer(o: Vector3, d: Vector3, dmg: float, sauf: Auto = null) -> Dictionary:   # sauf : la voiture d'où l'on tire
+	var r := {"t": 160.0, "n": Vector3.ZERO, "qui": null, "tete": false, "tole": false}; var m := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(o, o + d * 160.0, 17, [sauf.get_rid()] if sauf else []))
 	if not m.is_empty(): r.t = o.distance_to(m.position); r.n = m.normal; r.tole = m.collider is Auto
 	elif d.y < -0.001: var y := Ville.sol(o.x, o.z); var t0 := (y - o.y) / d.y; if t0 < r.t: r.t = t0; r.n = Vector3.UP
 	for q in agents + gens + gardes + fant:
@@ -330,10 +338,28 @@ func tirer(o: Vector3, d: Vector3, dmg: float) -> Dictionary:
 		if k < r.t: r.t = k; r.qui = q; r.tete = a <= b; r.n = Vector3.ZERO; r.tole = false
 	if r.qui: _blesser(r.qui, dmg * (2.6 if r.tete else 1.0) * (1.0 if r.t < 40 else 0.8))
 	elif r.tole:
-		var a: Auto = m.collider; a.etat = maxf(0.0, a.etat - dmg / 1100.0); for c in circ: if c.a == a: c.peur = 9.0
+		var a: Auto = m.collider; evt.emit("perce", [a, a.to_local(m.position), dmg])
 		if a.modele == "police": chercher(3)
 		if a.modele == "fourgon": evt.emit("blinde", m.position)
 	return r
+## une balle dans une voiture. l : où, dans son repère. Une roue se crève, une vitre laisse passer la balle, le moteur souffre plus que le reste.
+func percer(a: Auto, l: Vector3, dmg: float) -> void:
+	var T := a.t(); var C: Array = Auto.MOD[a.modele].c; var roue := false; var dedans := l.y > T.y * 0.62 and absf(l.z) < T.z * 0.34 and g.randf() < dmg / 90.0
+	for i in 4: if not roue and l.y < 0.72 and absf(l.z - C[i].z) < 0.46 and l.x * C[i].x > 0: roue = true; if a.crever(i): evt.emit("pneu", a)
+	a.etat = maxf(0.0, a.etat - dmg / 1100.0 * (0.5 if a.modele == "fourgon" else (2.4 if l.z > T.z * 0.22 else 1.4)))
+	var hs := a.etat < 0.35 or a.creves() >= 2
+	for f in flics:
+		if f.a != a: continue
+		if dedans and f.get("hs", 0) + f.agents < 2: f.hs = f.get("hs", 0) + 1; tues += 1; chercher(5 if tues > 3 else 4); evt.emit("atterre", {"p": a.position, "flic": true})
+		if hs and not f.get("panne", false): f.panne = true; evt.emit("panne", a)
+		return
+	if gangs and gangs.percee(a, dedans, hs): return
+	for c in circ:
+		if c.a != a: continue
+		c.peur = 9.0; if a.creves(): c.vm = minf(c.vm, 6.0)
+		if a.modele == "police": circ.erase(c); a.lisse = 1.25; flics.append({"a": a, "bloc": 0.0, "rec": 0.0, "perdu": 0.0, "agents": 0}); chercher(3); return   # la patrouille te prend en chasse
+		if (hs or dedans) and not c.has("plan"): evt.emit("fuyard", a)
+		return
 static func _sphere(o: Vector3, d: Vector3, c: Vector3, ray: float) -> float:
 	var l := c - o; var t0 := l.dot(d); if t0 < 0: return 1e9
 	var e := l.length_squared() - t0 * t0; return 1e9 if e > ray * ray else t0 - sqrt(ray * ray - e)
