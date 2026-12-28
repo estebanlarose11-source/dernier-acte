@@ -43,7 +43,7 @@ func objet(n: String) -> Node3D:
 	if objets.is_empty():
 		for f in FICHIERS:
 			var r: PackedScene = ResourceLoader.load_threaded_get(f) if ResourceLoader.load_threaded_get_status(f) != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE else load(f); var s := r.instantiate()
-			for c in s.get_children(): if c is MeshInstance3D and str(c.name).begins_with("arme_"): objets[str(c.name)] = (c as MeshInstance3D).mesh
+			for c in s.get_children(): if c is MeshInstance3D and (str(c.name).begins_with("arme_") or str(c.name) in ["capuche", "masque", "masque2"]): objets[str(c.name)] = (c as MeshInstance3D).mesh
 			s.free()
 	var o := Node3D.new(); var m := MeshInstance3D.new(); m.mesh = objets.get(n); m.layers = 2; o.add_child(m); return o
 

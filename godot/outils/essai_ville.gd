@@ -1761,6 +1761,12 @@ func _vue(n: String) -> void:
 				RenderingServer.render_loop_enabled = true; jv.hud.mini._fond.queue_redraw(); for q in jv.menu.find_children("*", "GrandeCarte", true, false): q.fond.queue_redraw(); pass
 				for i in 5: await RenderingServer.frame_post_draw; pass
 				get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dos, z]); print("CAPTURE ", z, " dessins ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)); RenderingServer.render_loop_enabled = false
+		"me_tout":   # les menus à photos
+			jv.V.garage = [{"m": "twingo2", "c": "3f73a0", "etat": 1.0}, {"m": "e46", "c": "14315e", "etat": 0.7}, {"m": "mustang", "c": "c0161a", "etat": 1.0}]; Campagne.C.argent = 48200.0
+			for z in ["concession", "agence", "tailleur", "garage", "bien", "avocat", "telephone", "commerce", "pause", "reglages"]:
+				jv.ouvrir(z, {"bien": "b_bourg", "commerce": "c_lavage", "reglages": "image"}.get(z)); await att(0.5); RenderingServer.render_loop_enabled = true; for i in 4: await RenderingServer.frame_post_draw; pass
+				get_viewport().get_texture().get_image().save_png("%s/me_%s.png" % [dos, z]); print("CAPTURE ", z); RenderingServer.render_loop_enabled = false
+			jv.fermer()
 		"pa_tout":   # pause, réglages, choix de départ, guide
 			jv.V.voies = {}; jv.V.fait = {}; Reglages.v.guide = true
 			for z in ["pa_depart", "pa_guide", "pa_pause", "pa_image", "pa_touches", "pa_tel"]:

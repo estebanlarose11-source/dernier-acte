@@ -12,17 +12,21 @@ func _ready() -> void:
 	styles(th); fenetre()
 ## l'allure des boutons et des textes, la même partout
 ## les cadres bleu nuit de tous les menus : une carte, un bouton, le même survolé
-static func carte(c: Color, bord := Color(0.30, 0.55, 0.75, 0.30), mx := 20.0, my := 13.0) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new(); s.bg_color = c; s.border_color = bord; s.set_border_width_all(1); s.set_corner_radius_all(12); s.corner_detail = 8; s.content_margin_left = mx; s.content_margin_right = mx; s.content_margin_top = my; s.content_margin_bottom = my; return s
+const NOIR := Color(0.043, 0.044, 0.048, 0.965)
+static func gris(c: Color) -> Color:   # plus de bleu nuit : tout ce qui était bleu sombre devient anthracite, les vraies couleurs restent
+	if c.b <= c.r * 1.25 or c.v > 0.92: return c
+	var v := c.get_luminance() * (0.62 if c.v < 0.5 else 0.9); return Color(v + 0.02, v + 0.021, v + 0.024, c.a)
+static func carte(c: Color, bord := Color(1, 1, 1, 0.07), mx := 20.0, my := 13.0) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new(); s.bg_color = gris(c); s.border_color = gris(bord); s.set_border_width_all(1); s.set_corner_radius_all(3); s.corner_detail = 3; s.content_margin_left = mx; s.content_margin_right = mx; s.content_margin_top = my; s.content_margin_bottom = my; return s
 static func styles(th: Theme) -> void:
 	var B := func(c: Color, bord: Color, g := 1) -> StyleBoxFlat: var x := carte(c, bord, 22, 10); x.set_border_width_all(g); return x
 	for k in ["Button", "OptionButton"]:
-		th.set_stylebox("normal", k, B.call(Color(0.12, 0.21, 0.31, 0.72), Color(0.34, 0.60, 0.80, 0.38))); var su: StyleBoxFlat = B.call(Color(0.17, 0.35, 0.50, 0.92), Hud.OR, 2); su.shadow_color = Color(Hud.OR, 0.22); su.shadow_size = 10; th.set_stylebox("hover", k, su); th.set_stylebox("pressed", k, B.call(Color(Hud.OR, 0.94), Hud.OR)); th.set_stylebox("hover_pressed", k, B.call(Color(Hud.OR, 1.0), Color.WHITE)); th.set_stylebox("disabled", k, B.call(Color(0.10, 0.13, 0.17, 0.45), Color(1, 1, 1, 0.07)))
+		th.set_stylebox("normal", k, B.call(Color(1, 1, 1, 0.075), Color(1, 1, 1, 0.10))); var su: StyleBoxFlat = B.call(Color(1, 1, 1, 0.17), Color(Hud.IVOIRE, 0.85)); th.set_stylebox("hover", k, su); th.set_stylebox("pressed", k, B.call(Color(Hud.OR, 0.94), Hud.OR)); th.set_stylebox("hover_pressed", k, B.call(Color(Hud.OR, 1.0), Color.WHITE)); th.set_stylebox("disabled", k, B.call(Color(1, 1, 1, 0.025), Color(1, 1, 1, 0.04)))
 		var fo: StyleBoxFlat = B.call(Color.TRANSPARENT, Hud.OR, 2); fo.draw_center = false; th.set_stylebox("focus", k, fo)
 		for q in [["font_color", Hud.IVOIRE], ["font_hover_color", Color.WHITE], ["font_focus_color", Color.WHITE], ["font_pressed_color", Color("10131f")], ["font_hover_pressed_color", Color("10131f")], ["font_disabled_color", Color(Hud.IVOIRE, 0.38)]]: th.set_color(q[0], k, q[1])
-	var ra := Mobile.st(Color(0.20, 0.32, 0.44, 0.9), 5); ra.content_margin_top = 5; ra.content_margin_bottom = 5; th.set_stylebox("slider", "HSlider", ra); var rp := Mobile.st(Hud.OR, 5); rp.content_margin_top = 5; rp.content_margin_bottom = 5; th.set_stylebox("grabber_area", "HSlider", rp); th.set_stylebox("grabber_area_highlight", "HSlider", rp)
-	for k in ["VScrollBar"]: th.set_stylebox("scroll", k, Mobile.st(Color(1, 1, 1, 0.05), 4, 4)); th.set_stylebox("grabber", k, Mobile.st(Color(0.40, 0.65, 0.85, 0.55), 4, 4)); th.set_stylebox("grabber_highlight", k, Mobile.st(Hud.OR, 4, 4)); th.set_stylebox("grabber_pressed", k, Mobile.st(Hud.OR, 4, 4))
-	th.set_color("font_color", "Label", Hud.IVOIRE); var pm := carte(Color("141f2d"), Color(0.34, 0.60, 0.80, 0.5), 10, 10); th.set_stylebox("panel", "PopupMenu", pm); th.set_font_size("font_size", "PopupMenu", 22)
+	var ra := Mobile.st(Color(1, 1, 1, 0.16), 2); ra.content_margin_top = 5; ra.content_margin_bottom = 5; th.set_stylebox("slider", "HSlider", ra); var rp := Mobile.st(Hud.OR, 2); rp.content_margin_top = 5; rp.content_margin_bottom = 5; th.set_stylebox("grabber_area", "HSlider", rp); th.set_stylebox("grabber_area_highlight", "HSlider", rp)
+	for k in ["VScrollBar"]: th.set_stylebox("scroll", k, Mobile.st(Color(1, 1, 1, 0.05), 4, 4)); th.set_stylebox("grabber", k, Mobile.st(Color(1, 1, 1, 0.28), 4, 4)); th.set_stylebox("grabber_highlight", k, Mobile.st(Hud.OR, 4, 4)); th.set_stylebox("grabber_pressed", k, Mobile.st(Hud.OR, 4, 4))
+	th.set_color("font_color", "Label", Hud.IVOIRE); var pm := carte(Color("17181b"), Color(1, 1, 1, 0.15), 10, 10); th.set_stylebox("panel", "PopupMenu", pm); th.set_font_size("font_size", "PopupMenu", 22)
 func fenetre() -> void: if not jeu.robot: Reglages.fenetre()
 func fermer() -> void:
 	ou = ""
@@ -30,7 +34,7 @@ func fermer() -> void:
 
 # ───── petites pièces
 func _fond(a: float, gauche := false) -> void:
-	var g := Gradient.new(); g.set_color(0, Color(0.012, 0.018, 0.04, a)); g.set_color(1, Color(0.012, 0.018, 0.04, 0.0 if gauche else a)); var x := GradientTexture2D.new(); x.gradient = g; var r := TextureRect.new(); r.texture = x; r.stretch_mode = TextureRect.STRETCH_SCALE; r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; racine.add_child(r); r.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); if gauche: r.anchor_right = 0.72
+	var g := Gradient.new(); g.set_color(0, Color(0.030, 0.031, 0.034, a)); g.set_color(1, Color(0.030, 0.031, 0.034, 0.0 if gauche else a)); var x := GradientTexture2D.new(); x.gradient = g; var r := TextureRect.new(); r.texture = x; r.stretch_mode = TextureRect.STRETCH_SCALE; r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; racine.add_child(r); r.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); if gauche: r.anchor_right = 0.72
 func _colonne(x: float, w: float, haut := 0.0, bas := 0.0) -> VBoxContainer:
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 10); racine.add_child(v); v.anchor_top = 0; v.anchor_bottom = 1; v.offset_left = x; v.offset_right = x + w; v.offset_top = haut; v.offset_bottom = -bas; return v
 func _txt(p: Node, t: String, z := 25, f: Font = null, c := Hud.IVOIRE, w := 0.0) -> Label:
@@ -180,7 +184,7 @@ func plan(s: Braquage, niveau := -1) -> void:
 
 # ───── fin
 func fin(S: Dictionary, r: Dictionary) -> void:
-	fermer(); ou = "fin"; _fond(0.0); var fd: TextureRect = racine.get_child(0); fd.modulate.a = 1; var nuit := ColorRect.new(); nuit.color = Color(0.01, 0.014, 0.03, 0.0); racine.add_child(nuit); nuit.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); create_tween().tween_property(nuit, "color:a", 0.9, 1.4)
+	fermer(); ou = "fin"; _fond(0.0); var fd: TextureRect = racine.get_child(0); fd.modulate.a = 1; var nuit := ColorRect.new(); nuit.color = Color(0.030, 0.031, 0.034, 0.0); racine.add_child(nuit); nuit.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); create_tween().tween_property(nuit, "color:a", 0.9, 1.4)
 	var f: Dictionary = S.fin; var q: Dictionary = Donnees.FINS[f.f]; var bad: bool = f.f in ["echec", "carnage"]; var v := _colonne(150, 1100, 90, 40); v.modulate.a = 0; create_tween().tween_property(v, "modulate:a", 1.0, 1.6).set_delay(0.8)
 	_txt(v, q.s, 32, Hud.T4, Hud.OR); _txt(v, q.n, 130, Hud.T1, Hud.ROUGE if bad else Hud.IVOIRE); _txt(v, f.why, 28, Hud.T2, Color(Hud.IVOIRE, 0.9), 1000); _vide(v, 10)
 	var g := GridContainer.new(); g.columns = 4; g.add_theme_constant_override("h_separation", 40); g.add_theme_constant_override("v_separation", 12); v.add_child(g); var n: int = S.crew.filter(func(c): return c.st in ["ok", "distance"]).size() + 1

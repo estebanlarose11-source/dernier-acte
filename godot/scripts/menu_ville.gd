@@ -62,26 +62,25 @@ func _achat(p: Node, t: String, x: float, f: Callable, ok := true) -> void:
 	var b := _b(p, "%s   %s" % [t, Campagne.gros(x)], _acheter.bind(f), ok and Empire.peut(x)); if not b.disabled: b.add_theme_color_override("font_color", Hud.OR)
 func _acheter(f: Callable) -> void: jv.sons.jouer("billets" if f.call() else "non"); refaire()
 func _page(titre: String, sous := "", pied := []) -> VBoxContainer:
-	var g := Gradient.new(); g.set_color(0, Color(0.012, 0.018, 0.04, 0.0)); g.set_color(1, Color(0.012, 0.018, 0.04, 0.96)); g.add_point(0.2, Color(0.012, 0.018, 0.04, 0.93)); var t := GradientTexture2D.new(); t.gradient = g; var r := TextureRect.new(); r.texture = t; r.stretch_mode = TextureRect.STRETCH_SCALE; r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; racine.add_child(r); r.anchor_left = 1; r.anchor_right = 1; r.anchor_bottom = 1; r.offset_left = -L - 260; r.offset_right = 0
-	var h := HBoxContainer.new(); racine.add_child(h); h.anchor_left = 1; h.anchor_right = 1; h.offset_left = -L - 40; h.offset_right = -50; h.offset_top = 36; _etire(_txt(h, titre, 54, Hud.T1)); var ar := VBoxContainer.new(); ar.add_theme_constant_override("separation", -4); h.add_child(ar); _txt(ar, Campagne.gros(Campagne.C.argent), 36, Hud.T1, Hud.OR).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; if jv.V.propre > 0: _txt(ar, "propre : " + Campagne.gros(jv.V.propre), 19, Hud.T3, Color("a8d8a0"))
-	var sc := ScrollContainer.new(); racine.add_child(sc); sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; sc.anchor_left = 1; sc.anchor_right = 1; sc.anchor_bottom = 1; sc.offset_left = -L - 40; sc.offset_right = -40; sc.offset_top = 126; sc.offset_bottom = -112
+	var P := Images.panneau(racine, L, titre, Images.page(id, arg)); var ar := VBoxContainer.new(); ar.add_theme_constant_override("separation", -4); ar.size_flags_vertical = Control.SIZE_SHRINK_END; P[1].add_child(ar); _txt(ar, Campagne.gros(Campagne.C.argent), 36, Hud.T1, Hud.OR).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; if jv.V.propre > 0: _txt(ar, "propre : " + Campagne.gros(jv.V.propre), 19, Hud.T3, Color("a8d8a0"))
+	var sc := ScrollContainer.new(); racine.add_child(sc); sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; sc.anchor_left = 1; sc.anchor_right = 1; sc.anchor_bottom = 1; sc.offset_left = -L - 48; sc.offset_right = -40; sc.offset_top = P[0]; sc.offset_bottom = -104
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 9); v.custom_minimum_size.x = L - 20; sc.add_child(v); if sous: _txt(v, sous, 22, Hud.T3, Color(Hud.IVOIRE, 0.85), L - 20)
 	if mot: _txt(v, mot, 25, Hud.T4, Hud.OR, L - 20)
-	var f := HBoxContainer.new(); f.add_theme_constant_override("separation", 12); racine.add_child(f); f.anchor_left = 1; f.anchor_right = 1; f.anchor_top = 1; f.anchor_bottom = 1; f.offset_left = -L - 40; f.offset_right = -50; f.offset_top = -92; f.offset_bottom = -34
+	var f := HBoxContainer.new(); f.add_theme_constant_override("separation", 12); racine.add_child(f); f.anchor_left = 1; f.anchor_right = 1; f.anchor_top = 1; f.anchor_bottom = 1; f.offset_left = -L - 48; f.offset_right = -50; f.offset_top = -84; f.offset_bottom = -28
 	for q in pied: _b(f, q[0], q[1], q[2] if q.size() > 2 else true, 26)
 	if fermable: var b := _b(f, "Fermer  (Échap)", jv.fermer, true, 26); if Input.get_connected_joypads(): b.grab_focus()
 	return v
 ## quelqu'un en face : son nom, ce qu'il dit, et tes réponses, numérotées. L = [[réponse, détail, geste, possible, danger], …]
 var _touches: Array = []
 func _face(qui: String, sous: String, dit: String, L: Array, barre := -1.0, c := Hud.OR) -> void:
-	var p := PanelContainer.new(); var s := Cadre.style(26, 30); s.set_corner_radius_all(18); p.add_theme_stylebox_override("panel", s); racine.add_child(p); p.anchor_left = 0.5; p.anchor_right = 0.5; p.anchor_top = 1; p.anchor_bottom = 1; p.offset_left = -560; p.offset_right = 560; p.offset_bottom = -48; p.offset_top = -48; p.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	var p := PanelContainer.new(); var s := Menus.carte(Menus.NOIR, Color(1, 1, 1, 0.09), 34, 26); s.border_width_top = 3; s.border_color = c; s.border_width_left = 0; s.border_width_right = 0; s.border_width_bottom = 0; s.shadow_color = Color(0, 0, 0, 0.5); s.shadow_size = 26; p.add_theme_stylebox_override("panel", s); racine.add_child(p); p.anchor_left = 0.5; p.anchor_right = 0.5; p.anchor_top = 1; p.anchor_bottom = 1; p.offset_left = -560; p.offset_right = 560; p.offset_bottom = -48; p.offset_top = -48; p.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 10); p.add_child(v); var h := _ligne(v); _txt(h, qui, 40, Hud.T1, c); var ss := _etire(_txt(h, sous, 20, null, Color(Hud.IVOIRE, 0.7))); ss.size_flags_vertical = Control.SIZE_SHRINK_CENTER; _txt(h, Campagne.gros(Campagne.C.argent if not jv.detenu else jv.detenu.T.P.argent), 30, Hud.T1, Hud.OR)
 	if barre >= 0: _jauge(v, barre, c)
 	_txt(v, mot if mot else dit, 29, Hud.T4, Hud.IVOIRE, 1050); var g := GridContainer.new(); g.columns = 2 if L.size() > 3 or L.size() == 2 else maxi(1, L.size()); g.add_theme_constant_override("h_separation", 12); g.add_theme_constant_override("v_separation", 10); v.add_child(g); var n := 0
 	for q in L:
 		n += 1; var b := Button.new(); b.disabled = not (q[3] if q.size() > 3 else true); b.custom_minimum_size = Vector2((1060 - 12 * (g.columns - 1)) / g.columns, 74); g.add_child(b); if q.size() > 4 and q[4]: b.add_theme_stylebox_override("normal", Menus.carte(Color(0.42, 0.10, 0.09, 0.72), Color(0.85, 0.28, 0.22, 0.6)))
 		var l := HBoxContainer.new(); l.add_theme_constant_override("separation", 16); l.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(l); l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); l.offset_left = 16; l.modulate.a = 0.4 if b.disabled else 1.0
-		var k := _txt(l, str(n), 23, Hud.T2, Color("10131f")); k.add_theme_stylebox_override("normal", Mobile.st(Hud.IVOIRE, 8, 11, 2)); k.size_flags_vertical = Control.SIZE_SHRINK_CENTER; var t := VBoxContainer.new(); t.add_theme_constant_override("separation", -3); t.alignment = BoxContainer.ALIGNMENT_CENTER; l.add_child(t); _txt(t, q[0], 25, Hud.T2); if q[1]: _txt(t, q[1], 19, null, Color(Hud.IVOIRE, 0.7))
+		var k := _txt(l, str(n), 23, Hud.T2, Color("10131f")); k.add_theme_stylebox_override("normal", Mobile.st(Hud.IVOIRE, 2, 11, 2)); k.size_flags_vertical = Control.SIZE_SHRINK_CENTER; var t := VBoxContainer.new(); t.add_theme_constant_override("separation", -3); t.alignment = BoxContainer.ALIGNMENT_CENTER; l.add_child(t); _txt(t, q[0], 25, Hud.T2); if q[1]: _txt(t, q[1], 19, null, Color(Hud.IVOIRE, 0.7))
 		b.pressed.connect(func(): jv.sons.jouer("clic"); q[2].call()); _touches.append(b)
 	if fermable: _txt(v, ("1 à %d : répondre     Échap : s’en aller" % n) if n > 1 else "1 : répondre     Échap : s’en aller", 18, null, Color(Hud.IVOIRE, 0.5))
 func _input(e: InputEvent) -> void:
@@ -115,7 +114,7 @@ func _reglages() -> void:
 	racine.add_child(e); e.ferme.connect(func(): jv.ouvrir("pause"))
 ## en sortant de prison : par où on commence. Une carte par domaine, avec ce que chaque ami a pris
 func _depart() -> void:
-	fermable = false; var f := ColorRect.new(); f.color = Color(0.012, 0.018, 0.035, 0.94); racine.add_child(f); f.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 14); racine.add_child(v); v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); v.offset_left = 90; v.offset_right = -90; v.offset_top = 56; v.offset_bottom = -50
+	fermable = false; var f := ColorRect.new(); f.color = Color(0.030, 0.031, 0.034, 0.94); racine.add_child(f); f.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 14); racine.add_child(v); v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); v.offset_left = 90; v.offset_right = -90; v.offset_top = 56; v.offset_bottom = -50
 	_txt(v, "Dans quoi tu te lances ?", 62, Hud.T1); _txt(v, "Choisis par où tu commences. Le reste ne se ferme jamais : tu pourras tout faire plus tard." + (" Chacun prend le sien : ainsi le gang démarre plusieurs affaires d’un coup." if Reseau.a_plusieurs() else ""), 25, Hud.T3, Color(Hud.IVOIRE, 0.8))
 	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 20); h.size_flags_vertical = Control.SIZE_EXPAND_FILL; v.add_child(h); var un: Button = null
 	for k in Conseils.D:
@@ -265,7 +264,7 @@ func _garage() -> void:
 	_txt(v, "Pièces détachées en réserve : %d" % V.pieces, 22, Hud.T3)
 	_txt(v, "Tes voitures", 27, Hud.T2, Hud.OR); if V.garage.is_empty(): _txt(v, "Aucune pour l’instant. Prestige Automobiles en vend, sans condition.", 21)
 	for i in V.garage.size():
-		var q: Dictionary = V.garage[i]; var b := _boite(v); var h := _ligne(b); var four: bool = q.get("four", false); var pr := int(q.get("prep", 0)); _etire(_txt(h, Auto.CAT[q.m][0] + (" · moteur %d/3" % pr if pr else ""), 26, Hud.T2))
+		var q: Dictionary = V.garage[i]; var ho := _ligne(_boite(v)); Images.cadre(ho, Images.auto(q.m), 200, 112); var b := VBoxContainer.new(); b.add_theme_constant_override("separation", 6); _etire(b); ho.add_child(b); var h := HFlowContainer.new(); h.add_theme_constant_override("h_separation", 8); h.add_theme_constant_override("v_separation", 6); b.add_child(h); var four: bool = q.get("four", false); var pr := int(q.get("prep", 0)); _etire(_txt(h, Auto.CAT[q.m][0] + (" · moteur %d/3" % pr if pr else ""), 26, Hud.T2)).custom_minimum_size.x = 560
 		if four: _achat(h, "Sortir de la fourrière", jv.prix_fourriere(i), jv.recuperer.bind(i)); continue
 		_b(h, "Sortir", func(): jv.sortir_auto(i); jv.fermer(), jv.mienne_i != i); _b(h, "Transformer", _transformer.bind(i)); if jv.mienne_i == i and is_instance_valid(jv.mienne): jv.mienne.noter(q)
 		var rep := Tole.frais(q) * (0.0 if V.commerces.c_lavage.a_moi else 1.0); if Tole.abime(q): _achat(h, "Réparer", rep, func(): return _reparer(i, rep))
@@ -284,7 +283,17 @@ func _peindre(e: InputEvent, i: int, c: String) -> void:
 	jv.V.garage[i].c = c; jv.V.garage[i].get_or_add("tun", {}).peint = true; jv.sons.jouer("zip"); if jv.mienne_i == i: jv.mienne.tuner(jv.V.garage[i].tun, c)
 func _concession() -> void:
 	var v := _page("Prestige Automobiles", "Ici, pas de niveau ni de réputation : tu paies, tu roules. Une voiture puissante sème la police bien plus vite."); var K := Auto.CAT.keys().filter(func(k): return Auto.CAT[k][5] < 9 and not k in ["taxi", "ambulance", "helico", "voiturette"] and not Engins.est(k)); K.sort_custom(func(a, b): return Auto.CAT[a][1] < Auto.CAT[b][1])
-	for k in K: var C: Array = Auto.CAT[k]; var b := _boite(v); var h := _ligne(b); var c := VBoxContainer.new(); _etire(c); h.add_child(c); _txt(c, C[0], 26, Hud.T2); _txt(c, "%d km/h   ·   0 à 100 en %s s" % [C[2], str(C[3]).replace(".", ",")], 20, null, Color(Hud.IVOIRE, 0.75)); _jauge(c, Auto.puissance(k)); _achat(h, "Acheter", C[1], func(): return _acheter_auto(k))
+	var g := _grille(v, 2); var w := (L - 32.0) / 2
+	for k in K:
+		var C: Array = Auto.CAT[k]; var c := _fiche(g, Images.auto(k), w, C[0], "%d km/h   ·   0 à 100 en %s s" % [C[2], str(C[3]).replace(".", ",")]); _jauge(c, Auto.puissance(k)); _achat(c, "Acheter", C[1], func(): return _acheter_auto(k))
+## une grille, et une fiche avec sa grande photo : rend la boîte où ajouter la suite
+func _grille(p: Node, n: int) -> GridContainer: var g := GridContainer.new(); g.columns = n; g.add_theme_constant_override("h_separation", 12); g.add_theme_constant_override("v_separation", 12); p.add_child(g); return g
+func _fiche(p: Node, t: Texture2D, w: float, titre: String, sous := "", a := false, r := 0.5) -> VBoxContainer:
+	var q := PanelContainer.new(); q.add_theme_stylebox_override("panel", Menus.carte(Color(1, 1, 1, 0.045), Color(Hud.OR, 0.9) if a else Color(1, 1, 1, 0.07), 0, 0)); q.custom_minimum_size.x = w; p.add_child(q); var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 0); q.add_child(v)
+	if t: Images.cadre(v, t, w - 2, w * r)
+	var m := MarginContainer.new(); for z in [["margin_left", 16], ["margin_right", 16], ["margin_top", 10], ["margin_bottom", 14]]: m.add_theme_constant_override(z[0], z[1])
+	m.size_flags_vertical = Control.SIZE_EXPAND_FILL; v.add_child(m); var c := VBoxContainer.new(); c.add_theme_constant_override("separation", 7); m.add_child(c); _txt(c, titre, 25, Hud.T2); if sous: _txt(c, sous, 19, null, Color(Hud.IVOIRE, 0.72), w - 34)
+	return c
 func _acheter_auto(k: String) -> bool:
 	if not Empire.payer(Auto.CAT[k][1], true): return false
 	jv.V.garage.append({"m": k, "c": Auto.TEINTES[randi() % Auto.TEINTES.size()], "etat": 1.0, "ou": Garages.ou_libre()}); jv.V.luxe += Auto.CAT[k][1]; mot = "« Excellent choix. Elle est garée devant. »"; jv.sortir_auto(jv.V.garage.size() - 1, "concession"); jv.garder(); return true
@@ -296,7 +305,8 @@ func _cabine() -> void:
 		jv.fermer())
 func _tailleur() -> void:
 	var v := _page(jv.piece.nom if jv.piece is Boutique else "Chez Lison", "« Change de tête, change de vie. » Essaie pièce par pièce, ou prends une tenue complète : elle se porte en ville et au prochain braquage."); _b(v, "Passer en cabine : essayer pièce par pièce", func(): ouvrir("cabine")); var C: Dictionary = Campagne.C
-	for k in Tenues.TENUES: var T: Dictionary = Tenues.TENUES[k]; var b := _boite(v, Color(Hud.OR, 0.12) if C.tenue == k else Color(1, 0.95, 0.85, 0.05)); var h := _ligne(b); var c := VBoxContainer.new(); _etire(c); h.add_child(c); _txt(c, T.n, 25, Hud.T2); _txt(c, T.d, 19, null, Color(Hud.IVOIRE, 0.7), 470); _tenue(h, k, T.prix)
+	var g := _grille(v, 3); var w := (L - 44.0) / 3
+	for k in Tenues.TENUES: var T: Dictionary = Tenues.TENUES[k]; _tenue(_fiche(g, Images.de("tenues/" + k), w, T.n, T.d, C.tenue == k, 1.15), k, T.prix)
 func _tenue(h: Node, k: String, x: float) -> void:
 	if k in Campagne.C.tenues: _b(h, "Portée" if Campagne.C.tenue == k else "Mettre", func(): Campagne.habiller("tenue", k); jv.habit(); refaire(), Campagne.C.tenue != k)
 	else: _achat(h, "Acheter", x, func(): return Campagne.habiller("tenue", k))
@@ -316,11 +326,11 @@ func _tuning() -> void: pg.tuning()
 # ───── l'immobilier
 func _agence() -> void:
 	var v := _page("Valmère Immobilier", "Du studio au penthouse. Comptant ou à crédit, sans question. Chaque logement se visite avant.", [["Retour au téléphone", func(): ouvrir("telephone")]])
+	var g := _grille(v, 2); var w := (L - 32.0) / 2
 	for k in Immo.BIENS:
-		var C: Dictionary = Immo.BIENS[k]; var a: bool = Immo.B(k).a_moi; var b := _boite(v, Color(Hud.OR, 0.12) if a else Color(1, 0.95, 0.85, 0.05)); var h := _ligne(b); _etire(_txt(h, C.n, 27, Hud.T2)); _txt(h, "À toi" if a else Campagne.eur(C.prix), 25, Hud.T2, Hud.OR)
-		_txt(b, C.d, 21, null, Color(Hud.IVOIRE, 0.8), L - 70); var p: Vector3 = jv.place_de(k)[0]; h = _ligne(b); _etire(_txt(h, "%s, à %d m" % [Ville.quartier(p.x, p.z), int(p.distance_to(jv.ici()))], 20, null, Color(Hud.IVOIRE, 0.6)))
-		if a: _b(h, "Gérer", func(): ouvrir("bien", k), true, 21)
-		_b(h, "Itinéraire", func(): jv.gps = p; jv.fermer(), jv.piece == null, 21); _b(h, "Taxi   %s" % Campagne.eur(jv.prix_taxi(p)), func(): jv.taxi(p, C.n), jv.vie.etoiles == 0 and jv.piece == null and Empire.peut(jv.prix_taxi(p)), 21)
+		var C: Dictionary = Immo.BIENS[k]; var a: bool = Immo.B(k).a_moi; var p: Vector3 = jv.place_de(k)[0]; var b := _fiche(g, Images.logement(k), w, C.n, C.d, a, 0.52); var h := _ligne(b); _etire(_txt(h, "%s, à %d m" % [Ville.quartier(p.x, p.z), int(p.distance_to(jv.ici()))], 18, null, Color(Hud.IVOIRE, 0.55))); _txt(h, "À toi" if a else Campagne.eur(C.prix), 27, Hud.T2, Hud.OR)
+		h = _ligne(b); h.add_theme_constant_override("separation", 8); if a: _b(h, "Gérer", func(): ouvrir("bien", k), true, 20)
+		_b(h, "Itinéraire", func(): jv.gps = p; jv.fermer(), jv.piece == null, 20); _b(h, "Taxi  %s" % Campagne.eur(jv.prix_taxi(p)), func(): jv.taxi(p, C.n), jv.vie.etoiles == 0 and jv.piece == null and Empire.peut(jv.prix_taxi(p)), 20)
 var _sur := ""                 # vendre demande un second clic
 func _bien() -> void:
 	var k: String = arg; var C: Dictionary = Immo.BIENS[k]; var B := Immo.B(k); var v := _page(C.n, C.d)
@@ -354,7 +364,7 @@ func _interieurs(v: Node, k: String, choisi: String, achat := false) -> void:
 	var g := GridContainer.new(); g.columns = 3; g.add_theme_constant_override("h_separation", 10); g.add_theme_constant_override("v_separation", 10); v.add_child(g); var w := (L - 40.0) / 3.0
 	for s: String in ([""] if achat else []) + Styles.CHOIX[k]:
 		var b := Button.new(); b.custom_minimum_size = Vector2(w, w * 0.5625 + 62); b.focus_mode = Control.FOCUS_NONE; g.add_child(b); var actif: bool = s == choisi
-		for q in [["normal", 0.55], ["hover", 0.9], ["pressed", 1.0]]: b.add_theme_stylebox_override(q[0], Menus.carte(Color(0.10, 0.17, 0.25, q[1]), Hud.OR if actif else (Color(HudVille.BORD, 0.9) if q[0] == "hover" else Color(1, 1, 1, 0.10)), 14, 0))
+		for q in [["normal", 0.55], ["hover", 0.62], ["pressed", 1.0]]: b.add_theme_stylebox_override(q[0], Menus.carte(Color(0.10, 0.17, 0.25, q[1]), Hud.OR if actif else (Color(1, 1, 1, 0.5) if q[0] == "hover" else Color(1, 1, 1, 0.10)), 14, 0))
 		var im := TextureRect.new(); var f := "res://assets/ui/int/%s_%s.webp" % [k, s if s else "brut"]; if ResourceLoader.exists(f): im.texture = load(f)
 		im.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; im.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; im.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(im); im.position = Vector2(6, 6); im.size = Vector2(w - 12, (w - 12) * 0.5625)
 		var t := _txt(b, Styles.S[s].n if s else "Dans son jus", 22, Hud.T2, Hud.OR if actif else Hud.IVOIRE); t.position = Vector2(12, w * 0.5625 + 2); var p := Styles.prix(k, s); var t2 := _txt(b, "C’est chez toi" if not achat and s == Styles.de(k) else ("Compris" if p == 0 else "+ " + Campagne.eur(p) if achat else Campagne.eur(p)), 19, null, Color(Hud.IVOIRE, 0.75)); t2.position = Vector2(12, w * 0.5625 + 29)

@@ -12,7 +12,7 @@ var _bout: Button
 func _init(s: Sons = null, d := false) -> void: sons = s; diff = d; process_mode = PROCESS_MODE_ALWAYS
 func _ready() -> void:
 	Hud.polices(); set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_STOP; var t := Theme.new(); t.default_font = Hud.T3; t.default_font_size = 23; Menus.styles(t); theme = t
-	var f := ColorRect.new(); f.color = Color(0.02, 0.03, 0.05, 0.96); add_child(f); f.set_anchors_and_offsets_preset(PRESET_FULL_RECT); _page()
+	var f := ColorRect.new(); f.color = Color(0.040, 0.041, 0.045, 0.96); add_child(f); f.set_anchors_and_offsets_preset(PRESET_FULL_RECT); _page()
 func _t(p: Node, x: String, z := 23, f: Font = null, c := Hud.IVOIRE, w := 0.0) -> Label:
 	var l := Label.new(); l.text = x; l.add_theme_font_override("font", f if f else Hud.T3); l.add_theme_font_size_override("font_size", z); l.add_theme_color_override("font_color", c); l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; if w > 0: l.custom_minimum_size.x = w; l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	p.add_child(l); return l

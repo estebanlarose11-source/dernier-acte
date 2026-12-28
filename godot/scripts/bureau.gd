@@ -18,17 +18,16 @@ func refaire() -> void: ouvrir(id)
 
 # ───── pièces communes
 func _page(titre: String, sous := "") -> VBoxContainer:
-	m.fermer(); m.ou = "bureau"; var g := Gradient.new(); g.set_color(0, Color(0.012, 0.018, 0.04, 0.0)); g.set_color(1, Color(0.012, 0.018, 0.04, 0.96)); g.add_point(0.22, Color(0.012, 0.018, 0.04, 0.93)); var t := GradientTexture2D.new(); t.gradient = g; var r := TextureRect.new(); r.texture = t; r.stretch_mode = TextureRect.STRETCH_SCALE; r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; m.racine.add_child(r); r.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); r.anchor_left = 1; r.offset_left = -L - 210
-	var tete := HBoxContainer.new(); m.racine.add_child(tete); tete.anchor_left = 1; tete.anchor_right = 1; tete.offset_left = -L - 40; tete.offset_right = -50; tete.offset_top = 36
-	var a := m._txt(tete, titre, 58, Hud.T1); a.size_flags_horizontal = Control.SIZE_EXPAND_FILL; var b := m._txt(tete, Campagne.gros(Campagne.C.argent), 40, Hud.T1, Hud.OR); b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	m.fermer(); m.ou = "bureau"; var P := Images.panneau(m.racine, L, titre, Images.lieu(Campagne.C.cible) if id == "plan" and Images.lieu(Campagne.C.cible) else (Images.de("lieux/" + Images.QG[id]) if Images.QG.has(id) else null)); var tete: HBoxContainer = P[1]
+	var b := m._txt(tete, Campagne.gros(Campagne.C.argent), 40, Hud.T1, Hud.OR); b.size_flags_vertical = Control.SIZE_SHRINK_END
 	if Campagne.C.points > 0 and id != "talents": var pt := m._bouton(tete, "%d point%s à placer" % [Campagne.C.points, "s" if Campagne.C.points > 1 else ""], func(): m.jeu.bureau("talents"), 20); pt.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var sc := ScrollContainer.new(); m.racine.add_child(sc); sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; sc.anchor_left = 1; sc.anchor_right = 1; sc.anchor_bottom = 1; sc.offset_left = -L - 40; sc.offset_right = -40; sc.offset_top = 118; sc.offset_bottom = -112
+	var sc := ScrollContainer.new(); m.racine.add_child(sc); sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; sc.anchor_left = 1; sc.anchor_right = 1; sc.anchor_bottom = 1; sc.offset_left = -L - 48; sc.offset_right = -40; sc.offset_top = P[0]; sc.offset_bottom = -104
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 9); v.custom_minimum_size.x = L - 20; sc.add_child(v)
 	if sous: m._txt(v, sous, 22, Hud.T3, Color(Hud.IVOIRE, 0.82), L - 20)
 	return v
 func _pied(L2: Array) -> void:
 	# boutons du bas : [texte, action, actif]
-	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 12); m.racine.add_child(h); h.anchor_left = 1; h.anchor_right = 1; h.anchor_top = 1; h.anchor_bottom = 1; h.offset_left = -L - 40; h.offset_right = -50; h.offset_top = -92; h.offset_bottom = -34; var un: Button = null
+	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 12); m.racine.add_child(h); h.anchor_left = 1; h.anchor_right = 1; h.anchor_top = 1; h.anchor_bottom = 1; h.offset_left = -L - 48; h.offset_right = -50; h.offset_top = -84; h.offset_bottom = -28; var un: Button = null
 	for q in L2 + [["Fermer  (Échap)", m.jeu.fermer_bureau, true]]: var b := m._bouton(h, q[0], q[1], 26); b.disabled = not q[2]; if not un and q[2]: un = b
 	if un: m._premier(un)
 func _boite(p: Node, c := Color(0.10, 0.17, 0.25, 0.62)) -> VBoxContainer:
@@ -56,9 +55,12 @@ func _titre(p: Node, t: String, d := "") -> void:
 static func _rang(n: int) -> String: return "Palier %d du gang : %s" % [n + 1, Campagne.RANGS[n][0]]
 func _barre(p: Node, x: float, c := Hud.OR) -> void:
 	var f := ColorRect.new(); f.color = Color(Hud.IVOIRE, 0.14); f.custom_minimum_size = Vector2(0, 12); f.size_flags_horizontal = Control.SIZE_EXPAND_FILL; p.add_child(f); var b := ColorRect.new(); b.color = c; f.add_child(b); b.anchor_right = clampf(x, 0, 1); b.anchor_bottom = 1
-func _carte(p: Node, titre: String, txt: String, actif: bool, f: Callable, grise := "", haut := 118.0) -> void:
+func _carte(p: Node, titre: String, txt: String, actif: bool, f: Callable, grise := "", haut := 118.0, ph: Texture2D = null) -> void:
 	# une des trois cartes d'un choix
-	var b := Button.new(); b.toggle_mode = true; b.set_pressed_no_signal(actif); b.disabled = grise != ""; b.custom_minimum_size = Vector2((L - 20 - 20) / 3, haut); b.clip_contents = true; p.add_child(b); var v := VBoxContainer.new(); v.mouse_filter = Control.MOUSE_FILTER_IGNORE; v.add_theme_constant_override("separation", 1); b.add_child(v); v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); v.offset_left = 16; v.offset_right = -10; v.offset_top = 9; var c := Color("10131f") if actif else (Color(Hud.IVOIRE, 0.62) if grise else Hud.IVOIRE); m._txt(v, titre, 25, Hud.T2, c); m._txt(v, grise if grise else txt, 18, Hud.T3, Color(c, c.a * 0.85), (L - 40) / 3 - 28); b.pressed.connect(func(): m.jeu.sons.jouer("clic"); f.call())
+	var b := Button.new(); b.toggle_mode = true; b.set_pressed_no_signal(actif); b.disabled = grise != ""; b.custom_minimum_size = Vector2((L - 20 - 20) / 3, haut + (132.0 if ph else 0.0)); b.clip_contents = true; p.add_child(b); if ph: _vignette(b, ph, grise != "")
+	var v := VBoxContainer.new(); v.mouse_filter = Control.MOUSE_FILTER_IGNORE; v.add_theme_constant_override("separation", 1); b.add_child(v); v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); v.offset_left = 16; v.offset_right = -10; v.offset_top = 9 + (132 if ph else 0); var c := Color("10131f") if actif else (Color(Hud.IVOIRE, 0.62) if grise else Hud.IVOIRE); m._txt(v, titre, 25, Hud.T2, c); m._txt(v, grise if grise else txt, 18, Hud.T3, Color(c, c.a * 0.85), (L - 40) / 3 - 28); b.pressed.connect(func(): m.jeu.sons.jouer("clic"); f.call())
+func _vignette(b: Control, ph: Texture2D, eteinte: bool) -> void:
+	var i := Images.cadre(b, ph, 0, 0); i.anchor_right = 1; i.offset_left = 3; i.offset_right = -3; i.offset_top = 3; i.offset_bottom = 134; if eteinte: i.modulate = Color(0.42, 0.42, 0.45)
 static func etoiles(n: int, t := 5) -> String: return "★".repeat(n) + "☆".repeat(t - n)
 
 # ───── le plan
@@ -76,12 +78,12 @@ func _plan() -> void:
 	if g == "banque" and Campagne.place() < 40e6: m._txt(v, "Attention : il reste %s de place dans ton coffre-fort. La moitié de ce qui dépasse sera perdue." % Campagne.gros(Campagne.place()), 21, Hud.T2, Hud.ROUGE.lightened(0.2), 900)
 	var w := Campagne.manque(); _pied([["Partir braquer" if w == "" else w, m.jeu.partir, w == ""], ["L’équipe", func(): m.jeu.bureau("equipe"), true], ["Réputation", func(): m.jeu.bureau("talents"), true]])
 func _ville() -> void:
-	m.fermer(); m.ou = "ville"; var n := ColorRect.new(); n.color = Color(0.012, 0.018, 0.04, 0.97); m.racine.add_child(n); n.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	m.fermer(); m.ou = "ville"; var n := ColorRect.new(); n.color = Color(0.030, 0.031, 0.034, 0.97); m.racine.add_child(n); n.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var r := TextureRect.new(); r.texture = load("res://assets/tex/plan_ville.webp"); r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; r.modulate = Color(0.62, 0.60, 0.58); m.racine.add_child(r); r.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); r.offset_left = 50; r.offset_right = -50; r.offset_top = 130; r.offset_bottom = -110; r.clip_contents = true
 	var t := m._txt(m.racine, "Valmère", 64, Hud.T1); t.position = Vector2(60, 30); var u := m._txt(m.racine, "Tu es « %s ». Plus ton gang est connu, plus de portes s’ouvrent." % Campagne.RANGS[Campagne.rang()][0], 24, Hud.T4, Hud.OR); u.position = Vector2(370, 62)
 	for k in Campagne.LIEUX:
 		var Q: Dictionary = Campagne.LIEUX[k]; var fut: bool = Q.get("bientot", false); var pr: bool = fut or Campagne.rang() < Q.rang; var b := Button.new(); b.disabled = pr; r.add_child(b); b.anchor_left = Q.x; b.anchor_right = Q.x; b.anchor_top = Q.y; b.anchor_bottom = Q.y; b.custom_minimum_size = Vector2(278, 90); b.offset_left = -139; b.offset_top = -45
-		for z in [["normal", Color(0.03, 0.04, 0.08, 0.9)], ["hover", Color(0.10, 0.11, 0.17, 0.97)], ["disabled", Color(0.03, 0.04, 0.08, 0.62)], ["pressed", Color(0.2, 0.17, 0.1, 1)]]: var s := StyleBoxFlat.new(); s.bg_color = z[1]; s.border_width_left = 5; s.border_color = Hud.OR if Campagne.C.cible == k else (Color(Hud.IVOIRE, 0.15) if pr else Color(Hud.IVOIRE, 0.6)); b.add_theme_stylebox_override(z[0], s)
+		for z in [["normal", Color(0.045, 0.046, 0.05, 0.9)], ["hover", Color(0.13, 0.13, 0.14, 0.97)], ["disabled", Color(0.045, 0.046, 0.05, 0.62)], ["pressed", Color(0.2, 0.17, 0.1, 1)]]: var s := StyleBoxFlat.new(); s.bg_color = z[1]; s.border_width_left = 5; s.border_color = Hud.OR if Campagne.C.cible == k else (Color(Hud.IVOIRE, 0.15) if pr else Color(Hud.IVOIRE, 0.6)); b.add_theme_stylebox_override(z[0], s)
 		var v := VBoxContainer.new(); v.mouse_filter = Control.MOUSE_FILTER_IGNORE; v.add_theme_constant_override("separation", -2); b.add_child(v); v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); v.offset_left = 18; v.offset_top = 7; var c := Color(Hud.IVOIRE, 0.5 if pr else 1.0); var no := m._txt(v, Q.n, 22 if Q.n.length() < 22 else 18, Hud.T2, c); no.clip_text = true; m._txt(v, etoiles(Q.et), 18, Hud.T3, Color(Hud.OR, c.a)); var fa: int = int(Campagne.C.faits.get(k, 0)); m._txt(v, "Bientôt" if fut else (_rang(Q.rang) if pr else ("Nouveau   ·   " if fa == 0 else "%d sur 3 défis   ·   " % int(Campagne.C.etoiles.get(k, 0))) + Q.but), 16, Hud.T3, Color(c, c.a * 0.8)); b.pressed.connect(func(): Campagne.C.cible = k; Campagne.garder(); m.jeu.sons.jouer("clic"); ouvrir("plan"))
 	var f := m._bouton(m.racine, "Retour au plan  (Échap)", func(): ouvrir("plan"), 26); f.anchor_top = 1; f.anchor_bottom = 1; f.offset_left = 60; f.offset_top = -88; f.offset_bottom = -34; m._premier(f)
 
@@ -93,9 +95,9 @@ func _equipe() -> void:
 		for i in Campagne.GENS:
 			var g: Dictionary = Campagne.GENS[i]; if g.m != k: continue
 			var nv := "★".repeat(clampi(int((g.q - 0.6) / 0.35) + 1, 1, 5)); var gr := Campagne.grade(i)
-			if C.prison.has(i): _carte(li, g.n, "Arrêté. Caution : %s, ou libre dans %d casse%s." % [Campagne.eur(Campagne.caution(i)), C.prison[i], "s" if C.prison[i] > 1 else ""], false, func(): if Campagne.liberer(i): m.jeu.sons.jouer("ok"); refaire(), "", 176)
-			elif not Campagne.dispo(i): _carte(li, "%s   %s" % [g.n, nv], "", false, func(): pass, "Ne travaille pas avec n’importe qui.\n" + _rang(g.rang), 176)
-			else: _carte(li, "%s   %s" % [g.n, nv], "%s\nPart %d %%  ·  avance %s%s" % [g.d, g.part, Campagne.eur(g.avance), "\nExpérience %d sur 5" % gr if gr else ""], C.equipe[k] == i, func(): Campagne.engager(i); refaire(), "", 176)
+			if C.prison.has(i): _carte(li, g.n, "Arrêté. Caution : %s, ou libre dans %d casse%s." % [Campagne.eur(Campagne.caution(i)), C.prison[i], "s" if C.prison[i] > 1 else ""], false, func(): if Campagne.liberer(i): m.jeu.sons.jouer("ok"); refaire(), "", 150, Images.de("gens/" + i))
+			elif not Campagne.dispo(i): _carte(li, "%s   %s" % [g.n, nv], "", false, func(): pass, "Ne travaille pas avec n’importe qui.\n" + _rang(g.rang), 150, Images.de("gens/" + i))
+			else: _carte(li, "%s   %s" % [g.n, nv], "%s\nPart %d %%  ·  avance %s%s" % [g.d, g.part, Campagne.eur(g.avance), "\nExpérience %d sur 5" % gr if gr else ""], C.equipe[k] == i, func(): Campagne.engager(i); refaire(), "", 150, Images.de("gens/" + i))
 		var e: String = C.equipe[k]
 		if e:
 			var h := _ligne(_boite(v)); _etire(m._txt(h, "%s : expérience %d sur 5%s" % [Campagne.GENS[e].n, Campagne.grade(e), "" if Campagne.grade(e) >= 5 else ", 7 % de mieux à chaque niveau"], 22, Hud.T3)); var pf := Campagne.prix_formation(e)
@@ -152,9 +154,10 @@ func _armes() -> void:
 		_titre(v, "Dans la poche" if poche else "Dans le sac")
 		for a in Campagne.ARSENAL:
 			if (a in Campagne.POCHE) != poche: continue
-			var A := Campagne.arme(a); var b := _boite(v); var h := _ligne(b); var c := VBoxContainer.new(); c.add_theme_constant_override("separation", 0); _etire(c); h.add_child(c); m._txt(c, A.n, 27, Hud.T2); m._txt(c, "%s   ·   chargeur %d   ·   puissance %d   ·   effet de peur %d %%" % ["automatique" if A.auto else ("fusil à pompe" if A.pel > 1 else "coup par coup"), A.mag, roundi(A.dmg * A.pel), roundi(A.peur * 100)], 19, Hud.T3, Color(Hud.IVOIRE, 0.75))
+			var A := Campagne.arme(a); var b := _boite(v); var h := _ligne(b); var ph := Images.de("armes/" + a); if ph: Images.cadre(h, ph, 128, 72)
+			var c := VBoxContainer.new(); c.add_theme_constant_override("separation", 0); _etire(c); h.add_child(c); m._txt(c, A.n, 27, Hud.T2); m._txt(c, "%s  ·  chargeur %d  ·  puissance %d  ·  peur %d %%" % ["automatique" if A.auto else ("fusil à pompe" if A.pel > 1 else "coup par coup"), A.mag, roundi(A.dmg * A.pel), roundi(A.peur * 100)], 19, Hud.T3, Color(Hud.IVOIRE, 0.75))
 			if a in C.armes:
-				var p: bool = C.poche == a if poche else a in C.prises; var z := m._bouton(h, "Emportée" if p else "Emporter", func(): Campagne.prendre(a); refaire(), 22); z.toggle_mode = true; z.set_pressed_no_signal(p)
+				var p: bool = C.poche == a if poche else a in C.prises; var z := m._bouton(h, "Emportée" if p else "Emporter", func(): Campagne.prendre(a); refaire(), 22); z.toggle_mode = true; z.set_pressed_no_signal(p); z.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 				var h2 := _ligne(b); var n := Campagne.mod(a); _pastilles(h2, n, 3)
 				if n < 3: _etire(m._txt(h2, "Accessoire suivant : " + Campagne.MODS[n + 1][0].to_lower(), 20, Hud.T3)); _achat(h2, "Monter", Campagne.prix_mod(a), func(): if Campagne.modifier(a): m.jeu.sons.jouer("meca"); m.jeu.sons.jouer("ok"); refaire())
 				else: m._txt(h2, "Entièrement équipée", 20, Hud.T3, Hud.OR)
@@ -163,10 +166,10 @@ func _armes() -> void:
 func _penderie() -> void:
 	var C: Dictionary = Campagne.C; var v := _page("La penderie", "Avec « Surprise », toute l’équipe change de tenue et de masques à chaque casse.")
 	for q in [["masque", "masques", Tenues.MASQUES, "Les masques", "Chacun le sien"], ["tenue", "tenues", Tenues.TENUES, "Les tenues", "Pour toi et ton équipe"]]:
-		_titre(v, q[3], q[4]); var g := _grille(v); _carte(g, "Surprise", "Jamais deux fois de suite la même chose.", C[q[0]] == "", func(): C[q[0]] = ""; Campagne.garder(); refaire(), "", 122)
+		_titre(v, q[3], q[4]); var g := _grille(v); _carte(g, "Surprise", "Jamais deux fois de suite la même chose.", C[q[0]] == "", func(): C[q[0]] = ""; Campagne.garder(); refaire(), "", 122, Images.de("lieux/mode"))
 		for k in q[2]:
 			var T: Dictionary = q[2][k]; var a: bool = k in C[q[1]]; var pr := "" if a else "\nAcheter : " + Campagne.eur(T.prix)
-			_carte(g, T.n, T.d + pr, C[q[0]] == k, func(): var neuf: bool = not k in C[q[1]]; if Campagne.habiller(q[0], k): m.jeu.sons.jouer("ok" if neuf else "zip"); refaire(), T.d + "\nIl te faut " + Campagne.eur(T.prix) if not a and C.argent < T.prix else "", 122)
+			_carte(g, T.n, T.d + pr, C[q[0]] == k, func(): var neuf: bool = not k in C[q[1]]; if Campagne.habiller(q[0], k): m.jeu.sons.jouer("ok" if neuf else "zip"); refaire(), T.d + "\nIl te faut " + Campagne.eur(T.prix) if not a and C.argent < T.prix else "", 122, Images.de(q[1] + "/" + k))
 	_pied([["Réputation", func(): m.jeu.bureau("talents"), true]])
 func _talents() -> void:
 	# le gang, les spécialités de chacun, puis les talents
@@ -256,7 +259,7 @@ func _photo(p: Node, k: String, h: float) -> void:
 	var t := Affaires.photo(k); if not t: return
 	var r := TextureRect.new(); r.texture = t; r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; r.custom_minimum_size = Vector2(0, h); r.clip_contents = true; p.add_child(r)
 func _affaires() -> void:
-	m.fermer(); m.ou = "bureau"; var f := ColorRect.new(); f.color = Color(0.012, 0.018, 0.035, 0.90); m.racine.add_child(f); f.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	m.fermer(); m.ou = "bureau"; var f := ColorRect.new(); f.color = Color(0.030, 0.031, 0.034, 0.90); m.racine.add_child(f); f.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var tete := HBoxContainer.new(); m.racine.add_child(tete); tete.anchor_right = 1; tete.offset_left = 50; tete.offset_right = -50; tete.offset_top = 30; _etire(m._txt(tete, "Les affaires", 58, Hud.T1)); var ar := m._txt(tete, "%s au coffre   ·   %s à la banque" % [Campagne.gros(Campagne.C.argent), Campagne.gros(Empire.V().propre)], 28, Hud.T2, Hud.OR); ar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 14); m.racine.add_child(h); h.set_anchors_preset(Control.PRESET_FULL_RECT); h.offset_left = 50; h.offset_right = -50; h.offset_top = 122; h.offset_bottom = -116
 	for c in Affaires.colonnes():
