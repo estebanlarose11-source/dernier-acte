@@ -1,4 +1,7 @@
 class_name Casino extends Salle
+const INVITEE := preload("res://scripts/invitee_meshy.gd")
+const DISTRIBUTION := preload("res://scripts/distribution_nuit.gd")
+var _invites_meshy := DISTRIBUTION.disponibles()
 ## Le Casino du Lac : ce qui se voit et où sont les choses. Trente machines à sous (les quinze de Machines, deux fois), deux blackjacks, deux roulettes, un salon de poker, la caisse, le bar, la roue du jour et sa voiture.
 ## Les règles sont dans Machines et Cartes ; les gestes et l'argent dans Jetons ; ce qu'on voit pendant qu'on joue dans Bandit (machines) et Tapis (tables).
 ## L'entrée est au sud. À gauche la caisse puis les machines, à droite les tables, au fond le bar et le poker.
@@ -270,7 +273,16 @@ func _gens() -> void:
 	_personne("Security_Male_01", Vector3(10.4, 0, -L / 2 + 0.95), 0.1, "", "vigile")
 	_personne("Business_Female_01", Vector3(-14.5, 0, 14.9), PI / 2, "", "caissier"); _personne("Business_Male_03", Vector3(-14.5, 0, 17.2), PI / 2, "table", "caissier2")
 	_personne("Business_Male_01", Vector3(-10.4, 0, -L / 2 + 1.55), 0.0, "table", "barman"); _personne("Female_Adult_05", Vector3(-6.4, 0, -L / 2 + 1.55), 0.0, "", "barmaid")
-	for i in [2, 5]: _personne(_client(), Vector3(-9.5 - 4.9 + i * 1.4 + 0.7, 0, -L / 2 + 3.6), PI, "ecoute")
+	for i in [2, 5]:
+		var place_bar := Vector3(-9.5 - 4.9 + i * 1.4 + 0.7, 0, -L / 2 + 3.6)
+		var modele_bar := DISTRIBUTION.casino(_client(), 1 if i == 2 else 2, _invites_meshy)
+		if modele_bar in _invites_meshy:
+			var invitee := INVITEE.new(modele_bar)
+			add_child(invitee)
+			invitee.position = place_bar
+			invitee.rotation.y = PI
+		else:
+			_personne(modele_bar, place_bar, PI, "ecoute")
 	var J := range(jeux.size()).filter(func(i): return jeux[i].t == "sous"); var n := 0
 	for i in J: if (i * 7) % 30 in [1, 6, 10, 17, 21, 25, 28]: jeux[i].pris = true; _personne(_client(), jeux[i].p, jeux[i].r, "assis"); n += 1
 	for i in (6 if Reglages.v.q > 0 else 3): var d := i * 2 % TOURS.size(); var q := _personne(_client() if i else "Business_Male_06", TOURS[d], 0.0, "", "va"); marche.append({"q": q, "i": d, "a": d, "t": g.randf() * 5.0})

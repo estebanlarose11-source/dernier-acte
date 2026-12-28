@@ -1,4 +1,7 @@
 class_name Club extends Piece
+const INVITEE := preload("res://scripts/invitee_meshy.gd")
+const DISTRIBUTION := preload("res://scripts/distribution_nuit.gd")
+var _invites_meshy := DISTRIBUTION.disponibles()
 ## Une boîte de nuit (neon, velvet) ou une soirée techno (hangar, port, casse) : entrée, bar, piste, carré VIP, cabine, foule qui danse, videurs, lumières calées sur la musique.
 ## Que le décor et les gens. Ce qu'on y fait (vendre, boire, danser, payer le DJ, la descente) est dans nuit.gd.
 var genre := "neon"
@@ -182,7 +185,7 @@ func _ready() -> void:
 	while P.size() < n and essais < 900:   # la piste : serrés, mais chacun sa place
 		essais += 1; var p := pj + Vector3(g.randf_range(-rp + 0.4, rp - 0.4), 0, g.randf_range(-rp + 0.5, rp - 0.4)); if tech: p = Vector3(g.randf_range(-5.2, 5.2), 0, pj.z + g.randf_range(-3.6, 6.6))
 		if P.any(func(z): return z.distance_to(p) < 0.92): continue
-		P.append(p); _personne(_mod(), p, PI + g.randf_range(-0.6, 0.6) if g.randf() < (0.85 if tech else 0.55) else g.randf() * TAU, "danse", Danse.DANSES[g.randi() % Danse.DANSES.size()])
+		P.append(p); _personne(DISTRIBUTION.piste(_mod(), genre, P.size(), _invites_meshy), p, PI + g.randf_range(-0.6, 0.6) if g.randf() < (0.85 if tech else 0.55) else g.randf() * TAU, "danse", Danse.DANSES[g.randi() % Danse.DANSES.size()])
 	var tb := [Vector3(-3.4, 0, 4.9), Vector3(3.4, 0, 4.9), Vector3(-6.4, 0, 5.8), Vector3(6.9, 0, 5.4), Vector3(-6.7, 0, -6.6)] if not tech else [Vector3(-3.6, 0, 6.0), Vector3(3.2, 0, 7.4), Vector3(-5.0, 0, 10.8)]
 	for i in tb.size(): for k in (3 if i % 2 == 0 and dense > 0.9 else 2): var a := k * TAU / 3.0 + i * 1.3; _personne(_mod(), tb[i] + Vector3(cos(a), 0, sin(a)) * 0.78, atan2(-cos(a), -sin(a)), "table", "verre")
 	for k in (3 if dense > 0.9 else 2): _personne(_mod(), pts.bar + Vector3(-0.05 if not tech else 0.1, 0, [-2.2, 1.0, 3.0][k]), -PI / 2 + [0.3, -0.5, 0.2][k], "bar", "verre")
@@ -201,7 +204,8 @@ func _ready() -> void:
 var ronde: Array = []
 func _mod() -> String: _qui += 1; return (CHIC if genre == "velvet" and _qui % 3 else GENS)[(_qui * 7 + g.randi() % 3) % (CHIC.size() if genre == "velvet" and _qui % 3 else GENS.size())]
 func _personne(mod: String, p: Vector3, r: float, role: String, clip: String) -> void:
-	var q := Perso.new(mod); add_child(q); q.position = p; q.rotation.y = r; q.set_meta("mod", mod)
+	var q: Perso = INVITEE.new(mod) if mod in _invites_meshy else Perso.new(mod)
+	add_child(q); q.position = p; q.rotation.y = r; q.set_meta("mod", mod)
 	for m: GeometryInstance3D in q.find_children("*", "GeometryInstance3D", true, false): m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.visibility_range_end = 40.0
 	var e := {"n": q, "p": p, "r": r, "yaw": r, "role": role, "clip": clip, "veut": false, "a": p, "t": g.randf_range(0.5, 6.0), "i": 0, "dec": float(g.randi() % 2) * 4.0, "mod": mod, "regard": 0.0}; foule.append(e); _geste(e, clip)
 	if clip == "verre": Danse.verre(q, C[g.randi() % 2].lerp(Color(1.0, 0.7, 0.3), 0.5))

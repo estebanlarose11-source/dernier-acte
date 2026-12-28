@@ -196,6 +196,12 @@ func _artiste(mod: String, rang: int) -> String:
 		if ResourceLoader.exists("res://assets/persos/%s.glb" % extra):
 			choix.insert(place, extra)
 			place += 1
+	if not _invites_meshy.is_empty():
+		var mixte: Array = []
+		for i in maxi(choix.size(), _invites_meshy.size()):
+			if i < _invites_meshy.size(): mixte.append(_invites_meshy[i])
+			if i < choix.size(): mixte.append(choix[i])
+		return mixte[rang % mixte.size()]
 	return choix[rang % choix.size()]
 
 func _costume(n: Node3D, mod: String, i: int) -> void:
