@@ -7,6 +7,7 @@ Référence du propriétaire (décembre 2026). Rien n'en est retiré sans son ac
 Messages coupés à l'envoi : fin de « Braquages », branche « Business, Auto & Logistique », fin de la liste des commerces de blanchiment.
 
 - **Affaires de nuit (fait)** : l'étage d'hôtel au-dessus du casino (huit suites, madame Irène) et le club Le Rubis, moderne et aménageable (5 ambiances, 4 plafonds, 3 sols, 4 équipements) ; Nadia, contact au téléphone ; gestion seulement, portes fermées.
+- **Services de la ville (fait)** : commissariat (dossier, lieutenant corrompu, scellés à vider), hôpital (soins, pharmacie, réveil après un coup de trop), caserne (tenue, garde) ; ambulances et pompiers qui circulent, gardes payées en argent propre.
 - **La Fosse (fait)** : salle clandestine sous le casino, cage de MMA tachée de sang, combats à mort, paris (vainqueur, combat court), soigneur qui vend des tuyaux, descente de police.
 ## Règles qui ne changent jamais
 - L'argent seul décide des voitures, des vêtements et des biens. Les niveaux ouvrent des accès, des contacts, des capacités et de l'efficacité.

@@ -153,6 +153,9 @@ func _essai_secours() -> void:
 		if L.has("ambulance") and L.has("pompier"): break
 		if jv.vie.circ.size() > 8: jv.vie._oter(jv.vie.circ[0])
 	v(L.has("ambulance") and L.has("pompier"), "ambulances et camions de pompiers circulent")
+## faire vivre la rue sans dessiner chaque image
+func _vivre(s: float) -> void:
+	for i in int(s * 30): jv.vie.moi = jv.ici(); jv.vie.pas(1.0 / 30); jv.secours.pas(1.0 / 30)
 func _vue_secours(n: String) -> void:
 	var Z := jv.secours; jv.V.heure = 14.0; jv.V.feu = 1e9; Campagne.C.argent = 38400.0; if jv.menu.id: jv.fermer()
 	var I := {"se_police": ["police", Vector3(-3.4, 0, 8.6), PI - 0.35], "se_bureaux": ["police", Vector3(-1.6, 0, 1.0), PI + 0.55], "se_cellules": ["police", Vector3(2.2, 0, 1.2), PI - 0.45], "se_scelles": ["police", Vector3(6.0, 0, -7.4), PI - 0.9], "se_costa": ["police", Vector3(-8.7, 0, -6.3), PI + 0.42], "se_hopital": ["hopital", Vector3(2.8, 0, 9.0), PI + 0.3], "se_soins": ["hopital", Vector3(-6.2, 0, -2.2), PI + 0.35], "se_reserve": ["hopital", Vector3(9.0, 0, -5.4), PI + 0.2], "se_caserne": ["caserne", Vector3(8.4, 0, 8.4), PI - 0.2], "se_remise": ["caserne", Vector3(3.6, 0, -4.4), -0.95], "se_vestiaire": ["caserne", Vector3(-6.4, 0, -5.4), PI + 0.3]}
@@ -169,12 +172,13 @@ func _vue_secours(n: String) -> void:
 	var R := {"se_rpolice": ["police", Vector3(9.0, 0, 21.0), PI + 0.35], "se_rhopital": ["hopital", Vector3(8.0, 0, 26.0), PI - 0.25], "se_rcaserne": ["caserne", Vector3(6.0, 0, 27.0), PI + 0.35], "se_nuit": ["hopital", Vector3(6.0, 0, 26.0), PI - 0.3]}
 	jv.vie.dens = 1.0
 	if R.has(n): var q: Array = R[n]; if n == "se_nuit": jv.V.heure = 22.5
-	if R.has(n): var q: Array = R[n]; jv.ville.regler_heure(jv.V.heure); jv.poser(Services.centre(q[0]) + q[1], q[2]); await att(3.0); jv.hud.carton.t = 0.0; return
+	if R.has(n): var q: Array = R[n]; jv.ville.regler_heure(jv.V.heure); jv.poser(Services.centre(q[0]) + q[1], q[2]); await att(0.1); _vivre(4.0); await att(0.3); jv.hud.carton.t = 0.0; return
 	if n == "se_feu":
-		var o: Dictionary = jv.ville.lieux.cafe; jv.V.scenes = []; Signaux.ajouter("feu", o.porte + o.dir * 5.0, "Incendie"); jv.poser(o.porte + o.dir * 13.0 + Vector3(2.0, 0, 0), atan2(-o.dir.x, -o.dir.z)); await att(2.5); jv.ville.regler_heure(jv.V.heure); await att(0.4); Z._lance(); Z.jet.emitting = true; jv.act = {"id": "arroser"}; for i in 40: jv.act = {"id": "arroser", "t": "Prendre la lance", "d": 0.0, "dur": 7.0, "f": func(): pass}; jv.tenu = 3.0; Z.actions_dehors(jv.j.position, null, []); await get_tree().process_frame
+		var o: Dictionary = jv.ville.lieux.cafe; jv.V.scenes = []; Signaux.ajouter("feu", o.porte + o.dir * 5.0, "Incendie"); jv.poser(o.porte + o.dir * 13.0 + Vector3(2.0, 0, 0), atan2(-o.dir.x, -o.dir.z)); await att(1.1); jv.ville.regler_heure(jv.V.heure); await att(0.4); Z._lance(); Z.jet.emitting = true; jv.act = {"id": "arroser"}; for i in 40: jv.act = {"id": "arroser", "t": "Prendre la lance", "d": 0.0, "dur": 7.0, "f": func(): pass}; jv.tenu = 3.0; Z.actions_dehors(jv.j.position, null, []); await get_tree().process_frame
 		return
-	var q1: Array = jv.place_de("cafe"); jv.V.scenes = []; jv.poser(q1[0], q1[1]); await att(2.0); var qq: Dictionary = {}; for z in jv.vie.gens: if not z.has("clan") and jv.vie.dist(z.n.position) < 30.0: qq = z; break
-	if qq: qq.terre = 90.0; Z.envoyer(qq); await fin(func(): return Z.inter.is_empty() or Z.inter.get("pres", 0.0) > 1.0, 4000); var pp: Vector3 = qq.n.position; var aa: Vector3 = Z.inter.a.position if Z.inter else pp + Vector3(5, 0, 0); var dd := (pp - aa); dd.y = 0; dd = dd.normalized(); jv.poser(pp + dd * 4.0 + Vector3(dd.z, 0, -dd.x) * 2.5, atan2(-dd.x, -dd.z)); await att(0.5)
+	var q1: Array = jv.place_de("cafe"); jv.V.scenes = []; jv.poser(q1[0], q1[1]); await att(0.1); _vivre(3.0); var qq: Dictionary = {}; for z in jv.vie.gens: if not z.has("clan") and jv.vie.dist(z.n.position) < 30.0: qq = z; break
+	if qq: qq.terre = 90.0; Z.envoyer(qq); for i in 80: if Z.inter and Z.inter.get("pres", 0.0) < 1.0: _vivre(0.5)
+	if qq: var pp: Vector3 = qq.n.position; var aa: Vector3 = Z.inter.a.position if Z.inter else pp + Vector3(5, 0, 0); var dd := (pp - aa); dd.y = 0; dd = dd.normalized(); jv.poser(pp + dd * 4.0 + Vector3(dd.z, 0, -dd.x) * 2.5, atan2(-dd.x, -dd.z)); await att(0.3)
 func _essai_fosse() -> void:
 	# les règles : la maison garde sa part, le tuyau vaut son prix, chaque combat finit par un seul debout
 	var ok := true; var g := [0.0, 0.0, 0.0]; var nb := [0, 0]; var du := []; var ps := 0.0; var pr := 0.0

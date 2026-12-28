@@ -71,8 +71,7 @@ static func _police(v: Ville, L: Places.Lot, C: Vector3) -> void:
 	L.b(Vector3(3.6, 1.5, 18.5), Vector3(1.2, 3.0, 0.24), bl); _mot(v, C + Vector3(3.6, 2.35, 18.64), "POLICE", 0.24, Color(0.95, 0.97, 1.0), 0.0, 0.9); L.b(Vector3(3.6, 1.2, 18.63), Vector3(0.9, 0.05, 0.02), _m(Color.WHITE)); v.mur(C + Vector3(3.6, 1.5, 18.5), Vector3(1.2, 3, 0.4))
 	var fr := [Color(0.03, 0.12, 0.45), Color(0.92, 0.92, 0.92), Color(0.75, 0.05, 0.08)]; _mat(L, Vector3(-13.5, 0, 8.0), fr); _mat(L, Vector3(-16.2, 0, 8.0), [Color(0.02, 0.12, 0.5), Color(0.02, 0.12, 0.5), Color(0.02, 0.12, 0.5)])
 	# le stationnement de service
-	L.b(Vector3(17.5, 0.004, 13.0), Vector3(24.0, 0.014, 17.0), Piece.mat("asphalte", Color(0.62, 0.62, 0.63), 0.25, 0.95)); for i in 7: _ligne(L, 7.5 + i * 4.0 - 0.0, 13.5, 0.12, 5.2)
-	for i in 5: var x := -12.0 + i * 3.0; if absf(x + 6.0) < 2.0: continue
+	L.b(Vector3(17.5, 0.004, 13.0), Vector3(24.0, 0.014, 17.0), Piece.mat("asphalte", Color(0.62, 0.62, 0.63), 0.25, 0.95)); for i in 6: _ligne(L, 9.5 + i * 4.0, 13.5, 0.12, 5.2)
 	for i in 9: var x := -20.0 + i * 2.6; if absf(x + 6.0) > 1.6: L.cyl(Vector3(x, 0.5, 20.6), 0.09, 1.0, _m(Color(0.12, 0.14, 0.20), 0.4, 0.6)); L.cyl(Vector3(x, 0.86, 20.6), 0.095, 0.12, _m(Color(0.9, 0.9, 0.9), 0.4)); v.mur(C + Vector3(x, 0.5, 20.6), Vector3(0.2, 1.0, 0.2))
 	# les antennes du toit
 	for q in [[-20.0, 6.0], [-18.6, 4.0], [12.0, 7.5]]: L.cyl(Vector3(q[0], 12.0 + q[1] / 2, -8), 0.05, q[1], _m(Color(0.7, 0.7, 0.72), 0.4, 0.7)); L.b(Vector3(q[0], 11.6 + q[1], -8), Vector3(1.4, 0.04, 0.04), _m(Color(0.7, 0.7, 0.72), 0.4, 0.7))

@@ -218,7 +218,7 @@ func reperes() -> Array:
 # ───── une ambulance vient chercher ceux qui restent à terre
 func _intervenir(dt: float) -> void:
 	if inter: _soigner(dt); return
-	if _t < 6.0 or Reseau.role == "invite": return
+	if _t < 6.0: return
 	var V := jv.vie; for q in V.gens + V.tombes:
 		if q.has("secouru") or not q.n.visible: continue
 		var mort: bool = V.tombes.has(q); if not mort and q.get("terre", 0.0) <= 0: continue

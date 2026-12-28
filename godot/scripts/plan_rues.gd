@@ -39,7 +39,7 @@ static func batir(v: Ville) -> void:
 	var som := {}
 	for z in Ville.NZ: for x in Ville.NX:
 		var o := Ville.centre(x, z); var k: String = Ville.PLAN[z][x]; if k == "~": continue
-		r.call(o.x - Ville.BX - 3.2, o.z - Ville.BZ - 3.2, Ville.BX * 2 + 6.4, Ville.BZ * 2 + 6.4, Color("8b97a4").darkened(0.42)); r.call(o.x - Ville.BX, o.z - Ville.BZ, Ville.BX * 2, Ville.BZ * 2, Color(ILOT.get(k, "3a4048")))
+		r.call(o.x - Ville.BX - 3.2, o.z - Ville.BZ - 3.2, Ville.BX * 2 + 6.4, Ville.BZ * 2 + 6.4, Color("8b97a4").darkened(0.42)); r.call(o.x - Ville.BX, o.z - Ville.BZ, Ville.BX * 2, Ville.BZ * 2, Color(ILOT.get(k, "3a4048") if not Services.de(x, z) else "464c55"))
 		if k == "P" and not Services.de(x, z): for i in 16: var h := hash(Vector3i(x, z, i)); var c := o + Vector3((h % 100) / 100.0 - 0.5, 0, (h / 100 % 100) / 100.0 - 0.5) * Vector3(58, 0, 36); _disque(P, C, Vector2(c.x, c.z), 2.6 + (h % 7) * 0.35, Color("3f8a55"))
 		var n := Ville.quartier(o.x, o.z); if not som.has(n): som[n] = []
 		som[n].append(Vector2(o.x, o.z))
