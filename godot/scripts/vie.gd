@@ -200,7 +200,7 @@ func _ranger(q: Dictionary) -> void:
 	gens.erase(q); var bu = q.n.get_node_or_null("bulle"); if bu: bu.visible = false
 	var va = q.n.get_node_or_null("valise"); if va: va.queue_free()
 	if q.has("agent"): q.n.queue_free(); return
-	q.n.chute = 0.0; q.n.visible = false; _pool.append(q.n)
+	q.n.relever(false); q.n.chute = 0.0; q.n.visible = false; _pool.append(q.n)
 ## ta voiture dans quelqu'un : tout doucement elle le pousse, plus vite elle le fauche. Vaut pour tout le monde dans la rue
 func _faucher() -> void:
 	var vs := auto.vit.length(); if vs < 0.7 or auto.vol and auto.vol.h > 1.2: return
@@ -220,10 +220,16 @@ func _faucher() -> void:
 		if q.has("garde") or agents.has(q): _blesser(q, 400.0); evt.emit("renverse", {"v": vs, "p": q.n.position}); continue
 		_projeter(q, auto.vit, vs); evt.emit("renverse", {"v": vs, "p": q.n.position})
 func _projeter(q: Dictionary, vv: Vector2, vs: float) -> void:
-	var cote := Vector2(-vv.y, vv.x).normalized() * g.randf_range(-0.22, 0.22) * vs; q.jet = Vector3(vv.x * 0.78 + cote.x, clampf(vs * 0.27, 1.2, 6.5), vv.y * 0.78 + cote.y); q.vire = Vector2(g.randf_range(-1, 1) * clampf(vs * 0.35, 0.5, 6.0), g.randf_range(-1, 1) * clampf(vs * 0.5, 0.5, 8.0)); q.saut = 0.35; q.mains = 0.0; q.rage = 0.0; q.erase("pose"); q.terre = clampf(vs * 2.6, 8.0, 60.0); q.n.chute = 1.0
+	var cote := Vector2(-vv.y, vv.x).normalized() * g.randf_range(-0.22, 0.22) * vs; q.jet = Vector3(vv.x * 0.78 + cote.x, clampf(vs * 0.27, 1.2, 6.5), vv.y * 0.78 + cote.y); q.vire = Vector2(g.randf_range(-1, 1) * clampf(vs * 0.35, 0.5, 6.0), g.randf_range(-1, 1) * clampf(vs * 0.5, 0.5, 8.0)); q.saut = 0.35; q.mains = 0.0; q.rage = 0.0; q.erase("pose"); q.terre = clampf(vs * 2.6, 8.0, 60.0); q.n.relever(false)
+	if q.n.tomber(q.jet, q.vire.y * 0.4): q.n.mou.libre = true
+	else: q.n.chute = 1.0
 	if q.has("clan"): q.clan.hs = true if vs > 9.0 else q.clan.hs
 	var va = q.n.get_node_or_null("valise"); if va: va.queue_free()
 func _retomber(q: Dictionary, dt: float) -> void:
+	if q.n.mou:   # le vrai corps vole et roule tout seul : la place du passant le suit
+		var b: Vector3 = q.n.mou.bassin(); var i: bool = q.n.mou.pose; q.saut = 0.0; q.n.vivre({"x": b.x if not i else q.n.position.x, "y": Aerogare.y(q, b), "z": b.z if not i else q.n.position.z, "yaw": q.yaw, "an": "lie", "mv": 0.0}, dt, false)
+		if q.n.mou.pose: q.erase("jet"); q.erase("vire"); q.erase("saut")
+		return
 	var n: Perso = q.n; var p := n.position; q.jet.y -= 15.0 * dt; var d := Vector3(q.jet.x, 0, q.jet.z) * dt; var h := Vector3.UP * 0.7
 	if d.length() > 0.001:
 		var m := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p + h, p + h + d + d.normalized() * 0.35, 1))

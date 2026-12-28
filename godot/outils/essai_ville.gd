@@ -715,7 +715,7 @@ func _essai_triche() -> void:
 	v(n > 70, "%d boutons" % n); P.montrer(false)
 	for o in ["argent:1000000", "propre:1000000", "armes", "mods", "balles_", "conso", "soin", "tenues", "autos", "reparer", "materiel", "logements", "garages", "commerces", "nuits", "usine", "montres", "habits", "stock", "xp:99999", "special", "talents", "chapitre", "chaleur", "heure:12", "avance", "heure:12"]: var t := Triche.faire(o, jv); if t == "?" or t == "": v(false, "bouton " + o)
 	v(C.argent >= 1000000.0 and V.propre >= 1000000.0, "l’argent"); v(C.armes.size() == 10 and C.mods.size() >= 10, "les armes"); v(V.garage.size() >= Triche.modeles().size(), "%d véhicules" % V.garage.size()); v(Immo.a_moi().size() == 6 and Garages.miens().size() == 5 and Usine.a_moi() and Nuits.a_moi("rubis"), "les biens"); v(Progression.palier() == 4 and Progression.niveau("trafic") == 5, "le gang au dernier palier"); v(Montres.nb() >= 25 and Habits.possede(0, Habits.H.keys()[0]), "montres et vêtements")
-	for m in ["aventador", "sport", "helico"]: Triche.faire("auto:" + m, jv); await att(0.2); v(jv.laissees[-1].modele == m and jv._sur(jv.laissees[-1].position, 3.0) != null, "une %s devant moi" % m)
+	for m in ["aventador", "sport", "helico", "bus", "ambulance", "petit", "avion"]: Triche.faire("auto:" + m, jv); await att(0.2); v(jv.laissees[-1].modele == m and jv._sur(jv.laissees[-1].position, 3.0) != null, "une %s devant moi" % m)
 	var mal := []
 	for e in Triche.ENDROITS:
 		if e[0] == "gps": jv.gps = Vector3(60, 0, 60)

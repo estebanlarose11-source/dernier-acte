@@ -22,7 +22,7 @@ static func liste(i: int) -> Array:
 	match PAGES[i][0]:
 		"Pouvoirs": return POUVOIRS.map(func(q): return ["%s : %s" % [q[1], "OUI" if pouvoir(q[0]) else "non"], "pouvoir:" + q[0]])
 		"Aller à": return ENDROITS.map(func(q): return [q[1], "aller:" + q[0]])
-		"Voitures": return [["Toutes les voitures à moi", "autos"], ["Réparer ma voiture", "reparer"], ["Faire venir un hélicoptère", "auto:helico"]] + modeles().map(func(k): return ["Faire venir : " + Auto.CAT[k][0], "auto:" + k])
+		"Voitures": return [["Toutes les voitures à moi", "autos"], ["Réparer ma voiture", "reparer"], ["Faire venir un hélicoptère", "auto:helico"]] + ["ambulance", "pompier", "taxi"].map(func(k): return ["Faire venir : " + Auto.CAT[k][0], "auto:" + k]) + Engins.TOUS.map(func(k): return [("Sur la piste : " if k in Engins.AVIONS else "Faire venir : ") + Auto.CAT[k][0], "auto:" + k]) + modeles().map(func(k): return ["Faire venir : " + Auto.CAT[k][0], "auto:" + k])
 	return PAGES[i][1]
 static func modeles() -> Array: var K := Auto.CAT.keys().filter(func(k): return Auto.CAT[k][5] < 9 and not k in SANS and not Engins.est(k)); K.sort_custom(func(a, b): return Auto.CAT[a][1] > Auto.CAT[b][1]); return K
 static func pouvoir(k: String) -> bool: return {"invincible": invincible, "paix": paix, "balles": balles, "vite": vite}[k]
@@ -121,7 +121,10 @@ static func _dehors(jv: JeuVille) -> String: return "Seulement en ville : sors d
 static func _venir(m: String, jv: JeuVille) -> String:
 	var e := _dehors(jv); if e: return e
 	if jv.auto: jv._descendre()
-	var f: Vector3 = jv.j.avant(); var p: Vector3 = jv.j.position + f * (9.0 if m == "helico" else 5.0); p.y = Ville.sol(p.x, p.z); var c: float = jv.j.lacet + PI / 2; var a: Auto
+	if m in Engins.AVIONS:   # un avion ne tient pas dans une rue : on part au bout de la piste, à côté de lui
+		var s: Array = Dehors.D.sites.piste; var q := Vector3(s[0] - 215.0, 0, s[2]); q.y = Ville.sol(q.x, q.z); for v in jv.laissees.duplicate(): if v.modele in Engins.AVIONS and v.position.distance_to(q) < 60.0: jv.laissees.erase(v); v.queue_free()
+		var w := Auto.new(m); jv.add_child(w); w.poser(q, PI / 2); w.volee = true; jv.laissees.append(w); jv.poser(q + Vector3(w.t().z * 0.32, 0, w.t().x * 0.5 + 2.5), PI); return "%s, prêt au bout de la piste. Touche F pour monter, plein gaz pour décoller." % Auto.CAT[m][0]
+	var f: Vector3 = jv.j.avant(); var p: Vector3 = jv.j.position + f * (9.0 if m == "helico" or m in ["bus", "citerne", "escalier", "navette", "traiteur", "repousseur", "pompier"] else 5.0); p.y = Ville.sol(p.x, p.z); var c: float = jv.j.lacet + PI / 2; var a: Auto
 	if m == "helico": a = jv.ciel._poser("noir", p, c)
 	else: a = Auto.new(m, Color(Auto.TEINTES[randi() % Auto.TEINTES.size()])); jv.add_child(a); a.poser(p, c)
 	a.volee = true; jv.laissees.append(a); return "%s, juste devant toi. Touche F pour monter." % Auto.CAT[m][0]

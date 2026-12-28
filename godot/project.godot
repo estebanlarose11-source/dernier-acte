@@ -68,6 +68,10 @@ environment/volumetric_fog/volume_size=96
 environment/volumetric_fog/volume_depth=96
 textures/vram_compression/import_etc2_astc=false
 
+[physics]
+
+3d/physics_engine="Jolt Physics"
+
 [shader_globals]
 
 club_temps={

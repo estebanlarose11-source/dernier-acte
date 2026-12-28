@@ -17,7 +17,13 @@ const CAT := {
 const POSTE := {"scooter": {"selle": Vector3(0, 0.80, -0.26), "guidon": Vector3(0.27, 0.93, 0.21), "pied": Vector3(0.12, 0.33, 0.12), "dos": 0.04}, "cafe": {"selle": Vector3(0, 0.84, -0.34), "guidon": Vector3(0.33, 1.12, 0.31), "pied": Vector3(0.21, 0.36, -0.16), "dos": 0.30},
 	"naked": {"selle": Vector3(0, 0.84, -0.27), "guidon": Vector3(0.31, 1.11, 0.29), "pied": Vector3(0.18, 0.40, -0.28), "dos": 0.26}, "cross": {"selle": Vector3(0, 0.98, -0.22), "guidon": Vector3(0.36, 1.18, 0.14), "pied": Vector3(0.20, 0.40, -0.16), "dos": 0.10, "dx": 0.02},
 	"custom": {"selle": Vector3(0.04, 0.82, -0.27), "guidon": Vector3(0.41, 1.01, 0.20), "pied": Vector3(0.24, 0.30, 0.22), "dos": 0.0, "dx": 0.05}, "sport": {"selle": Vector3(0, 0.80, -0.26), "guidon": Vector3(0.30, 0.91, 0.42), "pied": Vector3(0.16, 0.47, -0.32), "dos": 0.62}}
-const SIEGE := {"selle": Vector3(0.27, 0.74, -0.22), "guidon": Vector3(0.15, 0.94, 0.38), "pied": Vector3(0.11, 0.34, 0.42), "dos": 0.02, "dx": 0.27, "px": 0.27}   # la voiturette : ouverte, on voit celui qui conduit
+const SIEGES := {   # les engins ouverts : on voit celui qui conduit
+	"voiturette": {"selle": Vector3(0.27, 0.74, -0.22), "guidon": Vector3(0.15, 0.94, 0.38), "pied": Vector3(0.11, 0.34, 0.42), "dos": 0.02, "dx": 0.27, "px": 0.27},
+	"navette": {"selle": Vector3(0.30, 0.80, -0.25), "guidon": Vector3(0.15, 1.08, 0.36), "pied": Vector3(0.11, 0.24, 0.40), "dos": 0.02, "dx": 0.30, "px": 0.30},
+	"bagagiste": {"selle": Vector3(0.40, 0.72, -0.30), "guidon": Vector3(0.14, 1.17, 0.10), "pied": Vector3(0.09, 0.61, 0.20), "dos": 0.02, "dx": 0.36, "px": 0.42},
+	"repousseur": {"selle": Vector3(0.45, 0.60, 2.38), "guidon": Vector3(0.15, 0.96, 2.82), "pied": Vector3(0.11, 0.21, 2.86), "dos": 0.02, "dx": 0.45, "px": 0.45},
+	"tracteur": {"selle": Vector3(0.0, 1.25, -0.80), "guidon": Vector3(0.17, 1.55, -0.25), "pied": Vector3(0.22, 0.80, -0.15), "dos": 0.02, "dx": 0.0, "px": 0.0},
+	"chariot": {"selle": Vector3(0.0, 1.12, -0.32), "guidon": Vector3(0.14, 1.42, 0.12), "pied": Vector3(0.14, 0.93, 0.22), "dos": 0.02, "dx": 0.0, "px": 0.0}}
 const TEINTES := ["d8d8d6", "1a1b1e", "8b8f94", "3c4046", "7d1414", "14315e", "20456b", "3f4a3a", "a89c84", "5b1f28", "c9c4b6", "0f3b32", "b5541c", "c79a1c"]
 const SECOURS := ["police", "ambulance", "pompier"]
 const LIVREE := ["police", "taxi", "ambulance", "pompier", "fourgon", "206", "a110"]   # celles-là gardent leurs couleurs
@@ -150,7 +156,7 @@ func _voltiger(dt: float) -> void:
 		if Vector2(jet.x, jet.z).length() < 0.35 and jet.y == 0.0 and absf(wrapf(caisse.rotation.z - but, -PI, PI)) < 0.06: jet = Vector3.ZERO; collision_layer = 16; _pench = Vector2(but, 0.0); caisse.rotation = Vector3(0, 0, but)
 	caisse.position.y = saut + 0.12 * absf(sin(caisse.rotation.z))
 func est_moto() -> bool: return POSTE.has(modele)
-func ouverte() -> bool: return est_moto() or modele == "voiturette"
+func ouverte() -> bool: return est_moto() or SIEGES.has(modele)
 ## force de la voiture telle qu'elle est, pour semer la police
 func force() -> float: return clampf(puissance(modele) * kv * ka * (1.0 + 0.05 * prep), 0.03, 1.4)
 ## quelqu'un s'assoit sur la moto (ou en descend : "")
@@ -174,7 +180,7 @@ func _process(dt: float) -> void:
 		var P: Dictionary = POSTE[modele].duplicate(); P.selle += Vector3(0, 0.07, -0.34); P.guidon = Vector3(0.17, P.selle.y + 0.16, P.selle.z + 0.40); P.pied += Vector3(0.03, 0.02, -0.16); P.dos = 0.10; passager.conduire(P, maxf(2.0, vit.length()), 0.0, dt)
 	if pilote and is_visible_in_tree():
 		var v := get_viewport().get_camera_3d(); if v and v.global_position.distance_squared_to(global_position) > 9000.0: pilote.visible = false; return
-		pilote.visible = true; pilote.conduire(POSTE.get(modele, SIEGE), vit.length(), braq, dt)
+		pilote.visible = true; pilote.conduire(POSTE.get(modele, SIEGES.get(modele, SIEGES.voiturette)), vit.length(), braq, dt)
 	if pousse or not _fl.is_empty(): _flammes()
 func _flammes() -> void:
 	if _fl.is_empty():

@@ -22,17 +22,18 @@ static func fiche(m: String) -> Dictionary:
 	if D.m.has(m):
 		var q: Dictionary = D.m[m]; o = {"t": Vector3(q.t[0], q.t[1], q.t[2]), "c": q.c.map(func(c): return Vector3(c[0], c[1], c[2])), "r": q.r, "caisse": load("res://assets/aeroport/v_%s.res" % m)}
 		for i in q.c.size(): o["r%d" % i] = load("res://assets/aeroport/v_%s_r%d.res" % [m, i])
+		if m == "navette": o.caisse = _tour(o.caisse); o.c = o.c.map(func(c): return Vector3(-c.x, c.y, -c.z))   # ce modèle est rangé l'avant derrière
 	else:
-		var me: Mesh = _tour(Places._chariot()) if m == "chariot" else Dehors.MES["avion" if m == "coucou" else m]; var b := me.get_aabb(); o = {"t": b.size, "c": [], "r": 0.4, "caisse": me}
+		var me: Mesh = _tour(Places._chariot()) if m == "chariot" else _tour(Dehors.MES.tracteur, -PI / 2) if m == "tracteur" else Dehors.MES["avion" if m == "coucou" else m]; var b := me.get_aabb(); o = {"t": b.size, "c": [], "r": 0.4, "caisse": me}
 	_fi[m] = o; return o
-static func _tour(m: Mesh) -> ArrayMesh:   # les fourches devant
+static func _tour(m: Mesh, an := PI) -> ArrayMesh:   # les fourches devant
 	var r: ArrayMesh = null
-	for i in m.get_surface_count(): var s := SurfaceTool.new(); s.begin(Mesh.PRIMITIVE_TRIANGLES); s.append_from(m, i, Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO)); r = s.commit(r); r.surface_set_material(i, m.surface_get_material(i))
+	for i in m.get_surface_count(): var s := SurfaceTool.new(); s.begin(Mesh.PRIMITIVE_TRIANGLES); s.append_from(m, i, Transform3D(Basis(Vector3.UP, an), Vector3.ZERO)); r = s.commit(r); r.surface_set_material(i, m.surface_get_material(i))
 	return r
 func _ready() -> void:
 	lire(); var i := 0
-	for g in D.g: var p := Aeroport.monde(g[1], 0, g[2]); p.y = Aeroport.hauteur(p.x, p.z); L.append({"k": g[0], "p": p, "cap": wrapf(g[3] + PI, -PI, PI), "n": i, "d": g[4], "noeud": null}); i += 1
-	i = 1000; for g in jv.ville.engins: L.append({"k": g[0], "p": g[2], "cap": g[3], "n": i, "d": null, "noeud": g[1]}); i += 1
+	for g in D.g: var p := Aeroport.monde(g[1], 0, g[2]); p.y = Aeroport.hauteur(p.x, p.z); L.append({"k": g[0], "p": p, "cap": wrapf(g[3] + (0.0 if g[0] == "navette" else PI), -PI, PI), "n": i, "d": g[4], "noeud": null}); i += 1
+	i = 1000; for g in jv.ville.engins: L.append({"k": g[0], "p": g[2], "cap": g[3] + (PI / 2 if g[0] == "tracteur" else 0.0), "n": i, "d": null, "noeud": g[1]}); i += 1
 static func pris() -> Dictionary:
 	var V: Dictionary = Empire.V(); if not V.get("engins") is Dictionary: V.engins = {}
 	return V.engins

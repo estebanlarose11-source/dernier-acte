@@ -166,7 +166,36 @@ const CLIPS := {"danse": "nuit_pas", "work": "work_mid", "table": "work_table", 
 var ombre := true
 func _ombre(o: bool) -> void:   # une ombre portée du soleil coûte un deuxième dessin du personnage : seulement là où le soleil arrive
 	ombre = o; for m: GeometryInstance3D in find_children("*", "GeometryInstance3D", true, false): m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if o else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+var mou: Corps                           # le corps qui tombe (corps.gd)
+var elan := Vector3.ZERO                 # d'où vient le coup, posé par les règles juste avant la chute
+var _leve := 0.0
+var _pli := {}
+## tomber tout de suite avec cet élan ; faux s'il y a déjà trop de corps à la fois
+func tomber(v: Vector3, vire := 0.0) -> bool:
+	if mou: return true
+	if not is_inside_tree() or not is_visible_in_tree() or chute > 0.05: return false
+	mou = Corps.de(self, v, vire); if mou: ap.stop(true); _leve = 0.0
+	return mou != null
+func relever(doux := true) -> void:
+	if mou == null: return
+	if doux: _leve = 0.75; _pli = {}; for i in sq.get_bone_count(): _pli[i] = sq.get_bone_pose_rotation(i)
+	if doux: _pli.p = sq.global_transform * sq.get_bone_global_pose(os.Pelvis)
+	mou.queue_free(); mou = null; elan = Vector3.ZERO; chute = 0.0
 func vivre(e: Dictionary, dt: float, loin: bool) -> void:
+	if e.an == "lie" and mou == null and not loin and not etat in ["", "lie"]:
+		if elan == Vector3.ZERO: elan = -Vector3(sin(e.yaw), 0, cos(e.yaw)) * randf_range(0.6, 1.5) + Vector3(randf_range(-0.4, 0.4), 0, randf_range(-0.4, 0.4))
+		tomber(elan)
+	if e.an == "lie": elan = Vector3.ZERO
+	if mou and (e.an != "lie" or not is_visible_in_tree()): relever(is_visible_in_tree())
+	if mou:
+		vu = e; etat = "lie"; chute = 0.0; get_child(0).rotation.x = 0.0; get_child(0).position.y = 0.0; rotation.x = 0.0; position = Vector3(e.x, e.y, e.z); if arme: arme.visible = false
+		mou.suivre(global_position, dt); return
+	_vivre(e, dt, loin)
+	if _leve > 0.0:   # il se relève : du sol à debout, sans saut
+		_leve -= dt; fige = 0; var k := smoothstep(0.0, 1.0, 1.0 - _leve / 0.75); var g := sq.global_transform.affine_inverse() * (_pli.p as Transform3D); var pa := sq.get_bone_parent(os.Pelvis); var l := (sq.get_bone_global_pose(pa).affine_inverse() if pa >= 0 else Transform3D.IDENTITY) * g
+		for i in sq.get_bone_count(): if i != os.Pelvis: sq.set_bone_pose_rotation(i, (_pli[i] as Quaternion).slerp(sq.get_bone_pose_rotation(i), k))
+		sq.set_bone_pose_position(os.Pelvis, l.origin.lerp(sq.get_bone_pose_position(os.Pelvis), k)); sq.set_bone_pose_rotation(os.Pelvis, l.basis.get_rotation_quaternion().slerp(sq.get_bone_pose_rotation(os.Pelvis), k))
+func _vivre(e: Dictionary, dt: float, loin: bool) -> void:
 	vu = e
 	var o: bool = not loin and e.y > -1.0 and (Carte.lieu != "banque" or e.z > 2.0); if o != ombre: _ombre(o)
 	var a: String = e.an if e.an else "idle"; var couche := a in ["lie", "developpe"]; position = Vector3(e.x, e.y, e.z)
