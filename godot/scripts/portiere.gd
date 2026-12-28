@@ -137,8 +137,8 @@ func _voitures(dt: float) -> void:
 	_fum -= dt; if _fum > 0: return
 	_fum = 0.09; var L: Array = jv.laissees.duplicate(); L.append(auto()); for f in jv.vie.flics + jv.gangs.autos + jv.vie.circ: L.append(f.a)
 	for a in L:
-		if not is_instance_valid(a) or a == null or a.etat > 0.35 or jv.vie.dist(a.position) > 90.0: continue
-		var p: Vector3 = a.position + Basis(Vector3.UP, a.cap) * Vector3(randf_range(-0.4, 0.4), a.t().y * 0.62, a.t().z * 0.36); var g := lerpf(0.05, 0.42, a.etat / 0.35); jv.armes.fumee.add(p, Vector3(a.vit.x * 0.3, 1.9, a.vit.y * 0.3), 1.7, 0.4, Color(g, g, g, lerpf(0.75, 0.35, a.etat / 0.35)), -0.2, 1.7)
-		if a.etat < 0.12: for i in 5: jv.armes.feu.add(p + Vector3(randf_range(-0.3, 0.3), 0, randf_range(-0.3, 0.3)), Vector3(a.vit.x * 0.6, randf_range(0.9, 1.9), a.vit.y * 0.6), randf_range(0.25, 0.5), randf_range(0.3, 0.65), Color(6, randf_range(1.6, 3.0), 0.4))
+		if not is_instance_valid(a) or a == null or a.etat > 0.24 or jv.vie.dist(a.position) > 90.0: continue
+		var p: Vector3 = a.position + Basis(Vector3.UP, a.cap) * Vector3(randf_range(-0.4, 0.4), a.t().y * 0.62, a.t().z * 0.36); var g := lerpf(0.05, 0.42, a.etat / 0.24); jv.armes.fumee.add(p, Vector3(a.vit.x * 0.3, 1.9, a.vit.y * 0.3), 1.7, 0.4, Color(g, g, g, lerpf(0.75, 0.35, a.etat / 0.24)), -0.2, 1.7)
+		if a.etat < 0.05: for i in 5: jv.armes.feu.add(p + Vector3(randf_range(-0.3, 0.3), 0, randf_range(-0.3, 0.3)), Vector3(a.vit.x * 0.6, randf_range(0.9, 1.9), a.vit.y * 0.6), randf_range(0.25, 0.5), randf_range(0.3, 0.65), Color(6, randf_range(1.6, 3.0), 0.4))
 	var m: bool = jv.auto != null and jv.auto.etat <= 0.03; if m and not _mort: jv.dire("Le moteur a rendu l’âme. Descends !", "bad")
 	_mort = m

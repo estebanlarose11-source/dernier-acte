@@ -1,7 +1,7 @@
 extends Node
 ## Captures des intérieurs fabriqués par le jeu : --vueint=cellule,nef,cour,club_neon,club_velvet,techno,villa,maison,appart… --sortie=dossier
-const V := {"expo_bleu": ["expo-bleu", 0.0, 7.0, 15.5, 0.0, -0.46], "expo_moto": ["expo-moto", 0.0, 2.0, 5.6, 0.0, -0.20], "expo_motog": ["expo-motog", 0.0, 1.5, 4.4, 0.0, -0.14], "expo_tun": ["expo-tun", 0.0, 4.2, 11.5, 0.0, -0.33], "expo_dos": ["expo-dos", 0.0, 4.2, 11.5, 0.0, -0.33], "expo_ail": ["expo-ail", 0.0, 4.2, 11.5, 0.0, -0.33], "expo_ga": ["expo-ga", 0.0, 1.7, 4.6, 0.0, -0.18], "expo_gb": ["expo-gb", 0.0, 1.7, 4.6, 0.0, -0.18], "expo_gc": ["expo-gc", 0.0, 1.7, 4.6, 0.0, -0.18],
-	"cas_entree": ["casino", 0.0, 1.75, 19.6, 0.0, 0.0], "cas_sous": ["casino", -9.6, 1.7, 9.6, 0.05, -0.05], "cas_borne": ["casino", -15.4, 1.5, 3.6, 1.45, -0.02], "cas_tables": ["casino", 3.9, 1.9, 11.4, -0.75, -0.16], "cas_rou": ["casino", 7.4, 1.75, 2.0, 0.25, -0.5], "cas_poker": ["casino", 10.6, 1.8, -5.6, 0.0, -0.16], "cas_bar": ["casino", -5.0, 1.7, -13.0, 0.65, 0.0], "cas_hall": ["casino", 1.5, 1.8, 9.0, -2.5, -0.02], "cas_caisse": ["casino", -9.0, 1.7, 14.4, 1.25, 0.0],
+const V := {"expo_ca": ["expo-ca", 0.0, 3.4, 9.5, 0.0, -0.28], "expo_cb": ["expo-cb", 0.0, 1.6, 4.6, 0.0, -0.18], "expo_cc": ["expo-cc", 0.0, 1.6, 4.6, 0.0, -0.18], "expo_cd": ["expo-cd", 0.0, 1.6, 4.6, 0.0, -0.18], "expo_bleu": ["expo-bleu", 0.0, 7.0, 15.5, 0.0, -0.46], "expo_moto": ["expo-moto", 0.0, 2.0, 5.6, 0.0, -0.20], "expo_motog": ["expo-motog", 0.0, 1.5, 4.4, 0.0, -0.14], "expo_tun": ["expo-tun", 0.0, 4.2, 11.5, 0.0, -0.33], "expo_dos": ["expo-dos", 0.0, 4.2, 11.5, 0.0, -0.33], "expo_ail": ["expo-ail", 0.0, 4.2, 11.5, 0.0, -0.33], "expo_ga": ["expo-ga", 0.0, 1.7, 4.6, 0.0, -0.18], "expo_gb": ["expo-gb", 0.0, 1.7, 4.6, 0.0, -0.18], "expo_gc": ["expo-gc", 0.0, 1.7, 4.6, 0.0, -0.18],
+	"s_montre_v": ["s_montre", 0.75, 1.55, 2.6, -1.75, -0.55], "s_montre_n": ["s_montre", -2.9, 1.6, 0.3, 1.57, -0.12], "s_montre_c": ["s_montre", 0.6, 1.6, -1.7, 0.1, -0.25], "cas_entree": ["casino", 0.0, 1.75, 19.6, 0.0, 0.0], "cas_sous": ["casino", -9.6, 1.7, 9.6, 0.05, -0.05], "cas_borne": ["casino", -15.4, 1.5, 3.6, 1.45, -0.02], "cas_tables": ["casino", 3.9, 1.9, 11.4, -0.75, -0.16], "cas_rou": ["casino", 7.4, 1.75, 2.0, 0.25, -0.5], "cas_poker": ["casino", 10.6, 1.8, -5.6, 0.0, -0.16], "cas_bar": ["casino", -5.0, 1.7, -13.0, 0.65, 0.0], "cas_hall": ["casino", 1.5, 1.8, 9.0, -2.5, -0.02], "cas_caisse": ["casino", -9.0, 1.7, 14.4, 1.25, 0.0],
 	"dess": ["dessous-3", 0.0, 1.65, 7.6, 0.0, -0.04], "dess_h": ["dessous-3", -2.5, 1.7, 8.0, 0.85, -0.12], "dess_h1": ["dessous-1", -2.5, 1.7, 8.0, 0.85, -0.12], "dess_h2": ["dessous-2", -2.5, 1.7, 8.0, 0.85, -0.12], "dess_l": ["dessous-3", -2.6, 1.7, -1.0, 0.75, -0.14], "dess_l1": ["dessous-1", -2.6, 1.7, -1.0, 0.75, -0.14], "dess_t": ["dessous-3", 2.7, 1.75, -0.4, -0.75, -0.08], "dess_b": ["dessous-3", 0.9, 1.7, -13.9, 0.12, -0.06], "dess_b1": ["dessous-1", 0.9, 1.7, -13.9, 0.12, -0.06], "dess_b2": ["dessous-2", 0.9, 1.7, -13.9, 0.12, -0.06],
 	"park1": ["parking-1-4", 5.2, 1.8, 6.6, 0.72, -0.10], "park2": ["parking-2-8", 5.6, 1.9, 9.2, 0.60, -0.10], "park3": ["parking-3-14", 5.6, 1.9, 13.8, 0.52, -0.08], "park2b": ["parking-2-8", -3.0, 1.8, -3.0, -2.45, -0.08], "park3b": ["parking-3-14", 0.0, 1.8, 6.0, 0.0, -0.08],
 	"cellule": ["prison", -1.4, 1.62, -4.45, 0.5, -0.12], "cellule2": ["prison", -5.4, 1.7, -8.0, -2.6, -0.15], "nef": ["prison", 6.8, 1.65, 0.9, 1.45, 0.10], "nef2": ["prison", -31.5, 4.9, -3.2, -1.95, -0.12], "coursive": ["prison", 14.0, 4.8, 3.2, 1.15, -0.12], "escalier": ["prison", 5.5, 1.7, 2.0, -1.25, 0.28], "haut": ["prison", 8.2, 7.9, -0.6, 1.35, -0.28],
@@ -28,6 +28,7 @@ func _ready() -> void:
 			quoi = v[0]
 			if quoi.begins_with("expo"): P = Expo.new(quoi)
 			elif quoi == "prison": P = Prison.new(); P.montrer({"vrac": {"herbe": {"g": 60.0}}, "doses": {"herbe": {"n": 8}}, "pochons": {"cocaine": {"n": 10}}}); P.television(true)
+			elif quoi.begins_with("s_montre"): P = Horlogerie.new({"nom": "MAISON VAUCLAIR", "id": 41, "salle": "s_montre"}, nuit)
 			elif quoi.begins_with("s_"): var N: Array = Magasin.NOMS[quoi.get_slice("-", 0)]; P = Magasin.new({"nom": N[int(quoi.get_slice("-", 1))][0], "id": 40 + int(quoi.get_slice("-", 1)), "salle": quoi.get_slice("-", 0)}, nuit)
 			elif quoi.begins_with("a_"): var ka: String = quoi.get_slice("-", 0); var ia := int(quoi.get_slice("-", 1)); P = Salle.new(ka, nuit, false, {"nom": Salle.ADRESSES[ka][ia][0], "id": 40 + ia})
 			elif quoi == "casino": P = Casino.new(0.8)
@@ -55,11 +56,14 @@ func _ready() -> void:
 	get_tree().quit()
 ## un logement : b_loft-2 (état des travaux), b_loft-1-cache, b_loft-1-atelier, et -s ou -c à la fin pour regarder vers la porte ou vers la cuisine
 func _logis(n: String) -> Array:
-	var C: Dictionary = Logis.PLANS[n.get_slice("-", 0)]; var q := n.trim_suffix("-s").trim_suffix("-c")
+	var C: Dictionary = Logis.PLANS[n.get_slice("-", 0)]; var q := n.trim_suffix("-s").trim_suffix("-c").trim_suffix("-m")
+	if n.ends_with("-m"): return [q, 2.45, 1.55, C.L / 2 - 1.15, PI, 0.0]
+	if n.ends_with("-v"): return [q.trim_suffix("-v"), 1.2, 1.6, C.L / 2 - 3.2, PI - 0.25, -0.05]
 	if n.ends_with("-s"): return [q, -C.W * 0.10, 1.65, -C.L / 2 + 1.0, PI + 0.25, -0.12]
 	if n.ends_with("-c"): return [q, -C.W / 2 + 0.8, 1.65, -C.L / 2 + 1.2, -2.2, -0.12]
 	return [q, C.W * 0.10, 1.65, C.L / 2 - 0.9, 0.12, -0.08]
 func _bien(n: String, nuit: float) -> Logis:
+	for z in Montres.M: Montres.C()[z] = 1
 	var S := n.split("-"); if S[-1] == "labo": S = PackedStringArray([S[0], S[1]]); var X := Usine.U("labo"); X.a_moi = true; X.ou = S[0]; X.bacs = {"0": {"t": 0.95, "eau": 1.0, "soin": 1.0}, "1": {"t": 0.6, "eau": 1.0, "soin": 1.0}}; X.lots = {"cocaine": {"g": 9.0, "pur": 0.5, "reste": 1.0}, "ecstasy": {"g": 9.0, "pur": 0.5, "reste": 1.0}}
 	if S.size() > 1 and Styles.S.has(S[1]): Immo.B(S[0]).a_moi = true; Styles.poser(S[0], S[1]); Empire.V().garage = [{"m": "aventador", "c": "e0a010", "etat": 1.0}]; return Logis.new(S[0], nuit, Immo.B(S[0]), false)
 	var B: Dictionary = Immo.B(S[0]); B.style = ""; B.erase("mil"); B.deco = int(S[1]) if S.size() > 1 else 1; B.role = S[2] if S.size() > 2 and S[2] != "visite" else "logement"; B.a_moi = true
@@ -90,6 +94,13 @@ class Expo extends Piece:
 		if k.begins_with("moto"):
 			var L := MO if k == "moto" else ["naked", "sport"]
 			for i in L.size(): var a := Auto.de({"m": L[i], "c": ["46b4e6", "c79a1c", "c0161a", "e2561a", "14315e", "c0161a"][MO.find(L[i])]}); add_child(a); a.poser(Vector3((i % 3 - 1) * 2.5, 0, -2.2 + (i / 3) * 3.3) if k == "moto" else Vector3(i * 2.4 - 1.2, 0, 0.6), 0.9 if k == "moto" or i == 0 else -1.2); a.piloter(["Male_Adult_05", "Female_Adult_13", "Male_Adult_08"][i % 3]) if i != 3 or k != "moto" else null; a.vit = Vector2(sin(a.cap), cos(a.cap)) * 12.0
+		elif k in ["ca", "cb", "cc", "cd"]:   # des voitures cognées, de peu à beaucoup
+			var M: Array = {"ca": ["golf", "e46", "twingo2", "720s", "duster", "police", "classeg", "911"], "cb": ["twingo2", "e46"], "cc": ["golf", "720s"], "cd": ["police", "mustang"]}[k]
+			for i in M.size():
+				var a := Auto.de({"m": M[i], "c": ["c0161a", "20456b", "3f73a0", "e2561a", "8b8f94", "f4f1e6", "3f4a3a", "c79a1c"][i]}); add_child(a); a.poser(Vector3((i % 4 - 1.5) * 4.0, 0, -3.4 + (i / 4) * 5.6) if k == "ca" else Vector3(i * 4.6 - 2.3, 0, 0), 0.5 if i % 2 == 0 or k == "ca" else -0.6); var T := a.t()
+				var L: Array = [[[0.4, 0.5, 9.0, 9.0]], [[0.3, 0.5, 9.0, 16.0], [0.3, 0.5, 9.0, 14.0]], [[9.0, 0.5, 0.4, 14.0], [9.0, 0.5, 0.4, 15.0]], [[-0.4, 0.5, 9.0, 20.0], [0.3, 0.5, 9.0, 18.0], [9, 0.5, -0.5, 14.0]]][i % 4 if k == "ca" else 1 + i * 2] if k != "cd" else [[0.2, 0.5, 9.0, 22.0], [0.2, 0.5, 9.0, 22.0], [-0.5, 0.5, 9.0, 18.0], [9, 0.5, 0.9, 16.0], [9, 0.5, 0.9, 16.0]]
+				for c in L: Tole.choc(a, Vector3(clampf(c[0], -T.x / 2, T.x / 2), c[1], clampf(c[2], -T.z / 2, T.z / 2)), c[3])
+				Tole.montrer(a); a._affaisser(); a.eclairer(true); print("CASSE ", M[i], " ", a.casse, " ", Tole.frais({"m": M[i], "etat": 0.8, "casse": a.casse}))
 		elif k == "bleu":
 			var L := Auto.CAT.keys(); for i in L.size(): var a := Auto.de({"m": L[i], "c": "2a5fd0", "tun": {"peint": true, "kit": 2}}); add_child(a); a.poser(Vector3((i % 7 - 3) * 3.6, 0, -6.0 + (i / 7) * 4.4), 0.7)
 		else:

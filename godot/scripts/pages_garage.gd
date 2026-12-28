@@ -58,7 +58,7 @@ func registre() -> void:
 		var q: Dictionary = V.garage[i]; var ou := str(q.get("ou", "")); var b := m._boite(v, Color(Hud.OR, 0.12) if ou == k else Color(1, 1, 1, 0.05)); var h := m._ligne(b); m._etire(m._txt(h, Auto.CAT[q.m][0], 26, Hud.T2)); m._txt(h, "À la fourrière" if q.get("four", false) else ("Dehors" if jv.mienne_i == i else Garages.nom(ou)), 21, null, Color(Hud.IVOIRE, 0.7)); if q.get("four", false): continue
 		h = m._ligne(b); var e: float = q.get("etat", 1.0); if jv.mienne_i != i: m._b(h, "Prendre le volant", func(): A.partir(i), true, 21)
 		if k and ou != k: m._b(h, "La ranger ici", func(): Garages.ranger(i, k); m.refaire(), Garages.libre(k), 21)
-		var rep := roundf(Auto.CAT[q.m][1] * 0.12 * (1.0 - e) + 40) * (0.0 if V.commerces.c_lavage.a_moi else 0.7); if e < 0.97: m._achat(h, "Réparer", rep, func(): return m._reparer(i, rep))
+		var rep := Tole.frais(q) * (0.0 if V.commerces.c_lavage.a_moi else 0.7); if Tole.abime(q): m._achat(h, "Réparer", rep, func(): return m._reparer(i, rep))
 		if q.get("connue", false): m._achat(h, "Nouvelles plaques", JeuVille.PLAQUES, jv.replaquer.bind(jv.mienne if jv.mienne_i == i else null, i))
 
 # ───── le tuning

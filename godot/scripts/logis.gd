@@ -35,7 +35,7 @@ func _init(id: String, nuit0: float, b0: Dictionary, vis := false) -> void:
 	mil = Styles.milieu(k, b0); var C: Dictionary = PLANS[k]; W = C.W; L = C.L; H = C.H
 	o = Vector3(0, -1000, 0); position = o; g.seed = hash(k); env.ambient_light_energy = lerpf(0.62, 0.44, nuit); env.ambient_light_color = Color(0.93, 0.92, 0.92).lerp(Color(0.95, 0.88, 0.80), nuit)
 	pts = {"entree": Vector3(0, 0, L / 2 - 1.3), "sortie": Vector3(0, 0, L / 2 - 0.5)}
-	_boite(C); _fenetres(C); _salon(); _cuisine(C.cu); _chambre(C.ch); _grande_table(); _milieu(); _entree(); _lumieres(); add_child(stock); finir(); ranger(b0)
+	_boite(C); _fenetres(C); _salon(); _cuisine(C.cu); _chambre(C.ch); _grande_table(); _milieu(); _entree(); _lumieres(); _coffret(); add_child(stock); add_child(mes_montres); finir(); ranger(b0)
 	if visite: agent = Perso.new("Business_Female_03"); add_child(agent); agent.equiper(null); agent.position = Vector3(-0.95, 0, L / 2 - 2.6) if C.ch.is_empty() else Vector3(1.0, 0, L / 2 - 2.7); agent.rotation.y = 0.35
 ## les matières de chaque logement
 func _m(q: String) -> Material:
@@ -218,6 +218,25 @@ func _entree() -> void:
 	var p := Vector3(1.35, 0, z - 0.32); pts.gerer = p + Vector3(0, 0, -0.65); b(p + Vector3(0, 0.80, 0), Vector3(0.95, 0.04, 0.34), _m("bois")); for s in [-0.42, 0.42]: b(p + Vector3(s, 0.40, 0), Vector3(0.05, 0.78, 0.30), _m("bois")); mur(p + Vector3(0, 0.4, 0), Vector3(0.95, 0.8, 0.34))
 	pose("classic_laptop", p + Vector3(0.16, 0.82, -0.02), PI, 0.62, false); b(p + Vector3(-0.26, 0.835, 0), Vector3(0.24, 0.03, 0.18), mat("", Color(0.92, 0.91, 0.86), 1, 0.9), false, 0.2)
 	if deco: pose("ornate_mirror_01", p + Vector3(0, 1.62, 0.22), PI, 1.3, false)
+## la vitrine à montres, au mur à droite de l'entrée : vingt cases éclairées, et les beaux écrins posés dessus
+var mes_montres := Node3D.new()
+const VM := Vector3(0.84, 0.74, 0.13)
+func _vm() -> Vector3: return Vector3(2.45, 1.50, L / 2 - 0.06 - VM.z / 2)
+func _coffret() -> void:
+	var c := _vm(); var bo := mat("bois", Color(0.40, 0.27, 0.19), 0.6, 0.35); pts.montres = Vector3(c.x, 0, c.z - 0.75); b(c + Vector3(0, 0, VM.z / 2 - 0.01), Vector3(VM.x, VM.y, 0.02), mat("moquette", Color(0.12, 0.15, 0.20), 1.0, 1.0))
+	for s in [-1.0, 1.0]: b(c + Vector3(s * VM.x / 2, 0, 0), Vector3(0.025, VM.y + 0.025, VM.z), bo); b(c + Vector3(0, s * VM.y / 2, 0), Vector3(VM.x, 0.025, VM.z), bo)
+	for i in 3: b(c + Vector3(0, -VM.y / 2 + (i + 1) * VM.y / 4, 0.01), Vector3(VM.x, 0.008, VM.z - 0.03), bo)
+	for i in 4: b(c + Vector3(0, -VM.y / 2 + (i + 1) * VM.y / 4 - 0.012 - (0.008 if i == 3 else 0.0), -0.02), Vector3(VM.x - 0.05, 0.004, 0.008), lum(Color(1.0, 0.90, 0.72), 3.5))
+	b(c + Vector3(0, 0, -VM.z / 2 + 0.004), Vector3(VM.x - 0.02, VM.y - 0.02, 0.004), verre()); lampe(c + Vector3(0, 0.0, -0.28), Color(1.0, 0.92, 0.80), 0.35, 0.9)
+func exposer() -> void:
+	for n in mes_montres.get_children(): mes_montres.remove_child(n); n.queue_free()
+	if visite: return
+	var c := _vm(); var i := 0; var h := 0
+	for k: String in Montres.miennes():
+		if Montres.M[k][4]:
+			var e := Montres.couchee(k, 1.0); e.position = c + Vector3(-0.22 + 0.44 * h, VM.y / 2 + 0.014, 0.0); e.rotation.y = PI; mes_montres.add_child(e); h += 1; continue
+		if i >= 20: continue
+		var n := Montres.couchee(k, 1.12, 0.35); n.position = c + Vector3(VM.x / 2 - 0.10 - (i % 5) * 0.16, VM.y / 2 - (i / 5 + 1) * VM.y / 4 + 0.006 + (0.008 if i > 14 else 0.0), 0.015); n.rotation.y = PI; mes_montres.add_child(n); i += 1
 ## la porte blindée : une plaque d'acier et trois verrous
 func blinder() -> void:
 	var z := L / 2 - 0.125; for q in [[Vector3(0, 1.05, z), Vector3(0.92, 2.04, 0.03), mat("blinde", Color(0.42, 0.44, 0.47), 0.8, 0.4, 0.7)], [Vector3(0.30, 1.35, z - 0.03), Vector3(0.26, 0.07, 0.04), _acier()], [Vector3(0.30, 0.65, z - 0.03), Vector3(0.26, 0.07, 0.04), _acier()], [Vector3(0.30, 1.80, z - 0.03), Vector3(0.26, 0.07, 0.04), _acier()]]:
@@ -233,6 +252,7 @@ func _lumieres() -> void:
 
 # ───── ce qu'on y cache : rayonnages, paquets, cartons et billets ; refait chaque fois que le contenu change
 func ranger(b0: Dictionary) -> void:
+	exposer()
 	for c in stock.get_children(): stock.remove_child(c); c.queue_free()
 	if b0.get("porte", false): blinder()
 	var n := 1 if W < 9 else (3 if L > 13 else 2); var l := 1.3; var x := W / 2 - 0.34; var z0 := -L / 2 + 0.95; pts.cache = Vector3(x - 0.85, 0, z0 + (n - 1) * l / 2)

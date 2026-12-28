@@ -42,6 +42,7 @@ func carte(h: String, n: String, s: String) -> void: carton = {"h": h, "n": n, "
 ## le panneau du bas : il se montre quelques secondes, puis s'en va
 func conseil(x: String, d := 8.0) -> void: pan = {"titre": "CONSEIL", "mode": "", "x": x, "t": d, "d": d}
 func activite(d := 9.0) -> void:
+	if not jv.parcours.etat in ["", "fini"]: return
 	var o = jv.objectif(); pan = {"titre": "ACTIVITÉ", "mode": o[0], "x": o[1], "t": d, "d": d, "touches": true}; _obj = o[1]; _calme = 0.0
 func _process(dt: float) -> void:
 	t += dt; secousse = maxf(0, secousse - dt * 2); etoile = maxf(0, etoile - dt); carton.t = maxf(0, carton.t - dt); pan.t = maxf(0, pan.t - dt); for i in infos: i.l -= dt
@@ -85,7 +86,7 @@ func _draw() -> void:
 	# l'action sous la main, et la voiture
 	var yy := H * 0.66; if jv.sorties.jauge: _aiguille(W / 2 - 220, H * 0.56, jv.sorties.jauge)
 	if jv.piece == null and jv.auto == null and jv.sorties.vu() > 0.05: _tx(T2, W / 2, H * 0.30, "Le mirador t’éclaire" if jv.geole.soupcon > 0.05 else "Un gardien regarde vers toi", 24, Hud.IVOIRE, 1); _barre(W / 2 - 110, H * 0.30 + 12, 220, 7, jv.sorties.vu(), Hud.ROUGE)
-	if jv.act: var tx: String = jv.act.t; _touche(W / 2, yy, "E", tx, jv.tenu / jv.act.dur if jv.act.dur > 0 else 0.0); yy += 56
+	if jv.act and jv.parcours.etat in ["", "fini"]: var tx: String = jv.act.t; _touche(W / 2, yy, "E", tx, jv.tenu / jv.act.dur if jv.act.dur > 0 else 0.0); yy += 56
 	if jv.auto == null and jv.piece == null and jv.passe < 0 and jv.bord >= 0: _touche(W / 2, yy, "F", "Monter avec " + jv.coop.nom(jv.bord), 0.0)
 	elif jv.auto == null and jv.piece == null and jv.passe < 0 and is_instance_valid(jv.cible) and jv.cible and jv.cible != jv.fourgon.a: _touche(W / 2, yy, "F", ("Monter : " if jv.a_soi(jv.cible) else "Voler : ") + Auto.CAT[jv.cible.modele][0], jv.vole / jv.duree_serrure(jv.cible) if jv.vole > 0 else 0.0)
 	y = 150.0; for i in infos: _tx(T2, 44, y, i.x, 25, Color({"or": Hud.OR, "bad": Hud.ROUGE.lightened(0.3), "aide": Color("a9d2ff")}.get(i.c, Hud.IVOIRE), clampf(i.l, 0, 1)), 0, W * 0.55); y += 34

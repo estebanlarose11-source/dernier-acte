@@ -8,12 +8,17 @@ var id := ""
 var arg = null
 var mot := ""
 var fermable := true
-func _init(v: JeuVille) -> void: jv = v; layer = 5; process_mode = PROCESS_MODE_ALWAYS; pg = PagesGarage.new(self); pc = PagesCasino.new(self); pn = PagesNuits.new(self); pf = PagesFosse.new(self); ps = PagesSecours.new(self); pgo = PagesGolf.new(self)
+func _init(v: JeuVille) -> void: jv = v; layer = 5; process_mode = PROCESS_MODE_ALWAYS; pg = PagesGarage.new(self); pc = PagesCasino.new(self); pn = PagesNuits.new(self); pf = PagesFosse.new(self); ps = PagesSecours.new(self); pm = PagesMontres.new(self); pgo = PagesGolf.new(self)
 var pg: PagesGarage
 var pc: PagesCasino
 var pn: PagesNuits
 var pf: PagesFosse
 var ps: PagesSecours
+var pm: PagesMontres
+func _horloger() -> void: pm.horloger()
+func _montre() -> void: pm.montre()
+func _collection() -> void: pm.collection()
+func _ma_montre() -> void: pm.ma_montre()
 var pgo: PagesGolf
 func _secours_accueil() -> void: ps.accueil()
 func _golf() -> void: pgo.page()
@@ -232,7 +237,8 @@ func _garage() -> void:
 	for i in V.garage.size():
 		var q: Dictionary = V.garage[i]; var b := _boite(v); var h := _ligne(b); var four: bool = q.get("four", false); var pr := int(q.get("prep", 0)); _etire(_txt(h, Auto.CAT[q.m][0] + (" · moteur %d/3" % pr if pr else ""), 26, Hud.T2))
 		if four: _achat(h, "Sortir de la fourrière", jv.prix_fourriere(i), jv.recuperer.bind(i)); continue
-		_b(h, "Sortir", func(): jv.sortir_auto(i); jv.fermer(), jv.mienne_i != i); _b(h, "Transformer", _transformer.bind(i)); var rep := roundf(Auto.CAT[q.m][1] * 0.12 * (1.0 - q.get("etat", 1.0)) + 40) * (0.0 if V.commerces.c_lavage.a_moi else 1.0); if q.get("etat", 1.0) < 0.97: _achat(h, "Réparer", rep, func(): return _reparer(i, rep))
+		_b(h, "Sortir", func(): jv.sortir_auto(i); jv.fermer(), jv.mienne_i != i); _b(h, "Transformer", _transformer.bind(i)); if jv.mienne_i == i and is_instance_valid(jv.mienne): jv.mienne.noter(q)
+		var rep := Tole.frais(q) * (0.0 if V.commerces.c_lavage.a_moi else 1.0); if Tole.abime(q): _achat(h, "Réparer", rep, func(): return _reparer(i, rep))
 		if q.get("connue", false): var hp := _ligne(b); _etire(_txt(hp, "Plaques signalées à la police", 20, null, Hud.ROUGE.lightened(0.25))); _achat(hp, "Les changer", JeuVille.PLAQUES, jv.replaquer.bind(jv.mienne if jv.mienne_i == i else null, i))
 		if pr < 3: var bh := _ligne(b); _etire(_txt(bh, "Préparer le moteur : 6 % plus rapide, meilleures reprises", 20, null, Color(Hud.IVOIRE, 0.75))); _b(bh, "%d pièces" % JeuVille.MOTEUR[pr], func(): jv.preparer(i); refaire(), V.pieces >= JeuVille.MOTEUR[pr], 21)
 	for i in V.garage.size(): var q: Dictionary = V.garage[i]; var h := _ligne(v); _txt(h, "Repeindre la %s (150 €)" % Auto.CAT[q.m][0], 20, null, Color(Hud.IVOIRE, 0.7)).custom_minimum_size.x = 330; for c in Auto.TEINTES.slice(0, 11): var b := ColorRect.new(); b.color = Color(c); b.custom_minimum_size = Vector2(34, 28); h.add_child(b); b.gui_input.connect(_peindre.bind(i, c))
@@ -241,7 +247,7 @@ func _transformer(i: int) -> void:
 	jv.fermer(); jv.antre.tuner(i)
 func _reparer(i: int, x: float) -> bool:
 	if not Empire.payer(x): return false
-	jv.V.garage[i].etat = 1.0; if jv.mienne_i == i: jv.mienne.reparer()
+	jv.V.garage[i].etat = 1.0; jv.V.garage[i].erase("casse"); if jv.mienne_i == i: jv.mienne.reparer()
 	return true
 func _peindre(e: InputEvent, i: int, c: String) -> void:
 	if not (e is InputEventMouseButton and e.pressed and Empire.payer(150, false, "sale")): return

@@ -67,6 +67,8 @@ var _ha: Array = []            # l’éclat bleu, visible de loin
 var _ph: SpotLight3D
 var lisse := 1.0             # bonus de tenue (police)
 signal choc(force: float, quoi: Object)
+var casse := Tole.neuf()     # tôle, vitres, feux, pare-chocs (tole.gd)
+var _vrille := 0.0           # un choc de travers fait pivoter la voiture
 
 static func vmax(m: String) -> float: return 13.0 + CAT[m][2] * 0.118    # m/s dans le jeu
 static func accel(m: String) -> float: return clampf(52.0 / CAT[m][3], 2.4, 15.0) if CAT[m][3] > 3.4 else clampf(30.0 / CAT[m][3] + 5.5, 2.4, 17.0)
@@ -112,7 +114,9 @@ func _init(m: String, c = null) -> void:
 	repeindre(coul, repeinte)
 	if m in SECOURS: for x in [-0.32, 0.32] if m != "pompier" else [-0.75, 0.75]: var l := OmniLight3D.new(); l.light_color = Color(0.12, 0.3, 1.0); l.omni_range = 16; l.light_energy = 0; l.position = Vector3(x, M.t.y - 0.1, {"ambulance": 0.9, "pompier": 3.1}.get(m, 0.0)); add_child(l); _gy.append(l); var h := Signaux.halo(5.0); h.position = l.position; h.visible = false; add_child(h); _ha.append(h)
 ## une voiture du garage, telle qu'on l'a transformée
-static func de(q: Dictionary) -> Auto: var a := Auto.new(q.m, Color(q.c)); a.etat = q.get("etat", 1.0); a.connue = q.get("connue", false); a.prep = int(q.get("prep", 0)); a.tuner(q.get("tun", {}), q.c); return a
+static func de(q: Dictionary) -> Auto: var a := Auto.new(q.m, Color(q.c)); a.etat = q.get("etat", 1.0); a.connue = q.get("connue", false); a.prep = int(q.get("prep", 0)); a.tuner(q.get("tun", {}), q.c); a.abimer(q.get("casse")); return a
+func noter(q: Dictionary) -> void: q.etat = etat; q.casse = casse.duplicate(true)      # ce que le garage retient d'elle
+func abimer(x: Variant) -> void: casse = Tole.sain(x); _affaisser(); if not Tole.intacte(casse) or caisse.has_node("traverse0") or caisse.has_node("traverse1") or x != null: Tole.montrer(self)
 func tuner(q: Dictionary, c = null) -> void:
 	tun = q.duplicate(); if c != null and (not modele in LIVREE or tun.get("peint", false)): repeindre(Color(c))
 	if tun or extra: Tuning.poser(self)
@@ -158,10 +162,11 @@ func creves() -> int: return (pneus & 1) + (pneus >> 1 & 1) + (pneus >> 2 & 1) +
 func crever(i: int) -> bool:   # faux si c'est déjà fait, ou si les pneus sont blindés
 	if pneus & 1 << i or modele == "fourgon" or i >= roues.size(): return false
 	pneus |= 1 << i; _affaisser(); return true
-func reparer() -> void: etat = 1.0; pneus = 0; _affaisser()
+func reparer() -> void: etat = 1.0; pneus = 0; abimer({})
 func _affaisser() -> void:
 	_pench = Vector2.ZERO; _tire = 0.0; var C: Array = MOD[modele].c
 	for i in C.size(): if pneus & 1 << i: _pench += Vector2(-0.012 * signf(C[i].x), 0.012 * signf(C[i].z)); _tire += 0.09 * signf(C[i].x)
+	for i in C.size(): if int(casse.r) & 1 << i: _tire += 0.035 * signf(C[i].x)
 	for i in roues.size(): roues[i].position = C[i] - Vector3(0, 0.05 if pneus & 1 << i else 0.0, 0)
 func kmh() -> float: return vit.length() / vmax(modele) * CAT[modele][2]
 func poser(p: Vector3, c: float) -> void: position = p; y = p.y; cap = c; rotation = Vector3(0, c, 0); vit = Vector2.ZERO
@@ -176,27 +181,36 @@ func grands_phares(o: bool) -> void:   # une vraie lampe, seulement pour la voit
 	if _ph: _ph.visible = o
 ## une image de conduite ; suppose gaz, frein, volant et frein_main réglés
 func conduire(dt: float) -> void:
-	var f := Vector2(sin(cap), cos(cap)); var r := Vector2(f.y, -f.x); var vf := vit.dot(f); var vl := vit.dot(r); var C: Array = CAT[modele]; var vm := vmax(modele) * (0.55 + 0.45 * etat) * (1.0 + 0.06 * prep) * kv * (1.0 - 0.17 * creves()); var ac := accel(modele) * (0.5 + 0.5 * etat) * (1.0 + 0.08 * prep) * ka
+	var f := Vector2(sin(cap), cos(cap)); var r := Vector2(f.y, -f.x); var vf := vit.dot(f); var vl := vit.dot(r); var C: Array = CAT[modele]; var vm := vmax(modele) * (0.70 + 0.30 * etat) * (1.0 + 0.06 * prep) * kv * (1.0 - 0.17 * creves()); var ac := accel(modele) * (0.65 + 0.35 * etat) * (1.0 + 0.08 * prep) * ka
 	pousse = pousse and nmax > 0.0 and nos > 0.0 and gaz > 0.0; nos = maxf(0.0, nos - dt / (1.6 + 1.1 * nmax)) if pousse else minf(1.0, nos + dt / 28.0); if pousse: vm *= 1.10 + 0.04 * nmax; ac *= 1.35 + 0.20 * nmax
 	var mou := 1.0; if not Dehors.dedans(position.x, position.z): var q := Dehors.route(position.x, position.z, 6.0); mou = 1.0 if q or Aeroport.dans(position.x, position.z) else (0.72 if modele in ["duster", "classeg", "evoque"] or haut > 0 else (0.86 if modele in ["cross", "voiturette"] else 0.5))
-	essence = maxf(0, essence - vit.length() * dt / 45000.0 * (1.0 + gaz)); if etat <= 0.02 or essence <= 0: gaz = 0
+	essence = maxf(0, essence - vit.length() * dt / 45000.0 * (1.0 + gaz)); if etat <= 0.02 or essence <= 0 or etat < 0.16 and sin(roule * 0.7) + sin(roule * 0.31) > 1.1: gaz = 0   # à bout, il tousse
 	var a := gaz * ac * (1.0 - pow(clampf(vf / vm, 0, 1), 1.7)) * (0.55 + 0.45 * mou)
 	if frein > 0: a = -frein * 13.0 * kf if vf > 0.6 else (-frein * ac * 0.55 if vf > -7.0 else 0.0)
 	a -= signf(vf) * (0.35 + 0.0016 * vf * vf + (1.0 - mou) * absf(vf) * 0.16); if frein_main: a -= signf(vf) * 5.0
 	if gaz <= 0 and frein <= 0 and absf(vf) < 0.5: a = -vf / dt * 0.2
 	if gaz > 0 or absf(vf) > 0.6: a += 4.6 * sin(rotation.x)   # la pente freine en montée, pousse en descente
 	vf += a * dt; var adh: float = C[4] * mou ** 0.5 * lisse * kh * (1.0 - 0.12 * creves()); var bm := lerpf(0.62, 0.075, clampf(absf(vf) / 38.0, 0, 1) ** 0.6) * (1.25 if frein_main else 1.0); braq = lerpf(braq, clampf(volant + _tire, -1.2, 1.2) * bm, 1 - exp(-dt * 9.0))
-	var emp: float = t().z * 0.6; var w := vf / emp * tan(braq); var wmax := 15.5 * adh / maxf(3.0, absf(vf)); var trop := maxf(0.0, absf(w) - wmax); w = clampf(w, -wmax * (1.45 if frein_main else 1.0), wmax * (1.45 if frein_main else 1.0)); cap += w * dt
+	var emp: float = t().z * 0.6; var w := vf / emp * tan(braq); var wmax := 15.5 * adh / maxf(3.0, absf(vf)); var trop := maxf(0.0, absf(w) - wmax); w = clampf(w, -wmax * (1.45 if frein_main else 1.0), wmax * (1.45 if frein_main else 1.0)); cap += (w + _vrille) * dt; _vrille *= exp(-dt * 5.0)
 	vl *= exp(-dt * (1.5 if frein_main else 7.5 * adh)); glisse = clampf(absf(vl) / 6.0 + (trop * 0.25 if absf(vf) > 9 else 0.0), 0, 1)
 	vit = f * vf + r * vl; roule += vf * dt; regime = clampf(absf(vf) / vm, 0, 1)
 	toit = toit.lerp(Vector2(clampf(w * vf * 0.0055, -0.07, 0.07) if not est_moto() else clampf(-atan(w * vf / 9.0), -0.78, 0.78), clampf(-a * 0.0035, -0.035, 0.045)), 1 - exp(-dt * 6)); var fr := frein > 0 or frein_main; if fr != _fr: _fr = fr; _feux()
 	var avv := vit; velocity = Vector3(vit.x, 0, vit.y); position.y = y; move_and_slide()
-	if get_slide_collision_count(): 
-		var q := get_slide_collision(0); var n := Vector2(q.get_normal().x, q.get_normal().z); var F := maxf(0, -avv.dot(n)); vit = Vector2(velocity.x, velocity.z) + n * minf(F * 0.18, 3.0); if F > 3.0: choc.emit(F, q.get_collider()); etat = maxf(0, etat - maxf(0, F - 5.0) * 0.0065 * kd)
-		if q.get_collider() is Auto: var o: Auto = q.get_collider(); o.pousser(-n * F * 0.55)
+	if get_slide_collision_count():
+		var q := get_slide_collision(0); var n := Vector2(q.get_normal().x, q.get_normal().z); var F := maxf(0, -avv.dot(n)); var le := avv + n * F; vit = le * (1.0 - minf(0.25, F * 0.012)) + n * minf(F * 0.18, 3.0); var ou := q.get_position()
+		if F > 1.5 and not est_moto(): var bras := Vector2(ou.x - position.x, ou.z - position.z); _vrille = clampf(_vrille - (bras.x * n.y - bras.y * n.x) * F * 0.045, -1.7, 1.7)
+		if q.get_collider() is Auto: var o: Auto = q.get_collider(); o.pousser(-n * F * 0.55); o.cogner(ou, F * 0.8)
+		cogner(ou, F); if F > 3.0: choc.emit(F, q.get_collider())
 	if not Dehors.dedans(position.x, position.z):
-		var tr := Dehors.tronc(position.x, position.z, 1.0); if tr != Vector2.ZERO: position.x += tr.x; position.z += tr.y; var n := tr.normalized(); var F := maxf(0, -vit.dot(n)); vit += n * F * 1.2; if F > 3.0: choc.emit(F, null); etat = maxf(0, etat - F * 0.007 * kd)
+		var tr := Dehors.tronc(position.x, position.z, 1.0); if tr != Vector2.ZERO: position.x += tr.x; position.z += tr.y; var n := tr.normalized(); var F := maxf(0, -vit.dot(n)); vit += n * F * 1.2; cogner(position + Vector3(-n.x, 0.6, -n.y) * t().z * 0.5, F); if F > 3.0: choc.emit(F, null)
 	_assiette(dt)
+## un choc de F m/s à l'endroit p : la tôle d'abord, le moteur ensuite
+func cogner(p: Vector3, F: float) -> void:
+	if F <= 2.5: return
+	var bas := 0.0 if etat <= Tole.PLANCHER and F > 12.0 else minf(etat, Tole.PLANCHER); etat = maxf(bas, etat - maxf(0.0, F - 6.0) * Tole.PERTE * kd); if est_moto(): return
+	var r := Tole.choc(self, (Transform3D(Basis(Vector3.UP, cap), position).affine_inverse() * p) if not is_inside_tree() else to_local(p), F); toit.y += clampf(F * 0.004, 0.0, 0.07); Tole.montrer(self); if "roue" in r: _affaisser()
+	for q in 2: if "parechoc%d" % q in r: Tole.tomber(self, q)
+	if Tole.montre.is_valid(): Tole.montre.call(self, r, p, F)
 var elan := Vector2.ZERO
 func pousser(v: Vector2) -> void: elan += v
 func _assiette(dt: float) -> void:   # hauteur, pente et roues
@@ -204,7 +218,7 @@ func _assiette(dt: float) -> void:   # hauteur, pente et roues
 	y = lerpf(y, maxf((a + b) / 2, minf(a, b)), 1 - exp(-dt * 16)); position.y = y; rotation = Vector3(-atan2(a - b, h * 2) * 1.0, cap, 0); var ro := atan2(c - d, l * 2)
 	rotation.x = lerp_angle(rotation.x, -atan2(a - b, h * 2), 1.0); caisse.rotation = Vector3(toit.y + _pench.y, 0, toit.x + ro + _pench.x); _tourner()
 func _tourner() -> void:
-	for i in roues.size(): var ry: float = MOD[modele].r; var s := kroue; roues[i].basis = (Basis(Vector3.UP, braq if i < (2 if roues.size() > 2 else 1) else 0.0) * Basis(Vector3.RIGHT, fposmod(roule / maxf(0.2, ry), TAU))).scaled(Vector3.ONE * s)
+	for i in roues.size(): var ry: float = MOD[modele].r; var s := kroue; roues[i].basis = (Basis(Vector3.BACK, 0.13 * signf(roues[i].position.x) if int(casse.r) & 1 << i else 0.0) * Basis(Vector3.UP, braq if i < (2 if roues.size() > 2 else 1) else 0.0) * Basis(Vector3.RIGHT, fposmod(roule / maxf(0.2, ry), TAU))).scaled(Vector3.ONE * s)
 func suivre(p: Vector3, c: float, v: float, dt: float) -> void:   # posée par la circulation, sans calcul de choc
 	braq = lerpf(braq, clampf(wrapf(c - cap, -PI, PI) / maxf(dt, 0.001) * 0.35, -0.5, 0.5), 0.2); cap = c; position = p + Vector3(elan.x, 0, elan.y) * 0.0; y = p.y; rotation = Vector3(0, c, 0); vit = Vector2(sin(c), cos(c)) * v; roule += v * dt; _tourner(); toit.x = lerpf(toit.x, clampf(-braq * v * 0.12, -0.6, 0.6), 0.15) if est_moto() else toit.x; caisse.rotation = Vector3(_pench.y, 0, _pench.x + (toit.x if est_moto() else 0.0))
 func laisser(dt: float) -> void:   # garée ou abandonnée : ne bouge que si on la pousse

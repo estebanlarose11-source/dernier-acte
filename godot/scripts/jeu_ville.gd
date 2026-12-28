@@ -123,6 +123,7 @@ func _objectif() -> Array:
 	if piece is Locaux: return [piece.S.n, "Regarde sans te faire remarquer. Les portes au voyant rouge demandent un badge" if bureaux.ouvert else "Trouve un badge, passe les portes au voyant rouge, et ressors"]
 	if piece is Maison: return ["Chez quelqu’un", "Remplis ton sac sans bruit et ressors par la porte"]
 	if piece is Magasin and not piece.ferme: return [piece.nom, {"s_bar": "Un verre, une partie, ou un tuyau", "s_pharma": "Fais-toi soigner au comptoir", "s_market": "De quoi manger à la caisse"}[piece.k] + (". Dans les rayons, attends qu’on regarde ailleurs" if piece.k != "s_bar" else "")]
+	if piece is Horlogerie: return [piece.nom, "Casse les vitrines, et sors avant la police" if piece.ferme or piece.peur else "Approche-toi d’une vitrine pour voir une montre de près"]
 	if piece is Casino: return ["Le Casino du Lac", "Sors, vite !" if piece.peur else ("Prends des jetons à la caisse, à gauche de l’entrée" if jetons.C().jetons < 5 else "Machines à gauche, tables à droite, bar au fond. %s en jetons" % Campagne.eur(jetons.C().jetons))]
 	if piece is Salle: return [piece.nom, "Force la caisse derrière le comptoir et sors" if piece.ferme else {"coiffeur": "Change de tête : on ne te reconnaîtra plus", "sport": "Paie ta séance à l’accueil, puis choisis un appareil"}.get(piece.type, "Commande au comptoir : bien manger rend plus endurant")]
 	if piece is Logis: return [Immo.BIENS[piece.k].n, "Fais le tour. Le dossier est sur le meuble de l’entrée" if piece.visite else {"cache": "Mets ton stock à l’abri dans les rayonnages", "atelier": "Remplis la cache, puis coupe à la grande table"}.get(piece.role, "Dors, mange, change-toi : ici, personne ne te cherche")]
@@ -314,6 +315,7 @@ func monter(a: Auto) -> void:
 		if a.get_parent() != self: a.reparent(self)
 	while laissees.size() > 5: var v0 = laissees.pop_front(); if is_instance_valid(v0) and v0 != a: v0.queue_free()
 	armes.ranger(); auto = a; etat = "auto"; act = null; tenu = 0; a.sirene = false; if a.ouverte(): a._affaisser(); a.piloter(j.corps.modele, str(j.corps.get_meta("coul", "")))
+	Tole.montre = _tole
 	if not a.choc.is_connected(_choc): a.choc.connect(_choc)
 	j.collision_mask = 0; j.corps.visible = false; j.set_process(false); camL = 0; camP = 0.16; camA.global_position = j.cam.global_position; camA.make_current(); sons.cam = camA; sons.jouer("porte"); vie.effrayer(a.position, 6.0)
 	if not V.vu.has("volant"): V.vu.volant = 1; hud.conseil("Z accélérer, S freiner, Espace frein à main, F descendre, R la radio, 1 sortir ton arme par la fenêtre. Une voiture puissante sème mieux la police.", 10.0)
@@ -361,6 +363,22 @@ func _casser() -> void:
 ## projeté de la moto : elle se couche, on roule par terre
 func _chute(f: float) -> void:
 	var a := auto; var v := a.vit; _descendre(); a.coucher(); a.vit = v * 0.3; j.terre = 2.2; blesser(minf(f * 1.3, 30.0)); sons.jouer("aie"); dire("Tu es tombé de la moto", "bad")
+## ce qu'une voiture perd dans un choc : étincelles, verre, pare-chocs (toutes les voitures, pas seulement la tienne)
+func _tole(a: Auto, r: Array, p: Vector3, F: float) -> void:
+	if vie.dist(p) > 90.0: return
+	var h := Vector3(p.x, a.position.y + clampf(p.y - a.position.y, 0.35, 0.8), p.z); var dos := (a.position - h).normalized()
+	for i in clampi(int(F * 1.4), 0, 26): armes.feu.add(h, dos * randf_range(-0.6, 2.2) + Vector3(randf_range(-2.4, 2.4), randf_range(0.2, 2.6), randf_range(-2.4, 2.4)) + Vector3(a.vit.x, 0, a.vit.y) * 0.4, randf_range(0.15, 0.55), randf_range(0.010, 0.026), Color(6, randf_range(2, 3.6), 0.6), 7)
+	if F > 6.0: armes._bouffee(h, clampi(int(F * 0.3), 1, 5), 0.35, 0.22)
+	if "vitre" in r or "feu" in r:
+		if a != auto or "vitre" in r: sons.jouer("verre", a.position)
+		for i in 26 if "vitre" in r else 12: armes.fumee.add(h + Vector3(randf_range(-0.4, 0.4), 0.35 if "vitre" in r else 0.0, randf_range(-0.4, 0.4)), Vector3(randf_range(-1.8, 1.8), randf_range(0.6, 2.8), randf_range(-1.8, 1.8)) + Vector3(a.vit.x, 0, a.vit.y) * 0.3, randf_range(0.5, 0.9), randf_range(0.014, 0.035), Color(0.80, 0.90, 0.92, 0.85), 9)
+	if a == auto:
+		if "parechoc0" in r: dire("Pare-chocs avant arraché", "bad")
+		elif "parechoc1" in r: dire("Pare-chocs arrière arraché", "bad")
+		elif "roue" in r: dire("Une roue est voilée : elle tire d’un côté", "bad")
+	else:
+		if a.modele == "police" and a.etat < 0.35: vie.panne(a)
+		if a.modele != "police" and F > 5.0: vie.effrayer(p, 9.0)
 func _choc(f: float, quoi: Object) -> void:
 	sons.jouer("tole", null, clampf(f * 0.6 - 4, -8, 6)); hud.secousse = minf(1.0, f / 14.0); Empire.stat("choc", auto.kmh() + f * 3.6 if auto else f * 3.6)
 	gare.choc(f)
@@ -467,6 +485,7 @@ func _porte(o: Dictionary, p: Vector3) -> Array:
 	if k in ["neon", "velvet"]: return [_a(k, ("Entrer au %s : %s" % [Empire.CLUBS[k].n, Campagne.eur(Empire.CLUBS[k].entree)]) if Empire.club_ouvert() else "Fermé. Ouvre à 23 h", e, 0.4, nuit.entrer.bind(k))]
 	if k == "hangar": return [_a(k, "Un hangar vide. Des fêtes s’y préparent, le week-end", e, 0.4, nuit.entrer.bind("techno"))] if not (nuit.ouvert("techno") and nuit.site() == "hangar") else []
 	if Campagne.LIEUX.has(k): L.append(_a("lieu", "Braquer : %s" % Campagne.LIEUX[k].n, e, 0.3, func(): ouvrir("lieu", k)))
+	if k == "bijouterie" and Sorties.ouvert("s_montre", V.heure): L.append(sorties.porte_magasin(_vitrine_de(o), e - 0.4))
 	elif o.has("salle"): return [sorties.porte_magasin(o, e)]
 	elif o.genre == "boutique": L.append(_a("lieu", "%s : parler au gérant" % o.nom.capitalize() if commerce_ouvert() else "%s : forcer la porte" % o.nom.capitalize(), e, 0.3 if commerce_ouvert() else duree_porte(o), (func(): ouvrir("gerant", o)) if commerce_ouvert() else cambrioler.bind(o)))
 	elif o.genre == "bureau" and Acces.ouvert() and not vide(o): L.append(_a("bureaux", "Entrer : %s" % Acces.de(o).get("n", "des bureaux"), e, 0.4, cambrioler.bind(o)))
@@ -477,6 +496,8 @@ func societe(k: String) -> Dictionary:
 	var r := {}; var m := 1e9
 	for o in ville.bats: if o.get("boite", "") == k and not vide(o): var e: float = o.porte.distance_to(ici()); if e < m: m = e; r = o
 	return r
+## la bijouterie du grand coup se visite aussi en client, aux heures d’ouverture
+func _vitrine_de(o: Dictionary) -> Dictionary: var r := o.duplicate(); r.salle = "s_montre"; return r
 func commerce_ouvert() -> bool: return V.heure >= 8.5 and V.heure < 20.0
 ## repérer un bâtiment depuis le trottoir : ce qu'il y a dedans, qui y dort et quand. Valable trois jours.
 func repere(o: Dictionary) -> Dictionary: var r: Dictionary = V.reperes.get(str(o.id), {}); return r if r and V.jour < int(r.fin) else {}
@@ -624,7 +645,7 @@ func preparer(i: int) -> bool:
 ## arrêté : la voiture restée sur place part à la fourrière, les voitures volées sont rendues
 func _fourriere(ou: Vector3) -> void:
 	gangs.saisie(ou)
-	if is_instance_valid(mienne) and mienne and mienne.position.distance_to(ou) < 150.0: V.garage[mienne_i].etat = mienne.etat; V.garage[mienne_i].four = true; mienne.queue_free(); mienne = null; mienne_i = -1
+	if is_instance_valid(mienne) and mienne and mienne.position.distance_to(ou) < 150.0: mienne.noter(V.garage[mienne_i]); V.garage[mienne_i].four = true; mienne.queue_free(); mienne = null; mienne_i = -1
 	for a in laissees.duplicate(): if is_instance_valid(a) and a.position.distance_to(ou) < 150.0: laissees.erase(a); a.queue_free()
 func prix_fourriere(i: int) -> float: return roundf((120.0 + Auto.CAT[V.garage[i].m][1] * 0.05) / 10.0) * 10.0
 func recuperer(i: int) -> bool:
@@ -638,7 +659,7 @@ func prix_plein() -> float: return roundf((1.0 - auto.essence) * 85.0)
 func faire_le_plein() -> void:
 	if not Empire.payer(prix_plein(), false, "sale"): dire("Pas assez d’argent pour le plein", "bad"); return
 	auto.essence = 1.0; sons.jouer("ok"); dire("Le plein est fait", "or")
-func rentrer_auto() -> void: var a := auto; V.garage[mienne_i].etat = a.etat; _descendre(); a.queue_free(); mienne = null; mienne_i = -1; V.auto = -1; dire("Elle est au chaud.", "aide"); garder()
+func rentrer_auto() -> void: var a := auto; a.noter(V.garage[mienne_i]); _descendre(); a.queue_free(); mienne = null; mienne_i = -1; V.auto = -1; dire("Elle est au chaud.", "aide"); garder()
 ## ta voiture t'attend dehors ; la toute première est offerte : une Twingo 2
 func _ma_voiture() -> void:
 	if not V.premiere:

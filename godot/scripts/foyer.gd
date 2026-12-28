@@ -61,7 +61,7 @@ func vu(k: String) -> Dictionary:
 	var c := b.duplicate(); c.style = essai; c.deco = 2 if essai else 0; c.ret = {}; c.erase("mil"); return c
 func essayer(k: String, s: String) -> void:
 	essai = s; if logis() and logis().k == k: refaire(); jv.capturer(false)
-func _etat(k: String, vis: bool) -> Array: var b := vu(k); return [str([b.deco, b.get("style", ""), b.get("mil", ""), b.get("ret", {})]), b.role, b.a_moi, vis, b.porte, b.drogue.hash(), b.butin.hash(), b.cash, _labo(k)]
+func _etat(k: String, vis: bool) -> Array: var b := vu(k); return [str([b.deco, b.get("style", ""), b.get("mil", ""), b.get("ret", {})]), b.role, b.a_moi, vis, str(Montres.C()), b.porte, b.drogue.hash(), b.butin.hash(), b.cash, _labo(k)]
 func _labo(k: String) -> int: var X := Usine.U("labo"); return ([X.lots.keys()] + X.bacs.keys().map(func(i): return [i, roundi(X.bacs[i].t * 8), X.bacs[i].eau < 0.3])).hash() if X.a_moi and X.ou == k else 0
 func quitter() -> void: jv.sorties.lever(); jv.sortir()
 var _pose := false
@@ -99,6 +99,7 @@ func dedans(p: Vector3) -> Array:
 	if S.visite:
 		e = q.distance_to(S.agent.position); if e < 2.2: A.call("agent", "Parler à l’agent immobilier", e, 0.3, func(): jv.ouvrir("bien", k))
 		return L
+	e = q.distance_to(S.pts.montres); if e < 0.9: A.call("montres", "Ta collection de montres (%d)" % Montres.nb(), e, 0.3, func(): jv.ouvrir("collection"))
 	e = q.distance_to(S.pts.cache); if e < 1.8: A.call("cache", "Ouvrir la cache", e, 0.3, func(): jv.ouvrir("cache", k))
 	e = q.distance_to(S.pts.canape + Vector3(-0.2, 0, 0)); if e < 1.7: A.call("canape", "S’asseoir", e, 0.4, asseoir)
 	if b.role == "atelier": e = q.distance_to(S.pts.table); if e < 1.6: A.call("table", "Couper la marchandise", e, 0.3, func(): jv.ouvrir("atelier", k))

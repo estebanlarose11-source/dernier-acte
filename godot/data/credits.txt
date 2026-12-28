@@ -363,6 +363,25 @@ MODÈLES 3D (allégés pour le jeu)
 •  Tunnel ventilation system, par ROY : Aéroport. CC BY 4.0
 •  FPS animations FN 502 Tactical, par Cransh : Aéroport. CC BY 4.0
 •  FPS Arms saiga animations remake, par Cransh : Aéroport. CC BY 4.0
+•  Rolex batgirl, par pistolgripmedia : Montre. CC BY 4.0
+•  AP Royal OAK, par pistolgripmedia : Montre. CC BY 4.0
+•  AP Royal OAK, par pistolgripmedia : Montre. CC BY 4.0
+•  Rolex Datejust, par YevhenArtamonov : Montre. CC BY 4.0
+•  Rolex Watch, par sudo-self : Montre. CC BY 4.0
+•  Rolex Watch, par mas9mm : Montre. CC BY 4.0
+•  Patek Philippe, par viola55477 : Montre. CC BY 4.0
+•  Patek philippe aquanaut replica, par phloxstudio23 : Montre. CC BY 4.0
+•  Breitling Superocean Automatic 44 - Watch, par EthanMulwee : Montre. CC BY 4.0
+•  OMEGA Seamaster 300 Watch, par RowenHalpern : Montre. CC BY 4.0
+•  Omega De Ville Prestige, par IrisProcess : Montre. CC BY 4.0
+•  Golden watch, par gooddante : Montre. CC BY 4.0
+•  Rolex watch, par Kunal.Kohli : Montre. CC BY 4.0
+•  Cartier_watch, par virgold : Montre. CC BY 4.0
+•  HUBLOT Watch, par 9911260444 : Montre. CC BY 4.0
+•  Classic Watch Longines Presence, par turboturbo : Montre. CC BY 4.0
+•  Watch Tissot T-Race MOTOGP Limited Edition SDC, par Lambo_SC04 : Montre. CC BY 4.0
+•  Wrist watch, par a.aazhgirevich : Montre. CC BY 4.0
+•  Chronograph Watch, par tityus : Montre. CC BY 4.0
 
 PERSONNAGES ET ANIMATIONS
 Microsoft Rocketbox Avatar Library, Microsoft (licence MIT), https://github.com/microsoft/Microsoft-Rocketbox

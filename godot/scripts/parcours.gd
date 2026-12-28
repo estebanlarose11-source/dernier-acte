@@ -76,6 +76,7 @@ func prix() -> float: return 0.0 if V().carte or not Clubhouse.ouvert() else PRI
 func commencer(i: int, m := 0.0) -> bool:
 	if en_cours() or m > 0 and Campagne.C.argent < m: return false
 	if prix() > 0 and not Empire.payer(prix()): return false
+	if ec: finir(false)
 	mise = m; Campagne.C.argent -= m; marque = []; V().parties += 1; jv.fermer(); jv.armes.ranger(); _tiers = jv.j.tiers; ec = Control.new(); ec.set_anchors_preset(Control.PRESET_FULL_RECT); ec.mouse_filter = Control.MOUSE_FILTER_IGNORE; ec.draw.connect(_dessine); jv.hud.add_child(ec)
 	balle = MeshInstance3D.new(); var s := SphereMesh.new(); s.radius = R; s.height = R * 2; balle.mesh = s; var mt := StandardMaterial3D.new(); mt.albedo_color = Color.WHITE; mt.roughness = 0.4; mt.emission_enabled = true; mt.emission = Color.WHITE; mt.emission_energy_multiplier = 0.35; s.material = mt; add_child(balle)
 	cible = MeshInstance3D.new(); var o := TorusMesh.new(); o.inner_radius = 0.90; o.outer_radius = 1.0; o.rings = 40; o.ring_segments = 6; cible.mesh = o; var mc := StandardMaterial3D.new(); mc.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; mc.albedo_color = Color(1.0, 0.86, 0.35, 0.9); mc.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; mc.no_depth_test = true; o.material = mc; add_child(cible)
@@ -235,7 +236,7 @@ func _dessine() -> void:
 	if etat in ["force", "frappe"]: ec.draw_rect(Rect2(z, Y, m * force, 26), Color(Hud.OR, 0.35)); ec.draw_line(Vector2(z + m * force, Y - 4), Vector2(z + m * force, Y + 30), Hud.OR, 4)
 	if etat == "elan": ec.draw_rect(Rect2(z, Y, m * minf(1, x), 26), Color(Hud.OR, 0.75))
 	var q2 := z + m * (x if etat != "frappe" else ecart); ec.draw_line(Vector2(q2, Y - 6), Vector2(q2, Y + 32), Hud.IVOIRE, 5)
-	tx.call(T2, X, Y + 60, {"vise": "Clic : lancer l’élan     Molette : club     Clic droit : le drapeau", "elan": "Clic : régler la force", "force": "Clic dans le blanc : taper droit", "frappe": ""}[etat], 21, Hud.IVOIRE, 1, w)
+	tx.call(T2, X, Y + 60, {"vise": "Clic : lancer l’élan     Molette : club     Clic droit : le drapeau     E : arrêter", "elan": "Clic : régler la force", "force": "Clic dans le blanc : taper droit", "frappe": ""}[etat], 21, Hud.IVOIRE, 1, w)
 ## la force qu'il faudrait pour être au drapeau (le petit triangle au-dessus de la jauge)
 func besoin() -> float:
 	if club != PUTTER: return reste() / portee(club)

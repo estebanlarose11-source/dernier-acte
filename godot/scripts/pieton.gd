@@ -65,7 +65,9 @@ func _init() -> void:
 func habiller(mod: String, coul := "") -> void:
 	if _mod == mod + coul: return
 	_mod = mod + coul; if corps: corps.queue_free()
-	corps = Perso.new(mod); corps.top_level = true; add_child(corps); corps.femme = "Female" in mod; corps.equiper(null); Tenues.teindre(corps, mod, coul); corps.set_meta("coul", coul)
+	corps = Perso.new(mod); corps.top_level = true; add_child(corps); corps.femme = "Female" in mod; corps.equiper(null); Tenues.teindre(corps, mod, coul); corps.set_meta("coul", coul); montrer(Montres.portee())
+func montrer(k: String) -> void:
+	if corps: corps.montre(k)
 func poser(p: Vector3, c := 0.0) -> void:
 	position = p; y = p.y; vy = 0; velocity = Vector3.ZERO; lacet = c; cap = c; mv = 0; pitch = -0.08; if corps: corps.position = p; corps.rotation.y = c
 func regarder(rel: Vector2) -> void: var k: float = 0.0021 * Reglages.v.souris * (sens if arme else 1.0); lacet = wrapf(lacet - rel.x * k, -PI, PI); pitch = clampf(pitch - rel.y * k, -1.3, 1.1)

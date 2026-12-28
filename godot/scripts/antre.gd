@@ -96,9 +96,9 @@ func au_volant(a: Auto, L: Array) -> void:
 func garer(k: String) -> void:
 	if jv.vie.etoiles: jv.dire("Pas avec la police derrière toi", "bad"); return
 	var a := jv.auto; var i := jv.mienne_i; if a == null: return
-	if a == jv.mienne: jv.V.garage[i].etat = a.etat; jv.mienne = null; jv.mienne_i = -1; jv.V.auto = -1
+	if a == jv.mienne: a.noter(jv.V.garage[i]); jv.mienne = null; jv.mienne_i = -1; jv.V.auto = -1
 	else:
-		i = jv.V.garage.size(); jv.V.garage.append({"m": a.modele, "c": a.coul.to_html(false), "etat": a.etat, "connue": true, "vole": true, "prep": a.prep, "tun": a.tun.duplicate()}); jv.laissees.erase(a)
+		i = jv.V.garage.size(); jv.V.garage.append({"m": a.modele, "c": a.coul.to_html(false), "etat": a.etat, "connue": true, "vole": true, "prep": a.prep, "tun": a.tun.duplicate(), "casse": a.casse.duplicate(true)}); jv.laissees.erase(a)
 	Garages.ranger(i, k); jv._descendre(); a.queue_free(); Campagne.garder(); entrer(k, i)
 ## sortir au volant, depuis le garage où l'on est
 func partir(i: int) -> void:

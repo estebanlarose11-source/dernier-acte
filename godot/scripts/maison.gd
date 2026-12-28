@@ -131,7 +131,7 @@ func _piece(n: String, R: Rect2, s: int, m: Material, pl: Material, pa: Material
 					if nu: _tiroir(nu, "Fouiller la table de nuit", "nuit"); pose("desk_lamp_arm_01", nu.p + Vector3(0, 0.66, 0), fr, 0.5, false)
 			else: _dos(lit, Vector3(c.x + sg * 0.6, 0, S), PI); lits.append([Vector3(c.x + sg * 0.6, 0.5, S - 0.42), PI / 2]); _objet("gaming_console", Vector3(c.x, 0.56, N + 0.35), 0, "Console de jeux", {"console": 1}, 0); pose("WoodenTable_01", Vector3(c.x, 0, N + 0.4), 0); _dos("Shelf_01", Vector3(fo, 0, N + 0.7), fr)
 			var ar := _dos({"chambre": "drawer_cabinet", "enfant": "chinese_cabinet", "maitre": "GothicCabinet_01"}[n], Vector3(c.x - sg * 0.6, 0, N if n != "enfant" else S), 0.0 if n != "enfant" else PI) if n != "enfant" else {}; if ar: _tiroir(ar, "Fouiller l’armoire", "vetements")
-			if n != "enfant": var co := _dos("GothicCommode_01" if riche else "GothicCommode_01", Vector3(c.x + sg * 0.9, 0, N), 0.0); _tiroir(co, "Fouiller la commode", "bijoux"); pose("ornate_mirror_01", Vector3(c.x + sg * 0.9, 1.75, N + 0.04), 0, 1.2, false); if riche and g.randf() < 0.6: _objet("treasure_chest", co.p + Vector3(0, 1.21, 0), 0, "Coffret à bijoux", {"collier": 1, "bague": 1 + g.randi() % 2} if riche == 1 else {"collier_rubis": 1, "bague_saphir": 1, "montre_or": 1}, 1, 0.35)
+			if n != "enfant": var co := _dos("GothicCommode_01" if riche else "GothicCommode_01", Vector3(c.x + sg * 0.9, 0, N), 0.0); _tiroir(co, "Fouiller la commode", "bijoux"); _belle(n, co.p + Vector3(0.42 * sg, 1.21, 0.02)); pose("ornate_mirror_01", Vector3(c.x + sg * 0.9, 1.75, N + 0.04), 0, 1.2, false); if riche and g.randf() < 0.6: _objet("treasure_chest", co.p + Vector3(0, 1.21, 0), 0, "Coffret à bijoux", {"collier": 1, "bague": 1 + g.randi() % 2} if riche == 1 else {"collier_rubis": 1, "bague_saphir": 1, "montre_or": 1}, 1, 0.35)
 			_tableau(Vector3(c.x - sg * 0.2, 1.7, S - 0.03), PI, riche); if n == "maitre" or riche == 2 and n == "chambre": _coffre(Vector3(c.x - sg * 1.5, 0.0, S - 0.3), PI)
 		"buanderie":
 			var bla := mat("", Color(0.90, 0.91, 0.92), 1, 0.25, 0.1); var no := mat("", Color(0.06, 0.07, 0.08), 1, 0.12, 0.3); var chr := mat("", Color(0.75, 0.76, 0.78), 1, 0.2, 0.9)
@@ -177,11 +177,16 @@ func _tirage(l: String) -> Dictionary:
 	for i in n:
 		if g.randf() > 0.62 + 0.18 * riche: continue
 		var k: String = T[g.randi() % T.size()]
-		if riche == 2: k = {"montre": "montre_or", "bague": "bague_saphir", "collier": "collier_rubis", "bouteille": "grand_cru"}.get(k, k)
+		if k == "montre" and g.randf() < [0.08, 0.40, 0.85][riche]: k = Montres.hasard(g, riche)   # une montre de marque
+		elif riche == 2: k = {"montre": "montre_or", "bague": "bague_saphir", "collier": "collier_rubis", "bouteille": "grand_cru"}.get(k, k)
 		elif riche == 0 and k in ["bague_emeraude", "sac_luxe"]: k = "montre"
 		r[k] = int(r.get(k, 0)) + 1
 	return r
 func _tiroir(m: Dictionary, n: String, l: String) -> void: butins.append({"p": m.f, "n": n, "obj": _tirage(l), "cash": _sous(10, 120) if l != "dossiers" else 0.0, "dur": 2.4 if l != "dossiers" else 4.0, "bruit": 8, "type": "tiroir" if l != "dossiers" else "donnees"})
+func _belle(n: String, p: Vector3) -> void:
+	if n == "maitre" and riche and g.randf() < 0.45 + 0.25 * riche: _montre(p, 0.0, Montres.hasard(g, riche))
+## une montre de marque dans son écrin, posée sur un meuble
+func _montre(p: Vector3, r: float, k: String) -> void: var n := Montres.ecrin(k, 1.35); n.position = p; n.rotation.y = r; add_child(n); butins.append({"p": p + Vector3(0, 0.1, 0), "n": "Prendre : %s et son écrin" % Montres.nom(k), "obj": {k: 1}, "cash": 0.0, "dur": 0.5, "bruit": 2, "type": "objet", "noeud": n})
 func _objet(m: String, p: Vector3, r: float, n: String, q: Dictionary, cash: int, e := 1.0) -> void: butins.append({"p": p + Vector3(0, 0.1, 0), "n": "Prendre : " + n, "obj": q, "cash": 0.0, "dur": 0.45, "bruit": 2, "type": "objet", "noeud": pose(m, p, r, e, false)})
 func _tableau(p: Vector3, r: float, ri := -1) -> void:
 	var n: String = ["fancy_picture_frame_01", "hanging_picture_frame_01"][g.randi() % 2]; var v := ri == 2 and g.randf() < 0.5; var m := pose(n, p, r, 1.5 if v else 1.15, false); if v: butins.append({"p": p, "n": "Décrocher le tableau de maître", "obj": {"toile": 1}, "cash": 0.0, "dur": 3.0, "bruit": 6, "type": "objet", "noeud": m})

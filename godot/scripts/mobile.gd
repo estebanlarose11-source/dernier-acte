@@ -87,6 +87,9 @@ func _messages(_v = null) -> Array:
 func _bulle(v: Node, x: String, lui: bool) -> void: var c := _carte(v, Color("1f3a55") if lui else Color("232a36"), 20); _t(c, x, 20, Hud.T3, Color(1, 1, 1, 0.94))
 func _butin(v: Node) -> void:
 	_t(v, "Un coup de fil, un coursier passe, tu es payé en billets.", 20, Hud.T3, Color(1, 1, 1, 0.7)); _paire(v, "Place pour l’argent", Campagne.eur(Campagne.place()))
+	var W := Montres.dehors(); var nw := 0
+	for z in W: nw += int(W[z])
+	if nw or Montres.nb(): _bouton(v, "Tes montres : %d à ranger, %d en collection" % [nw, Montres.nb()] if nw else "Ta collection de montres : %d" % Montres.nb(), func(): m.ouvrir("collection"), true, Color(0.55, 0.42, 0.08))
 	for q in [["anselme", "Monsieur Anselme", "Bijoutier"], ["odette", "Odette", "Brocanteuse"]]:
 		var b := _carte(v); _paire(b, q[1], q[2], Color(1, 1, 1, 0.6), Hud.OR); var F: Array = Campagne.ACHETEURS[q[0]]; var tot := 0.0; var n := 0
 		for f in F: n += Campagne.combien(f); tot += Campagne.valeur(f)

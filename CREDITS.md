@@ -366,6 +366,25 @@ Modèles repris de Sketchfab (allégés, textures réduites) :
 | Aéroport | [Tunnel ventilation system](https://sketchfab.com/models/2056ff9f52ec47bcba45c2166e20c84d) | ROY | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Aéroport | [FPS animations FN 502 Tactical](https://sketchfab.com/models/dad2ee1250054a63adaa81918887c0fe) | Cransh | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Aéroport | [FPS Arms saiga animations remake](https://sketchfab.com/models/74e30b71e4a049b2a82b9d18f58e623c) | Cransh | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Montre | [Rolex batgirl](https://sketchfab.com/3d-models/6b75cd3a4c6d407cbb9202c5085ea326) | pistolgripmedia | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Montre | [AP Royal OAK](https://sketchfab.com/3d-models/6ddfa6dc805f4c06ad7f276d1faee18b) | pistolgripmedia | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Montre | [AP Royal OAK](https://sketchfab.com/3d-models/6ddfa6dc805f4c06ad7f276d1faee18b) | pistolgripmedia | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Montre | [Rolex Datejust](https://sketchfab.com/3d-models/9ad3e4c91e91405d9fc526c8ef496d0e) | YevhenArtamonov | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Montre | [Rolex Watch](https://sketchfab.com/3d-models/0fde5c5f56d841cda53ae4a01f66dfaf) | sudo-self | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Montre | [Rolex Watch](https://sketchfab.com/3d-models/453ab3140dc4419e91a456ffc401c37d) | mas9mm | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Montre | [Patek Philippe](https://sketchfab.com/3d-models/511b5eae61994ef69550bdd1ac0231d3) | viola55477 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Montre | [Patek philippe aquanaut replica](https://sketchfab.com/3d-models/80bc453461584357a39810f2f1e532a4) | phloxstudio23 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Montre | [Breitling Superocean Automatic 44 - Watch](https://sketchfab.com/3d-models/b910729e03c1403a89a8767dd62616b0) | EthanMulwee | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Montre | [OMEGA Seamaster 300 Watch](https://sketchfab.com/3d-models/1412158447e84492943020ef817e63ca) | RowenHalpern | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Montre | [Omega De Ville Prestige](https://sketchfab.com/3d-models/3e329a67f4634e45ae9e62ffc5aa30f7) | IrisProcess | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Montre | [Golden watch](https://sketchfab.com/3d-models/2e53321ad51c41c2b16055437e544d10) | gooddante | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Montre | [Rolex watch](https://sketchfab.com/3d-models/bcb4491bd35949d1bcc6664b58893e8a) | Kunal.Kohli | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Montre | [Cartier_watch](https://sketchfab.com/3d-models/e728294fccb34f10bddcaa16370b3e27) | virgold | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Montre | [HUBLOT Watch](https://sketchfab.com/3d-models/fb5263e1bf7146f59672b98a747ae173) | 9911260444 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Montre | [Classic Watch Longines Presence](https://sketchfab.com/3d-models/20643c80a95b424984a014ad79c6195f) | turboturbo | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Montre | [Watch Tissot T-Race MOTOGP Limited Edition SDC](https://sketchfab.com/3d-models/50f52cd6d0a64013a54d20ca577a76a8) | Lambo_SC04 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Montre | [Wrist watch](https://sketchfab.com/3d-models/88a72f698eda415d8217de52c86a650a) | a.aazhgirevich | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Montre | [Chronograph Watch](https://sketchfab.com/3d-models/a94357292cd64fdbb1714935798ca991) | tityus | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 
 **Personnages et animations** : Microsoft Rocketbox Avatar Library, Microsoft (licence MIT), https://github.com/microsoft/Microsoft-Rocketbox
 

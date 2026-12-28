@@ -374,6 +374,9 @@ func tirer(o: Vector3, d: Vector3, dmg: float, sauf: Auto = null) -> Dictionary:
 		if a.modele == "police": chercher(3)
 		if a.modele == "fourgon": evt.emit("blinde", m.position)
 	return r
+## une voiture de police trop cabossée s'arrête là
+func panne(a: Auto) -> void:
+	for f in flics: if f.a == a and not f.get("panne", false): f.panne = true; evt.emit("panne", a)
 ## une balle dans une voiture. l : où, dans son repère. Une roue se crève, une vitre laisse passer la balle, le moteur souffre plus que le reste.
 func percer(a: Auto, l: Vector3, dmg: float) -> void:
 	var T := a.t(); var C: Array = Auto.MOD[a.modele].c; var roue := false; var dedans := l.y > T.y * 0.62 and absf(l.z) < T.z * 0.34 and g.randf() < dmg / 90.0

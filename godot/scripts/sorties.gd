@@ -90,6 +90,7 @@ func dedans(p: Vector3) -> Array:
 	var S := salle(); var q := p - S.o; var L := []; var A := func(id: String, t: String, d: float, dur: float, f: Callable) -> void: L.append(JeuVille._a(id, t, d, dur, f))
 	if mode: return gestes()
 	var e := q.distance_to(S.pts.sortie); if e < 1.7: A.call("sortie", "Sortir", e, 0.35, quitter)
+	if S is Horlogerie: _horloger(S, q, A); return L
 	if S.ferme:
 		if S.pts.has("caisse") and _pres(q, S.pts.caisse) < 1.9 and not brule(S.cle): A.call("tiroir", "Forcer la caisse", 0.5, 4.5 * Progression.duree_serrure(), _forcer)
 		if S is Magasin: _rayons(S, q, A)
@@ -157,8 +158,27 @@ func tournee() -> bool:
 	jv.reperer(o); jv.gps = o.porte; jv.dire("« Une belle maison, et le propriétaire parle trop. » L’adresse est sur ton radar", "or"); return true
 
 # ───── bars, pharmacies, supérettes
+## l'horloger : regarder, acheter, ou casser le verre
+func _horloger(S: Horlogerie, q: Vector3, A: Callable) -> void:
+	var libre := S.ferme or S.peur
+	if libre and S.pts.has("caisse") and _pres(q, S.pts.caisse) < 1.9 and not S.get_meta("caisse", false): A.call("tiroir", "Forcer la caisse", 0.6, 3.5 * Progression.duree_serrure(), func(): S.set_meta("caisse", true); _forcer())
+	if not libre: var e := _pres(q, S.pts.comptoir); if e < 1.7: A.call("comptoir", "Parler à l’horloger", e, 0.3, func(): jv.ouvrir("horloger"))
+	for i in S.vitrines.size():
+		var v: Dictionary = S.vitrines[i]; if v.cassee: continue
+		var e := _pres(q, v.c); var dev: float = _pres(q, v.p); if minf(e, dev) > 1.15: continue
+		if libre: A.call("vit%d" % i, "Casser la vitrine", dev * 0.6, 1.1, casser_vitrine.bind(i)); continue
+		var k: String = v.L[0][0]; var d := 9.0; for x in v.L: var a: float = _pres(q, x[1].position) + 0.6 * (1.0 - jv.j.avant().dot((x[1].position - q).normalized())); if a < d: d = a; k = x[0]
+		A.call("vit%d" % i, "Regarder : %s, %s" % [Montres.nom(k), Campagne.eur(Montres.prix(k))], dev * 0.6, 0.3, func(): jv.ouvrir("montre", k))
+func braquer_horloger() -> void:
+	var S: Horlogerie = jv.piece; jv.fermer(); S.peur = true; V().vides["caisse_" + S.cle] = V().jour + 4; jv.sons.jouer("sting"); jv.dire("« Prenez tout ! » L’alarme part : la police arrive dans 25 secondes", "bad"); jv.alerte = 25.0; jv.garder()
+func casser_vitrine(i: int) -> void:
+	var S: Horlogerie = jv.piece; var L := S.casser(i); if L.is_empty(): return
+	jv.sons.jouer("verre"); V().vides["caisse_" + S.cle] = V().jour + 4; var B: Dictionary = V().get_or_add("butin", {}); var mots := []; if B.is_empty(): V().butin_chaud = {}
+	for k in L: if jv.poids() + Campagne.OBJ[k].p <= jv.sac_max(): B[k] = int(B.get(k, 0)) + 1; V().butin_chaud[k] = int(V().butin_chaud.get(k, 0)) + 1; mots.append(Montres.nom(k))
+	if not S.has_meta("gagne"): S.set_meta("gagne", true); Progression.gain("maison", "", 1.0); jv.chauffe_en(jv.bat.porte, 10.0)
+	jv.dire(", ".join(mots) if mots else "Sac plein", "or" if mots else "bad"); jv.garder()
 func porte_magasin(o: Dictionary, e: float) -> Dictionary:
-	var S: Dictionary = Salle.LIEUX[o.salle]; var n := Magasin.joli(o.nom)
+	var S: Dictionary = Salle.LIEUX[o.salle]; var n := "Aurèle & Fils, côté boutique" if o.get("lieu", "") == "bijouterie" else Magasin.joli(o.nom)
 	if ouvert(o.salle, V().heure): return JeuVille._a("magasin", "Entrer : " + n, e, 0.35, entrer_magasin.bind(o, false))
 	return JeuVille._a("maison", "%s, fermé jusqu’à %d h : forcer la porte" % [n, S.de], e, 5.0 * Progression.duree_serrure() * (1.0 - 0.09 * Campagne.niv("crochets")), entrer_magasin.bind(o, true))
 func entrer_magasin(o: Dictionary, casse: bool) -> void:
@@ -166,7 +186,10 @@ func entrer_magasin(o: Dictionary, casse: bool) -> void:
 	if brule("s%d" % o.id): jv.dire("« Toi ? Dehors, ou j’appelle la police ! »" if not casse else "Ils ont changé les serrures depuis ta visite", "bad"); return
 	jv.noir(func(): _entree_magasin(o, casse))
 func _entree_magasin(o: Dictionary, casse: bool) -> void:
-	jv.bat = o; soupcon = 0.0; regard = 0.0; var S: Salle = Magasin.new(o, jv.ville.nuit, casse) if o.salle.begins_with("s_") else Salle.new(o.salle, jv.ville.nuit, casse, o); var R: bool = S is Magasin and S.rayons; jv._dedans(S, S.pts.entree, PI); jv.hud.carte(S.nom, "", "")
+	jv.bat = o; soupcon = 0.0; regard = 0.0; var S: Salle = Horlogerie.new(o, jv.ville.nuit, casse) if o.salle == "s_montre" else Magasin.new(o, jv.ville.nuit, casse) if o.salle.begins_with("s_") else Salle.new(o.salle, jv.ville.nuit, casse, o); var R: bool = S is Magasin and S.rayons; jv._dedans(S, S.pts.entree, PI); jv.hud.carte(S.nom, "", "")
+	if S is Horlogerie:
+		if casse: jv.dire("Le rideau est levé. Casse les vitrines et file : l’alarme est reliée au commissariat", "aide"); jv.alerte = 20.0
+		return
 	if casse: jv.dire("Personne. Sers-toi dans les rayons, et vide la caisse" if R else "Personne. La caisse est derrière le comptoir", "aide")
 	if casse and randf() < 0.6: jv.alerte = 24.0; jv.dire("Une alarme ! Elle sonnera dans 24 secondes", "bad")
 	if not casse and R and not V().vu.has("rayons"): V().vu.rayons = 1; jv.hud.conseil("Tu peux glisser des choses dans ton sac. Fais-le quand personne ne te regarde : le vendeur tourne la tête, le vigile fait le tour.", 9.0)

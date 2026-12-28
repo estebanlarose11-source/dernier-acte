@@ -58,6 +58,13 @@ var cadence := 1.0
 var pas_t := 0.0
 var _z := -1.0
 
+## la montre au poignet gauche, par-dessus la manche
+var _mo: BoneAttachment3D
+func montre(k: String) -> void:
+	if _mo: _mo.queue_free(); _mo = null
+	if not Montres.M.has(k): return
+	var z := k.trim_suffix("_b"); if k == "w_batgirl": z = "w_deepsea"   # celles vendues dans leur écrin : le modèle nu
+	_mo = BoneAttachment3D.new(); sq.add_child(_mo); _mo.bone_name = "Bip01 L Hand"; var o := Montres.objet(z, 1.25, 30.0); o.transform = Transform3D(Basis(Vector3(0, 0, 1), Vector3(1, 0, 0), Vector3(0, 1, 0)).scaled(Vector3.ONE * 1.25), Vector3(-0.02, 0.0, 0.0)); _mo.add_child(o)
 func equiper(decor: Node, k := "", m := "") -> Perso:
 	ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL; cadence = randf_range(0.92, 1.08)
 	for n in ["Head", "Pelvis"]: os[n] = sq.find_bone("Bip01 " + n)
@@ -89,6 +96,9 @@ func ik(A: String, B: String, C: String, cible: Vector3, pole: Vector3) -> void:
 func _tourne(i: int, de: Vector3, a: Vector3) -> void:
 	var q := Quaternion(de.normalized(), a.normalized()); var g := sq.get_bone_global_pose(i).basis.get_rotation_quaternion(); var p := sq.get_bone_global_pose(sq.get_bone_parent(i)).basis.get_rotation_quaternion()
 	sq.set_bone_pose_rotation(i, (p.inverse() * q * g).normalized())
+## le pied à plat par terre, talon levé de x
+func a_plat(c: String, x := 0.0) -> void:
+	var i: int = os[c + "Foot"]; var t := (sq.global_transform.affine_inverse() * global_transform).basis.orthonormalized(); var g := (Basis(t.x.normalized(), x) * sq.get_bone_global_rest(i).basis.orthonormalized()).get_rotation_quaternion(); var p := sq.get_bone_global_pose(sq.get_bone_parent(i)).basis.get_rotation_quaternion(); sq.set_bone_pose_rotation(i, (p.inverse() * g).normalized())
 func bras(c: String, v: Vector3, pole: Vector3) -> void: ik(c + "UpperArm", c + "Forearm", c + "Hand", v, pole)
 
 ## poser une main sur quelque chose : v = le milieu de ce qu'on serre, doigts = vers où ils partent, paume = vers où elle regarde
@@ -244,8 +254,8 @@ func _swing(putt: bool) -> void:
 		for q in ["golf", "putt"]:
 			var o := Node3D.new(); add_child(o); _objets[q] = o; var L := Places.Lot.new(); var ac := Piece.mat("", Color(0.78, 0.79, 0.82), 1, 0.2, 0.9); var no := Piece.mat("", Color(0.04, 0.04, 0.045), 1, 0.6); var lg := 0.80 if q == "putt" else 0.97
 			L.cyl(Vector3(0, -lg / 2, 0), 0.007, lg, ac, Basis.IDENTITY, 0.006, 8); L.cyl(Vector3(0, 0.02, 0), 0.014, 0.30, no, Basis.IDENTITY, 0.012, 10); L.b(Vector3(0.0, -lg, 0.035), Vector3(0.028 if q == "putt" else 0.06, 0.03 if q == "putt" else 0.045, 0.12 if q == "putt" else 0.10), ac if q == "putt" else no); var i := MeshInstance3D.new(); i.mesh = L.mesh(); o.add_child(i)
-	var l := clampf(float(vu.get("lev", 0.0)), -1, 1); var th := l * (0.55 if putt else 2.35 if l < 0 else 2.5); var ph := th if putt else th * 1.45; var o: Node3D = _objets["putt" if putt else "golf"]; o.visible = true; var bp: Node3D = sq.get_parent(); bp.position.y *= 0.955
-	for c in [["L", 1.0], ["R", -1.0]]: ik(c[0] + "Thigh", c[0] + "Calf", c[0] + "Foot", Vector3(c[1] * (0.17 if putt else 0.23), 0.09 + (0.05 * maxf(l, 0) if c[0] == "R" else 0.0), 0.0), Vector3(c[1] * 0.15, 0.2, 1))
+	var l := clampf(float(vu.get("lev", 0.0)), -1, 1); var th := l * (0.55 if putt else 2.35 if l < 0 else 2.5); var ph := th if putt else th * 1.45; var o: Node3D = _objets["putt" if putt else "golf"]; o.visible = true; var bp: Node3D = sq.get_parent(); bp.position.y *= 0.955; bp.position.z -= 0.13
+	for c in [["L", 1.0], ["R", -1.0]]: ik(c[0] + "Thigh", c[0] + "Calf", c[0] + "Foot", Vector3(c[1] * (0.17 if putt else 0.23), 0.09 + (0.05 * maxf(l, 0) if c[0] == "R" else 0.0), 0.0), Vector3(c[1] * 0.15, 0.2, 1)); a_plat(c[0], 0.45 * maxf(l, 0) if c[0] == "R" and not putt else 0.0)
 	plier("Bip01 Spine", Vector3.RIGHT, 0.42 if putt else 0.30); if not putt: plier("Bip01 Spine1", Vector3.UP, th * 0.36); plier("Bip01 Head", Vector3.UP, -th * 0.18)
 	var bas := Vector3(0, -0.93, 0.37).normalized(); var ep := Vector3(0, 1.36, 0.16); var H := ep + (bas * cos(th) + Vector3.RIGHT * sin(th)) * (0.56 if putt else 0.58); var sol := (Vector3(0, 0.03, 0.50 if putt else 0.70) - (ep + bas * 0.57)).normalized(); var d := (sol * cos(ph) + Vector3.RIGHT * sin(ph)).normalized()
 	var ct := -d; var cx := ct.cross(Vector3(0, 0, 1) if absf(ct.z) < 0.95 else Vector3.UP).normalized(); o.basis = Basis(cx, ct, cx.cross(ct)); o.position = H

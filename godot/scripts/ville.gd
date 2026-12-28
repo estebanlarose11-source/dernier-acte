@@ -206,6 +206,8 @@ func _nommer(o: Dictionary, k := "") -> void:   # une boutique : son enseigne
 	o.genre = "boutique"; if k: o.genre = "lieu"; o.lieu = k; lieux[k] = o
 	else:   # quatre sur dix : un bar, une pharmacie ou une supérette où l'on entre
 		_nbo += 1; if _nbo % 5 in [1, 3]: var t: String = ["s_bar", "s_market", "s_pharma"][_nbm % 3]; var N: Array = Magasin.NOMS[t]; var q: Array = N[(_nbm / 3) % N.size()]; _nbm += 1; o.salle = t; magasins.append(o); o.noeud_ens.queue_free(); enseigne(o, q[0], q[1], f[0], f[1], f[2], f[3], f[4])
+		# une sur dix, quatre en tout : un horloger
+		if _nbo % 10 == 2 and _nbo / 10 % 3 == 0 and _nbo < 120: var q: Array = Horlogerie.NOMS[_nbo / 30 % 4]; o.salle = "s_montre"; magasins.append(o); o.noeud_ens.queue_free(); enseigne(o, q[0], q[1], f[0], f[1], f[2], f[3], f[4])
 		# deux sur dix : un café, un kebab, un restaurant, un coiffeur ou un fast-food
 		if _nbo % 5 == 4: var t: String = Salle.ADRESSES.keys()[_nba % 5]; var N: Array = Salle.ADRESSES[t]; var q: Array = N[(_nba / 5) % N.size()]; _nba += 1; o.salle = t; magasins.append(o); o.noeud_ens.queue_free(); enseigne(o, q[0], q[1], f[0], f[1], f[2], f[3], f[4])
 
