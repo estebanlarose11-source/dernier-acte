@@ -106,6 +106,56 @@ func _rubis() -> void:
 	if Nuits.en_plus(0): for i in 26: b(Vector3(W / 2 - 0.30, 2.3, 6.0 + i * 0.13), Vector3(0.05, 4.3, 0.09), lum(C[1].lerp(Color(0.3, 0.7, 1.0), 0.5), 0.35 + 0.9 * absf(sin(i * 1.9)))); if i == 0: b(Vector3(W / 2 - 0.5, 0.15, 7.6), Vector3(0.7, 0.3, 3.6), laque, true)
 	if Nuits.en_plus(1): _platines(Vector3(-7.0, 0, -6.6)); b(Vector3(-7.0, 0.5, -6.0), Vector3(2.4, 1.0, 0.06), lum(C[1], 0.8))
 	if Nuits.en_plus(3): for q in [Vector3(-8.9, 0, -3.0), Vector3(-8.9, 0, 8.6), Vector3(8.9, 0, -7.4), Vector3(3.4, 0, 12.9), Vector3(-3.4, 0, 12.9)]: cyl(q + Vector3(0, 0.15, 0), 0.30, 0.3, laque); cyl(q + Vector3(0, H - 0.15, 0), 0.30, 0.3, laque); _tube(q + Vector3(0, 0.3, 0), 0.20, H - 0.6, lum(C[0].lerp(C[1], 0.4), 0.55)); for i in 40: var a := i * 2.4; b(q + Vector3(cos(a) * 0.2, 0.4 + i * 0.105, sin(a) * 0.2), Vector3.ONE * (0.03 + 0.02 * (i % 3)), bl)
+	_salons(cuir, laque, ch)
+
+const PRIVEE := [Vector3(-7.6, 0, 13.55), Vector3(-5.0, 0, 13.55)]
+const CENTRES := [Vector3(-6, 0, 23), Vector3(6, 0, 23)]
+const TITRES := ["Grenat", "Saphir"]
+const TARIFS := [250.0, 400.0]
+var salon_prive := -1
+var invite: Dictionary = {}
+var retour := Vector3.ZERO
+
+func _salons(cuir: Material, fond: Material, metal: Material) -> void:
+	for i in 2:
+		var teinte := Color("fb4464") if i == 0 else Color("669aff")
+		var neon := lum(teinte, 2.2)
+		var entree: Vector3 = PRIVEE[i]
+		var centre: Vector3 = CENTRES[i]
+		for cote in [-1, 1]:
+			b(centre + Vector3(cote * 3.3, 1.8, 0), Vector3(0.2, 3.6, 8.2), fond, true)
+			b(centre + Vector3(0, 1.8, cote * 4), Vector3(6.6, 3.6, 0.2), fond, true)
+			b(centre + Vector3(cote * 3.18, 0.19, 0), Vector3(0.04, 0.04, 7.8), neon)
+			_canape(centre + Vector3(cote * 2.58, 0, 1.1), -cote * PI / 2, 2.8, cuir)
+			_table(centre + Vector3(cote * 1.72, 0, 1.65), 0.34, 0.5, metal)
+		b(centre + Vector3.DOWN * 0.05, Vector3(6.6, 0.1, 8), fond, true)
+		b(centre + Vector3.UP * 3.65, Vector3(6.6, 0.1, 8), fond)
+		var podium := centre + Vector3(0, 0, -1.35)
+		cyl(podium + Vector3.UP * 0.15, 1.25, 0.3, metal)
+		mur(podium + Vector3.UP * 0.15, Vector3(2.36, 0.3, 2.36))
+		_anneau(podium + Vector3.UP * 0.31, 1.23, 0.035, neon)
+		_tube(podium + Vector3(0.84, 0.3, -0.5), 0.023, 3.3, metal)
+		lampe(centre + Vector3(0, 2.85, 0.5), Color(1,0.83,0.72), 2.6, 5.0)
+		lampe(centre + Vector3(0, 2.2, -3), teinte, 3.5, 4.0)
+		texte(centre + Vector3(0, 2.42, -3.84), 0, TITRES[i], 0.55, teinte)
+		for p0: Vector3 in [entree, centre + Vector3(0, 0, 3.68)]:
+			b(p0 + Vector3(0, 1.14, 0.11), Vector3(1.48, 2.28, 0.1), cuir)
+			b(p0 + Vector3(0.53, 1.05, 0.02), Vector3(0.04, 0.38, 0.08), metal)
+			b(p0 + Vector3(0, 2.32, 0), Vector3(1.54, 0.04, 0.06), neon)
+			texte(p0 + Vector3(0, 2.62, 0), PI, TITRES[i] if p0 == entree else "Retour", 0.27, Color.WHITE)
+
+func disponible() -> Dictionary:
+	for e in equipe.values():
+		if e.role == "danse" and e.libre and str(e.mod).begins_with("Rubis"):
+			return e
+	return {}
+
+func deplacer_artiste(e: Dictionary, p: Vector3, angle: float) -> void:
+	e.p = p
+	e.r = angle
+	e.n.position = p
+	e.n.rotation.y = angle
+
 func _tables() -> Array: return [Vector3(-4.0, 0, -2.4), Vector3(4.0, 0, -2.4), Vector3(-4.2, 0, 1.6), Vector3(4.2, 0, 1.6), Vector3(-2.6, 0, 5.2), Vector3(2.6, 0, 5.2)]
 
 func _lumieres() -> void:
@@ -136,25 +186,47 @@ func _ready() -> void:
 ## ceux qui travaillent ce soir : dans le salon ou en rendez-vous, ou bien sur scène
 const SALON := [[Vector3(4.0, 0, 3.55), 0.0, "canape"], [Vector3(-4.2, 0, 3.55), 0.0, "canape2"], [Vector3(2.4, 0, 7.6), 2.2, "tranquille"], [Vector3(5.2, 0, 3.55), 0.0, "canape2"], [Vector3(6.7, 0, 12.25), 0.2, "verre"], [Vector3(-2.6, 0, 7.0), 1.0, "tranquille"], [Vector3(-5.0, 0, 3.55), 0.0, "canape"], [Vector3(W0, 0, 5.4), -1.5707, "canape2"]]
 const W0 := 8.2
-const COSTUMES := ["b3122a", "c9973a", "b9c0cc", "1c2f8c", "7a1f9c", "0f7a55"]
-func _costume(n: Node3D, mod: String, i: int) -> void:   # la tenue de scène : tout en paillettes
-	var Z: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/zones.json")); if not Z.has(mod): return
-	var c := Color(COSTUMES[i % COSTUMES.size()]).srgb_to_linear()
+const NUANCES := ["da244d", "13a699", "af6aff", "ed9039", "2e73ce", "edbad8", "7ec75d", "dad5ed"]
+
+func _artiste(mod: String, rang: int) -> String:
+	if not "Female" in mod: return mod
+	var choix := ["RubisBeach", "Rubis2", "Rubis7"]
+	var place := 1
+	for extra in ["RubisJeny", "RubisEster", "RubisCity", "RubisBlack"]:
+		if ResourceLoader.exists("res://assets/persos/%s.glb" % extra):
+			choix.insert(place, extra)
+			place += 1
+	return choix[rang % choix.size()]
+
+func _costume(n: Node3D, mod: String, i: int) -> void:
+	if mod not in ["RubisBeach", "Rubis2", "Rubis7", "RubisJeny"]: return
 	for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
-		if m.skin == null: continue
 		for q in m.mesh.get_surface_count():
-			var a := m.get_active_material(q) as BaseMaterial3D; if a == null: continue
-			var x := ShaderMaterial.new(); x.shader = load("res://assets/teinte.gdshader"); x.set_shader_parameter("tex", a.albedo_texture); x.set_shader_parameter("nor", a.normal_texture); x.set_shader_parameter("zones", load("res://assets/persos/zones/%s.png" % mod)); x.set_shader_parameter("coupe", 0.5 if a.transparency else 0.0); x.set_shader_parameter("paille", 1.0)
-			for z in ["haut", "bas"]: var k0: Array = Z[mod][z]; x.set_shader_parameter("m_" + z, Vector3(k0[0], k0[1], k0[2])); x.set_shader_parameter(z, Vector4(c.r, c.g, c.b, 1.0))
+			var a := m.get_active_material(q) as BaseMaterial3D
+			if not a or not a.albedo_texture: continue
+			if mod == "RubisJeny" and not a.resource_name in ["Extract1", "Extract7"]: continue
+			if mod in ["Rubis2", "Rubis7"] and a.resource_name != "Rubis": continue
+			var x := ShaderMaterial.new()
+			x.shader = preload("res://assets/rubis.gdshader")
+			x.set_shader_parameter("tissu", a.albedo_texture)
+			x.set_shader_parameter("teinte", Color(NUANCES[i % NUANCES.size()]))
+			x.set_shader_parameter("coupe", ["RubisBeach", "Rubis2", "Rubis7", "RubisJeny"].find(mod))
 			m.set_surface_override_material(q, x)
+
 func montrer() -> void:
 	var G := Nuits.gens(k); var T: Array = Nuits.ce_soir(k) if Nuits.ouvert(k) else []; var A = Nuits.N(k).affaire; var v := [T.duplicate(), A.id if A != null else ""]; if v == _vu: return
+	invite = {}
 	_vu = v; for id in equipe: foule.erase(equipe[id]); equipe[id].n.queue_free()
 	equipe.clear(); if client != null: foule.erase(client); client.n.queue_free(); client = null
+	var rang := 0
 	for i in T.size():
 		var q: Dictionary = G[T[i]]
 		if k == "hotel": var s: Array = SALON[i % 8]; _personne(q.mod, s[0], s[1], "salon", s[2])
-		else: _personne(q.mod, SCENE[i % 8], 0.0 if i != 0 else 0.4, "danse", Danse.DANSES[[2, 4, 0, 5][i % 4]]); _costume(foule[-1].n, q.mod, hash(q.n) % 6)
+		else:
+			var modele := _artiste(q.mod, rang)
+			_personne(modele, SCENE[i % 8], 0.0 if i != 0 else 0.4, "danse", ["hanches", "bras", "pas", "tranquille"][i % 4])
+			_costume(foule[-1].n, modele, rang)
+			if modele.begins_with("Rubis"): rang += 1
 		var e: Dictionary = foule[-1]; e.id = T[i]; e.porte = i % 8; e.libre = true; e.t = g.randf_range(12.0, 50.0); equipe[T[i]] = e
 		if k == "hotel" and A == null and i % 2 == 1: _absent(e, true)   # déjà en rendez-vous quand on arrive
 	if A != null and equipe.has(A.id):
@@ -167,7 +239,10 @@ func _absent(e: Dictionary, o0: bool) -> void: e.libre = not o0; e.n.visible = n
 func _lampes() -> void:
 	for i in lampes.size(): var pris := equipe.values().any(func(e): return e.porte == i and not e.libre); lampes[i].emission = Color(1.0, 0.12, 0.16) if pris else Color(0.30, 1.0, 0.55); lampes[i].emission_energy_multiplier = 3.0 if pris else 1.4
 func _process(dt: float) -> void:
-	if k == "rubis": super._process(dt); montrer(); return
+	if k == "rubis":
+		super._process(dt)
+		if salon_prive < 0: montrer()
+		return
 	t += dt; temps += dt * bpm / 60.0; montrer()
 	for e in foule: _vivre(e, dt)
 	for id in equipe:   # un client arrive : elle ou il se lève, prend le couloir, la porte se ferme, la lampe passe au rouge
