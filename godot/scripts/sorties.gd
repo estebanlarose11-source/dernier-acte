@@ -186,7 +186,7 @@ func entrer_magasin(o: Dictionary, casse: bool) -> void:
 	if brule("s%d" % o.id): jv.dire("« Toi ? Dehors, ou j’appelle la police ! »" if not casse else "Ils ont changé les serrures depuis ta visite", "bad"); return
 	jv.noir(func(): _entree_magasin(o, casse))
 func _entree_magasin(o: Dictionary, casse: bool) -> void:
-	jv.bat = o; soupcon = 0.0; regard = 0.0; var S: Salle = Horlogerie.new(o, jv.ville.nuit, casse) if o.salle == "s_montre" else Magasin.new(o, jv.ville.nuit, casse) if o.salle.begins_with("s_") else Salle.new(o.salle, jv.ville.nuit, casse, o); var R: bool = S is Magasin and S.rayons; jv._dedans(S, S.pts.entree, PI); jv.hud.carte(S.nom, "", "")
+	jv.bat = o; soupcon = 0.0; regard = 0.0; var S: Salle = Boutique.new(o, jv.ville.nuit, casse) if o.salle == "s_mode" else Horlogerie.new(o, jv.ville.nuit, casse) if o.salle == "s_montre" else Magasin.new(o, jv.ville.nuit, casse) if o.salle.begins_with("s_") else Salle.new(o.salle, jv.ville.nuit, casse, o); var R: bool = S is Magasin and S.rayons; jv._dedans(S, S.pts.entree, PI); jv.hud.carte(S.nom, "", "")
 	if S is Horlogerie:
 		if casse: jv.dire("Le rideau est levé. Casse les vitrines et file : l’alarme est reliée au commissariat", "aide"); jv.alerte = 20.0
 		return
@@ -194,7 +194,10 @@ func _entree_magasin(o: Dictionary, casse: bool) -> void:
 	if casse and randf() < 0.6: jv.alerte = 24.0; jv.dire("Une alarme ! Elle sonnera dans 24 secondes", "bad")
 	if not casse and R and not V().vu.has("rayons"): V().vu.rayons = 1; jv.hud.conseil("Tu peux glisser des choses dans ton sac. Fais-le quand personne ne te regarde : le vendeur tourne la tête, le vigile fait le tour.", 9.0)
 func _magasin(S: Magasin, q: Vector3, A: Callable) -> void:
-	var e := q.distance_to(S.pts.comptoir); if e < 1.6: A.call("comptoir", {"s_bar": "Commander", "s_pharma": "Parler au pharmacien", "s_market": "Passer à la caisse"}[S.k], e, 0.3, func(): jv.ouvrir("comptoir"))
+	var e := q.distance_to(S.pts.comptoir); if e < 1.6: A.call("comptoir", {"s_bar": "Commander", "s_pharma": "Parler au pharmacien", "s_market": "Passer à la caisse", "s_mode": "Parler à Lison" if S.nom == "Chez Lison" else "Parler au vendeur"}[S.k], e, 0.3, func(): jv.ouvrir("comptoir"))
+	if S is Boutique and not S.ferme:
+		e = _pres(q, S.pts.cabine); if e < 1.6: A.call("cabine", "Entrer dans une cabine d’essayage", e, 0.3, func(): jv.ouvrir("cabine"))
+		for c in S.coins: e = _pres(q, c.p); if e < 1.0: A.call("coin_" + c.r, "Essayer : %s" % c.n, e * 0.8, 0.3, func(): jv.ouvrir("cabine", c.r))
 	if S.k == "s_bar":
 		e = _pres(q, S.pts.flech); if e < 1.4: A.call("flech", "Jouer aux fléchettes contre Momo" if reste_defis("flech") else "Momo : « Demain, champion »", e, 0.3, func(): if reste_defis("flech"): jv.ouvrir("defi", "flech"))
 		e = _pres(q, S.pts.billard); if e < 1.3: A.call("billard", "Jouer au billard contre René" if reste_defis("billard") else "René : « J’ai mal au dos. Demain »", e, 0.3, func(): if reste_defis("billard"): jv.ouvrir("defi", "billard"))

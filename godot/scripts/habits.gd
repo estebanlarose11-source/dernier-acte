@@ -1,0 +1,232 @@
+class_name Habits extends RefCounted
+## Les vêtements pièce par pièce. Tous les hommes ont le même squelette, toutes les femmes aussi : on découpe le haut, le bas et les chaussures d'un modèle, et on les pose sur un autre.
+## Une tenue s'écrit à la fin de l'allure (allure.gd) : « …~haut.couleur.motif~bas.couleur.motif~pieds.couleur~chapeau.couleur~lunettes.couleur ». Elle part telle quelle chez les amis.
+const TETE := 0
+const HAUT := 1
+const BAS := 2
+const PIEDS := 3
+const MIXTE := 6               # un triangle à cheval : coupé au point près par l'image des zones
+const POIL := 5                # les cheveux : coupés sous un chapeau
+const COU := 4                 # la peau du cou : à la tête ou au haut, selon la hauteur
+const SECT := 16
+static var _d := {}            # modèle -> découpe
+static var _m := {}            # pièce assemblée -> maillage
+static var _z := {}
+static var _sh: Shader
+static func groupe(n: String) -> int:   # 0 tête, 1 cou, 2 buste, 3 bras, 4 jambes, 5 pieds
+	if "Head" in n or "Eye" in n or "Jaw" in n or "Lip" in n or "Nose" in n or "Cheek" in n or "Tongue" in n or "Pony" in n: return 0
+	if "Neck" in n: return 1
+	if "Arm" in n or "arm" in n or "Hand" in n or "Finger" in n: return 3
+	if "Thigh" in n or "Calf" in n: return 4
+	if "Foot" in n or "Toe" in n: return 5
+	return 2
+static func _mixte(im: Image, u: Vector2, a: Vector2, b: Vector2, c: Vector2, w: int, h: int) -> bool:   # à cheval sur le haut et le bas
+	var r := false; var v := false
+	for q: Vector2 in [u, u.lerp(a, 0.85), u.lerp(b, 0.85), u.lerp(c, 0.85), u.lerp((a + b) / 2, 0.85), u.lerp((b + c) / 2, 0.85), u.lerp((a + c) / 2, 0.85)]:
+		var z := im.get_pixel(clampi(int(fposmod(q.x, 1.0) * w), 0, w - 1), clampi(int(fposmod(q.y, 1.0) * h), 0, h - 1)); r = r or z.r > 0.5; v = v or z.g > 0.5
+	return r and v
+static func _racine(il: PackedInt32Array, i: int) -> int:
+	while il[i] != i: i = il[i]
+	return i
+static func de(mod: String) -> Dictionary:   # la découpe d'un modèle, faite une fois
+	if _d.has(mod): return _d[mod]
+	if mod.begins_with("f:"): return _pour_elle(mod)
+	var s: Node3D = Perso.scene(mod).instantiate(); var mi: MeshInstance3D = s.find_children("*", "MeshInstance3D", true, false)[0]; var A := mi.mesh.surface_get_arrays(0); var V: PackedVector3Array = A[Mesh.ARRAY_VERTEX]; var U: PackedVector2Array = A[Mesh.ARRAY_TEX_UV]; var I: PackedInt32Array = A[Mesh.ARRAY_INDEX]; var B: PackedInt32Array = A[Mesh.ARRAY_BONES]; var W: PackedFloat32Array = A[Mesh.ARRAY_WEIGHTS]
+	var im: Image = (load("res://assets/persos/zones/%s.png" % mod) as Texture2D).get_image(); if im.is_compressed(): im.decompress()
+	var w := im.get_width(); var h := im.get_height(); var G := PackedByteArray(); for i in mi.skin.get_bind_count(): G.append(groupe(mi.skin.get_bind_name(i)))
+	var nw := W.size() / V.size(); var gv := PackedByteArray(); gv.resize(V.size())
+	for i in V.size():
+		var b := 0; var m := -1.0; for k in nw: if W[i * nw + k] > m: m = W[i * nw + k]; b = B[i * nw + k]
+		gv[i] = G[b]
+	# les morceaux de l'image : une chaussure est un morceau à part, un bas de pantalon non
+	var il := PackedInt32Array(); il.resize(V.size()); for i in V.size(): il[i] = i
+	for t in I.size() / 3:
+		var ra := _racine(il, I[t * 3]); il[_racine(il, I[t * 3 + 1])] = ra; il[_racine(il, I[t * 3 + 2])] = ra
+	var bas := {}; var haut := {}; for i in V.size(): var ra := _racine(il, i); bas[ra] = minf(bas.get(ra, 9.0), V[i].y); haut[ra] = maxf(haut.get(ra, 0.0), V[i].y)
+	var n := I.size() / 3; var C := PackedByteArray(); C.resize(n); var Y := PackedFloat32Array(); Y.resize(n)
+	for t in n:
+		var a := I[t * 3]; var b := I[t * 3 + 1]; var c := I[t * 3 + 2]; var u := (U[a] + U[b] + U[c]) / 3.0; var p := (V[a] + V[b] + V[c]) / 3.0; var z := im.get_pixel(clampi(int(fposmod(u.x, 1.0) * w), 0, w - 1), clampi(int(fposmod(u.y, 1.0) * h), 0, h - 1)); Y[t] = p.y
+		var g := gv[a] if gv[a] == gv[b] or gv[a] == gv[c] else gv[b]; var ha := z.r > 0.5; var ba := z.g > 0.5; var pe := z.b > 0.5
+		if z.a < 0.5 and p.y > 1.2: C[t] = POIL
+		elif g == 0: C[t] = TETE
+		elif (g == 2 or g == 4) and p.y > 0.6 and p.y < 1.3 and _mixte(im, u, U[a], U[b], U[c], w, h): C[t] = MIXTE
+		elif g == 1: C[t] = COU if pe else HAUT
+		elif g == 3: C[t] = HAUT
+		elif g >= 4 and p.y < 0.6 and not ha: C[t] = PIEDS if bas[_racine(il, a)] < 0.05 and haut[_racine(il, a)] < 0.5 or bas[_racine(il, a)] < 0.13 and haut[_racine(il, a)] < 0.32 else BAS
+		elif g == 5: C[t] = PIEDS
+		elif ha: C[t] = HAUT
+		elif ba: C[t] = BAS
+		elif pe: C[t] = (COU if p.y > 1.45 else HAUT) if p.y > 1.0 else BAS
+		elif p.y < 0.55: C[t] = PIEDS
+		else: C[t] = BAS if p.y < 1.08 else HAUT
+	var a := mi.get_active_material(0) as BaseMaterial3D
+	_d[mod] = {"A": A, "C": C, "Y": Y, "skin": mi.skin, "tex": a.albedo_texture, "nor": a.normal_texture, "coupe": 0.5 if a.transparency else 0.0, "bord": {}}; s.free(); return _d[mod]
+## une coupe d'homme mise à la taille d'une femme : chaque point suit ses os d'un squelette à l'autre
+static func _pour_elle(cle: String) -> Dictionary:
+	var D := de(cle.substr(2)); var F := de("Female_Adult_13"); var s0: Skin = D.skin; var s1: Skin = F.skin; var N := {}; for i in s1.get_bind_count(): N[s1.get_bind_name(i)] = i
+	var T: Array = []; var K := PackedInt32Array(); for i in s0.get_bind_count(): var j: int = N.get(s0.get_bind_name(i), 0); K.append(j); T.append(s1.get_bind_pose(j).affine_inverse() * s0.get_bind_pose(i))
+	var A: Array = D.A.duplicate(); var V: PackedVector3Array = A[Mesh.ARRAY_VERTEX].duplicate(); var B: PackedInt32Array = A[Mesh.ARRAY_BONES].duplicate(); var W: PackedFloat32Array = A[Mesh.ARRAY_WEIGHTS]; var nw := W.size() / V.size()
+	for i in V.size():
+		var p := Vector3.ZERO; for k in nw: var w := W[i * nw + k]; if w > 0.0: p += (T[B[i * nw + k]] as Transform3D) * V[i] * w
+		V[i] = p
+	for i in B.size(): B[i] = K[B[i]]
+	A[Mesh.ARRAY_VERTEX] = V; A[Mesh.ARRAY_BONES] = B; _d[cle] = D.merged({"A": A, "skin": s1, "bord": {}}, true); return _d[cle]
+static func _sec(p: Vector3, jambe: bool) -> int:
+	var x := p.x - (signf(p.x) * 0.10 if jambe else 0.0); var i := int(floorf((atan2(x, p.z) / TAU + 0.5) * SECT)) % SECT; return i + (SECT if jambe and p.x > 0 else 0)
+## jusqu'où va une pièce, par secteur autour du corps : le plus bas (sens -1) ou le plus haut (sens 1) ; bornes : la bande où l'on regarde
+static func bord(mod: String, cl: Array, sens: int, y0: float, y1: float, jambe := false) -> PackedFloat32Array:
+	var k := str([cl, sens, y0, jambe]); var D := de(mod); if D.bord.has(k): return D.bord[k]
+	var r := PackedFloat32Array(); r.resize(SECT * 2 if jambe else SECT); r.fill(NAN); var V: PackedVector3Array = D.A[Mesh.ARRAY_VERTEX]; var I: PackedInt32Array = D.A[Mesh.ARRAY_INDEX]
+	for t in D.C.size():
+		if not D.C[t] in cl: continue
+		for j in 3:
+			var p := V[I[t * 3 + j]]; if p.y < y0 or p.y > y1 or absf(p.x) > 0.27: continue
+			var s := _sec(p, jambe); if is_nan(r[s]) or (p.y < r[s] if sens < 0 else p.y > r[s]): r[s] = p.y
+	for q in 4: for i in r.size(): if is_nan(r[i]): var o := i / SECT * SECT; var a := r[o + (i + 1) % SECT]; r[i] = a if not is_nan(a) else r[o + (i + SECT - 1) % SECT]
+	D.bord[k] = r; return r
+static func _assembler(mod: String, garder: Callable) -> ArrayMesh:   # garder(t, p, classe) -> -1 : non ; sinon la sorte de raccord
+	var D := de(mod); var A: Array = D.A; var V: PackedVector3Array = A[Mesh.ARRAY_VERTEX]; var N: PackedVector3Array = A[Mesh.ARRAY_NORMAL]; var I: PackedInt32Array = A[Mesh.ARRAY_INDEX]; var J := [PackedInt32Array(), PackedInt32Array(), PackedInt32Array(), PackedInt32Array()]
+	for t in D.C.size():
+		var a := I[t * 3]; var b := I[t * 3 + 1]; var c := I[t * 3 + 2]; var q: int = garder.call(D.C[t], (V[a] + V[b] + V[c]) / 3.0); if q >= 0: J[q].append_array([a, b, c])
+	var uv2 := PackedVector2Array(); uv2.resize(V.size()); for i in V.size(): uv2[i] = Vector2(V[i].x, V[i].y)
+	var m := ArrayMesh.new()
+	for q in 4:
+		if J[q].is_empty(): continue
+		var K := PackedColorArray(); K.resize(V.size()); for i in V.size(): K[i] = Color(q * 0.25, N[i].z * 0.5 + 0.5, 0)
+		var B := []; B.resize(Mesh.ARRAY_MAX); for x in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_TANGENT, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_BONES, Mesh.ARRAY_WEIGHTS]: B[x] = A[x]
+		B[Mesh.ARRAY_TEX_UV2] = uv2; B[Mesh.ARRAY_COLOR] = K; B[Mesh.ARRAY_INDEX] = J[q]; m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, B)
+	return m
+const NUQUE := 1.475
+static func mailles(tete: String, haut: String, bas: String, pieds: String, coiffe := false, rentre := false) -> Array:   # les quatre maillages qui vont ensemble
+	var cle := "|".join([tete, haut, bas, pieds, str(coiffe), str(rentre)]); if _m.has(cle): return _m[cle]
+	if _m.size() > 60: _m.clear()
+	var ourlet := bord(haut, [HAUT], -1, 0.45, 1.3); var taille := bord(bas, [BAS], 1, 0.7, 1.25); var cou := bord(tete, [COU, TETE], -1, 1.36, 1.62); var bout := bord(bas, [BAS], -1, 0.0, 0.7, true); var tige := bord(pieds, [PIEDS], 1, 0.0, 0.6, true)
+	var R := []
+	var front := 1.735 if not "Female" in tete else 1.665
+	R.append(_assembler(tete, func(c, p): return 0 if c == TETE or c == POIL and not (coiffe and p.y > front) or c == COU and p.y > 1.38 else -1))
+	R.append(_assembler(haut, func(c, p):
+		var s := _sec(p, false)
+		if c == HAUT: return 0
+		if c == MIXTE: return 2
+		if c == COU: return 0 if p.y < maxf(NUQUE, cou[s]) + 0.012 else -1
+		if c == BAS and (rentre or ourlet[s] > taille[s] - 0.015) and p.y > taille[s] - 0.06 and p.y < 1.25 and absf(p.x) < 0.27: return 1
+		return -1))
+	R.append(_assembler(bas, func(c, p):
+		var s := _sec(p, false)
+		if c == BAS: return 0 if p.y < 0.7 or p.y < ourlet[s] + 0.05 else -1
+		if c == MIXTE: return 2
+		if c == PIEDS and p.y > tige[_sec(p, true)] - 0.012: return 3
+		return -1))
+	R.append(_assembler(pieds, func(c, p): return 0 if c == PIEDS and p.y < maxf(bout[_sec(p, true)], 0.05) + 0.035 else -1))
+	_m[cle] = R; return R
+
+# ───── le catalogue. Clé : [nom, prix, modèle homme, modèle femme (« f: » : coupe homme ajustée ; vide : pas pour elle ou lui), rayon, réglages]
+## réglages : r (rentré dans le pantalon, coupé droit : 1 lui, 2 elle, 3 les deux), e (épaule nue à partir de cette largeur), m (motifs et imprimés possibles), t (se teint), c (cravate à reteindre)
+const RAYONS := {"tshirts": "T-shirts et débardeurs", "chemises": "Chemises", "pulls": "Pulls et sweats", "vestes": "Vestes et blousons", "costumes": "Costumes et tailleurs", "jeans": "Jeans", "pantalons": "Pantalons", "joggings": "Joggings et shorts", "jupes": "Jupes", "chaussures": "Chaussures", "chapeaux": "Casquettes et chapeaux", "lunettes": "Lunettes"}
+const H := {
+	"tee": ["T-shirt", 25, "Medical_Male_04", "f:Medical_Male_04", "tshirts", {"m": 1}], "teef": ["T-shirt ajusté", 29, "", "Medical_Female_01", "tshirts", {"m": 1}], "teep": ["T-shirt imprimé usé", 35, "", "Female_Adult_08", "tshirts", {}],
+	"deb": ["Débardeur", 19, "Medical_Male_04", "Sports_Female_02", "tshirts", {"m": 1, "e": 0.152, "r": 2}], "debl": ["Débardeur large", 22, "Sports_Male_02", "f:Medical_Male_04", "tshirts", {"m": 1, "e": 0.165, "u": 1, "r": 3}], "polo": ["Polo rayé", 45, "Male_Adult_01", "f:Male_Adult_01", "tshirts", {}], "foot": ["Maillot de foot", 75, "Sports_Male_02", "f:Sports_Male_02", "tshirts", {"r": 3}],
+	"blanche": ["Chemise de ville", 60, "Business_Male_06", "Pilot_Female_01", "chemises", {"m": 1, "r": 3}], "lin": ["Chemise en lin", 70, "Male_Adult_14", "Female_Adult_15", "chemises", {"m": 1, "r": 3}], "ciel": ["Chemise manches retroussées", 65, "Male_Adult_08", "Female_Adult_01", "chemises", {"m": 1}], "courte": ["Chemisette", 40, "Male_Adult_11", "f:Male_Adult_11", "chemises", {"m": 1}], "bucheron": ["Chemise de bûcheron", 55, "Delivery_Male_01", "f:Delivery_Male_01", "chemises", {"r": 3}], "cravate": ["Chemise et cravate", 95, "Business_Male_07", "f:Business_Male_07", "chemises", {"c": 1}],
+	"laine": ["Pull en laine", 80, "Male_Adult_02", "Female_Adult_02", "pulls", {"m": 1}], "losange": ["Gilet à losanges", 85, "Male_Adult_13", "Female_Adult_09", "pulls", {}], "capuche": ["Sweat à capuche", 60, "Male_Adult_20", "f:Male_Adult_20", "pulls", {"m": 1}], "ceinture": ["Robe en maille ceinturée", 120, "", "Female_Adult_11", "pulls", {"robe": 1}],
+	"survet": ["Veste de survêtement", 70, "Male_Adult_10", "f:Male_Adult_10", "vestes", {}], "coupevent": ["Coupe-vent à capuche", 95, "Male_Adult_17", "f:Male_Adult_17", "vestes", {}], "bomber": ["Blouson", 140, "Male_Adult_04", "f:Male_Adult_04", "vestes", {}], "cuir": ["Blouson de cuir", 320, "", "Female_Adult_04", "vestes", {}], "chasse": ["Veste sans manches", 110, "Male_Adult_05", "f:Male_Adult_05", "vestes", {}], "gilet": ["Petit gilet", 75, "", "Female_Adult_13", "vestes", {}],
+	"zip": ["Blouson noir zippé", 130, "", "Security_Female_01", "vestes", {}], "officier": ["Veste d’officier", 340, "Pilot_Male_01", "f:Pilot_Male_01", "costumes", {"c": 1}],
+	"noir": ["Veste de costume noire", 390, "Business_Male_01", "Business_Female_01", "costumes", {"c": 1}], "marine": ["Veste de costume marine", 420, "Business_Male_02", "f:Business_Male_02", "costumes", {"c": 1}], "anthracite": ["Veste de costume anthracite", 460, "Business_Male_03", "f:Business_Male_03", "costumes", {"c": 1}], "prune": ["Veste à carreaux, chemise prune", 520, "Business_Male_05", "Business_Female_04", "costumes", {"c": 1}], "tweed": ["Veste en tweed", 480, "", "Business_Female_02", "costumes", {}], "beige": ["Veste de tailleur beige", 440, "", "Business_Female_03", "costumes", {}], "pastel": ["Blazer pastel", 260, "", "Female_Adult_05", "costumes", {}]}
+const B := {
+	"clair": ["Jean délavé", 60, "Male_Adult_11", "Female_Adult_01", "jeans", {}], "brut": ["Jean brut", 70, "Male_Adult_17", "Female_Adult_13", "jeans", {}], "gris": ["Jean droit", 65, "Male_Adult_20", "f:Male_Adult_20", "jeans", {}], "troue": ["Jean troué", 85, "Delivery_Male_01", "Female_Adult_08", "jeans", {}], "evase": ["Jean évasé", 75, "Male_Adult_13", "Female_Adult_05", "jeans", {}],
+	"chino": ["Chino", 70, "Male_Adult_14", "f:Male_Adult_14", "pantalons", {}], "ville": ["Pantalon noir", 90, "Business_Male_06", "Pilot_Female_01", "pantalons", {}], "cargo": ["Pantalon cargo", 80, "Male_Adult_04", "Female_Adult_04", "pantalons", {}], "costume": ["Pantalon de costume", 180, "Business_Male_01", "Business_Female_01", "pantalons", {}], "costumem": ["Pantalon de costume marine", 190, "Business_Male_02", "f:Business_Male_02", "pantalons", {}], "costumec": ["Pantalon à fines rayures", 220, "Business_Male_05", "Business_Female_04", "pantalons", {}], "treillis": ["Treillis", 110, "Military_Male_01", "Military_Female_01", "pantalons", {}],
+	"jog": ["Jogging à bandes", 45, "Male_Adult_10", "f:Male_Adult_10", "joggings", {}], "jogl": ["Jogging large", 50, "Medical_Male_04", "Sports_Female_02", "joggings", {"m": 1}],
+	"bermuda": ["Bermuda", 40, "Male_Adult_01", "f:Male_Adult_01", "joggings", {"m": 1}], "sport": ["Short de sport", 30, "Sports_Male_02", "f:Sports_Male_02", "joggings", {}], "jupej": ["Jupe en jean", 50, "", "Female_Adult_02", "jupes", {}], "crayon": ["Jupe crayon", 75, "", "Female_Adult_15", "jupes", {}], "tailleur": ["Jupe de tailleur", 120, "", "Business_Female_03", "jupes", {}]}
+const C := {
+	"blanches": ["Baskets blanches", 90, "Male_Adult_17", "f:Male_Adult_17", "chaussures", {}], "colorees": ["Baskets montantes", 130, "Male_Adult_04", "f:Male_Adult_04", "chaussures", {}], "course": ["Chaussures de course", 110, "Male_Adult_10", "Sports_Female_02", "chaussures", {}], "toile": ["Chaussures en toile", 55, "Male_Adult_18", "Female_Adult_13", "chaussures", {}], "derby": ["Chaussures de ville noires", 160, "Business_Male_01", "Business_Female_01", "chaussures", {}], "cuir": ["Chaussures en cuir", 150, "Male_Adult_14", "Female_Adult_08", "chaussures", {}], "daim": ["Chaussures en daim", 120, "Male_Adult_05", "f:Male_Adult_05", "chaussures", {}], "chantier": ["Bottines de chantier", 140, "Construction_Male_08", "f:Construction_Male_08", "chaussures", {}], "rangers": ["Rangers", 170, "Delivery_Male_01", "Female_Adult_04", "chaussures", {}], "sable": ["Bottes militaires", 180, "Military_Male_01", "Military_Female_01", "chaussures", {}], "bottes": ["Bottes en cuir", 240, "", "Female_Adult_11", "chaussures", {}], "escarpins": ["Escarpins", 190, "", "Business_Female_03", "chaussures", {}]}
+const T := {"casquette": ["Casquette", 25, "chapeaux"], "envers": ["Casquette à l’envers", 25, "chapeaux"], "bonnet": ["Bonnet", 20, "chapeaux"], "bob": ["Bob", 22, "chapeaux"], "bandana": ["Bandana", 15, "chapeaux"], "beret": ["Béret", 35, "chapeaux"], "feutre": ["Chapeau de feutre", 120, "chapeaux"]}
+const L := {"soleil": ["Lunettes de soleil", 60, "lunettes"], "aviateur": ["Lunettes d’aviateur", 180, "lunettes"], "rondes": ["Lunettes rondes dorées", 90, "lunettes"], "vue": ["Lunettes de vue", 70, "lunettes"]}
+const TABLES := [H, B, C, T, L]
+const SORTES := ["haut", "bas", "pieds", "tete", "yeux"]
+const MOTIFS := [[0, "Uni"], [1, "Marinière"], [2, "Fines rayures"], [3, "Carreaux"], [4, "Camouflage"], [5, "Bande"], [6, "Pois"], [10, "Breakout"], [11, "Crâne"], [12, "Couronne"], [13, "Étoile"], [14, "Flamme"], [15, "Éclair"], [16, "Dague"], [17, "Pique"]]
+const DESSINS := ["", "crane", "couronne", "etoile", "flamme", "eclair", "dague", "pique"]
+const VIDE := [["", 0, 0], ["", 0, 0], ["", 0, 0], ["", 0, 0], ["", 0, 0], 0]
+## « ~haut.couleur.motif~bas.… » -> [[clé, couleur, motif] × 5, couleur de la cravate] ; tout ce qui n'est pas au catalogue est ignoré
+static func lire(code: String) -> Array:
+	var r := VIDE.duplicate(true); if not "~" in code: return r
+	var P := code.split("~"); for i in mini(5, P.size() - 1): var q := P[i + 1].split("."); if TABLES[i].has(q[0]): r[i] = [str(q[0]), clampi(int(q[1]) if q.size() > 1 else 0, 0, Allure.TISSUS.size() - 1), clampi(int(q[2]) if q.size() > 2 else 0, 0, 20)]
+	if P.size() > 6: r[5] = clampi(int(P[6]), 0, Allure.TISSUS.size() - 1)
+	return r
+static func ecrire(q: Array) -> String:
+	if range(5).all(func(i): return q[i][0] == ""): return ""
+	var s := ""; for i in 5: s += "~" + (("%s.%d.%d" % q[i]) if q[i][0] else "-")
+	return s + "~%d" % q[5]
+static func modele(i: int, k: String, femme: bool) -> String: return TABLES[i][k][3 if femme else 2] if i < 3 else k
+static func va(i: int, k: String, femme: bool) -> bool: return modele(i, k, femme) != ""
+static func prix(i: int, k: String) -> float: return float(TABLES[i][k][1])
+static func opt(i: int, k: String, o: String, d = 0): return TABLES[i][k][5].get(o, d) if i < 3 else d
+static func rayon(i: int, k: String) -> String: return TABLES[i][k][4 if i < 3 else 2]
+
+# ───── porter
+static func _lin(c: String) -> Vector4: var x := Color(c).srgb_to_linear(); return Vector4(x.r, x.g, x.b, 1.0)
+static func _v3(q: Array) -> Vector3: return Vector3(q[0], q[1], q[2])
+static func _zone(mod: String, n: String) -> Vector3:
+	if _z.is_empty(): _z = JSON.parse_string(FileAccess.get_file_as_string("res://data/zones.json"))
+	return _v3(_z[mod.trim_prefix("f:")][n])
+static var _pm := {}
+static func _main(mod: String, i := 3) -> Vector3:   # la peau des mains de ce modèle (tools/art/zones_fines.py)
+	if _pm.is_empty(): _pm = JSON.parse_string(FileAccess.get_file_as_string("res://data/peaux.json"))
+	var k := mod.trim_prefix("f:"); return _v3(_pm[k].slice(i)) if _pm.has(k) else _zone(mod, "peau")
+static func _moy(L: PackedFloat32Array) -> float:
+	var s := 0.0; for x in L: s += x
+	return s / L.size()
+static func matiere(piece: int, mod: String, peau: Vector4, t: int, motif: int, chez := true) -> ShaderMaterial:
+	if _sh == null: _sh = load("res://assets/habit.gdshader")
+	var D := de(mod); var nu := mod.trim_prefix("f:"); var m := ShaderMaterial.new(); m.shader = _sh; m.set_shader_parameter("tex", D.tex); m.set_shader_parameter("nor", D.nor); m.set_shader_parameter("zones", load("res://assets/persos/zones/%s.png" % nu)); m.set_shader_parameter("piece", piece); m.set_shader_parameter("coupe", D.coupe); m.set_shader_parameter("peau", peau); m.set_shader_parameter("m_peau", _zone(mod, "peau") if chez else _main(mod)); m.set_shader_parameter("moyenne", _zone(mod, "bas" if piece == BAS else "haut") if piece != PIEDS else Vector3(0.09, 0.09, 0.09))
+	m.set_shader_parameter("suite", piece == HAUT and not "Female" in mod)
+	if t: m.set_shader_parameter("teinte", _lin(Allure.TISSUS[t][1]))
+	if motif:
+		m.set_shader_parameter("motif", motif); var c := Color(Allure.TISSUS[t][1]) if t else Color(0.5, 0.5, 0.5); m.set_shader_parameter("c2", Vector3(0.80, 0.80, 0.78) if c.get_luminance() < 0.55 else Vector3(0.015, 0.018, 0.03)) if motif != 4 else Vector3(0.30, 0.26, 0.16); if motif >= 10: m.set_shader_parameter("dessin", load("res://assets/ui/logo.webp") if motif == 10 else HudVille.icone(DESSINS[clampi(motif - 10, 1, DESSINS.size() - 1)]))
+	return m
+static func vetir(p: Node, mod: String, coul: String) -> void:
+	var q := lire(coul); var a := Allure.lire(coul); var mi: MeshInstance3D; for x: MeshInstance3D in p.find_children("*", "MeshInstance3D", true, false): if x.skin != null: mi = x; break
+	if mi == null: return
+	var fe := "Female" in mod; var M := [mod, mod, mod, mod]; for i in 3: if q[i][0] and va(i, q[i][0], fe): M[i + 1] = modele(i, q[i][0], fe)
+	if q[0][0] and opt(0, q[0][0], "robe"): M[2] = M[1]   # une robe : les jambes viennent avec
+	var ren: bool = q[0][0] != "" and int(opt(0, q[0][0], "r")) & (2 if fe else 1) > 0
+	var R := mailles(M[0], M[1], M[2], M[3], q[3][0] != "", ren); var sq := mi.get_parent(); var pe: Vector4 = _lin(Allure.PEAUX[a[2]][1]) if a[2] else Vector4.ZERO; var z := _zone(mod, "peau"); var mh := (_main(mod, 0) + z) / 2.0; var pa := Vector4(mh.x, mh.y, mh.z, 1.0) if not a[2] else Vector4(pe.x * mh.x / z.x, pe.y * mh.y / z.y, pe.z * mh.z / z.z, 1.0)
+	for i in 4:
+		var n: MeshInstance3D = mi if i == 0 else MeshInstance3D.new(); n.mesh = R[i]; n.skin = de(M[i]).skin
+		if i: n.name = "piece%d" % i; n.layers = mi.layers; n.cast_shadow = mi.cast_shadow; sq.add_child(n); n.skeleton = NodePath("..")
+		var de_moi: bool = M[i] == mod and (i == 0 or q[i - 1][0] == ""); var t: int = 0 if i == 0 else (q[i - 1][1] if not de_moi else (a[i - 1] if i < 3 else 0)); var m := matiere(i, M[i], pe if M[i] == mod else pa, t, 0 if i == 0 or de_moi or M[i] == M[1] and i == 2 else q[i - 1][2], M[i] == mod)
+		if i == 0 and mod == "Male_Adult_18":   # sa capuche fait partie de la tête : elle prend la couleur du haut
+			var h := _zone(M[1], "haut"); m.set_shader_parameter("cheveux", _lin(Allure.TISSUS[q[0][1]][1]) if q[0][1] and q[0][0] else Vector4(h.x, h.y, h.z, 1.0)); m.set_shader_parameter("m_cheveux", _zone(mod, "cheveux"))
+		elif i == 0 and a[3]: m.set_shader_parameter("cheveux", _lin(Allure.CHEVEUX[a[3]][1])); m.set_shader_parameter("m_cheveux", _zone(mod, "cheveux"))
+		if i == 1 and ren: var hem := Array(bord(M[1], [HAUT], -1, 0.45, 1.3)); hem.sort(); m.set_shader_parameter("droit", minf(hem[7], 1.12))
+		if i == 1: m.set_shader_parameter("ceinture", _moy(bord(M[2], [BAS], 1, 0.7, 1.25)) - 0.02)
+		if i == 1 and not de_moi:
+			m.set_shader_parameter("epaule", opt(0, q[0][0], "e", 0.0)); if q[5] and int(opt(0, q[0][0], "c")): m.set_shader_parameter("cravate", _lin(Allure.TISSUS[q[5]][1]))
+			if opt(0, q[0][0], "u") and t == 0: m.set_shader_parameter("teinte", Vector4(0.6, 0.6, 0.6, 1))
+		if i == 2: m.set_shader_parameter("ourlet", _moy(bord(M[1], [HAUT], -1, 0.45, 1.3)) if not ren else 9.0); m.set_shader_parameter("long", _moy(bord(M[2], [BAS], -1, 0.0, 0.7, true)) < 0.2 and not opt(1, q[1][0], "court", 0) if q[1][0] else false)
+		for s in n.mesh.get_surface_count(): n.set_surface_override_material(s, m)
+	if q[3][0] or q[4][0]: _coiffer(p, q, fe)
+static var _tetes: PackedScene
+static func _coiffer(p: Perso, q: Array, fe: bool) -> void:   # chapeau et lunettes, posés sur l'os de la tête comme les masques
+	var b := BoneAttachment3D.new(); p.sq.add_child(b); b.bone_name = "Bip01 Head"; var o := Node3D.new(); b.add_child(o); var i := p.sq.find_bone("Bip01 Head"); var t := Transform3D.IDENTITY; var n: Node = p.sq
+	while n != p.get_child(0): t = (n as Node3D).transform * t; n = n.get_parent()
+	var g := t * p.sq.get_bone_global_rest(i); o.transform = g.affine_inverse() * Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * (0.955 if fe else 1.0)), g.origin + (Vector3(0, 0.078, 0.062) if fe else Vector3(0, 0.085, 0.062)))
+	for z in [q[3], q[4]]: if z[0]: var x := objet(z[0], z[1]); x.layers = 2; o.add_child(x)
+## un chapeau ou une paire de lunettes, l'origine au centre du visage
+static func objet(k: String, coul: int) -> MeshInstance3D:
+	if _tetes == null: _tetes = load("res://assets/habits/tete.glb")
+	var s := _tetes.instantiate(); var x: MeshInstance3D = s.get_node("casquette" if k == "envers" else k); s.remove_child(x); x.owner = null; s.free(); if L.has(k): x.position.z = -0.014
+	if k == "envers": x.transform = Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0, -0.044)) * x.transform
+	for i in x.mesh.get_surface_count():
+		var m: StandardMaterial3D = x.mesh.surface_get_material(i); if m.resource_name == "tissu": m = m.duplicate(); m.albedo_color = Color(Allure.TISSUS[coul][1]) if coul else Color("17181b")
+		x.set_surface_override_material(i, m)
+	return x
+
+# ───── ce qu'on possède : par joueur, dans la partie
+static func a_moi() -> Dictionary:
+	var V: Dictionary = Empire.V(); if not V.get("habits") is Dictionary: V.habits = {}
+	var n := Reglages.pseudo(); if not V.habits.get(n) is Dictionary: V.habits[n] = {}
+	return V.habits[n]
+static func possede(i: int, k: String) -> bool: return a_moi().has("%s_%s" % [SORTES[i], k])
+static func acheter(i: int, k: String, remise := 1.0) -> bool:
+	if possede(i, k): return true
+	if not Empire.payer(roundf(prix(i, k) * remise), false): return false
+	a_moi()["%s_%s" % [SORTES[i], k]] = 1; Empire.stat("habits", 1); return true

@@ -16,7 +16,7 @@ static func changer(n: String, l: String, c: String) -> void:
 ## porter ses couleurs : le haut de sa tenue
 static func porter() -> bool:
 	var m := Allure.moi(); if Allure.modele(m) == "": return false
-	var L := Allure.lire(m); L[0] = 0 if porte() else tissu(); Allure.garder(Allure.modele(m) + "|" + Allure.ecrire(L)); return true
+	var L := Allure.lire(m); L[0] = 0 if porte() else tissu(); Allure.garder(Allure.modele(m) + "|" + Allure.ecrire(L) + Habits.ecrire(Habits.lire(m))); return true
 static func porte() -> bool: return Allure.modele() != "" and Allure.lire(Allure.moi())[0] == tissu()
 
 ## l'écusson, dans un menu

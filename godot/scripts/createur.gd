@@ -43,7 +43,7 @@ func _t(p: Node, x: String, z: int, f: Font, c := Hud.IVOIRE) -> Label: var l :=
 func _b(p: Node, x: String, f: Callable, z := 23) -> Button: var b := Button.new(); b.text = x; b.add_theme_font_size_override("font_size", z); b.add_theme_font_override("font", Hud.T2); p.add_child(b); b.pressed.connect(func(): _clic(); f.call()); return b
 func _clic() -> void: if sons: sons.jouer("clic")
 func _ligne() -> HBoxContainer: var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 10); _v.add_child(h); return h
-func changer(i: int, x: int) -> void: var L := Allure.lire(a); L[i] = x; a = a.get_slice("|", 0) + "|" + Allure.ecrire(L); _vers = 1.0 if i in [2, 3] else 0.0; _habiller()
+func changer(i: int, x: int) -> void: var L := Allure.lire(a); L[i] = x; a = a.get_slice("|", 0) + "|" + Allure.ecrire(L) + Habits.ecrire(Habits.lire(a)); _vers = 1.0 if i in [2, 3] else 0.0; _habiller()
 func tete(d: int) -> void: var L: Array = Allure.TETES["Female" in a]; var i := posmod(L.find(a.get_slice("|", 0)) + d, L.size()); a = L[i] + "|" + a.get_slice("|", 1); _vers = 1.0; _habiller(); _page()
 func genre(f: bool) -> void: a = Allure.TETES[f][0] + "|" + a.get_slice("|", 1); _habiller(); _page()
 func _page() -> void:

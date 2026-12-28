@@ -258,8 +258,14 @@ func _concession() -> void:
 func _acheter_auto(k: String) -> bool:
 	if not Empire.payer(Auto.CAT[k][1], true): return false
 	jv.V.garage.append({"m": k, "c": Auto.TEINTES[randi() % Auto.TEINTES.size()], "etat": 1.0, "ou": Garages.ou_libre()}); jv.V.luxe += Auto.CAT[k][1]; mot = "« Excellent choix. Elle est garée devant. »"; jv.sortir_auto(jv.V.garage.size() - 1, "concession"); jv.garder(); return true
+## la cabine : a = un rayon, « friperie », ou « maison » (sa propre garde-robe)
+func _cabine() -> void:
+	var x := str(arg) if arg else ""; var c := Cabine.new(jv.sons, {"maison": "Ta garde-robe", "friperie": "Deuxième Main"}.get(x, jv.piece.nom if jv.piece is Boutique else "La cabine d’essayage"), x == "maison", 0.5 if x == "friperie" else 1.0, x if Habits.RAYONS.has(x) else ""); racine.add_child(c); c.fini.connect(func(ok: bool):
+		if ok: jv.V.look = ""; if "rue" in Campagne.C.tenues: Campagne.C.tenue = "rue"
+		if ok: jv.j._mod = ""; jv.garder()
+		jv.fermer())
 func _tailleur() -> void:
-	var v := _page("Chez Lison", "« Change de tête, change de vie. » La tenue choisie se porte en ville et au prochain braquage. Aucun niveau demandé."); var C: Dictionary = Campagne.C
+	var v := _page(jv.piece.nom if jv.piece is Boutique else "Chez Lison", "« Change de tête, change de vie. » Essaie pièce par pièce, ou prends une tenue complète : elle se porte en ville et au prochain braquage."); _b(v, "Passer en cabine : essayer pièce par pièce", func(): ouvrir("cabine")); var C: Dictionary = Campagne.C
 	for k in Tenues.TENUES: var T: Dictionary = Tenues.TENUES[k]; var b := _boite(v, Color(Hud.OR, 0.12) if C.tenue == k else Color(1, 0.95, 0.85, 0.05)); var h := _ligne(b); var c := VBoxContainer.new(); _etire(c); h.add_child(c); _txt(c, T.n, 25, Hud.T2); _txt(c, T.d, 19, null, Color(Hud.IVOIRE, 0.7), 470); _tenue(h, k, T.prix)
 func _tenue(h: Node, k: String, x: float) -> void:
 	if k in Campagne.C.tenues: _b(h, "Portée" if Campagne.C.tenue == k else "Mettre", func(): Campagne.habiller("tenue", k); jv.habit(); refaire(), Campagne.C.tenue != k)
@@ -365,7 +371,7 @@ func _miroir() -> void:
 		if ok: jv.V.look = ""; jv.j._mod = ""; jv.garder()
 		jv.fermer())
 func _penderie() -> void:
-	var v := _page("La penderie", "Les tenues que tu as déjà. Lison en vend d’autres."); var C: Dictionary = Campagne.C; _b(v, "Le miroir : changer de tête, de couleurs, de taille", func(): ouvrir("miroir"))
+	var v := _page("La penderie", "Les tenues que tu as déjà. Lison en vend d’autres."); var C: Dictionary = Campagne.C; _b(v, "Le miroir : changer de tête, de couleurs, de taille", func(): ouvrir("miroir")); _b(v, "Ta garde-robe : composer ta tenue pièce par pièce", func(): ouvrir("cabine", "maison"))
 	for k in C.tenues: var T: Dictionary = Tenues.TENUES[k]; var h := _ligne(_boite(v, Color(Hud.OR, 0.12) if C.tenue == k else Color(1, 0.95, 0.85, 0.05))); var c := VBoxContainer.new(); _etire(c); h.add_child(c); _txt(c, T.n, 25, Hud.T2); _txt(c, T.d, 19, null, Color(Hud.IVOIRE, 0.7), 470); _tenue(h, k, T.prix)
 # ───── restaurants, coiffeur, basket, docks, fourrière
 func _manger() -> void:
@@ -384,6 +390,7 @@ func _poche() -> void:
 		var h := _ligne(_boite(v)); var c := VBoxContainer.new(); _etire(c); h.add_child(c); _txt(c, "%s, %s" % [q[2], q[3]], 24, Hud.T2, Color(Empire.DROGUES[q[1]].coul).lightened(0.35) if q[1] in Empire.DROGUES else Hud.IVOIRE); _txt(c, "Te rend 30 de santé." if q[1] == "soin" else Conso.P[q[1]][6] + "  Santé : - %d." % int(Conso.P[q[1]][3]), 19, null, Color(Hud.IVOIRE, 0.75), 470)
 		_b(h, "Avaler" if q[1] == "soin" else Conso.P[q[1]][0], func(): if o.prendre(q): jv.fermer())
 func _comptoir() -> void:
+	if jv.piece is Boutique: _tailleur(); return
 	var S: Magasin = jv.piece; var o = jv.sorties; var V = jv.V; var b: Node; var h: Node
 	var v := _page(S.nom, {"s_bar": "« Qu’est-ce que je te sers ? »", "s_pharma": "« Bonjour. Mon Dieu, qu’est-ce qui vous est arrivé ? »" if V.sante < 60 else "« Bonjour. C’est pour vous ? »", "s_market": "« Bonjour. Vous avez la carte de fidélité ? »"}[S.k])
 	match S.k:

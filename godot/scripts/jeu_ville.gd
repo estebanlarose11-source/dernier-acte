@@ -126,7 +126,7 @@ func _objectif() -> Array:
 	if piece is Clubhouse: return membres.objectif()
 	if piece is Locaux: return [piece.S.n, "Regarde sans te faire remarquer. Les portes au voyant rouge demandent un badge" if bureaux.ouvert else "Trouve un badge, passe les portes au voyant rouge, et ressors"]
 	if piece is Maison: return ["Chez quelqu’un", "Remplis ton sac sans bruit et ressors par la porte"]
-	if piece is Magasin and not piece.ferme: return [piece.nom, {"s_bar": "Un verre, une partie, ou un tuyau", "s_pharma": "Fais-toi soigner au comptoir", "s_market": "De quoi manger à la caisse"}[piece.k] + (". Dans les rayons, attends qu’on regarde ailleurs" if piece.k != "s_bar" else "")]
+	if piece is Magasin and not piece.ferme: return [piece.nom, {"s_bar": "Un verre, une partie, ou un tuyau", "s_pharma": "Fais-toi soigner au comptoir", "s_market": "De quoi manger à la caisse", "s_mode": "Essaie tout ce que tu veux, tu paies à la fin"}[piece.k] + (". Dans les rayons, attends qu’on regarde ailleurs" if piece.k != "s_bar" else "")]
 	if piece is Horlogerie: return [piece.nom, "Casse les vitrines, et sors avant la police" if piece.ferme or piece.peur else "Approche-toi d’une vitrine pour voir une montre de près"]
 	if piece is Casino: return ["Le Casino du Lac", "Sors, vite !" if piece.peur else ("Prends des jetons à la caisse, à gauche de l’entrée" if jetons.C().jetons < 5 else "Machines à gauche, tables à droite, bar au fond. %s en jetons" % Campagne.eur(jetons.C().jetons))]
 	if piece is Salle: return [piece.nom, "Force la caisse derrière le comptoir et sors" if piece.ferme else {"coiffeur": "Change de tête : on ne te reconnaîtra plus", "sport": "Paie ta séance à l’accueil, puis choisis un appareil"}.get(piece.type, "Commande au comptoir : bien manger rend plus endurant")]
@@ -477,7 +477,8 @@ func _porte(o: Dictionary, p: Vector3) -> Array:
 	if k == "planque" and not Empire.abri(): return [_a("planque", "Planque à vendre : %s" % Campagne.eur(Empire.PLANQUE), e, 0.35, func(): ouvrir("planque"))]
 	if k == "planque": return [_a("planque", "Entrer dans la planque", e, 0.4, func(): ouvrir("porte_planque"))]
 	if Garages.G.has(k): return [antre.porte(k, e)]
-	if k in ["garage", "tailleur", "concession", "avocat"]: return [_a(k, {"garage": "Parler à Mirko", "tailleur": "Entrer chez Lison", "concession": "Regarder les voitures", "avocat": "Voir maître Ferrand"}[k], e, 0.3, func(): ouvrir(k))]
+	if k == "tailleur": return [sorties.porte_magasin(_mode_de(o), e)]
+	if k in ["garage", "concession", "avocat"]: return [_a(k, {"garage": "Parler à Mirko", "concession": "Regarder les voitures", "avocat": "Voir maître Ferrand"}[k], e, 0.3, func(): ouvrir(k))]
 	if Foyer.est(k): return [foyer.porte(k, e)]
 	if k == "usine": return [ouvrage.porte(e)]
 	if k == "rubis": return [soir.porte(e)]
@@ -491,6 +492,7 @@ func _porte(o: Dictionary, p: Vector3) -> Array:
 	if k in ["neon", "velvet"]: return [_a(k, ("Entrer au %s : %s" % [Empire.CLUBS[k].n, Campagne.eur(Empire.CLUBS[k].entree)]) if Empire.club_ouvert() else "Fermé. Ouvre à 23 h", e, 0.4, nuit.entrer.bind(k))]
 	if k == "hangar": return [_a(k, "Un hangar vide. Des fêtes s’y préparent, le week-end", e, 0.4, nuit.entrer.bind("techno"))] if not (nuit.ouvert("techno") and nuit.site() == "hangar") else []
 	if Campagne.LIEUX.has(k): L.append(_a("lieu", "Braquer : %s" % Campagne.LIEUX[k].n, e, 0.3, func(): ouvrir("lieu", k)))
+	if k == "friperie" and commerce_ouvert(): L.append(_a("fripes", "Fouiller les portants : tout est à moitié prix", e - 0.4, 0.3, func(): ouvrir("cabine", "friperie")))
 	if k == "bijouterie" and Sorties.ouvert("s_montre", V.heure): L.append(sorties.porte_magasin(_vitrine_de(o), e - 0.4))
 	elif o.has("salle"): return [sorties.porte_magasin(o, e)]
 	elif o.genre == "boutique": L.append(_a("lieu", "%s : parler au gérant" % o.nom.capitalize() if commerce_ouvert() else "%s : forcer la porte" % o.nom.capitalize(), e, 0.3 if commerce_ouvert() else duree_porte(o), (func(): ouvrir("gerant", o)) if commerce_ouvert() else cambrioler.bind(o)))
@@ -504,6 +506,7 @@ func societe(k: String) -> Dictionary:
 	return r
 ## la bijouterie du grand coup se visite aussi en client, aux heures d’ouverture
 func _vitrine_de(o: Dictionary) -> Dictionary: var r := o.duplicate(); r.salle = "s_montre"; return r
+func _mode_de(o: Dictionary) -> Dictionary: var r := o.duplicate(); r.salle = "s_mode"; r.nom = "CHEZ LISON"; return r
 func commerce_ouvert() -> bool: return V.heure >= 8.5 and V.heure < 20.0
 ## repérer un bâtiment depuis le trottoir : ce qu'il y a dedans, qui y dort et quand. Valable trois jours.
 func repere(o: Dictionary) -> Dictionary: var r: Dictionary = V.reperes.get(str(o.id), {}); return r if r and V.jour < int(r.fin) else {}

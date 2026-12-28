@@ -1,0 +1,54 @@
+shader_type spatial;
+render_mode cull_disabled;
+// Un vêtement découpé (scripts/habits.gd) : couleur, motif et imprimé. UV2 = place au repos (x, y en mètres) ; COLOR.r = pièce de raccord (0 rien, 0.25 tissu du haut, 0.5 du bas, 0.75 chaussette) ; COLOR.g = devant ou derrière.
+uniform sampler2D tex : source_color, filter_linear_mipmap_anisotropic;
+uniform sampler2D nor : hint_normal, filter_linear_mipmap_anisotropic;
+uniform sampler2D zones : filter_linear_mipmap;
+uniform sampler2D dessin : filter_linear_mipmap, repeat_disable;
+uniform int piece = 0;         // 0 tête, 1 haut, 2 bas, 3 chaussures
+uniform vec4 teinte = vec4(0.0); uniform vec3 moyenne = vec3(0.2);
+uniform vec4 peau = vec4(0.0); uniform vec3 m_peau = vec3(0.4); uniform vec4 cheveux = vec4(0.0); uniform vec3 m_cheveux = vec3(0.1);
+uniform vec4 cravate = vec4(0.0);
+uniform vec3 c2 = vec3(0.8);   // deuxième couleur du motif
+uniform int motif = 0; uniform float epaule = 0.0; uniform float coupe = 0.0;
+uniform bool suite = false;   // le raccord sous la chemise continue son tissu
+uniform bool sans_peau = false; uniform float droit = 0.0; uniform float ceinture = 0.0; uniform float ourlet = 9.0; uniform bool long = false;
+void vertex() {   // ce qui passe dessous rentre un peu, pour ne pas percer le tissu du dessus
+	float d = 0.0; if (COLOR.r > 0.1 && (COLOR.r < 0.4 || COLOR.r > 0.6)) d = 0.012 + 0.022 * smoothstep(ceinture + 0.05, ceinture, UV2.y) * step(COLOR.r, 0.4); else if (piece == 2) d = 0.020 * smoothstep(ourlet - 0.05, ourlet - 0.005, UV2.y); else if (piece == 0) d = 0.007 * smoothstep(1.50, 1.47, UV2.y); else if (piece == 3) d = 0.006 * smoothstep(0.09, 0.13, UV2.y);
+	if (d > 0.0) VERTEX -= normalize(NORMAL) * d / length(MODEL_MATRIX[0].xyz);
+}
+float lum(vec3 c) { return dot(c, vec3(0.3, 0.59, 0.11)); }
+float ha(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
+float br(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(ha(i), ha(i + vec2(1, 0)), f.x), mix(ha(i + vec2(0, 1)), ha(i + vec2(1, 1)), f.x), f.y); }
+void fragment() {
+	vec4 t = texture(tex, UV); vec4 z = texture(zones, UV); vec3 c = t.rgb; vec3 n = texture(nor, UV).rgb; vec2 p = UV2; float r = 0.78;
+	bool mixte = COLOR.r > 0.4 && COLOR.r < 0.6; if (mixte && (piece == 1 ? z.g > z.r : z.r > z.g)) discard; if (!mixte && COLOR.r > 0.1 && COLOR.r < 0.4 && UV2.y < ceinture) discard;
+	if (sans_peau && z.b > 0.5) discard;
+	if (piece == 1 && COLOR.r < 0.1 && UV2.y < droit && abs(UV2.x) < 0.24) discard;
+	float s = clamp(pow(lum(c) / max(lum(moyenne), 0.004), 0.8), 0.0, 2.0); float v = piece == 3 ? 1.0 - smoothstep(0.3, 0.7, z.b) : smoothstep(0.3, 0.7, piece == 1 ? z.r : z.g); if (piece == 0) v = 0.0;
+	if (long && UV2.y < 0.35) v = 1.0 - smoothstep(0.3, 0.7, z.b);
+	float sk = smoothstep(0.3, 0.7, z.b); vec3 q = mix(c, teinte.rgb * s, teinte.a);
+	if (COLOR.r > 0.1 && !mixte) { v = 1.0; sk = 0.0; q = COLOR.r > 0.65 ? vec3(0.03) : mix(moyenne, teinte.rgb, teinte.a); s = 1.0; n = vec3(0.5, 0.5, 1.0);
+		if (suite && COLOR.r < 0.4) { vec3 b = texture(tex, vec2(0.25 + p.x * 0.33, 0.74 + (0.95 - p.y) * 0.33)).rgb; q = mix(b, teinte.rgb * clamp(pow(lum(b) / max(lum(moyenne), 0.004), 0.8), 0.0, 2.0), teinte.a); } }
+	if (motif > 0 && COLOR.r < 0.65) {
+		float m = 0.0; float w = fwidth(p.y) * 1.2 + 0.0005;
+		if (motif == 1) m = smoothstep(-w, w, abs(fract(p.y / 0.046) - 0.5) * 0.046 - 0.0125);
+		else if (motif == 2) m = 1.0 - smoothstep(0.0, w + 0.0008, abs(fract(p.x / 0.022) - 0.5) * 0.022 - 0.0008);
+		else if (motif == 3) { float a = smoothstep(-w, w, abs(fract(p.x / 0.07) - 0.5) * 0.07 - 0.0175); float b = smoothstep(-w, w, abs(fract(p.y / 0.07) - 0.5) * 0.07 - 0.0175); m = (a + b) * 0.5; }
+		else if (motif == 4) { float a = br(p * 13.0 + 3.0) * 0.65 + br(p * 31.0) * 0.35; m = smoothstep(0.50, 0.53, a); q = mix(q, q * 0.35, smoothstep(0.60, 0.62, br(p * 11.0 + 40.0) * 0.7 + br(p * 27.0) * 0.3)); }
+		else if (motif == 5) m = smoothstep(-w, w, 0.045 - abs(p.y - 1.30));
+		else if (motif == 6) { vec2 g = p / 0.034; vec2 i = floor(g); m = smoothstep(0.24, 0.18, length(fract(g + vec2(0.5 * mod(i.y, 2.0), 0.0)) - 0.5)); }
+		else if (motif >= 10 && piece == 1) { vec2 g = vec2(p.x, 1.255 - p.y) / 0.21 + 0.5; vec4 im = texture(dessin, g); m = im.a * step(0.0, g.x) * step(g.x, 1.0) * step(0.0, g.y) * step(g.y, 1.0) * smoothstep(0.55, 0.62, COLOR.g); if (motif == 10) { q = mix(q, im.rgb, m); m = 0.0; } }
+		q = mix(q, c2 * mix(1.0, s, 0.8), m);
+	}
+	c = mix(c, q, v);
+	vec3 pe = mix(m_peau, peau.rgb, peau.a);
+	if (piece == 0) { float k = step(UV2.y, 1.52) * z.a * (1.0 - sk); c = mix(c, pe, k); n = mix(n, vec3(0.5, 0.5, 1.0), k); }   // le col de son ancien habit devient de la peau
+	if (cravate.a > 0.0) { float k = (1.0 - v) * (1.0 - sk) * smoothstep(0.062, 0.05, abs(p.x)) * step(p.y, 1.47) * step(1.0, p.y) * step(0.5, COLOR.g); c = mix(c, cravate.rgb * clamp(lum(c) / 0.10, 0.25, 1.6), k * smoothstep(0.55, 0.35, lum(c))); }
+	if (epaule > 0.0) { float e = smoothstep(-0.003, 0.003, abs(p.x) - (epaule + 0.045 * smoothstep(1.42, 1.22, p.y))); c = mix(c, pe * mix(1.0, clamp(s, 0.7, 1.25), 0.35), e * v); n = mix(n, vec3(0.5, 0.5, 1.0), 0.7 * e * v); r = mix(r, 0.62, e * v); }
+	c = mix(c, peau.rgb * clamp(t.rgb / max(m_peau, vec3(0.01)), 0.0, 1.9), sk * peau.a);
+	if (piece == 0) { float h = smoothstep(0.3, 0.7, 1.0 - z.a); c = mix(c, cheveux.rgb * clamp(pow(lum(t.rgb) / max(lum(m_cheveux), 0.004), 0.8), 0.0, 2.2), h * cheveux.a); }
+	if (piece == 3) r = 0.45;
+	ALBEDO = clamp(c, 0.0, 1.0); ROUGHNESS = r; NORMAL_MAP = n;
+	if (coupe > 0.0 && COLOR.r < 0.1) { ALPHA = t.a; ALPHA_SCISSOR_THRESHOLD = coupe; }
+}

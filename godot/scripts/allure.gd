@@ -12,12 +12,12 @@ static var _sh: Shader
 
 static func lire(code: String) -> Array:
 	var r := ZERO.duplicate(); if not "#" in code: return r
-	var L := code.get_slice("#", 1).split("."); for i in mini(6, L.size()): r[i] = clampi(int(L[i]), 0, 10 if i > 3 else LISTES[i].size() - 1)
+	var L := code.get_slice("#", 1).get_slice("~", 0).split("."); for i in mini(6, L.size()): r[i] = clampi(int(L[i]), 0, 10 if i > 3 else LISTES[i].size() - 1)
 	return r
 static func ecrire(L: Array) -> String: return "#" + ".".join(L.map(func(x): return str(int(x))))
 static func moi() -> String: return str(Reglages.v.get("moi", ""))
 static func modele(a := "") -> String: var x := (a if a else moi()).get_slice("|", 0); return x if x in TETES[false] or x in TETES[true] else ""
-static func code(a := "") -> String: var x := a if a else moi(); return ecrire(lire(x)) if "#" in x else ""
+static func code(a := "") -> String: var x := a if a else moi(); return ecrire(lire(x)) + Habits.ecrire(Habits.lire(x)) if "#" in x else ""
 ## ce qui reste de toi quand tu portes une autre tenue : la peau, les cheveux, la taille
 static func corps(a := "") -> String:
 	var c := code(a); if c == "": return ""
@@ -30,6 +30,7 @@ static func poser(p: Node, mod: String, coul: String, image: Texture2D = null) -
 	var L := lire(coul); if _z.is_empty(): _z = JSON.parse_string(FileAccess.get_file_as_string("res://data/zones.json"))
 	var s: Node3D = p.get_child(0) if p.get_child_count() else null
 	if s: var h: float = 1.0 + (L[4] - 5) * 0.012; var l: float = h * (1.0 + (L[5] - 5) * 0.022); s.scale = Vector3(l, h, l)
+	if "~" in coul and image == null: Habits.vetir(p, mod, coul); return
 	if L.slice(0, 4) == [0, 0, 0, 0] or not _z.has(mod): return
 	if _sh == null: _sh = load("res://assets/teinte.gdshader")
 	for m: MeshInstance3D in p.find_children("*", "MeshInstance3D", true, false):
