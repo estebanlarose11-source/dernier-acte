@@ -126,7 +126,7 @@ static func matieres(J: Dictionary) -> Dictionary:
 	return r
 func _mrue(d: bool) -> ShaderMaterial:
 	var m := ShaderMaterial.new(); m.shader = load("res://shaders/ville_rue.gdshader"); m.set_shader_parameter("decoupe", d)
-	for q in [["enseignes", "rue_ens"], ["affiches", "affiches"], ["feuille", "rue_feuilles"], ["ecorce", "ecorce"], ["ecorce_n", "ecorce_n"]]: m.set_shader_parameter(q[0], load("res://assets/tex/%s.webp" % q[1]))
+	for q in [["enseignes", "rue_ens"], ["affiches", "affiches"], ["feuille", "rue_feuilles"], ["ecorce", "ecorce"], ["ecorce_n", "ecorce_n"], ["bois", "bois"], ["use", "peinture_usee"]]: m.set_shader_parameter(q[0], load("res://assets/tex/%s.webp" % q[1]))
 	return m
 
 # ───── sols, quais, ponts, eau
@@ -250,7 +250,7 @@ func semer(k: String, p: Vector3, r := 0.0, e := 1.0) -> void:
 func _semer(q: Array) -> void:
 	var L: Array = _series[q]; var m := MultiMesh.new(); m.transform_format = MultiMesh.TRANSFORM_3D; m.mesh = RUE[q[0]] if RUE.has(q[0]) else Maison.mesh(q[0]); m.instance_count = L.size()
 	for i in L.size(): m.set_instance_transform(i, L[i])
-	var i := MultiMeshInstance3D.new(); i.multimesh = m; i.layers = 1; var arbre: bool = "arbre" in q[0]; i.visibility_range_end = 520.0 if arbre else (330.0 if q[0] == "lampadaire" else 150.0); i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if arbre else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; _aj(i)
+	var i := MultiMeshInstance3D.new(); i.multimesh = m; i.layers = 1; var arbre: bool = "arbre" in q[0]; i.visibility_range_end = 520.0 if arbre else (330.0 if q[0] == "lampadaire" else 90.0 if q[0] == "buisson" else 150.0); i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if arbre else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; _aj(i)
 func arbre(p: Vector3, e := 1.0) -> void:
 	if _nu: return
 	semer("arbre%d" % (g.randi() % 2), p, g.randf() * TAU, e * g.randf_range(0.85, 1.15)); mur(p + Vector3.UP, Vector3(0.4, 2.4, 0.4))
@@ -339,10 +339,26 @@ func _pavillons(C: Vector3, c: int, r: int) -> void:
 			if g.randf() < 0.7: arbre(C + B * Vector3(x + 9.0, 0.13, 18.5), 0.7)
 			if g.randf() < 0.6: arbre(C + B * Vector3(x - 5.0, 0.13, 3.0), 0.8)
 	_haie(C + Vector3(0, 0.13, 0), Vector3(66, 1.7, 0.8), 0); for s in [-1.0, 1.0]: _haie(C + Vector3(s * 32.6, 0.13, 0), Vector3(0.7, 1.5, 43), 0)
-var _buis: StandardMaterial3D
+var _buis: ShaderMaterial
 func _haie(p: Vector3, t: Vector3, r: float) -> void:
-	if not _buis: _buis = StandardMaterial3D.new(); _buis.albedo_texture = load("res://assets/ville/tex/s_herbe.webp"); _buis.normal_enabled = true; _buis.normal_texture = load("res://assets/ville/tex/s_herbe_n.webp"); _buis.normal_scale = 2.0; _buis.albedo_color = Color(0.36, 0.60, 0.26); _buis.uv1_triplanar = true; _buis.uv1_world_triplanar = true; _buis.uv1_scale = Vector3.ONE * 0.8; _buis.roughness = 1.0
-	var m := _boite(p + Vector3(0, t.y / 2, 0), t, _buis); m.rotation.y = r; m.visibility_range_end = 260.0; mur(p + Vector3(0, 1.2, 0), Vector3(t.x, 2.4, t.z), r)
+	if not _buis: _buis = _feuillu(false); RUE["buisson"] = _touffe()
+	var m := _boite(p + Vector3(0, t.y * 0.43, 0), t * Vector3(0.99, 0.86, 0.6) if t.x >= t.z else t * Vector3(0.6, 0.86, 0.99), _buis); m.rotation.y = r; m.visibility_range_end = 260.0; mur(p + Vector3(0, 1.2, 0), Vector3(t.x, 2.4, t.z), r)
+	# les touffes : en rangs, sans toucher au hasard commun de la ville (à plusieurs, elle doit rester la même)
+	var h := RandomNumberGenerator.new(); h.seed = hash(p); var long := maxf(t.x, t.z); var ep := minf(t.x, t.z); var nx := maxi(1, roundi(long / 0.36)); var ny := maxi(1, roundi(t.y / 0.62)); var B := Basis(Vector3.UP, r)
+	for i in nx:
+		for k in ny:
+			var u := ((i + 0.5) / nx - 0.5) * (long - 0.3) + h.randf_range(-0.12, 0.12); var y := (k + 0.62) / ny * t.y + h.randf_range(-0.16, 0.08); var w := (ep * 0.24 if (i + k) % 2 else -ep * 0.24) + h.randf_range(-0.05, 0.05)
+			semer("buisson", p + B * (Vector3(u, y, w) if t.x >= t.z else Vector3(w, y, u)), h.randf() * TAU, clampf(ep, 0.7, 0.95) * h.randf_range(1.0, 1.2))
+static func _feuillu(touffe: bool) -> ShaderMaterial:
+	var m := ShaderMaterial.new(); m.shader = load("res://shaders/haie.gdshader"); m.set_shader_parameter("feuille", load("res://assets/tex/rue_feuilles.webp")); m.set_shader_parameter("touffe", touffe); return m
+## une touffe d'un mètre : huit rameaux tournés dans tous les sens, ombrés comme une boule
+static func _touffe() -> ArrayMesh:
+	var s := SurfaceTool.new(); s.begin(Mesh.PRIMITIVE_TRIANGLES); var h := RandomNumberGenerator.new(); h.seed = 11
+	for q in 8:
+		var o := Vector3(cos(q * 2.4), 0, sin(q * 2.4)) * sqrt(1 - pow((q + 0.5) / 4.0 - 1, 2)); o.y = (q + 0.5) / 4.0 - 1; var a := o.cross(Vector3(h.randf_range(-1, 1), 1, h.randf_range(-1, 1))).normalized(); var b := o.cross(a).normalized(); a = (a + o * h.randf_range(-0.5, 0.5)).normalized(); var c := o * 0.30
+		for v: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 0), Vector2(1, 1), Vector2(0, 1)]:
+			var z := c + (a * (v.x - 0.5) + b * (v.y - 0.5)) * 0.72; s.set_uv(v); s.set_color(Color.WHITE * clampf(0.75 + z.y * 0.7, 0.4, 1.15)); s.set_normal((z + Vector3(0, 0.25, 0)).normalized()); s.add_vertex(z)
+	s.set_material(_feuillu(true)); return s.commit()
 func _villas(C: Vector3) -> void:
 	for s in [0.0, PI]:
 		var B := Basis(Vector3.UP, s)
