@@ -8,6 +8,11 @@ static var _fig := {}
 
 func _init(o0: Dictionary, nuit0 := 0.0, casse := false) -> void:
 	chic2 = o0.get("lieu", "") == "tailleur" or int(o0.id) % 2 == 0; super._init(o0, nuit0, casse); if o0.get("lieu", "") == "tailleur": nom = "Chez Lison"
+static func pieces() -> Array:   # [[pièce, modèle]] : tout ce qui se vend
+	var L := []
+	for i in 3: for k in Habits.TABLES[i]: for fe in [false, true]:
+		var m: String = Habits.modele(i, k, fe) if Habits.va(i, k, fe) else ""; if m and not [i + 1, m] in L: L.append([i + 1, m])
+	return L
 ## une pièce de vêtement toute seule, dans la forme d'un corps debout, sans squelette
 static func figee(piece: int, mod: String) -> ArrayMesh:
 	var cle := "%d%s" % [piece, mod]; if _fig.has(cle): return _fig[cle]

@@ -51,7 +51,7 @@ func _premier(b: Button) -> void: if Input.get_connected_joypads(): b.grab_focus
 # ───── écran titre
 func titre() -> void:
 	fermer(); ou = "titre"; _fond(0.93, true); var v := _colonne(110, 640, 40, 30)
-	var lo := TextureRect.new(); lo.texture = load("res://assets/ui/logo.webp"); lo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; lo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; lo.custom_minimum_size = Vector2(430, 430); lo.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN; lo.mouse_filter = Control.MOUSE_FILTER_IGNORE; v.add_child(lo); _vide(v, 18)
+	var lo := TextureRect.new(); lo.texture = load("res://assets/ui/logo.webp"); lo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; lo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; lo.custom_minimum_size = Vector2(400, 400); lo.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN; lo.mouse_filter = Control.MOUSE_FILTER_IGNORE; v.add_child(lo); _vide(v, 18)
 	var d := VBoxContainer.new(); d.add_theme_constant_override("separation", 10); d.custom_minimum_size.x = 470; d.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN; v.add_child(d); var g := jeu.gardee(); var b: Button
 	if jeu.petit():
 		var C: Dictionary = Campagne.C

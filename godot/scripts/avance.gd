@@ -18,6 +18,8 @@ static func lire(dire: Callable, image: Callable) -> void:
 	for i in F.size():
 		while ResourceLoader.load_threaded_get_status(F[i]) == ResourceLoader.THREAD_LOAD_IN_PROGRESS: await image.call()
 		Perso.scene(L[i]); if Time.get_ticks_msec() - t > 60: dire.call((A.size() + i) / n); await image.call(); t = Time.get_ticks_msec()
+	var K := Boutique.pieces(); for i in K.size():   # les vêtements découpés : sinon trois secondes d'arrêt en entrant dans la première boutique
+		Boutique.figee(K[i][0], K[i][1]); if Time.get_ticks_msec() - t > 60: dire.call(1.0); await image.call(); t = Time.get_ticks_msec()
 	fait = true
 ## une rangée de tout, devant la caméra, le temps de deux images : la carte graphique prépare textures et matières
 static func montrer(v: Node3D, cam: Camera3D, image: Callable) -> void:
