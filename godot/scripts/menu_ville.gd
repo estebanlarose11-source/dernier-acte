@@ -553,6 +553,18 @@ func _labo() -> void:
 		_achat(h, "%d %s" % [Usine.cap("labo", d), Usine.COTES[d].mat], Usine.cap("labo", d) * Usine.COTES[d].prix, Usine.commander.bind("labo", d, float(Usine.cap("labo", d))))
 	_stock_u(v, "labo")
 ## quelqu'un t'attendait : ce que tu réponds change la suite
+## une rencontre, la nuit : parler, se mettre d'accord ou pas (Trottoir)
+func _trottoir() -> void:
+	var T := jv.rues; var k: String = arg.k; var g: Array = Trottoir.GENS[k]; var a := T.avis(k); var non := T.refus(k); var sous := "%d ans  ·  %s" % [g[1], "Ne veut plus te voir" if a.x <= -20 else ("Te connaît bien" if a.x >= 40 else ("Se souvient de toi" if a.fois else "Première rencontre"))]
+	var L := []
+	if arg.get("prix", false):
+		for q in [["moment", "Passer un moment", "On prend une chambre à côté"], ["nuit", "Rester jusqu’au matin", "À l’hôtel. Tu repars reposé"]]: var x := T.prix(q[0], k); L.append([q[1], "%s : %s" % [q[2], Campagne.eur(x)], T.partir.bind(k, q[0]), Empire.peut(x)])
+		L.append(["« C’est trop cher »", "", func(): _dit_rue(T.marchander(k), false)]); L.append(["« Une autre fois »", "", func(): jv.fermer()])
+	else:
+		L.append(["« Tu proposes quoi ? »", "", func(): _dit_rue(non, non == "")]); L.append(["« Tu as vu quelque chose ce soir ? »", "Un billet contre un tuyau : %s" % Campagne.eur(T.prix("parler", k)), func(): _dit_rue(T.causer(k), false)])
+		L.append(["« Bonne nuit »", "", func(): jv.fermer()]); L.append(["Manquer de respect", "Tout le quartier le saura", func(): T.insulter(k), true, true])
+	_face(g[0], sous, "« Un moment, ou la nuit. Tu paies avant, et tu restes correct. »" if arg.get("prix", false) else g[5], L, -1.0, Hud.OR)
+func _dit_rue(x: String, p: bool) -> void: jv.ouvrir("trottoir", {"k": arg.k, "prix": p}); if x: mot = x; ouvrir("trottoir", arg)
 func _rencontre() -> void:
 	var id_: String = Histoire.attend().get("id", ""); if id_ == "": jv.fermer.call_deferred(); return
 	var S: Array = Histoire.SCENES[id_]; var G: Array = Histoire.GENS[S[0]]; var so := Histoire.souvenir(S[0]); var L := []

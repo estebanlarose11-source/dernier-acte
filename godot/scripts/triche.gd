@@ -7,7 +7,7 @@ static var balles := false     # chargeur sans fin
 static var vite := false       # courir deux fois plus vite, sans fatigue
 const SANS := ["taxi", "ambulance", "pompier", "voiturette", "helico"]
 const POUVOIRS := [["invincible", "Invincible"], ["paix", "Jamais recherché"], ["balles", "Balles sans fin"], ["vite", "Courir très vite"]]
-const ENDROITS := [["planque", "La planque"], ["casino", "Le casino"], ["armurerie", "Une armurerie"], ["vetements", "Un magasin de vêtements"], ["concession", "La concession auto"], ["rubis", "Le Rubis"], ["neon", "La boîte Néon"], ["golf", "Le golf"], ["aeroport", "L’aéroport"], ["prison", "Devant la prison"], ["hopital", "L’hôpital"], ["police", "Le commissariat"], ["sommet", "Le sommet de la montagne"], ["port", "Le port"], ["bijouterie", "La bijouterie"], ["banque", "La grande banque"], ["gps", "Mon repère sur la carte"]]
+const ENDROITS := [["planque", "La planque"], ["casino", "Le casino"], ["armurerie", "Une armurerie"], ["vetements", "Un magasin de vêtements"], ["concession", "La concession auto"], ["rubis", "Le Rubis"], ["trottoir", "Les rencontres de nuit"], ["neon", "La boîte Néon"], ["golf", "Le golf"], ["aeroport", "L’aéroport"], ["prison", "Devant la prison"], ["hopital", "L’hôpital"], ["police", "Le commissariat"], ["sommet", "Le sommet de la montagne"], ["port", "Le port"], ["bijouterie", "La bijouterie"], ["banque", "La grande banque"], ["gps", "Mon repère sur la carte"]]
 ## [page, [[ce qu'on lit, ce qu'on fait]]]
 const PAGES := [
 	["Argent", [["+ 10 000 €", "argent:10000"], ["+ 100 000 €", "argent:100000"], ["+ 1 million", "argent:1000000"], ["+ 100 millions", "argent:100000000"], ["+ 1 million d’argent propre", "propre:1000000"], ["Remettre à zéro", "zero"]]],
@@ -133,6 +133,7 @@ static func ou(k: String, jv: JeuVille) -> Array:
 		return [] if b == null else [b.porte + b.dir * 1.6, b.dir]
 	match k:
 		"gps": return [] if jv.gps == null else [jv.gps as Vector3, Vector3.BACK]
+		"trottoir": return [Trottoir.place("lea") + Vector3(0, 0, 2.0), Vector3.BACK]
 		"sommet": var P: Array = Dehors.D.routes.sommet.p; var q: Array = P[-3]; return [Vector3(q[0], 0, q[2]), Vector3.BACK]
 		"aeroport": var p := Aeroport.monde(612, 0, -322); return [p, Vector3.BACK]
 		"prison": var q: Dictionary = jv.geole.porte(); return [q.porte + q.dir * 3.0, q.dir]

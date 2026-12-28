@@ -147,5 +147,6 @@ Messages coupés à l'envoi : fin de « Braquages », branche « Business, Auto 
 - (Fait, 28 décembre) **Roue d'actions** : gestes drôles, doigt et bras d'honneur, danses ridicules, consommer ce qu'on a sur soi ; vue par les amis. Pas de geste mimant l'acte sexuel (refusé par Claude, dit au propriétaire).
 - (Fait, 28 décembre) **Magasins de vêtements** : garde-robe pièce par pièce, pour homme et pour femme : costumes, chemises, cravates, t-shirts, débardeurs, shorts, jeans, joggings, casquettes, chaussures. Quatre boutiques et Chez Lison où l'on entre, cabine d'essayage, seize couleurs, motifs, cravates, friperie à moitié prix, garde-robe chez soi.
 - (Fait, 28 décembre) **Armureries** : quatre en ville, un armurier à qui l'on parle, les dix armes exposées, accessoires, balles, gilet, fumigènes ; cambriolage la nuit.
+- (Fait, 28 décembre) **Rencontres de la nuit** : six adultes sur les trottoirs, de 21 h à 5 h ; on parle, on demande un tuyau, on se met d’accord ou on se fait refuser ; la suite est un écran noir, jamais montrée ; réputation propre à chaque joueur.
 - (Fait, 28 décembre) **Mode menu** : F10 ou menu Échap, pour découvrir le jeu sans passer par l'histoire.
 - (Fait, 28 décembre) **Rubis** : nouvelles artistes et deux salons de danse privée, ajoutés par le propriétaire avec ChatGPT.

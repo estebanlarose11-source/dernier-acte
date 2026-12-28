@@ -113,7 +113,7 @@ class Expo extends Piece:
 				var e := Label3D.new(); e.text = n; e.font_size = 40; e.pixel_size = 0.004; e.position = a.get_meta("p") + Vector3(0, 2.1, 0); add_child(e)
 		elif k == "rubis":   # les artistes du Rubis
 			for i in 6:
-				var a := Perso.new(["RubisBeach", "Rubis2", "Rubis7"][i % 3]); add_child(a); a.equiper(null); a.set_meta("p", Vector3((i - 2.5) * 0.85, 0, 0.0)); a.set_meta("mime", "")
+				var a := Perso.new((["RubisBeach", "Rubis2", "Rubis7"] + ["RubisEster"].filter(func(x): return ResourceLoader.exists("res://assets/persos/%s.glb" % x)))[i % (4 if ResourceLoader.exists("res://assets/persos/RubisEster.glb") else 3)]); add_child(a); a.equiper(null); a.set_meta("p", Vector3((i - 2.5) * 0.85, 0, 0.0)); a.set_meta("mime", "")
 		elif k == "poignet":   # la montre au poignet, bras nu puis manche longue
 			for i in 6:
 				var a := Perso.new(["Male_Adult_13", "Male_Adult_05", "Female_Adult_08"][i % 3]); add_child(a); a.femme = i % 3 == 2; a.equiper(null); Tenues.teindre(a, a.modele, "#0.0.0.0.5.5~%s.0.0~clair.0.0~blanches.0.0~-~-~0" % ["tee", "blanche", "survet"][i / 2]); a.montre("w_daydate_or"); a.set_meta("p", Vector3((i - 2.5) * 0.62, 0, 2.0)); a.set_meta("mime", "")
