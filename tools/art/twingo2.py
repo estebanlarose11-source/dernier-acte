@@ -234,7 +234,7 @@ def image(f):
     i=Image.new('RGB',(512,112),'#f2f2ee'); d=ImageDraw.Draw(i); d.rectangle((0,0,44,112),fill='#1b3f94'); d.rectangle((468,0,512,112),fill='#1b3f94'); po=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',60); d.text((256,56),'TW-207-GO',font=po,fill='#111',anchor='mm'); pf=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',28); d.text((22,88),'F',font=pf,fill='#f2f2ee',anchor='mm')
     for a in range(12): x,y=22+14*np.cos(a*np.pi/6),38+14*np.sin(a*np.pi/6); d.ellipse((x-2,y-2,x+2,y+2),fill='#f5d020')
     i.save(f,quality=88)
-def ecrire(parts):
+def ecrire(parts,nom_='twingo2',extra=None):
     B=bytearray(); G=dict(asset=dict(version='2.0',generator='twingo2.py'),scene=0,scenes=[dict(nodes=[])],nodes=[],meshes=[],accessors=[],bufferViews=[],materials=[dict(name='plat'),dict(name='twingo2_0')]); nt=0
     def acc(a,ty,ct,ci):
         while len(B)%4: B.append(0)
@@ -249,9 +249,9 @@ def ecrire(parts):
             X=np.concatenate([np.column_stack(q[:4]) for q in l]).astype('f4'); u,iv=np.unique(np.round(X,4),axis=0,return_inverse=True); u=u.astype('f4'); iv=iv.ravel(); t=iv.reshape(-1,3); t=t[(t[:,0]!=t[:,1])&(t[:,1]!=t[:,2])&(t[:,0]!=t[:,2])]; nt+=len(t)
             pr.append(dict(attributes=dict(POSITION=acc(u[:,:3].copy(),'VEC3',5126,34962),NORMAL=acc(norme(u[:,3:6]).astype('f4'),'VEC3',5126,34962),TEXCOORD_0=acc(u[:,6:8].copy(),'VEC2',5126,34962),COLOR_0=acc(u[:,8:].copy(),'VEC4',5126,34962)),indices=acc(t.ravel().astype('u4'),'SCALAR',5125,34963),material=int(im)))
         G['meshes'].append(dict(name=nom,primitives=pr)); G['nodes'].append(dict(name=nom,mesh=len(G['meshes'])-1,translation=[float(v) for v in o])); G['scenes'][0]['nodes'].append(len(G['nodes'])-1)
-    G['asset']['extras']=dict(peinture=list(PEINT),taille=[1.78,1.48,3.60],roues=4,jantes='',centres=[list(c) for c in CEN],rayon=RAY)
+    G['asset']['extras']=extra or dict(peinture=list(PEINT),taille=[1.78,1.48,3.60],roues=4,jantes='',centres=[list(c) for c in CEN],rayon=RAY)
     while len(B)%4: B.append(0)
-    G['buffers']=[dict(byteLength=len(B))]; j=json.dumps(G).encode(); j+=b' '*(-len(j)%4); open(OUT+'/twingo2.glb','wb').write(struct.pack('<4sII',b'glTF',2,28+len(j)+len(B))+struct.pack('<I4s',len(j),b'JSON')+j+struct.pack('<I4s',len(B),b'BIN\0')+bytes(B)); print('twingo2 :',nt,'triangles,',len(B)//1024,'Ko')
+    G['buffers']=[dict(byteLength=len(B))]; j=json.dumps(G).encode(); j+=b' '*(-len(j)%4); open(OUT+'/%s.glb'%nom_,'wb').write(struct.pack('<4sII',b'glTF',2,28+len(j)+len(B))+struct.pack('<I4s',len(j),b'JSON')+j+struct.pack('<I4s',len(B),b'BIN\0')+bytes(B)); print(nom_,':',nt,'triangles,',len(B)//1024,'Ko')
 CEN=[(s*.715,RAY,z) for z in (AV,AR) for s in (1,-1)]
 if __name__=='__main__':
     tout(); image(OUT+'/twingo2_0.webp'); ecrire([('caisse',(0,0,0),MO)]+[('r%d'%i,CEN[i],roue(1 if i%2==0 else -1)) for i in range(4)])

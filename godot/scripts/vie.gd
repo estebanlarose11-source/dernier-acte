@@ -133,8 +133,10 @@ func _garer() -> void:
 	for i in range(_parc.size() - 1, -1, -1) if _sv.is_empty() else _sv:   # les véhicules de secours, toujours à leur place
 		var q: Array = _parc[i]; if q.size() < 5: continue
 		if not _sv.has(i): _sv.append(i)
-		if garees.has(i) or parties.has(i) or dist(Vector3(q[0], 0, q[1])) > 125.0: continue
-		var a := Auto.new(q[4]); add_child(a); a.poser(Vector3(q[0], 0.15 if q[0] < 2700 else Ville.sol(q[0], q[1]) + 0.02, q[1]), q[2]); garees[i] = a
+		if garees.has(i) or parties.has(i) and q.size() < 6 or dist(Vector3(q[0], 0, q[1])) > 125.0: continue
+		if q.size() > 5 and Membres.partie(q[5]): continue
+		var a := Auto.new(q[4]); add_child(a); if q.size() > 5: a.set_meta("golf", q[5])
+		a.poser(Vector3(q[0], 0.15 if q[0] < 2700 and Dehors.dedans(q[0], q[1]) else Ville.sol(q[0], q[1]) + 0.02, q[1]), q[2]); garees[i] = a
 	if garees.size() >= mx: return
 	var n := 0
 	for i in _parc.size():

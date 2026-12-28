@@ -11,6 +11,7 @@ const V := {"expo_bleu": ["expo-bleu", 0.0, 7.0, 15.5, 0.0, -0.46], "expo_moto":
 ## les bureaux : vigie_0 à vigie_6 (x, z, cap)
 const VM := [[0.25, 0.9, 0.25], [-0.75, 0.85, -0.65], [0.8, -0.1, 2.4], [-0.1, -0.35, -1.2], [0.75, 0.8, 0.75], [-0.6, -0.35, 2.6]]   # vues d'un magasin
 const VL := [[0.6, 8.2, 0.15], [1.2, 3.4, 0.75], [-10.2, -8.2, 3.9], [9.8, -3.6, 0.9], [5.2, 1.6, -1.5], [-4.8, 8.4, 1.1], [4.7, 5.0, -2.2]]
+const VG := {"hall": [3.6, 1.7, 11.2, 0.45], "salon": [7.6, 1.7, -0.9, 0.75], "bar": [-1.5, 1.7, -2.0, -1.25], "resto": [10.4, 1.7, -1.0, -0.75], "suite": [-15.2, 1.7, 3.0, 2.75], "suite2": [-31.0, 1.7, -11.0, 3.6], "couloir": [-9.5, 1.7, 1.1, 1.57], "coffres": [27.6, 1.7, -1.2, 0.05], "boutique": [17.0, 1.7, 11.0, 0.7], "direction": [19.0, 1.7, 3.0, 3.5], "vestiaire": [28.75, 1.7, 2.8, 3.14], "reception": [-1.5, 1.7, 4.0, 1.25]}   # le clubhouse
 var main: Node
 func _init(m: Node) -> void: main = m
 func _ready() -> void:
@@ -22,7 +23,7 @@ func _ready() -> void:
 		if a == "--jour": nuit = 0.0
 	DirAccess.make_dir_recursive_absolute(dos); var W := WorldEnvironment.new(); add_child(W); var c := Camera3D.new(); c.fov = 78; add_child(c); c.make_current(); var P: Node3D; var quoi := ""
 	for n: String in L:
-		var sa: String = n.get_slice("-", 0); var v: Array = [n, 1.2, 1.65, Salle.LIEUX[sa].L / 2 - 0.7, 0.12, -0.08] if n.begins_with("a_") else V.get(n, [n, 1.2 if Salle.LIEUX.has(n) else 0.0, 1.65, Salle.LIEUX[n].L / 2 - 0.7, 0.12, -0.08] if Salle.LIEUX.has(n) else (_logis(n) if n.begins_with("b_") else ["_".join(n.split("_").slice(0, 2)), 0.0, 1.65, 0.0, 0.0, -0.1] if n.begins_with("s_") else [n.get_slice("_", 0) if Acces.BOITES.has(n.get_slice("_", 0)) else n, 0.0, 1.65, 0.0, 0.0, -0.1])); if quoi != v[0]:
+		var sa: String = n.get_slice("-", 0); var v: Array = ["golf", 0, 0, 0, 0, 0] if n.begins_with("gh_") else [n, 1.2, 1.65, Salle.LIEUX[sa].L / 2 - 0.7, 0.12, -0.08] if n.begins_with("a_") else V.get(n, [n, 1.2 if Salle.LIEUX.has(n) else 0.0, 1.65, Salle.LIEUX[n].L / 2 - 0.7, 0.12, -0.08] if Salle.LIEUX.has(n) else (_logis(n) if n.begins_with("b_") else ["_".join(n.split("_").slice(0, 2)), 0.0, 1.65, 0.0, 0.0, -0.1] if n.begins_with("s_") else [n.get_slice("_", 0) if Acces.BOITES.has(n.get_slice("_", 0)) else n, 0.0, 1.65, 0.0, 0.0, -0.1])); if quoi != v[0]:
 			if P: P.queue_free()
 			quoi = v[0]
 			if quoi.begins_with("expo"): P = Expo.new(quoi)
@@ -36,6 +37,7 @@ func _ready() -> void:
 			elif quoi.begins_with("parking"): P = _parking(int(quoi.get_slice("-", 1)), int(quoi.get_slice("-", 2)))
 			elif quoi.begins_with("usine"): P = Fabrique.new(_usine(quoi == "usine"))
 			elif quoi.begins_with("b_"): P = _bien(quoi, nuit)
+			elif quoi == "golf": P = Clubhouse.new({"id": 900301, "m": "golf", "genre": "golf", "nom": "golf", "riche": 2}, nuit); P.ouvrir_coffres(true)
 			elif Acces.BOITES.has(quoi): P = Locaux.new({"id": 412, "m": "x", "genre": "bureau", "nom": quoi, "boite": quoi}, nuit)
 			else: P = Maison.new({"id": int(quoi.get_slice("-", 1)) if quoi.count("-") and not quoi.begins_with("entrepot-") else 412, "m": "x", "genre": quoi.get_slice("-", 0), "nom": quoi}.merged({"sorte": quoi.get_slice("-", 1)} if quoi.begins_with("entrepot-") else {}), nuit)
 			add_child(P)
@@ -47,6 +49,7 @@ func _ready() -> void:
 			var h: float = 9.0 if P.W < 13 else 14.0; c.position = P.o + Vector3(0, 1.65, P.P / 2 - 0.6); c.rotation = Vector3(-0.05, 0, 0); print("BUTINS ", n, " ", P.butins.map(func(q): return q.n))
 			if "--dessus" in OS.get_cmdline_user_args(): c.position = P.o + Vector3(0, 2.62 if false else h, 0.1); c.rotation = Vector3(-PI / 2, 0, 0); c.near = h - 2.5; W.environment.ambient_light_energy = 1.0
 		if "--vignettes" in OS.get_cmdline_user_args() and P is Logis: c.fov = P.vue_fov(); c.global_transform = P.vue()
+		if P is Clubhouse: var q: Array = VG[n.get_slice("_", 1)]; c.position = P.o + Vector3(q[0], q[1], q[2]); c.rotation = Vector3(-0.10, q[3], 0)
 		for i in 6: await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dos, n]); print("CAPTURE ", n, " dessins ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
 	get_tree().quit()

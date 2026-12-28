@@ -2,7 +2,7 @@ class_name PlanRues extends RefCounted
 ## Le dessin de la ville vue du ciel, les noms des rues et le GPS. Rien ici ne dépend du joueur : fabriqué une fois, montré par CarteVille (le radar) et GrandeCarte (touche M).
 const VERT := ["Quai Ouest", "Rue des Forges", "Rue du Lavoir", "Rue des Peupliers", "Rue du Moulin", "Rue Saint-Clair", "Rue des Entrepôts", "Rue du Garage", "Rue des Halles", "Boulevard Carnot", "Rue du Marché", "Rue Neuve", "Avenue de la République", "Rue du Palais", "Rue des Orfèvres", "Boulevard Voltaire", "Rue Montclar", "Rue de la Banque", "Avenue de la Gare", "Rue Pasteur", "Rue des Tilleuls", "Avenue de la Tour", "Boulevard de la Nuit", "Rue des Cèdres", "Rue des Hauts", "Avenue du Phare", "Rue du Rempart Est"]
 const HORI := ["Boulevard Nord", "Rue des Acacias", "Rue du Belvédère", "Rue des Lilas", "Rue Jules-Ferry", "Rue de l’Église", "Rue Haute", "Rue des Marchands", "Grande Rue", "Rue Basse", "Quai de la Rive Nord", "Quai de la Rive Sud", "Rue du Canal", "Rue des Docks", "Rue des Tanneurs", "Rue de la Gare", "Rue des Vignes", "Rue Victor-Hugo", "Rue du Stade", "Rue des Peintres", "Boulevard Sud"]
-const DEHORS := {"ouest": "Route de l’Ouest", "est": "Route de l’Est", "sud": "Route du Sud", "ceinture_o": "Autoroute", "ceinture_e": "Autoroute", "nord": "Route du Nord", "cote": "Route de la Côte", "aeroport": "Route de l’Aéroport", "aerogare1": "Accès Terminal 1", "aerogare2": "Accès Terminal 2", "phare": "Route du Phare", "col": "Route du Col", "sommet": "Route du Sommet", "corniche": "La Corniche"}
+const DEHORS := {"ouest": "Route de l’Ouest", "est": "Route de l’Est", "sud": "Route du Sud", "ceinture_o": "Autoroute", "ceinture_e": "Autoroute", "nord": "Route du Nord", "cote": "Route de la Côte", "aeroport": "Route de l’Aéroport", "aerogare1": "Accès Terminal 1", "aerogare2": "Accès Terminal 2", "golf": "Allée du Golf", "phare": "Route du Phare", "col": "Route du Col", "sommet": "Route du Sommet", "corniche": "La Corniche"}
 const EAU := Color("1b4a68")
 const RUE := Color("56667a")
 const AXE := Color("7c8ea3")          # les boulevards
@@ -32,6 +32,7 @@ static func batir(v: Ville) -> void:
 				var a := Vector2(L[maxi(0, i - 1)][0], L[maxi(0, i - 1)][2]); var b := Vector2(L[mini(L.size() - 1, i + 1)][0], L[mini(L.size() - 1, i + 1)][2]); var t := (b - a).normalized().orthogonal() * w; var o := Vector2(L[i][0], L[i][2])
 				if av.size(): q.call(av[0], av[1], o + t, o - t, k)
 				av = PackedVector2Array([o - t, o + t])
+	_golf(P, C)
 	# la ville : la chaussée partout, le fleuve, les ponts, les îlots
 	r.call(-Ville.HX - 16, Ville.OZ - 16, Ville.HX * 2 + 32, Ville.ZS - Ville.OZ + 32, RUE)
 	var rz := Ville.OZ + Ville.RIV * Ville.PZ; r.call(-Ville.HX - 60, rz + 9, Ville.HX * 2 + 120, Ville.PZ - 18, EAU); r.call(-Ville.HX - 60, rz + 9, Ville.HX * 2 + 120, 2.0, Color("9fb7c0")); r.call(-Ville.HX - 60, rz + Ville.PZ - 11, Ville.HX * 2 + 120, 2.0, Color("9fb7c0"))
@@ -51,14 +52,28 @@ static func batir(v: Ville) -> void:
 		var om := Vector2(1.5, 1.8); q.call(e[0] + om, e[1] + om, e[2] + om, e[3] + om, Color(0.05, 0.07, 0.10, 0.55)); q.call(e[0], e[1], e[2], e[3], c)
 		var m: Vector2 = (e[0] + e[2]) / 2.0; q.call(m + (e[0] - m) * 0.72, m + (e[1] - m) * 0.72, m + (e[2] - m) * 0.72, m + (e[3] - m) * 0.72, c.lightened(0.10))
 	for u in v.services:
-		if u.has("urgences"): continue
+		if u.has("urgences") or u.lieu == "golf": continue
 		var w: Array = {"police": [-4, -7, 46, 20], "hopital": [-4, -8, 60, 20], "caserne": [2.5, -6, 45, 19]}[u.lieu]; var co := Color({"police": "4a6fb8", "hopital": "3fa08a", "caserne": "b8483a"}[u.lieu]); var z: Vector3 = Services.centre(u.lieu); r.call(z.x + w[0] - w[2] / 2.0, z.z + w[1] - w[3] / 2.0, w[2], w[3], co); r.call(z.x + w[0] - w[2] * 0.36, z.z + w[1] - w[3] * 0.36, w[2] * 0.72, w[3] * 0.72, co.lightened(0.12))
 	for n in som:
 		var L: Array = som[n]; var s := Vector2.ZERO; for p in L: s += p
 		s /= L.size(); var m: Vector2 = L[0]; for p in L: if p.distance_to(s) < m.distance_to(s): m = p
 		quartiers.append([n, m])
-	quartiers.append(["Aéroport", Vector2(4100, 600)])
+	quartiers.append(["Aéroport", Vector2(4100, 600)]); quartiers.append(["Golf de Montrevel", Vector2(-20, -880)])
 	var A := []; A.resize(Mesh.ARRAY_MAX); A[Mesh.ARRAY_VERTEX] = P; A[Mesh.ARRAY_COLOR] = C; fond = ArrayMesh.new(); fond.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A)
+static func _golf(P: PackedVector2Array, C: PackedColorArray) -> void:   # allées, greens, étangs, clubhouse
+	Golf.charger(); var G := Golf.D; var ruban := func(L: Array, w: float, k: Color) -> void:
+		for i in L.size() - 1:
+			var a := Vector2(L[i][0], L[i][1]); var b := Vector2(L[i + 1][0], L[i + 1][1]); var t := (b - a).normalized().orthogonal() * w
+			for x in [a - t, a + t, b + t, a - t, b + t, b - t]: P.append(x); C.append(k)
+	for c in G.chemins: ruban.call(c, 1.5, Color("7f8a80"))
+	for h in G.trous:
+		var L: Array = h.l; if int(h.par) > 3: ruban.call(L, float(h.w), Color("3f8f4c")); for q in L.slice(1): _disque(P, C, Vector2(q[0], q[1]), float(h.w), Color("3f8f4c"))
+		else: _disque(P, C, Vector2(h.g[0], h.g[1]), 17.0, Color("3f8f4c"))
+		_disque(P, C, Vector2(h.g[0], h.g[1]), 11.0, Color("8fd070")); for b in h.b: _disque(P, C, Vector2(b[0], b[1]), float(b[2]), Color("d8c48a"))
+	for l in G.lacs:
+		for i in 20: P.append(Vector2(l.c[0], l.c[1])); for k in 2: var a := (i + k) * TAU / 20; P.append(Vector2(l.c[0], l.c[1]) + Vector2(cos(a) * l.r[0], sin(a) * l.r[1]).rotated(l.a))
+		for i in 60: C.append(EAU)
+	var o := Golf.centre(); for q in [[G.park[0], G.park[1], G.park[2] - G.park[0], G.park[3] - G.park[1], RUE], [o.x - 32, o.z - 11, 64, 22, Color("c89a4e")], [o.x - 26, o.z - 7, 52, 14, Color("dbb26a")]]: for u in [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]: P.append(Vector2(q[0] + u[0] * q[2], q[1] + u[1] * q[3])); C.append(q[4])
 static func _disque(P: PackedVector2Array, C: PackedColorArray, o: Vector2, r: float, k: Color) -> void:
 	for i in 7: P.append(o); P.append(o + Vector2.from_angle(i * TAU / 7) * r); P.append(o + Vector2.from_angle((i + 1) * TAU / 7) * r); for j in 3: C.append(k)
 static func dessiner(c: CanvasItem) -> void:   # en mètres : celui qui dessine règle sa place et son échelle

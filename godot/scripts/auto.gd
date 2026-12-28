@@ -7,13 +7,14 @@ const CAT := {
 	"208": ["Peugeot 208", 17500, 208, 8.3, 0.92, 1, 9, 0], "206": ["Peugeot 206 Rallye", 24000, 212, 6.6, 1.04, 1, 2, 0], "model3": ["Tesla Model 3", 38000, 225, 5.3, 0.95, 2, 4, 1], "evoque": ["Range Rover Evoque", 41000, 217, 7.6, 0.90, 2, 3, 1], "gta": ["Alpine GTA Turbo", 48000, 250, 6.3, 0.98, 2, 1, 1],
 	"e30": ["BMW M3 E30", 64000, 241, 6.5, 1.02, 2, 1, 1], "classeg": ["Mercedes Classe G", 92000, 210, 5.8, 0.82, 3, 2, 1], "a110": ["Alpine A110 Berlinette", 98000, 215, 6.4, 1.04, 2, 0.6, 1], "mustang": ["Ford Mustang GT500", 105000, 290, 3.6, 0.95, 3, 1, 1], "911": ["Porsche 911 S", 125000, 230, 6.0, 1.05, 3, 0.8, 1],
 	"r34": ["Nissan Skyline GT-R", 150000, 268, 4.7, 1.10, 3, 0.4, 1], "gtr": ["Nissan GT-R", 118000, 315, 2.9, 1.14, 3, 0.6, 1], "720s": ["McLaren 720S", 270000, 341, 2.9, 1.18, 4, 0.25, 1], "aventador": ["Lamborghini Aventador SV", 430000, 350, 2.8, 1.16, 4, 0.22, 1], "one": ["Koenigsegg One:1", 2800000, 440, 2.6, 1.25, 4, 0.05, 1],
-	"police": ["Voiture de police", 30000, 238, 6.2, 1.02, 9, 0, 0], "taxi": ["Taxi", 9000, 190, 9.5, 0.86, 1, 0, 0], "ambulance": ["Ambulance", 22000, 165, 11.0, 0.78, 2, 0, 0], "pompier": ["Camion de pompiers", 38000, 128, 19.0, 0.72, 2, 0, 0], "fourgon": ["Fourgon blindé", 60000, 120, 22.0, 0.70, 9, 0, 0],
+	"police": ["Voiture de police", 30000, 238, 6.2, 1.02, 9, 0, 0], "taxi": ["Taxi", 9000, 190, 9.5, 0.86, 1, 0, 0], "ambulance": ["Ambulance", 22000, 165, 11.0, 0.78, 2, 0, 0], "pompier": ["Camion de pompiers", 38000, 128, 19.0, 0.72, 2, 0, 0], "voiturette": ["Voiturette de golf", 4800, 38, 14.0, 0.92, 0, 0, 0], "fourgon": ["Fourgon blindé", 60000, 120, 22.0, 0.70, 9, 0, 0],
 	"scooter": ["Vespa ancienne", 1900, 92, 17.0, 0.82, 0, 4, 0], "cafe": ["Café Racer 750", 7200, 176, 5.6, 0.94, 0, 1.6, 0], "cross": ["KTM 450 Enduro", 8900, 148, 5.0, 0.96, 0, 1.6, 0], "naked": ["Yamaha MT-09", 9800, 220, 3.4, 1.02, 1, 1.8, 0],
 	"custom": ["Harley Knucklehead", 24000, 165, 7.2, 0.84, 1, 0.7, 1], "sport": ["Ducati Panigale V4", 29000, 305, 2.9, 1.10, 2, 0.5, 1]}
 ## les motos : où l'on s'assoit, où sont les mains (à gauche ; l'écart de la droite) et les pieds, et combien le buste penche
 const POSTE := {"scooter": {"selle": Vector3(0, 0.80, -0.26), "guidon": Vector3(0.27, 0.93, 0.21), "pied": Vector3(0.12, 0.33, 0.12), "dos": 0.04}, "cafe": {"selle": Vector3(0, 0.84, -0.34), "guidon": Vector3(0.33, 1.12, 0.31), "pied": Vector3(0.21, 0.36, -0.16), "dos": 0.30},
 	"naked": {"selle": Vector3(0, 0.84, -0.27), "guidon": Vector3(0.31, 1.11, 0.29), "pied": Vector3(0.18, 0.40, -0.28), "dos": 0.26}, "cross": {"selle": Vector3(0, 0.98, -0.22), "guidon": Vector3(0.36, 1.18, 0.14), "pied": Vector3(0.20, 0.40, -0.16), "dos": 0.10, "dx": 0.02},
 	"custom": {"selle": Vector3(0.04, 0.82, -0.27), "guidon": Vector3(0.41, 1.01, 0.20), "pied": Vector3(0.24, 0.30, 0.22), "dos": 0.0, "dx": 0.05}, "sport": {"selle": Vector3(0, 0.80, -0.26), "guidon": Vector3(0.30, 0.91, 0.42), "pied": Vector3(0.16, 0.47, -0.32), "dos": 0.62}}
+const SIEGE := {"selle": Vector3(0.27, 0.74, -0.22), "guidon": Vector3(0.15, 0.94, 0.38), "pied": Vector3(0.11, 0.34, 0.42), "dos": 0.02, "dx": 0.27, "px": 0.27}   # la voiturette : ouverte, on voit celui qui conduit
 const TEINTES := ["d8d8d6", "1a1b1e", "8b8f94", "3c4046", "7d1414", "14315e", "20456b", "3f4a3a", "a89c84", "5b1f28", "c9c4b6", "0f3b32", "b5541c", "c79a1c"]
 const SECOURS := ["police", "ambulance", "pompier"]
 const LIVREE := ["police", "taxi", "ambulance", "pompier", "fourgon", "206", "a110"]   # celles-là gardent leurs couleurs
@@ -117,15 +118,16 @@ func tuner(q: Dictionary, c = null) -> void:
 	if tun or extra: Tuning.poser(self)
 func coucher() -> void: _pench = Vector2(1.15, 0.0); _assiette(0.02)
 func est_moto() -> bool: return POSTE.has(modele)
+func ouverte() -> bool: return est_moto() or modele == "voiturette"
 ## force de la voiture telle qu'elle est, pour semer la police
 func force() -> float: return clampf(puissance(modele) * kv * ka * (1.0 + 0.05 * prep), 0.03, 1.4)
 ## quelqu'un s'assoit sur la moto (ou en descend : "")
 func piloter(m: String, code := "") -> void:
-	if not est_moto(): return
+	if not ouverte(): return
 	if pilote: pilote.queue_free(); pilote = null
 	if m == "": return
 	pilote = Perso.new(m); pilote.femme = "Female" in m; caisse.add_child(pilote); pilote.equiper(null); if code: Tenues.teindre(pilote, m, code)
-	pilote.casque(coul)
+	if est_moto(): pilote.casque(coul)
 var passager: Perso
 func derriere(m: String, code := "") -> void:   # un ami monte à l'arrière
 	if passager: passager.queue_free(); passager = null
@@ -137,7 +139,7 @@ func _process(dt: float) -> void:
 		var P: Dictionary = POSTE[modele].duplicate(); P.selle += Vector3(0, 0.07, -0.34); P.guidon = Vector3(0.17, P.selle.y + 0.16, P.selle.z + 0.40); P.pied += Vector3(0.03, 0.02, -0.16); P.dos = 0.10; passager.conduire(P, maxf(2.0, vit.length()), 0.0, dt)
 	if pilote and is_visible_in_tree():
 		var v := get_viewport().get_camera_3d(); if v and v.global_position.distance_squared_to(global_position) > 9000.0: pilote.visible = false; return
-		pilote.visible = true; pilote.conduire(POSTE[modele], vit.length(), braq, dt)
+		pilote.visible = true; pilote.conduire(POSTE.get(modele, SIEGE), vit.length(), braq, dt)
 	if pousse or not _fl.is_empty(): _flammes()
 func _flammes() -> void:
 	if _fl.is_empty():
@@ -176,7 +178,7 @@ func grands_phares(o: bool) -> void:   # une vraie lampe, seulement pour la voit
 func conduire(dt: float) -> void:
 	var f := Vector2(sin(cap), cos(cap)); var r := Vector2(f.y, -f.x); var vf := vit.dot(f); var vl := vit.dot(r); var C: Array = CAT[modele]; var vm := vmax(modele) * (0.55 + 0.45 * etat) * (1.0 + 0.06 * prep) * kv * (1.0 - 0.17 * creves()); var ac := accel(modele) * (0.5 + 0.5 * etat) * (1.0 + 0.08 * prep) * ka
 	pousse = pousse and nmax > 0.0 and nos > 0.0 and gaz > 0.0; nos = maxf(0.0, nos - dt / (1.6 + 1.1 * nmax)) if pousse else minf(1.0, nos + dt / 28.0); if pousse: vm *= 1.10 + 0.04 * nmax; ac *= 1.35 + 0.20 * nmax
-	var mou := 1.0; if not Dehors.dedans(position.x, position.z): var q := Dehors.route(position.x, position.z, 6.0); mou = 1.0 if q or Aeroport.dans(position.x, position.z) else (0.72 if modele in ["duster", "classeg", "evoque"] or haut > 0 else (0.86 if modele == "cross" else 0.5))
+	var mou := 1.0; if not Dehors.dedans(position.x, position.z): var q := Dehors.route(position.x, position.z, 6.0); mou = 1.0 if q or Aeroport.dans(position.x, position.z) else (0.72 if modele in ["duster", "classeg", "evoque"] or haut > 0 else (0.86 if modele in ["cross", "voiturette"] else 0.5))
 	essence = maxf(0, essence - vit.length() * dt / 45000.0 * (1.0 + gaz)); if etat <= 0.02 or essence <= 0: gaz = 0
 	var a := gaz * ac * (1.0 - pow(clampf(vf / vm, 0, 1), 1.7)) * (0.55 + 0.45 * mou)
 	if frein > 0: a = -frein * 13.0 * kf if vf > 0.6 else (-frein * ac * 0.55 if vf > -7.0 else 0.0)

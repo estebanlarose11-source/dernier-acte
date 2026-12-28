@@ -143,7 +143,7 @@ func _auto(e: Dictionary, dt: float) -> void:
 func _habiller(e: Dictionary, a: Auto) -> void:
 	var ami_: Dictionary = A.get(e.i, {}); if ami_ and e.get("a_lui", false) and not e.has("tune"):
 		var P: Array = ami_.get("parc", []); var i := int(ami_.get("auto_i", -1)); if i >= 0 and i < P.size() and P[i].m == a.modele: e.tune = true; a.prep = P[i].prep; a.tuner(P[i].tun, P[i].c)
-	if not a.est_moto(): return
+	if not a.ouverte(): return
 	var q := ""; var c := ""
 	if ami_ and ami_.auto == e.id: var T: Array = ami_.tenue if ami_.tenue else ["Male_Adult_05", ""]; q = T[0]; c = T[1]
 	elif not e.garee and e.v.length() > 0.5: q = Vie.PILOTES[int(e.id) % Vie.PILOTES.size()]
@@ -257,12 +257,16 @@ func recu(i: int, n: String, a: Array) -> void:
 		"circ": if not _a_moi(int(a[0])): var c: Dictionary = a[2]; c.a = _auto_recue(int(a[0]), a[1]); if c.a: vie.circ.append(c)
 		"laissee": if not _a_moi(int(a[0])): var z := _auto_recue(int(a[0]), a[1]); if z: jv.laissees.append(z)
 		"depart": jv.montee.invite(str(a[0]), nom(i))
+		"golf":
+			var t := clampi(int(a[0]), 0, Golf.n_trous() - 1); var c := clampi(int(a[1]), 0, 30); jv.dire("%s joue au golf, trou %d" % [nom(i), t + 1] if c == 0 else "%s, trou %d : %s (%d)" % [nom(i), t + 1, Parcours.nom_score(c, Golf.par(t)), c], "aide" if c == 0 else "or")
 		"montee": if Montee.E.has(str(a[0])): jv.dire("%s : %s à « %s »" % [nom(i), Montee.chrono(clampf(float(a[1]), 1.0, 3599.0)), Montee.E[str(a[0])].n], "or")
 		"repere": if a[0] is Vector3 and a[0].is_finite(): jv.guide.aller(a[0], str(a[1]).left(60)); jv.dire("%s te montre un endroit : %s" % [nom(i), str(a[1]).left(60)], "or")
 		"main", "don", "mur": jv.complice.recu(i, n, a)
 		"clan_hs": jv.gangs._hs[str(a[0])] = true
 		"poing": for q in vie.gens: if q.id == int(a[0]) and A.has(i): jv.bagarre.encaisser(q, clampf(float(a[1]), 0, 200)); break
-		"place": var k := int(a[0]); vie.parties[k] = true; if vie.garees.has(k): var g = vie.garees[k]; vie.garees.erase(k); if is_instance_valid(g) and g != jv.auto and not g.volee: g.queue_free()
+		"place":
+			var k := int(a[0]); vie.parties[k] = true; if jv.ville.places[k].size() > 5: Membres.G().partis[str(jv.ville.places[k][5])] = int(jv.V.jour) + Membres.VOITURE
+			if vie.garees.has(k): var g = vie.garees[k]; vie.garees.erase(k); if is_instance_valid(g) and g != jv.auto and not g.volee: g.queue_free()
 		"tir": _tir(i, a)
 		"perce": if a[1] is Vector3: _perce(i, int(a[0]), a[1], clampf(float(a[2]), 0, 400))
 		"touche": _touche(i, int(a[0]), clampf(float(a[1]), 0, 400))
@@ -276,7 +280,7 @@ func recu(i: int, n: String, a: Array) -> void:
 				"porte": f.get_or_add("portes", []).append(clampi(int(a[2]), 0, 9))
 				"hs": f.hs = true
 				"silence": f.reveil = false
-			if dans() == int(a[0]): jv.bureaux.recu(str(a[1]), int(a[2]))
+			if dans() == int(a[0]): (jv.membres if jv.piece is Clubhouse else jv.bureaux).recu(str(a[1]), int(a[2]))
 		"reveil": _fiche_maison(int(a[0])).reveil = true; if jv.piece is Maison and dans() == int(a[0]) and not jv.reveil: jv.reveiller()
 		"fourgon": jv.fourgon.demande(i, str(a[0]), a[1])
 		"fourgon_a_toi": jv.fourgon.prendre_main(a[0])

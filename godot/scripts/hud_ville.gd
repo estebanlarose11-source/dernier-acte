@@ -65,11 +65,11 @@ func _draw() -> void:
 	if V.prison: _prison(W, H)
 	elif jv.piece == null: _arme(W, H); _mire(W, H)
 	if jv.piece is Maison:
-		if not (jv.piece is Locaux and jv.bureaux.ouvert): _tx(T2, W / 2, 62, "Bruit", 20, Hud.IVOIRE, 1); _barre(W / 2 - 150, 74, 300, 9, jv.bruit / 60.0, Hud.ROUGE if jv.bruit > 42 else Hud.OR)
+		if not (jv.piece is Locaux and jv.bureaux.ouvert or jv.piece is Clubhouse and jv.membres.ouvert): _tx(T2, W / 2, 62, "Bruit", 20, Hud.IVOIRE, 1); _barre(W / 2 - 150, 74, 300, 9, jv.bruit / 60.0, Hud.ROUGE if jv.bruit > 42 else Hud.OR)
 		if jv.alerte > 0: _tx(T1, W / 2, 142, "%d s" % ceili(jv.alerte), 50, Hud.ROUGE.lightened(0.2), 1); _tx(T3, W / 2, 168, "avant l’appel à la police" if jv.reveil else "avant l’alarme", 20, Hud.IVOIRE, 1)
 		elif jv.alerte == -2.0: _tx(T1, W / 2, 142, "La police est en route : sors", 42, Hud.ROUGE.lightened(0.2), 1)
-	if jv.piece is Locaux and jv.etat == "pied":
-		var U := jv.bureaux; if not jv.reveil and (U.soupcon > 0.02 or U.regard > 0.1): _tx(T2, W / 2, 112, "On te regarde" if U.regard > 0.1 else "Méfiance", 20, Hud.ROUGE.lightened(0.35) if U.regard > 0.1 else Hud.IVOIRE, 1); _barre(W / 2 - 110, 122, 220, 7, U.soupcon, Hud.ROUGE if U.soupcon > 0.6 else Hud.OR)
+	if (jv.piece is Locaux or jv.piece is Clubhouse) and jv.etat == "pied":
+		var U: Bureaux = jv.membres if jv.piece is Clubhouse else jv.bureaux; if not jv.reveil and (U.soupcon > 0.02 or U.regard > 0.1): _tx(T2, W / 2, 112, "On te regarde" if U.regard > 0.1 else "Méfiance", 20, Hud.ROUGE.lightened(0.35) if U.regard > 0.1 else Hud.IVOIRE, 1); _barre(W / 2 - 110, 122, 220, 7, U.soupcon, Hud.ROUGE if U.soupcon > 0.6 else Hud.OR)
 		if U.prise > 0.1: _tx(T1, W / 2, H * 0.36, "Le gardien t’attrape", 44, Hud.ROUGE.lightened(0.2), 1); _barre(W / 2 - 170, H * 0.36 + 18, 340, 9, U.prise / Bureaux.PRISE, Hud.ROUGE)
 	if jv.piece is Magasin and jv.etat == "pied" and jv.sorties.mode == "":
 		var U := jv.sorties; if U.soupcon > 0.02 or U.regard > 0.15: _tx(T2, W / 2, 54, "On te regarde" if U.regard > 0.15 else "Méfiance", 20, Hud.ROUGE.lightened(0.35) if U.regard > 0.15 else Hud.IVOIRE, 1); _barre(W / 2 - 110, 64, 220, 7, U.soupcon, Hud.ROUGE if U.soupcon > 0.6 else Hud.OR)

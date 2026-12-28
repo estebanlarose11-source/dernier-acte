@@ -1,7 +1,7 @@
 extends Node
 ## Le quartier test joué tout seul : --essaiville (contrôles, sans image) ou --jeuville=rue,volant,… --sortie=dossier (captures).
 var main: Node
-const INT := ["ae_tout4", "ae_tout3", "ae_tout", "ae_tout2", "se_tout", "se_tout2", "se_feu2", "fo_tout", "nu_tout", "cas_neuf", "int_tout", "mont_tout", "mont_tout2", "cas_tout", "cas_tout2", "rixe", "courmuscu", "table", "couloir", "villa", "maison", "appart", "club", "techno", "velvet", "docks", "epaves", "vip", "descente", "danser", "bar", "cellule", "cour", "nef", "vente", "chezmoi", "stock", "repas", "coupe", "banc", "sac", "bureau", "bureaujour", "plateau", "relais", "acces", "zinc", "billard", "flech", "vol", "soin", "chemist", "geole", "geolenuit", "geolemur", "geolehaut"]
+const INT := ["go_tout", "go_tout2", "ae_tout4", "ae_tout3", "ae_tout", "ae_tout2", "se_tout", "se_tout2", "se_feu2", "fo_tout", "nu_tout", "cas_neuf", "int_tout", "mont_tout", "mont_tout2", "cas_tout", "cas_tout2", "rixe", "courmuscu", "table", "couloir", "villa", "maison", "appart", "club", "techno", "velvet", "docks", "epaves", "vip", "descente", "danser", "bar", "cellule", "cour", "nef", "vente", "chezmoi", "stock", "repas", "coupe", "banc", "sac", "bureau", "bureaujour", "plateau", "relais", "acces", "zinc", "billard", "flech", "vol", "soin", "chemist", "geole", "geolenuit", "geolemur", "geolehaut"]
 var jv: JeuVille
 var bon := 0
 var rate := 0
@@ -81,7 +81,7 @@ func _ready() -> void:
 	else: await _essai()
 	get_tree().quit(1 if rate else 0)
 func _essai() -> void:
-	for q in [["rue", _marche], ["secours", _essai_secours], ["aeroport", _essai_aeroport], ["montagne", _essai_montagne], ["montees", _essai_montees], ["carte", _essai_carte], ["perso", _essai_perso], ["conso", _essai_conso], ["usine", _essai_usine], ["quartiers", _essai_quartiers], ["histoire", _essai_histoire], ["police", _police], ["prison", _prison], ["taule", _taule], ["combat", _combat], ["vols", _vols], ["debut", _debut], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["interieurs", _essai_interieurs], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans], ["motos", _motos], ["garages", _garages], ["casino", _essai_casino], ["nuits", _essai_nuits], ["fosse", _essai_fosse], ["dessous", _dessous]]:
+	for q in [["rue", _marche], ["secours", _essai_secours], ["aeroport", _essai_aeroport], ["montagne", _essai_montagne], ["montees", _essai_montees], ["golf", _essai_golf], ["carte", _essai_carte], ["perso", _essai_perso], ["conso", _essai_conso], ["usine", _essai_usine], ["quartiers", _essai_quartiers], ["histoire", _essai_histoire], ["police", _police], ["prison", _prison], ["taule", _taule], ["combat", _combat], ["vols", _vols], ["debut", _debut], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["interieurs", _essai_interieurs], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans], ["motos", _motos], ["garages", _garages], ["casino", _essai_casino], ["nuits", _essai_nuits], ["fosse", _essai_fosse], ["dessous", _dessous]]:
 		if part in ["", q[0]]: seed(5); await neuf({"ou": "planque", "V": {"heure": 15.0}}); await q[1].call()
 	print("BILAN ville : %d bons, %d ratés" % [bon, rate])
 func _essai_casino() -> void:
@@ -390,6 +390,28 @@ func _vue_aero(z: String) -> void:
 		"ae_tel":
 			if jv.auto: jv.auto.vit = Vector2.ZERO; jv.auto.gaz = 0.0
 			jv.ouvrir("telephone", "nadia"); await att(0.3)
+func _vue_golf(z: String) -> void:
+	if jv.menu.id: jv.fermer()
+	jv.vie.dens = 0.0; jv.vie.calmer(); var nuit: bool = z in ["go_salon", "go_suite", "go_coffres", "go_park", "go_cles"]; jv.V.heure = 23.4 if nuit else 9.6 if z != "go_putt" else 18.6; jv.ville.regler_heure(jv.V.heure); Campagne.C.argent = 26000.0; var P := jv.parcours; for k in ["golf_n", "golf_j", "golf_jeu"]: jv.V.vu[k] = 1
+	var bat: Dictionary = jv.ville.lieux.golf; jv.hud.affiche = true; jv.hud.carton.t = 0.0
+	if jv.piece and z != "go_coffres" and z != "go_suite" and z != "go_cles": jv.sortir(); await att(0.3)
+	match z:
+		"go_tee", "go_swing", "go_vol", "go_putt":
+			if not P.en_cours(): jv.poser(Golf.depart(0) + Vector3(2, 0, 0), 0.0); await att(0.6); P.commencer(0, 500.0)
+			await att(0.3)
+			if z == "go_swing": P.force = 0.9; P.x = 0.9; P.etat = "elan"; await att(0.05); jv.j.lev = -0.95; P.etat = "vise"; await att(0.1); P.etat = ""; jv.j.lev = -0.92; await att(0.1); var u := Vector3(sin(P.a), 0, cos(P.a)); var o := P.b + Vector3(u.z, 0, -u.x) * -3.4 + Vector3(0, 1.5, 0) + u * 1.2; jv.camA.global_position = o; jv.camA.look_at(jv.j.position + Vector3(0, 1.15, 0)); jv.camA.fov = 50
+			if z == "go_vol": P.etat = "vise"; P.force = 0.93; P.ecart = 0.0; P._partir(); P.etat = "vol"; await att(1.6)
+			if z == "go_putt": P._au_trou(0); P.b = Golf.trou(0) + Vector3(5.5, 0, 2.5); P.b.y = Dehors.terrain(P.b.x, P.b.z) + Parcours.R; P.coups = 2; P._viser(); P.cliquer(); await att(0.6)
+		"go_club": P.finir(false); jv.poser(Golf.porte() + Vector3(-9, 0, -20), 0.35); await att(0.5)
+		"go_voit": P.finir(false); var a := Auto.new("voiturette"); jv.add_child(a); a.volee = true; jv.laissees.append(a); var c := Golf.depart(0) + Vector3(-22, 0, 14); a.poser(c, -1.2); jv.monter(a); a.gaz = 0.8; await att(1.0)
+		"go_accueil": jv.entrer_maison(bat); await att(0.3); jv.j.poser(jv.piece.o + Vector3(-2.6, 0, 9.6), PI + 0.55); await att(0.8)
+		"go_bar": jv.entrer_maison(bat); await att(0.3); jv.j.poser(jv.piece.o + Vector3(1.4, 0, -1.0), PI - 0.95); await att(0.8)
+		"go_salon": jv.entrer_maison(bat); await att(0.3); var q: Dictionary = jv.membres.gens[0]; jv.j.poser(jv.piece.o + Vector3(3.2, 0, -10.4), 0.0); jv.j.bas = true; q.hs = false; jv.membres._etapes = [[0.0, Vector3(-3.0, 0, -2.4), Vector3(-2.9, 0, -2.4), 0.1]]; q.p = Vector3(-3.0, 0, -2.4); jv.j.lacet = -0.65; await att(0.3)
+		"go_suite": jv.j.bas = false; jv.reveil = false; jv.alerte = -1.0; jv.j.poser(jv.piece.o + Vector3(-28.2, 0, -5.6), PI + 0.75); await att(0.4)
+		"go_cles": jv.j.poser(jv.piece.o + Vector3(-9.5, 0, 6.6), -PI / 2); await att(0.3)
+		"go_coffres": jv.reveil = false; jv.alerte = -1.0; Membres.G().clef = jv.membres.nuit_n(); jv.piece.ouvrir_coffres(true); jv.j.poser(jv.piece.o + Vector3(24.4, 0, -8.6), PI - 0.75); await att(0.4)
+		"go_park": Membres.G().cles = jv.membres.nuit_n(); var q: Array = jv.ville.places.filter(func(x): return x.size() > 5)[1]; jv.poser(Vector3(q[0] + 2.6, 0, q[1] + 3.4), PI + 0.55); jv.vie.t = 0.0; await att(0.8)
+		"go_carte": jv.ouvrir("carte"); await att(0.2); for q in jv.menu.find_children("*", "GrandeCarte", true, false): q.c = Vector2(-20, -850); q.z = 0.9; q._vz = 0.9
 func _vue_mont(z: String) -> void:
 	if jv.menu.id: jv.fermer()
 	jv.vie.dens = 0.0; jv.vie.calmer(); jv.V.heure = {"mont_nuit": 22.5, "mont_neige": 10.5}.get(z, 17.4); jv.ville.regler_heure(jv.V.heure); Campagne.C.argent = 26000.0; var S: Array = Dehors.D.plats.belvedere; var N: Array = Dehors.D.plats.sommet
@@ -403,6 +425,65 @@ func _vue_mont(z: String) -> void:
 		"mont_carte": jv.ouvrir("carte"); await att(0.2); for q in jv.menu.find_children("*", "GrandeCarte", true, false): q.c = Vector2(-250, -1700); q.z = 0.62; q._vz = 0.62
 		"mont_bel", "mont_nuit": jv.poser(Vector3(S[0] - 1.5, 0, S[2] + 12.5), 0.0); await att(0.3)
 		"mont_refuge": jv.poser(Vector3(N[0] - 4, 0, N[2] + 14), PI - 0.25); await att(0.3)
+## jouer un trou comme quelqu'un de correct : le bon club, la bonne force, une petite erreur
+func _un_trou(P: Parcours, i: int) -> int:
+	var k := 0
+	while P.etat != "fini" and k < 60 * 400:
+		if P.etat == "vise":
+			var b := P.besoin(); if P.club != Parcours.PUTTER and b > 1.0 and P.club > 1: P.roue(-1); continue
+			if P.club == Parcours.PUTTER: var p := Golf.pente((P.b.x + Golf.trou(i).x) / 2, (P.b.z + Golf.trou(i).z) / 2); var u := Vector2(sin(P.a), cos(P.a)); P.a -= p.dot(Vector2(u.y, -u.x)) * 9.8 * 0.55 / Parcours.FREIN[Golf.GREEN] * 0.8
+			P.force = clampf((minf(b, 1.0) if P.club == Parcours.PUTTER else minf(b * 0.94, 1.0)) * randf_range(0.97, 1.03), 0.04, 1.0); P.ecart = randf_range(-0.05, 0.05); P._frapper()
+		await get_tree().process_frame; k += 1
+	return P.coups
+func _essai_golf() -> void:
+	jv.vie.dens = 0.0; jv.vie.calmer(); Campagne.C.argent = 60000.0; Campagne.C.niv.sac = 3; var P := jv.parcours; var g := Membres.G()
+	# le terrain
+	var pire := 0.0; for i in Golf.n_trous(): var t := Golf.trou(i); pire = maxf(pire, Golf.pente(t.x, t.z).length()); if Golf.sorte(t.x, t.z) != Golf.GREEN or Golf.sorte(Golf.depart(i).x, Golf.depart(i).z) != Golf.DEPART: v(false, "le trou %d est mal posé" % i)
+	v(Golf.n_trous() == 9 and pire < 0.08, "neuf trous, greens presque plats (%.1f %%)" % (pire * 100))
+	# une partie
+	jv.V.heure = 10.0; jv.ville.regler_heure(10.0); jv.poser(Golf.depart(0) + Vector3(2, 0, 1), 0.0); await att(1.2); v(P._attente.size() == 6, "des golfeurs jouent le jour"); v(await faire("golf_0") and jv.menu.id == "golf" and jv.menu._touches.size() == 4, "au départ : seul ou contre Édouard"); var a0: float = Campagne.C.argent + jv.V.propre
+	jv.menu._touches[1].pressed.emit(); await att(0.2); v(P.en_cours() and P.mise == 500 and absf(a0 - Campagne.C.argent - jv.V.propre - 560) < 2, "la partie et la mise payées")
+	P.cliquer(); await att(0.6); v(P.etat == "elan" and P.x > 0.4, "l’élan monte (%.2f)" % P.x); P.cliquer(); var f0 := P.force; for k in 200: await get_tree().process_frame; if P.x <= 0.01: break
+	P.cliquer(); v(absf(P.ecart) < 0.06 and P.etat == "frappe", "trois clics, dans le blanc"); await fin(func(): return P.etat == "vise" and P.coups > 0, 60 * 40); var d0 := Parcours.plat(P.b).distance_to(Parcours.plat(Golf.depart(0))); v(d0 > Parcours.CLUBS[0][1] * f0 * 0.75 and d0 < Parcours.CLUBS[0][1] * f0 * 1.45, "un coup de %d m à %d %% de force, avec la roule" % [d0, f0 * 100])
+	var L := []
+	for i in 9:
+		if i > 0:
+			var ok := await faire("golf_suite"); await att(0.2)
+			if not ok: v(false, "aller au trou %d" % (i + 1)); break
+		L.append(await _un_trou(P, i) - Golf.par(i))
+	print("        scores : ", L); var s := 0; for q in L: s += q
+	v(L.size() == 9 and s < 16 and L.all(func(q): return q <= 5), "neuf trous joués, %+d" % s); v(P.marque.size() == 9 and P.marque[-1][2] > 0, "Édouard joue aussi"); v(await faire("golf_suite") and not P.en_cours() and jv.j.collision_mask == 17 and not jv.j.cloue and Parcours.V().record > 0, "la carte est rendue, record %d" % int(Parcours.V().record))
+	# l'eau
+	P.commencer(1); await att(0.2); var lac: Dictionary = Golf.D.lacs[0]; P.b = Vector3(lac.c[0], 30, lac.c[1]); P.av = Golf.depart(1); P.vb = Vector3(0, -2, 0); P.vole = true; P.etat = "vol"; P.coups = 1; await fin(func(): return P.etat == "vise", 600); v(P.coups == 2 and P.b.distance_to(Golf.depart(1)) < 1.0, "dans l’étang : un coup de pénalité, on rejoue"); P.quitter()
+	# le jour, au clubhouse
+	jv.poser(Golf.porte() + Vector3(0, 0, -1), 0.0); await att(0.3); v(await faire("golf"), "entrer le jour"); await att(0.4); var M = jv.piece; v(M is Clubhouse and jv.membres.gens.size() >= 10 and jv.dormeurs.is_empty(), "%d personnes au clubhouse" % jv.membres.gens.size())
+	var dehors_ := 0; for b in M.butins: if absf(b.p.x) > M.W / 2 or absf(b.p.z) > M.P / 2: dehors_ += 1
+	var som := 0.0; for b in M.butins: som += b.cash; for k in b.obj: som += Campagne.OBJ[k].v * b.obj[k]
+	v(dehors_ == 0 and M.butins.size() > 80 and som > 150000, "%d choses à voler, %s" % [M.butins.size(), Campagne.eur(som)]); var H := {}; for b in M.butins: H[hash(b.p)] = 1
+	var vus := {}; 
+	for b in M.butins:
+		if vus.has(b.p): print("        même place : ", b.n, b.p)
+		vus[b.p] = 1
+	v(H.size() == M.butins.size(), "chacune à sa place")
+	# chaque endroit est atteignable à pied
+	var perdu := []; M.ouvrir_coffres(true); for b in M.butins: var c: PackedVector2Array = M.chemin(Vector3(0, 0, 10), b.p); if c.is_empty() or c[-1].distance_to(Vector2(b.p.x, b.p.z)) > 1.75: perdu.append("%s (%.1f %.1f)" % [b.n, b.p.x, b.p.z])
+	v(perdu.is_empty(), "on peut aller partout %s" % str(perdu)); for q in [["golf_accueil", Vector3(-6.4, 0, 6.6)], ["golf_bar", Vector3(4.6, 0, -4.4)], ["golf_boutique", Vector3(16.4, 0, 4.5)]]:
+		jv.j.poser(M.o + q[1], 0.0); await att(0.2); v(await faire(q[0]) and jv.menu._touches.size() >= 3, "parler : " + q[0]); jv.fermer(); await att(0.1)
+	jv.j.poser(M.o + Vector3(-9.8, 0, 6.6), 0.0); jv.piece.set_meta("vole", 0); await att(0.2); jv.sortir(); await att(0.4)
+	# la nuit
+	jv.V.heure = 23.5; jv.ville.regler_heure(23.5); g.coffres = -1; jv.poser(Golf.porte() + Vector3(0, 0, -1), 0.0); await att(0.3); v(await faire("golf"), "crocheter la porte"); await att(0.4); M = jv.piece; v(M is Clubhouse and M.fermes() and jv.dormeurs.size() >= 5 and jv.membres.gens.size() == 1, "%d membres dorment, un gardien" % jv.dormeurs.size())
+	var gd: Dictionary = jv.membres.gens[0]; var p0: Vector3 = gd.p; jv.j.poser(M.o + Vector3(21.7, 0, 10.4), 0.0); jv.j.bas = true; await att(9.0); v(gd.p.distance_to(p0) > 2.0, "il fait sa ronde"); print("        ", jv.act, jv.actions().map(func(z): return z.id), jv.reveil, jv.alerte, jv.membres.soupcon, gd.p, p0, jv.j.position - M.o, jv.etat); v(await faire("clef"), "la clé des coffres"); jv.j.poser(M.o + Vector3(-9.9, 0, 6.6), 0.0); jv.reveil = false; jv.alerte = -1.0; await att(0.1); v(await faire("cles"), "les clés des voitures")
+	gd.hs = true; jv.j.poser(M.o + Vector3(27.5, 0, 1.0), 0.0); await att(0.1); v(await faire("coffres") and not M.fermes(), "la salle des coffres s’ouvre"); jv.j.poser(M.o + Vector3(24.7, 0, -10.6), 0.0); await att(0.2); var n0 := jv.poids(); v(await faire("butin") and jv.poids() > n0, "un coffret vidé"); var pris: int = g.pris.size(); v(pris >= 1, "le jeu s’en souvient")
+	jv.sortir(); await att(0.4); v(jv.piece == null, "dehors avec le butin")
+	jv.poser(Golf.porte() + Vector3(0, 0, -1), 0.0); await att(0.2); if jv.vie.etoiles: jv.vie.calmer(); await att(0.1)
+	v(await faire("golf") and jv.piece is Clubhouse, "revenir la même nuit"); await att(0.3); v(jv.piece.butins.any(func(b): return b.get("pris", false)) and not jv.piece.fermes(), "ce qui est pris reste pris"); jv.sortir(); await att(0.4); jv.vie.calmer()
+	# repartir en voiture de luxe
+	var K: Array = range(jv.ville.places.size()).filter(func(i): return jv.ville.places[i].size() > 5); v(K.size() == 10, "%d voitures au golf" % K.size()); var q0: Array = jv.ville.places[K[1]]; jv.poser(Vector3(q0[0] + 2.0, 0, q0[1]), 0.0); jv.vie.t = 0.0; await att(1.5); v(jv.vie.garees.has(K[1]), "elles sont là")
+	if jv.vie.garees.has(K[1]):
+		var au: Auto = jv.vie.garees[K[1]]; v(au.modele == "aventador" and jv.duree_serrure(au) < 0.2, "avec les clés, elle s’ouvre d’un coup"); jv.monter(au); await att(0.3); v(jv.auto == au and Membres.partie(q0[5]), "au volant de la %s" % Auto.CAT[au.modele][0]); au.gaz = 1.0; await att(1.5); v(au.vit.length() > 5.0, "elle démarre"); au.gaz = 0.0; au.vit = Vector2.ZERO; jv._descendre(); await att(0.2)
+	jv.V.jour += 8; jv.V.heure = 23.0; jv.poser(Golf.porte() + Vector3(0, 0, -1), 0.0); await att(0.3); if await faire("golf"): await att(0.3); v(jv.piece is Clubhouse and jv.piece.fermes() and not Membres.partie(q0[5]) and not jv.piece.butins.any(func(b): return b.get("pris", false)), "huit jours après, tout est remplacé")
+	# les voiturettes
+	jv.sortir(); await att(0.3); var vt := Auto.new("voiturette"); jv.add_child(vt); var dp := Golf.depart(3); vt.poser(dp, 1.6); vt.volee = true; jv.laissees.append(vt); jv.monter(vt); vt.gaz = 1.0; await att(4.0); v(vt.vit.length() > 6.0 and vt.vit.length() < 14.0, "la voiturette roule dans l’herbe (%d km/h)" % (vt.vit.length() * 3.6)); jv._descendre()
 func _essai_montees() -> void: jv.vie.dens = 0.0; await _monter([["ouest", "golf"], ["sommet", "720s"]])
 func _monter(L: Array) -> void:
 	for q in L:
@@ -1359,6 +1440,11 @@ func _vue(n: String) -> void:
 				await _vue_aero(z); RenderingServer.render_loop_enabled = true; jv.hud.mini._fond.queue_redraw(); for q in jv.menu.find_children("*", "GrandeCarte", true, false): q.fond.queue_redraw(); pass
 				for i in 5: await RenderingServer.frame_post_draw; pass
 				get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dos, z]); print("CAPTURE ", z, " dessins ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " triangles ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)); RenderingServer.render_loop_enabled = false
+		"go_tout", "go_tout2":
+			for z in (["go_tee", "go_swing", "go_vol", "go_putt", "go_club", "go_voit", "go_park"] if n == "go_tout" else ["go_accueil", "go_bar", "go_salon", "go_suite", "go_cles", "go_coffres", "go_carte"]):
+				await _vue_golf(z); RenderingServer.render_loop_enabled = true; jv.hud.mini._fond.queue_redraw(); for q in jv.menu.find_children("*", "GrandeCarte", true, false): q.fond.queue_redraw(); pass
+				for i in 5: await RenderingServer.frame_post_draw; pass
+				get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dos, z]); print("CAPTURE ", z, " dessins ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)); RenderingServer.render_loop_enabled = false
 		"mont_tout", "mont_tout2":
 			for z in (["mont_carte", "mont_col", "mont_neige"] if n == "mont_tout" else ["mont_bel", "mont_nuit", "mont_refuge"]):
 				await _vue_mont(z); RenderingServer.render_loop_enabled = true; jv.hud.mini._fond.queue_redraw(); for q in jv.menu.find_children("*", "GrandeCarte", true, false): q.fond.queue_redraw(); pass

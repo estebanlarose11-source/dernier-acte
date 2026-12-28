@@ -17,7 +17,7 @@ static var _obj := {}          # objets de assets/meubles : [maillage, place]
 var _ecr := SurfaceTool.new()
 var _mecr: StandardMaterial3D
 
-static func creer(b0: Dictionary, n: float) -> Maison: return Locaux.new(b0, n) if b0.genre == "bureau" else Maison.new(b0, n)
+static func creer(b0: Dictionary, n: float) -> Maison: return Locaux.new(b0, n) if b0.genre == "bureau" else Clubhouse.new(b0, n) if b0.genre == "golf" else Maison.new(b0, n)
 
 func _bureau() -> void:   # appelé par Maison._init
 	k = bat.get("boite", "lormeau"); S = Acces.BOITES[k]; riche = S.riche; W = A * 2; P = B * 2; entree = Vector3(0, 0, B - 1.0); sortie = Vector3(0, 0, B - 0.1); alarme = true

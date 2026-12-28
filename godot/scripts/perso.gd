@@ -147,7 +147,7 @@ func _profil(a: float) -> void:
 	var up := ((sq.global_transform.affine_inverse() * global_transform).basis * Vector3.UP).normalized()
 	for q in [[i, a], [h, -a]]: var g := sq.get_bone_global_pose(q[0]).basis.get_rotation_quaternion(); var p := sq.get_bone_global_pose(sq.get_bone_parent(q[0])).basis.get_rotation_quaternion(); sq.set_bone_pose_rotation(q[0], (p.inverse() * Quaternion(up, q[1]) * g).normalized())
 const POING := 1.45
-const GESTES := ["fume", "sniffe", "boit", "avale", "salue", "levemains", "serre", "donne", "pouce", "croise", "assis_sol"]   # gestes qu'un ami voit aussi (l'ordre compte : il part sur le réseau)
+const GESTES := ["fume", "sniffe", "boit", "avale", "salue", "levemains", "serre", "donne", "pouce", "croise", "assis_sol", "golf", "putt"]   # gestes qu'un ami voit aussi (l'ordre compte : il part sur le réseau)
 const BOUFFEE := 2.0           # une bouffée, en secondes
 var _objets := {}              # joint, bouteille : fabriqués la première fois
 const CLIPS := {"danse": "nuit_pas", "work": "work_mid", "table": "work_table", "phone": "cell_phone_talk_01", "crouch": "crouch_idle", "panic": "idle_nervous_01", "talk": "gestic_talk_angry_01", "ecoute": "gestic_listen_nervous_01"}
@@ -166,7 +166,7 @@ func vivre(e: Dictionary, dt: float, loin: bool) -> void:
 	if etat == a and fige > (40 if couche else 14) and a in ["kneel", "lie", "panic"] and not e.mv: return
 	if etat == "boxe" and a != "boxe": m.rotation.z = 0.0; m.position.x = 0.0
 	if etat != a: etat = a; fige = 0
-	if not a in ["boxe", "traction"] and not (arme and arme.visible and not loin): poings(false)
+	if not a in ["boxe", "traction", "golf", "putt"] and not (arme and arme.visible and not loin): poings(false)
 	fige += 1; var mv: float = e.mv; var c := "idle_neutral_01"; var k := cadence
 	for q in _objets: _objets[q].visible = q == a and mv < 0.3
 	if matraque: matraque.visible = a == "boxe" and int(e.get("geste", 0)) == Coups.MATRAQUE
@@ -236,7 +236,20 @@ func _geste(a: String) -> void:
 		"assis_sol":
 			var bp: Node3D = sq.get_parent(); bp.position.y *= 0.17
 			for c in [["L", 1.0], ["R", -1.0]]: ik(c[0] + "Thigh", c[0] + "Calf", c[0] + "Foot", Vector3(c[1] * 0.17, 0.09, 0.62), Vector3(c[1] * 0.2, 1, 0.3)); bras(c[0], Vector3(c[1] * 0.21, 0.50, 0.42), Vector3(c[1], -0.3, -0.4))
+		"golf", "putt": _swing(a == "putt")
 	if a in ["fume", "boit"]: _objet(a)
+## l'élan du golfeur : « lev » de -1 (club en haut, derrière) à 0 (la balle) puis 1 (fin du geste, club par-dessus l'épaule gauche)
+func _swing(putt: bool) -> void:
+	if not _objets.has("golf"):
+		for q in ["golf", "putt"]:
+			var o := Node3D.new(); add_child(o); _objets[q] = o; var L := Places.Lot.new(); var ac := Piece.mat("", Color(0.78, 0.79, 0.82), 1, 0.2, 0.9); var no := Piece.mat("", Color(0.04, 0.04, 0.045), 1, 0.6); var lg := 0.80 if q == "putt" else 0.97
+			L.cyl(Vector3(0, -lg / 2, 0), 0.007, lg, ac, Basis.IDENTITY, 0.006, 8); L.cyl(Vector3(0, 0.02, 0), 0.014, 0.30, no, Basis.IDENTITY, 0.012, 10); L.b(Vector3(0.0, -lg, 0.035), Vector3(0.028 if q == "putt" else 0.06, 0.03 if q == "putt" else 0.045, 0.12 if q == "putt" else 0.10), ac if q == "putt" else no); var i := MeshInstance3D.new(); i.mesh = L.mesh(); o.add_child(i)
+	var l := clampf(float(vu.get("lev", 0.0)), -1, 1); var th := l * (0.55 if putt else 2.35 if l < 0 else 2.5); var ph := th if putt else th * 1.45; var o: Node3D = _objets["putt" if putt else "golf"]; o.visible = true; var bp: Node3D = sq.get_parent(); bp.position.y *= 0.955
+	for c in [["L", 1.0], ["R", -1.0]]: ik(c[0] + "Thigh", c[0] + "Calf", c[0] + "Foot", Vector3(c[1] * (0.17 if putt else 0.23), 0.09 + (0.05 * maxf(l, 0) if c[0] == "R" else 0.0), 0.0), Vector3(c[1] * 0.15, 0.2, 1))
+	plier("Bip01 Spine", Vector3.RIGHT, 0.42 if putt else 0.30); if not putt: plier("Bip01 Spine1", Vector3.UP, th * 0.36); plier("Bip01 Head", Vector3.UP, -th * 0.18)
+	var bas := Vector3(0, -0.93, 0.37).normalized(); var ep := Vector3(0, 1.36, 0.16); var H := ep + (bas * cos(th) + Vector3.RIGHT * sin(th)) * (0.56 if putt else 0.58); var sol := (Vector3(0, 0.03, 0.50 if putt else 0.70) - (ep + bas * 0.57)).normalized(); var d := (sol * cos(ph) + Vector3.RIGHT * sin(ph)).normalized()
+	var ct := -d; var cx := ct.cross(Vector3(0, 0, 1) if absf(ct.z) < 0.95 else Vector3.UP).normalized(); o.basis = Basis(cx, ct, cx.cross(ct)); o.position = H
+	poings(true); bras("L", H - d * 0.05 + Vector3(0.015, 0, 0), Vector3(1, -0.8, -0.3)); bras("R", H + d * 0.05 - Vector3(0.015, 0, 0), Vector3(-1, -0.8, -0.3))
 func _objet(a: String) -> void:
 	if not _objets.has(a):
 		var n := Node3D.new(); add_child(n); _objets[a] = n
@@ -253,9 +266,9 @@ func conduire(P: Dictionary, v: float, braq: float, dt: float) -> void:
 	ap.play("idle_neutral_01"); ap.advance(dt); var bp: Node3D = sq.get_parent(); var T := global_transform.affine_inverse() * sq.global_transform; var s: Vector3 = P.selle
 	bp.position += s + Vector3(0, 0.10, 0) - T * sq.get_bone_global_pose(os.Pelvis).origin; var vite := clampf(v / 30.0, 0, 1); var dos: float = P.dos + 0.16 * vite
 	plier("Bip01 Spine", Vector3.RIGHT, 0.06 + dos * 0.75); plier("Bip01 Spine1", Vector3.RIGHT, dos * 0.35); plier("Bip01 Neck", Vector3.RIGHT, -dos * 0.55); plier("Bip01 Head", Vector3.RIGHT, -dos * 0.35); plier("Bip01 Neck", Vector3.UP, braq * 0.6)
-	_pied = move_toward(_pied, 1.0 if v < 1.2 else 0.0, dt * 3.5); var g: Vector3 = P.guidon; var pi: Vector3 = P.pied; var dx: float = P.get("dx", 0.0)
+	_pied = move_toward(_pied, 1.0 if v < 1.2 else 0.0, dt * 3.5); var g: Vector3 = P.guidon; var pi: Vector3 = P.pied; var dx: float = P.get("dx", 0.0); var px: float = P.get("px", 0.0); if px: _pied = 0.0
 	for c in [["L", 1.0], ["R", -1.0]]:
-		var bas := Vector3(c[1] * 0.34, 0.08, s.z + 0.30); var z := Vector3(c[1] * pi.x, pi.y + 0.07, pi.z).lerp(bas, smoothstep(0, 1, _pied) if c[1] > 0 else 0.0); ik(c[0] + "Thigh", c[0] + "Calf", c[0] + "Foot", z, Vector3(c[1] * 0.45, 0.5, 1.0))
+		var bas := Vector3(c[1] * 0.34, 0.08, s.z + 0.30); var z := Vector3(c[1] * pi.x + px, pi.y + 0.07, pi.z).lerp(bas, smoothstep(0, 1, _pied) if c[1] > 0 else 0.0); ik(c[0] + "Thigh", c[0] + "Calf", c[0] + "Foot", z, Vector3(c[1] * 0.45 + px, 0.5, 1.0))
 	poings(true, 0.85, 0.7)
 	for c in [["L", 1.0], ["R", -1.0]]: var q := Vector3(c[1] * g.x + dx, g.y, g.z); q = Basis(Vector3.UP, braq * 0.5) * (q - Vector3(0, 0, g.z)) + Vector3(0, 0, g.z); saisir(c[0], q, Vector3(c[1] * -0.05, -0.25, 1), Vector3(0, -1, -0.25), Vector3(c[1] * 0.8, -0.35, -0.5))
 ## le casque intégral : une coque et sa visière

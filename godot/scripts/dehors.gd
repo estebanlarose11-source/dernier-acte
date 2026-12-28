@@ -48,10 +48,10 @@ static func route(x: float, z: float, loin := 60.0) -> Array:
 static func sol(x: float, z: float) -> float:
 	if x > 2700.0 and Aeroport.dans(x, z): return Aeroport.hauteur(x, z)
 	var h := terrain(x, z); var r := route(x, z, 8.9); return maxf(h, r[1]) if r and r[0] < larg(r[2]) + 1.3 else h
-static func mouille(x: float, z: float) -> bool: return not dedans(x, z) and sol(x, z) < -2.6
+static func mouille(x: float, z: float) -> bool: return not dedans(x, z) and (sol(x, z) < -2.6 or Golf.eau(x, z))
 
 func _init(ville: Ville) -> void: v = ville; charger(); name = "Dehors"
-func _ready() -> void: _terrain(); _routes(); _arbres(); _lieux(); add_child(Montagne.new(self))
+func _ready() -> void: _terrain(); _routes(); _arbres(); _lieux(); add_child(Montagne.new(self)); add_child(Golf.new(self))
 ## les cours des lieux : [lieu, décalage x, z, demi-largeurs, couleur, dalle]. Ni herbe ni blé dessus.
 const COURS := [["ferme", 26, 20, 34, 22, Color(0.135, 0.112, 0.084), 0], ["ferme", -10, -26, 26, 26, Color(0.125, 0.104, 0.078), 0], ["ferme", -61, -7, 20, 36, Color(0.10, 0.068, 0.046), 0],
 	["piste", 0, -29, 118, 16, Color(0.25, 0.225, 0.185), 0], ["usine", 0, 0, 73, 58, Color(0.86, 0.90, 0.95), 1], ["casse", 0, 8, 46, 36, Color(0.17, 0.15, 0.13), 0], ["station", 0, -14, 26, 18, Color(0.86, 0.90, 0.95), 1], ["port", 0, 4, 44, 30, Color(0.26, 0.245, 0.22), 0], ["piste", 0, 0, 260, 11, Color(0.2, 0.2, 0.2), 0], ["prison", 0, 0, 62, 58, Color(0.6, 0.6, 0.6), 1], ["prison", -74, 0, 11, 25.5, Color(0.5, 0.5, 0.5), 1]]
@@ -68,7 +68,7 @@ static func _grille(n: int) -> ArrayMesh:
 	var A := []; A.resize(Mesh.ARRAY_MAX); A[Mesh.ARRAY_VERTEX] = V; A[Mesh.ARRAY_INDEX] = I; var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A); return m
 func _terrain() -> void:
 	var im := Image.create_from_data(NX, NZ, false, Image.FORMAT_RF, H.to_byte_array()); var th := ImageTexture.create_from_image(im); msol.shader = load("res://shaders/campagne_sol.gdshader"); var tc: Texture2D = load("res://assets/ville/tex/campagne_sol.webp")
-	for q in [["hauteurs", th], ["couleur", tc], ["herbe", load("res://assets/ville/tex/s_herbe.webp")], ["herbe_n", load("res://assets/ville/tex/s_herbe_n.webp")], ["gravier", load("res://assets/ville/tex/s_gravier.webp")], ["dalle", load("res://assets/tex/beton_sol.webp")], ["cours", _cours(0)], ["cours_t", _cours(1)]]: msol.set_shader_parameter(q[0], q[1])
+	for q in [["hauteurs", th], ["couleur", tc], ["herbe", load("res://assets/ville/tex/s_herbe.webp")], ["herbe_n", load("res://assets/ville/tex/s_herbe_n.webp")], ["gravier", load("res://assets/ville/tex/s_gravier.webp")], ["dalle", load("res://assets/tex/beton_sol.webp")], ["cours", _cours(0)], ["cours_t", _cours(1)], ["golf", load("res://assets/ville/tex/golf_sol.png")]]: msol.set_shader_parameter(q[0], q[1])
 	msol.set_shader_parameter("roche", load("res://assets/ville/tex/m_roche.webp")); msol.set_shader_parameter("roche_n", load("res://assets/ville/tex/m_roche_n.webp")); var fin := _grille(32); var gros := _grille(8)
 	for i in (NX - 1) / 32: for j in (NZ - 1) / 32:
 		var c := Vector3(X0 + 128 + i * 256, 0, Z0 + 128 + j * 256); if absf(c.x) + 128 < Ville.HX + 37 and c.z - 128 > Ville.OZ - 33 and c.z + 128 < Ville.ZS + 33: continue
@@ -86,7 +86,7 @@ func _terrain() -> void:
 	for k in 7: var a := k * TAU / 7; var o := Vector3(cos(a), 0, sin(a)) * 0.16; var l := Vector3(-sin(a), 0, cos(a)) * 0.022; var s := Vector3(cos(a * 2.3) * 0.12, 0.34 + 0.12 * sin(k * 2.1), sin(a * 2.3) * 0.12); for q in [[o - l, 0.0], [o + l, 0.0], [o + s, 1.0]]: st.set_uv(Vector2(0, q[1])); st.set_normal(Vector3.UP); st.add_vertex(q[0])
 	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = st.commit(); mm.instance_count = 9000 if Reglages.v.q > 0 else 5000; var g := RandomNumberGenerator.new(); g.seed = 4
 	for i in mm.instance_count: mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, g.randf() * TAU).scaled(Vector3.ONE * g.randf_range(0.7, 1.5)), Vector3(g.randf_range(0, 56), 0, g.randf_range(0, 56))))
-	var h := MultiMeshInstance3D.new(); h.multimesh = mm; h.custom_aabb = AABB(Vector3(-4000, -100, -4000), Vector3(8000, 400, 8000)); var mh := ShaderMaterial.new(); mh.shader = load("res://shaders/campagne_herbe.gdshader"); mh.set_shader_parameter("hauteurs", th); mh.set_shader_parameter("couleur", tc); mh.set_shader_parameter("cours", _cours(0)); h.material_override = mh; h.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(h); herbe = h
+	var h := MultiMeshInstance3D.new(); h.multimesh = mm; h.custom_aabb = AABB(Vector3(-4000, -100, -4000), Vector3(8000, 400, 8000)); var mh := ShaderMaterial.new(); mh.shader = load("res://shaders/campagne_herbe.gdshader"); mh.set_shader_parameter("hauteurs", th); mh.set_shader_parameter("couleur", tc); mh.set_shader_parameter("cours", _cours(0)); mh.set_shader_parameter("golf", load("res://assets/ville/tex/golf_sol.png")); h.material_override = mh; h.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(h); herbe = h
 var herbe: MultiMeshInstance3D
 func _process(dt: float) -> void:
 	var c := get_viewport().get_camera_3d(); if c: herbe.visible = not dedans(c.global_position.x, c.global_position.z) and c.global_position.y < 200

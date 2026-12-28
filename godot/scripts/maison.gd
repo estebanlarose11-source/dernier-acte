@@ -34,13 +34,13 @@ static func _tole(st: SurfaceTool, o: Vector3, l: Vector3, h: Vector3) -> void:
 		for q in [a, b, a + h, b, b + h, a + h]: st.set_normal(no); st.set_uv(Vector2.ZERO); st.add_vertex(q)
 static func mesh(n: String) -> Mesh: charger(); return MES[n]
 
-const TAILLES := {"appart": [11.0, 9.5], "maison": [12.0, 12.0], "villa": [17.0, 16.0], "bureau": [15.0, 14.0], "entrepot": [18.0, 22.0], "boutique": [9.0, 11.0], "musee": [20.0, 20.0], "eglise": [14.0, 24.0]}
+const TAILLES := {"appart": [11.0, 9.5], "maison": [12.0, 12.0], "villa": [17.0, 16.0], "bureau": [15.0, 14.0], "entrepot": [18.0, 22.0], "boutique": [9.0, 11.0], "musee": [20.0, 20.0], "eglise": [14.0, 24.0], "golf": [64.0, 24.0]}
 ## les plans : [à gauche du couloir, à droite], de la porte vers le fond. Le numéro du bâtiment choisit, toujours le même pour une adresse.
 const PROG := {
 	"appart": [[["salon", "cuisine"], ["chambre", "bain"]], [["chambre", "bain"], ["salon", "cuisine"]], [["cuisine", "salon"], ["bain", "chambre"]], [["bain", "chambre"], ["cuisine", "salon"]], [["salon", "bain"], ["cuisine", "chambre"]], [["salon", "cuisine"], ["buanderie", "bain", "chambre"]]],
 	"maison": [[["salon", "cuisine"], ["chambre", "bain", "enfant"]], [["chambre", "bain", "enfant"], ["cuisine", "salon"]], [["salon", "buanderie", "cuisine"], ["enfant", "bain", "chambre"]], [["cuisine", "salon"], ["jeux", "bain", "chambre"]], [["bain", "salon"], ["cuisine", "buanderie", "chambre"]], [["salon", "bureau"], ["cuisine", "bain", "chambre"]]],
 	"villa": [[["grand_salon", "cuisine"], ["bureau", "bain", "maitre", "enfant"]], [["bureau", "maitre", "dressing", "bain"], ["grand_salon", "cuisine"]], [["cuisine", "grand_salon"], ["sport", "bain", "maitre", "dressing"]], [["grand_salon", "jeux"], ["cuisine", "bureau", "bain", "maitre"]]]}
-const DORMEUR := {"appart": 1, "maison": 2, "villa": 2}
+const DORMEUR := {"appart": 1, "maison": 2, "villa": 2, "golf": 6}
 var bat := {}
 var genre := "appart"
 var W := 11.0
@@ -200,6 +200,7 @@ func _halle(h: float, sol: Material, m: Material, pl: Material) -> void:
 	_sol(0, 0, W, P, sol, pl, h); for q in [[Vector2(-W / 2, -P / 2), Vector2(W / 2, -P / 2)], [Vector2(-W / 2, P / 2), Vector2(W / 2, P / 2)], [Vector2(-W / 2, -P / 2), Vector2(-W / 2, P / 2)], [Vector2(W / 2, -P / 2), Vector2(W / 2, P / 2)]]: cloison(q[0], q[1], 0, h, m)
 	for i in range(-1, 2): for k in range(-1, 2): if (i + k) % 2 == 0: lampe(Vector3(i * W * 0.32, h - 0.8, k * P * 0.32), Color(1, 0.9, 0.76), 2.2, h + 5.0); b(Vector3(i * W * 0.32, h - 0.3, k * P * 0.32), Vector3(0.9, 0.08, 0.25), lum(Color(1, 0.94, 0.84), 2.0))
 func _bureau() -> void: pass   # les bureaux : voir Locaux
+func _golf() -> void: pass     # le golf : voir Clubhouse
 func _entrepot() -> void: Hangar.batir(self)   # cinq métiers
 func _boutique() -> void:
 	_halle(3.0, mat("parquet", Color(0.85, 0.8, 0.75), 0.45, 0.5), mat("platre", Color(0.88, 0.84, 0.76), 0.4), mat("plafond", Color.WHITE, 0.3)); var bo := mat("bois", Color(0.6, 0.45, 0.33), 0.6)

@@ -19,10 +19,10 @@ var _etapes: Array = []        # le tour du gardien : [longueur au départ, a, b
 var _dit := 0.0
 
 func _init(v: JeuVille) -> void: jv = v
-func la() -> Locaux: return jv.piece as Locaux if jv.piece is Locaux else null
+func la(): return jv.piece as Locaux if jv.piece is Locaux else null
 func nuit() -> bool: return not ouvert
 
-func entrer(L: Locaux) -> void:
+func entrer(L) -> void:
 	gens.clear(); soupcon = 0.0; regard = 0.0; badge = false; rdv = 0.0; prise = 0.0; L.preparer(); ouvert = Acces.ouvert(); var g := RandomNumberGenerator.new(); g.seed = hash("%s %d" % [jv.bat.get("id", 0), jv.V.jour])
 	_etapes.clear(); _long = 0.0
 	for i in L.ronde.size(): var a: Vector3 = L.ronde[i]; var z: Vector3 = L.ronde[(i + 1) % L.ronde.size()]; var d := a.distance_to(z); _etapes.append([_long, a, z, d]); _long += d + (3.0 if i % 2 == 0 else 0.0)
@@ -33,16 +33,19 @@ func entrer(L: Locaux) -> void:
 		_quelquun(L, "Business_Male_03", L.ronde[2], 0.0, "ronde", "")
 	else:
 		var q := _quelquun(L, ["Security_Male_01", "Security_Female_01"][g.randi() % 2], L.ronde[4], 0.0, "gardien", "")
-		var s := SpotLight3D.new(); s.light_color = Color(1.0, 0.95, 0.82); s.light_energy = 15.0; s.spot_range = 13.0; s.spot_angle = 24.0; s.spot_attenuation = 1.1; s.position = Vector3(-0.22, 1.12, 0.35); s.rotation = Vector3(-0.09, PI, 0); s.shadow_enabled = Reglages.v.q > 0; q.n.add_child(s); q.torche = s
-		var h := MeshInstance3D.new(); var y := CylinderMesh.new(); y.top_radius = 0.022; y.bottom_radius = 0.03; y.height = 0.2; h.mesh = y; h.material_override = Piece.mat("", Color(0.06, 0.06, 0.07), 1, 0.4, 0.5); h.position = Vector3(-0.22, 1.08, 0.36); h.rotation.x = PI / 2; q.n.add_child(h); q.lampe = h; var v := MeshInstance3D.new(); var w := SphereMesh.new(); w.radius = 0.03; w.height = 0.02; v.mesh = w; v.material_override = Piece.lum(Color(1.0, 0.95, 0.8), 14.0); v.position = Vector3(0, 0.1, 0); h.add_child(v)
+		_torche(q)
 	for q in gens: if q.role in ["ronde", "gardien"]: var e := _etape(); q.p = e[0]; q.yaw = e[1]
 	jv.hud.carte(L.S.n, "Ouvert, %d personnes au travail" % gens.size() if ouvert else "Un gardien fait sa ronde", L.S.d)
 	if not jv.V.vu.has("bureaux"): jv.V.vu.bureaux = 1; jv.hud.conseil("Les portes à voyant rouge demandent un badge : prends celui du gardien dans son dos, fouille l’accueil, ou force la porte." if nuit() else "Le jour, personne ne dit rien à l’accueil. Mais si on te voit fouiller, ils appellent la police. Un costume aide beaucoup.", 11.0)
 	var F: Dictionary = jv.coop._fiche_maison(int(jv.bat.get("id", 0))) if jv.coop.actif() else {}
 	for i in F.get("portes", []): L.ouvrir(int(i), true)
 	if F.get("hs", false): for q in gens: if q.role == "gardien": _coucher(q)
-func _quelquun(L: Locaux, m: String, p: Vector3, yaw: float, role: String, an: String) -> Dictionary:
+func _quelquun(L: Maison, m: String, p: Vector3, yaw: float, role: String, an: String) -> Dictionary:
 	var n := Perso.new(m); n.equiper(null); L.add_child(n); n.position = p; var q := {"n": n, "p": p, "yaw": yaw, "cap": yaw, "role": role, "an": an, "hs": false, "vu": 0.0, "alerte": false, "oreille": 0.0, "ch": PackedVector2Array(), "tc": 0.0}; gens.append(q); return q
+## la lampe du gardien
+func _torche(q: Dictionary) -> void:
+	var s := SpotLight3D.new(); s.light_color = Color(1.0, 0.95, 0.82); s.light_energy = 15.0; s.spot_range = 13.0; s.spot_angle = 24.0; s.spot_attenuation = 1.1; s.position = Vector3(-0.22, 1.12, 0.35); s.rotation = Vector3(-0.09, PI, 0); s.shadow_enabled = Reglages.v.q > 0; q.n.add_child(s); q.torche = s
+	var h := MeshInstance3D.new(); var y := CylinderMesh.new(); y.top_radius = 0.022; y.bottom_radius = 0.03; y.height = 0.2; h.mesh = y; h.material_override = Piece.mat("", Color(0.06, 0.06, 0.07), 1, 0.4, 0.5); h.position = Vector3(-0.22, 1.08, 0.36); h.rotation.x = PI / 2; q.n.add_child(h); q.lampe = h; var v := MeshInstance3D.new(); var w := SphereMesh.new(); w.radius = 0.03; w.height = 0.02; v.mesh = w; v.material_override = Piece.lum(Color(1.0, 0.95, 0.8), 14.0); v.position = Vector3(0, 0.1, 0); h.add_child(v)
 ## où en est le tour, d'après l'heure : le même pour tous ceux qui sont dans l'immeuble
 func _etape() -> Array:
 	var s := fposmod((float(jv.V.jour) * 24.0 + float(jv.V.heure)) * JeuVille.JOUR / 24.0 * PAS, _long); var e: Array = _etapes[0]
@@ -71,7 +74,7 @@ func alarme() -> void:   # tout l'étage est au courant
 	soupcon = 1.0
 	for q in gens: if not q.hs: q.alerte = true
 func pas(dt: float) -> void:
-	var L := la(); if L == null: return
+	var L = la(); if L == null: return
 	rdv = maxf(0.0, rdv - dt); _dit = maxf(0.0, _dit - dt); var r: float = 0.0; var qui := {}
 	for q in gens:
 		q.vu = _regard(q); if q.vu > r: r = q.vu; qui = q
@@ -91,7 +94,7 @@ func _ecouter(q: Dictionary, dt: float) -> void:
 		if q.oreille <= 0 and not jv.V.vu.has("oreille"): jv.V.vu.oreille = 1; jv.hud.conseil("Le gardien a entendu quelque chose. Marche accroupi et reste loin de sa lampe.", 7.0)
 		q.oreille = 3.2
 	if q.oreille > 0: soupcon = minf(0.95, soupcon + dt * 0.05)
-func _vivre(q: Dictionary, L: Locaux, dt: float) -> void:
+func _vivre(q: Dictionary, L, dt: float) -> void:
 	var m: Vector3 = jv.j.position - L.o; var mv := 0.0; var an: String = q.an; var d: Vector3 = m - q.p; d.y = 0
 	if q.alerte:
 		if q.role == "gardien":
@@ -113,7 +116,7 @@ func _vivre(q: Dictionary, L: Locaux, dt: float) -> void:
 
 # ───── ce qu'on peut faire
 func actions(p: Vector3, A: Array) -> void:   # p : dans l'étage
-	var L := la()
+	var L = la()
 	for i in L.portes.size():
 		var d: Dictionary = L.portes[i]; var e: float = Vector2(d.p.x - p.x, d.p.z - p.z).length(); if d.ouverte or e > 1.6: continue
 		if badge or int(jv.V.badges) > 0: A.append(JeuVille._a("porte%d" % i, "Passer le badge : %s" % d.n, e - 0.5, 0.5, _ouvrir.bind(i, true)))
@@ -129,7 +132,7 @@ func actions(p: Vector3, A: Array) -> void:   # p : dans l'étage
 			if jv.j.bas and not badge: A.append(JeuVille._a("badge_g", "Lui prendre son badge", e - 1.0, 1.0, _badge))
 			else: A.append(JeuVille._a("sonner", "Assommer le gardien", e - 1.0, 0.5, _assommer.bind(q)))
 func _ouvrir(i: int, avec: bool) -> void:
-	var L := la(); L.ouvrir(i); var id := int(jv.bat.get("id", 0))
+	var L = la(); L.ouvrir(i); var id := int(jv.bat.get("id", 0))
 	if avec and not badge: jv.V.badges = int(jv.V.badges) - 1; badge = true; jv.dire("Badge accepté", "or")
 	if avec: jv.sons.jouer("ok")
 	else: jv.sons.jouer("verre"); jv.bruit += 30.0 * Progression.bruit(); Progression.gain("serrure")
@@ -148,7 +151,7 @@ func _rendez_vous(q: Dictionary) -> void:
 	else: soupcon = maxf(soupcon, 0.3); jv.dire("« Je ne trouve pas votre nom… Asseyez-vous. »", "bad")
 ## ce qu'un ami vient de faire dans le même étage
 func recu(quoi: String, i: int) -> void:
-	var L := la(); if L == null: return
+	var L = la(); if L == null: return
 	match quoi:
 		"porte": if i >= 0 and i < L.portes.size(): L.ouvrir(i)
 		"hs": for q in gens: if q.role == "gardien": _coucher(q)

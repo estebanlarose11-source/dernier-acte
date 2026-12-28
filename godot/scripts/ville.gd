@@ -98,7 +98,7 @@ func _societes() -> void:
 		o.boite = K[n % 4]; n += 1; var S: Dictionary = Acces.BOITES[o.boite]; if o.nom == "TOUR VALMÈRE": o.boite = "credit"; S = Acces.BOITES.credit
 		ou = blocs[Vector2i(int(o.id - 1) / 100 % NX, int(o.id - 1) / 100 / NX)].n; var nom: String = o.nom; var x: Vector3 = Basis(Vector3.UP, -o.r) * (o.porte - o.p); enseigne(o, (S.n as String).to_upper(), S.coul, x.x + 1.75, 2.15, 1.7, 0.42, 0.10); if nom: o.nom = nom
 static func quartier(x: float, z: float) -> String:
-	if not Dehors.dedans(x, z): return "La campagne" if not Aeroport.dans(x, z) else "Aéroport"
+	if not Dehors.dedans(x, z): return ("Golf de Montrevel" if Golf.dans(x, z) else "La campagne") if not Aeroport.dans(x, z) else "Aéroport"
 	var r := rang(z); var c := col(x); var k := ilot(x, z); if k == "P" and c > 0: k = PLAN[r][c - 1]   # un parc suit ses voisins
 	return "Le fleuve" if r == RIV else ("Quartier de la nuit" if k == "N" else ("Zone industrielle" if k == "I" else ("Les Hauts" if k == "V" else ("Centre d’affaires" if k == "T" or c >= 20 and r in [5, 6, 7, 8, 9] else ("Cité des Peupliers" if c < 6 and r < 10 else ("Les Acacias" if r < 4 else ("Vieille ville" if r < 10 else ("Rive sud" if r < 15 else "Les Jardins"))))))))
 static func quartier_de(lieu: String) -> String:
@@ -390,7 +390,7 @@ var nuit := 0.0
 func regler_heure(h: float) -> void:
 	heure = fposmod(h, 24.0); var i := 0; while HEURES[i + 1][0] < heure: i += 1
 	var a: Array = HEURES[i]; var b: Array = HEURES[i + 1]; var k: float = (heure - a[0]) / (b[0] - a[0]); var m := func(j: int) -> Color: return Color(a[j]).lerp(Color(b[j]), k)
-	nuit = lerpf(a[8], b[8], k); Services.nuit(nuit); if is_inside_tree(): for l in get_tree().get_nodes_in_group("services_nuit"): l.light_energy = 2.2 * nuit; l.visible = nuit > 0.1
+	nuit = lerpf(a[8], b[8], k); Services.nuit(nuit); Golf.nuit(nuit); if is_inside_tree(): for l in get_tree().get_nodes_in_group("services_nuit"): l.light_energy = 2.2 * nuit; l.visible = nuit > 0.1
 	var de := heure > 5.6 and heure < 20.9; var e := (heure - 5.6) / 15.3; var dir := Vector3(cos(e * PI) * 1.0, maxf(0.06, sin(e * PI) * 0.95), 0.42).normalized() if de else Vector3(0.35, 0.55, -0.5).normalized()
 	soleil.look_at_from_position(Vector3.ZERO, -dir); soleil.light_color = m.call(5); soleil.light_energy = lerpf(a[6], b[6], k) * (smoothstep(5.6, 6.2, heure) * smoothstep(20.9, 20.3, heure) if de else smoothstep(0.0, 0.7, fposmod(heure - 20.9, 24.0)) * smoothstep(0.0, 0.5, fposmod(5.6 - heure, 24.0)))
 	ciel.set_shader_parameter("haut", m.call(1)); ciel.set_shader_parameter("bas", m.call(2)); ciel.set_shader_parameter("lueur", m.call(3)); ciel.set_shader_parameter("nuage", m.call(4)); ciel.set_shader_parameter("soleil", dir if de else Vector3(0, -1, 0)); ciel.set_shader_parameter("etoiles", smoothstep(0.8, 1.0, nuit)); ciel.set_shader_parameter("derive", (jour * 24 + heure) * 0.35)
