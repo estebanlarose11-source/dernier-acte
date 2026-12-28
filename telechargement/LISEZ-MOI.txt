@@ -1,10 +1,11 @@
-DERNIER ACTE
+BREAKOUT, GRAND BANDITISME (l'ancien Dernier Acte)
 
-Pour jouer : double-clique sur DernierActe.exe (Windows 64 bits, rien à installer).
+Pour installer : double-clique sur Breakout-Installation.exe (Windows 64 bits). L'icône du jeu se pose sur ton bureau.
+Tes anciennes parties sont gardées. Tu peux jeter l'ancien DernierActe.exe.
 Si Windows affiche « Windows a protégé votre ordinateur » : Informations complémentaires, puis Exécuter quand même.
 
 JOUER À 2 OU 3 (chacun chez soi, ou sur la même box)
-1. Tout le monde prend ce même fichier DernierActe.exe (même version).
+1. Tout le monde installe ce même fichier Breakout-Installation.exe (même version).
 2. Celui qui invite : « Jouer à 2 ou 3 », puis « Nouvelle campagne du gang » (ou « Continuer »).
    La première fois, Windows demande une autorisation : clique « Autoriser l'accès ». C'est obligatoire.
    Un code de 8 lettres s'affiche en haut à droite : envoie-le à tes amis.
@@ -34,4 +35,8 @@ Logements : pancarte « À vendre » ou T puis « Voir les logements ». Visite,
 Casino du Lac : prends des jetons à la caisse, puis machines à sous, blackjack, roulette ou poker.
 Garages : ranger, repeindre et modifier voitures et motos. Maj au volant : nitro, si tu l'as montée.
 Montagne, au nord : deux montées chronométrées partent de la route du Nord (le chrono est dessiné sur la carte).
-J : tes poches      B : les gestes      N (maintenu) : parler au micro à tes amis
+Vêtements : Chez Lison et quatre boutiques. Entre, puis va à la cabine pour essayer et payer. Chez toi : ta garde-robe.
+Montres : les horlogers et la bijouterie. Celles que tu achètes s'exposent chez toi.
+Golf de Montrevel : joue le jour, vole le clubhouse la nuit ; les clés des voitures du parking sont à l'accueil.
+Hélicoptère : à l'aéroport, au golf et sur le toit de l'hôpital. À plusieurs, pose-toi dans la cour de la prison pendant la promenade : ton ami monte.
+J : tes poches      B : la roue d'actions (molette : changer de page)      N (maintenu) : parler au micro à tes amis
