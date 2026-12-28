@@ -69,6 +69,7 @@ Modèles repris de Sketchfab (allégés, textures réduites) :
 | Voiture ou moto | [KTM 450 EXC](https://sketchfab.com/3d-models/d4a99a39c0ff48378ba47af8f8b74dea) | Motocross 3D | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Voiture ou moto | [Harley Davidson Motorcycle EL OHV V-TWIN (modèle de Darrin Lile)](https://sketchfab.com/3d-models/9923aaa519334f48b8dd44fd792475ed) | matias_romero | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Voiture ou moto | [Ducati Panigale V4](https://sketchfab.com/3d-models/47f87e3d70f644289e34cbff91255d0c) | ROY | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Voiture ou moto | [EC 135](https://sketchfab.com/3d-models/ec30f802c6ac43a8843948fbadb674d2) | GRIP420 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Immeuble | [Angers Shop 1 [France]](https://sketchfab.com/3d-models/angers-shop-1-france-ec891e10fe26403aa072173bb89861bb) | Lost Gecko | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Immeuble | [Angers Shop 2 [France]](https://sketchfab.com/3d-models/angers-shop-2-france-bbed1d3fdae3493b8f1872c9a9e7e8d4) | Lost Gecko | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Immeuble | [Bordeaux Flat 1 corner [France]](https://sketchfab.com/3d-models/bordeaux-flat-1-corner-france-cde0ef76b4ab482bad79d29fe5fb7a88) | Lost Gecko | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |

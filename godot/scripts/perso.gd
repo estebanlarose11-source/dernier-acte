@@ -64,7 +64,8 @@ func montre(k: String) -> void:
 	if _mo: _mo.queue_free(); _mo = null
 	if not Montres.M.has(k): return
 	var z := k.trim_suffix("_b"); if k == "w_batgirl": z = "w_deepsea"   # celles vendues dans leur écrin : le modèle nu
-	_mo = BoneAttachment3D.new(); sq.add_child(_mo); _mo.bone_name = "Bip01 L Hand"; var o := Montres.objet(z, 1.25, 30.0); o.transform = Transform3D(Basis(Vector3(0, 0, 1), Vector3(1, 0, 0), Vector3(0, 1, 0)).scaled(Vector3.ONE * 1.25), Vector3(0.022, 0.0, 0.0)); _mo.add_child(o)
+	_mo = BoneAttachment3D.new(); sq.add_child(_mo); _mo.bone_name = "Bip01 L Hand"; var o := Montres.objet(z, 1.25, 30.0); var u := 100.0 if sq.get_bone_global_rest(sq.find_bone("Bip01 L Hand")).origin.length() > 5.0 else 1.0   # ce squelette compte en centimètres
+	o.transform = Transform3D(Basis(Vector3.RIGHT, PI / 2).scaled(Vector3.ONE * 1.08 * u), Vector3(-0.002, 0.0, 0.0) * u); _mo.add_child(o)
 func equiper(decor: Node, k := "", m := "") -> Perso:
 	ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL; cadence = randf_range(0.92, 1.08)
 	for n in ["Head", "Pelvis"]: os[n] = sq.find_bone("Bip01 " + n)

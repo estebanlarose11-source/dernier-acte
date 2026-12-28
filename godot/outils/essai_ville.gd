@@ -810,7 +810,7 @@ func _plans() -> void:   # chaque plan de maison : un lit par dormeur, toutes le
 func _magasins() -> void:
 	var V: Dictionary = jv.V; var o: Sorties = jv.sorties; jv.vie.calmer(); jv.vie.dens = 0.0; V.heure = 15.0; jv.ville.regler_heure(15.0); Campagne.C.argent = 3000.0; var K := {}; var pres := {}; var pl: Vector3 = jv.ville.lieux.planque.porte
 	for b in jv.ville.magasins: K[b.salle] = K.get(b.salle, 0) + 1; pres[b.salle] = minf(pres.get(b.salle, 1e9), b.porte.distance_to(pl))
-	print("ville : magasins ", K, " à ", pres); v(K.size() == 4 + Salle.ADRESSES.size() and K.values().min() >= 4, "des bars, des pharmacies et des supérettes")
+	print("ville : magasins ", K, " à ", pres); v(K.size() == 5 + Salle.ADRESSES.size() and K.values().min() >= 4, "des bars, des pharmacies et des supérettes")
 	var un := func(t: String, n := 0) -> Dictionary: return jv.ville.magasins.filter(func(b): return b.salle == t)[n]
 	var aller := func(b: Dictionary) -> void: jv.poser(b.porte + b.dir, 0)
 	var va := func(p: Vector3) -> void: jv.j.poser(jv.piece.o + p, 0)
