@@ -17,8 +17,9 @@ func _ready() -> void:
 	a = jv.mienne; if a: p0 = a.position; c0 = a.cap
 	voile.color = Color.BLACK; voile.set_anchors_preset(Control.PRESET_FULL_RECT); add_child(voile)
 	for i in 2: var b := ColorRect.new(); b.color = Color.BLACK; add_child(b); bandes.append(b)
-	for q in [[passer, 22, Hud.T2, "Espace : passer"], [titre, 120, Hud.T1, "Dernier Acte"]]:
+	for q in [[passer, 22, Hud.T2, "Espace : passer"], [titre, 120, Hud.T1, ""]]:
 		var l: Label = q[0]; l.text = q[3]; l.add_theme_font_override("font", q[2]); l.add_theme_font_size_override("font_size", q[1]); l.add_theme_color_override("font_color", Color(1, 0.96, 0.88)); add_child(l); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.modulate.a = 0.0
+	var lo := TextureRect.new(); lo.texture = load("res://assets/ui/logo.webp"); lo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; lo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; lo.set_anchors_preset(Control.PRESET_CENTER); lo.offset_left = -330; lo.offset_right = 330; lo.offset_top = -330; lo.offset_bottom = 330; lo.mouse_filter = Control.MOUSE_FILTER_IGNORE; titre.add_child(lo)
 	for c in get_children(): if c is Control: c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	jv.sons.musique("planque"); _suivant()
 func _unhandled_input(e: InputEvent) -> void:

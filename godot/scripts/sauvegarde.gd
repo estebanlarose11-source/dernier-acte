@@ -86,8 +86,8 @@ func copie_plus_recente() -> bool: var a = copie(); var b = en_gang(); return a 
 
 # ───── le fichier à partager
 func fichier() -> String:
-	var d := OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS); return (d + "/Dernier Acte" if dos == "user://" and d != "" else ProjectSettings.globalize_path(dos + "partage")) + "/campagne_du_gang.json"
-func exporter(dit := true) -> String:   # dans Documents/Dernier Acte, lisible par un ami
+	var d := OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS); return (d + "/Breakout" if dos == "user://" and d != "" else ProjectSettings.globalize_path(dos + "partage")) + "/campagne_du_gang.json"
+func exporter(dit := true) -> String:   # dans Documents/Breakout, lisible par un ami
 	var d: Variant = gang if slot == "gang" else en_gang(); if d == null: return ""
 	var p := fichier().get_base_dir(); DirAccess.make_dir_recursive_absolute(p)
 	var f := FileAccess.open(fichier(), FileAccess.WRITE); if f == null: return ""
@@ -96,7 +96,7 @@ func exporter(dit := true) -> String:   # dans Documents/Dernier Acte, lisible p
 ## renvoie "" si c'est fait, sinon pourquoi. Sans forcer, une campagne plus ancienne que la tienne est refusée.
 func importer(p: String, forcer := false) -> String:
 	var t := FileAccess.get_file_as_string(p); if t == "" or t.length() > 20000000: return "Fichier illisible."
-	var d = JSON.to_native(JSON.parse_string(t)) if t.begins_with("{") else null; if not juste(d): return "Ce n’est pas une campagne de Dernier Acte, ou elle vient d’une version plus récente du jeu."
+	var d = JSON.to_native(JSON.parse_string(t)) if t.begins_with("{") else null; if not juste(d): return "Ce n’est pas une campagne de Breakout, ou elle vient d’une version plus récente du jeu."
 	var ici = en_gang(); if ici != null and not forcer and ici.meta.id == d.meta.id and float(ici.meta.updatedAt) > float(d.meta.updatedAt): return "Ta campagne est plus récente (%s) que ce fichier (%s)." % [date(ici.meta.updatedAt), date(d.meta.updatedAt)]
 	copier("gang.dat", "gang"); return "" if ecrire("gang.dat", d) else "Impossible d’écrire le fichier."
 

@@ -1,9 +1,11 @@
-; DERNIER ACTE (Godot 4.8)
+; BREAKOUT, GRAND BANDITISME (anciennement Dernier Acte ; le dossier des sauvegardes garde l’ancien nom) (Godot 4.8)
 config_version=5
 
 [application]
 
-config/name="Dernier Acte"
+config/name="Breakout : Grand Banditisme"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="Godot/app_userdata/Dernier Acte"
 config/description="Un seul braquage. Neuf masques. Quarante-cinq minutes."
 config/version="1.0.0"
 config/icon="res://icone.png"

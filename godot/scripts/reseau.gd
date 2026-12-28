@@ -3,7 +3,7 @@ extends Node
 ## demandent leurs gestes à l'hôte et recopient ce qu'il leur envoie : positions 20 fois par seconde, changements d'état et événements par la voie sûre.
 const PORT := 47664
 const PORTD := 47665
-const VERSION := 21
+const VERSION := 22
 const INVITES := 2
 const COUL := [Color("d9a653"), Color("7fb2ea"), Color("9fd89f")]
 signal trouvees            # la liste des parties ouvertes a changé
@@ -133,7 +133,7 @@ func _pret(ok: bool) -> void:
 	if ok and not OS.get_cmdline_user_args().has("--sansbox") and _fil == null: _fil = Thread.new(); _fil.start(_demander)
 func _demander() -> void:
 	var u := UPNP.new(); var ip := ""; if u.discover(2500, 2, "InternetGatewayDevice") != UPNP.UPNP_RESULT_SUCCESS or u.get_gateway() == null or not u.get_gateway().is_valid_gateway(): u = null
-	if u: ip = u.query_external_address(); if not joignable(ip) or u.add_port_mapping(PORT, PORT, "Dernier Acte", "UDP", 0) != UPNP.UPNP_RESULT_SUCCESS: u = null
+	if u: ip = u.query_external_address(); if not joignable(ip) or u.add_port_mapping(PORT, PORT, "Breakout", "UDP", 0) != UPNP.UPNP_RESULT_SUCCESS: u = null
 	_loin.call_deferred(u, ip)
 func _loin(u: UPNP, ip: String) -> void:
 	_finir_fil(); _box = u; if u == null: return

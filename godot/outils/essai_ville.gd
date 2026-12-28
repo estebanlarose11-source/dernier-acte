@@ -1,7 +1,7 @@
 extends Node
 ## Le quartier test joué tout seul : --essaiville (contrôles, sans image) ou --jeuville=rue,volant,… --sortie=dossier (captures).
 var main: Node
-const INT := ["go_tout", "go_tout2", "ae_tout4", "ae_tout3", "ae_tout", "ae_tout2", "se_tout", "se_tout2", "se_feu2", "fo_tout", "nu_tout", "cas_neuf", "int_tout", "mont_tout", "mont_tout2", "cas_tout", "cas_tout2", "rixe", "courmuscu", "table", "couloir", "villa", "maison", "appart", "club", "techno", "velvet", "docks", "epaves", "vip", "descente", "danser", "bar", "cellule", "cour", "nef", "vente", "chezmoi", "stock", "repas", "coupe", "banc", "sac", "bureau", "bureaujour", "plateau", "relais", "acces", "zinc", "billard", "flech", "vol", "soin", "chemist", "geole", "geolenuit", "geolemur", "geolehaut"]
+const INT := ["mo_tout", "go_tout", "go_tout2", "ae_tout4", "ae_tout3", "ae_tout", "ae_tout2", "se_tout", "se_tout2", "se_feu2", "fo_tout", "nu_tout", "cas_neuf", "int_tout", "mont_tout", "mont_tout2", "cas_tout", "cas_tout2", "rixe", "courmuscu", "table", "couloir", "villa", "maison", "appart", "club", "techno", "velvet", "docks", "epaves", "vip", "descente", "danser", "bar", "cellule", "cour", "nef", "vente", "chezmoi", "stock", "repas", "coupe", "banc", "sac", "bureau", "bureaujour", "plateau", "relais", "acces", "zinc", "billard", "flech", "vol", "soin", "chemist", "geole", "geolenuit", "geolemur", "geolehaut"]
 var jv: JeuVille
 var bon := 0
 var rate := 0
@@ -390,6 +390,25 @@ func _vue_aero(z: String) -> void:
 		"ae_tel":
 			if jv.auto: jv.auto.vit = Vector2.ZERO; jv.auto.gaz = 0.0
 			jv.ouvrir("telephone", "nadia"); await att(0.3)
+func _vue_montres(z: String) -> void:
+	var V: Dictionary = jv.V; if jv.menu.id: jv.fermer()
+	jv.vie.dens = 0.4; V.heure = 14.0; jv.ville.regler_heure(14.0); Campagne.C.argent = 52000.0; jv.hud.affiche = true; jv.hud.carton.t = 0.0; jv.hud.infos.clear()
+	if z != "ca_mur" and z != "mo_bras" and not jv.piece is Horlogerie: jv.sorties._entree_magasin(jv.ville.magasins.filter(func(b): return b.salle == "s_montre")[1], false); await att(0.5); jv.hud.carton.t = 0.0
+	var S := jv.piece as Horlogerie; print("vue ", z, " ", S)
+	match z:
+		"mo_bout": jv.j.poser(S.o + S.vitrines[2].p + Vector3(0, 0, 0.9), PI); jv.j.lacet = 0.0 + PI * 0.75; await att(0.4)
+		"mo_cat": V.montres = {"w_deville": 1}; jv.ouvrir("horloger"); await att(0.3)
+		"mo_une": jv.ouvrir("montre", "w_royaloak"); await att(0.3)
+		"mo_coll": V.montres = {"w_royaloak": 1, "w_daydate_or": 1, "w_batgirl": 1, "w_tank": 1, "w_seamaster": 1, "w_snowflake_bleu": 2, "w_carrera": 1}; V.butin = {"w_offshore": 1, "w_calatrava": 1}; Montres.porter("w_daydate_or"); jv.ouvrir("collection"); await att(0.3)
+		"mo_casse": V.butin = {}; jv.sorties.braquer_horloger(); jv.j.poser(S.o + S.vitrines[2].p, PI); jv.j.lacet = PI * 0.75; jv.sorties.casser_vitrine(2); await att(0.25)
+		"mo_bras":
+			if jv.piece: jv.sortir(); await att(0.3)
+			jv.poser(jv.ville.lieux.bijouterie.porte + jv.ville.lieux.bijouterie.dir * 3.0, 0); jv.j.montrer("w_daydate_or"); await att(0.4); jv.hud.affiche = false; var c := Camera3D.new(); jv.add_child(c); c.fov = 30; var pg: Vector3 = jv.j.corps._mo.global_position; c.global_position = pg + jv.j.corps.global_basis * Vector3(0.75, 0.12, 0.35); c.look_at(pg + Vector3(0, 0.06, 0)); c.make_current(); jv.set_meta("camx", c)
+		"ca_mur":
+			if jv.has_meta("camx"): jv.get_meta("camx").queue_free(); jv.remove_meta("camx")
+			if jv.piece: jv.sortir(); await att(0.3)
+			var b: Dictionary = jv.ville.lieux.bijouterie; var a := Auto.new("m3"  if Auto.CAT.has("m3") else Auto.CAT.keys()[3]); jv.add_child(a); a.volee = true; jv.laissees.append(a); a.poser(b.porte + b.dir * 8.0, atan2(b.dir.x, b.dir.z) + 0.8); jv.monter(a); for i in 5: a.cogner(a.global_position + Vector3(sin(a.cap), 0.5, cos(a.cap)) * 2.0, 7.0) if a.has_method("cogner") else null
+			await att(0.5)
 func _vue_golf(z: String) -> void:
 	if jv.menu.id: jv.fermer()
 	if jv.auto: jv._descendre()
@@ -699,7 +718,7 @@ func _plans() -> void:   # chaque plan de maison : un lit par dormeur, toutes le
 func _magasins() -> void:
 	var V: Dictionary = jv.V; var o: Sorties = jv.sorties; jv.vie.calmer(); jv.vie.dens = 0.0; V.heure = 15.0; jv.ville.regler_heure(15.0); Campagne.C.argent = 3000.0; var K := {}; var pres := {}; var pl: Vector3 = jv.ville.lieux.planque.porte
 	for b in jv.ville.magasins: K[b.salle] = K.get(b.salle, 0) + 1; pres[b.salle] = minf(pres.get(b.salle, 1e9), b.porte.distance_to(pl))
-	print("ville : magasins ", K, " à ", pres); v(K.size() == 3 + Salle.ADRESSES.size() and K.values().min() >= 4, "des bars, des pharmacies et des supérettes")
+	print("ville : magasins ", K, " à ", pres); v(K.size() == 4 + Salle.ADRESSES.size() and K.values().min() >= 4, "des bars, des pharmacies et des supérettes")
 	var un := func(t: String, n := 0) -> Dictionary: return jv.ville.magasins.filter(func(b): return b.salle == t)[n]
 	var aller := func(b: Dictionary) -> void: jv.poser(b.porte + b.dir, 0)
 	var va := func(p: Vector3) -> void: jv.j.poser(jv.piece.o + p, 0)
@@ -1482,9 +1501,11 @@ func _vue(n: String) -> void:
 				await _vue_aero(z); RenderingServer.render_loop_enabled = true; jv.hud.mini._fond.queue_redraw(); for q in jv.menu.find_children("*", "GrandeCarte", true, false): q.fond.queue_redraw(); pass
 				for i in 5: await RenderingServer.frame_post_draw; pass
 				get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dos, z]); print("CAPTURE ", z, " dessins ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " triangles ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)); RenderingServer.render_loop_enabled = false
-		"go_tout", "go_tout2":
-			for z in (["go_tee", "go_swing", "go_vol", "go_putt", "go_club", "go_voit", "go_park"] if n == "go_tout" else ["go_accueil", "go_bar", "go_salon", "go_suite", "go_cles", "go_coffres", "go_carte"]):
-				await _vue_golf(z); RenderingServer.render_loop_enabled = true; jv.hud.mini._fond.queue_redraw(); for q in jv.menu.find_children("*", "GrandeCarte", true, false): q.fond.queue_redraw(); pass
+		"go_tout", "go_tout2", "mo_tout":
+			for z in (["mo_bout", "mo_cat", "mo_une", "mo_coll", "mo_bras", "mo_casse", "ca_mur"] if n == "mo_tout" else ["go_tee", "go_swing", "go_vol", "go_putt", "go_club", "go_voit", "go_park"] if n == "go_tout" else ["go_accueil", "go_bar", "go_salon", "go_suite", "go_cles", "go_coffres", "go_carte"]):
+				if n == "mo_tout": await _vue_montres(z)
+				else: await _vue_golf(z)
+				RenderingServer.render_loop_enabled = true; jv.hud.mini._fond.queue_redraw(); for q in jv.menu.find_children("*", "GrandeCarte", true, false): q.fond.queue_redraw(); pass
 				for i in 5: await RenderingServer.frame_post_draw; pass
 				get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dos, z]); print("CAPTURE ", z, " dessins ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)); RenderingServer.render_loop_enabled = false
 		"mont_tout", "mont_tout2":
