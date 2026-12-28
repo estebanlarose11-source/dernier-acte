@@ -17,6 +17,8 @@ func _ready() -> void:
 	if "--autos" in OS.get_cmdline_user_args() or "autos" in L:
 		var i := 0; for k in Auto.CAT: var a := Auto.new(k); v.add_child(a); a.poser(Vector3(-1024 + (i % 9) * 6.0, 0.02, 440 + (i / 9) * 9.0), 0.5); i += 1
 	for n in L:
+		if n.begins_with("w_"):   # la même, bien en face
+			var o: Dictionary = v.lieux[n.substr(2)]; var d := Basis(Vector3.UP, o.r) * Vector3.BACK; V2[n] = [o.p.x + d.x * 9.0, 2.2 - 0.13, o.p.z + d.z * 9.0, o.r, 0.0]
 		if n.begins_with("l_"):   # la façade d'un lieu, de trois quarts
 			var o: Dictionary = v.lieux[n.substr(2)]; var d: Vector3 = o.dir; var p: Vector3 = o.porte + d * 5.6 + d.cross(Vector3.UP) * 6.6; V2[n] = [p.x, 1.9, p.z, atan2(p.x - o.porte.x, p.z - o.porte.z) , 0.10]
 		var q: Array = V2[n] if V2.has(n) else V[n] if V.has(n) else Array(n.split("/")).map(func(x): return float(x))

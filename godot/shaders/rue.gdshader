@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode unshaded, cull_back;
 #include "rue.gdshaderinc"
 uniform sampler2D asphalte : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D ecorce : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 void vertex() { mp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; mn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz); code = UV2; ident = floor(MODEL_MATRIX[3].x * 3.0) + floor(MODEL_MATRIX[3].z); }
 vec3 piece(vec2 p, vec3 v, vec3 c, float num) {   // l'intérieur d'une boutique : fond, étagères, articles, sol, plafonnier
 	vec3 d = normalize(v); float k = 1.6 / max(0.2, abs(d.z)); vec2 q = p + d.xy * k; float t = floor(num * 7.0);
@@ -13,7 +14,9 @@ vec3 piece(vec2 p, vec3 v, vec3 c, float num) {   // l'intérieur d'une boutique
 }
 void fragment() {
 	vec3 n = normalize(mn); vec3 vue = normalize(mp - CAMERA_POSITION_WORLD); float ao = COLOR.a; float t = code.x; vec3 c = COLOR.rgb; vec3 r;
-	if (t < 0.5) {   // pierre de taille
+	if (abs(COLOR.r / max(COLOR.b, 0.001) - 1.533) < 0.05 && abs(COLOR.g / max(COLOR.b, 0.001) - 1.333) < 0.05 && COLOR.r < 0.14) {   // tronc et branches : écorce photographiée
+		vec3 w = abs(n) + 0.001; w.y = 0.0; w /= w.x + w.z + 0.001; c = (texture(ecorce, mp.zy * vec2(1.1, 0.8)).rgb * w.x + texture(ecorce, mp.xy * vec2(1.1, 0.8)).rgb * w.z) * 1.25; r = c * lumiere(n, ao);
+	} else if (t < 0.5) {   // pierre de taille
 		vec2 u = UV / 1.35; vec3 p = texture(pierre, u).rgb; float s = texture(pierre, UV * 0.13).g; c *= p * 2.15 * mix(0.80, 1.10, s); c *= mix(0.72, 1.0, smoothstep(0.0, 1.6, mp.y)) * mix(0.70, 1.0, smoothstep(0.30, 0.85, ao)); r = c * lumiere(n, ao);
 	} else if (t < 1.5) {   // vitre d'un logement
 		float a = h1(code.y * 37.0 + ident); vec3 rf = ciel_vers(reflect(vue, n)); float fr = 0.10 + 0.75 * pow(1.0 - abs(dot(vue, n)), 4.0);

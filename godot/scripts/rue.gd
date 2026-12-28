@@ -21,7 +21,7 @@ func _ready() -> void:
 	for n in _s: _serie(n, _s[n])
 func _mat(n: String) -> ShaderMaterial:
 	var m := ShaderMaterial.new(); m.shader = load("res://shaders/%s.gdshader" % n)
-	for q in [["pierre", "pierre"], ["brique", "brique"], ["enseignes", "rue_ens"], ["affiches", "affiches"], ["feuille", "rue_feuilles"], ["asphalte", "asphalte"]]: m.set_shader_parameter(q[0], load("res://assets/tex/%s.webp" % q[1]))
+	for q in [["pierre", "pierre"], ["brique", "brique"], ["enseignes", "rue_ens"], ["affiches", "affiches"], ["feuille", "rue_feuilles"], ["asphalte", "asphalte"], ["ecorce", "ecorce"]]: m.set_shader_parameter(q[0], load("res://assets/tex/%s.webp" % q[1]))
 	if decor.lieu != "banque": m.set_shader_parameter("ombre_h", 15.0)
 	return m
 func _serie(n: String, T: Array) -> void:

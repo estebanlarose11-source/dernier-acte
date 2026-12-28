@@ -435,7 +435,7 @@ Modèles repris de Sketchfab (allégés, textures réduites) :
 
 **Personnages et animations** : Microsoft Rocketbox Avatar Library, Microsoft (licence MIT), https://github.com/microsoft/Microsoft-Rocketbox
 
-**Matières** : béton, brique, métal, tôle et rideau de fer : Poly Haven (CC0), https://polyhaven.com. Les autres (marbre, bois, cuir, tapis, tableaux…) sont dessinées par le jeu.
+**Matières** : béton, brique, métal, tôle et rideau de fer : Poly Haven (CC0), https://polyhaven.com. Feuilles des arbres : ambientCG (CC0), https://ambientcg.com. Les autres (marbre, bois, cuir, tapis, tableaux…) sont dessinées par le jeu.
 
 **Voix** : synthèse vocale Supertonic 3 (Supertone Inc., code MIT, modèle OpenRAIL-M) avec sherpa-onnx (Apache 2.0), voix mélangées et retravaillées. Ce sont des voix de synthèse, pas des acteurs. Contrôle : Parakeet TDT 0.6b v3 (NVIDIA, CC BY 4.0).
 

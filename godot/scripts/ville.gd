@@ -126,7 +126,7 @@ static func matieres(J: Dictionary) -> Dictionary:
 	return r
 func _mrue(d: bool) -> ShaderMaterial:
 	var m := ShaderMaterial.new(); m.shader = load("res://shaders/ville_rue.gdshader"); m.set_shader_parameter("decoupe", d)
-	for q in [["enseignes", "rue_ens"], ["affiches", "affiches"], ["feuille", "rue_feuilles"]]: m.set_shader_parameter(q[0], load("res://assets/tex/%s.webp" % q[1]))
+	for q in [["enseignes", "rue_ens"], ["affiches", "affiches"], ["feuille", "rue_feuilles"], ["ecorce", "ecorce"], ["ecorce_n", "ecorce_n"]]: m.set_shader_parameter(q[0], load("res://assets/tex/%s.webp" % q[1]))
 	return m
 
 # ───── sols, quais, ponts, eau
@@ -195,15 +195,21 @@ var _nba := 0
 var _nbm := 0
 func enseigne(o: Dictionary, txt: String, coul: String, x := 0.0, y := 3.4, w := 8.0, h := 0.9, av := 0.12) -> void:
 	var n := Node3D.new(); n.transform = Transform3D(Basis(Vector3.UP, o.r), o.p); _aj(n); o.noeud_ens = n; var c := Color(coul); o.nom = txt
-	var f := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = Vector3(w, h, 0.16); f.mesh = b; f.position = Vector3(x, y, av); var a := StandardMaterial3D.new(); a.albedo_color = c; a.roughness = 0.45; f.material_override = a; n.add_child(f)
+	var vit: bool = FASCIA.has(o.m) and h < 1.0 and is_equal_approx(w, FASCIA[o.m][2])   # une vraie devanture
+	if vit: n.transform = o.noeud.transform; Vitrines.poser(n, o.m, o.get("vit", o.get("salle", txt)), c, FASCIA[o.m])
+	var f := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = Vector3(w, h, 0.16); f.mesh = b; f.position = Vector3(x, y, av); var a := StandardMaterial3D.new(); a.albedo_color = c; a.roughness = 0.45; f.material_override = a
+	if not vit: n.add_child(f)
 	if not _lettres.has(txt): var tm := TextMesh.new(); tm.text = txt; tm.font = load("res://assets/polices/barlow-semi-condensed-latin-600-normal.woff2"); tm.font_size = 64; tm.pixel_size = 0.0085 * h; tm.depth = 0.03; _lettres[txt] = tm
 	var l := MeshInstance3D.new(); l.mesh = _lettres[txt]; var la: float = l.mesh.get_aabb().size.x; if la > w * 0.92: l.scale = Vector3.ONE * (w * 0.92 / la)
 	l.position = Vector3(x, y, av + 0.1); var e := StandardMaterial3D.new(); e.albedo_color = Color(0.98, 0.93, 0.82); e.emission_enabled = true; e.emission = Color(1.0, 0.86, 0.62); e.emission_energy_multiplier = 0.9; l.material_override = e; n.add_child(l)
-	for m: GeometryInstance3D in [f, l]: m.visibility_range_end = 220.0; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	if h < 1.4:   # le store, au-dessus du trottoir
+	for m: GeometryInstance3D in ([l] if vit else [f, l]): m.visibility_range_end = 220.0; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if vit: f.free()
+	if h < 1.4 and not vit:   # le store, au-dessus du trottoir
 		var s := MeshInstance3D.new(); var p := PrismMesh.new(); p.size = Vector3(1.15, 0.5, w * 0.94); p.left_to_right = 0.0; s.mesh = p; s.rotation.y = -PI / 2; s.position = Vector3(x, y - h / 2 - 0.22, av + 0.62); var d := StandardMaterial3D.new(); d.albedo_color = c.lightened(0.12); d.roughness = 0.95; d.cull_mode = BaseMaterial3D.CULL_DISABLED; s.material_override = d; s.visibility_range_end = 220.0; n.add_child(s)
 func _nommer(o: Dictionary, k := "") -> void:   # une boutique : son enseigne
-	var e: Array = ENS[k] if k else ENS2[g.randi() % ENS2.size()]; var f: Array = FASCIA[o.m]; enseigne(o, e[0], e[1], f[0], f[1], f[2], f[3], f[4])
+	var e: Array = ENS[k] if k else ENS2[g.randi() % ENS2.size()]; var f: Array = FASCIA[o.m]
+	if k: o.vit = k
+	enseigne(o, e[0], e[1], f[0], f[1], f[2], f[3], f[4])
 	o.genre = "boutique"; if k: o.genre = "lieu"; o.lieu = k; lieux[k] = o
 	else:   # quatre sur dix : un bar, une pharmacie ou une supérette où l'on entre
 		_nbo += 1; if _nbo % 5 in [1, 3]: var t: String = ["s_bar", "s_market", "s_pharma"][_nbm % 3]; var N: Array = Magasin.NOMS[t]; var q: Array = N[(_nbm / 3) % N.size()]; _nbm += 1; o.salle = t; magasins.append(o); o.noeud_ens.queue_free(); enseigne(o, q[0], q[1], f[0], f[1], f[2], f[3], f[4])
@@ -355,7 +361,7 @@ func _zone(C: Vector3, c: int, r: int) -> void:
 	if Vector2i(c, r) in Places.PORT: Places.port(self, C, c, r); return
 	if LIEUX.fourriere == [c, r]: Places.fourriere(self, C)
 	for l in LIEUX: if LIEUX[l] == [c, r]:
-		var o := batir("entrepot1", C + Vector3(-12, 0.13, 13), 0, "lieu"); enseigne(o, ENS[l][0], ENS[l][1], -3.5, 8.95, 12, 1.5, 0.05); o.lieu = l; lieux[l] = o; o.porte = o.p + Vector3(-7, 0, 0); batir("entrepot1", C + Vector3(10, 0.13, -20), PI, "entrepot"); if l != "fourriere": _conteneurs(C + Vector3(23, 0.13, 6))
+		var o := batir("entrepot1", C + Vector3(-12, 0.13, 13), 0, "lieu"); enseigne(o, ENS[l][0], ENS[l][1], -3.5, 6.05, 12, 1.45, -0.12); o.lieu = l; lieux[l] = o; o.porte = o.p + Vector3(-7, 0, 0); batir("entrepot1", C + Vector3(10, 0.13, -20), PI, "entrepot"); if l != "fourriere": _conteneurs(C + Vector3(23, 0.13, 6))
 		return
 	if g.randf() < 0.45: batir("usine", C + Vector3(-18, 0.13, 20), 0, "entrepot"); batir("entrepot1", C + Vector3(14, 0.13, 19), 0, "entrepot"); batir("entrepot1", C + Vector3(14, 0.13, -20), PI, "entrepot"); _conteneurs(C + Vector3(-16, 0.13, -15))
 	else: for s in [0.0, PI]: var B := Basis(Vector3.UP, s); batir("entrepot1", C + B * Vector3(-14, 0.13, 18), s, "entrepot"); _conteneurs(C + B * Vector3(17, 0.13, 11))

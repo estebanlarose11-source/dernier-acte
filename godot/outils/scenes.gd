@@ -67,6 +67,7 @@ func _ready() -> void:
 					get_viewport().get_texture().get_image().save_png("%s/look_%s_%s.png" % [dos, w.get_slice("/", 0), w.get_slice("/", 1)])
 		j.hud.carton.t = 0.0; j.viseT = 1.0 if j.etat == "bureau" else j.viseT
 		for i in n: await RenderingServer.frame_post_draw
+		if v.ends_with("_vitrine"): j.hud.visible = false; await RenderingServer.frame_post_draw; await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dos, v]); print("CAPTURE ", v, " ", Time.get_ticks_msec() - t0, " ms, vidéo ", int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576), " Mo, ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000, " k triangles, ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " dessins")
 		if "--ombres" in OS.get_cmdline_user_args():   # essai : d'où vient une tache de soleil
 			var d: Node = j.decor; var so: DirectionalLight3D = d.soleil
@@ -83,6 +84,7 @@ func _casse(j: Jeu, v: String) -> void:
 	var s: Casse = j.s; var S := s.S; var k := v.get_slice("_", 1); var P: Dictionary = Carte.d.points
 	if k == "client": return
 	if k == "rue": var q: Array = P.get("entree", P.devant); _va(j, 0.6, 7.4, PI, 0.06); return
+	if k == "vitrine": var q: Array = P.get("entree", P.devant); _va(j, q[0] * 0.5, -0.55, PI, -0.03); return   # pour les vitrines de la ville (tools/art/vitrines.py)
 	if k == "fond": var z: Dictionary = Carte.d.zones[0]; _va(j, z.x1 - 0.7, z.z1 - 0.7, -PI * 0.75, -0.10); return
 	if k == "equipe":   # toute la bande, alignée devant toi
 		s.masquer(false); var i := 0
