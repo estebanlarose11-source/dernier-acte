@@ -179,7 +179,7 @@ func _essai_casino() -> void:
 		var u := Cartes.centre(k); if Cartes.case_en(u.x, u.y) != k: ok = false; print("case ", k, " ", Cartes.case_en(u.x, u.y))
 	v(ok, "la roulette : chaque case paie juste, et on clique au bon endroit")
 	# y aller
-	Campagne.C.argent = 20000.0; jv.V.propre = 5000.0; jv.vie.dens = 0.0; var pl := jv.place_de("casino"); jv.poser(pl[0], pl[1]); await att(0.3); v(await faire("casino"), "la porte du casino"); await att(0.6); v(jv.piece is Casino and jv.piece.jeux.size() == 35, "la salle : trente machines et cinq tables")
+	Campagne.C.argent = 20000.0; jv.V.propre = 5000.0; jv.vie.dens = 0.0; var pl := jv.place_de("casino"); jv.poser(pl[0], pl[1]); await att(0.3); v(await faire("casino"), "la porte du casino"); await att(0.6); v(jv.piece is Casino and jv.piece.jeux.size() == 44, "la salle : trente machines et quatorze tables")
 	var S: Casino = jv.piece; var N := jv.jetons; jv.j.poser(S.o + S.pts.caisse, PI / 2); await att(0.3); v(await faire("caisse") and jv.menu.id == "caisse_casino", "la caisse"); N.acheter(10000.0, false); N.acheter(2000.0, true); v(N.C().jetons == 12000.0 and Campagne.C.argent == 10000.0 and jv.V.propre == 3000.0, "des jetons, en liquide et par la banque"); v(N.lavable() == 2000.0, "rien n’est lavé tant qu’on n’a pas joué"); jv.fermer()
 	# les quinze machines
 	var bons := 0; for z in S.jeux.size():

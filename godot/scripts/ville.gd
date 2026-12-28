@@ -261,7 +261,11 @@ func _ilot(c: int, r: int, k: String) -> void:
 		for i in 5: places.append([C.x + s * 37.6, C.z - 12.6 + i * 6.1, 0.0 if s < 0 else PI, Vector2i(c, r)])
 	var av := (r in [3, 4, 6, 8]) or k in ["L", "T", "K"]
 	if sv: for x in [-29.0, -13.0, 0.0, 13.0, 29.0]: arbre(C + Vector3(x, 0.13, -24.6), 0.8)
-	elif av: for s in [-1.0, 1.0]: for x in [-29.0, -13.0, 0.0, 13.0, 29.0]: arbre(C + Vector3(x, 0.13, s * 24.6), 0.8)
+	elif av:
+		for s in [-1.0, 1.0]:
+			for x in [-29.0, -13.0, 0.0, 13.0, 29.0]:
+				if k == "K" and s > 0: g.randi(); g.randf(); g.randf(); continue   # rien ne cache le casino
+				arbre(C + Vector3(x, 0.13, s * 24.6), 0.8)
 	if g.randf() < 0.8: semer("corbeille", C + Vector3(20.6, 0.13, 24.9)); semer("banc", C + Vector3(-17.5, 0.13, 24.6), PI)
 	if g.randf() < 0.16: semer("morris", C + Vector3(17.0, 0.13, -24.0)); mur(C + Vector3(17, 1.5, -24), Vector3(1.2, 3, 1.2))
 	match k:
@@ -282,7 +286,10 @@ func _ilot(c: int, r: int, k: String) -> void:
 			var o := batir("eglise", C + Vector3(4, 0.13, 20), 0, "eglise", 0.95, 1.1, 0.86); o.nom = "SAINT-AUBIN"
 			for z in [-16.0, -6.0, 4.0, 14.0]: arbre(C + Vector3(-27, 0.13, z)); arbre(C + Vector3(27, 0.13, z))
 			for z in [-10.0, 0.0, 10.0]: semer("banc", C + Vector3(-22, 0.13, z), PI / 2)
-		"K": var o := batir("palais", C + Vector3(0, 0.13, 17), 0, "musee", 1.5, 1.3, 0.95); o.nom = "LE CASINO DU LAC"; o.lieu = "casino"; lieux["casino"] = o; enseigne(o, "LE CASINO DU LAC", "6e1420", 0, 7.2, 13, 1.5, 0.35)
+		"K":
+			g.randf(); g.randi(); g.randf(); g.randf_range(1.05, 1.35)   # les mêmes tirages qu'avant : le reste de la ville ne bouge pas
+			var X := Palace.batir(self, C, Vector2i(c, r)); var i := Places.pose(self, X.mesh, C + Vector3(0, 0.13, 0), 0.0, 1100.0)
+			_num += 1; var o := {"id": _num, "m": "palais", "p": C + Vector3(0, 0.13, X.zf), "r": 0.0, "t": X.t, "genre": "musee", "nom": "LE CASINO DU LAC", "porte": C + Palace.PORTE, "dir": Vector3(0, 0, 1), "noeud": i, "lieu": "casino"}; bats.append(o); lieux["casino"] = o
 		"M":
 			var o := batir("couvent" if T.has("couvent") else "palais", C + Vector3(0, 0.13, 17), 0, "musee"); o.nom = "GALERIE MONTCLAR"; enseigne(o, "GALERIE MONTCLAR", "1c1f26", T[o.m].porte, 5.2, 9, 1.5, 0.35)
 			for x in [-30.0, 30.0]: for z in [-14.0, 0.0, 14.0]: arbre(C + Vector3(x, 0.13, z))

@@ -10,7 +10,9 @@ static func de(c: int, r: int) -> String:
 	for k in S: if S[k].c == Vector2i(c, r): return k
 	return ""
 static func centre(k: String) -> Vector3: return Ville.centre(S[k].c.x, S[k].c.y)
-static func nuit(x: float) -> void: if fen: fen.emission_energy_multiplier = 0.02 + 1.5 * smoothstep(0.25, 0.8, x)
+static func nuit(x: float) -> void:
+	if Palace.baie: Palace.baie.set_shader_parameter("nuit", 0.10 + 1.5 * smoothstep(0.25, 0.8, x))
+	if fen: fen.emission_energy_multiplier = 0.02 + 1.5 * smoothstep(0.25, 0.8, x)
 
 static func batir(v: Ville, C: Vector3, k: String) -> void:
 	if fen == null: fen = StandardMaterial3D.new(); fen.albedo_color = Color(0.10, 0.12, 0.15); fen.roughness = 0.12; fen.metallic = 0.0; fen.emission_enabled = true; fen.emission = Color(1.0, 0.86, 0.62)

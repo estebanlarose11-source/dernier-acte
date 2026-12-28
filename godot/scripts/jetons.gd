@@ -103,7 +103,7 @@ func asseoir(i: int) -> void:
 		var a := StandardMaterial3D.new(); a.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; a.albedo_texture = _sv.get_texture(); (J.ecran as MeshInstance3D).material_override = a
 	else:
 		tapis = Tapis.new(J.c, jv.sons); S.add_child(tapis)
-		if J.t == "pok": bl = 0.0; phase = "table"; mot = "Choisis ta table. Tu peux te lever quand tu veux avec ce qui te reste."
+		if J.t == "pok": Cartes.autour = J.get("qui", Cartes.HABITUES); bl = 0.0; phase = "table"; mot = "Choisis ta table. Tu peux te lever quand tu veux avec ce qui te reste."
 		elif J.t == "bj": mot = "« Faites vos jeux. »"
 		else: mot = "« Faites vos jeux. » Clique sur le tapis pour poser un jeton, clic droit pour l’enlever."; R = {}; _rn = {}; sorties = (S.tableaux[i][0] as Array).duplicate()
 	jv.ouvrir("casino_jeu")
@@ -314,7 +314,7 @@ func _montrer() -> void:   # les mots, les tapis, le pot
 	for n in _pn.mots: tapis.oter(n)
 	_pn.mots = []; for i in 5:
 		var j: Dictionary = P.J[i]; var q := _siege(i); var pl: Array = Casino.PLACES[i - 1] if i else [0, 0, 0]
-		if i: _pn.mots.append(tapis.mot(Vector3(pl[0] * 0.98, 0.80, pl[1] * 0.98), "%s  %s" % [Cartes.HABITUES[i - 1][0], Campagne.gros(j.tapis)], 0.036, Hud.IVOIRE if j.dedans else Color(0.6, 0.6, 0.6)))
+		if i: _pn.mots.append(tapis.mot(Vector3(pl[0] * 0.98, 0.80, pl[1] * 0.98), "%s  %s" % [Cartes.autour[i - 1][0], Campagne.gros(j.tapis)], 0.036, Hud.IVOIRE if j.dedans else Color(0.6, 0.6, 0.6)))
 		if i and j.dit: _pn.mots.append(tapis.mot(Vector3(pl[0] * 0.98, 0.72, pl[1] * 0.98), j.dit, 0.042, Hud.OR if P.tour != i else Color.WHITE))
 		if _pn.piles[i]: tapis.oter(_pn.piles[i]); _pn.piles[i] = null
 		if j.mise > 0: _pn.piles[i] = tapis.jetons(q[0] * 0.62 + Vector3(0.0 if i else 0.30, 0, 0.0 if i else -0.02), j.mise, null, true)
@@ -344,7 +344,7 @@ func _abattre() -> void:
 	phase = "montre"; _montrer(); for i in 5: tp[i] = P.J[i].tapis
 	C().cave = tp[0]; if P.montre:
 		for i in range(1, 5): if P.J[i].dedans: for k in 2: tapis.retourner(_pn.j[i][k], P.J[i].c[k], 0.15 * i)
-	var L := []; for i in P.gagnants: L.append("%s %s%s" % ["Tu gagnes" if i == 0 else Cartes.HABITUES[i - 1][0] + " gagne", Campagne.eur(P.gains[i]), " avec %s" % Cartes.nom(P.J[i].c + P.table) if P.montre else ""])
+	var L := []; for i in P.gagnants: L.append("%s %s%s" % ["Tu gagnes" if i == 0 else Cartes.autour[i - 1][0] + " gagne", Campagne.eur(P.gains[i]), " avec %s" % Cartes.nom(P.J[i].c + P.table) if P.montre else ""])
 	mot = "   ·   ".join(L); jv.sons.jouer("c_gain" if 0 in P.gagnants else "jeton"); C().top = maxf(C().top, P.gains.get(0, 0.0)); if _pn.pot and P.gagnants: var q := _siege(P.gagnants[0]); _pn.pot.create_tween().tween_property(_pn.pot, "position", q[0] * 0.85, 0.6)
 	_maj(); if not await _att(1.2): return
 	phase = "fini"; _maj(); jv.garder()

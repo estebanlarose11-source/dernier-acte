@@ -20,10 +20,10 @@ static func image(n: String) -> Texture2D: return load("res://assets/casino/%s.w
 func _init(nuit0 := 0.0) -> void: super._init("casino", nuit0)
 func _facade() -> void: pass
 func _casino() -> void:
-	H = 5.6; or_m = mat("", Color(0.80, 0.64, 0.45), 1, 0.26, 0.85); bois_m = mat("", Color(0.030, 0.034, 0.042), 1, 0.16, 0.25); cuir_m = mat("cuir", Color(0.13, 0.16, 0.22), 1.4, 0.45)   # champagne, laque noire, cuir bleu nuit
-	env.ambient_light_energy = 0.92; env.ambient_light_color = Color(0.82, 0.88, 1.0); env.background_color = Color(0.008, 0.010, 0.016); env.glow_intensity = 0.55
+	H = 5.6; or_m = mat("laiton", Color(1.0, 0.90, 0.72), 0.8, 0.24, 0.72); bois_m = mat("", Color(0.030, 0.034, 0.042), 1, 0.16, 0.25); cuir_m = mat("cuir", Color(0.13, 0.16, 0.22), 1.4, 0.45)   # champagne, laque noire, cuir bleu nuit
+	env.ambient_light_energy = 1.2; env.ambient_light_color = Color(0.90, 0.90, 1.0); env.background_color = Color(0.008, 0.010, 0.016); env.glow_intensity = 0.55
 	pts = {"entree": Vector3(0, 0, L / 2 - 2.2), "sortie": Vector3(0, 0, L / 2 - 0.9), "caisse": Vector3(-12.6, 0, 16.0), "bar": Vector3(-9.5, 0, -17.6), "roue": Vector3(12.6, 0, 18.6), "voiture": Vector3(11.0, 0, 13.6), "ascenseur": Vector3(0, 0, -L / 2 + 1.2), "fosse": Vector3(9.0, 0, -L / 2 + 1.1)}
-	_coque(); _ascenseur(); _service(); _entree(); _bornes(); _tables(); _bar(); _gens()
+	_coque(); _ascenseur(); _service(); _entree(); _bornes(); _tables(); _aile(); _bar(); _gens()
 
 func _ascenseur() -> void:   # au bout de l'allée : l'étage de l'hôtel
 	var z := -L / 2; var ac := mat("", Color(0.42, 0.40, 0.38), 1, 0.22, 0.95); b(Vector3(0, 1.75, z + 0.16), Vector3(3.6, 3.5, 0.16), _mn()); b(Vector3(0, 1.30, z + 0.26), Vector3(2.1, 2.6, 0.06), or_m); for s in [-1.0, 1.0]: b(Vector3(s * 0.46, 1.22, z + 0.30), Vector3(0.90, 2.40, 0.04), ac); b(Vector3(s * 1.76, 1.75, z + 0.25), Vector3(0.04, 3.4, 0.04), lum(CHAUD, 3.0))
@@ -43,15 +43,23 @@ func _coque() -> void:
 	b(Vector3(0, -0.05, 0), Vector3(W, 0.1, L), sol); b(Vector3(0, 0.004, 2.0), Vector3(4.2, 0.012, L - 4.0), ma); b(Vector3(0, 0.004, L / 2 - 5.2), Vector3(W, 0.012, 10.4), ma)
 	for s in [-1.0, 1.0]: b(Vector3(s * 2.19, 0.006, 2.0), Vector3(0.18, 0.014, L - 4.0), mn); b(Vector3(s * 2.08, 0.008, 2.0), Vector3(0.025, 0.016, L - 4.0), li)
 	b(Vector3(0, 0.006, L / 2 - 10.5), Vector3(W, 0.014, 0.22), mn); b(Vector3(0, H + 0.05, 0), Vector3(W, 0.1, L), noir)
-	for q in [[0, -L / 2 - 0.1, W, 0.2], [0, L / 2 + 0.1, W, 0.2], [-W / 2 - 0.1, 0, 0.2, L], [W / 2 + 0.1, 0, 0.2, L]]:
+	var xa := W / 2 + AILE / 2; var za := (-L / 2 + SUD) / 2; var la := L / 2 + SUD   # l'aile de l'est : son milieu et sa longueur
+	b(Vector3(xa, -0.05, za), Vector3(AILE, 0.1, la), sol); b(Vector3(xa, H + 0.05, za), Vector3(AILE, 0.1, la), noir)
+	for q in [[xa, -L / 2 - 0.1, AILE, 0.2], [xa, SUD + 0.1, AILE, 0.2], [W / 2 + AILE + 0.1, za, 0.2, la], [0, -L / 2 - 0.1, W, 0.2], [0, L / 2 + 0.1, W, 0.2], [-W / 2 - 0.1, 0, 0.2, L], [W / 2 + 0.1, (L / 2 + SUD) / 2, 0.2, L / 2 - SUD]]:
 		var fin: bool = q[2] < 1; var pl := func(y: float, h: float, e: float, m: Material) -> void: b(Vector3(q[0], y, q[1]), Vector3(q[2] + (e if fin else 0.0), h, q[3] + (0.0 if fin else e)), m)
 		mur(Vector3(q[0], H / 2, q[1]), Vector3(q[2], H, q[3])); pl.call(H / 2, H, 0.0, mur_); pl.call(0.08, 0.16, 0.16, mn); pl.call(0.175, 0.02, 0.10, li); pl.call(4.12, 0.24, 0.30, bois_m); pl.call(4.255, 0.03, 0.16, li); pl.call(3.99, 0.02, 0.26, or_m)
 		# lattes de noyer, coupées par des panneaux lisses cernés de lumière
 		var n := int((q[3] if fin else q[2]) / 0.13)
 		for i in n:
 			var u: float = -(q[3] if fin else q[2]) / 2 + (i + 0.5) * 0.13; if fposmod(u + 2.45, 7.4) < 1.9: continue
-			var d: float = signf(-(q[0] if fin else q[1])) * 0.115; b(Vector3(q[0] + d, 2.07, u) if fin else Vector3(u, 2.07, q[1] + d), Vector3(0.05, 3.76, 0.075) if fin else Vector3(0.075, 3.76, 0.05), noyer)
-	# le plafond noir et ses grands anneaux
+			var d: float = signf(-(q[0] if fin else q[1])) * 0.115; b(Vector3(q[0] + d, 2.07, q[1] + u) if fin else Vector3(q[0] + u, 2.07, q[1] + d), Vector3(0.05, 3.76, 0.075) if fin else Vector3(0.075, 3.76, 0.05), noyer)
+	# le plafond à caissons de noyer, un petit spot dans chacun
+	var cais := mat("bois", Color(0.40, 0.33, 0.28), 0.5, 0.5); var spot := lum(Color(1.0, 0.90, 0.74), 5.0)
+	for x0 in [[-W / 2, W / 2, -L / 2, L / 2], [W / 2, W / 2 + AILE, -L / 2, SUD]]:
+		var nx := int((x0[1] - x0[0]) / 3.0); var nz := int((x0[3] - x0[2]) / 3.7); var px: float = (x0[1] - x0[0]) / nx; var pz: float = (x0[3] - x0[2]) / nz
+		for i in nx + 1: b(Vector3(x0[0] + i * px, H - 0.13, (x0[2] + x0[3]) / 2), Vector3(0.24, 0.26, x0[3] - x0[2]), cais)
+		for j in nz + 1: b(Vector3((x0[0] + x0[1]) / 2, H - 0.12, x0[2] + j * pz), Vector3(x0[1] - x0[0], 0.24, 0.22), cais)
+		for i in nx: for j in nz: var c := Vector3(x0[0] + (i + 0.5) * px, H - 0.02, x0[2] + (j + 0.5) * pz); cyl(c, 0.10, 0.04, or_m); cyl(c - Vector3(0, 0.02, 0), 0.075, 0.02, spot)
 	for x in [-9.7, 9.7]: b(Vector3(x, H - 0.10, 0), Vector3(0.40, 0.2, L), bois_m); b(Vector3(x, H - 0.205, 0), Vector3(0.05, 0.02, L - 1.0), lum(CHAUD, 3.2))
 	for z in [11.4, 3.7, -3.7, -11.4]: _lustre(Vector3(0, H, z)); lampe(Vector3(0, 3.6, z), Color(1.0, 0.88, 0.74), 3.6, 9.5, z > 0 and z < 5)
 	for x in [-3.3, 3.3]: for z in [-14.8, -7.4, 0.0, 7.4, 14.8]: _colonne(Vector3(x, 0, z), mn)
@@ -62,8 +70,8 @@ func _coque() -> void:
 	var K: Array = Machines.M.keys()
 	for i in 5: _affiche(K[(i * 4 + 1) % K.size()], Vector3(-W / 2 + 0.24, 3.28, 8.0 - i * 3.7), PI / 2)
 	for z in [-9.0, -1.6, 5.8]:
-		b(Vector3(W / 2 - 0.10, 2.2, z), Vector3(0.10, 3.0, 1.84), mn); var B := Basis(Vector3.FORWARD, PI / 2)
-		for q in [[0.62, CHAUD, 0.0], [0.40, BLEU if z < 0 else VIOLET, 0.12], [0.20, CHAUD, -0.06]]: _anneau(Vector3(W / 2 - 0.19, 2.35 + q[2], z + q[2]), q[0], 0.014, lum(q[1], 3.0), B)
+		b(Vector3(W / 2 + AILE - 0.10, 2.2, z), Vector3(0.10, 3.0, 1.84), mn); var B := Basis(Vector3.FORWARD, PI / 2)
+		for q in [[0.62, CHAUD, 0.0], [0.40, BLEU if z < 0 else VIOLET, 0.12], [0.20, CHAUD, -0.06]]: _anneau(Vector3(W / 2 + AILE - 0.19, 2.35 + q[2], z + q[2]), q[0], 0.014, lum(q[1], 3.0), B)
 func _mn() -> Material: return mat("marbre_noir", Color(0.40, 0.44, 0.52), 0.4, 0.08)
 func _anneau(c: Vector3, r: float, e: float, m: Material, B := Basis.IDENTITY) -> void:
 	if not lots.has(m): var s := SurfaceTool.new(); s.begin(Mesh.PRIMITIVE_TRIANGLES); lots[m] = s
@@ -225,12 +233,40 @@ func _salon(c: Vector3) -> void:   # le poker : une estrade, une balustrade, un 
 	b(c + Vector3(0, 0.012, 0), Vector3(8.4, 0.02, 7.0), mat("moquette", Color(0.20, 0.15, 0.38), 0.9))
 	for s in [-1.0, 1.0]: _balustre(c + Vector3(s * 4.2, 0, -3.5), c + Vector3(s * 4.2, 0, 3.5))
 	_balustre(c + Vector3(-4.2, 0, 3.5), c + Vector3(-1.3, 0, 3.5)); _balustre(c + Vector3(1.3, 0, 3.5), c + Vector3(4.2, 0, 3.5)); _balustre(c + Vector3(-4.2, 0, -3.5), c + Vector3(4.2, 0, -3.5))
-	var P := PackedVector2Array(); for i in 32: var a := i * TAU / 32; var v := Vector2(cos(a), sin(a)); P.append(Vector2(signf(v.x) * pow(absf(v.x), 0.72) * 1.30, signf(v.y) * pow(absf(v.y), 0.72) * 0.72))
-	_contour(P, c, "tapis_poker", Rect2(-1.30, -0.70, 2.6, 1.4)); _pied(c, Vector2(1.3, 0.5)); var n := jeux.size(); jeux.append({"t": "pok", "k": "", "p": c + Vector3(0, 0, 1.22), "r": PI, "c": c + Vector3(0, Y, 0), "pris": false})
-	croupiers[n] = _personne("Business_Male_01", c + Vector3(0, 0, -1.0), 0.0, "table", "croupier"); _chaise(c + Vector3(0, 0, 1.20), PI)
-	for i in 4: var q: Array = PLACES[i]; var p := c + Vector3(q[0], 0, q[1]); _chaise(p, q[2]); habitues.append(_personne(Cartes.HABITUES[i][1], p, q[2], "assis", "habitue"))
+	_poker(c, Cartes.HABITUES, 0)
 	for x in [-3.6, 3.6]: _plante(c + Vector3(x, 0, -3.1)); 
-	texte(Vector3(W / 2 - 0.12, 3.9, c.z), -PI / 2, "LE SALON DE POKER", 0.42, Color(1.0, 0.88, 0.68))
+## une table de poker : quatre joueurs assis, le croupier, et ta chaise
+func _poker(c: Vector3, qui: Array, i0: int) -> void:
+	var P := PackedVector2Array(); for i in 32: var a := i * TAU / 32; var v := Vector2(cos(a), sin(a)); P.append(Vector2(signf(v.x) * pow(absf(v.x), 0.72) * 1.30, signf(v.y) * pow(absf(v.y), 0.72) * 0.72))
+	_contour(P, c, "tapis_poker", Rect2(-1.30, -0.70, 2.6, 1.4)); _pied(c, Vector2(1.3, 0.5)); var n := jeux.size(); jeux.append({"t": "pok", "k": "", "p": c + Vector3(0, 0, 1.22), "r": PI, "c": c + Vector3(0, Y, 0), "pris": false, "qui": qui})
+	croupiers[n] = _personne("Business_Male_01" if i0 % 2 == 0 else "Business_Female_01", c + Vector3(0, 0, -1.0), 0.0, "table", "croupier"); _chaise(c + Vector3(0, 0, 1.20), PI)
+	for i in 4:
+		var q: Array = PLACES[i]; var p := c + Vector3(q[0], 0, q[1]); _chaise(p, q[2]); if Reglages.v.q > 0 or i0 < 3 or i % 2: habitues.append(_personne(qui[i][1], p, q[2], "assis", "habitue"))
+		if i0: for k in 3: _pile(c + Vector3(q[0] * 0.62 + k * 0.05, Y, q[1] * 0.60), 4 + (i * 5 + k * 3 + i0) % 9, (i + k + i0) % 6)
+
+# ───── l'aile de l'est : le grand salon de poker, deux blackjacks et une roulette de plus, un coin feutré
+const AILE := 24.0             # largeur
+const SUD := 10.0              # jusqu'où elle va vers l'entrée
+func _aile() -> void:
+	var x0 := W / 2; var mn := _mn(); var noyer := mat("bois", Color(0.78, 0.66, 0.52), 0.5, 0.45)
+	# l'ouverture : une poutre de marbre noir portée par des piliers
+	b(Vector3(x0 + 0.05, H - 0.65, (SUD - L / 2) / 2), Vector3(0.5, 1.3, SUD + L / 2), mn); b(Vector3(x0 - 0.21, H - 1.29, (SUD - L / 2) / 2), Vector3(0.03, 0.03, SUD + L / 2), lum(CHAUD, 2.8)); for z in [-21.7, -13.9, -6.4, 1.6, 9.7]: _colonne(Vector3(x0 + 0.05, 0, z), mn)
+	texte(Vector3(x0 - 0.22, H - 0.68, -2.4), -PI / 2, "LE GRAND SALON", 0.62, Color(1.0, 0.88, 0.68)); b(Vector3(x0 + AILE / 2, 0.004, -5.0), Vector3(AILE, 0.012, 3.0), mat("marbre", Color(0.80, 0.83, 0.88), 0.35, 0.10)); for s in [-1.0, 1.0]: b(Vector3(x0 + AILE / 2, 0.006, -5.0 + s * 1.5), Vector3(AILE, 0.014, 0.14), mn)
+	var n := 1; for z in [-10.6, -17.2]: for x in [22.6, 30.0, 37.4]:
+		var c := Vector3(x, 0, z); b(c + Vector3(0, 0.008, 0), Vector3(6.2, 0.014, 5.6), mat("moquette", Color(0.24, 0.18, 0.44), 0.9)); for s in [-1.0, 1.0]: b(c + Vector3(s * 3.1, 0.010, 0), Vector3(0.05, 0.02, 5.6), or_m); b(c + Vector3(0, 0.010, s * 2.8), Vector3(6.2, 0.02, 0.05), or_m)
+		_poker(c, Cartes.AUTRES[(n - 1) % Cartes.AUTRES.size()], n); _abatjour(c + Vector3(0, 3.5, 0)); n += 1
+	for x in [22.6, 37.4]: _blackjack(Vector3(x, 0, 1.0), 0.0); _abatjour(Vector3(x, 3.5, 1.0))
+	_roulette(Vector3(30.0, 0, 1.4)); _abatjour(Vector3(30.0, 3.5, 1.4))
+	for x in [26.0, 34.0]: _lustre(Vector3(x, H, -5.0)); lampe(Vector3(x, 3.6, -5.0), Color(1.0, 0.88, 0.74), 3.2, 9.0)
+	# le coin feutré : des canapés capitonnés, du champagne
+	for i in 3:
+		var c := Vector3(23.0 + i * 7.0, 0, SUD - 0.75); var q := pose("m:chester", c, PI); Materiel.teindre(q, [Color(0.75, 0.95, 1.6), Color(1.5, 0.9, 0.6), Color(0.75, 0.95, 1.6)][i] * 1.4); var t0 := pose("m:coffee_table_round_01", c - Vector3(0, 0, 1.35), i, 0.75, false); Materiel.teindre(t0, Color(0.4, 0.4, 0.45)); mur(c + Vector3(0, 0.3, -1.35), Vector3(0.7, 0.6, 0.7))
+		Materiel.semer(self, "verre_c", [Transform3D(Basis.IDENTITY, c + Vector3(0.2, 0.37, -1.3)), Transform3D(Basis.IDENTITY, c + Vector3(-0.15, 0.37, -1.5))]); Materiel.semer(self, "champagne", [Transform3D(Basis.IDENTITY, c + Vector3(0.0, 0.37, -1.25))])
+		for s in ([-1.0, 1.0] if i != 1 else [1.0]): _personne(_client(), c + Vector3(s * 0.52, 0.0, -0.10), PI, "assis_bas")
+		lampe(c + Vector3(0, 2.6, -1.4), Color(1.0, 0.80, 0.58), 2.2, 5.0)
+	for q in [Vector3(19.4, 0, SUD - 0.6), Vector3(26.5, 0, SUD - 0.6), Vector3(33.5, 0, SUD - 0.6), Vector3(41.0, 0, SUD - 0.6), Vector3(41.3, 0, -5.0)]: _plante(q)
+	texte(Vector3(x0 + AILE - 0.12, 4.3, -13.8), -PI / 2, "POKER", 0.55, Color(1.0, 0.88, 0.68)); _personne("Security_Male_01", Vector3(x0 + 1.2, 0, -2.6), PI / 2, "", "vigile")
+	var r := ReflectionProbe.new(); r.size = Vector3(AILE + 0.6, H + 0.6, SUD + L / 2 + 0.6); r.position = Vector3(x0 + AILE / 2, H / 2, (SUD - L / 2) / 2); r.interior = true; r.box_projection = true; r.update_mode = ReflectionProbe.UPDATE_ONCE; r.ambient_mode = ReflectionProbe.AMBIENT_COLOR; r.ambient_color = Color(1.0, 0.96, 0.90); r.ambient_color_energy = 0.75; add_child(r)
 const PLACES := [[-1.62, 0.42, PI / 2 + 0.25], [-1.28, -0.92, 0.75], [1.28, -0.92, -0.75], [1.62, 0.42, -PI / 2 - 0.25]]
 static func _vitre_basse() -> StandardMaterial3D:
 	if not _me.has("verre"): var v := StandardMaterial3D.new(); v.albedo_color = Color(0.55, 0.75, 0.90, 0.13); v.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; v.roughness = 0.04; v.metallic_specular = 0.9; _me.verre = v
@@ -266,8 +302,8 @@ func _bar() -> void:
 
 # ───── les gens
 var marche: Array = []         # ceux qui se promènent : {q, a, t}
-const TOURS := [Vector3(0.6, 0, 9.0), Vector3(-9.4, 0, 9.4), Vector3(-9.4, 0, -6.6), Vector3(-0.8, 0, -8.0), Vector3(3.9, 0, 3.8), Vector3(16.6, 0, 3.8), Vector3(-9.4, 0, 1.0), Vector3(0.9, 0, 0.6), Vector3(-1.0, 0, -13.2), Vector3(-15.2, 0, 9.4), Vector3(-15.0, 0, 0.0), Vector3(3.9, 0, -4.0)]
-const VOISINS := [[0, 1, 2 + 2, 7], [0, 6, 9], [6, 3], [2, 8, 7, 11], [0, 5, 7, 11], [4], [1, 2], [0, 3, 4], [3], [1, 10], [9], [3, 4]]
+const TOURS := [Vector3(0.6, 0, 9.0), Vector3(-9.4, 0, 9.4), Vector3(-9.4, 0, -6.6), Vector3(-0.8, 0, -8.0), Vector3(3.9, 0, 3.8), Vector3(16.6, 0, 3.8), Vector3(-9.4, 0, 1.0), Vector3(0.9, 0, 0.6), Vector3(-1.0, 0, -13.2), Vector3(-15.2, 0, 9.4), Vector3(-15.0, 0, 0.0), Vector3(3.9, 0, -4.0), Vector3(16.6, 0, -4.6), Vector3(26.3, 0, -5.0), Vector3(40.0, 0, -5.0), Vector3(26.3, 0, 4.6), Vector3(33.7, 0, -13.9)]
+const VOISINS := [[0, 1, 2 + 2, 7], [0, 6, 9], [6, 3], [2, 8, 7, 11], [0, 5, 7, 11], [4], [1, 2], [0, 3, 4], [3], [1, 10], [9], [3, 4, 12], [11, 13], [12, 14, 15], [13], [13, 12], [13]]
 func _gens() -> void:
 	for q in [Vector3(1.9, 0, L / 2 - 1.2), Vector3(-1.9, 0, L / 2 - 1.2)]: _personne("Security_Male_01", q, PI, "", "vigile")
 	_personne("Security_Male_01", Vector3(10.4, 0, -L / 2 + 0.95), 0.1, "", "vigile")
@@ -285,7 +321,7 @@ func _gens() -> void:
 			_personne(modele_bar, place_bar, PI, "ecoute")
 	var J := range(jeux.size()).filter(func(i): return jeux[i].t == "sous"); var n := 0
 	for i in J: if (i * 7) % 30 in [1, 6, 10, 17, 21, 25, 28]: jeux[i].pris = true; _personne(_client(), jeux[i].p, jeux[i].r, "assis"); n += 1
-	for i in (6 if Reglages.v.q > 0 else 3): var d := i * 2 % TOURS.size(); var q := _personne(_client() if i else "Business_Male_06", TOURS[d], 0.0, "", "va"); marche.append({"q": q, "i": d, "a": d, "t": g.randf() * 5.0})
+	for i in (9 if Reglages.v.q > 0 else 4): var d := i * 5 % TOURS.size(); var q := _personne(_client() if i else "Business_Male_06", TOURS[d], 0.0, "", "va"); marche.append({"q": q, "i": d, "a": d, "t": g.randf() * 5.0})
 func _ready() -> void:
 	var M := Auto.new(VOITURE, Color("d8a93a")); plateau.add_child(M); M.position = Vector3.ZERO; M.set_process(false); M.set_physics_process(false)
 var _lance := 0.0              # vitesse de la roue du jour

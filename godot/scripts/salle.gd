@@ -309,7 +309,12 @@ func _process(dt: float) -> void:
 	_im += 1; if _im == 4: _reflets()   # la photo des reflets attend que les lampes soient allumées
 	t += dt; for m in tourne: m.rotation.y += dt * 0.7
 	for s in sacs: s.choc = maxf(0, s.choc - dt * 2.0); s.n.rotation.x = -sin(t * 9.0) * 0.10 * s.choc
+	var ca := get_viewport().get_camera_3d(); var oe := ca.global_position - global_position if ca else Vector3.ZERO; var av := -ca.global_basis.z if ca else Vector3.ZERO; var gi := 0; var dt0 := dt
 	for q in gens:
+		gi += 1; var ve: Vector3 = q.p - oe; dt = dt0
+		if gens.size() > 30 and _im > 30 and (ve.length() > 15.0 or ve.length() > 4.0 and ve.dot(av) < 0):   # loin ou dans le dos : une image sur quatre suffit
+			if (gi + _im) % 4: continue
+			dt = dt0 * 4.0
 		var e := {"x": q.p.x, "y": q.p.y, "z": q.p.z, "yaw": q.r, "an": q.an, "mv": q.mv}; var ph: float = t + q.ph
 		if peur and q.an not in ["assis", "assis_bas"]: e.an = "panic"; e.mv = 0.0; e.y = 0.0
 		elif q.has("banc"): e.lev = 0.5 - 0.5 * cos(ph * 2.2); lever(q.banc, e.lev)

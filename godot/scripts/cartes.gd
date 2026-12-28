@@ -138,6 +138,11 @@ static func chance(main: Array, table: Array, n: int, essais := 60) -> float:
 ## une table de poker : quatre habitués et toi (place 0). Une donne avance par poker_pas jusqu'à ce que ce soit à toi, ou finie.
 const HABITUES := [   # nom, modèle, audace (mise gros), prudence (se couche), ce qu'il dit
 	["Mme Carole", "Business_Female_03", 0.35, 0.62], ["Le Docteur", "Business_Male_02", 0.22, 0.75], ["Tony", "Male_Adult_05", 0.75, 0.32], ["Sacha", "Female_Adult_11", 0.5, 0.5]]
+const AUTRES := [   # les autres tables du grand salon
+	[["Monsieur Henri", "Business_Male_06", 0.30, 0.66], ["Inès", "Business_Female_04", 0.62, 0.40], ["Farid", "Male_Adult_13", 0.70, 0.36], ["Mme Lenoir", "Female_Adult_05", 0.20, 0.78]],
+	[["Le Boucher", "Male_Adult_10", 0.80, 0.25], ["Yann", "Male_Adult_01", 0.45, 0.50], ["Victoire", "Female_Adult_08", 0.55, 0.45], ["Maître Roux", "Business_Male_07", 0.28, 0.70]],
+	[["Nour", "Female_Adult_15", 0.50, 0.55], ["Gaspard", "Business_Male_05", 0.66, 0.38], ["La Comtesse", "Business_Female_02", 0.72, 0.30], ["Bruno", "Male_Adult_18", 0.35, 0.60]]]
+static var autour: Array = HABITUES   # ceux qui sont assis à la table où l'on joue
 const RUES := ["Avant le flop", "Le flop", "Le tournant", "La rivière", "On montre"]
 static func poker(tapis: Array, bl: float, donneur: int) -> Dictionary:   # tapis : les jetons de chacun ; bl : la grosse blinde
 	var P := {"p": paquet(), "table": [], "rue": 0, "pot": 0.0, "bl": bl, "don": donneur, "J": [], "tour": 0, "der": -1, "haut": 0.0, "relance": bl, "fini": false, "mot": "", "gagnants": []}
@@ -186,7 +191,7 @@ static func _finir(P: Dictionary) -> void:   # les parts : un tapis plus petit n
 	P.gagnants = G.keys(); P.gains = G
 ## ce que fait un habitué : il compare sa chance au prix à payer, avec son caractère
 static func habitue(P: Dictionary, i: int) -> Array:
-	var j: Dictionary = P.J[i]; var h: Array = HABITUES[i - 1]; var n: int = P.J.filter(func(k): return k.dedans).size() - 1; var s := a_suivre(P, i); var c := chance(j.c, P.table, n, 50); var juste := 1.0 / (n + 1); var fort := c / juste; var x := randf()
+	var j: Dictionary = P.J[i]; var h: Array = autour[i - 1]; var n: int = P.J.filter(func(k): return k.dedans).size() - 1; var s := a_suivre(P, i); var c := chance(j.c, P.table, n, 50); var juste := 1.0 / (n + 1); var fort := c / juste; var x := randf()
 	var mini_: float = P.haut + maxf(P.relance, P.bl); var gros: float = P.haut + maxf(P.bl, roundf((P.pot + s) * lerpf(0.4, 0.95, x) / P.bl) * P.bl)
 	if (fort > 1.55 and x < 0.45 + h[2] * 0.5) or (s <= 0 and fort > 1.15 and x < h[2] * 0.6) or (s <= 0 and x < h[2] * 0.12): if j.tapis > s and P.haut < j.total + 40 * P.bl: return ["relancer", maxf(mini_, gros)]
 	if s <= 0: return ["suivre", 0.0]
