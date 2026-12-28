@@ -227,7 +227,7 @@ func _projeter(q: Dictionary, vv: Vector2, vs: float) -> void:
 	var va = q.n.get_node_or_null("valise"); if va: va.queue_free()
 func _retomber(q: Dictionary, dt: float) -> void:
 	if q.n.mou:   # le vrai corps vole et roule tout seul : la place du passant le suit
-		var b: Vector3 = q.n.mou.bassin(); var i: bool = q.n.mou.pose; q.saut = 0.0; q.n.vivre({"x": b.x if not i else q.n.position.x, "y": Aerogare.y(q, b), "z": b.z if not i else q.n.position.z, "yaw": q.yaw, "an": "lie", "mv": 0.0}, dt, false)
+		var b: Vector3 = q.n.mou.bassin(); var i: bool = q.n.mou.pose; q.saut = maxf(0.0, b.y - Aerogare.y(q, b) - 0.9) if not i else 0.0; q.n.vivre({"x": b.x if not i else q.n.position.x, "y": Aerogare.y(q, b), "z": b.z if not i else q.n.position.z, "yaw": q.yaw, "an": "lie", "mv": 0.0}, dt, false)
 		if q.n.mou.pose: q.erase("jet"); q.erase("vire"); q.erase("saut")
 		return
 	var n: Perso = q.n; var p := n.position; q.jet.y -= 15.0 * dt; var d := Vector3(q.jet.x, 0, q.jet.z) * dt; var h := Vector3.UP * 0.7

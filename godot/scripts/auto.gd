@@ -22,7 +22,7 @@ const SIEGES := {   # les engins ouverts : on voit celui qui conduit
 	"navette": {"selle": Vector3(0.30, 0.80, -0.25), "guidon": Vector3(0.15, 1.08, 0.36), "pied": Vector3(0.11, 0.24, 0.40), "dos": 0.02, "dx": 0.30, "px": 0.30},
 	"bagagiste": {"selle": Vector3(0.40, 0.72, -0.30), "guidon": Vector3(0.14, 1.17, 0.10), "pied": Vector3(0.09, 0.61, 0.20), "dos": 0.02, "dx": 0.36, "px": 0.42},
 	"repousseur": {"selle": Vector3(0.45, 0.60, 2.38), "guidon": Vector3(0.15, 0.96, 2.82), "pied": Vector3(0.11, 0.21, 2.86), "dos": 0.02, "dx": 0.45, "px": 0.45},
-	"tracteur": {"selle": Vector3(0.0, 1.25, -0.80), "guidon": Vector3(0.17, 1.55, -0.25), "pied": Vector3(0.22, 0.80, -0.15), "dos": 0.02, "dx": 0.0, "px": 0.0},
+	"tracteur": {"selle": Vector3(0.0, 1.62, -0.62), "guidon": Vector3(0.17, 1.98, 0.02), "pied": Vector3(0.20, 1.27, 0.0), "dos": 0.02, "dx": 0.0, "px": 0.0},
 	"chariot": {"selle": Vector3(0.0, 1.12, -0.32), "guidon": Vector3(0.14, 1.42, 0.12), "pied": Vector3(0.14, 0.93, 0.22), "dos": 0.02, "dx": 0.0, "px": 0.0}}
 const TEINTES := ["d8d8d6", "1a1b1e", "8b8f94", "3c4046", "7d1414", "14315e", "20456b", "3f4a3a", "a89c84", "5b1f28", "c9c4b6", "0f3b32", "b5541c", "c79a1c"]
 const SECOURS := ["police", "ambulance", "pompier"]
