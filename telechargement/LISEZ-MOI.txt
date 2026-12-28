@@ -29,4 +29,9 @@ Braquage avec des otages : attache-les (E). S'ils sont au moins deux, la police 
    T : parler à la capitaine. E sur un otage attaché : l'emmener devant toi. Tension à 100 : ils entrent.
 Restos, café, barbier, salle de sport : entre par la porte (E). Sport et basket : appuie sur E quand l'aiguille passe dans le vert.
 Port (la nuit) : force les conteneurs sans te faire voir par les gardiens et leur lampe.
-Logements : pancarte « À vendre » ou T puis « Voir les logements ». Visite, achète comptant ou à crédit ; le meuble de l'entrée sert à tout régler.
+Logements : pancarte « À vendre » ou T puis « Voir les logements ». Visite, clique sur une photo pour choisir l'intérieur, achète comptant ou à crédit ; le meuble de l'entrée sert à tout régler.
+   À plusieurs, l'équipe vote : F1 pour oui, F2 pour non.
+Casino du Lac : prends des jetons à la caisse, puis machines à sous, blackjack, roulette ou poker.
+Garages : ranger, repeindre et modifier voitures et motos. Maj au volant : nitro, si tu l'as montée.
+Montagne, au nord : deux montées chronométrées partent de la route du Nord (le chrono est dessiné sur la carte).
+J : tes poches      B : les gestes      N (maintenu) : parler au micro à tes amis
