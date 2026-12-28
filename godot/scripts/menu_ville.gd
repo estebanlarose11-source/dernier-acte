@@ -550,11 +550,7 @@ func _reponse(c: String, n: String) -> void:
 	jv.sons.jouer("ok"); jv.fermer(); jv.dire("%s : « %s »" % [n, r], "or")
 	if Histoire.H().fini and c == "a" and Histoire.H().choix.has("4"): jv.hud.carte("Fin", "Le dernier acte", "Merci d’avoir joué. La ville reste ouverte")
 ## les gestes, et ce qu'on passe à un ami
-func _gestes() -> void:
-	var i := jv.complice.voisin(); var L := []
-	for q in Complice.G: L.append([q[1], ("Avec %s" % jv.coop.nom(i) if i >= 0 else "Il faut un ami tout près") if q[0] in ["serre", "donne"] else ("Bouge pour arrêter" if q[2] == 0.0 else ""), _un_geste.bind(q[0]), i >= 0 or q[0] != "donne"])
-	_face("Un geste", "", "Tes amis te voient le faire.", L, -1.0, Hud.OR)
-func _un_geste(k: String) -> void: jv.fermer(); jv.complice.faire(k)
+func _gestes() -> void: racine.add_child(Roue.new(jv))
 func _donner() -> void:
 	var i := int(arg); var L := []; for q in jv.complice.donnables().slice(0, 6): for n in ([q[4]] if q[0] == "objet" else [q[4], q[4] * 5]): if q[3] >= n: L.append([q[2], Campagne.eur(n) if q[0] == "argent" else "%d sur %d" % [int(n), int(q[3])], _passer_a.bind(i, q, n)])
 	_face("Donner à %s" % jv.coop.nom(i), "", "Qu’est-ce que tu lui passes ?" if L else "Tu n’as rien à donner.", L.slice(0, 8))

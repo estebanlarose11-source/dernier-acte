@@ -228,7 +228,6 @@ func _cour() -> void:
 	# la zone interdite, le long du mur du fond et des côtés
 	_cloture(Vector3(-X + 2.2, 0, z1 - 2.4), Vector3(X - 2.2, 0, z1 - 2.4), 3.4, true); for s in [-1.0, 1.0]: _cloture(Vector3(s * (X - 2.2), 0, z0 + 0.1), Vector3(s * (X - 2.2), 0, z1 - 2.4), 3.4, true)
 	for i in 5: var x := -18.0 + i * 9.0; b(Vector3(x, 1.9, z1 - 2.46), Vector3(1.5, 0.55, 0.03), mat("", Color(0.90, 0.88, 0.82))); texte(Vector3(x, 1.98, z1 - 2.48), PI, "NE PAS APPROCHER", 0.15, Color(0.6, 0.12, 0.1)); texte(Vector3(x, 1.80, z1 - 2.48), PI, "TIR DE SOMMATION", 0.10, Color(0.2, 0.2, 0.2))
-	for i in 6: b(Vector3(0, 9.5 + 0.3 * (i % 2), z0 + 4.0 + i * 7.4), Vector3(X * 2 + 3.0, 0.025, 0.025), fer)   # câbles contre les hélicoptères
 	for q in [Vector2(-22.5, 62.0), Vector2(22.5, 62.0), Vector2(-9.0, 80.6), Vector2(9.0, 80.6)]:   # mâts : projecteurs, haut-parleur, caméra
 		var c := Vector3(q.x, 0, q.y); cyl(c + Vector3(0, 4.0, 0), 0.10, 8.0, inox); mur(c + Vector3(0, 1.0, 0), Vector3(0.3, 2, 0.3)); b(c + Vector3(0, 7.9, 0), Vector3(1.8, 0.1, 0.1), fer); for k in 3: b(c + Vector3(-0.65 + k * 0.65, 8.15, 0), Vector3(0.46, 0.36, 0.2), noir)
 		cyl(c + Vector3(0, 5.2, -0.3), 0.08, 0.4, mat("", Color(0.6, 0.62, 0.6)), Basis(Vector3.RIGHT, PI / 2), 0.24); _camera_(c + Vector3(0.16, 4.4, 0), 0.6 if q.x < 0 else -0.6)

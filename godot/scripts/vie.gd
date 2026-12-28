@@ -251,6 +251,8 @@ func calmer() -> void:
 	for q in agents + tombes: q.n.queue_free()
 	flics.clear(); agents.clear(); tombes.clear(); tues = 0
 func temps_fuite() -> float: return (13.0 + 6.0 * etoiles) * (1.0 + 0.5 * chaud) * fuite * Acces.fuite() * (1.0 - 0.5 * (auto.force() if auto else 0.0))
+var oeil_ciel := Callable()      # l’hélicoptère de la gendarmerie te voit-il ?
+func en_l_air() -> bool: return auto != null and not auto.vol.is_empty() and auto.vol.h > 4.0
 func _police(dt: float) -> void:
 	for f in flics: f.a.sirene = etoiles > 0; f.a.gyro(t)
 	for q in tombes.duplicate():
@@ -272,7 +274,7 @@ func _police(dt: float) -> void:
 				f.a.vit = Vector2.ZERO
 				if not f.has("sortis") and dist(f.a.position) < 45.0 and f.get("hs", 0) < 2: f.sortis = true; for i in 2 - int(f.get("hs", 0)): _descendre(f)
 			continue
-		var a: Auto = f.a; var e := dist(a.position); var voit := e < porte and _voit(a.position + Vector3.UP * 1.5, oeil); if voit: vus = true; der = moi
+		var a: Auto = f.a; var e := dist(a.position); var voit := e < porte and moi.y - a.position.y < 32.0 and _voit(a.position + Vector3.UP * 1.5, oeil); if voit: vus = true; der = moi
 		var but := der if voit and e < 48 else _chemin(a, der); var vm := 30.0 + etoiles * 2.0
 		if voit and not auto and e < (24.0 if arme else 13.0): vm = 0.0
 		elif voit and auto and e < 12: vm = maxf(8.0, auto.vit.length() + 4.0)
@@ -288,10 +290,11 @@ func _police(dt: float) -> void:
 		else: f.rien = f.get("rien", 0.0) + dt
 		if f.perdu > 4.0 or f.rien > 5.0: _placer(f)
 	for q in agents.duplicate(): _courir(q, dt)
+	if oeil_ciel.is_valid() and oeil_ciel.call(): vus = true; der = moi
 	if vus: cache = 0.0
 	else: cache += dt
 	if cache > temps_fuite(): var n := etoiles; calmer(); evt.emit("perdu", n); return
-	var tient := agents.any(func(q): return dist(q.n.position) < 2.6 and q.get("tombe", 0.0) <= 0 and q.get("etourdi", 0.0) <= 0 and (q.get("corps", 0.0) <= 0 or bagarre and bagarre.jv.j.terre > 0)) and not arme and (not auto or auto.vit.length() < 2.5); prise = clampf(prise + (dt / 1.7 if tient else -dt * 0.6), 0, 1); if prise >= 1.0: prise = 0.0; evt.emit("arrete", etoiles)
+	var tient := not en_l_air() and agents.any(func(q): return dist(q.n.position) < 2.6 and q.get("tombe", 0.0) <= 0 and q.get("etourdi", 0.0) <= 0 and (q.get("corps", 0.0) <= 0 or bagarre and bagarre.jv.j.terre > 0)) and not arme and (not auto or auto.vit.length() < 2.5); prise = clampf(prise + (dt / 1.7 if tient else -dt * 0.6), 0, 1); if prise >= 1.0: prise = 0.0; evt.emit("arrete", etoiles)
 func _arriver() -> void:
 	var a := Auto.new("police"); add_child(a); a.lisse = 1.25; var f := {"a": a, "bloc": 0.0, "rec": 0.0, "perdu": 0.0, "agents": 0}; flics.append(f); _placer(f); evt.emit("sirene", a.position)
 func _placer(f: Dictionary) -> void:   # au bout d'une rue, hors de vue
@@ -379,6 +382,7 @@ func panne(a: Auto) -> void:
 	for f in flics: if f.a == a and not f.get("panne", false): f.panne = true; evt.emit("panne", a)
 ## une balle dans une voiture. l : où, dans son repère. Une roue se crève, une vitre laisse passer la balle, le moteur souffre plus que le reste.
 func percer(a: Auto, l: Vector3, dmg: float) -> void:
+	if a.vol: a.etat = maxf(0.0, a.etat - dmg / 900.0); return
 	var T := a.t(); var C: Array = Auto.MOD[a.modele].c; var roue := false; var dedans := l.y > T.y * 0.62 and absf(l.z) < T.z * 0.34 and g.randf() < dmg / 90.0
 	for i in C.size(): if not roue and l.y < 0.72 and absf(l.z - C[i].z) < 0.46 and l.x * C[i].x > 0: roue = true; if a.crever(i): evt.emit("pneu", a)
 	a.etat = maxf(0.0, a.etat - dmg / 1100.0 * a.kd * (0.5 if a.modele == "fourgon" else (2.4 if l.z > T.z * 0.22 else 1.4)))

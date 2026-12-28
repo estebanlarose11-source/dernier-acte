@@ -83,8 +83,10 @@ func bouger(dt: float) -> void:
 	else: vy = 0; y += (s - y) * minf(1, dt * 16)
 	position.y = y; mv = Vector2(velocity.x, velocity.z).length(); _pas += mv * dt; if _pas > (2.2 if court else 1.5): _pas = 0; if not bas: pied.emit(court)
 	if cloue: pass   # assis ou sur une machine : seule la tête tourne
+	elif libre: pass   # il fait le pitre : la caméra tourne autour, pas lui
 	elif not tiers or an != "" or joue or garde > 0: cap = lerp_angle(cap, lacet, 1 - exp(-dt * 14))
 	elif mv > 0.35: cap = lerp_angle(cap, atan2(velocity.x, velocity.z), 1 - exp(-dt * 12))
+var libre := false
 func image(dt: float) -> void:
 	geste_t = geste_t + dt if an in Perso.GESTES else 0.0
 	var a := "lie" if terre > 0 else (an if an else ("crouch" if bas and mv < 0.2 else "idle"))

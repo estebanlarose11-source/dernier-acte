@@ -92,9 +92,12 @@ static func _hopital(v: Ville, L: Places.Lot, C: Vector3) -> void:
 	for x in [15.0, 21.0, 27.0]: L.b(Vector3(x, 4.08, 8.0), Vector3(2.4, 0.04, 0.5), Piece.lum(Color(0.92, 0.97, 1.0), 2.2)); _lum(v, C + Vector3(x, 3.4, 8.0), Color(0.90, 0.96, 1.0), 10.0)
 	L.b(Vector3(21.0, 0.004, 12.5), Vector3(23.5, 0.014, 18.8), Piece.mat("asphalte", Color(0.60, 0.60, 0.61), 0.25, 0.95)); for x in [14.6, 19.5, 24.5]: _ligne(L, x, 8.6, 0.12, 7.0); L.b(Vector3(27.0, 0.014, 17.0), Vector3(0.35, 0.014, 2.2), ro); L.b(Vector3(27.0, 0.014, 17.0), Vector3(2.2, 0.015, 0.35), ro)
 	# l'hélisurface
+	v.mur(C + Vector3(-20, 19.07, -9), Vector3(12.6, 0.64, 12.6))
 	L.cyl(Vector3(-20, 19.2, -9), 7.0, 0.35, Piece.mat("beton_sol", Color(0.42, 0.44, 0.46), 0.3, 0.9), Basis.IDENTITY, -1.0, 32); for s in [-1.0, 1.0]: L.b(Vector3(-20 + s * 1.3, 19.39, -9), Vector3(0.6, 0.02, 4.2), _m(Color.WHITE, 0.9))
 	L.b(Vector3(-20, 19.39, -9), Vector3(2.4, 0.02, 0.6), _m(Color.WHITE, 0.9)); for i in 28: var a := i * TAU / 28; L.b(Vector3(-20 + cos(a) * 6.2, 19.39, -9 + sin(a) * 6.2), Vector3(0.3, 0.02, 1.1), _m(Color(0.95, 0.8, 0.1), 0.9), Basis(Vector3.UP, -a))
 	for i in 4: var a := i * PI / 2 + 0.78; L.cyl(Vector3(-20 + cos(a) * 5.0, 18.3, -9 + sin(a) * 5.0), 0.16, 1.7, ca)
+	# l'escalier de secours qui monte au toit
+	L.b(Vector3(-29.0, 1.15, 2.05), Vector3(1.2, 2.3, 0.14), _m(Color(0.30, 0.34, 0.36), 0.45, 0.5)); L.b(Vector3(-28.6, 1.1, 2.14), Vector3(0.05, 0.3, 0.06), ca); L.b(Vector3(-29.0, 2.62, 2.10), Vector3(1.9, 0.42, 0.06), Piece.lum(Color(0.02, 0.32, 0.18), 0.8)); _mot(v, C + Vector3(-29.0, 2.62, 2.15), "HÉLISURFACE", 0.24, Color.WHITE, 0.0, 0.8)
 	# le jardin devant l'entrée
 	_haies(v, C, [[-22.0, 6.5, 13.0, 0.0], [0.5, 6.5, 9.0, 0.0], [-20.0, 19.5, 14.0, 0.0]]); for x in [-19.0, -15.5, -4.5, -1.0]: v.semer("banc", C + Vector3(x, 0.13, 9.0), PI)
 	for q in [[-28, 14], [-20, 14], [1, 14], [6, 17], [-31, 9], [32, -17]]: v.arbre(C + Vector3(q[0], 0.13, q[1]), 0.85)

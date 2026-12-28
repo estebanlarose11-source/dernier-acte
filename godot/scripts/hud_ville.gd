@@ -170,6 +170,8 @@ func _arme(W: float, H: float) -> void:
 	draw_arc(c, 74, a0, a0 + PI * 1.5, 48, Color(0.3, 0.38, 0.46, 0.7), 7, true); draw_arc(c, 74, a0, a0 + PI * 1.5 * minf(k, 0.8), 48, CIEL, 7, true); if k > 0.8: draw_arc(c, 74, a0 + PI * 1.2, a0 + PI * 1.5 * k, 16, SALE, 7, true)
 	for z in 11: var a := a0 + PI * 1.5 * z / 10; var d := Vector2(cos(a), sin(a)); draw_line(c + d * 60, c + d * 68, Color(1, 1, 1, 0.5), 1.5, true)
 	var a2 := a0 + PI * 1.5 * k; draw_line(c + Vector2(cos(a2), sin(a2)) * 56, c + Vector2(cos(a2), sin(a2)) * 80, SALE.lightened(0.1), 3.5, true)
+	if au.vol:
+		_tx(Hud.T2, c.x, c.y + 8, "%d" % int(maxf(0, au.vol.h)), 42, Color.WHITE, 1); _tx(Hud.T3, c.x, c.y + 30, "mètres", 18, Color(1, 1, 1, 0.7), 1); _tx(Hud.T3, c.x, c.y + 56, "%d km/h" % int(au.kmh()), 18, Hud.IVOIRE, 1); _tx(Hud.T3, c.x, c.y - 32, "moteur %d %%" % int(au.vol.rpm * 100) if au.vol.rpm < 0.93 else ("posé" if au.vol.pose else "en vol"), 17, Hud.OR, 1); _barre(x + 20, y + 100, 228, 4, au.etat, Hud.ROUGE if au.etat < 0.35 else CIEL); return
 	_tx(Hud.T3, c.x, c.y - 30, "%d %%" % roundi(au.essence * 100), 18, SALE.lightened(0.2) if au.essence < 0.12 else Hud.IVOIRE, 1); _icone("pompe", c.x - 60, c.y - 14, 24, Color("f0a03a") if au.essence > 0.12 else SALE); _tx(Hud.T2, c.x + 2, c.y + 14, "%d" % int(au.kmh()), 42, Color.WHITE, 1); _tx(Hud.T2, c.x + 48, c.y + 10, au.rapport(), 21, Hud.IVOIRE, 1); _tx(Hud.T3, c.x, c.y + 36, "km/h", 18, Color(1, 1, 1, 0.7), 1); _tx(Hud.T3, c.x, c.y + 60, au.plaque, 17, Color(1, 1, 1, 0.85), 1)
 	if au.nmax > 0: draw_arc(c, 82, a0, a0 + PI * 1.5 * au.nos, 48, Color("9a5cff") if not au.pousse else Color.WHITE, 4, true)
 	_barre(x + 20, y + 100, 228, 4, au.etat, Hud.ROUGE if au.etat < 0.35 else CIEL)

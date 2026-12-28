@@ -90,6 +90,7 @@ func _rue() -> void:
 	for c in vie.circ: if not c.has("plan"): C.append([c.a.position, _ligne_auto(c.a, 0)])
 	for f in vie.flics: C.append([f.a.position, _ligne_auto(f.a, 0)])
 	for a in jv.gangs.voitures(): C.append([a.position, _ligne_auto(a, 0)])
+	for a in jv.ciel.a_envoyer(): C.append([a.position, _ligne_auto(a, int(a != jv.ciel.bleu))])
 	for a in jv.secours.autos(): C.append([a.position, _ligne_auto(a, 0)])
 	for a in jv.laissees + [jv.mienne]: if is_instance_valid(a) and a and a != jv.auto: C.append([a.position, _ligne_auto(a, 1)])
 	for q in vie.gens + vie.agents + vie.tombes + jv.clients:
@@ -262,6 +263,9 @@ func recu(i: int, n: String, a: Array) -> void:
 		"montee": if Montee.E.has(str(a[0])): jv.dire("%s : %s à « %s »" % [nom(i), Montee.chrono(clampf(float(a[1]), 1.0, 3599.0)), Montee.E[str(a[0])].n], "or")
 		"repere": if a[0] is Vector3 and a[0].is_finite(): jv.guide.aller(a[0], str(a[1]).left(60)); jv.dire("%s te montre un endroit : %s" % [nom(i), str(a[1]).left(60)], "or")
 		"main", "don", "mur": jv.complice.recu(i, n, a)
+		"ciel":
+			if str(a[0]) == "bord": jv.sons.jouer("porte"); jv.hud.carte("À bord", nom(i), "Décolle, et sème-les !")
+			else: jv.ciel.recu(i, a)
 		"clan_hs": jv.gangs._hs[str(a[0])] = true
 		"poing": for q in vie.gens: if q.id == int(a[0]) and A.has(i): jv.bagarre.encaisser(q, clampf(float(a[1]), 0, 200)); break
 		"place":

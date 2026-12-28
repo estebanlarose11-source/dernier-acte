@@ -64,7 +64,7 @@ func montre(k: String) -> void:
 	if _mo: _mo.queue_free(); _mo = null
 	if not Montres.M.has(k): return
 	var z := k.trim_suffix("_b"); if k == "w_batgirl": z = "w_deepsea"   # celles vendues dans leur écrin : le modèle nu
-	_mo = BoneAttachment3D.new(); sq.add_child(_mo); _mo.bone_name = "Bip01 L Hand"; var o := Montres.objet(z, 1.25, 30.0); o.transform = Transform3D(Basis(Vector3(0, 0, 1), Vector3(1, 0, 0), Vector3(0, 1, 0)).scaled(Vector3.ONE * 1.25), Vector3(-0.02, 0.0, 0.0)); _mo.add_child(o)
+	_mo = BoneAttachment3D.new(); sq.add_child(_mo); _mo.bone_name = "Bip01 L Hand"; var o := Montres.objet(z, 1.25, 30.0); o.transform = Transform3D(Basis(Vector3(0, 0, 1), Vector3(1, 0, 0), Vector3(0, 1, 0)).scaled(Vector3.ONE * 1.25), Vector3(0.022, 0.0, 0.0)); _mo.add_child(o)
 func equiper(decor: Node, k := "", m := "") -> Perso:
 	ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL; cadence = randf_range(0.92, 1.08)
 	for n in ["Head", "Pelvis"]: os[n] = sq.find_bone("Bip01 " + n)
@@ -157,8 +157,9 @@ func _profil(a: float) -> void:
 	var up := ((sq.global_transform.affine_inverse() * global_transform).basis * Vector3.UP).normalized()
 	for q in [[i, a], [h, -a]]: var g := sq.get_bone_global_pose(q[0]).basis.get_rotation_quaternion(); var p := sq.get_bone_global_pose(sq.get_bone_parent(q[0])).basis.get_rotation_quaternion(); sq.set_bone_pose_rotation(q[0], (p.inverse() * Quaternion(up, q[1]) * g).normalized())
 const POING := 1.45
-const GESTES := ["fume", "sniffe", "boit", "avale", "salue", "levemains", "serre", "donne", "pouce", "croise", "assis_sol", "golf", "putt"]   # gestes qu'un ami voit aussi (l'ordre compte : il part sur le réseau)
+const GESTES := ["fume", "sniffe", "boit", "avale", "salue", "levemains", "serre", "donne", "pouce", "croise", "assis_sol", "golf", "putt"] + Mimes.L   # gestes qu'un ami voit aussi (l'ordre compte : il part sur le réseau)
 const BOUFFEE := 2.0           # une bouffée, en secondes
+var _m0 := 0                   # début du geste en cours
 var _objets := {}              # joint, bouteille : fabriqués la première fois
 const CLIPS := {"danse": "nuit_pas", "work": "work_mid", "table": "work_table", "phone": "cell_phone_talk_01", "crouch": "crouch_idle", "panic": "idle_nervous_01", "talk": "gestic_talk_angry_01", "ecoute": "gestic_listen_nervous_01"}
 var ombre := true
@@ -175,7 +176,7 @@ func vivre(e: Dictionary, dt: float, loin: bool) -> void:
 		masque.visible = e.get("masque", false); sq.set_bone_pose_scale(os.Head, Vector3.ONE * (0.01 if masque.visible else 1.0))
 	if etat == a and fige > (40 if couche else 14) and a in ["kneel", "lie", "panic"] and not e.mv: return
 	if etat == "boxe" and a != "boxe": m.rotation.z = 0.0; m.position.x = 0.0
-	if etat != a: etat = a; fige = 0
+	if etat != a: etat = a; fige = 0; _m0 = Time.get_ticks_msec()
 	if not a in ["boxe", "traction", "golf", "putt"] and not (arme and arme.visible and not loin): poings(false)
 	fige += 1; var mv: float = e.mv; var c := "idle_neutral_01"; var k := cadence
 	for q in _objets: _objets[q].visible = q == a and mv < 0.3
@@ -231,6 +232,7 @@ func vivre(e: Dictionary, dt: float, loin: bool) -> void:
 # ───── les gestes de tous les jours : fumer, boire, saluer, serrer la main, s'asseoir par terre
 func _geste(a: String) -> void:
 	var s := Time.get_ticks_msec() * 0.001; var b := Vector3(-0.035, 1.555, 0.17)   # la bouche
+	if a in Mimes.L: Mimes.faire(self, a, (Time.get_ticks_msec() - _m0) * 0.001); return
 	match a:
 		"fume":
 			var x := smoothstep(0.0, 0.22, fmod(float(vu.get("geste_t", s)), BOUFFEE) / BOUFFEE) - smoothstep(0.52, 0.72, fmod(float(vu.get("geste_t", s)), BOUFFEE) / BOUFFEE); bras("R", Vector3(-0.27, 1.12, 0.26).lerp(b, x), Vector3(-1, -0.7, -0.1))

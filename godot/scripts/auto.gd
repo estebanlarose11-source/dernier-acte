@@ -7,7 +7,7 @@ const CAT := {
 	"208": ["Peugeot 208", 17500, 208, 8.3, 0.92, 1, 9, 0], "206": ["Peugeot 206 Rallye", 24000, 212, 6.6, 1.04, 1, 2, 0], "model3": ["Tesla Model 3", 38000, 225, 5.3, 0.95, 2, 4, 1], "evoque": ["Range Rover Evoque", 41000, 217, 7.6, 0.90, 2, 3, 1], "gta": ["Alpine GTA Turbo", 48000, 250, 6.3, 0.98, 2, 1, 1],
 	"e30": ["BMW M3 E30", 64000, 241, 6.5, 1.02, 2, 1, 1], "classeg": ["Mercedes Classe G", 92000, 210, 5.8, 0.82, 3, 2, 1], "a110": ["Alpine A110 Berlinette", 98000, 215, 6.4, 1.04, 2, 0.6, 1], "mustang": ["Ford Mustang GT500", 105000, 290, 3.6, 0.95, 3, 1, 1], "911": ["Porsche 911 S", 125000, 230, 6.0, 1.05, 3, 0.8, 1],
 	"r34": ["Nissan Skyline GT-R", 150000, 268, 4.7, 1.10, 3, 0.4, 1], "gtr": ["Nissan GT-R", 118000, 315, 2.9, 1.14, 3, 0.6, 1], "720s": ["McLaren 720S", 270000, 341, 2.9, 1.18, 4, 0.25, 1], "aventador": ["Lamborghini Aventador SV", 430000, 350, 2.8, 1.16, 4, 0.22, 1], "one": ["Koenigsegg One:1", 2800000, 440, 2.6, 1.25, 4, 0.05, 1],
-	"police": ["Voiture de police", 30000, 238, 6.2, 1.02, 9, 0, 0], "taxi": ["Taxi", 9000, 190, 9.5, 0.86, 1, 0, 0], "ambulance": ["Ambulance", 22000, 165, 11.0, 0.78, 2, 0, 0], "pompier": ["Camion de pompiers", 38000, 128, 19.0, 0.72, 2, 0, 0], "voiturette": ["Voiturette de golf", 4800, 38, 14.0, 0.92, 0, 0, 0], "fourgon": ["Fourgon blindé", 60000, 120, 22.0, 0.70, 9, 0, 0],
+	"police": ["Voiture de police", 30000, 238, 6.2, 1.02, 9, 0, 0], "taxi": ["Taxi", 9000, 190, 9.5, 0.86, 1, 0, 0], "ambulance": ["Ambulance", 22000, 165, 11.0, 0.78, 2, 0, 0], "pompier": ["Camion de pompiers", 38000, 128, 19.0, 0.72, 2, 0, 0], "voiturette": ["Voiturette de golf", 4800, 38, 14.0, 0.92, 0, 0, 0], "fourgon": ["Fourgon blindé", 60000, 120, 22.0, 0.70, 9, 0, 0], "helico": ["Hélicoptère EC135", 1900000, 254, 6.0, 1.0, 3, 0, 1],
 	"scooter": ["Vespa ancienne", 1900, 92, 17.0, 0.82, 0, 4, 0], "cafe": ["Café Racer 750", 7200, 176, 5.6, 0.94, 0, 1.6, 0], "cross": ["KTM 450 Enduro", 8900, 148, 5.0, 0.96, 0, 1.6, 0], "naked": ["Yamaha MT-09", 9800, 220, 3.4, 1.02, 1, 1.8, 0],
 	"custom": ["Harley Knucklehead", 24000, 165, 7.2, 0.84, 1, 0.7, 1], "sport": ["Ducati Panigale V4", 29000, 305, 2.9, 1.10, 2, 0.5, 1]}
 ## les motos : où l'on s'assoit, où sont les mains (à gauche ; l'écart de la droite) et les pieds, et combien le buste penche
@@ -75,6 +75,7 @@ static func accel(m: String) -> float: return clampf(52.0 / CAT[m][3], 2.4, 15.0
 static func puissance(m: String) -> float: return clampf((CAT[m][2] - 110.0) / 260.0 * 0.6 + (12.0 - CAT[m][3]) / 9.5 * 0.4, 0.03, 1.0)
 static func modeles(m: String) -> Dictionary:
 	if MOD.has(m): return MOD[m]
+	if m == "helico": MOD[m] = Heli.fiche(); return MOD[m]
 	var s: Node3D = load("res://assets/ville/autos/%s.glb" % m).instantiate(); var J := infos(m); var o := {"t": Vector3(J.taille[0], J.taille[1], J.taille[2]), "c": J.centres.map(func(q): return Vector3(q[0], q[1], q[2])), "r": J.rayon}; var b := Color(J.peinture[0], J.peinture[1], J.peinture[2])
 	for n: MeshInstance3D in s.find_children("*", "MeshInstance3D", true, false):
 		var me := n.mesh
@@ -90,6 +91,7 @@ static func modeles(m: String) -> Dictionary:
 	MOD[m] = o; return o
 static var _inf := {}
 static func infos(m: String) -> Dictionary:
+	if m == "helico": return {"peinture": [0.93, 0.94, 0.95], "jantes": ""}
 	if _inf.is_empty(): _inf = JSON.parse_string(FileAccess.get_file_as_string("res://data/ville_autos.json"))
 	return _inf[m]
 static func au_hasard(riche: bool, g: RandomNumberGenerator) -> String:
@@ -107,16 +109,18 @@ func rapport() -> String:   # la vitesse engagée, affichée au compteur
 	var v := vit.dot(Vector2(sin(cap), cos(cap))); return "R" if v < -0.4 else ("N" if v < 0.4 else "D%d" % clampi(1 + int(vit.length() / vmax(modele) * 6.0), 1, 6))
 func _init(m: String, c = null) -> void:
 	modele = m; collision_layer = 16; collision_mask = 17; motion_mode = MOTION_MODE_FLOATING; var M := modeles(m); repeinte = c != null and not m in LIVREE; coul = c if repeinte else Color(infos(m).peinture[0], infos(m).peinture[1], infos(m).peinture[2])
-	var s := CollisionShape3D.new(); var b := BoxShape3D.new(); b.size = Vector3(M.t.x * 0.9, minf(M.t.y, 1.6) - 0.35, M.t.z * 0.97); s.shape = b; s.position.y = 0.35 + b.size.y / 2; add_child(s); kroue = M.get("k", 1.0)
+	var s := CollisionShape3D.new(); var b := BoxShape3D.new(); b.size = Vector3(M.t.x * 0.9, minf(M.t.y, 1.6) - 0.35, M.t.z * 0.97) if m != "helico" else Vector3(2.4, 3.4, 7.4); s.shape = b; s.position.y = 0.35 + b.size.y / 2 if m != "helico" else 1.72; add_child(s); kroue = M.get("k", 1.0)
 	caisse = MeshInstance3D.new(); caisse.mesh = M.caisse; add_child(caisse); caisse.visibility_range_end = 420.0
 	for i in 4: if M.has("r%d" % i): var r := MeshInstance3D.new(); r.mesh = M["r%d" % i]; r.position = M.c[i]; r.scale = Vector3.ONE * M.get("k", 1.0); r.visibility_range_end = 140.0; (caisse if POSTE.has(m) else self).add_child(r); roues.append(r)
 	for k in ["porte_g", "porte_d", "butin"]: if M.has(k): var r := MeshInstance3D.new(); r.name = k; r.mesh = M[k]; r.position = M[k + "_p"]; r.visibility_range_end = 200.0; r.visible = k != "butin"; caisse.add_child(r); _ouvrants[k] = r
-	repeindre(coul, repeinte)
+	repeindre(coul, repeinte); if m == "helico": Heli.batir(self)
 	if m in SECOURS: for x in [-0.32, 0.32] if m != "pompier" else [-0.75, 0.75]: var l := OmniLight3D.new(); l.light_color = Color(0.12, 0.3, 1.0); l.omni_range = 16; l.light_energy = 0; l.position = Vector3(x, M.t.y - 0.1, {"ambulance": 0.9, "pompier": 3.1}.get(m, 0.0)); add_child(l); _gy.append(l); var h := Signaux.halo(5.0); h.position = l.position; h.visible = false; add_child(h); _ha.append(h)
 ## une voiture du garage, telle qu'on l'a transformée
 static func de(q: Dictionary) -> Auto: var a := Auto.new(q.m, Color(q.c)); a.etat = q.get("etat", 1.0); a.connue = q.get("connue", false); a.prep = int(q.get("prep", 0)); a.tuner(q.get("tun", {}), q.c); a.abimer(q.get("casse")); return a
 func noter(q: Dictionary) -> void: q.etat = etat; q.casse = casse.duplicate(true)      # ce que le garage retient d'elle
-func abimer(x: Variant) -> void: casse = Tole.sain(x); _affaisser(); if not Tole.intacte(casse) or caisse.has_node("traverse0") or caisse.has_node("traverse1") or x != null: Tole.montrer(self)
+func abimer(x: Variant) -> void:
+	if vol: return
+	casse = Tole.sain(x); _affaisser(); if not Tole.intacte(casse) or caisse.has_node("traverse0") or caisse.has_node("traverse1") or x != null: Tole.montrer(self)
 func tuner(q: Dictionary, c = null) -> void:
 	tun = q.duplicate(); if c != null and (not modele in LIVREE or tun.get("peint", false)): repeindre(Color(c))
 	if tun or extra: Tuning.poser(self)
@@ -132,6 +136,7 @@ func piloter(m: String, code := "") -> void:
 	if m == "": return
 	pilote = Perso.new(m); pilote.femme = "Female" in m; caisse.add_child(pilote); pilote.equiper(null); if code: Tenues.teindre(pilote, m, code)
 	if est_moto(): pilote.casque(coul)
+var vol := {}                  # hélicoptère : pales, montée, posé ou non (heli.gd)
 var passager: Perso
 func derriere(m: String, code := "") -> void:   # un ami monte à l'arrière
 	if passager: passager.queue_free(); passager = null
@@ -139,6 +144,7 @@ func derriere(m: String, code := "") -> void:   # un ami monte à l'arrière
 	passager = Perso.new(m); passager.femme = "Female" in m; caisse.add_child(passager); passager.equiper(null); if code: Tenues.teindre(passager, m, code)
 	passager.casque(Color("2a2c32"))
 func _process(dt: float) -> void:
+	if vol: Heli.tourner(self, dt); return
 	if passager and is_visible_in_tree():
 		var P: Dictionary = POSTE[modele].duplicate(); P.selle += Vector3(0, 0.07, -0.34); P.guidon = Vector3(0.17, P.selle.y + 0.16, P.selle.z + 0.40); P.pied += Vector3(0.03, 0.02, -0.16); P.dos = 0.10; passager.conduire(P, maxf(2.0, vit.length()), 0.0, dt)
 	if pilote and is_visible_in_tree():
@@ -181,6 +187,7 @@ func grands_phares(o: bool) -> void:   # une vraie lampe, seulement pour la voit
 	if _ph: _ph.visible = o
 ## une image de conduite ; suppose gaz, frein, volant et frein_main réglés
 func conduire(dt: float) -> void:
+	if vol: Heli.voler(self, dt); return
 	var f := Vector2(sin(cap), cos(cap)); var r := Vector2(f.y, -f.x); var vf := vit.dot(f); var vl := vit.dot(r); var C: Array = CAT[modele]; var vm := vmax(modele) * (0.70 + 0.30 * etat) * (1.0 + 0.06 * prep) * kv * (1.0 - 0.17 * creves()); var ac := accel(modele) * (0.65 + 0.35 * etat) * (1.0 + 0.08 * prep) * ka
 	pousse = pousse and nmax > 0.0 and nos > 0.0 and gaz > 0.0; nos = maxf(0.0, nos - dt / (1.6 + 1.1 * nmax)) if pousse else minf(1.0, nos + dt / 28.0); if pousse: vm *= 1.10 + 0.04 * nmax; ac *= 1.35 + 0.20 * nmax
 	var mou := 1.0; if not Dehors.dedans(position.x, position.z): var q := Dehors.route(position.x, position.z, 6.0); mou = 1.0 if q or Aeroport.dans(position.x, position.z) else (0.72 if modele in ["duster", "classeg", "evoque"] or haut > 0 else (0.86 if modele in ["cross", "voiturette"] else 0.5))
@@ -206,6 +213,7 @@ func conduire(dt: float) -> void:
 	_assiette(dt)
 ## un choc de F m/s à l'endroit p : la tôle d'abord, le moteur ensuite
 func cogner(p: Vector3, F: float) -> void:
+	if vol: return
 	if F <= 2.5: return
 	var bas := 0.0 if etat <= Tole.PLANCHER and F > 12.0 else minf(etat, Tole.PLANCHER); etat = maxf(bas, etat - maxf(0.0, F - 6.0) * Tole.PERTE * kd); if est_moto(): return
 	var r := Tole.choc(self, (Transform3D(Basis(Vector3.UP, cap), position).affine_inverse() * p) if not is_inside_tree() else to_local(p), F); toit.y += clampf(F * 0.004, 0.0, 0.07); Tole.montrer(self); if "roue" in r: _affaisser()
@@ -220,8 +228,10 @@ func _assiette(dt: float) -> void:   # hauteur, pente et roues
 func _tourner() -> void:
 	for i in roues.size(): var ry: float = MOD[modele].r; var s := kroue; roues[i].basis = (Basis(Vector3.BACK, 0.13 * signf(roues[i].position.x) if int(casse.r) & 1 << i else 0.0) * Basis(Vector3.UP, braq if i < (2 if roues.size() > 2 else 1) else 0.0) * Basis(Vector3.RIGHT, fposmod(roule / maxf(0.2, ry), TAU))).scaled(Vector3.ONE * s)
 func suivre(p: Vector3, c: float, v: float, dt: float) -> void:   # posée par la circulation, sans calcul de choc
+	if vol: Heli.suivre(self, p, c, v, dt); return
 	braq = lerpf(braq, clampf(wrapf(c - cap, -PI, PI) / maxf(dt, 0.001) * 0.35, -0.5, 0.5), 0.2); cap = c; position = p + Vector3(elan.x, 0, elan.y) * 0.0; y = p.y; rotation = Vector3(0, c, 0); vit = Vector2(sin(c), cos(c)) * v; roule += v * dt; _tourner(); toit.x = lerpf(toit.x, clampf(-braq * v * 0.12, -0.6, 0.6), 0.15) if est_moto() else toit.x; caisse.rotation = Vector3(_pench.y, 0, _pench.x + (toit.x if est_moto() else 0.0))
 func laisser(dt: float) -> void:   # garée ou abandonnée : ne bouge que si on la pousse
+	if vol: Heli.laisser(self, dt); return
 	if elan.length() > 0.3 or vit.length() > 0.2: vit += elan; elan = Vector2.ZERO; gaz = 0; frein = 0; frein_main = true; volant = 0; conduire(dt)
 func gyro(s: float) -> void:
 	for i in _gy.size(): _gy[i].light_energy = (5.0 if fposmod(s * 2.4 + i * 0.5, 1.0) < 0.5 else 0.0) if sirene else 0.0; _ha[i].visible = _gy[i].light_energy > 0.0

@@ -163,7 +163,7 @@ func ville(hote_: bool) -> void:
 	var autre: int = 1 if hote_ else 0; var B = func() -> Dictionary: return C.A.get(autre, {})
 	var o := jv.place_de("planque")[0] as Vector3
 	jv.poser(o + Vector3(1.6 * Reseau.moi_i, 0, 0), 0.0); await att(2.0); ok("il est là où il se tient", Vector2(B.call().p.x - o.x - 1.6 * autre, B.call().p.z - o.z).length() < 0.6, B.call().p - o)
-	ok("sa tenue", B.call().tenue.size() == 2, B.call().tenue); ok("l’heure est la même", true, "%.2f" % V.heure); await photo("rue")
+	ok("sa tenue", B.call().tenue.size() == 3, B.call().tenue); ok("l’heure est la même", true, "%.2f" % V.heure); await photo("rue")
 	ok("il y a du monde des deux côtés", jv.vie.gens.size() + jv.vie.fant.size() > 8, "%d à moi, %d à eux ; voitures %d et %d" % [jv.vie.gens.size(), jv.vie.fant.size(), jv.vie.circ.size(), jv.vie.fant_autos]); var N := {}; var dbl := 0
 	for q in jv.vie.gens: if C.F.has(q.id): dbl += 1
 	ok("personne en double", dbl == 0, dbl)
@@ -174,6 +174,7 @@ func ville(hote_: bool) -> void:
 	if arg("suite") == "5": await complices_v(jv, hote_, o); return
 	if arg("suite") == "6": await autos_v(jv, hote_, o); return
 	if arg("suite") == "10": await aero_v(jv, hote_); return
+	if arg("suite") == "11": await ciel_v(jv, hote_); return
 	if arg("suite") == "9": await fosse_v(jv, hote_); return
 	if arg("suite") == "8": await nuits_v(jv, hote_); return
 	if arg("suite") == "7": await equipe_v(jv, hote_); return
@@ -214,6 +215,16 @@ func ville(hote_: bool) -> void:
 	else:
 		await jusqua("je le vois à terre", func(): return B.call().f & 32 > 0, 8); await photo("terre"); if Reseau.moi_i == 1: var L := jv.actions().filter(func(x): return x.id == "relever0"); ok("je peux le relever", L.size() == 1); if L: L[0].f.call()
 	await etape(5); await att(1.0)
+## l'évasion en hélicoptère : --suite=11 ; l'hôte pilote, l'ami est en prison
+func ciel_v(jv: JeuVille, hote_: bool) -> void:
+	var X := jv.ciel; var g := jv.geole; jv.vie.dens = 0.0; jv.V.heure = 10.0; await etape(1)
+	if hote_:
+		await jusqua("je le sais en prison", func(): return jv.complice.dedans().size() == 1, 15); var a := Auto.new("helico"); jv.add_child(a); a.volee = true; jv.laissees.append(a); a.poser(g.monde(Vector3(30, 0, 20)), 0.0); a.position.y = g.o.y + 24.0; a.vol.pose = false; a.vol.rpm = 1.0; jv.monter(a); a.vol.bas = true
+		await jusqua("posé dans la cour", func(): return a.vol.pose, 15); a.vol.bas = false; await jusqua("mon ami est à bord", func(): return jv.coop.A[1].bord == 0, 20); a.frein_main = true; await att(3.0); ok("on s’envole à deux", a.position.y > g.o.y + 12.0, a.position.y - g.o.y); a.frein_main = false; ok("la police nous cherche, chez le pilote", jv.vie.etoiles >= 4, jv.vie.etoiles); await etape(2); await att(1.0)
+	else:
+		jv.aller_en_prison(2); await jusqua("je suis en prison", func(): return jv.detenu != null and jv.etat == "pied", 12); jv.V.heure = 10.0; var P: Prison = jv.detenu.P; jv.j.poser(P.o + Vector3(12, 0, 66.5), 0.0)
+		await jusqua("je vois l’hélicoptère arriver", func(): return X.copie != null, 20); await jusqua("il est posé", func(): return X._cy < 0.6, 20); var L := []; X.actions_dedans(jv.j.position - P.o, L); ok("je peux monter", L.size() == 1); X.embarquer()
+		await jusqua("à bord, et libre", func(): return jv.passe == 0 and jv.detenu == null and jv.V.prison == null, 10); await att(2.5); ok("je vole avec lui", jv.ici().y > g.o.y + 6.0, jv.ici().y - g.o.y); await etape(2)
 ## aller chercher quelqu'un à l'aéroport à plusieurs : --suite=10
 func aero_v(jv: JeuVille, hote_: bool) -> void:
 	jv.vie.dens = 0.0; if hote_: var X := Nuits.N("rubis"); X.a_moi = true; X.deco = 2; X.secu = 2; X.part = 0.3; Empire.V().heure = 10.0; Campagne.C.argent = 30000.0
@@ -262,6 +273,9 @@ func complices_v(jv: JeuVille, hote_: bool, o: Vector3) -> void:
 	ok("un son serré puis ouvert reste le même", absf(Voix._ouvrir(Voix._fermer(0.4)) - 0.4) < 0.02 and absf(Voix._ouvrir(Voix._fermer(-0.05)) + 0.05) < 0.004)
 	jv.poser(o + Vector3(1.4 * Reseau.moi_i, 0, 0), 0.0); await att(1.2); for k in 10: Reseau.voix.envoyer(P); await att(0.04)
 	await jusqua("je l’entends", func(): return Reseau.voix.recus.size() == nb - 1, 6); ok("de près : sa voix, pas la radio", Reseau.voix.gens.values().all(func(g): return not g.radio)); await etape(2)
+	if hote_: X.faire("floss")
+	else: await jusqua("je le vois faire le pitre", func(): return C.A[0].corps != null and C.A[0].corps.etat == "floss", 8)
+	await etape(21); X.arreter(); await att(0.4)
 	if hote_: ok("je lui serre la main", X.faire("serre"))
 	else: await jusqua("il me serre la main", func(): return jv.j.an == "serre" or X.an == "serre", 6)
 	await etape(3); X.arreter(); await att(0.4); ok("un ami tout près", X.voisin() >= 0)

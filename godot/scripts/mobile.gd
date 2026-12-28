@@ -3,7 +3,7 @@ class_name Mobile extends Control
 const LG := 486.0; const HT := 968.0; const W := 418.0        # coque, et largeur utile de l'écran
 const APPS := [   # nom, titre, dessin, deux couleurs
 	["messages", "Messages", "bulle", "35c759", "1f9a45"], ["carte", "Plan", "plan", "4aa3f0", "2f6fd0"], ["butin", "Revendre", "sac", "f0a53a", "d06a1c"], ["banque", "Argent", "billets", "3fb0a0", "1f7f78"],
-	["taxi", "Taxi", "auto", "f5c83a", "d89a12"], ["immo", "Immobilier", "maison", "e2604f", "a82f3a"], ["gang", "Le gang", "groupe", "8a6cf0", "5a3fc0"], ["roles", "Missions", "etoile", "e0913a", "a8561a"], ["quartiers", "La ville", "drapeau", "e8b93a", "a87a12"], ["histoire", "Histoire", "feu", "c0463a", "7a1f1c"], ["cartel", "Cartel", "club", "c0466a", "7a1f48"],
+	["taxi", "Taxi", "auto", "f5c83a", "d89a12"], ["immo", "Immobilier", "maison", "e2604f", "a82f3a"], ["gang", "Le gang", "groupe", "8a6cf0", "5a3fc0"], ["roles", "Missions", "etoile", "e0913a", "a8561a"], ["quartiers", "La ville", "drapeau", "e8b93a", "a87a12"], ["helico", "Hélico", "helico", "4a90c8", "24507c"], ["histoire", "Histoire", "feu", "c0463a", "7a1f1c"], ["cartel", "Cartel", "club", "c0466a", "7a1f48"],
 	["acces", "Accès", "cle", "5f7488", "35465a"], ["fourgon", "Valgarde", "gilet", "5a6f3a", "36481f"], ["amis", "Amis", "coeur", "f0568a", "b82a62"], ["nadia", "Nadia", "coeur", "b8436a", "6e1f3e"], ["reglages", "Réglages", "roue", "8a8f98", "565b64"]]
 var m: MenuVille; var jv: JeuVille; var app := ""
 var ecran := Panel.new()
@@ -110,6 +110,16 @@ func _taxi(v: Node) -> void:
 	for q in L:
 		var x := jv.prix_taxi(q[0]); var h := _rang(v); var c := VBoxContainer.new(); c.size_flags_horizontal = SIZE_EXPAND_FILL; c.add_theme_constant_override("separation", -2); h.add_child(c); _t(c, q[1], 21, Hud.T2, Color.WHITE); _t(c, "à %d m" % int(jv.ici().distance_to(q[0])), 17, Hud.T3, Color(1, 1, 1, 0.55))
 		_bouton(h, Campagne.eur(x), func(): jv.taxi(q[0], q[1]), jv.vie.etoiles == 0 and Empire.peut(x), Color(0.55, 0.42, 0.08))
+func _helico(v: Node) -> void:
+	var E := Ciel.E(); var b: Node; _t(v, "Prends-en un, ou achète le tien. À deux, on se pose dans la cour de la prison pendant la promenade et on repart avec son ami.", 20, Hud.T3, Color(1, 1, 1, 0.75))
+	if E.mien != null: b = _carte(v, Color(Hud.OR, 0.14)); _t(b, "Le tien", 24, Hud.T2, Hud.OR); _t(b, "À %d m d’ici, en %s." % [int(jv.ici().distance_to(Vector3(E.mien.p[0], E.mien.p[1], E.mien.p[2]))), "bon état" if E.mien.etat > 0.7 else "mauvais état"], 19, Hud.T3, Color.WHITE); _bouton(b, "M’y guider", func(): jv.guide.aller(Vector3(E.mien.p[0], 0, E.mien.p[2]), "Ton hélicoptère"); jv.fermer()); if E.mien.etat < 0.95: _or(b, "Le faire réparer", 40000.0, func(): m._acheter(func(): if not Empire.payer(40000.0, false): return false; E.mien.etat = 1.0; if is_instance_valid(jv.ciel.mien): jv.ciel.mien.etat = 1.0; return true), true)
+	for k in Ciel.OU:
+		if k == "vente" and E.mien != null: continue
+		var q: Array = Ciel.OU[k]; var la := Ciel.la(k); b = _carte(v); _t(b, q[0] + ("  ·  à vendre" if k == "vente" else ""), 23, Hud.T2, Color.WHITE if la else Color(1, 1, 1, 0.5)); _t(b, q[1] if la else "Pris. Un autre arrive dans %d j." % maxi(1, int(E.pris[k]) - int(jv.V.jour)), 19, Hud.T3, Color(1, 1, 1, 0.65)); if k == "vente": _paire(b, "Prix", Campagne.eur(Ciel.PRIX), Hud.OR)
+		_bouton(b, "M’y guider", func(): jv.guide.aller(jv.ciel.porte_toit() if k == "samu" else Ciel.ou(k)[0], "Hélicoptère, " + q[0]); jv.fermer(), la)
+	var f = E.fuite; b = _carte(v, Color("3a1a1c")); _t(b, "Le contrat de l’avocat", 24, Hud.T2, Hud.OR)
+	if f == null: _t(b, "Un détenu paie %s à qui le fait sortir par les airs. Pose-toi dans la cour entre 9 h et 11 h 30 ou entre 14 h et 18 h, puis dépose-le sur la piste." % Campagne.eur(Ciel.PAIE), 19, Hud.T3, Color(1, 1, 1, 0.75)); _bouton(b, "Accepter", func(): jv.ciel.prendre(); jv.sons.jouer("ok"); m.refaire())
+	else: _t(b, jv.ciel.ligne() + ".", 20, Hud.T3, Color.WHITE); _bouton(b, "M’y guider", func(): jv.guide.aller(Ciel.rdv() if f.etat == "bord" else jv.geole.porte().porte, "La piste" if f.etat == "bord" else "La prison"); jv.fermer())
 func _gang(v: Node) -> void:
 	var V: Dictionary = jv.V; var b := _carte(v, Color(Blason.coul(), 0.45)); var hb := HBoxContainer.new(); hb.add_theme_constant_override("separation", 16); b.add_child(hb); hb.add_child(Blason.Ecusson.new(Blason.B().logo, Blason.coul(), 74.0)); _t(hb, Blason.nom(), 30, Hud.T1, Color.WHITE); _bouton(b, "Nom, emblème et couleur", func(): jv.ouvrir("blason")); b = _carte(v); _t(b, Progression.titre(Progression.palier()), 26, Hud.T1, Hud.OR); _t(b, "%d homme%s au travail" % [_hommes(), "s" if _hommes() > 1 else ""], 20, Hud.T3, Color(1, 1, 1, 0.7))
 	b = _carte(v); _t(b, "Une voiture du gang", 23, Hud.T2, Color.WHITE); _t(b, "Une Dacia Logan sans histoire, garée au coin de la rue." if Progression.acces("equipe") else Progression.manque("equipe"), 19, Hud.T3, Color(1, 1, 1, 0.65)); _bouton(b, "L’appeler", m._fonction, Progression.acces("equipe") and jv.auto == null and jv.piece == null)

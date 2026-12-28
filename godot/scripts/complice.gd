@@ -1,7 +1,9 @@
 class_name Complice extends Node
 ## Entre amis, dans la rue : les gestes (B), la poignée de main, se passer quelque chose, les drapeaux du gang, et l'évasion d'un ami en prison.
 const G := [   # geste, nom, durée (0 : jusqu'à ce qu'on bouge)
-	["salue", "Saluer", 2.2], ["serre", "Serrer la main", 2.6], ["pouce", "Bien joué", 2.0], ["donne", "Donner quelque chose", 1.6], ["levemains", "Lever les mains", 0.0], ["croise", "Croiser les bras", 0.0], ["assis_sol", "S’asseoir par terre", 0.0], ["fume", "Fumer une cigarette", 0.0]]
+	["salue", "Saluer", 2.2], ["serre", "Serrer la main", 2.6], ["pouce", "Bien joué", 2.0], ["donne", "Donner quelque chose", 1.6], ["levemains", "Lever les mains", 0.0], ["croise", "Croiser les bras", 0.0], ["assis_sol", "S’asseoir par terre", 0.0], ["fume", "Fumer une cigarette", 0.0],
+	["doigt", "", 2.4], ["doigt2", "", 2.8], ["honneur", "", 1.9], ["nargue", "", 2.8], ["bisou", "", 1.9], ["honte", "", 3.0], ["pleure", "", 3.0], ["chut", "", 2.0], ["oeil", "", 3.9], ["muscles", "", 5.6], ["applaudit", "", 4.0], ["gorge", "", 1.8], ["reverence", "", 2.4], ["dab", "", 2.6], ["victoire", "", 4.0], ["ventre", "", 4.0]]
+const VEXE := ["doigt", "doigt2", "honneur", "nargue", "gorge"]      # celui qui est devant le prend mal
 const CHARGE := 2500.0         # la charge pour le mur de la prison
 const MECHE := 6.0
 const TROU := 100.0            # secondes avant que les gardiens rebouchent
@@ -29,13 +31,30 @@ func faire(k: String, de_loin := false) -> bool:
 			if k == "donne" and not de_loin: jv.ouvrir("donner", i); return true
 		elif k == "donne": jv.dire("Approche-toi d’un ami", "aide"); return false
 	jv.armes.ranger(); an = k; jv.j.an = k; t = 0.0; dur = 0.0; for q in G: if q[0] == k: dur = q[2]
+	if k in Mimes.L: _scene(true)
+	if k in VEXE: _provoquer()
 	return true
 func _fumer() -> bool:
 	for q in jv.conso.poche(): if q[1] == "tabac": return jv.conso.prendre(q)
 	jv.dire("Tu n’as pas de cigarettes", "aide"); return false
 func arreter() -> void:
 	if an != "" and jv.j.an == an: jv.j.an = ""
+	_scene(false)
 	an = ""
+## pour rire, on se voit : la caméra passe derrière et tourne librement autour de lui
+var _tiers := false; var scene := false
+func _scene(o: bool) -> void:
+	if o == scene: return
+	scene = o; jv.j.libre = o
+	if o: _tiers = jv.j.tiers; jv.j.tiers = true
+	else: jv.j.tiers = _tiers; if jv.j.bouge == Vector2.ZERO: jv.j.lacet = jv.j.cap
+## un passant moqué réagit ; un policier aussi
+func _provoquer() -> void:
+	if jv.piece or jv.detenu: return
+	var p: Vector3 = jv.j.position; var f := Vector3(sin(jv.j.cap), 0, cos(jv.j.cap)); var b := {}; var m := 7.0
+	for q in jv.vie.gens: var d: Vector3 = q.n.position - p; var e := d.length(); if e < m and e > 0.1 and d.dot(f) / e > 0.5 and q.n.visible and not q.get("ko", false): m = e; b = q
+	if b: jv.bagarre.embrouiller(b)
+	if jv.vie.etoiles == 0 and jv.vie.flics.any(func(c): return is_instance_valid(c.a) and c.a.position.distance_to(p) < 14.0): jv.vie.chercher(1); jv.dire("Outrage à agent ! Ils n’ont pas ri", "bad")
 func pas(dt: float) -> void:
 	if an != "": t += dt; if jv.j.an != an or jv.etat == "pied" and jv.j.bouge != Vector2.ZERO or dur > 0 and t > dur or not libre(): arreter()
 	for s in meche.keys():
