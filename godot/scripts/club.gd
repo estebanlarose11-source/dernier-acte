@@ -131,6 +131,42 @@ func _etoiles() -> void:
 func _canape(p: Vector3, r: float, l: float, m: Material) -> void:   # dossier capitonné ; r : vers où l'on regarde quand on y est assis
 	var B := Basis(Vector3.UP, r); b(p + B * Vector3(0, 0.24, 0.05), B_(Vector3(l, 0.34, 0.75), r), m, true); b(p + B * Vector3(0, 0.62, -0.38), B_(Vector3(l, 1.05, 0.22), r), m); for s in [-1.0, 1.0]: b(p + B * Vector3(s * (l / 2 + 0.08), 0.38, 0), B_(Vector3(0.18, 0.62, 0.9), r), m)
 	for i in int(l / 0.38): b(p + B * Vector3(-l / 2 + 0.19 + i * 0.38, 0.66, -0.25), B_(Vector3(0.34, 0.82, 0.10), r), m)
+# ───── les vrais objets : meubles, bouteilles, rideaux, projecteurs (clubs, casino, fosse)
+func _anneau(c: Vector3, r: float, e: float, m: Material) -> void:
+	b(c, Vector3.ONE * 0.0001, m); var t0 := TorusMesh.new(); t0.inner_radius = r - e; t0.outer_radius = r + e; t0.rings = 40; t0.ring_segments = 6; (lots[m] as SurfaceTool).append_from(t0, 0, Transform3D(Basis.IDENTITY, c))
+func _objet(n: String, p: Vector3, r := 0.0, c := Color.WHITE, plein := true, e := 1.0) -> MeshInstance3D: var i := pose(n, p, r, e, plein); Materiel.teindre(i, c); return i
+## une rangée de vraies bouteilles, toutes différentes
+func _bouteilles(a: Vector3, d: Vector3, n: int) -> void:
+	for i in n:
+		var j := (i * 7 + int(absf(a.y) * 31.0)) % 12; var k0 := "bout%d" % j if j < 10 else ("champagne" if j == 10 else "verre_v")
+		semis[k0] = semis.get(k0, []) + [Transform3D(Basis(Vector3.UP, atan2(d.z, -d.x) + 0.12 * ((i * 5) % 3 - 1)), a + d * i)]
+var semis := {}
+func _verres(p: Vector3, i: int) -> void:   # ce qui traîne sur une table
+	var V := ["verre_w", "verre_m", "verre_c", "verre_h"]; for v in 2: var n: String = V[(i + v) % 4]; var a := i * 1.7 + v * 2.6; semis[n] = semis.get(n, []) + [Transform3D(Basis.IDENTITY, p + Vector3(cos(a) * 0.24, 0, sin(a) * 0.24))]
+## un seau à champagne plein de glace
+func _seau(p: Vector3, m: Material) -> void:
+	cyl(p + Vector3(0, 0.10, 0), 0.085, 0.20, m, Basis.IDENTITY, 0.115); _anneau(p + Vector3(0, 0.205, 0), 0.115, 0.007, m); cyl(p + Vector3(0, 0.195, 0), 0.105, 0.01, mat("", Color(0.75, 0.85, 0.95), 1, 0.15)); for i in 7: b(p + Vector3(cos(i * 2.4) * 0.06, 0.205, sin(i * 2.4) * 0.06), Vector3(0.035, 0.03, 0.035), mat("", Color(0.80, 0.90, 1.0), 1, 0.06), false, i)
+	semis["champagne"] = semis.get("champagne", []) + [Transform3D(Basis(Vector3(0.6, 0, 0.8), 0.32), p + Vector3(0, 0.05, 0))]
+func _barre(p: Vector3, h: float, m: Material) -> void:   # la barre de scène, vissée au sol et au plafond
+	cyl(p + Vector3(0, h / 2, 0), 0.024, h, m); for y in [0.02, h - 0.02]: cyl(p + Vector3(0, y, 0), 0.11, 0.035, m)
+## le velours : le creux des plis est presque noir, la crête accroche la lumière
+func _velouter(m: StandardMaterial3D, c: Color) -> void:
+	var d := Gradient.new(); d.offsets = PackedFloat32Array([0.0, 0.45, 0.85, 1.0]); d.colors = PackedColorArray([c.darkened(0.88), c.darkened(0.55), c.lightened(0.02), c.lightened(0.16)]); var x := GradientTexture2D.new(); x.gradient = d; x.width = 128; x.height = 4
+	m.albedo_color = Color.WHITE; m.albedo_texture = x; m.uv1_triplanar = false; m.uv1_world_triplanar = false; m.uv1_scale = Vector3.ONE; m.normal_enabled = false; m.roughness_texture = null; m.roughness = 0.85; m.metallic_specular = 0.2; m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.texture_repeat = false
+## un rideau de velours aux vrais plis
+func _drape(c: Vector3, l: float, h: float, r: float, m: Material) -> void:
+	b(c, Vector3.ONE * 0.0001, m); var n := int(l / 0.045); var V := PackedVector3Array(); var N := PackedVector3Array(); var U := PackedVector2Array(); var I := PackedInt32Array()
+	for i in n + 1:
+		var x := (float(i) / n - 0.5) * l; var z := sin(x * 15.0) * 0.055 + sin(x * 6.1 + 1.0) * 0.025; var pe := cos(x * 15.0) * 0.825 + cos(x * 6.1 + 1.0) * 0.15
+		for y in [-0.5, 0.5]: V.append(Vector3(x, y * h, z)); N.append(Vector3(-pe, 0, 1).normalized()); U.append(Vector2(0.5 + z / 0.17, y))
+		if i < n: var a := i * 2; I.append_array([a, a + 1, a + 2, a + 2, a + 1, a + 3])
+	var A := []; A.resize(Mesh.ARRAY_MAX); A[Mesh.ARRAY_VERTEX] = V; A[Mesh.ARRAY_NORMAL] = N; A[Mesh.ARRAY_TEX_UV] = U; A[Mesh.ARRAY_INDEX] = I; var me := ArrayMesh.new(); me.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A)
+	(lots[m] as SurfaceTool).append_from(me, 0, Transform3D(Basis(Vector3.UP, r), c))
+func _tabouret(p: Vector3, r: float, m: Material, me: Material) -> void:   # assise ronde capitonnée, petit dossier, pied évasé
+	var B := Basis(Vector3.UP, r); cyl(p + Vector3(0, 0.75, 0), 0.20, 0.11, m, Basis.IDENTITY, 0.185); cyl(p + Vector3(0, 0.685, 0), 0.205, 0.025, me); cyl(p + Vector3(0, 0.36, 0), 0.026, 0.66, me); cyl(p + Vector3(0, 0.03, 0), 0.21, 0.05, me, Basis.IDENTITY, 0.03); _anneau(p + Vector3(0, 0.30, 0), 0.15, 0.010, me); for k in 5: var a := (k - 2) * 0.42; b(p + B * Vector3(sin(a) * 0.20, 0.92, -cos(a) * 0.20), Vector3(0.095, 0.26, 0.045), m, false, r - a)
+func _applique(p: Vector3, s: float, m: Material, l: Material) -> void: b(p, Vector3(0.05, 0.42, 0.12), m); cyl(p + Vector3(-s * 0.09, 0, 0), 0.045, 0.36, l); for y in [-0.19, 0.19]: cyl(p + Vector3(-s * 0.09, y, 0), 0.056, 0.03, m)
+func _pot(p: Vector3, m: Material, me: Material) -> void: cyl(p + Vector3(0, 0.27, 0), 0.20, 0.54, m, Basis.IDENTITY, 0.29); _anneau(p + Vector3(0, 0.53, 0), 0.285, 0.012, me); cyl(p + Vector3(0, 0.52, 0), 0.27, 0.02, mat("", Color(0.10, 0.07, 0.05), 1, 1.0)); _objet("m:pachira_aquatica_01", p + Vector3(0, 0.52, 0), p.x, Color(0.9, 1.0, 0.9), false, 1.25); mur(p + Vector3(0, 0.5, 0), Vector3(0.55, 1.0, 0.55))
+func _lyre(p: Vector3, i: int) -> void: var q := pose("m:lyre", p, i * 0.7, 0.72, false); q.rotation = Vector3(PI, i * 0.7, 0)
 static func B_(t: Vector3, r: float) -> Vector3: return t if absf(sin(r)) < 0.5 else Vector3(t.z, t.y, t.x)
 func _table(p: Vector3, ray: float, h: float, m: Material) -> void: cyl(p + Vector3(0, h, 0), ray, 0.03, m); cyl(p + Vector3(0, h / 2, 0), 0.04, h, m); cyl(p + Vector3(0, 0.01, 0), ray * 0.6, 0.02, m); mur(p + Vector3(0, h / 2, 0), Vector3(ray * 1.3, h, ray * 1.3))
 func _haute(p: Vector3, m: Material, h := 1.10) -> void:

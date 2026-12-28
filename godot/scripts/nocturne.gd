@@ -10,8 +10,6 @@ var client = null              # celui qui fait des histoires
 var _vu := []
 
 func _init(k0: String) -> void: k = k0; super._init(k0)
-func _anneau(c: Vector3, r: float, e: float, m: Material) -> void:
-	b(c, Vector3.ONE * 0.0001, m); var t0 := TorusMesh.new(); t0.inner_radius = r - e; t0.outer_radius = r + e; t0.rings = 40; t0.ring_segments = 6; (lots[m] as SurfaceTool).append_from(t0, 0, Transform3D(Basis.IDENTITY, c))
 func _boite() -> void:
 	if k == "hotel": _hotel()
 	else: _rubis()
@@ -61,52 +59,88 @@ func _hexa(c: Vector3, r: float, m: Material) -> void: for i in 6: var a := i * 
 func _dalles(c: Vector3, tt: Vector2, gr: Vector2, f: float) -> void: var m := _led(c, tt, 0.0, 0, gr, f); m.rotation.x = -PI / 2
 func _tube(c: Vector3, r: float, h: float, m: Material) -> void: cyl(c + Vector3(0, h / 2, 0), r, h, m)
 func _rubis() -> void:
-	W = 20.0; L = 28.0; H = 5.0; pj = Vector3(0, 0, -1.0); rp = 2.2; var X := Nuits.N("rubis"); var luxe := int(X.deco); C = Nuits.AMEN.amb[1][Nuits.choix("amb")][2]; env.tonemap_exposure = 1.45; env.ambient_light_energy = 1.4; env.ambient_light_color = C[0].lerp(Color.WHITE, 0.72)
-	var ch := mat("", Color(0.70, 0.71, 0.76), 1, 0.16, 0.95); var c0 := lum(C[0], 3.0); var c1 := lum(C[1], 2.4); var bl := lum(Color(1.0, 0.95, 0.90), 2.6); var laque := mat("", Color(0.055, 0.055, 0.07), 1, 0.10, 0.2); var mu := mat("", Color(0.13, 0.13, 0.16), 1, 0.42, 0.1); var cuir := mat("cuir", C[0].lerp(Color(0.16, 0.15, 0.18), 0.78), 1.4, 0.38); var plein := mat("", Color(0.09, 0.09, 0.11), 1, 0.75)
-	var so := Nuits.choix("sol"); var sol: Material = [mat("", Color(0.06, 0.06, 0.075), 1, 0.07, 0.1), mat("marbre_noir", Color(0.55, 0.58, 0.66), 0.35, 0.06), mat("", Color(0.06, 0.06, 0.075), 1, 0.07, 0.1)][so]
+	W = 20.0; L = 28.0; H = 5.0; pj = Vector3(0, 0, -1.0); rp = 2.2; var X := Nuits.N("rubis"); var luxe := int(X.deco); C = Nuits.AMEN.amb[1][Nuits.choix("amb")][2]; env.tonemap_exposure = 1.5; env.ambient_light_energy = 1.35; env.ambient_light_color = C[0].lerp(Color.WHITE, 0.72)
+	var ton: Color = C[0].lerp(Color(0.30, 0.02, 0.05), 0.55)                                                  # la couleur de la maison, assombrie : cuirs, velours, moquette
+	var ch := mat("laiton", Color(1.0, 0.80, 0.52), 0.6, 0.24, 1.0) if luxe >= 1 else mat("", Color(0.78, 0.79, 0.83), 1, 0.16, 0.95); var acier := mat("", Color(0.86, 0.87, 0.90), 1, 0.08, 1.0)
+	var c0 := lum(C[0], 3.0); var c1 := lum(C[1], 2.4); var bl := lum(Color(1.0, 0.92, 0.82), 2.6); var laque := mat("", Color(0.045, 0.045, 0.055), 1, 0.10, 0.2); var plein := mat("", Color(0.05, 0.05, 0.06), 1, 0.8)
+	var capi := mat("capiton", ton.lerp(Color(0.10, 0.07, 0.08), 0.35).lightened(0.12), 1.25, 0.5); var capn := mat("capiton", Color(0.24, 0.21, 0.24), 1.25, 0.42); var velours := mat("", ton.lightened(0.16), 1, 0.92); _velouter(velours, ton)
+	var noyer := mat("boiserie", Color(0.42, 0.33, 0.32), 0.4, 0.35); var mn := mat("marbre_noir", Color(0.62, 0.62, 0.68), 0.45, 0.07); var tap := mat("moquette", ton.lerp(Color(0.40, 0.22, 0.26), 0.45), 0.7, 1.0)
+	var so := Nuits.choix("sol"); var sol: Material = [mat("beton_sol", Color(0.42, 0.40, 0.44), 0.22, 0.22), mn, mat("", Color(0.05, 0.05, 0.06), 1, 0.07, 0.1)][so]
 	pts = {"entree": Vector3(0, 0, 12.2), "sortie": Vector3(0, 0, 13.4), "issue": Vector3(0, 0, 13.4), "bar": Vector3(-W / 2 + 2.7, 0, 3.0), "vip": Vector3(W / 2 - 3.2, 0, 0), "dj": Vector3(0, 0, -9), "gerant": Vector3(5.6, 0, 10.6), "coffre": Vector3(8.6, 0, 12.0)}
 	b(Vector3(0, -0.05, 0), Vector3(W, 0.1, L), sol); b(Vector3(0, H + 0.05, 0), Vector3(W, 0.1, L), plein)
 	if so == 2: for s in [-1.0, 1.0]: _dalles(Vector3(s * 4.0, 0.006, 1.4), Vector2(3.6, 10.8), Vector2(5, 15), 0.55)
-	for q in [[0, -L / 2, W, 0.2], [0, L / 2, W, 0.2], [-W / 2, 0, 0.2, L], [W / 2, 0, 0.2, L]]: b(Vector3(q[0], H / 2, q[1]), Vector3(q[2], H, q[3]), mu, true)
-	# les murs : de grands panneaux laqués, une ligne de lumière entre deux
-	for s in [-1.0, 1.0]: for i in 11: var z := -L / 2 + 1.4 + i * 2.52; b(Vector3(s * (W / 2 - 0.16), 2.5, z), Vector3(0.10, 4.6, 2.30), laque); b(Vector3(s * (W / 2 - 0.13), 2.5, z + 1.26), Vector3(0.05, 4.6, 0.05), c0 if i % 2 == 0 else c1)
-	for s in [-1.0, 1.0]: for i in 3: b(Vector3(s * (2.4 + i * 2.6), 2.5, L / 2 - 0.16), Vector3(2.4, 4.6, 0.10), laque); b(Vector3(s * (1.12 + i * 2.6), 2.5, L / 2 - 0.13), Vector3(0.05, 4.6, 0.05), c0)
-	b(Vector3(0, 1.1, L / 2 - 0.13), Vector3(1.9, 2.3, 0.06), noir); b(Vector3(0, 2.5, L / 2 - 0.15), Vector3(0.8, 0.24, 0.05), lum(Color(0.1, 1.0, 0.35), 2.0)); texte(Vector3(0, 3.6, L / 2 - 0.12), PI, "LE RUBIS", 0.8, C[0].lightened(0.5))
-	# la scène : laque, dalles de lumière, filets de lumière sur les bords, mur d'images sur toute la largeur
-	b(Vector3(0, 0.4, -10.2), Vector3(11.0, 0.8, 5.0), laque, true); b(Vector3(0, 0.4, -4.4), Vector3(2.4, 0.8, 6.8), laque, true); cyl(Vector3(0, 0.4, 0.6), 2.2, 0.8, laque); mur(Vector3(0, 0.4, 0.6), Vector3(3.9, 0.8, 3.9))
-	_dalles(Vector3(0, 0.806, -4.6), Vector2(2.0, 6.0), Vector2(4, 12), 0.7); _dalles(Vector3(0, 0.806, -9.8), Vector2(9.6, 3.6), Vector2(16, 6), 0.45); _dalles(Vector3(0, 0.808, 0.6), Vector2(2.7, 2.7), Vector2(6, 6), 0.7)
-	_anneau(Vector3(0, 0.80, 0.6), 2.2, 0.03, bl); _anneau(Vector3(0, 0.10, 0.6), 2.24, 0.03, c0); _anneau(Vector3(0, 0.82, 0.6), 1.95, 0.02, ch)
-	for s in [-1.0, 1.0]: b(Vector3(s * 1.215, 0.74, -4.7), Vector3(0.03, 0.05, 6.0), bl); b(Vector3(s * 1.215, 0.10, -4.7), Vector3(0.03, 0.05, 6.0), c0); b(Vector3(s * 3.35, 0.74, -7.685), Vector3(4.3, 0.05, 0.03), bl); b(Vector3(s * 3.35, 0.10, -7.685), Vector3(4.3, 0.05, 0.03), c0)
-	b(Vector3(0, 2.85, -L / 2 + 0.30), Vector3(11.4, 4.0, 0.30), noir); _led(Vector3(0, 2.85, -L / 2 + 0.47), Vector2(11.0, 3.7), 0.0, 1, Vector2(132, 44), 1.0 + 0.15 * luxe)
-	for s in [-1.0, 1.0]: for i in 4: b(Vector3(s * (6.1 + i * 0.55), 2.4 - i * 0.32, -L / 2 + 0.6 + i * 0.30), Vector3(0.10, 4.2 - i * 0.64, 0.10), c0 if i % 2 == 0 else c1)
-	for s in [-1.0, 1.0]: _enceinte(Vector3(s * 7.6, 0, -9.2))
-	_pont(-6.4, H - 0.4, 10.4); _pont(1.6, H - 0.4, 10.4)
+	else: for s in [-1.0, 1.0]: b(Vector3(s * 4.05, 0.008, 1.6), Vector3(4.1, 0.016, 10.6), tap); for e in [-1.0, 1.0]: b(Vector3(s * 4.05 + e * 2.05, 0.010, 1.6), Vector3(0.03, 0.02, 10.6), ch)
+	b(Vector3(0, 0.010, 9.9), Vector3(2.2, 0.018, 7.0), tap); for e in [-1.0, 1.0]: b(Vector3(e * 1.1, 0.011, 9.9), Vector3(0.03, 0.022, 7.0), ch)
+	for q in [[0, -L / 2, W, 0.2], [0, L / 2, W, 0.2], [-W / 2, 0, 0.2, L], [W / 2, 0, 0.2, L]]: b(Vector3(q[0], H / 2, q[1]), Vector3(q[2], H, q[3]), plein, true)
+	# les murs : cuir capitonné en bas, une moulure éclairée, puis boiserie sombre et grands rideaux
+	for s in [-1.0, 1.0]:
+		var xm: float = s * (W / 2 - 0.15); b(Vector3(xm, 1.42, 0), Vector3(0.10, 2.0, L - 0.3), capi); b(Vector3(xm, 0.20, 0), Vector3(0.13, 0.40, L - 0.3), noyer); b(Vector3(xm, 0.42, 0), Vector3(0.15, 0.04, L - 0.3), ch); b(Vector3(xm, 2.45, 0), Vector3(0.16, 0.07, L - 0.3), ch); b(Vector3(xm, 2.52, 0), Vector3(0.08, 0.03, L - 0.3), c0); b(Vector3(xm, 3.75, 0), Vector3(0.08, 2.46, L - 0.3), noyer); b(Vector3(xm, H - 0.10, 0), Vector3(0.22, 0.20, L - 0.3), laque); b(Vector3(xm - s * 0.06, H - 0.22, 0), Vector3(0.05, 0.03, L - 0.3), c1)
+		for i in 6: var z := -7.4 + i * 3.9; _applique(Vector3(xm - s * 0.06, 3.35, z), s, ch, bl)
+		b(Vector3(s * 5.6, 1.42, L / 2 - 0.15), Vector3(8.6, 2.0, 0.10), capi); b(Vector3(s * 5.6, 0.20, L / 2 - 0.15), Vector3(8.6, 0.40, 0.13), noyer); b(Vector3(s * 5.6, 2.45, L / 2 - 0.15), Vector3(8.6, 0.07, 0.16), ch); b(Vector3(s * 5.6, 3.75, L / 2 - 0.15), Vector3(8.6, 2.46, 0.08), noyer); _drape(Vector3(s * 1.55, 1.75, L / 2 - 0.30), 0.95, 3.5, PI, velours)
+	b(Vector3(0, 1.1, L / 2 - 0.13), Vector3(1.9, 2.3, 0.06), noyer); for s in [-1.0, 1.0]: cyl(Vector3(s * 0.12, 1.1, L / 2 - 0.21), 0.018, 0.7, ch); b(Vector3(0, 1.1, L / 2 - 0.10), Vector3(0.02, 2.2, 0.08), noir)
+	b(Vector3(0, 3.55, L / 2 - 0.27), Vector3(4.3, 0.16, 0.22), ch); b(Vector3(0, 2.5, L / 2 - 0.15), Vector3(0.8, 0.24, 0.05), lum(Color(0.1, 1.0, 0.35), 2.0)); texte(Vector3(0, 4.15, L / 2 - 0.20), PI, "LE RUBIS", 0.8, C[0].lightened(0.5))
+	for s in [-1.0, 1.0]: for i in 2: _objet("m:cordon", Vector3(s * 1.35, 0, 11.3 - i * 1.95), PI / 2, Color(0.42, 0.40, 0.40), false); if i == 0: mur(Vector3(s * 1.35, 0.5, 10.3), Vector3(0.3, 1.0, 3.8))
+	for s in [-1.0, 1.0]: _pot(Vector3(s * 2.45, 0, 13.2), laque, ch)
+	# la scène : laque noire usée par les talons, bandeau capitonné, filets de lumière, trois barres
+	var pl := mat("", Color(0.035, 0.035, 0.045), 1, 0.05, 0.25)
+	b(Vector3(0, 0.38, -10.2), Vector3(11.0, 0.76, 5.0), capn, true); b(Vector3(0, 0.38, -4.4), Vector3(2.4, 0.76, 6.8), capn, true); cyl(Vector3(0, 0.38, 0.6), 2.2, 0.76, capn); mur(Vector3(0, 0.4, 0.6), Vector3(3.9, 0.8, 3.9))
+	b(Vector3(0, 0.78, -10.2), Vector3(11.1, 0.05, 5.1), pl); b(Vector3(0, 0.78, -4.4), Vector3(2.5, 0.05, 6.9), pl); cyl(Vector3(0, 0.78, 0.6), 2.26, 0.05, pl); mur(Vector3(0, 0.4, -10.2), Vector3(11.0, 0.8, 5.0)); mur(Vector3(0, 0.4, -4.4), Vector3(2.4, 0.8, 6.8))
+	_dalles(Vector3(0, 0.808, -4.6), Vector2(1.7, 6.0), Vector2(4, 14), 0.40); _anneau(Vector3(0, 0.80, 0.6), 2.26, 0.028, ch); _anneau(Vector3(0, 0.735, 0.6), 2.24, 0.02, c0); _anneau(Vector3(0, 0.05, 0.6), 2.22, 0.025, c0); _anneau(Vector3(0, 0.806, 0.6), 1.55, 0.012, c0); _anneau(Vector3(0, 0.806, 0.6), 0.75, 0.012, c1)
+	for s in [-1.0, 1.0]:
+		b(Vector3(s * 1.26, 0.795, -4.75), Vector3(0.04, 0.05, 5.9), ch); b(Vector3(s * 1.25, 0.735, -4.75), Vector3(0.03, 0.03, 5.9), c0); b(Vector3(s * 1.22, 0.05, -4.75), Vector3(0.03, 0.04, 5.9), c0)
+		b(Vector3(s * 3.40, 0.795, -7.64), Vector3(4.3, 0.05, 0.04), ch); b(Vector3(s * 3.40, 0.735, -7.65), Vector3(4.3, 0.03, 0.03), c0); b(Vector3(s * 3.40, 0.05, -7.68), Vector3(4.3, 0.04, 0.03), c0)
+		_barre(Vector3(s * 3.4, 0.80, -9.75), H - 0.80, acier)
+		for i in 3: b(Vector3(s * 6.0, 0.13 + i * 0.13 - 0.02, -8.6) + Vector3(-s * i * 0.28 + s * 0.45, 0, 0), Vector3(0.30, 0.26 + i * 0.26, 1.6), capn)   # les marches
+	_barre(Vector3(0, 0.80, 0.35), H - 0.80, acier)
+	# le comptoir du premier rang, tout autour du podium, et ses tabourets
+	for i in 11: var a := 0.35 + i * 0.244; var q := Vector3(cos(a), 0, sin(a)); b(Vector3(0, 0.90, 0.6) + q * 2.62, Vector3(0.68, 0.045, 0.30), mn, false, PI / 2 - a); if i % 2 == 0: cyl(Vector3(0, 0.44, 0.6) + q * 2.62, 0.022, 0.88, ch)
+	for i in 5: var a := 0.59 + i * 0.488; _tabouret(Vector3(0, 0, 0.6) + Vector3(cos(a), 0, sin(a)) * 3.18, PI * 1.5 - a, capi, ch)
+	# le fond : mur d'images encadré de grands rideaux rouges, cantonnière en velours
+	b(Vector3(0, 2.85, -L / 2 + 0.30), Vector3(8.0, 4.0, 0.30), noir); _led(Vector3(0, 2.85, -L / 2 + 0.47), Vector2(7.7, 3.7), 0.0, 1, Vector2(96, 46), 0.9 + 0.15 * luxe)
+	for s in [-1.0, 1.0]: _drape(Vector3(s * 4.65, 2.85, -L / 2 + 0.75), 2.1, 4.1, 0.0, velours); _drape(Vector3(s * 7.9, 2.5, -L / 2 + 0.42), 3.9, 5.0, 0.0, velours); _enceinte(Vector3(s * 7.6, 0.62, -9.2)); _enceinte(Vector3(s * 7.6, 1.86, -9.2), false); mur(Vector3(s * 7.6, 0.9, -9.2), Vector3(1.24, 1.9, 1.0))
+	_drape(Vector3(0, 4.55, -L / 2 + 0.95), 11.6, 0.85, 0.0, velours); b(Vector3(0, 4.12, -L / 2 + 0.99), Vector3(11.6, 0.035, 0.05), ch)
+	for z in [-6.4, 1.6]:
+		_pont(z, H - 0.42, 10.4); for i in 5: _lyre(Vector3(-4.4 + i * 2.2, H - 0.60, z), i)
 	# le plafond
 	match Nuits.choix("plaf"):
-		0: for i in 9: var z := -11.0 + i * 2.9; b(Vector3(0, H - 0.05, z), Vector3(W - 1.0, 0.05, 0.06), c0 if i % 2 == 0 else c1)
+		0: for i in 9: var z := -11.0 + i * 2.9; b(Vector3(0, H - 0.05, z), Vector3(W - 1.0, 0.05, 0.06), c0 if i % 2 == 0 else c1); b(Vector3(0, H - 0.09, z + 1.45), Vector3(W - 0.8, 0.18, 0.22), laque)
 		1: for i in 7: for j in 9: _hexa(Vector3((i - 3) * 2.6, H - 0.06, -11.4 + j * 3.0 + (1.5 if i % 2 else 0.0)), 1.55, [c0, c1, bl][(i + j * 2) % 3])
 		2:
 			for q in [[Vector3(0, H - 0.75, 0.6), 2.5, bl], [Vector3(0, H - 0.45, 0.6), 1.7, c0], [Vector3(-4.6, H - 0.5, 5.4), 1.6, c0], [Vector3(4.6, H - 0.7, 5.0), 1.9, c1], [Vector3(-5.6, H - 0.6, -2.6), 1.5, c1], [Vector3(5.6, H - 0.5, -3.0), 1.5, c0], [Vector3(0, H - 0.6, 9.2), 1.7, bl]]:
 				_anneau(q[0], q[1], 0.04, q[2]); for i in 3: var a := i * TAU / 3; b(Vector3(q[0].x + cos(a) * q[1], (q[0].y + H) / 2, q[0].z + sin(a) * q[1]), Vector3(0.012, H - q[0].y, 0.012), ch)
 		3: for i in 210: var a := i * 2.399; var d := sqrt(i / 210.0); var h := 0.3 + 0.75 * (0.5 + 0.5 * sin(d * 9.0)); var p := Vector3(cos(a) * d * 8.4, H - h, 3.0 + sin(a) * d * 8.4); b(p + Vector3(0, h / 2, 0), Vector3(0.006, h, 0.006), ch); b(p, Vector3(0.05, 0.13, 0.05), [bl, c0, c1][i % 3])
-	# les tables basses et leurs fauteuils, tournés vers la scène
-	for q in _tables(): cyl(q + Vector3(0, 0.31, 0), 0.30, 0.62, laque); cyl(q + Vector3(0, 0.63, 0), 0.46, 0.03, ch); _anneau(q + Vector3(0, 0.60, 0), 0.44, 0.012, c0); mur(q + Vector3(0, 0.4, 0), Vector3(0.7, 0.8, 0.7)); cyl(q + Vector3(0, 0.70, 0), 0.05, 0.12, bl); for v in 2: cyl(q + Vector3(0.2 - v * 0.4, 0.70, 0.12), 0.03, 0.12, mat("", Color(0.75, 0.45, 0.16), 1, 0.1))
-	# les alcôves de droite, séparées par du verre
+	# les tables basses et leurs fauteuils de velours, tournés vers la scène
+	var T := _tables(); for i in T.size():
+		var q: Vector3 = T[i]; _objet("m:coffee_table_round_01", q, i * 0.9, Color(0.30, 0.28, 0.32), false, 0.62); mur(q + Vector3(0, 0.25, 0), Vector3(0.55, 0.5, 0.55)); _verres(q + Vector3(0, 0.31, 0), i); cyl(q + Vector3(0, 0.345, 0), 0.04, 0.07, lum(Color(1.0, 0.55, 0.22), 3.5))
+		for s in [-1.0, 1.0]: var f := _place(i, s); _objet("ArmChair_01", f[0], f[1], ton * 1.0)
+	# les alcôves de droite : canapés capitonnés, rideaux entre deux, champagne sur la table
 	for i in 3:
-		var z := -4.6 + i * 3.4; _canape(Vector3(W / 2 - 0.75, 0, z), -PI / 2, 2.4, cuir); cyl(Vector3(W / 2 - 2.0, 0.25, z), 0.26, 0.5, laque); cyl(Vector3(W / 2 - 2.0, 0.51, z), 0.42, 0.03, ch); cyl(Vector3(W / 2 - 2.0, 0.58, z), 0.05, 0.12, bl); b(Vector3(W / 2 - 1.15, 0.75, z + 1.7), Vector3(2.0, 1.5, 0.06), laque, true); b(Vector3(W / 2 - 1.15, 1.52, z + 1.7), Vector3(2.0, 0.04, 0.05), c1); b(Vector3(W / 2 - 0.8, 0.03, z), Vector3(0.9, 0.03, 2.4), c0)
-	# le bar de gauche : façade éclairée par l'intérieur
-	var x := -W / 2 + 1.7; b(Vector3(x, 0.55, 3.0), Vector3(0.7, 1.1, 7.0), laque, true); b(Vector3(x + 0.03, 1.12, 3.0), Vector3(0.88, 0.05, 7.2), ch); for i in 14: b(Vector3(x + 0.36, 0.55, -0.25 + i * 0.5), Vector3(0.03, 0.80, 0.40), lum(C[0].lerp(C[1], i / 13.0), 0.9)); b(Vector3(x + 0.37, 0.06, 3.0), Vector3(0.02, 0.05, 6.9), bl)
-	b(Vector3(-W / 2 + 0.24, 2.0, 3.0), Vector3(0.04, 2.0, 6.5), lum(C[0].lerp(Color.WHITE, 0.25), 0.55))
-	for y in 3: b(Vector3(-W / 2 + 0.42, 1.30 + y * 0.6, 3.0), Vector3(0.34, 0.03, 6.4), ch); for i in 24: var ha := 0.24 + 0.05 * ((i * 5 + y) % 3); cyl(Vector3(-W / 2 + 0.42, 1.32 + y * 0.6 + ha / 2, -0.05 + i * 0.262), 0.036, ha, mat("", [Color(0.55, 0.22, 0.05), Color(0.10, 0.42, 0.22), Color(0.85, 0.82, 0.72), Color(0.16, 0.24, 0.62)][(i * 3 + y) % 4], 1, 0.06))
-	for i in 6: var z := 0.2 + i * 1.12; cyl(Vector3(x + 0.98, 0.74, z), 0.19, 0.09, cuir); cyl(Vector3(x + 0.98, 0.37, z), 0.03, 0.72, ch); cyl(Vector3(x + 0.98, 0.02, z), 0.2, 0.03, ch)
+		var z := -4.6 + i * 3.4; b(Vector3(W / 2 - 1.45, 0.06, z), Vector3(2.7, 0.12, 3.3), tap, true); b(Vector3(W / 2 - 2.81, 0.10, z), Vector3(0.03, 0.05, 3.3), c0); _objet("m:chester", Vector3(W / 2 - 0.72, 0.12, z), -PI / 2, ton.lightened(0.05) * 6.0, true, 1.08)
+		_objet("m:coffee_table_round_01", Vector3(W / 2 - 2.12, 0.12, z), 0.4, Color(0.34, 0.32, 0.36), false, 0.66); mur(Vector3(W / 2 - 2.12, 0.35, z), Vector3(0.6, 0.5, 0.6)); _seau(Vector3(W / 2 - 2.12, 0.445, z), ch); _verres(Vector3(W / 2 - 2.12, 0.445, z), i + 2)
+		b(Vector3(W / 2 - 1.15, 0.66, z + 1.68), Vector3(2.0, 1.10, 0.14), capn, true); b(Vector3(W / 2 - 1.15, 1.23, z + 1.68), Vector3(2.06, 0.05, 0.18), ch); _drape(Vector3(W / 2 - 0.62, 2.3, z + 1.68), 0.85, 4.4, 0.0, velours); cyl(Vector3(W / 2 - 1.95, 3.4, z), 0.008, 3.0, noir); cyl(Vector3(W / 2 - 1.95, 1.98, z), 0.17, 0.20, ch, Basis.IDENTITY, 0.05); cyl(Vector3(W / 2 - 1.95, 1.90, z), 0.07, 0.07, bl)
+	b(Vector3(W / 2 - 1.15, 0.66, -6.32), Vector3(2.0, 1.10, 0.14), capn, true); b(Vector3(W / 2 - 1.15, 1.23, -6.32), Vector3(2.06, 0.05, 0.18), ch); _drape(Vector3(W / 2 - 0.62, 2.3, -6.32), 0.85, 4.4, 0.0, velours)
+	# le bar : façade capitonnée, plateau de marbre, repose-pied, miroir et vraies bouteilles
+	var x := -W / 2 + 1.7; b(Vector3(x, 0.55, 3.0), Vector3(0.66, 1.06, 7.0), capn, true); b(Vector3(x + 0.03, 1.11, 3.0), Vector3(0.92, 0.06, 7.3), mn); b(Vector3(x + 0.06, 1.065, 3.0), Vector3(0.80, 0.03, 7.1), ch); b(Vector3(x + 0.38, 1.035, 3.0), Vector3(0.03, 0.03, 7.0), c0); b(Vector3(x, 0.05, 3.0), Vector3(0.70, 0.10, 7.04), laque); cyl(Vector3(x + 0.52, 0.20, 3.0), 0.022, 7.0, ch, Basis(Vector3.RIGHT, PI / 2)); for i in 6: b(Vector3(x + 0.44, 0.20, -0.2 + i * 1.28), Vector3(0.16, 0.03, 0.03), ch)
+	for z in [-0.52, 6.52]: b(Vector3(x, 0.55, z), Vector3(0.72, 1.06, 0.08), noyer)
+	var mi := mat("", Color(0.62, 0.60, 0.64), 1, 0.03, 1.0); b(Vector3(-W / 2 + 0.23, 2.15, 3.0), Vector3(0.04, 2.3, 6.7), mi); for z in [0.7, 3.0, 5.3]: b(Vector3(-W / 2 + 0.26, 2.15, z), Vector3(0.02, 2.2, 2.2), lum(C[1].lerp(Color(1.0, 0.62, 0.30), 0.5) * 0.36, 0.7)); b(Vector3(-W / 2 + 0.42, 0.50, 3.0), Vector3(0.50, 1.0, 6.9), noyer, true); b(Vector3(-W / 2 + 0.42, 1.02, 3.0), Vector3(0.54, 0.05, 7.0), mn)
+	for y in 3: var yy := 1.045 if y == 0 else 1.10 + y * 0.56; _bouteilles(Vector3(-W / 2 + 0.44, yy + 0.015, -0.16), Vector3(0, 0, 0.158), 41); if y: b(Vector3(-W / 2 + 0.42, yy, 3.0), Vector3(0.30, 0.03, 6.6), mat("", Color(0.75, 0.85, 0.90), 1, 0.05, 0.1)); b(Vector3(-W / 2 + 0.58, yy, 3.0), Vector3(0.012, 0.035, 6.6), ch); b(Vector3(-W / 2 + 0.27, yy + 0.03, 3.0), Vector3(0.02, 0.02, 6.6), c0)
+	for z in [-0.45, 1.85, 4.15, 6.45]: b(Vector3(-W / 2 + 0.38, 2.15, z), Vector3(0.34, 2.36, 0.07), noyer); b(Vector3(-W / 2 + 0.56, 2.15, z), Vector3(0.02, 2.36, 0.09), ch)
+	b(Vector3(-W / 2 + 0.42, 3.40, 3.0), Vector3(0.56, 0.16, 7.1), noyer); b(Vector3(-W / 2 + 0.70, 3.31, 3.0), Vector3(0.02, 0.03, 7.0), bl)
+	for i in 6: _tabouret(Vector3(x + 1.02, 0, 0.2 + i * 1.12), -PI / 2, capi, ch)
+	for i in 5: var z := 0.2 + i * 1.4; cyl(Vector3(x + 0.05, 3.7, z), 0.008, 2.6, noir); cyl(Vector3(x + 0.05, 2.38, z), 0.13, 0.22, ch, Basis.IDENTITY, 0.04); cyl(Vector3(x + 0.05, 2.27, z), 0.09, 0.03, bl); _verres(Vector3(x + 0.12, 1.14, z + 0.4), i)
+	_seau(Vector3(x - 0.1, 1.14, 5.9), ch); b(Vector3(x - 0.16, 1.30, 0.55), Vector3(0.04, 0.30, 0.42), noir); b(Vector3(x - 0.185, 1.30, 0.55), Vector3(0.012, 0.25, 0.37), lum(Color(0.35, 0.55, 0.85), 0.9)); b(Vector3(x - 0.16, 1.17, 0.55), Vector3(0.24, 0.05, 0.30), noir)
 	# le coin de Sandro : un bureau, le coffre
-	b(Vector3(6.6, 0.42, 11.0), Vector3(1.9, 0.8, 0.8), laque, true); b(Vector3(6.6, 0.84, 11.0), Vector3(2.0, 0.05, 0.9), ch); b(Vector3(6.6, 0.06, 10.59), Vector3(1.8, 0.04, 0.02), c0); b(Vector3(7.1, 0.90, 11.0), Vector3(0.4, 0.05, 0.3), mat("", Color(0.92, 0.90, 0.84), 1, 0.9)); b(Vector3(5.9, 1.06, 11.1), Vector3(0.05, 0.36, 0.05), ch); b(Vector3(6.05, 1.25, 11.1), Vector3(0.40, 0.03, 0.06), bl)
-	b(Vector3(9.2, 0.55, 13.0), Vector3(0.9, 1.1, 0.9), mat("", Color(0.16, 0.18, 0.20), 1, 0.35, 0.7), true); cyl(Vector3(9.2, 0.62, 12.53), 0.12, 0.05, ch, Basis(Vector3.RIGHT, PI / 2))
+	b(Vector3(6.6, 0.42, 11.0), Vector3(1.9, 0.8, 0.8), noyer, true); b(Vector3(6.6, 0.84, 11.0), Vector3(2.0, 0.05, 0.9), mn); b(Vector3(6.6, 0.06, 10.59), Vector3(1.8, 0.04, 0.02), c0); b(Vector3(6.6, 0.42, 10.585), Vector3(1.6, 0.56, 0.03), capn); b(Vector3(7.1, 0.88, 11.0), Vector3(0.21, 0.02, 0.297), mat("", Color(0.92, 0.90, 0.84), 1, 0.9), false, 0.2); pose("desk_lamp_arm_01", Vector3(5.9, 0.865, 11.15), 2.4, 1.0, false); _objet("mid_century_lounge_chair", Vector3(6.6, 0, 12.6), PI, Color(0.75, 0.62, 0.62)); Materiel.semer(self, "billets_pile", [Transform3D(Basis(Vector3.UP, 0.4).scaled(Vector3.ONE * 0.8), Vector3(6.6, 0.865, 11.1))])
+	b(Vector3(9.2, 0.55, 13.0), Vector3(0.9, 1.1, 0.9), mat("blinde", Color(0.42, 0.43, 0.46), 1, 0.35, 0.7), true); b(Vector3(9.2, 0.57, 12.54), Vector3(0.78, 0.94, 0.04), mat("", Color(0.16, 0.17, 0.19), 1, 0.3, 0.7)); cyl(Vector3(9.2, 0.66, 12.51), 0.12, 0.03, ch, Basis(Vector3.RIGHT, PI / 2)); for i in 3: cyl(Vector3(9.2, 0.66, 12.485), 0.012, 0.30, ch, Basis(Vector3.BACK, i * PI / 3))
 	# les équipements achetés
 	if Nuits.en_plus(0): for i in 26: b(Vector3(W / 2 - 0.30, 2.3, 6.0 + i * 0.13), Vector3(0.05, 4.3, 0.09), lum(C[1].lerp(Color(0.3, 0.7, 1.0), 0.5), 0.35 + 0.9 * absf(sin(i * 1.9)))); if i == 0: b(Vector3(W / 2 - 0.5, 0.15, 7.6), Vector3(0.7, 0.3, 3.6), laque, true)
-	if Nuits.en_plus(1): _platines(Vector3(-7.0, 0, -6.6)); b(Vector3(-7.0, 0.5, -6.0), Vector3(2.4, 1.0, 0.06), lum(C[1], 0.8))
+	if Nuits.en_plus(1): b(Vector3(-7.0, 0.5, -6.4), Vector3(2.6, 1.0, 0.8), capn, true); b(Vector3(-7.0, 1.02, -6.4), Vector3(2.7, 0.05, 0.86), mn); _platines(Vector3(-7.0, 1.05, -6.4))
 	if Nuits.en_plus(3): for q in [Vector3(-8.9, 0, -3.0), Vector3(-8.9, 0, 8.6), Vector3(8.9, 0, -7.4), Vector3(3.4, 0, 12.9), Vector3(-3.4, 0, 12.9)]: cyl(q + Vector3(0, 0.15, 0), 0.30, 0.3, laque); cyl(q + Vector3(0, H - 0.15, 0), 0.30, 0.3, laque); _tube(q + Vector3(0, 0.3, 0), 0.20, H - 0.6, lum(C[0].lerp(C[1], 0.4), 0.55)); for i in 40: var a := i * 2.4; b(q + Vector3(cos(a) * 0.2, 0.4 + i * 0.105, sin(a) * 0.2), Vector3.ONE * (0.03 + 0.02 * (i % 3)), bl)
-	_salons(cuir, laque, ch)
+	_salons(capi, noyer, ch, velours, tap)
+	for n in semis: Materiel.semer(self, n, semis[n], 1)
+	sonde(Vector3(0, 2.4, 0), Vector3(W, H, L), env.ambient_light_color, 0.5)
+## la place d'un client à une table : fauteuil et sens (il regarde la scène)
+func _place(i: int, s: float) -> Array: var p: Vector3 = _tables()[i] + Vector3(s * 0.92, 0, 0.55); var d := Vector3(0, 0, -0.6) - p; return [p, atan2(d.x, d.z)]
 
 const PRIVEE := [Vector3(-7.6, 0, 13.55), Vector3(-5.0, 0, 13.55)]
 const CENTRES := [Vector3(-6, 0, 23), Vector3(6, 0, 23)]
@@ -116,28 +150,38 @@ var salon_prive := -1
 var invite: Dictionary = {}
 var retour := Vector3.ZERO
 
-func _salons(cuir: Material, fond: Material, metal: Material) -> void:
+func _salons(cuir: Material, bois: Material, metal: Material, velours: Material, tap: Material) -> void:
 	for i in 2:
 		var teinte := Color("fb4464") if i == 0 else Color("669aff")
 		var neon := lum(teinte, 2.2)
 		var entree: Vector3 = PRIVEE[i]
 		var centre: Vector3 = CENTRES[i]
-		for cote in [-1, 1]:
-			b(centre + Vector3(cote * 3.3, 1.8, 0), Vector3(0.2, 3.6, 8.2), fond, true)
-			b(centre + Vector3(0, 1.8, cote * 4), Vector3(6.6, 3.6, 0.2), fond, true)
-			b(centre + Vector3(cote * 3.18, 0.19, 0), Vector3(0.04, 0.04, 7.8), neon)
-			_canape(centre + Vector3(cote * 2.58, 0, 1.1), -cote * PI / 2, 2.8, cuir)
-			_table(centre + Vector3(cote * 1.72, 0, 1.65), 0.34, 0.5, metal)
-		b(centre + Vector3.DOWN * 0.05, Vector3(6.6, 0.1, 8), fond, true)
-		b(centre + Vector3.UP * 3.65, Vector3(6.6, 0.1, 8), fond)
+		for cote: float in [-1.0, 1.0]:
+			b(centre + Vector3(cote * 3.3, 1.8, 0), Vector3(0.2, 3.6, 8.2), bois, true)
+			b(centre + Vector3(0, 1.8, cote * 4), Vector3(6.6, 3.6, 0.2), bois, true)
+			b(centre + Vector3(cote * 3.17, 1.45, 0), Vector3(0.10, 1.9, 7.8), cuir)
+			b(centre + Vector3(cote * 3.15, 2.44, 0), Vector3(0.14, 0.06, 7.8), metal)
+			b(centre + Vector3(cote * 3.10, 0.19, 0), Vector3(0.04, 0.04, 7.8), neon)
+			b(centre + Vector3(cote * 3.14, 3.45, 0), Vector3(0.05, 0.04, 7.8), neon)
+			_objet("m:chester", centre + Vector3(cote * 2.55, 0, 1.1), -cote * PI / 2, teinte.lerp(Color(0.25, 0.02, 0.06), 0.55) * 3.0, true, 1.08)
+			_objet("m:coffee_table_round_01", centre + Vector3(cote * 1.55, 0, 2.0), 0.0, Color(0.34, 0.32, 0.36), false, 0.6)
+			_verres(centre + Vector3(cote * 1.55, 0.30, 2.0), i)
+			_drape(centre + Vector3(cote * 2.1, 1.8, -3.78), 2.1, 3.5, 0.0, velours)
+			_applique(centre + Vector3(cote * 3.10, 3.0, 1.1), cote, metal, neon)
+		_seau(centre + Vector3(1.55, 0.30, 2.0), metal)
+		b(centre + Vector3.DOWN * 0.05, Vector3(6.6, 0.1, 8), tap, true)
+		b(centre + Vector3.UP * 3.65, Vector3(6.6, 0.1, 8), noir)
+		b(centre + Vector3(0, 1.8, -3.86), Vector3(2.4, 3.4, 0.05), mat("", Color(0.62, 0.60, 0.64), 1, 0.03, 1.0))
 		var podium := centre + Vector3(0, 0, -1.35)
-		cyl(podium + Vector3.UP * 0.15, 1.25, 0.3, metal)
+		cyl(podium + Vector3.UP * 0.14, 1.22, 0.26, cuir)
+		cyl(podium + Vector3.UP * 0.285, 1.27, 0.035, mat("", Color(0.035, 0.035, 0.045), 1, 0.05, 0.25))
 		mur(podium + Vector3.UP * 0.15, Vector3(2.36, 0.3, 2.36))
-		_anneau(podium + Vector3.UP * 0.31, 1.23, 0.035, neon)
-		_tube(podium + Vector3(0.84, 0.3, -0.5), 0.023, 3.3, metal)
+		_anneau(podium + Vector3.UP * 0.285, 1.28, 0.02, metal)
+		_anneau(podium + Vector3.UP * 0.04, 1.24, 0.03, neon)
+		_barre(podium + Vector3(0.84, 0.3, -0.5), 3.3, mat("", Color(0.86, 0.87, 0.90), 1, 0.08, 1.0))
 		lampe(centre + Vector3(0, 2.85, 0.5), Color(1,0.83,0.72), 2.6, 5.0)
 		lampe(centre + Vector3(0, 2.2, -3), teinte, 3.5, 4.0)
-		texte(centre + Vector3(0, 2.42, -3.84), 0, TITRES[i], 0.55, teinte)
+		texte(centre + Vector3(0, 2.9, -3.80), 0, TITRES[i], 0.55, teinte)
 		for p0: Vector3 in [entree, centre + Vector3(0, 0, 3.68)]:
 			b(p0 + Vector3(0, 1.14, 0.11), Vector3(1.48, 2.28, 0.1), cuir)
 			b(p0 + Vector3(0.53, 1.05, 0.02), Vector3(0.04, 0.38, 0.08), metal)
@@ -178,8 +222,8 @@ func _ready() -> void:
 			_personne("Security_Male_01", Vector3(1.9, 0, 13.6), PI, "videur", ""); _personne("Male_Adult_08", Vector3(5.4, 0, 14.0), PI, "barman", ""); for q in [[Vector3(4.1, 0, 12.25), 0.3, "bar", "verre"], [Vector3(W / 2 - 0.80, 0, 6.8), -PI / 2, "vip", "canape"]]: _personne(["Business_Male_06", "Business_Male_07", "Business_Male_02"][_qui % 3], q[0], q[1], q[2], q[3]); _qui += 1
 		else:
 			_personne("Security_Male_01", Vector3(1.9, 0, 12.4), PI, "videur", ""); _personne("Male_Adult_08", Vector3(-W / 2 + 0.95, 0, 2.0), PI / 2, "barman", ""); _personne("Female_Adult_02", Vector3(-W / 2 + 0.95, 0, 4.6), PI / 2, "barman", "")
-			var T := _tables(); var n := mini(T.size(), 2 + 2 * Nuits.ce_soir(k).size()); for i in n: for s in ([-1.0, 1.0] if i % 2 == 0 else [1.0]): var p: Vector3 = T[i] + Vector3(s * 0.75, 0, 0.35); var d := Vector3(0, 0, 0.0) - p; _personne(GENS[(i * 3 + int(s > 0) * 5) % GENS.size()], p, atan2(d.x, d.z), "table", "verre")
-			for z in [-4.6, 2.2]: _personne(CHIC[1 + int(z > 0) * 2], Vector3(W / 2 - 0.80, 0, z), -PI / 2, "vip", "canape")
+			var T := _tables(); var n := mini(T.size(), 2 + 2 * Nuits.ce_soir(k).size()); for i in n: for s in ([-1.0, 1.0] if i % 2 == 0 else [1.0]): var f := _place(i, s); _personne(GENS[(i * 3 + int(s > 0) * 5) % GENS.size()], f[0], f[1], "table", ["canape", "canape2"][(i + int(s > 0)) % 2])
+			for z in [-4.6, 2.2]: _personne(CHIC[1 + int(z > 0) * 2], Vector3(W / 2 - 0.80, 0.12, z + 0.45), -PI / 2, "vip", "canape")
 			_personne("Business_Male_06", pts.bar + Vector3(0, 0, 1.0), -PI / 2, "bar", "verre")
 			if Nuits.en_plus(1): _personne("Male_Adult_20", Vector3(-7.0, 0, -7.5), 0.0, "dj", "")
 	montrer()

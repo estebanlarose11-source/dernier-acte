@@ -6,6 +6,7 @@ const V := {"s_mode": ["s_mode", 0.0, 1.65, 4.9, 0.0, -0.10], "s_mode_g": ["s_mo
 	"park1": ["parking-1-4", 5.2, 1.8, 6.6, 0.72, -0.10], "park2": ["parking-2-8", 5.6, 1.9, 9.2, 0.60, -0.10], "park3": ["parking-3-14", 5.6, 1.9, 13.8, 0.52, -0.08], "park2b": ["parking-2-8", -3.0, 1.8, -3.0, -2.45, -0.08], "park3b": ["parking-3-14", 0.0, 1.8, 6.0, 0.0, -0.08],
 	"cellule": ["prison", -1.4, 1.62, -4.45, 0.5, -0.12], "cellule2": ["prison", -5.4, 1.7, -8.0, -2.6, -0.15], "nef": ["prison", 6.8, 1.65, 0.9, 1.45, 0.10], "nef2": ["prison", -31.5, 4.9, -3.2, -1.95, -0.12], "coursive": ["prison", 14.0, 4.8, 3.2, 1.15, -0.12], "escalier": ["prison", 5.5, 1.7, 2.0, -1.25, 0.28], "haut": ["prison", 8.2, 7.9, -0.6, 1.35, -0.28],
 	"cour": ["prison", 2.5, 1.7, 42.5, 2.75, 0.02], "cour2": ["prison", -21, 1.7, 79, -0.75, 0.05], "cour3": ["prison", 9.0, 1.7, 60.5, -0.55, 0.02], "cour4": ["prison", -1.5, 1.8, 50.5, 1.05, 0.0], "courhaut": ["prison", 25, 15, 83, 0.72, -0.42], "refec": ["prison", 0.5, 1.75, -44.2, 0.55, -0.1], "trou": ["prison", 1.05, 1.7, -78.4, 0.5, -0.2],
+	"ru_salle": ["rubis", 1.2, 1.75, 11.2, 0.0, -0.05], "ru_scene": ["rubis", -3.4, 1.7, 5.6, -0.62, -0.05], "ru_bar": ["rubis", -3.2, 1.7, 7.2, 0.95, -0.08], "ru_alc": ["rubis", 4.6, 1.7, 3.6, -0.95, -0.12], "ru_prive": ["rubis", -6.0, 1.7, 26.2, 0.0, -0.08], "ru_table": ["rubis", -2.6, 1.6, 4.0, 0.5, -0.30],
 	"club_neon": ["neon", 5.0, 1.75, 10.5, 0.35, 0.0], "club_velvet": ["velvet", -4.0, 1.7, 8.5, -0.3, 0.0], "techno": ["techno", 3.0, 1.75, 11.0, 0.2, 0.06],
 	"usine": ["usine", 1.4, 1.75, 11.0, 0.12, -0.06], "usine_h": ["usine", -2.9, 1.8, 2.6, 0.75, -0.12], "usine_c": ["usine", 3.0, 1.8, -1.2, -0.75, -0.16], "usine_e": ["usine", 3.2, 1.8, 7.6, -0.95, -0.14], "usine_b": ["usine", -2.6, 1.8, 5.2, 2.5, -0.1], "usine_r": ["usine", 0.6, 1.7, -5.8, 0.0, -0.05], "usine0": ["usine0", 1.4, 1.75, 11.0, -0.35, -0.06], "labo": ["b_studio-0-labo", 1.2, 1.65, 1.6, 0.42, -0.14]}
 ## les bureaux : vigie_0 à vigie_6 (x, z, cap)
@@ -35,6 +36,9 @@ func _ready() -> void:
 			elif quoi.begins_with("a_"): var ka: String = quoi.get_slice("-", 0); var ia := int(quoi.get_slice("-", 1)); P = Salle.new(ka, nuit, false, {"nom": Salle.ADRESSES[ka][ia][0], "id": 40 + ia})
 			elif quoi == "casino": P = Casino.new(0.8)
 			elif Salle.LIEUX.has(quoi): P = Salle.new(quoi, nuit)
+			elif quoi == "rubis":
+				Nuits.N("rubis").merge({"a_moi": true, "deco": 2, "secu": 1, "discr": 1}, true); Empire.V().heure = 23.4; for z in 3: Empire.V().jour += 1; for q in Nuits.candidats("rubis"): if Nuits.N("rubis").gens.size() < 7: Nuits.N("rubis").gens[q.id] = q
+				P = Nocturne.new("rubis")
 			elif quoi in ["neon", "velvet", "techno"]: P = Club.new(quoi)
 			elif quoi.begins_with("dessous"): P = _dessous(int(quoi.get_slice("-", 1)))
 			elif quoi.begins_with("parking"): P = _parking(int(quoi.get_slice("-", 1)), int(quoi.get_slice("-", 2)))

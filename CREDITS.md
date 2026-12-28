@@ -409,6 +409,29 @@ Modèles repris de Sketchfab (allégés, textures réduites) :
 | Atelier et butin | [Chemistry Glassware](https://sketchfab.com/3d-models/b8594f7dc7e8442dbaaae7a11da4a962) | maxdragonn | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Atelier et butin | [LSD Drug Lab Kit](https://sketchfab.com/3d-models/233741abae9f458db9ef433b7a76195d) | 3D Crackhouse | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Atelier et butin | [pill press](https://sketchfab.com/3d-models/c789e06c992c48ad9ca7737fb377158a) | BMT420 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Club et casino | [Moving Head Beam (high Poly)](https://sketchfab.com/3d-models/ce283a1277bb4e98bd29b157075e003f) | Lord Henry | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Club et casino | [Whiskey & Liquor Bottles Pack (19종 양주 병)](https://sketchfab.com/3d-models/6fecf16e12cd42b7870a1ee83397e56b) | jjj0605 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Club et casino | [Velvet Rope and Metal Poles](https://sketchfab.com/3d-models/486fd9f6db2a484fbb880576698e6078) | UolterUait | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Club et casino | [Chesterfield Sofa (GameReady PBR) - 4096px²](https://sketchfab.com/3d-models/cfeec5fb0a694919aa3f40b64373bc6b) | Mark Peters | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Club et casino | [Luxurious modern curved sofa](https://sketchfab.com/3d-models/7562d39fbea34883a076bfda09d6f1cf) | polymount3d | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Club et casino | [Bar Glasses](https://sketchfab.com/3d-models/c466971661f04251b159319b7dcc50a5) | Saandy | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Club et casino | [Bottle of Champagne](https://sketchfab.com/3d-models/a3947c1c74484bc2940e60ffd2e84b9a) | Sirolalo | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Club et casino | [bar chair round 01](https://polyhaven.com/a/bar_chair_round_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Club et casino | [coffee table round 01](https://polyhaven.com/a/coffee_table_round_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Club et casino | [modern coffee table 02](https://polyhaven.com/a/modern_coffee_table_02) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Club et casino | [Ottoman 01](https://polyhaven.com/a/Ottoman_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Club et casino | [wine bottles 01](https://polyhaven.com/a/wine_bottles_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Club et casino | [GreenChair 01](https://polyhaven.com/a/GreenChair_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Club et casino | [metal stool 01](https://polyhaven.com/a/metal_stool_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Club et casino | [metal stool 02](https://polyhaven.com/a/metal_stool_02) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Club et casino | [hanging industrial lamp](https://polyhaven.com/a/hanging_industrial_lamp) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Club et casino | [pachira aquatica 01](https://polyhaven.com/a/pachira_aquatica_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Club et casino | [calathea orbifolia 01](https://polyhaven.com/a/calathea_orbifolia_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Club et casino | [side table tall 01](https://polyhaven.com/a/side_table_tall_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Club et casino | [dartboard](https://polyhaven.com/a/dartboard) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Club et casino | [chess set](https://polyhaven.com/a/chess_set) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Club et casino | [Poker Table](https://sketchfab.com/3d-models/a48473a5ae7c437496a7aa388f8c458b) | Pieter Ferreira | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Club et casino | [Pokertable Round](https://sketchfab.com/3d-models/5c335b7eff684213bd955b05ef90a354) | thethieme | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 
 **Personnages et animations** : Microsoft Rocketbox Avatar Library, Microsoft (licence MIT), https://github.com/microsoft/Microsoft-Rocketbox
 

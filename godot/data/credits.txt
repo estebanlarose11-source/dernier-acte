@@ -406,6 +406,29 @@ MODÈLES 3D (allégés pour le jeu)
 •  Chemistry Glassware, par maxdragonn : Atelier et butin. CC BY 4.0
 •  LSD Drug Lab Kit, par 3D Crackhouse : Atelier et butin. CC BY 4.0
 •  pill press, par BMT420 : Atelier et butin. CC BY 4.0
+•  Moving Head Beam (high Poly), par Lord Henry : Club et casino. CC BY 4.0
+•  Whiskey & Liquor Bottles Pack (19종 양주 병), par jjj0605 : Club et casino. CC BY 4.0
+•  Velvet Rope and Metal Poles, par UolterUait : Club et casino. CC BY 4.0
+•  Chesterfield Sofa (GameReady PBR) - 4096px², par Mark Peters : Club et casino. CC BY 4.0
+•  Luxurious modern curved sofa, par polymount3d : Club et casino. CC BY 4.0
+•  Bar Glasses, par Saandy : Club et casino. CC BY 4.0
+•  Bottle of Champagne, par Sirolalo : Club et casino. CC BY 4.0
+•  bar chair round 01, par Poly Haven : Club et casino. CC0
+•  coffee table round 01, par Poly Haven : Club et casino. CC0
+•  modern coffee table 02, par Poly Haven : Club et casino. CC0
+•  Ottoman 01, par Poly Haven : Club et casino. CC0
+•  wine bottles 01, par Poly Haven : Club et casino. CC0
+•  GreenChair 01, par Poly Haven : Club et casino. CC0
+•  metal stool 01, par Poly Haven : Club et casino. CC0
+•  metal stool 02, par Poly Haven : Club et casino. CC0
+•  hanging industrial lamp, par Poly Haven : Club et casino. CC0
+•  pachira aquatica 01, par Poly Haven : Club et casino. CC0
+•  calathea orbifolia 01, par Poly Haven : Club et casino. CC0
+•  side table tall 01, par Poly Haven : Club et casino. CC0
+•  dartboard, par Poly Haven : Club et casino. CC0
+•  chess set, par Poly Haven : Club et casino. CC0
+•  Poker Table, par Pieter Ferreira : Club et casino. CC BY 4.0
+•  Pokertable Round, par thethieme : Club et casino. CC BY 4.0
 
 PERSONNAGES ET ANIMATIONS
 Microsoft Rocketbox Avatar Library, Microsoft (licence MIT), https://github.com/microsoft/Microsoft-Rocketbox

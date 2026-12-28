@@ -743,5 +743,249 @@
 "t": 9000,
 "px": 1024
 }
+},
+"nuit": {
+"lyre": {
+"facade": 0,
+"h": 0.62,
+"t": 3200,
+"px": 512
+},
+"bout0": {
+"facade": 0,
+"de": "bouteilles",
+"garde": "^Object_4$",
+"h": 0.31,
+"t": 700,
+"px": 1024
+},
+"bout1": {
+"facade": 0,
+"de": "bouteilles",
+"garde": "^Object_8$",
+"h": 0.31,
+"t": 700,
+"px": 1024
+},
+"bout2": {
+"facade": 0,
+"de": "bouteilles",
+"garde": "^Object_12$",
+"h": 0.31,
+"t": 700,
+"px": 1024
+},
+"bout3": {
+"facade": 0,
+"de": "bouteilles",
+"garde": "^Object_14$",
+"h": 0.31,
+"t": 700,
+"px": 1024
+},
+"bout4": {
+"facade": 0,
+"de": "bouteilles",
+"garde": "^Object_18$",
+"h": 0.31,
+"t": 700,
+"px": 1024
+},
+"bout5": {
+"facade": 0,
+"de": "bouteilles",
+"garde": "^Object_22$",
+"h": 0.31,
+"t": 700,
+"px": 1024
+},
+"bout6": {
+"facade": 0,
+"de": "bouteilles",
+"garde": "^Object_26$",
+"h": 0.31,
+"t": 700,
+"px": 1024
+},
+"bout7": {
+"facade": 0,
+"de": "bouteilles",
+"garde": "^Object_30$",
+"h": 0.31,
+"t": 700,
+"px": 1024
+},
+"bout8": {
+"facade": 0,
+"de": "bouteilles",
+"garde": "^Object_34$",
+"h": 0.31,
+"t": 700,
+"px": 1024
+},
+"bout9": {
+"facade": 0,
+"de": "bouteilles",
+"garde": "^Object_38$",
+"h": 0.31,
+"t": 700,
+"px": 1024
+},
+"cordon": {
+"facade": 0,
+"h": 1.02,
+"t": 5200,
+"px": 512,
+"deux": 1
+},
+"chester": {
+"facade": 0,
+"l": 2.25,
+"t": 9000,
+"px": 1024
+},
+"courbe": {
+"facade": 0,
+"l": 2.0,
+"t": 8000,
+"px": 1024
+},
+"verre_h": {
+"facade": 0,
+"de": "verres",
+"garde": "Highball",
+"h": 0.15,
+"t": 700,
+"px": 64,
+"deux": 1
+},
+"verre_w": {
+"facade": 0,
+"de": "verres",
+"garde": "rocks",
+"h": 0.09,
+"t": 700,
+"px": 64,
+"deux": 1
+},
+"verre_m": {
+"facade": 0,
+"de": "verres",
+"garde": "cocktail",
+"h": 0.17,
+"t": 700,
+"px": 64,
+"deux": 1
+},
+"verre_c": {
+"facade": 0,
+"de": "verres",
+"garde": "champange",
+"h": 0.23,
+"t": 700,
+"px": 64,
+"deux": 1
+},
+"verre_v": {
+"facade": 0,
+"de": "verres",
+"garde": "red_wine",
+"h": 0.22,
+"t": 700,
+"px": 64,
+"deux": 1
+},
+"champagne": {
+"facade": 0,
+"h": 0.32,
+"t": 1800,
+"px": 512
+},
+"bar_chair_round_01": {
+"facade": 0,
+"t": 2500,
+"px": 512
+},
+"coffee_table_round_01": {
+"facade": 0,
+"t": 2500,
+"px": 512
+},
+"modern_coffee_table_02": {
+"facade": 0,
+"t": 2500,
+"px": 512
+},
+"Ottoman_01": {
+"facade": 0,
+"t": 3000,
+"px": 512
+},
+"wine_bottles_01": {
+"facade": 0,
+"t": 5000,
+"px": 512
+},
+"GreenChair_01": {
+"facade": 0,
+"t": 5000,
+"px": 512
+},
+"metal_stool_01": {
+"facade": 0,
+"t": 2500,
+"px": 512
+},
+"metal_stool_02": {
+"facade": 0,
+"t": 2500,
+"px": 512
+},
+"hanging_industrial_lamp": {
+"facade": 0,
+"t": 2500,
+"px": 512
+},
+"pachira_aquatica_01": {
+"facade": 0,
+"t": 5000,
+"px": 512,
+"deux": 1,
+"garde": "_[a]$"
+},
+"calathea_orbifolia_01": {
+"facade": 0,
+"t": 3500,
+"px": 512,
+"deux": 1,
+"garde": "_a$"
+},
+"side_table_tall_01": {
+"facade": 0,
+"t": 2500,
+"px": 512
+},
+"dartboard": {
+"facade": 0,
+"t": 2500,
+"px": 512
+},
+"chess_set": {
+"facade": 0,
+"t": 9000,
+"px": 512
+},
+"poker_t": {
+"facade": 0,
+"l": 2.9,
+"t": 9000,
+"px": 1024
+},
+"poker_r": {
+"facade": 0,
+"l": 1.55,
+"t": 3400,
+"px": 512
+}
 }
 }
