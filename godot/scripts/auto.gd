@@ -95,6 +95,7 @@ static func au_hasard(riche: bool, g: RandomNumberGenerator) -> String:
 	for k in CAT: x -= CAT[k][6] * (4.0 if riche and CAT[k][7] else 1.0) * (0.3 if riche and not CAT[k][7] else 1.0) * (0.35 if not riche and CAT[k][7] else 1.0); if x <= 0 and CAT[k][6] > 0: return k
 	return "clio"
 
+var pretee := false       # prêtée pour une garde : ce n'est pas un vol
 var essence := randf_range(0.35, 1.0)     # le réservoir, de 0 à 1 : un plein fait environ 45 km
 var plaque := new_plaque()
 static func new_plaque() -> String: return "%s%s-%03d-%s%s" % [_L(), _L(), randi() % 1000, _L(), _L()]

@@ -74,6 +74,9 @@ func _draw() -> void:
 	if jv.piece is Magasin and jv.etat == "pied" and jv.sorties.mode == "":
 		var U := jv.sorties; if U.soupcon > 0.02 or U.regard > 0.15: _tx(T2, W / 2, 54, "On te regarde" if U.regard > 0.15 else "Méfiance", 20, Hud.ROUGE.lightened(0.35) if U.regard > 0.15 else Hud.IVOIRE, 1); _barre(W / 2 - 110, 64, 220, 7, U.soupcon, Hud.ROUGE if U.soupcon > 0.6 else Hud.OR)
 		if jv.alerte > 0: _tx(T1, W / 2, 142, "%d s" % ceili(jv.alerte), 50, Hud.ROUGE.lightened(0.2), 1); _tx(T3, W / 2, 168, "avant l’alarme", 20, Hud.IVOIRE, 1)
+	if jv.piece is Accueil and jv.etat == "pied":
+		var U: Secours = jv.secours; if U.soupcon > 0.02 or U.regard > 0.1: _tx(T2, W / 2, 54, "On te regarde" if U.regard > 0.1 else "Méfiance", 20, Hud.ROUGE.lightened(0.35) if U.regard > 0.1 else Hud.IVOIRE, 1); _barre(W / 2 - 110, 64, 220, 7, U.soupcon, Hud.ROUGE if U.soupcon > 0.6 else Hud.OR)
+		if U.file >= 0: _tx(T1, W / 2, 142, "%d s" % ceili(U.file), 54, Hud.ROUGE.lightened(0.2), 1); _tx(T3, W / 2, 168, "pour sortir", 20, Hud.IVOIRE, 1)
 	if jv.piece is Cage: jv.arene.dessiner(self, W)
 	elif jv.piece is Club and not jv.piece is Nocturne:
 		var N := jv.nuit; if N.file >= 0: _tx(T1, W / 2, 128, "%d s" % ceili(N.file), 54, Hud.ROUGE.lightened(0.2), 1); _tx(T3, W / 2, 156, "avant que la police bloque les portes", 22, Hud.IVOIRE, 1)
@@ -92,6 +95,7 @@ func _draw() -> void:
 	if jv.piece == null: for k in jv.ville.lieux: if CarteVille.ICONES.has(k): var p: Vector3 = jv.ville.lieux[k].porte; if p.distance_to(jv.ici()) < 70: _repere(p + Vector3.UP * 2.6, CarteVille.nom(k), Color(CarteVille.ICONES[k][1]))
 	if jv.piece == null: for k in Empire.POINTS: if jv.point(k).distance_to(jv.ici()) < 70: _repere(jv.point(k) + Vector3.UP * 2.3, Empire.POINTS[k].n, SALE.lightened(0.2))
 	if jv.piece == null:
+		for q in jv.secours.reperes(): _repere(q[0], q[1], q[2])
 		for q in jv.gangs.reperes(): _repere(q[0] + Vector3.UP * (2.9 if q[3] == "!" else 0.0), q[1], q[2])
 		var ad: Dictionary = jv.bagarre.adversaire() if jv.piece == null and jv.auto == null and not jv.armes.sortie else {}; if ad: _duel(size.x, ad, "Policier" if jv.vie.agents.has(ad) else (Bandes.GANGS[ad.clan.g].n if ad.has("clan") else "Passant énervé"), 100.0)
 		for q in jv.vie.gens: if q.has("clan") and not q.clan.hs and jv.vie.dist(q.n.position) < 40.0: _repere(q.n.position + Vector3.UP * 2.12, "", Color("ff3a2a") if q.get("rage", 0.0) > 0 else Color(Bandes.GANGS[q.clan.g].coul))

@@ -8,11 +8,14 @@ var id := ""
 var arg = null
 var mot := ""
 var fermable := true
-func _init(v: JeuVille) -> void: jv = v; layer = 5; process_mode = PROCESS_MODE_ALWAYS; pg = PagesGarage.new(self); pc = PagesCasino.new(self); pn = PagesNuits.new(self); pf = PagesFosse.new(self)
+func _init(v: JeuVille) -> void: jv = v; layer = 5; process_mode = PROCESS_MODE_ALWAYS; pg = PagesGarage.new(self); pc = PagesCasino.new(self); pn = PagesNuits.new(self); pf = PagesFosse.new(self); ps = PagesSecours.new(self)
 var pg: PagesGarage
 var pc: PagesCasino
 var pn: PagesNuits
 var pf: PagesFosse
+var ps: PagesSecours
+func _secours_accueil() -> void: ps.accueil()
+func _secours_costa() -> void: ps.costa()
 func _fosse_book() -> void: pf.book()
 func _fosse_soin() -> void: pf.soin()
 func _nuit_vente() -> void: pn.vente()

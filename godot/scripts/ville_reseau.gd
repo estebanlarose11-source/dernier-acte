@@ -90,6 +90,7 @@ func _rue() -> void:
 	for c in vie.circ: if not c.has("plan"): C.append([c.a.position, _ligne_auto(c.a, 0)])
 	for f in vie.flics: C.append([f.a.position, _ligne_auto(f.a, 0)])
 	for a in jv.gangs.voitures(): C.append([a.position, _ligne_auto(a, 0)])
+	for a in jv.secours.autos(): C.append([a.position, _ligne_auto(a, 0)])
 	for a in jv.laissees + [jv.mienne]: if is_instance_valid(a) and a and a != jv.auto: C.append([a.position, _ligne_auto(a, 1)])
 	for q in vie.gens + vie.agents + vie.tombes + jv.clients:
 		if not q.has("id"): q.id = vie.neuf()
@@ -137,7 +138,7 @@ func _a_moi(id: int) -> bool:   # un message en retard sur ce qui vient de passe
 func _auto(e: Dictionary, dt: float) -> void:
 	var a: Auto = e.n; var v := Vector3(e.v.x, 0, e.v.y); if e.age < 0.4: e.p += v * dt
 	var p := a.position + v * dt; p = e.p if p.distance_to(e.p) > 9.0 else p.lerp(e.p, 1 - exp(-dt * 9.0)); var c := lerp_angle(a.cap, e.cap, 1 - exp(-dt * 10.0)); a.suivre(p, wrapf(c, -PI, PI), v.dot(Vector3(sin(c), 0, cos(c))), dt)
-	_habiller(e, a); a.eclairer(e.f & 1 > 0); a.sirene = e.f & 2 > 0; if a.modele == "police": a.gyro(vie.t)
+	_habiller(e, a); a.eclairer(e.f & 1 > 0); a.sirene = e.f & 2 > 0; if a.modele in Auto.SECOURS: a.gyro(vie.t)
 ## la voiture d'un ami, avec son tuning ; sur une moto, celui qui la conduit
 func _habiller(e: Dictionary, a: Auto) -> void:
 	var ami_: Dictionary = A.get(e.i, {}); if ami_ and e.get("a_lui", false) and not e.has("tune"):

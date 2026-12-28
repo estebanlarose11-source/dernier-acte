@@ -1,7 +1,7 @@
 extends Node
 ## Le quartier test joué tout seul : --essaiville (contrôles, sans image) ou --jeuville=rue,volant,… --sortie=dossier (captures).
 var main: Node
-const INT := ["fo_tout", "nu_tout", "cas_neuf", "int_tout", "mont_tout", "mont_tout2", "cas_tout", "cas_tout2", "rixe", "courmuscu", "table", "couloir", "villa", "maison", "appart", "club", "techno", "velvet", "docks", "epaves", "vip", "descente", "danser", "bar", "cellule", "cour", "nef", "vente", "chezmoi", "stock", "repas", "coupe", "banc", "sac", "bureau", "bureaujour", "plateau", "relais", "acces", "zinc", "billard", "flech", "vol", "soin", "chemist", "geole", "geolenuit", "geolemur", "geolehaut"]
+const INT := ["se_tout", "se_tout2", "fo_tout", "nu_tout", "cas_neuf", "int_tout", "mont_tout", "mont_tout2", "cas_tout", "cas_tout2", "rixe", "courmuscu", "table", "couloir", "villa", "maison", "appart", "club", "techno", "velvet", "docks", "epaves", "vip", "descente", "danser", "bar", "cellule", "cour", "nef", "vente", "chezmoi", "stock", "repas", "coupe", "banc", "sac", "bureau", "bureaujour", "plateau", "relais", "acces", "zinc", "billard", "flech", "vol", "soin", "chemist", "geole", "geolenuit", "geolemur", "geolehaut"]
 var jv: JeuVille
 var bon := 0
 var rate := 0
@@ -38,7 +38,7 @@ func _ready() -> void:
 	else: await _essai()
 	get_tree().quit(1 if rate else 0)
 func _essai() -> void:
-	for q in [["rue", _marche], ["montagne", _essai_montagne], ["montees", _essai_montees], ["carte", _essai_carte], ["perso", _essai_perso], ["conso", _essai_conso], ["usine", _essai_usine], ["quartiers", _essai_quartiers], ["histoire", _essai_histoire], ["police", _police], ["prison", _prison], ["taule", _taule], ["combat", _combat], ["vols", _vols], ["debut", _debut], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["interieurs", _essai_interieurs], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans], ["motos", _motos], ["garages", _garages], ["casino", _essai_casino], ["nuits", _essai_nuits], ["fosse", _essai_fosse], ["dessous", _dessous]]:
+	for q in [["rue", _marche], ["secours", _essai_secours], ["montagne", _essai_montagne], ["montees", _essai_montees], ["carte", _essai_carte], ["perso", _essai_perso], ["conso", _essai_conso], ["usine", _essai_usine], ["quartiers", _essai_quartiers], ["histoire", _essai_histoire], ["police", _police], ["prison", _prison], ["taule", _taule], ["combat", _combat], ["vols", _vols], ["debut", _debut], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["interieurs", _essai_interieurs], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans], ["motos", _motos], ["garages", _garages], ["casino", _essai_casino], ["nuits", _essai_nuits], ["fosse", _essai_fosse], ["dessous", _dessous]]:
 		if part in ["", q[0]]: seed(5); await neuf({"ou": "planque", "V": {"heure": 15.0}}); await q[1].call()
 	print("BILAN ville : %d bons, %d ratés" % [bon, rate])
 func _essai_casino() -> void:
@@ -114,6 +114,67 @@ func _essai_casino() -> void:
 	v(N.boire(1) and jv.sorties.ivre >= 1.0, "un verre au bar"); jv.j.poser(S.o + S.pts.roue, PI); await att(0.3); v(await faire("roue"), "la roue du jour"); await att(2.2); v(N.roue_t < 0 and int(N.C().roue) == int(jv.V.jour) and not jv.j.cloue, "elle s’est arrêtée sur : %s" % str(Jetons.ROUE[N._lot][0])); N._lot = 12; var ga: int = jv.V.garage.size(); N._donner_lot(); v(jv.V.garage.size() == ga + 1 and Auto.CAT.has(jv.V.garage[-1].m), "et la voiture, un jour")
 	# braquer
 	Campagne.C.argent = 0.0; jv.V.sante = 100.0; jv.j.poser(S.o + S.pts.caisse, PI / 2); jv.ouvrir("caisse_casino"); N.braquer(); v(await fin(func(): return N.vol < 0, 900) and Campagne.C.argent > 5000.0 and jv.vie.etoiles == 4, "le coffre du casino : %s, quatre étoiles" % Campagne.eur(Campagne.C.argent)); N.quitter(); await att(0.4); v(jv.piece == null and N.interdit(), "dehors, et interdit trois jours")
+func _essai_secours() -> void:
+	var V: Dictionary = jv.V; var Z := jv.secours; jv.vie.dens = 0.0; V.heure = 11.0; V.feu = 1e9; V.scenes = []; Campagne.C.argent = 90000.0; Campagne.C.tenue = "rue"; v(jv.ville.services.size() == 4 and ["police", "hopital", "caserne"].all(func(k): return jv.ville.lieux.has(k)), "commissariat, hôpital et caserne sont dans la ville")
+	for k in ["police", "hopital", "caserne"]:
+		var p: Array = jv.place_de(k); jv.poser(p[0], p[1]); jv.vie.dens = 0.5; await att(2.0); var m: String = {"police": "police", "hopital": "ambulance", "caserne": "pompier"}[k]; v(jv.vie.garees.values().any(func(a): return is_instance_valid(a) and a.modele == m), "%s : des véhicules garés devant" % k); jv.vie.dens = 0.0
+		var ok: bool = await faire("service"); await att(0.8); v(ok and jv.piece is Accueil and jv.piece.k == k, "on entre : %s (%s)" % [k, jv.ici()])
+		var P: Accueil = jv.piece; jv.j.poser(P.o + P.pts.accueil, PI); await att(0.3); ok = await faire("accueil"); v(ok and jv.menu.id == "secours_accueil", "on parle à l’accueil"); jv.fermer()
+		if k == "police":
+			V.enquete.x = 60.0; jv.ouvrir("secours_accueil", "police"); jv.menu._repondre(0); v("60" in jv.menu.mot, "l’accueil dit où en est le dossier"); jv.menu._repondre(1); v(Z.rdv, "on nous laisse passer voir Costa"); jv.fermer(); jv.j.poser(P.o + P.pts.costa, PI); await att(1.5); v(Z.soupcon < 0.05, "invité dans les bureaux : personne ne s’inquiète"); v(await faire("costa") and jv.menu.id == "secours_costa", "Costa reçoit"); var a0: float = Campagne.C.argent; jv.menu._repondre(0); v(V.enquete.x < 40.0 and Campagne.C.argent == a0 - Secours.COSTA and not Z.costa_libre(), "une enveloppe : le dossier maigrit (%.0f)" % V.enquete.x); jv.fermer()
+			jv.j.poser(P.o + P.pts.garde[1], PI / 2); await att(0.1); v(await faire("detenu"), "un détenu parle")
+			for q in P.gens: q.role = ""
+			jv.j.poser(P.o + Vector3(4.2, 0, -8.2), PI / 2); await att(0.2); v(jv.actions().any(func(q): return q.id == "verrou") and not jv.actions().any(func(q): return str(q.id).begins_with("preuve")), "les scellés sont fermés à clé"); v(await faire("verrou"), "serrure crochetée"); Campagne.C.argent = 2000.0; a0 = 2000.0; var d0: float = V.enquete.x
+			for i in 3: jv.j.poser(P.o + P.pts.preuves[i], PI); await att(0.2); v(await faire("preuve%d" % i), "scellés : objet %d" % (i + 1))
+			v(Campagne.C.argent > a0 + 3000 and V.enquete.x < d0 and V.sac.get("cocaine", {}).get("g", 0) >= 35 and int(Secours.E().scelles) > int(V.jour), "argent, dossier et drogue repris, vide pour quelques jours %s" % str([Campagne.C.argent - a0, V.enquete.x - d0, V.sac, Secours.E()])); V.sac = {}
+			P.gens[0].role = "vue"; P.gens[0].p = Vector3(3.2, 0, -4.0); P.gens[0].r = PI; Z.rdv = false; jv.j.poser(P.o + Vector3(3.2, 0, -7.0), PI); await att(4.5); v(Z.file >= 0, "vu dans la zone interdite : il faut filer"); jv.j.poser(P.o + P.pts.sortie, 0); await att(0.1); await faire("sortir"); await att(0.4); v(jv.piece == null and jv.vie.etoiles >= 2, "dehors, avec la police aux trousses"); jv.vie.calmer()
+		elif k == "hopital":
+			V.sante = 30.0; jv.ouvrir("secours_accueil", "hopital"); jv.menu._repondre(0); v(V.sante > 99.0, "soigné à l’accueil"); jv.fermer()
+			for q in P.gens: q.role = ""
+			var z: Vector3 = P.verrous.reserve.p; jv.j.poser(P.o + z + Vector3(0, 0, 0.9), PI); await att(0.2); v(await faire("verrou"), "la pharmacie est ouverte"); jv.j.poser(P.o + P.pts.preuves[0], PI); await att(0.2); v(await faire("preuve0") and int(V.butin.get("medicament", 0)) > 0, "des médicaments dans le sac"); V.butin = {}; Z.sortir(); await att(0.4)
+		else:
+			for q in P.gens: q.role = ""
+			jv.j.poser(P.o + P.pts.vestiaire, PI); await att(0.2); v(await faire("vestiaire") and "pompiers" in Campagne.C.tenues, "la tenue de pompier est à nous"); Z.sortir(); await att(0.4)
+	# une garde d’ambulancier
+	Z._entree("hopital"); await att(0.3); var p0: float = V.propre; Z.commencer("ambulance"); await att(0.5); v(jv.piece == null and Z.garde.a.modele == "ambulance", "garde : une ambulance nous attend"); jv.monter(Z.garde.a); await att(0.4); var G: Dictionary = Z.garde; v(G.etape == 1 and is_instance_valid(G.n) and jv.gps != null, "un appel, un blessé dans la rue, le GPS réglé"); v(jv.vie.etoiles == 0 and G.a.sirene, "sirène, et ce n’est pas un vol")
+	G.a.poser(G.p + Vector3(0, 0, 4.0), 0.0); await att(0.3); v(await faire("stabiliser") and G.etape == 3, "blessé chargé"); G.a.poser(G.p, 0.0); await att(0.3); v(await faire("deposer") and V.propre >= p0 + Secours.PAIE.ambulance, "déposé aux urgences, payé en argent propre (%d)" % int(V.propre - p0)); Z.finir(true); v(Z.garde.is_empty() and jv.gps == null, "fin de garde"); jv._descendre()
+	# une garde de pompier
+	Z._entree("caserne"); await att(0.3); p0 = V.propre; Z.commencer("pompier"); await att(0.5); jv.monter(Z.garde.a); await att(1.4); G = Z.garde; v(G.etape == 1 and V.scenes.any(func(s): return s.k == "feu"), "un feu quelque part"); G.a.poser(G.p + Vector3(0, 0, 9.0), 0.0); await att(0.6); jv._descendre(); jv.poser(Vector3(G.p.x + 5.0, 0, G.p.z), -PI / 2); await att(1.4); v(jv.signaux.actifs.values().any(func(a): return a.autos.any(func(x): return x is Auto and x.modele == "pompier")), "le camion rouge est devant l’incendie"); v(await faire("arroser") and not V.scenes.any(func(s): return s.k == "feu") and V.propre > p0, "feu éteint, payé (%d)" % int(V.propre - p0)); Z.finir(true)
+	# une ambulance vient chercher un passant à terre
+	var q0: Array = jv.place_de("cafe"); jv.poser(q0[0], q0[1]); jv.vie.dens = 1.0; await att(2.0); var q: Dictionary = {}; for z in jv.vie.gens: if not z.has("clan") and jv.vie.dist(z.n.position) < 45.0: q = z; break
+	if q.is_empty(): v(false, "un passant tout près")
+	else:
+		q.terre = 60.0; for i in 40: await att(0.5); if Z.inter: break
+		v(not Z.inter.is_empty(), "une ambulance part vers le blessé"); var vu := {}; await fin(func(): vu[Z.inter.get("etape", "fini")] = 1; return Z.inter.is_empty() or Z.inter.etape == "part", 5400); v(vu.has("soin") and vu.has("part") and not jv.vie.gens.has(q), "les ambulanciers le soignent et l’emportent %s" % str(vu.keys())); Z._lacher(true) if Z.inter else null
+	jv.V.sante = 1.0; jv.V.gilet = 0.0; jv.blesser(20.0); await att(1.2); v(jv.piece is Accueil and jv.piece.k == "hopital" and V.sante > 40.0, "mis à terre : on se réveille à l’hôpital"); Z.sortir(); await att(0.4)
+	var L := {}
+	for i in 400:
+		jv.vie.moi = jv.ici(); jv.vie._naitre(120.0); for c in jv.vie.circ: L[c.a.modele] = 1
+		if L.has("ambulance") and L.has("pompier"): break
+		if jv.vie.circ.size() > 8: jv.vie._oter(jv.vie.circ[0])
+	v(L.has("ambulance") and L.has("pompier"), "ambulances et camions de pompiers circulent")
+func _vue_secours(n: String) -> void:
+	var Z := jv.secours; jv.V.heure = 14.0; jv.V.feu = 1e9; Campagne.C.argent = 38400.0; if jv.menu.id: jv.fermer()
+	var I := {"se_police": ["police", Vector3(-3.4, 0, 8.6), PI - 0.35], "se_bureaux": ["police", Vector3(-1.6, 0, 1.0), PI + 0.55], "se_cellules": ["police", Vector3(2.2, 0, 1.2), PI - 0.45], "se_scelles": ["police", Vector3(6.0, 0, -7.4), PI - 0.9], "se_costa": ["police", Vector3(-8.7, 0, -6.3), PI + 0.42], "se_hopital": ["hopital", Vector3(2.8, 0, 9.0), PI + 0.3], "se_soins": ["hopital", Vector3(-6.2, 0, -2.2), PI + 0.35], "se_reserve": ["hopital", Vector3(9.0, 0, -5.4), PI + 0.2], "se_caserne": ["caserne", Vector3(8.4, 0, 8.4), PI - 0.2], "se_remise": ["caserne", Vector3(3.6, 0, -4.4), -0.95], "se_vestiaire": ["caserne", Vector3(-6.4, 0, -5.4), PI + 0.3]}
+	if I.has(n):
+		var q: Array = I[n]
+		if not jv.piece is Accueil or jv.piece.k != q[0]:
+			if jv.piece: jv.piece.queue_free(); jv.piece = null
+			jv.ville.regler_heure(14.0); Z._entree(q[0])
+		await att(0.3); jv.hud.carton.t = 0.0; jv.hud.pan.t = 0.0; Z.rdv = true; for u in jv.piece.gens: u.role = "" if u.role != "" else ""
+		if n in ["se_scelles", "se_reserve"]: for u in jv.piece.verrous: if jv.piece.verrous[u].c: jv.piece.ouvrir(u)
+		jv.j.poser(jv.piece.o + q[1], q[2]); await att(0.6); if n == "se_costa": jv.V.enquete.x = 62.0; jv.ouvrir("secours_costa")
+		await att(0.4); return
+	if jv.piece: jv._dehors(jv.bat)
+	var R := {"se_rpolice": ["police", Vector3(9.0, 0, 21.0), PI + 0.35], "se_rhopital": ["hopital", Vector3(8.0, 0, 26.0), PI - 0.25], "se_rcaserne": ["caserne", Vector3(6.0, 0, 27.0), PI + 0.35], "se_nuit": ["hopital", Vector3(6.0, 0, 26.0), PI - 0.3]}
+	jv.vie.dens = 1.0
+	if R.has(n): var q: Array = R[n]; if n == "se_nuit": jv.V.heure = 22.5
+	if R.has(n): var q: Array = R[n]; jv.ville.regler_heure(jv.V.heure); jv.poser(Services.centre(q[0]) + q[1], q[2]); await att(3.0); jv.hud.carton.t = 0.0; return
+	if n == "se_feu":
+		var o: Dictionary = jv.ville.lieux.cafe; jv.V.scenes = []; Signaux.ajouter("feu", o.porte + o.dir * 5.0, "Incendie"); jv.poser(o.porte + o.dir * 13.0 + Vector3(2.0, 0, 0), atan2(-o.dir.x, -o.dir.z)); await att(2.5); jv.ville.regler_heure(jv.V.heure); await att(0.4); Z._lance(); Z.jet.emitting = true; jv.act = {"id": "arroser"}; for i in 40: jv.act = {"id": "arroser", "t": "Prendre la lance", "d": 0.0, "dur": 7.0, "f": func(): pass}; jv.tenu = 3.0; Z.actions_dehors(jv.j.position, null, []); await get_tree().process_frame
+		return
+	var q1: Array = jv.place_de("cafe"); jv.V.scenes = []; jv.poser(q1[0], q1[1]); await att(2.0); var qq: Dictionary = {}; for z in jv.vie.gens: if not z.has("clan") and jv.vie.dist(z.n.position) < 30.0: qq = z; break
+	if qq: qq.terre = 90.0; Z.envoyer(qq); await fin(func(): return Z.inter.is_empty() or Z.inter.get("pres", 0.0) > 1.0, 4000); var pp: Vector3 = qq.n.position; var aa: Vector3 = Z.inter.a.position if Z.inter else pp + Vector3(5, 0, 0); var dd := (pp - aa); dd.y = 0; dd = dd.normalized(); jv.poser(pp + dd * 4.0 + Vector3(dd.z, 0, -dd.x) * 2.5, atan2(-dd.x, -dd.z)); await att(0.5)
 func _essai_fosse() -> void:
 	# les règles : la maison garde sa part, le tuyau vaut son prix, chaque combat finit par un seul debout
 	var ok := true; var g := [0.0, 0.0, 0.0]; var nb := [0, 0]; var du := []; var ps := 0.0; var pr := 0.0
@@ -1213,9 +1274,10 @@ func _vue(n: String) -> void:
 				await _vue_mont(z); RenderingServer.render_loop_enabled = true; jv.hud.mini._fond.queue_redraw(); for q in jv.menu.find_children("*", "GrandeCarte", true, false): q.fond.queue_redraw(); pass
 				for i in 5: await RenderingServer.frame_post_draw; pass
 				get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dos, z]); print("CAPTURE ", z, " dessins ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " triangles ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)); RenderingServer.render_loop_enabled = false
-		"cas_tout", "cas_tout2", "cas_neuf", "nu_tout", "fo_tout":   # plusieurs vues d'un seul lancement
-			for z in (["fo_porte", "fo_entree", "fo_book", "fo_combat", "fo_pres", "fo_sol", "fo_fin", "fo_soin"] if n == "fo_tout" else ["nu_salon", "nu_couloir", "nu_rentree", "nu_rpres", "nu_rnadia", "nu_ramen", "nu_rose"] if n == "nu_tout" else ["cas_entree", "cas_barv", "cas_pk", "cas_salle"] if n == "cas_neuf" else ["cas_zeus", "cas_gains", "cas_grand", "cas_bj", "cas_rl"] if n == "cas_tout" else ["cas_slot", "cas_bille", "cas_pk", "cas_caisse", "cas_zinc", "cas_jour"]):
-				if n == "fo_tout": await _vue_fosse(z)
+		"cas_tout", "cas_tout2", "cas_neuf", "nu_tout", "fo_tout", "se_tout", "se_tout2":   # plusieurs vues d'un seul lancement
+			for z in (["se_police", "se_bureaux", "se_cellules", "se_scelles", "se_costa", "se_hopital", "se_soins", "se_reserve", "se_caserne", "se_remise", "se_vestiaire"] if n == "se_tout" else ["se_rpolice", "se_rhopital", "se_rcaserne", "se_nuit", "se_feu", "se_ambu"] if n == "se_tout2" else ["fo_porte", "fo_entree", "fo_book", "fo_combat", "fo_pres", "fo_sol", "fo_fin", "fo_soin"] if n == "fo_tout" else ["nu_salon", "nu_couloir", "nu_rentree", "nu_rpres", "nu_rnadia", "nu_ramen", "nu_rose"] if n == "nu_tout" else ["cas_entree", "cas_barv", "cas_pk", "cas_salle"] if n == "cas_neuf" else ["cas_zeus", "cas_gains", "cas_grand", "cas_bj", "cas_rl"] if n == "cas_tout" else ["cas_slot", "cas_bille", "cas_pk", "cas_caisse", "cas_zinc", "cas_jour"]):
+				if n.begins_with("se_"): await _vue_secours(z)
+				elif n == "fo_tout": await _vue_fosse(z)
 				elif n == "nu_tout": await _vue_nuits(z)
 				else: await _vue_casino(z)
 				print("CAPTURE t ", Time.get_ticks_msec(), " ", int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576), " Mo, textures ", int(Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576)); await att(0.5); RenderingServer.render_loop_enabled = true; for i in 4: await RenderingServer.frame_post_draw; pass

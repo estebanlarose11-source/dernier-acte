@@ -40,7 +40,7 @@ static func batir(v: Ville) -> void:
 	for z in Ville.NZ: for x in Ville.NX:
 		var o := Ville.centre(x, z); var k: String = Ville.PLAN[z][x]; if k == "~": continue
 		r.call(o.x - Ville.BX - 3.2, o.z - Ville.BZ - 3.2, Ville.BX * 2 + 6.4, Ville.BZ * 2 + 6.4, Color("8b97a4").darkened(0.42)); r.call(o.x - Ville.BX, o.z - Ville.BZ, Ville.BX * 2, Ville.BZ * 2, Color(ILOT.get(k, "3a4048")))
-		if k == "P": for i in 16: var h := hash(Vector3i(x, z, i)); var c := o + Vector3((h % 100) / 100.0 - 0.5, 0, (h / 100 % 100) / 100.0 - 0.5) * Vector3(58, 0, 36); _disque(P, C, Vector2(c.x, c.z), 2.6 + (h % 7) * 0.35, Color("3f8a55"))
+		if k == "P" and not Services.de(x, z): for i in 16: var h := hash(Vector3i(x, z, i)); var c := o + Vector3((h % 100) / 100.0 - 0.5, 0, (h / 100 % 100) / 100.0 - 0.5) * Vector3(58, 0, 36); _disque(P, C, Vector2(c.x, c.z), 2.6 + (h % 7) * 0.35, Color("3f8a55"))
 		var n := Ville.quartier(o.x, o.z); if not som.has(n): som[n] = []
 		som[n].append(Vector2(o.x, o.z))
 	for b in v.bats:
@@ -48,6 +48,9 @@ static func batir(v: Ville) -> void:
 		for u in [[-0.5, 0.0], [0.5, 0.0], [0.5, -1.0], [-0.5, -1.0]]: var w: Vector3 = b.p + B * Vector3(u[0] * b.t.x, 0, u[1] * b.t.z); e.append(Vector2(w.x, w.z))
 		var om := Vector2(1.5, 1.8); q.call(e[0] + om, e[1] + om, e[2] + om, e[3] + om, Color(0.05, 0.07, 0.10, 0.55)); q.call(e[0], e[1], e[2], e[3], c)
 		var m: Vector2 = (e[0] + e[2]) / 2.0; q.call(m + (e[0] - m) * 0.72, m + (e[1] - m) * 0.72, m + (e[2] - m) * 0.72, m + (e[3] - m) * 0.72, c.lightened(0.10))
+	for u in v.services:
+		if u.has("urgences"): continue
+		var w: Array = {"police": [-4, -7, 46, 20], "hopital": [-4, -8, 60, 20], "caserne": [2.5, -6, 45, 19]}[u.lieu]; var co := Color({"police": "4a6fb8", "hopital": "3fa08a", "caserne": "b8483a"}[u.lieu]); var z: Vector3 = Services.centre(u.lieu); r.call(z.x + w[0] - w[2] / 2.0, z.z + w[1] - w[3] / 2.0, w[2], w[3], co); r.call(z.x + w[0] - w[2] * 0.36, z.z + w[1] - w[3] * 0.36, w[2] * 0.72, w[3] * 0.72, co.lightened(0.12))
 	for n in som:
 		var L: Array = som[n]; var s := Vector2.ZERO; for p in L: s += p
 		s /= L.size(); var m: Vector2 = L[0]; for p in L: if p.distance_to(s) < m.distance_to(s): m = p

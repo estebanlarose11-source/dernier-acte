@@ -76,9 +76,9 @@ func _naitre(loin: float) -> void:
 	var a := g.randf() * TAU; var p := moi + Vector3(sin(a), 0, cos(a)) * loin; var n := pres(p); var D := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)].filter(func(d): return libre(n, d)); if D.is_empty(): return
 	var d: Vector2i = D[g.randi() % D.size()]; var L := Ville.PX if d.x else Ville.PZ; var q := carref(n) + Vector3(d.x, 0, d.y) * g.randf_range(12, L - 14) + droite(d) * VOIE
 	if dist(q) < 40 or _sous_les_yeux(q, 38.0) or circ.any(func(c): return c.a.position.distance_to(q) < 14) or flics.any(func(c): return c.a.position.distance_to(q) < 14): return
-	var riche := Ville.ilot(q.x, q.z) in ["V", "T"]; var m: String = "taxi" if g.randf() < 0.10 else "police" if g.randf() < 0.07 + 0.25 * chaud else Auto.au_hasard(riche, g); var au := Auto.new(m, Color(Auto.TEINTES[g.randi() % Auto.TEINTES.size()])); add_child(au); if au.est_moto(): au.piloter(PILOTES[g.randi() % PILOTES.size()])
+	var riche := Ville.ilot(q.x, q.z) in ["V", "T"]; var urg := g.randf() < 0.055; var m: String = (["ambulance", "ambulance", "pompier"][g.randi() % 3]) if urg else "taxi" if g.randf() < 0.10 else "police" if g.randf() < 0.07 + 0.25 * chaud else Auto.au_hasard(riche, g); var au := Auto.new(m, Color(Auto.TEINTES[g.randi() % Auto.TEINTES.size()])); add_child(au); if au.est_moto(): au.piloter(PILOTES[g.randi() % PILOTES.size()])
 	au.poser(q + Vector3(0, 0.02, 0), atan2(d.x, d.y)); au.eclairer(v.nuit > 0.4)
-	circ.append({"a": au, "n": n + d, "d": d, "v": 7.0, "vm": g.randf_range(8.5, 12.0), "suite": Vector2i.ZERO, "arret": 0.0, "peur": 0.0})
+	circ.append({"a": au, "n": n + d, "d": d, "v": 7.0, "vm": g.randf_range(8.5, 12.0), "suite": Vector2i.ZERO, "arret": 0.0, "peur": 0.0}); if urg and g.randf() < 0.45: au.sirene = true; circ[-1].urg = true; circ[-1].vm = 13.0
 func _oter(c: Dictionary) -> void: circ.erase(c); c.a.queue_free()
 ## feux invisibles : un axe passe, puis l'autre, décalés d'un carrefour à l'autre
 func feu(n: Vector2i, d: Vector2i) -> bool: var k := fposmod(t + (n.x * 5 + n.y * 7) % 18, 18.0); return k < 8.0 if d.x != 0 else (k > 9.0 and k < 17.0)
@@ -96,6 +96,10 @@ func _rouler(c: Dictionary, dt: float) -> void:
 	# ce qu'il y a devant
 	var f := a.avant(); var L := 4.0 + a.vit.length() * 1.1
 	for o in circ: if o != c and e < 160: vv = _devant(a, f, o.a.position, o.a.avant(), L, vv)
+	if a.sirene: a.gyro(t); c.peur = maxf(c.peur, 1.0) if c.has("urg") else c.peur
+	else:
+		for o in circ: if o.a.sirene and o != c and o.a.position.distance_to(a.position) < 30: vv = minf(vv, 3.0)
+	if auto and auto.sirene and auto.position.distance_to(a.position) < 32: vv = minf(vv, 2.5)
 	for o in flics: if o.a.sirene and o.a.position.distance_to(a.position) < 34: vv = minf(vv, 3.0)
 	if e < 120: for o in obst: if o != a: vv = _devant(a, f, o.position, o.avant() if o is Auto and o.vit.length() > 1.0 else f, L, vv)
 	if auto: vv = _devant(a, f, auto.position, f if c.has("plan") else auto.avant(), L, vv)
@@ -116,17 +120,23 @@ func _devant(a: Auto, f: Vector3, p: Vector3, fo: Vector3, L: float, vv: float, 
 	return minf(vv, maxf(0.0, (z - 6.0) * 0.9)) if absf(r.x * f.z - r.z * f.x) < large else vv
 
 # ───── voitures garées : toujours les mêmes à la même place, le même jour
+var _sv: Array = []
 func _garer() -> void:
 	if _parc.size() != v.places.size(): _parc = v.places
 	var mx := _nb([14, 22, 30]); var cx := Ville.col(moi.x); var cz := Ville.rang(moi.z)
 	for k in garees.keys():
 		var a = garees[k]; if not is_instance_valid(a) or a.volee: parties[k] = true; garees.erase(k); evt.emit("place", k); continue
 		if dist(a.position) > 135: a.queue_free(); garees.erase(k)
+	for i in range(_parc.size() - 1, -1, -1) if _sv.is_empty() else _sv:   # les véhicules de secours, toujours à leur place
+		var q: Array = _parc[i]; if q.size() < 5: continue
+		if not _sv.has(i): _sv.append(i)
+		if garees.has(i) or parties.has(i) or dist(Vector3(q[0], 0, q[1])) > 125.0: continue
+		var a := Auto.new(q[4]); add_child(a); a.poser(Vector3(q[0], 0.15, q[1]), q[2]); garees[i] = a
 	if garees.size() >= mx: return
 	var n := 0
 	for i in _parc.size():
 		var q: Array = _parc[i]; if absi(q[3].x - cx) > 1 or absi(q[3].y - cz) > 1 or garees.has(i) or parties.has(i): continue
-		var h := hash("%d-%d" % [i, v.jour]); if h % 100 > 38 or dist(Vector3(q[0], 0, q[1])) > 105: continue
+		var h := hash("%d-%d" % [i, v.jour]); if q.size() > 4 or h % 100 > 38 or dist(Vector3(q[0], 0, q[1])) > 105: continue
 		if dist(Vector3(q[0], 0, q[1])) < 22 and t > 3.0 and n == 0 and garees.size() > 4: continue   # pas sous les yeux du joueur
 		var r := RandomNumberGenerator.new(); r.seed = h; var a := Auto.new(Auto.au_hasard(Ville.ilot(q[0], q[1]) in ["V", "T"], r), Color(Auto.TEINTES[r.randi() % Auto.TEINTES.size()])); add_child(a); a.poser(Vector3(q[0], 0.02, q[1]), q[2]); garees[i] = a; n += 1
 		if n >= (3 if t > 3.0 else 40) or garees.size() >= mx: return

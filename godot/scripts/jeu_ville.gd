@@ -22,6 +22,7 @@ var recit: Recit                 # l’histoire, dans la rue
 var jetons: Jetons              # le casino
 var montee: Montee              # les montées chronométrées
 var antre: Antre                # les dessous de la planque et les garages
+var secours: Secours             # commissariat, hôpital, caserne
 var arene: Arene                 # la Fosse, sous le casino
 var soir: Soir                   # l’étage du casino et Le Rubis
 var ouvrage: Ouvrage             # l’usine et le coin de travail
@@ -77,9 +78,9 @@ func _init(x := {}) -> void: _x = x
 var _x := {}
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE; V = Empire.V(); add_child(sons); Maison.charger()
-	ville = Ville.new(); ville.heure = V.heure; ville.jour = int(V.jour); add_child(ville); dehors = Dehors.new(ville); ville.add_child(dehors); geole = Geole.new(); geole.jv = self; ville.add_child(geole); signaux = Signaux.new(self); add_child(signaux); vie = Vie.new(ville); add_child(vie); vie.evt.connect(_evt); armes = ArmesVille.new(self); add_child(armes); add_child(bureaux); j.decor = armes; vie.decor = armes; fourgon = Fourgon.new(self); add_child(fourgon); bagarre = Bagarre.new(self); add_child(bagarre); vie.bagarre = bagarre; gangs = Gangs.new(self); add_child(gangs); vie.gangs = gangs; nuit = Nuit.new(self); add_child(nuit); portiere = Portiere.new(self); add_child(portiere); sorties = Sorties.new(self); conso = Conso.new(self); add_child(conso); add_child(sorties); vie.sorties = sorties; soir = Soir.new(self); add_child(soir); arene = Arene.new(self); add_child(arene); foyer = Foyer.new(self); add_child(foyer); ouvrage = Ouvrage.new(self); add_child(ouvrage); recit = Recit.new(self); add_child(recit); complice = Complice.new(self); add_child(complice); coop = VilleReseau.new(self); add_child(coop); antre = Antre.new(self); add_child(antre); jetons = Jetons.new(self); add_child(jetons); Reseau.rue = coop
+	ville = Ville.new(); ville.heure = V.heure; ville.jour = int(V.jour); add_child(ville); dehors = Dehors.new(ville); ville.add_child(dehors); geole = Geole.new(); geole.jv = self; ville.add_child(geole); signaux = Signaux.new(self); add_child(signaux); secours = Secours.new(self); add_child(secours); vie = Vie.new(ville); add_child(vie); vie.evt.connect(_evt); armes = ArmesVille.new(self); add_child(armes); add_child(bureaux); j.decor = armes; vie.decor = armes; fourgon = Fourgon.new(self); add_child(fourgon); bagarre = Bagarre.new(self); add_child(bagarre); vie.bagarre = bagarre; gangs = Gangs.new(self); add_child(gangs); vie.gangs = gangs; nuit = Nuit.new(self); add_child(nuit); portiere = Portiere.new(self); add_child(portiere); sorties = Sorties.new(self); conso = Conso.new(self); add_child(conso); add_child(sorties); vie.sorties = sorties; soir = Soir.new(self); add_child(soir); arene = Arene.new(self); add_child(arene); foyer = Foyer.new(self); add_child(foyer); ouvrage = Ouvrage.new(self); add_child(ouvrage); recit = Recit.new(self); add_child(recit); complice = Complice.new(self); add_child(complice); coop = VilleReseau.new(self); add_child(coop); antre = Antre.new(self); add_child(antre); jetons = Jetons.new(self); add_child(jetons); Reseau.rue = coop
 	for w in ville.find_children("*", "WorldEnvironment", true, false): monde = w
-	for o in ville.bats: var k := Vector2i(int(floor(o.porte.x / 40.0)), int(floor(o.porte.z / 40.0))); _grille.get_or_add(k, []).append(o)
+	for o in ville.bats + ville.services: var k := Vector2i(int(floor(o.porte.x / 40.0)), int(floor(o.porte.z / 40.0))); _grille.get_or_add(k, []).append(o)
 	add_child(j); j.sol = _sol; j.tiers = Reglages.v.get("tiers_ville", true); habit(); j.pied.connect(func(c): sons.jouer("pas_beton" if piece == null or piece is Prison else "pas_marbre", null, 3 if c else -4))
 	montee = Montee.new(self); add_child(montee); add_child(camA); camA.far = 6500; camA.fov = 70; var c := CanvasLayer.new(); add_child(c); hud = HudVille.new(self); c.add_child(hud); menu = MenuVille.new(self); add_child(menu)
 	sons.cam = j.cam; Empire.nouvelle.connect(_nouvelle); Progression.palier_gagne.connect(func(n): hud.carte("Palier %d" % (n + 1), Progression.titre(n), ", ".join(Progression.PALIERS[n].ouvre)); sons.jouer("sting"))
@@ -122,11 +123,13 @@ func _objectif() -> Array:
 	if piece is Dessous: return ["Les dessous", "Aménage les salles, parle à tes hommes, assieds-toi à ton bureau"]
 	if piece is Parking: return [Garages.nom(piece.k), "Mets une voiture sur le pont pour la transformer, ou prends le volant"]
 	if piece is Fabrique: return ["L’usine", "Arrose, coupe, prépare des lots. Des employés le font sans toi : passe au bureau"]
+	if piece is Accueil: return secours.objectif()
 	if piece is Cage: return arene.objectif()
 	if piece is Nocturne: return soir.objectif()
 	if piece is Club: return nuit.objectif()
 	if vie.etoiles: return ["Recherché", "Sème la police : disparais de sa vue et ne bouge plus" if not auto else "Sème la police : tourne aux carrefours, sors de sa vue"]
 	if montee.en_cours(): return [Montee.E[montee.id].n, "Passe sous chaque portique, le plus vite possible"]
+	var os := secours.objectif(); if os: return os
 	var og := gangs.objectif(); if og: return [ou, og]
 	if auto and auto.essence < 0.12: return [ou, "Presque plus d’essence : passe à la station"]
 	if auto and auto.volee and auto != mienne and auto.modele != "logan": return [ou, "Revends cette %s à Mirko, au garage (%s)" % [Auto.CAT[auto.modele][0], Campagne.eur(prix_volee(auto))]]
@@ -188,7 +191,7 @@ func _process(dt: float) -> void:
 	elif passe >= 0: var a := coop.auto_de(passe); if a: _camera(dt, a)
 	armes.pas(dt); portiere.pas(dt)
 	if not fige:
-		fourgon.pas(dt); gangs.pas(dt); nuit.pas(dt); arene.pas(dt); sorties.pas(dt); conso.pas(dt); complice.pas(dt); geole.pas(dt); signaux.pas(dt); if piece == null: bagarre.pas(dt)
+		fourgon.pas(dt); gangs.pas(dt); nuit.pas(dt); arene.pas(dt); sorties.pas(dt); conso.pas(dt); complice.pas(dt); geole.pas(dt); signaux.pas(dt); secours.pas(dt); if piece == null: bagarre.pas(dt)
 	_ambiance(dt); _tg += dt; if _tg > 45.0: _tg = 0.0; garder()
 func _temps(dt: float) -> void:
 	var dh := dt * 24.0 / JOUR * vite; var dp := dt * (0.012 if detenu and detenu.en_cour() else 0.021) * vite
@@ -230,7 +233,7 @@ func _reveil() -> void:
 	a_terre = false
 	var x := roundf(minf(Campagne.C.argent * 0.08, 2500)); Campagne.C.argent -= x; Empire.saisir(); V.butin = {}; V.sante = 60.0; vie.calmer()
 	gangs.saisie(ici())
-	noir(func(): Empire.avancer(6.0); var ch := place_de(Immo.chez()); poser(ch[0], ch[1]); j.terre = 0.0; hud.carte("Un inconnu t’a ramassé", Empire.jour_nom().capitalize() + ", " + heure_txt(), "Soins : %s. Ce que tu portais a disparu." % Campagne.eur(x)), 0.8)
+	secours.finir(false); noir(func(): Empire.avancer(6.0); secours.reveil(x), 0.8)
 func auto_proche_choc() -> bool:
 	# se faire renverser
 	if piece != null or j.terre > 0: return false
@@ -244,14 +247,15 @@ func _au_volant(dt: float) -> void:
 		var k := func(a: int, b: int) -> float: return 1.0 if Input.is_physical_key_pressed(a) or Input.is_physical_key_pressed(b) else 0.0
 		auto.gaz = maxf(k.call(KEY_W, KEY_UP), Input.get_joy_axis(0, JOY_AXIS_TRIGGER_RIGHT)); auto.frein = maxf(k.call(KEY_S, KEY_DOWN), Input.get_joy_axis(0, JOY_AXIS_TRIGGER_LEFT)); auto.pousse = auto.nmax > 0.0 and (Input.is_physical_key_pressed(KEY_SHIFT) or Input.is_joy_button_pressed(0, JOY_BUTTON_RIGHT_SHOULDER)); auto.frein_main = Input.is_physical_key_pressed(KEY_SPACE) or Input.is_joy_button_pressed(0, JOY_BUTTON_A); var m := _manche(JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y).x
 		auto.volant = move_toward(auto.volant, clampf(k.call(KEY_A, KEY_LEFT) - k.call(KEY_D, KEY_RIGHT) - m, -1, 1), dt * 4.5); var r := _manche(JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y); if r: _tourner(Vector2(r.x, -r.y) * dt * 1100)
-	_plaques(dt); auto.conduire(dt)
+	_plaques(dt); if auto.sirene: auto.gyro(vie.t)
+	auto.conduire(dt)
 	if auto == null: return   # jeté de la moto
 	auto.eclairer(ville.nuit > 0.4); auto.grands_phares(ville.nuit > 0.4); _agir(dt); var q := auto.position; j.position = q
 	if Dehors.mouille(q.x, q.z): dire("À l’eau ! Tu rentres à la nage.", "bad"); var a := auto; _descendre(); a.queue_free(); var L := Dehors.route(q.x, q.z, 200.0); j.poser(Vector3(q.x, 0, q.z) if L.is_empty() else L[3] if L[3] is Vector3 else Vector3(0, 0, 0), 0)
 ## les plaques : une voiture volée est signalée au bout d'une minute, la tienne dès qu'on l'a vue fuir. Une patrouille qui la croise te reconnaît.
 var _reco := 0.0
 func _plaques(dt: float) -> void:
-	if auto.modele == "police": return
+	if auto.modele == "police" or auto.pretee: return
 	if auto.volee: auto.age += dt
 	if not auto.connue and (auto.volee and auto.age > 60.0 or vie.etoiles >= 2 and vie.vus):
 		auto.connue = true
@@ -273,7 +277,7 @@ func _ambiance(dt: float) -> void:
 	if auto: var vm := Auto.vmax(auto.modele); var g := s / vm * 5.0; r = 0.55 + fposmod(g, 1.0) * 0.55 + g * 0.05 if g < 5 else 1.35
 	sons.boucle("moteur", (0.16 + 0.3 * auto.gaz) if auto else 0.0, null, dt); if sons.L.has("moteur"): sons.L.moteur[0].pitch_scale = maxf(0.4, lerpf(sons.L.moteur[0].pitch_scale, r if auto else 0.6, 1 - exp(-dt * 8)))
 	sons.boucle("crisse", clampf(auto.glisse - 0.25, 0, 0.6) if auto else 0.0, null, dt); sons.boucle("rue", (0.16 if ville.nuit < 0.7 else 0.07) if piece == null else 0.02, null, dt); sons.boucle("salle", 0.12 if piece is Prison else 0.0, null, dt)
-	var f = null; for q in vie.flics: if q.a.sirene and (f == null or vie.dist(q.a.position) < vie.dist(f)): f = q.a.position
+	var f = null; for q in vie.flics + vie.circ + secours.autos().map(func(a): return {"a": a}): if q.a.sirene and (f == null or vie.dist(q.a.position) < vie.dist(f)): f = q.a.position
 	sons.boucle("sirene", 0.5 if f != null and piece == null else (0.05 if vie.etoiles else 0.0), f if f != null else j.position, dt); sons.boucle("alarme", 0.35 if piece is Maison and alerte > 0 and piece.alarme and not reveil else 0.0, null, dt)
 	var m: String = {"cafe": "planque", "resto": "planque", "sport": "techno", "coiffeur": "club", "bar": "techno", "casino": "planque"}.get(piece.type, "") if piece is Salle else ("club" if piece.k == "rubis" else "planque") if piece is Nocturne else ("infiltration" if arene.file < 0 else "percee") if piece is Cage else nuit.musique() if piece is Club else (RADIOS[radio][1] if auto else ("infiltration" if piece is Maison else "planque" if piece is Logis or piece is Fabrique or piece is Dessous or piece is Parking else ("percee" if vie.etoiles >= 3 else ""))); if m != sons.mus: sons.musique(m)
 	# les basses à travers les murs
@@ -285,7 +289,7 @@ func _ambiance(dt: float) -> void:
 # ───── monter, descendre, voler
 func _sur(p: Vector3, r := 3.6) -> Auto:
 	var b: Auto = null; var m := r
-	for a in vie.autos() + vie.flics.map(func(f): return f.a) + ([mienne] if is_instance_valid(mienne) and mienne else []) + ([gangs.van] if gangs.est_van() else []) + laissees: if is_instance_valid(a): var q: Vector3 = p - a.position; var f: Vector3 = a.avant(); var e := Vector2(maxf(0, absf(q.dot(f)) - a.t().z / 2), maxf(0, absf(q.x * f.z - q.z * f.x) - a.t().x / 2)).length(); if e < m and absf(q.y) < 2.5: m = e; b = a
+	for a in vie.autos() + vie.flics.map(func(f): return f.a) + ([mienne] if is_instance_valid(mienne) and mienne else []) + ([gangs.van] if gangs.est_van() else []) + laissees + secours.autos(): if is_instance_valid(a): var q: Vector3 = p - a.position; var f: Vector3 = a.avant(); var e := Vector2(maxf(0, absf(q.dot(f)) - a.t().z / 2), maxf(0, absf(q.x * f.z - q.z * f.x) - a.t().x / 2)).length(); if e < m and absf(q.y) < 2.5: m = e; b = a
 	return b
 var laissees: Array = []        # voitures volées puis quittées
 func a_soi(a: Auto) -> bool: return a.volee or a == mienne
@@ -397,12 +401,13 @@ func actions() -> Array:
 		if auto.vit.length() < 3.0:
 			for k in ["garage", "c_auto"]: if ville.lieux.has(k) and ville.lieux[k].porte.distance_to(auto.position) < 16.0 and auto != mienne and auto != gangs.van and (k == "garage" or V.commerces.c_auto.a_moi): L.append(_a("vendre", "Vendre la voiture à Mirko : %s" % Campagne.eur(prix_volee(auto)), 0.0, 0.9, vendre_auto))
 			for k in ["station", "c_lavage"]: if ville.lieux.has(k) and ville.lieux[k].porte.distance_to(auto.position) < 18.0 and auto.essence < 0.95: L.append(_a("plein", "Faire le plein : %s" % Campagne.eur(prix_plein()), 0.4, 1.4, faire_le_plein))
-			sorties.au_volant(auto, L); montee.au_volant(auto, L); antre.au_volant(auto, L); gangs.au_volant(auto, L); gangs.au_coup(auto.position, auto, L)
+			sorties.au_volant(auto, L); montee.au_volant(auto, L); antre.au_volant(auto, L); secours.actions_dehors(auto.position, auto, L); gangs.au_volant(auto, L); gangs.au_coup(auto.position, auto, L)
 			if auto == mienne and ville.lieux.garage.porte.distance_to(auto.position) < 16.0: L.append(_a("rentrer", "Rentrer la voiture au garage", 0.0, 0.6, rentrer_auto))
 		return L
 	if j.terre > 0 or passe >= 0: return L
 	coop.actions(L, p); if L: return L
 	if detenu: return detenu.actions(p)
+	if piece is Accueil: return secours.actions(p)
 	if piece is Cage: return arene.actions(p)
 	if piece is Nocturne: return soir.actions(p)
 	if piece is Club: return nuit.actions(p)
@@ -422,7 +427,7 @@ func actions() -> Array:
 		elif q and q.has("clan"): pass   # on ne braque pas une bande
 		elif q: q.mains = 2.5; if not q.get("vide", false): L.append(_a("passant", "Prendre son portefeuille", 0.1, 0.7, depouiller.bind(q)))
 	else: bagarre.actions(L); gangs.actions(p, L); gangs.au_coup(p, null, L); recit.actions(p, L); complice.actions(p, L)
-	L.append_array(fourgon.actions(p)); sorties.dehors(p, L); geole.actions(p, L); nuit.action_porte(p, L)
+	L.append_array(fourgon.actions(p)); sorties.dehors(p, L); geole.actions(p, L); nuit.action_porte(p, L); secours.actions_dehors(p, null, L)
 	for i in dehors.caisses.size(): var c: Array = dehors.caisses[i]; if c[1].distance_to(p) < 2.2 and not V.vides.has("caisse%d" % i): L.append(_a("caisse", "Charger la caisse : %s" % Empire.DROGUES[c[2]].n.to_lower(), c[1].distance_to(p), 2.2, prendre_caisse.bind(i)))
 	return L
 static func _a(id: String, t: String, d: float, dur: float, f: Callable) -> Dictionary: return {"id": id, "t": t, "d": d, "dur": dur, "f": f}
@@ -445,6 +450,7 @@ func _porte(o: Dictionary, p: Vector3) -> Array:
 	if k == "port": return [_a(k, "Parler à Basile, le docker", e, 0.3, func(): ouvrir("docks"))]
 	if k == "fourriere": return [sorties.porte_four(e)]
 	if k == "casino": return [jetons.porte(e)]
+	if Services.S.has(k): return [secours.porte(k, o, e)]
 	if Salle.LIEUX.has(k): return [sorties.porte(k, e)]
 	if Empire.COMMERCES.has(k): return [_a(k, Empire.COMMERCES[k].n + (" : ton commerce" if V.commerces[k].a_moi else ""), e, 0.3, func(): ouvrir("commerce", k))]
 	if k in ["neon", "velvet"]: return [_a(k, ("Entrer au %s : %s" % [Empire.CLUBS[k].n, Campagne.eur(Empire.CLUBS[k].entree)]) if Empire.club_ouvert() else "Fermé. Ouvre à 23 h", e, 0.4, nuit.entrer.bind(k))]
@@ -554,7 +560,9 @@ func touche(k: int) -> void:
 		KEY_B: if auto == null and passe < 0 and sorties.mode == "": ouvrir("gestes")
 		KEY_J: if not detenu and sorties.mode == "" and auto == null: ouvrir("poche")
 		KEY_H: if not detenu and sorties.mode == "": sorties.encas()
-		KEY_K: if auto: sons.jouer("klaxon", auto.position); vie.effrayer(auto.position, 12.0)
+		KEY_K:
+			if auto and auto.modele in Auto.SECOURS: secours.sirene(auto)
+			elif auto: sons.jouer("klaxon", auto.position); vie.effrayer(auto.position, 12.0)
 func ouvrir(k: String, a = null) -> void:
 	if etat != "menu": avant_menu = etat
 	etat = "menu"; act = null; capturer(false); menu.ouvrir(k, a)
@@ -637,7 +645,8 @@ func libre(p: Vector3) -> Array:
 	# la place de stationnement la plus proche ; ce qui y est garé s'en va
 	var b := 1e9; var n := 0; var prises := (coop.autos_amis() + laissees).filter(func(a): return is_instance_valid(a))
 	for i in ville.places.size():
-		var q: Array = ville.places[i]; var e := Vector2(q[0] - p.x, q[1] - p.z).length()
+		var q: Array = ville.places[i]; if q.size() > 4: continue   # réservée aux secours
+		var e := Vector2(q[0] - p.x, q[1] - p.z).length()
 		if Reseau.moi_i > 0: e = absf(e - 7.0 * Reseau.moi_i)   # à plusieurs, chacun se gare un peu plus loin
 		if e < b and not prises.any(func(a): return Vector2(a.position.x - q[0], a.position.z - q[1]).length() < 3.5): b = e; n = i
 	if vie.garees.has(n): if is_instance_valid(vie.garees[n]) and vie.garees[n] != auto: vie.garees[n].queue_free(); vie.garees.erase(n)

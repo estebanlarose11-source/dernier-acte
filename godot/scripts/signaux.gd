@@ -64,10 +64,10 @@ static func _peindre(im: Image) -> void:
 	for x in 64: for y in 64: var d := Vector2(x - 31.5, y - 31.5).length() / 31.5; var a := pow(clampf(1.0 - d, 0, 1), 2.6); im.set_pixel(x, y, Color(1, 1, 1, a))
 ## de près : les voitures, le ruban et ceux qui gardent
 func _garnir(a: Dictionary) -> void:
-	var s: Dictionary = a.s; var p: Vector3 = a.n.position; var L := ["police", "police"] if s.k == "braquage" else ["ambulance", "police"]
+	var s: Dictionary = a.s; var p: Vector3 = a.n.position; var L := ["police", "police"] if s.k == "braquage" else ["pompier", "ambulance"]
 	for i in 2: var x := Auto.new(L[i]); add_child(x); x.poser(p + Vector3(-4.4 + i * 8.8, 0.02, 0.6 * i), PI / 2 + 0.35 * (1 if i else -1)); a.autos.append(x)
 	var r := StandardMaterial3D.new(); r.albedo_texture = load("res://assets/tex/danger.webp"); r.uv1_scale = Vector3(6, 1, 1); r.roughness = 0.8; var fe := StandardMaterial3D.new(); fe.albedo_color = Color(0.9, 0.35, 0.08); fe.roughness = 0.6
 	for i in 5:
 		var c := MeshInstance3D.new(); var k := CylinderMesh.new(); k.top_radius = 0.03; k.bottom_radius = 0.17; k.height = 0.62; k.radial_segments = 10; c.mesh = k; c.material_override = fe; add_child(c); c.position = p + Vector3(-6.0 + i * 3.0, 0.31, 3.2); a.autos.append(c)
 		if i < 4: var b := MeshInstance3D.new(); var z := BoxMesh.new(); z.size = Vector3(3.0, 0.07, 0.01); b.mesh = z; b.material_override = r; add_child(b); b.position = p + Vector3(-4.5 + i * 3.0, 0.58, 3.2); a.autos.append(b)
-	for i in 2: var h := Perso.new((["Police_Male_02", "Police_Female_01"] if s.k == "braquage" else ["Police_Male_07", "Male_Adult_20"])[i]); h.equiper(null); add_child(h); h.position = p + Vector3(-1.4 + i * 2.6, 0, 2.2); h.rotation.y = 0.5 - i * 1.0; h.ap.play(["idle_look_around_01", "cell_phone_talk_01"][i]); a.autos.append(h)
+	for i in 2: var h := Perso.new((["Police_Male_02", "Police_Female_01"] if s.k == "braquage" else ["Fire_Male_01", "Fire_Male_03"])[i]); h.equiper(null); add_child(h); h.position = p + Vector3(-1.4 + i * 2.6, 0, 2.2); h.rotation.y = 0.5 - i * 1.0; h.ap.play(["idle_look_around_01", "cell_phone_talk_01"][i]); a.autos.append(h)

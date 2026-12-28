@@ -187,6 +187,8 @@ func batir(m: String, p: Vector3, r: float, genre: String, sx := 1.0, sy := 1.0,
 	return o
 static var _lettres := {}
 var magasins: Array = []       # bars, pharmacies et supérettes où l'on entre (Magasin)
+var services: Array = []       # commissariat, hôpital, caserne (Services)
+var _nu := false               # rien ne pousse ici : le trottoir devant une caserne
 var _nbo := 0
 var _nba := 0
 var _nbm := 0
@@ -236,7 +238,9 @@ func _semer(q: Array) -> void:
 	var L: Array = _series[q]; var m := MultiMesh.new(); m.transform_format = MultiMesh.TRANSFORM_3D; m.mesh = RUE[q[0]] if RUE.has(q[0]) else Maison.mesh(q[0]); m.instance_count = L.size()
 	for i in L.size(): m.set_instance_transform(i, L[i])
 	var i := MultiMeshInstance3D.new(); i.multimesh = m; i.layers = 1; var arbre: bool = "arbre" in q[0]; i.visibility_range_end = 520.0 if arbre else (330.0 if q[0] == "lampadaire" else 150.0); i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if arbre else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; _aj(i)
-func arbre(p: Vector3, e := 1.0) -> void: semer("arbre%d" % (g.randi() % 2), p, g.randf() * TAU, e * g.randf_range(0.85, 1.15)); mur(p + Vector3.UP, Vector3(0.4, 2.4, 0.4))
+func arbre(p: Vector3, e := 1.0) -> void:
+	if _nu: return
+	semer("arbre%d" % (g.randi() % 2), p, g.randf() * TAU, e * g.randf_range(0.85, 1.15)); mur(p + Vector3.UP, Vector3(0.4, 2.4, 0.4))
 
 func _ilot(c: int, r: int, k: String) -> void:
 	var C := centre(c, r)
@@ -244,12 +248,14 @@ func _ilot(c: int, r: int, k: String) -> void:
 		for x in [-22.0, 22.0]: semer("lampadaire", C + Vector3(x, 0.13, s * 25.0)); mur(C + Vector3(x, 1.5, s * 25.0), Vector3(0.22, 3, 0.22))
 		if k != "~": for z in [-9.0, 9.0]: semer("lampadaire", C + Vector3(s * 36.0, 0.13, z)); mur(C + Vector3(s * 36.0, 1.5, z), Vector3(0.22, 3, 0.22))
 	if k == "~": return
-	_socle(C, {"N": 1.0, "R": 2.0, "V": 2.0, "L": 2.0, "P": 4.0, "I": 3.0, "T": 1.0, "M": 4.0, "C": 1.0, "K": 4.0, "G": 1.0}.get(k, 1.0))
+	var sv := Services.de(c, r)
+	_socle(C, {"N": 1.0, "R": 2.0, "V": 2.0, "L": 2.0, "P": 4.0, "I": 3.0, "T": 1.0, "M": 4.0, "C": 1.0, "K": 4.0, "G": 1.0}.get(k, 1.0) if sv == "" else 1.0)
 	for s in [-1.0, 1.0]:
 		for i in 9: places.append([C.x - 27.0 + i * 6.1, C.z + s * 26.6, -s * PI / 2, Vector2i(c, r)])
 		for i in 5: places.append([C.x + s * 37.6, C.z - 12.6 + i * 6.1, 0.0 if s < 0 else PI, Vector2i(c, r)])
 	var av := (r in [3, 4, 6, 8]) or k in ["L", "T", "K"]
-	if av: for s in [-1.0, 1.0]: for x in [-29.0, -13.0, 0.0, 13.0, 29.0]: arbre(C + Vector3(x, 0.13, s * 24.6), 0.8)
+	if sv: for x in [-29.0, -13.0, 0.0, 13.0, 29.0]: arbre(C + Vector3(x, 0.13, -24.6), 0.8)
+	elif av: for s in [-1.0, 1.0]: for x in [-29.0, -13.0, 0.0, 13.0, 29.0]: arbre(C + Vector3(x, 0.13, s * 24.6), 0.8)
 	if g.randf() < 0.8: semer("corbeille", C + Vector3(20.6, 0.13, 24.9)); semer("banc", C + Vector3(-17.5, 0.13, 24.6), PI)
 	if g.randf() < 0.16: semer("morris", C + Vector3(17.0, 0.13, -24.0)); mur(C + Vector3(17, 1.5, -24), Vector3(1.2, 3, 1.2))
 	match k:
@@ -343,6 +349,7 @@ func _conteneurs(p: Vector3) -> void:
 	for i in 5:
 		var q := p + Vector3((i % 3) * 3.0 - 3.0, 0, (i / 3) * 0.4); var h := g.randi() % 2; semer("conteneur%d" % (g.randi() % 4), q); mur(q + Vector3(0, 1.3, 0), Vector3(2.5, 2.6, 6.1)); if h: semer("conteneur%d" % (g.randi() % 4), q + Vector3(0, 2.6, 0))
 func _parc(C: Vector3) -> void:
+	var sv := Services.de(col(C.x), rang(C.z)); if sv: Services.batir(self, C, sv); return
 	if C == centre(Places.JEUX.x, Places.JEUX.y): Places.jeux(self, C); return
 	for i in 34:
 		var p := Vector3(g.randf_range(-31, 31), 0.13, g.randf_range(-20, 20)); if Vector2(p.x, p.z).length() < 14 or absf(absf(p.x) / 33 - absf(p.z) / 22) < 0.12 or absf(p.x) < 3: continue
@@ -383,7 +390,7 @@ var nuit := 0.0
 func regler_heure(h: float) -> void:
 	heure = fposmod(h, 24.0); var i := 0; while HEURES[i + 1][0] < heure: i += 1
 	var a: Array = HEURES[i]; var b: Array = HEURES[i + 1]; var k: float = (heure - a[0]) / (b[0] - a[0]); var m := func(j: int) -> Color: return Color(a[j]).lerp(Color(b[j]), k)
-	nuit = lerpf(a[8], b[8], k)
+	nuit = lerpf(a[8], b[8], k); Services.nuit(nuit); if is_inside_tree(): for l in get_tree().get_nodes_in_group("services_nuit"): l.light_energy = 2.2 * nuit; l.visible = nuit > 0.1
 	var de := heure > 5.6 and heure < 20.9; var e := (heure - 5.6) / 15.3; var dir := Vector3(cos(e * PI) * 1.0, maxf(0.06, sin(e * PI) * 0.95), 0.42).normalized() if de else Vector3(0.35, 0.55, -0.5).normalized()
 	soleil.look_at_from_position(Vector3.ZERO, -dir); soleil.light_color = m.call(5); soleil.light_energy = lerpf(a[6], b[6], k) * (smoothstep(5.6, 6.2, heure) * smoothstep(20.9, 20.3, heure) if de else smoothstep(0.0, 0.7, fposmod(heure - 20.9, 24.0)) * smoothstep(0.0, 0.5, fposmod(5.6 - heure, 24.0)))
 	ciel.set_shader_parameter("haut", m.call(1)); ciel.set_shader_parameter("bas", m.call(2)); ciel.set_shader_parameter("lueur", m.call(3)); ciel.set_shader_parameter("nuage", m.call(4)); ciel.set_shader_parameter("soleil", dir if de else Vector3(0, -1, 0)); ciel.set_shader_parameter("etoiles", smoothstep(0.8, 1.0, nuit)); ciel.set_shader_parameter("derive", (jour * 24 + heure) * 0.35)
