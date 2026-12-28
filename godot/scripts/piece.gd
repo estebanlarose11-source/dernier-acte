@@ -16,19 +16,53 @@ static func mat(t: String, c := Color.WHITE, e := 0.5, r := 0.85, m := 0.0) -> S
 	var k := "%s%s%.2f%.2f%.2f" % [t, c.to_html(), e, r, m]; if mats.has(k): return mats[k]
 	var a := StandardMaterial3D.new(); a.albedo_color = c; a.roughness = r; a.metallic = m
 	if t:
+		e *= {"brique": 1.9, "brique_claire": 1.7, "cuir": 1.6}.get(t, 1.0)   # la vraie taille d’une brique, d’un grain de cuir
 		a.albedo_texture = load("res://assets/tex/%s.webp" % t); a.uv1_triplanar = true; a.uv1_world_triplanar = true; a.uv1_scale = Vector3.ONE * e; var tn := t.trim_suffix("_clair"); if ResourceLoader.exists("res://assets/tex/%s_n.webp" % tn): a.normal_enabled = true; a.normal_texture = load("res://assets/tex/%s_n.webp" % tn); a.normal_scale = 0.7
+	elif c.a >= 1.0:   # une couleur unie a quand même un grain : traces sur la laque, peau d'orange sur la peinture, brossage sur le métal
+		var n := "fin_metal" if m > 0.5 else ("fin_lisse" if r < 0.42 else "fin_mat"); a.albedo_texture = load("res://assets/tex/%s.webp" % n); a.uv1_triplanar = true; a.uv1_world_triplanar = true; a.uv1_scale = Vector3.ONE * (0.9 if m <= 0.5 else 1.4)
+		a.normal_enabled = true; a.normal_texture = load("res://assets/tex/%s_n.webp" % n); a.normal_scale = 0.16 if m > 0.5 else 0.3; a.roughness_texture = load("res://assets/tex/%s_r.webp" % n); a.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN; a.roughness = minf(1.0, r * (1.25 if n == "fin_mat" else 1.5))
 	mats[k] = a; return a
 static func lum(c: Color, f := 2.0) -> StandardMaterial3D:
 	var k := "L%s%.1f" % [c.to_html(), f]
 	if not mats.has(k): var a := StandardMaterial3D.new(); a.albedo_color = c; a.emission_enabled = true; a.emission = c; a.emission_energy_multiplier = f; mats[k] = a
 	return mats[k]
+## un bloc aux arêtes adoucies : la lumière accroche les bords comme sur un vrai meuble. Autant de sommets qu'un cube.
+static var _blocs := {}
+static func _tri(I: PackedInt32Array, V: PackedVector3Array, a: int, c: int, d: int) -> void:   # tourne le triangle vers l'extérieur
+	var n := (V[c] - V[a]).cross(V[d] - V[a]); if n.dot(V[a] + V[c] + V[d]) > 0: var z := c; c = d; d = z
+	I.append(a); I.append(c); I.append(d)
+static func bloc(t: Vector3) -> Mesh:
+	t = t.abs(); var k := Vector3i((t * 1000.0).round()); if _blocs.has(k): return _blocs[k]
+	var mi := minf(t.x, minf(t.y, t.z)); var ma := maxf(t.x, maxf(t.y, t.z)); if mi < 0.012 or t.x * t.y * t.z > 12.0 or ma > 9.0 and mi < 0.25: var x := BoxMesh.new(); x.size = t; _blocs[k] = x; return x
+	var e := clampf(mi * 0.14, 0.0015, 0.022); var h := t / 2; var V := PackedVector3Array(); var N := PackedVector3Array(); var U := PackedVector2Array(); var I := PackedInt32Array()
+	for c in 8:
+		var s := Vector3(1 if c & 1 else -1, 1 if c & 2 else -1, 1 if c & 4 else -1)
+		for a in 3: var p := h - Vector3.ONE * e; p[a] = h[a]; var n := Vector3.ZERO; n[a] = s[a]; V.append(p * s); N.append(n); U.append(Vector2(p[(a + 1) % 3] * s[(a + 1) % 3], p[(a + 2) % 3] * s[(a + 2) % 3]) + Vector2(0.5, 0.5))
+	for a in 3:
+		var u := 1 << ((a + 1) % 3); var w := 1 << ((a + 2) % 3); var z := 1 << a
+		for f in [0, z]: _tri(I, V, f * 3 + a, (f | u) * 3 + a, (f | w) * 3 + a); _tri(I, V, (f | u) * 3 + a, (f | u | w) * 3 + a, (f | w) * 3 + a)
+		var b1 := (a + 1) % 3; var b2 := (a + 2) % 3   # les quatre arêtes le long de a
+		for q in [0, u, w, u | w]: _tri(I, V, q * 3 + b1, q * 3 + b2, (q | z) * 3 + b1); _tri(I, V, q * 3 + b2, (q | z) * 3 + b2, (q | z) * 3 + b1)
+	for c in 8: _tri(I, V, c * 3, c * 3 + 1, c * 3 + 2)
+	var A := []; A.resize(Mesh.ARRAY_MAX); A[Mesh.ARRAY_VERTEX] = V; A[Mesh.ARRAY_NORMAL] = N; A[Mesh.ARRAY_TEX_UV] = U; A[Mesh.ARRAY_INDEX] = I; var r := ArrayMesh.new(); r.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A); _blocs[k] = r; return r
+## un cylindre bien rond, au bord cassé
+static func rond(r0: float, r1: float, h: float) -> Mesh:
+	var k := Vector3i((Vector3(r0, r1, h) * 1000.0).round()) + Vector3i(100000, 0, 0); if _blocs.has(k): return _blocs[k]
+	var R := maxf(r0, r1); var n := 10 if R < 0.025 else (18 if R < 0.12 else (28 if R < 0.5 else 48)); var e := clampf(minf(R, h) * 0.16, 0.0, 0.018); if R < 0.02 or h < 0.012: e = 0.0
+	var P := [[r0 - e, -h / 2, -1.0]]; if e > 0: P.append([r0, -h / 2 + e, 0.0]); P.append([r1, h / 2 - e, 0.0])
+	else: P.append([r0, -h / 2, 0.0]); P.append([r1, h / 2, 0.0])
+	P.append([r1 - e, h / 2, 1.0]); var V := PackedVector3Array(); var N := PackedVector3Array(); var U := PackedVector2Array(); var I := PackedInt32Array(); var pe := (r0 - r1) / maxf(h, 0.001)
+	for q in P: for i in n + 1: var a := i * TAU / n; var d := Vector3(cos(a), 0, sin(a)); V.append(d * q[0] + Vector3.UP * q[1]); N.append(Vector3.UP * q[2] if q[2] else (d + Vector3.UP * pe).normalized()); U.append(Vector2(float(i) / n, q[1]))
+	for j in 3: if e > 0 or j == 1: for i in n: var a := j * (n + 1) + i; var c := a + n + 1; I.append_array([a, a + 1, c, a + 1, c + 1, c])
+	for q in [[0, -1.0], [3 * (n + 1), 1.0]]: for i in range(1, n - 1): I.append_array([q[0], q[0] + i + 1, q[0] + i] if q[1] < 0 else [q[0], q[0] + i, q[0] + i + 1])
+	var A := []; A.resize(Mesh.ARRAY_MAX); A[Mesh.ARRAY_VERTEX] = V; A[Mesh.ARRAY_NORMAL] = N; A[Mesh.ARRAY_TEX_UV] = U; A[Mesh.ARRAY_INDEX] = I; var r := ArrayMesh.new(); r.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A); _blocs[k] = r; return r
 ## un bloc (centre, taille) ; plein : on s'y cogne
 func b(c: Vector3, t: Vector3, m: Material, plein := false, r := 0.0) -> void:
 	if not lots.has(m): var s := SurfaceTool.new(); s.begin(Mesh.PRIMITIVE_TRIANGLES); lots[m] = s
-	var x := BoxMesh.new(); x.size = t; (lots[m] as SurfaceTool).append_from(x, 0, Transform3D(Basis(Vector3.UP, r), c)); if plein: mur(c, t, r)
+	var x := bloc(t); (lots[m] as SurfaceTool).append_from(x, 0, Transform3D(Basis(Vector3.UP, r), c)); if plein: mur(c, t, r)
 func cyl(c: Vector3, ray: float, h: float, m: Material, bas := Basis.IDENTITY, haut := -1.0) -> void:
 	if not lots.has(m): var s := SurfaceTool.new(); s.begin(Mesh.PRIMITIVE_TRIANGLES); lots[m] = s
-	var x := CylinderMesh.new(); x.bottom_radius = ray; x.top_radius = ray if haut < 0 else haut; x.height = h; x.radial_segments = 14; x.rings = 1; (lots[m] as SurfaceTool).append_from(x, 0, Transform3D(bas, c))
+	var x := rond(ray, ray if haut < 0 else haut, h); (lots[m] as SurfaceTool).append_from(x, 0, Transform3D(bas, c))
 func mur(c: Vector3, t: Vector3, r := 0.0) -> CollisionShape3D: var s := CollisionShape3D.new(); var x := BoxShape3D.new(); x.size = t; s.shape = x; s.transform = Transform3D(Basis(Vector3.UP, r), c); corps.add_child(s); return s
 func finir() -> void:
 	for m in lots: var i := MeshInstance3D.new(); i.mesh = lots[m].commit(); i.material_override = m; add_child(i)

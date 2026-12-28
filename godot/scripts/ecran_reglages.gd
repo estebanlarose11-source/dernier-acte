@@ -40,7 +40,7 @@ func _choix(n: String, d: String, k: String, O: Array, apres := Callable()) -> v
 func _mis(k: String, x, apres: Callable) -> void:
 	Reglages.v[k] = x; Reglages.garder(); if apres.is_valid(): apres.call()
 func _curseur(n: String, d: String, k: String, a: float, z: float, u := "%", apres := Callable()) -> void:
-	var h := _ligne(n, d); var c := HSlider.new(); c.min_value = a; c.max_value = z; c.step = (z - a) / 50.0; c.value = Reglages.v[k]; c.custom_minimum_size = Vector2(330, 40); c.size_flags_vertical = SIZE_SHRINK_CENTER; h.add_child(c)
+	var h := _ligne(n, d); var c := HSlider.new(); c.min_value = a; c.max_value = z; c.step = 1.0 if u == "°" else 0.05; c.value = Reglages.v[k]; c.custom_minimum_size = Vector2(330, 40); c.size_flags_vertical = SIZE_SHRINK_CENTER; h.add_child(c)
 	var f := func(x: float) -> String: return "%d°" % roundi(x) if u == "°" else "%d %%" % roundi(x * 100)
 	var l := _t(h, f.call(c.value), 24, Hud.T2, Hud.OR); l.custom_minimum_size.x = 84; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	c.value_changed.connect(func(x: float): Reglages.v[k] = x; l.text = f.call(x); Reglages.change.emit(); if apres.is_valid(): apres.call())

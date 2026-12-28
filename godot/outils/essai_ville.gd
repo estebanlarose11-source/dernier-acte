@@ -1701,6 +1701,19 @@ func _vue(n: String) -> void:
 				RenderingServer.render_loop_enabled = true; jv.hud.mini._fond.queue_redraw(); for q in jv.menu.find_children("*", "GrandeCarte", true, false): q.fond.queue_redraw(); pass
 				for i in 5: await RenderingServer.frame_post_draw; pass
 				get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dos, z]); print("CAPTURE ", z, " dessins ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)); RenderingServer.render_loop_enabled = false
+		"pa_tout":   # pause, réglages, choix de départ, guide
+			jv.V.voies = {}; jv.V.fait = {}; Reglages.v.guide = true
+			for z in ["pa_depart", "pa_guide", "pa_pause", "pa_image", "pa_touches", "pa_tel"]:
+				match z:
+					"pa_depart": jv.ouvrir("depart")
+					"pa_guide": Conseils.choisir("drogue"); jv.fermer(); await att(0.6)
+					"pa_pause": jv.ouvrir("pause")
+					"pa_image": jv.ouvrir("reglages", "image")
+					"pa_touches": jv.ouvrir("reglages", "touches")
+					"pa_tel": jv.ouvrir("telephone", "conseils")
+				await att(0.5); RenderingServer.render_loop_enabled = true; for i in 4: await RenderingServer.frame_post_draw; pass
+				get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dos, z]); print("CAPTURE ", z); RenderingServer.render_loop_enabled = false
+			jv.fermer()
 		"mont_tout", "mont_tout2":
 			for z in (["mont_carte", "mont_col", "mont_neige"] if n == "mont_tout" else ["mont_bel", "mont_nuit", "mont_refuge"]):
 				await _vue_mont(z); RenderingServer.render_loop_enabled = true; jv.hud.mini._fond.queue_redraw(); for q in jv.menu.find_children("*", "GrandeCarte", true, false): q.fond.queue_redraw(); pass
