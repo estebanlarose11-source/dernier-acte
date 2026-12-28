@@ -2,12 +2,12 @@ class_name Logis extends Piece
 ## L'intérieur d'un logement à acheter. La porte est au sud, les fenêtres au nord, avec une vraie photo de Valmère derrière les vitres.
 ## Ce qui se voit dépend de trois choses : le logement, l'état des travaux (0 dans son jus, 1 meublé, 2 refait à neuf) et ce que le gang y cache.
 const PLANS := {   # largeur, longueur, hauteur ; chambre [largeur, profondeur] au sud-ouest ; fenêtres [x, largeur, hauteur, bas] ; vue ; cuisine (longueur)
-	"b_studio": {"W": 6.4, "L": 7.6, "H": 2.6, "ch": [], "f": [[-1.2, 1.5, 1.35, 0.95], [1.5, 0.9, 1.35, 0.95]], "vue": "rue", "cu": 2.4},
-	"b_deux": {"W": 8.8, "L": 9.6, "H": 2.7, "ch": [3.5, 4.0], "f": [[-2.3, 1.5, 1.5, 0.85], [0.9, 1.5, 1.5, 0.85]], "vue": "toits", "cu": 3.0},
+	"b_studio": {"W": 6.4, "L": 7.6, "H": 3.2, "ch": [], "f": [[-1.2, 1.5, 1.35, 0.95], [1.5, 0.9, 1.35, 0.95]], "vue": "rue", "cu": 2.4},
+	"b_deux": {"W": 8.8, "L": 9.6, "H": 3.2, "ch": [3.5, 4.0], "f": [[-2.3, 1.5, 1.5, 0.85], [0.9, 1.5, 1.5, 0.85]], "vue": "toits", "cu": 3.0},
 	"b_loft": {"W": 12.0, "L": 12.0, "H": 4.6, "ch": [], "f": [[-4.0, 3.0, 2.9, 0.9], [0.0, 3.0, 2.9, 0.9], [4.0, 3.0, 2.9, 0.9]], "vue": "toits", "cu": 4.2},
-	"b_bourg": {"W": 11.0, "L": 11.6, "H": 3.4, "ch": [4.4, 4.8], "f": [[-3.6, 1.3, 2.6, 0.12], [-0.4, 1.3, 2.6, 0.12], [2.8, 1.3, 2.6, 0.12]], "vue": "toits", "cu": 3.6},
-	"b_villa": {"W": 13.4, "L": 12.0, "H": 3.1, "ch": [4.8, 5.0], "f": [[-2.6, 6.6, 2.6, 0.06], [4.2, 3.6, 2.6, 0.06]], "vue": "jardin", "cu": 4.2},
-	"b_pent": {"W": 15.6, "L": 12.2, "H": 3.6, "ch": [5.2, 5.2], "f": [[-3.9, 7.4, 3.3, 0.04], [3.9, 7.4, 3.3, 0.04]], "vue": "ville", "cu": 4.8}}
+	"b_bourg": {"W": 11.0, "L": 11.6, "H": 3.7, "ch": [4.4, 4.8], "f": [[-3.6, 1.3, 2.6, 0.12], [-0.4, 1.3, 2.6, 0.12], [2.8, 1.3, 2.6, 0.12]], "vue": "toits", "cu": 3.6},
+	"b_villa": {"W": 13.4, "L": 12.0, "H": 3.6, "ch": [4.8, 5.0], "f": [[-2.6, 6.6, 2.6, 0.06], [4.2, 3.6, 2.6, 0.06]], "vue": "jardin", "cu": 4.2},
+	"b_pent": {"W": 15.6, "L": 12.2, "H": 3.9, "ch": [5.2, 5.2], "f": [[-3.9, 7.4, 3.3, 0.04], [3.9, 7.4, 3.3, 0.04]], "vue": "ville", "cu": 4.8}}
 var k := ""
 var W := 8.0
 var L := 9.0

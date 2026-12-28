@@ -309,6 +309,7 @@ func a_soi(a: Auto) -> bool: return a.volee or a == mienne
 ## toutes les voitures se volent vite, même les plus chères (demande du propriétaire)
 func duree_serrure(a: Auto) -> float: return 0.15 if a.has_meta("golf") and int(Membres.G().cles) == membres.nuit_n() else ([0.25, 0.35, 0.45, 0.6, 0.75][clampi(Auto.CAT[a.modele][5], 0, 4)] if a.modele != "police" else 0.4) * Progression.duree_vol()
 func monter(a: Auto) -> void:
+	a.relever()
 	if not a_soi(a):
 		var roulait := vie.circ.any(func(c): return c.a == a); a.volee = true; if a.modele == "police": _voiture_de_police(a)
 		if a.has_meta("golf"): Membres.G().partis[str(a.get_meta("golf"))] = int(V.jour) + Membres.VOITURE
@@ -399,6 +400,8 @@ func _choc(f: float, quoi: Object) -> void:
 	if auto and auto.etat <= 0.03: dire("Le moteur a rendu l’âme", "bad")
 func _evt(n: String, d: Variant) -> void:
 	match n:
+		"couchee": if not laissees.has(d): laissees.append(d); d.volee = false; if d.get_parent() != self: d.reparent(self)
+		"roule_dessus": sons.jouer("coup", d, -8.0); hud.secousse = maxf(hud.secousse, 0.12)
 		"renverse": sons.jouer("coup"); sons.jouer("aie", d.p); vie.effrayer(d.p, 25.0); vie.chercher(2 if d.v > 9 else 1)
 		"controle": sons.jouer("radio"); dire("« Police ! Contrôle d’identité, on ne bouge plus. » Reste là, ou cours.", "bad")
 		"fuit": vie.chercher(2); dire("Tu t’es enfui pendant un contrôle", "bad")
@@ -555,8 +558,7 @@ func _agir(dt: float) -> void:
 		if not f: vole = 0; relF = true
 		elif bord >= 0 and relF: relF = false; vole = 0; embarquer(bord)
 		elif a and relF and a != fourgon.a:
-			if vole == 0 and not a_soi(a): sons.jouer("serrure", a.position)
-			vole += dt; if a_soi(a) or vie.circ.any(func(c): return c.a == a) and vole > 0.2 or vole >= duree_serrure(a): vole = 0; relF = false; monter(a)
+			vole = 0; relF = false; monter(a)   # un seul appui, pour toutes (demande du propriétaire)
 var appui := false              # essais : la touche E tenue par le robot
 var appuiF := false
 var vole := 0.0
@@ -739,10 +741,11 @@ func braquer(k: String) -> void:
 	var o := Campagne.options(); if o.badge: V.badges -= 1
 	Campagne.partir(); V.pos = []; voyage.emit(k, "casse", o)
 func _dedans(P: Piece, p: Vector3, c: float) -> void:
-	armes.ranger(); piece = P; add_child(P); ville.visible = false; vie.visible = false; ville.soleil.visible = false; monde.environment = P.env; j.poser(P.o + p, c); j.bas = false; j.recul = 2.0; for q in clients: q.n.queue_free()
+	armes.ranger(); piece = P; add_child(P); var hh = P.get("H"); if hh == null: hh = P.get_script().get_script_constant_map().get("H")
+	j.toit = P.o.y + float(hh) if hh != null else INF; ville.visible = false; vie.visible = false; ville.soleil.visible = false; monde.environment = P.env; j.poser(P.o + p, c); j.bas = false; j.recul = 2.0; for q in clients: q.n.queue_free()
 	clients.clear()
 func _dehors(o: Dictionary) -> void:
-	piece.queue_free(); piece = null; bat = {}; ville.visible = true; vie.visible = true; ville.soleil.visible = true; monde.environment = ville.env; ville.regler_heure(V.heure); j.bas = false; var p: Vector3 = o.porte + o.dir * 1.4; poser(p, atan2(o.dir.x, o.dir.z))
+	j.toit = INF; piece.queue_free(); piece = null; bat = {}; ville.visible = true; vie.visible = true; ville.soleil.visible = true; monde.environment = ville.env; ville.regler_heure(V.heure); j.bas = false; var p: Vector3 = o.porte + o.dir * 1.4; poser(p, atan2(o.dir.x, o.dir.z))
 func sortir() -> void: var o := bat; noir(func(): _dehors(o); garder())
 
 # ───── cambriolages

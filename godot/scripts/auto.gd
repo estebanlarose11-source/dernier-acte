@@ -125,6 +125,24 @@ func tuner(q: Dictionary, c = null) -> void:
 	tun = q.duplicate(); if c != null and (not modele in LIVREE or tun.get("peint", false)): repeindre(Color(c))
 	if tun or extra: Tuning.poser(self)
 func coucher() -> void: _pench = Vector2(1.15, 0.0); _assiette(0.02)
+## renversée par une voiture : elle décolle, tournoie, glisse et reste couchée jusqu'à ce qu'on la relève
+var jet := Vector3.ZERO
+var vire := Vector3.ZERO
+var saut := 0.0
+func culbuter(v: Vector2, force: float) -> void:
+	jet = Vector3(v.x, clampf(force * 0.24, 0.8, 5.5), v.y); vire = Vector3(randf_range(-1, 1), randf_range(-1, 1), signf(randf() - 0.5) * 1.4) * clampf(force * 0.42, 1.0, 7.0); vit = Vector2.ZERO; elan = Vector2.ZERO; collision_layer = 0; etat = maxf(0.05, etat - force * 0.012)
+func en_l_air() -> bool: return jet != Vector3.ZERO
+func relever() -> void:
+	if est_moto() and (_pench.x != 0.0 or en_l_air()): jet = Vector3.ZERO; saut = 0.0; collision_layer = 16; caisse.position.y = 0.0; _affaisser(); _assiette(0.02)
+func _voltiger(dt: float) -> void:
+	jet.y -= 15.0 * dt; var p := position; var d := Vector3(jet.x, 0, jet.z) * dt; var haut := Vector3.UP * 0.6
+	var m := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p + haut, p + haut + d + d.normalized() * 0.7, 17, [get_rid()]))
+	if not m.is_empty(): var n := Vector3(m.normal.x, 0, m.normal.z).normalized(); var z := Vector3(jet.x, 0, jet.z).bounce(n) * 0.35; jet.x = z.x; jet.z = z.z; d = Vector3.ZERO
+	position += d; y = Ville.sol(position.x, position.z); position.y = y; saut += jet.y * dt; caisse.rotation += vire * dt
+	if saut <= 0.0:
+		saut = 0.0; jet.y = -jet.y * 0.28 if jet.y < -2.5 else 0.0; var f := exp(-dt * 3.4); jet.x *= f; jet.z *= f; var but := (1.42 if wrapf(caisse.rotation.z, -PI, PI) >= 0 else -1.42); vire *= exp(-dt * 7.0); caisse.rotation = Vector3(lerp_angle(caisse.rotation.x, 0.0, 1 - exp(-dt * 9)), lerp_angle(caisse.rotation.y, 0.0, 1 - exp(-dt * 3)), lerp_angle(caisse.rotation.z, but, 1 - exp(-dt * 9)))
+		if Vector2(jet.x, jet.z).length() < 0.35 and jet.y == 0.0 and absf(wrapf(caisse.rotation.z - but, -PI, PI)) < 0.06: jet = Vector3.ZERO; collision_layer = 16; _pench = Vector2(but, 0.0); caisse.rotation = Vector3(0, 0, but)
+	caisse.position.y = saut + 0.12 * absf(sin(caisse.rotation.z))
 func est_moto() -> bool: return POSTE.has(modele)
 func ouverte() -> bool: return est_moto() or modele == "voiturette"
 ## force de la voiture telle qu'elle est, pour semer la police
@@ -145,6 +163,7 @@ func derriere(m: String, code := "") -> void:   # un ami monte à l'arrière
 	passager.casque(Color("2a2c32"))
 func _process(dt: float) -> void:
 	if vol: Heli.tourner(self, dt); return
+	if en_l_air(): _voltiger(dt)
 	if passager and is_visible_in_tree():
 		var P: Dictionary = POSTE[modele].duplicate(); P.selle += Vector3(0, 0.07, -0.34); P.guidon = Vector3(0.17, P.selle.y + 0.16, P.selle.z + 0.40); P.pied += Vector3(0.03, 0.02, -0.16); P.dos = 0.10; passager.conduire(P, maxf(2.0, vit.length()), 0.0, dt)
 	if pilote and is_visible_in_tree():
@@ -202,7 +221,12 @@ func conduire(dt: float) -> void:
 	vl *= exp(-dt * (1.5 if frein_main else 7.5 * adh)); glisse = clampf(absf(vl) / 6.0 + (trop * 0.25 if absf(vf) > 9 else 0.0), 0, 1)
 	vit = f * vf + r * vl; roule += vf * dt; regime = clampf(absf(vf) / vm, 0, 1)
 	toit = toit.lerp(Vector2(clampf(w * vf * 0.0055, -0.07, 0.07) if not est_moto() else clampf(-atan(w * vf / 9.0), -0.78, 0.78), clampf(-a * 0.0035, -0.035, 0.045)), 1 - exp(-dt * 6)); var fr := frein > 0 or frein_main; if fr != _fr: _fr = fr; _feux()
-	var avv := vit; velocity = Vector3(vit.x, 0, vit.y); position.y = y; move_and_slide()
+	var avv := vit; velocity = Vector3(vit.x, 0, vit.y); position.y = y
+	if avv.length() > 2.5 and not est_moto():   # une moto sur la route ne pèse rien : on l'envoie voler
+		var mo := move_and_collide(velocity * dt, true, 0.05)
+		if mo and mo.get_collider() is Auto and (mo.get_collider() as Auto).est_moto():
+			var z: Auto = mo.get_collider(); var F0 := avv.length(); z.culbuter(avv * 0.85 + Vector2(-avv.y, avv.x).normalized() * randf_range(-2.0, 2.0), F0); vit *= 0.94; avv = vit; velocity = Vector3(vit.x, 0, vit.y); cogner(mo.get_position(), F0 * 0.45); choc.emit(minf(F0 * 0.5, 7.0), z)
+	move_and_slide()
 	if get_slide_collision_count():
 		var q := get_slide_collision(0); var n := Vector2(q.get_normal().x, q.get_normal().z); var F := maxf(0, -avv.dot(n)); var le := avv + n * F; vit = le * (1.0 - minf(0.25, F * 0.012)) + n * minf(F * 0.18, 3.0); var ou := q.get_position()
 		if F > 1.5 and not est_moto(): var bras := Vector2(ou.x - position.x, ou.z - position.z); _vrille = clampf(_vrille - (bras.x * n.y - bras.y * n.x) * F * 0.045, -1.7, 1.7)
@@ -229,9 +253,11 @@ func _tourner() -> void:
 	for i in roues.size(): var ry: float = MOD[modele].r; var s := kroue; roues[i].basis = (Basis(Vector3.BACK, 0.13 * signf(roues[i].position.x) if int(casse.r) & 1 << i else 0.0) * Basis(Vector3.UP, braq if i < (2 if roues.size() > 2 else 1) else 0.0) * Basis(Vector3.RIGHT, fposmod(roule / maxf(0.2, ry), TAU))).scaled(Vector3.ONE * s)
 func suivre(p: Vector3, c: float, v: float, dt: float) -> void:   # posée par la circulation, sans calcul de choc
 	if vol: Heli.suivre(self, p, c, v, dt); return
+	if en_l_air(): return
 	braq = lerpf(braq, clampf(wrapf(c - cap, -PI, PI) / maxf(dt, 0.001) * 0.35, -0.5, 0.5), 0.2); cap = c; position = p + Vector3(elan.x, 0, elan.y) * 0.0; y = p.y; rotation = Vector3(0, c, 0); vit = Vector2(sin(c), cos(c)) * v; roule += v * dt; _tourner(); toit.x = lerpf(toit.x, clampf(-braq * v * 0.12, -0.6, 0.6), 0.15) if est_moto() else toit.x; caisse.rotation = Vector3(_pench.y, 0, _pench.x + (toit.x if est_moto() else 0.0))
 func laisser(dt: float) -> void:   # garée ou abandonnée : ne bouge que si on la pousse
 	if vol: Heli.laisser(self, dt); return
+	if en_l_air(): return
 	if elan.length() > 0.3 or vit.length() > 0.2: vit += elan; elan = Vector2.ZERO; gaz = 0; frein = 0; frein_main = true; volant = 0; conduire(dt)
 func gyro(s: float) -> void:
 	for i in _gy.size(): _gy[i].light_energy = (5.0 if fposmod(s * 2.4 + i * 0.5, 1.0) < 0.5 else 0.0) if sirene else 0.0; _ha[i].visible = _gy[i].light_energy > 0.0

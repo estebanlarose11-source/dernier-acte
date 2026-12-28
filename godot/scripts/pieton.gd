@@ -34,6 +34,7 @@ var _pas := 0.0
 var _mod := ""
 var forme := 1.0            # le souffle dure plus longtemps : entraînement, bon repas
 var cloue := false          # occupé sur place (une machine, une chaise)
+var toit := INF             # hauteur du plafond (dans le monde) : la caméra reste dessous
 var hausse := 0.0           # sur un banc, un tapis : au-dessus du sol
 var oeil := 0.0             # hauteur des yeux imposée (assis, couché)
 var lev := 0.0              # la barre, de 0 à 1
@@ -102,4 +103,5 @@ func image(dt: float) -> void:
 	if tiers:
 		var e := o + b * Vector3(0.42, 0.18, 0); var z := e + b * Vector3(0, 0.05, recul); var q := PhysicsRayQueryParameters3D.create(o, z, 17); var m := get_world_3d().direct_space_state.intersect_ray(q) if is_inside_tree() else {}; o = z if m.is_empty() else o.lerp(m.position, 0.9)
 		if sol.is_valid(): o.y = maxf(o.y, sol.call(o.x, y, o.z) + 0.25)
+	if o.y > toit - 0.24: o.y = toit - 0.24
 	cam.global_transform = Transform3D(b * Basis(Vector3.BACK, roulis) if roulis else b, o)

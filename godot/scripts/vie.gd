@@ -57,6 +57,7 @@ func dist(p: Vector3) -> float: return Vector2(p.x - moi.x, p.z - moi.z).length(
 func pas(dt: float) -> void:
 	t += dt; _t -= dt; if _t <= 0: _t = 0.35; _peupler(); _garer()
 	for c in circ.duplicate(): _rouler(c, dt)
+	if auto: _faucher()
 	for q in gens.duplicate(): _marcher(q, dt)
 	_police(dt)
 	if controle and (auto or etoiles or not gens.has(controle.q)):
@@ -200,8 +201,40 @@ func _ranger(q: Dictionary) -> void:
 	var va = q.n.get_node_or_null("valise"); if va: va.queue_free()
 	if q.has("agent"): q.n.queue_free(); return
 	q.n.chute = 0.0; q.n.visible = false; _pool.append(q.n)
+## ta voiture dans quelqu'un : tout doucement elle le pousse, plus vite elle le fauche. Vaut pour tout le monde dans la rue
+func _faucher() -> void:
+	var vs := auto.vit.length(); if vs < 0.7 or auto.vol and auto.vol.h > 1.2: return
+	for c in circ.duplicate():   # une moto en circulation : elle vole, son pilote aussi
+		if c.a.en_l_air(): circ.erase(c); var pil: bool = c.a.pilote != null; c.a.piloter(""); evt.emit("couchee", c.a); if pil: var n := _quelqu_un(); n.visible = true; n.position = c.a.position; var q := {"n": n, "b": Vector2i(Ville.col(n.position.x), Ville.rang(n.position.z)), "k": 0, "s": 1, "v": 1.2, "terre": 0.0, "fuit": 0.0, "yaw": c.a.cap, "dec": 0.0, "id": neuf(), "mod": n.get_meta("mod")}; gens.append(q); _projeter(q, auto.vit, vs)
+	var f := auto.avant(); var T := auto.t()
+	for q in gens + agents + gardes + fant:
+		if q.has("jet") or q.get("ecrase", 0.0) > t or not is_instance_valid(q.n) or not q.n.visible: continue
+		var r: Vector3 = q.n.position - auto.position; if absf(r.y) > 1.6: continue
+		var z := r.dot(f); var l := r.x * f.z - r.z * f.x; if absf(z) > T.z / 2 + 0.38 or absf(l) > T.x / 2 + 0.28: continue
+		var sol: bool = q.get("terre", 0.0) > 0
+		if vs < 2.4 and not sol: var p2: Vector3 = q.n.position + Vector3(f.z, 0, -f.x) * (signf(l) if l != 0 else 1.0) * 0.10 + Vector3(auto.vit.x, 0, auto.vit.y) * 0.03; q.n.position = p2; continue
+		q.ecrase = t + 1.2
+		if q.has("fant"): evt.emit("fant", [q, 160.0]); evt.emit("renverse", {"v": vs, "p": q.n.position}); continue
+		if sol: auto.toit.y += 0.05; auto.toit.x += 0.04 * signf(l); evt.emit("roule_dessus", q.n.position); continue
+		auto.vit *= 0.96; if vs > 9.0: auto.cogner(q.n.position + Vector3.UP * 0.6, minf(6.5, vs * 0.28))
+		if q.has("garde") or agents.has(q): _blesser(q, 400.0); evt.emit("renverse", {"v": vs, "p": q.n.position}); continue
+		_projeter(q, auto.vit, vs); evt.emit("renverse", {"v": vs, "p": q.n.position})
+func _projeter(q: Dictionary, vv: Vector2, vs: float) -> void:
+	var cote := Vector2(-vv.y, vv.x).normalized() * g.randf_range(-0.22, 0.22) * vs; q.jet = Vector3(vv.x * 0.78 + cote.x, clampf(vs * 0.27, 1.2, 6.5), vv.y * 0.78 + cote.y); q.vire = Vector2(g.randf_range(-1, 1) * clampf(vs * 0.35, 0.5, 6.0), g.randf_range(-1, 1) * clampf(vs * 0.5, 0.5, 8.0)); q.saut = 0.35; q.mains = 0.0; q.rage = 0.0; q.erase("pose"); q.terre = clampf(vs * 2.6, 8.0, 60.0); q.n.chute = 1.0
+	if q.has("clan"): q.clan.hs = true if vs > 9.0 else q.clan.hs
+	var va = q.n.get_node_or_null("valise"); if va: va.queue_free()
+func _retomber(q: Dictionary, dt: float) -> void:
+	var n: Perso = q.n; var p := n.position; q.jet.y -= 15.0 * dt; var d := Vector3(q.jet.x, 0, q.jet.z) * dt; var h := Vector3.UP * 0.7
+	if d.length() > 0.001:
+		var m := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p + h, p + h + d + d.normalized() * 0.35, 1))
+		if not m.is_empty(): var z: Vector3 = Vector3(q.jet.x, 0, q.jet.z).bounce(Vector3(m.normal.x, 0, m.normal.z).normalized()) * 0.3; q.jet.x = z.x; q.jet.z = z.z; d = Vector3.ZERO
+	p += d; q.saut += q.jet.y * dt; q.yaw += q.vire.y * dt; var pose := false
+	if q.saut <= 0.0: q.saut = 0.0; q.jet.y = -q.jet.y * 0.22 if q.jet.y < -3.0 else 0.0; var k := exp(-dt * 4.2); q.jet.x *= k; q.jet.z *= k; q.vire *= exp(-dt * 6.0); pose = Vector2(q.jet.x, q.jet.z).length() < 0.4 and q.jet.y == 0.0
+	n.vivre({"x": p.x, "y": Aerogare.y(q, p) + q.saut, "z": p.z, "yaw": q.yaw, "an": "lie", "mv": 0.0}, dt, false); n.chute = 1.0; n.rotation.x = 0.0 if pose else (n.rotation.x + q.vire.x * dt if q.saut > 0.05 else lerp_angle(n.rotation.x, 0.0, 1 - exp(-dt * 12)))
+	if pose: q.erase("jet"); q.erase("vire"); q.erase("saut"); n.rotation.x = 0.0
 func _marcher(q: Dictionary, dt: float) -> void:
-	var n: Perso = q.n; var e := dist(n.position); if e > 105: _ranger(q); return
+	var n: Perso = q.n; var e := dist(n.position); if e > 105: n.rotation.x = 0.0; _ranger(q); return
+	if q.has("jet"): _retomber(q, dt); return
 	var p := n.position
 	if q.has("ronde"):
 		if etoiles: _renfort(q); return
@@ -224,8 +257,7 @@ func _marcher(q: Dictionary, dt: float) -> void:
 	d = d.normalized(); q.yaw = lerp_angle(q.yaw, atan2(d.x, d.z), 1 - exp(-dt * 6)); p += Vector3(sin(q.yaw), 0, cos(q.yaw)) * vm * dt
 	if auto and e < 9 and auto.vit.length() > 3.0:
 		var r := p - auto.position; var f := auto.avant(); var z := r.dot(f); var l := r.x * f.z - r.z * f.x
-		if absf(z) < auto.t().z / 2 + 0.35 and absf(l) < auto.t().x / 2 + 0.25: q.terre = 9.0; p += Vector3(auto.vit.x, 0, auto.vit.y) * 0.12; evt.emit("renverse", {"v": auto.vit.length(), "p": p})
-		elif z * signf(auto.vit.dot(Vector2(f.x, f.z))) > 0 and absf(l) < 2.4: p += Vector3(f.z, 0, -f.x) * signf(l) * dt * 4.0
+		if z * signf(auto.vit.dot(Vector2(f.x, f.z))) > 0 and absf(l) < 2.4: p += Vector3(f.z, 0, -f.x) * signf(l) * dt * 4.0
 	var loin := e > 45; var saute := 3 if loin else (2 if e > 24 else 1)   # au loin, les gestes sont calculés moins souvent
 	if saute > 1 and (Engine.get_process_frames() + q.id) % saute: n.position = Vector3(p.x, n.position.y, p.z); return
 	n.vivre({"x": p.x, "y": lerpf(n.position.y, Ville.sol(p.x, p.z), 0.3), "z": p.z, "yaw": q.yaw, "an": "", "mv": vm}, dt * saute, loin)
