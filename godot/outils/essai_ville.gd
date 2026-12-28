@@ -1,7 +1,7 @@
 extends Node
 ## Le quartier test joué tout seul : --essaiville (contrôles, sans image) ou --jeuville=rue,volant,… --sortie=dossier (captures).
 var main: Node
-const INT := ["ae_tout3", "ae_tout", "ae_tout2", "se_tout", "se_tout2", "se_feu2", "fo_tout", "nu_tout", "cas_neuf", "int_tout", "mont_tout", "mont_tout2", "cas_tout", "cas_tout2", "rixe", "courmuscu", "table", "couloir", "villa", "maison", "appart", "club", "techno", "velvet", "docks", "epaves", "vip", "descente", "danser", "bar", "cellule", "cour", "nef", "vente", "chezmoi", "stock", "repas", "coupe", "banc", "sac", "bureau", "bureaujour", "plateau", "relais", "acces", "zinc", "billard", "flech", "vol", "soin", "chemist", "geole", "geolenuit", "geolemur", "geolehaut"]
+const INT := ["ae_tout4", "ae_tout3", "ae_tout", "ae_tout2", "se_tout", "se_tout2", "se_feu2", "fo_tout", "nu_tout", "cas_neuf", "int_tout", "mont_tout", "mont_tout2", "cas_tout", "cas_tout2", "rixe", "courmuscu", "table", "couloir", "villa", "maison", "appart", "club", "techno", "velvet", "docks", "epaves", "vip", "descente", "danser", "bar", "cellule", "cour", "nef", "vente", "chezmoi", "stock", "repas", "coupe", "banc", "sac", "bureau", "bureaujour", "plateau", "relais", "acces", "zinc", "billard", "flech", "vol", "soin", "chemist", "geole", "geolenuit", "geolemur", "geolehaut"]
 var jv: JeuVille
 var bon := 0
 var rate := 0
@@ -377,7 +377,7 @@ func _vue_aero(z: String) -> void:
 			var p := Vector2(300, 170)
 			for a in Aeroport.D.assises: if (Aeroport.zone_l(a[1], a[2], "ville") as Array).size() and str(Aeroport.zone_l(a[1], a[2], "ville")[4]).begins_with("jetee"): p = Vector2(a[1], a[2]); break
 			L.call(p.x, p.y + 5, 0.4); jv.vie.t = 0.0; await att(2.0)
-		"ae_avion": G_.vol = 27.0; var p := Vector3(4950, 0, -60); p.y = Ville.sol(p.x, p.z); jv.j.poser(p, -PI / 2 - 0.3 + PI / 2 - 0.9); await att(0.6)
+		"ae_avion": G_.vol = 35.0; var p := Vector3(4950, 0, -60); p.y = Ville.sol(p.x, p.z); jv.j.poser(p, 1.98); await att(0.6)
 		"ae_depose":
 			var a := Auto.new("e46", Color("20242c")); jv.add_child(a); jv.laissees.append(a); a.volee = true; a.poser(G_.depose(), PI / 2); jv.j.poser(G_.depose() + Vector3(-6, 0, 5), 0.0); await att(0.5); jv.monter(a); await att(1.0)
 		"ae_pont":
@@ -1354,8 +1354,8 @@ func _vue(n: String) -> void:
 				var k: String = {"joint": "herbe", "coke": "cocaine", "rose": "ecstasy", "goulot": "whisky"}[n]; for q in jv.conso.poche(): if q[0] == k: jv.conso.prendre(q)
 				if n in ["joint", "goulot"]: jv.j.recul = 1.6; jv.j.cap = jv.j.lacet + PI * 0.8; jv.j.cloue = true; await att(1.5 if n == "goulot" else 1.75)
 				else: Conso.E[k] = 90.0; await att(3.0)
-		"ae_tout", "ae_tout2", "ae_tout3":
-			for z in (["ae_parler", "ae_suivre", "ae_jetee"] if n == "ae_tout" else ["ae_depose", "ae_tarmac", "ae_carte"] if n == "ae_tout2" else ["ae_avion", "ae_pont", "ae_tel"]):
+		"ae_tout", "ae_tout2", "ae_tout3", "ae_tout4":
+			for z in (["ae_parler", "ae_suivre", "ae_jetee"] if n == "ae_tout" else ["ae_depose", "ae_tarmac", "ae_carte"] if n == "ae_tout2" else ["ae_avion"] if n == "ae_tout3" else ["ae_pont", "ae_tel"]):
 				await _vue_aero(z); RenderingServer.render_loop_enabled = true; jv.hud.mini._fond.queue_redraw(); for q in jv.menu.find_children("*", "GrandeCarte", true, false): q.fond.queue_redraw(); pass
 				for i in 5: await RenderingServer.frame_post_draw; pass
 				get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dos, z]); print("CAPTURE ", z, " dessins ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " triangles ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)); RenderingServer.render_loop_enabled = false
