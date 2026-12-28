@@ -19,12 +19,16 @@ func _facade() -> void: pass
 func _casino() -> void:
 	H = 5.6; or_m = mat("", Color(0.80, 0.64, 0.45), 1, 0.26, 0.85); bois_m = mat("", Color(0.030, 0.034, 0.042), 1, 0.16, 0.25); cuir_m = mat("cuir", Color(0.13, 0.16, 0.22), 1.4, 0.45)   # champagne, laque noire, cuir bleu nuit
 	env.ambient_light_energy = 0.92; env.ambient_light_color = Color(0.82, 0.88, 1.0); env.background_color = Color(0.008, 0.010, 0.016); env.glow_intensity = 0.55
-	pts = {"entree": Vector3(0, 0, L / 2 - 2.2), "sortie": Vector3(0, 0, L / 2 - 0.9), "caisse": Vector3(-12.6, 0, 16.0), "bar": Vector3(-9.5, 0, -17.6), "roue": Vector3(12.6, 0, 18.6), "voiture": Vector3(11.0, 0, 13.6), "ascenseur": Vector3(0, 0, -L / 2 + 1.2)}
-	_coque(); _ascenseur(); _entree(); _bornes(); _tables(); _bar(); _gens()
+	pts = {"entree": Vector3(0, 0, L / 2 - 2.2), "sortie": Vector3(0, 0, L / 2 - 0.9), "caisse": Vector3(-12.6, 0, 16.0), "bar": Vector3(-9.5, 0, -17.6), "roue": Vector3(12.6, 0, 18.6), "voiture": Vector3(11.0, 0, 13.6), "ascenseur": Vector3(0, 0, -L / 2 + 1.2), "fosse": Vector3(9.0, 0, -L / 2 + 1.1)}
+	_coque(); _ascenseur(); _service(); _entree(); _bornes(); _tables(); _bar(); _gens()
 
 func _ascenseur() -> void:   # au bout de l'allée : l'étage de l'hôtel
 	var z := -L / 2; var ac := mat("", Color(0.42, 0.40, 0.38), 1, 0.22, 0.95); b(Vector3(0, 1.75, z + 0.16), Vector3(3.6, 3.5, 0.16), _mn()); b(Vector3(0, 1.30, z + 0.26), Vector3(2.1, 2.6, 0.06), or_m); for s in [-1.0, 1.0]: b(Vector3(s * 0.46, 1.22, z + 0.30), Vector3(0.90, 2.40, 0.04), ac); b(Vector3(s * 1.76, 1.75, z + 0.25), Vector3(0.04, 3.4, 0.04), lum(CHAUD, 3.0))
 	b(Vector3(1.36, 1.2, z + 0.26), Vector3(0.12, 0.22, 0.04), or_m); texte(Vector3(0, 2.92, z + 0.26), 0.0, "HÔTEL  ▴  8", 0.30, Color(1.0, 0.88, 0.68)); lampe(Vector3(0, 3.0, z + 2.0), Color(1.0, 0.86, 0.68), 2.0, 5.0)
+
+func _service() -> void:   # la porte dont personne ne parle : elle descend à la Fosse
+	var z := -L / 2; b(Vector3(9.0, 1.10, z + 0.17), Vector3(1.30, 2.24, 0.08), _mn()); b(Vector3(9.0, 1.06, z + 0.22), Vector3(1.04, 2.08, 0.06), mat("metal", Color(0.24, 0.25, 0.28), 0.5, 0.5, 0.6)); b(Vector3(9.40, 1.04, z + 0.27), Vector3(0.05, 0.16, 0.05), or_m)
+	texte(Vector3(9.0, 1.66, z + 0.26), 0.0, "LOCAL TECHNIQUE", 0.11, Color(0.86, 0.84, 0.80)); b(Vector3(9.0, 2.34, z + 0.20), Vector3(0.5, 0.05, 0.05), lum(Color(1.0, 0.10, 0.06), 3.0)); lampe(Vector3(9.0, 2.5, z + 1.2), Color(1.0, 0.30, 0.20), 1.2, 3.5)
 
 # ───── une salle d'aujourd'hui : laque noire, lattes de noyer, marbre noir, lignes et anneaux de lumière
 const CHAUD := Color(1.0, 0.80, 0.56)
@@ -263,6 +267,7 @@ const TOURS := [Vector3(0.6, 0, 9.0), Vector3(-9.4, 0, 9.4), Vector3(-9.4, 0, -6
 const VOISINS := [[0, 1, 2 + 2, 7], [0, 6, 9], [6, 3], [2, 8, 7, 11], [0, 5, 7, 11], [4], [1, 2], [0, 3, 4], [3], [1, 10], [9], [3, 4]]
 func _gens() -> void:
 	for q in [Vector3(1.9, 0, L / 2 - 1.2), Vector3(-1.9, 0, L / 2 - 1.2)]: _personne("Security_Male_01", q, PI, "", "vigile")
+	_personne("Security_Male_01", Vector3(10.4, 0, -L / 2 + 0.95), 0.1, "", "vigile")
 	_personne("Business_Female_01", Vector3(-14.5, 0, 14.9), PI / 2, "", "caissier"); _personne("Business_Male_03", Vector3(-14.5, 0, 17.2), PI / 2, "table", "caissier2")
 	_personne("Business_Male_01", Vector3(-10.4, 0, -L / 2 + 1.55), 0.0, "table", "barman"); _personne("Female_Adult_05", Vector3(-6.4, 0, -L / 2 + 1.55), 0.0, "", "barmaid")
 	for i in [2, 5]: _personne(_client(), Vector3(-9.5 - 4.9 + i * 1.4 + 0.7, 0, -L / 2 + 3.6), PI, "ecoute")

@@ -84,6 +84,7 @@ func actions(p: Vector3) -> Array:
 	var e: float = q.distance_to(S.pts.sortie); if e < 1.8: A.call("sortie", "Sortir", e, 0.35, quitter)
 	if S.peur: return L
 	if S is Casino: e = Vector2(q.x - S.pts.ascenseur.x, q.z - S.pts.ascenseur.z).length(); if e < 1.9: L.append(jv.soir.ascenseur(e))
+	if S is Casino: e = Vector2(q.x - S.pts.fosse.x, q.z - S.pts.fosse.z).length(); if e < 1.8: L.append(jv.arene.porte(e))
 	e = Vector2(q.x - S.pts.caisse.x, clampf(absf(q.z - S.pts.caisse.z) - 3.0, 0, 99)).length(); if e < 1.3: A.call("caisse", "La caisse : jetons, %s en poche" % Campagne.eur(C().jetons), e, 0.3, func(): jv.ouvrir("caisse_casino"))
 	e = Vector2(clampf(absf(q.x - S.pts.bar.x) - 5.6, 0, 99), q.z - S.pts.bar.z).length(); if e < 1.5: A.call("bar", "Commander un verre", e + 0.5, 0.3, func(): jv.ouvrir("bar_casino"))
 	e = Vector2(q.x - S.pts.roue.x, q.z - S.pts.roue.z).length(); if e < 2.0: A.call("roue", "Tourner la roue du jour (gratuit)" if int(C().roue) != int(jv.V.jour) else "La roue du jour : reviens demain", e, 0.4, tourner_roue)

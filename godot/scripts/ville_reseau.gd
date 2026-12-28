@@ -30,7 +30,7 @@ func nom(i: int) -> String: return str(ami(i).get("n", "Ton ami"))
 func dit(n: String, a: Array) -> void: if actif(): Reseau.gang.a_tous(n, a)
 func envoyer(i: int, n: String, a: Array) -> void: Reseau.gang.envoyer(i, n, a)
 ## où l'on est : -1 la rue, sinon le numéro de l'intérieur
-func dans() -> int: return -1 if jv.piece == null else (900010 if jv.detenu else (900041 + int(jv.piece.k == "rubis") if jv.piece is Nocturne else 900001 + ["neon", "velvet"].find(jv.piece.genre) if jv.piece is Club else jv.antre.ids() if jv.piece is Dessous or jv.piece is Parking else int(jv.bat.get("id", 900020))))
+func dans() -> int: return -1 if jv.piece == null else (900010 if jv.detenu else (900041 + int(jv.piece.k == "rubis") if jv.piece is Nocturne else 900043 if jv.piece is Cage else 900001 + ["neon", "velvet"].find(jv.piece.genre) if jv.piece is Club else jv.antre.ids() if jv.piece is Dessous or jv.piece is Parking else int(jv.bat.get("id", 900020))))
 func dehors() -> Array: return A.values().filter(func(a): return a.dans == -1)
 func pietons() -> Array: return A.values().filter(func(a): return a.dans == -1 and a.corps != null and a.corps.visible).map(func(a): return a.corps)   # les voitures les évitent
 func autos_amis() -> Array: return F.values().filter(func(e): return e.auto and is_instance_valid(e.n)).map(func(e): return e.n)

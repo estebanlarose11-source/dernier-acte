@@ -1,7 +1,7 @@
 extends Node
 ## Le quartier test joué tout seul : --essaiville (contrôles, sans image) ou --jeuville=rue,volant,… --sortie=dossier (captures).
 var main: Node
-const INT := ["nu_tout", "cas_neuf", "int_tout", "mont_tout", "mont_tout2", "cas_tout", "cas_tout2", "rixe", "courmuscu", "table", "couloir", "villa", "maison", "appart", "club", "techno", "velvet", "docks", "epaves", "vip", "descente", "danser", "bar", "cellule", "cour", "nef", "vente", "chezmoi", "stock", "repas", "coupe", "banc", "sac", "bureau", "bureaujour", "plateau", "relais", "acces", "zinc", "billard", "flech", "vol", "soin", "chemist", "geole", "geolenuit", "geolemur", "geolehaut"]
+const INT := ["fo_tout", "nu_tout", "cas_neuf", "int_tout", "mont_tout", "mont_tout2", "cas_tout", "cas_tout2", "rixe", "courmuscu", "table", "couloir", "villa", "maison", "appart", "club", "techno", "velvet", "docks", "epaves", "vip", "descente", "danser", "bar", "cellule", "cour", "nef", "vente", "chezmoi", "stock", "repas", "coupe", "banc", "sac", "bureau", "bureaujour", "plateau", "relais", "acces", "zinc", "billard", "flech", "vol", "soin", "chemist", "geole", "geolenuit", "geolemur", "geolehaut"]
 var jv: JeuVille
 var bon := 0
 var rate := 0
@@ -38,7 +38,7 @@ func _ready() -> void:
 	else: await _essai()
 	get_tree().quit(1 if rate else 0)
 func _essai() -> void:
-	for q in [["rue", _marche], ["montagne", _essai_montagne], ["montees", _essai_montees], ["carte", _essai_carte], ["perso", _essai_perso], ["conso", _essai_conso], ["usine", _essai_usine], ["quartiers", _essai_quartiers], ["histoire", _essai_histoire], ["police", _police], ["prison", _prison], ["taule", _taule], ["combat", _combat], ["vols", _vols], ["debut", _debut], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["interieurs", _essai_interieurs], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans], ["motos", _motos], ["garages", _garages], ["casino", _essai_casino], ["nuits", _essai_nuits], ["dessous", _dessous]]:
+	for q in [["rue", _marche], ["montagne", _essai_montagne], ["montees", _essai_montees], ["carte", _essai_carte], ["perso", _essai_perso], ["conso", _essai_conso], ["usine", _essai_usine], ["quartiers", _essai_quartiers], ["histoire", _essai_histoire], ["police", _police], ["prison", _prison], ["taule", _taule], ["combat", _combat], ["vols", _vols], ["debut", _debut], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["interieurs", _essai_interieurs], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans], ["motos", _motos], ["garages", _garages], ["casino", _essai_casino], ["nuits", _essai_nuits], ["fosse", _essai_fosse], ["dessous", _dessous]]:
 		if part in ["", q[0]]: seed(5); await neuf({"ou": "planque", "V": {"heure": 15.0}}); await q[1].call()
 	print("BILAN ville : %d bons, %d ratés" % [bon, rate])
 func _essai_casino() -> void:
@@ -114,6 +114,39 @@ func _essai_casino() -> void:
 	v(N.boire(1) and jv.sorties.ivre >= 1.0, "un verre au bar"); jv.j.poser(S.o + S.pts.roue, PI); await att(0.3); v(await faire("roue"), "la roue du jour"); await att(2.2); v(N.roue_t < 0 and int(N.C().roue) == int(jv.V.jour) and not jv.j.cloue, "elle s’est arrêtée sur : %s" % str(Jetons.ROUE[N._lot][0])); N._lot = 12; var ga: int = jv.V.garage.size(); N._donner_lot(); v(jv.V.garage.size() == ga + 1 and Auto.CAT.has(jv.V.garage[-1].m), "et la voiture, un jour")
 	# braquer
 	Campagne.C.argent = 0.0; jv.V.sante = 100.0; jv.j.poser(S.o + S.pts.caisse, PI / 2); jv.ouvrir("caisse_casino"); N.braquer(); v(await fin(func(): return N.vol < 0, 900) and Campagne.C.argent > 5000.0 and jv.vie.etoiles == 4, "le coffre du casino : %s, quatre étoiles" % Campagne.eur(Campagne.C.argent)); N.quitter(); await att(0.4); v(jv.piece == null and N.interdit(), "dehors, et interdit trois jours")
+func _essai_fosse() -> void:
+	# les règles : la maison garde sa part, le tuyau vaut son prix, chaque combat finit par un seul debout
+	var ok := true; var g := [0.0, 0.0, 0.0]; var nb := [0, 0]; var du := []; var ps := 0.0; var pr := 0.0
+	for n in 4000:
+		var c := Fosse.combat(n); var E: Dictionary = Fosse.etat(c, c.fin + 0.01); ok = ok and E.q[1 - c.g].pv < 0.01 and E.q[c.g].pv > 5.0 and E.sol == 1 - c.g and c.fin + Fosse.FIN < Fosse.CYCLE - Fosse.PARIS and c.L[0].mod != c.L[1].mod; du.append(c.fin)
+		g[0] += (c.cotes[0] if c.g == 0 else 0.0) - 1.0; g[2] += (c.vite if c.fin < Fosse.AVANT else 0.0) - 1.0; ps += c.p; pr += float(c.g == 0)
+		var a: int = Fosse.MAUX[c.L[0].mal][1]; var b: int = Fosse.MAUX[c.L[1].mal][1]; if absi(a - b) >= 3: var i := 0 if a > b else 1; nb[1] += 1; g[1] += (c.cotes[i] if c.g == i else 0.0) - 1.0
+	v(ok, "quatre mille combats : un seul debout, dans les temps"); v(g[0] / 4000 < -0.02 and g[0] / 4000 > -0.20, "au hasard, on perd %d %%" % roundi(-g[0] / 40)); v(g[1] / nb[1] > 0.05, "bien renseigné, on gagne %d %% (%d combats sur 4000)" % [roundi(100 * g[1] / nb[1]), nb[1]]); v(g[2] / 4000 < 0.02 and g[2] / 4000 > -0.30, "« combat court » : %d %%" % roundi(g[2] / 40)); v(absf(ps - pr) / 4000 < 0.03, "les cotes disent vrai"); du.sort(); print("durée ", du[0], " ", du[2000], " ", du[-1])
+	var c1 := Fosse.combat(8).hash(); Fosse._garde.clear(); v(Fosse.combat(8).hash() == c1, "chacun calcule le même combat"); var s1 := Fosse.combat(8); v(Fosse.combat(9).L[0].n == s1.L[s1.g].n, "celui qui survit remonte dans la cage")
+	# y aller
+	var V: Dictionary = jv.V; jv.vie.dens = 0.0; V.heure = 20.0; Campagne.C.argent = 5000.0; jv.jetons._entree(); await att(0.4); var C: Casino = jv.piece; jv.j.poser(C.o + C.pts.fosse, PI); await att(0.2); await faire("fosse"); await att(0.5); v(jv.piece is Casino, "fermé avant 22 h")
+	V.heure = 22.5; await att(0.2); v(await faire("fosse"), "la porte de service"); await att(0.9); v(jv.piece is Cage and Campagne.C.argent == 4800.0, "en bas, contre 200 €"); var A := jv.arene; var P: Cage = jv.piece; v(P.hommes.size() == 2 and P._nT > 20, "deux hommes, et du sang sur la toile (%d taches)" % P._nT); var m0: Vector3 = jv.j.position; v(absf(m0.y - P.o.y) < 0.3, "les pieds au sol")
+	A.avance += Fosse.CYCLE - A.phase() + 1.0; await att(0.2); v(A.ouverts(), "les paris sont ouverts"); jv.j.poser(P.o + P.pts.book, -PI / 2); await att(0.2); v(await faire("book") and jv.menu.id == "fosse_book", "le guichet"); var c := A.c(); A.mise = 1000.0; var g0: float = Campagne.C.argent
+	v(A.miser(str(c.g)) and not A.miser(str(c.g)) and Campagne.C.argent == g0 - 1000.0, "un pari, une seule fois"); A.mise = 200.0; v(A.miser("vite"), "et le combat court"); jv.menu.refaire(); await att(0.1); jv.fermer()
+	jv.j.poser(P.o + P.pts.soin, PI / 2); await att(0.2); v(await faire("soin"), "le soigneur"); V.sante = 40.0; jv.menu.refaire(); jv.menu._repondre(0); await att(0.1); v(jv.menu.mot == Fosse.su(c) and Fosse.F().su == c.n, "son tuyau : %s" % jv.menu.mot); jv.menu._repondre(1); v(V.sante == 100.0, "recousu"); jv.menu._repondre(2); await att(0.2); v(A.reste() < 6.0, "le gong plus tôt"); jv.fermer()
+	A.descente = false; g0 = Campagne.C.argent; await att(5.0); v(P.ta > 0 and not A.ouverts() and not A.miser("0"), "plus de paris après le gong"); jv.j.poser(P.o + Vector3(0, 0, Cage.PC.z + Cage.R + 1.2), PI); await att(0.2); v(await faire("grille") and A.vue, "collé au grillage"); await att(1.0); var t0 := P._nT; A.avance += c.fin * 0.7; await att(0.3); v(P._nT > t0 and P.pv(0) < 100 and P.pv(1) < 100, "ça saigne : %d et %d" % [P.pv(0), P.pv(1)])
+	A.avance += c.fin + 1.4 - P.ta; await att(0.4); var gain: float = 1000.0 * c.cotes[c.g] + (200.0 * c.vite if c.fin < Fosse.AVANT else 0.0); v(absf(Campagne.C.argent + jv.jetons.C().jetons - g0 - gain) < 1.5 and Fosse.F().gagnes >= 1, "payé : %s" % Campagne.eur(Campagne.C.argent - g0)); v(P.mare.visible and P.hommes[1 - c.g].etat == "lie", "le perdant ne se relève pas"); A.avance += 7.0; await att(0.5); v(P.porteurs.size() == 2, "on l’emporte"); await faire("grille"); await att(0.2); v(not A.vue and not jv.j.cloue, "on lâche le grillage")
+	var n0 := A.n; A.avance += Fosse.CYCLE; await att(0.3); v(A.n == n0 + 1 and P.c.n == A.n, "combat suivant")
+	Fosse.F().net = Fosse.PLAFOND; v(Fosse.parier(P.c, "0", 500.0).is_empty(), "le bookmaker a sa limite"); Fosse.F().net = 0.0
+	A.avance += Fosse.CYCLE - A.phase() + 1.0; await att(0.2); A.mise = 500.0; A.miser("0"); g0 = Campagne.C.argent; A.lancer_descente(); await att(0.2); v(Campagne.C.argent == g0 + 500.0 and A.file > 0, "descente : les mises rendues"); jv.j.poser(P.o + P.pts.issue, PI / 2); await att(0.2); v(await faire("issue"), "la porte de secours"); await att(0.8); v(jv.piece == null and jv.menu.id == "", "dehors, sans menottes")
+	jv.arene._entree(); await att(0.3); jv.arene.descente = false; jv.j.poser(jv.piece.o + jv.piece.pts.sortie, 0); await att(0.2); v(await faire("sortie"), "remonter"); await att(0.9); v(jv.piece is Casino, "de retour au casino"); jv.arene._entree(); await att(0.2); jv.arene.lancer_descente(); jv.arene.file = 0.2; await att(0.6); v(jv.menu.id == "arrete", "trop lent : arrêté"); jv.menu.id = ""
+func _vue_fosse(n: String) -> void:
+	var A := jv.arene; Campagne.C.argent = 38400.0; jv.V.heure = 23.4; jv.vie.dens = 0.0; if jv.menu.id: jv.fermer()
+	if n == "fo_porte": jv.jetons._entree(); await att(0.5); var C: Casino = jv.piece; jv.j.poser(C.o + C.pts.fosse + Vector3(-0.8, 0, 2.6), PI - 0.2); await att(0.4); return
+	if not jv.piece is Cage: A._entree(); await att(0.6)
+	var P: Cage = jv.piece; A.descente = false; var c := A.c(); jv.hud.carton.t = 0.0; jv.hud.pan.t = 0.0; if A.vue: A.regarder()
+	var q: Array = {"fo_entree": [Vector3(0.6, 0, 9.4), PI, -40.0], "fo_book": [P.pts.book + Vector3(1.0, 0, 0.4), -PI / 2, -30.0], "fo_soin": [P.pts.soin + Vector3(-0.9, 0, -0.6), PI / 2 + 0.4, -20.0], "fo_combat": [Vector3(0.2, 0, 2.9), PI, 12.0], "fo_pres": [Vector3(0, 0, 2.2), PI, 0.0], "fo_sol": [Vector3(0, 0, 2.2), PI, c.fin + 3.5], "fo_fin": [Vector3(-1.4, 0, 2.6), PI, c.fin + 8.0]}[n]
+	if n == "fo_soin" or n == "fo_book": A.avance += Fosse.CYCLE; await att(0.3); c = A.c(); A.mise = 1000.0; A.paris = {"1": {"n": c.n, "sur": "1", "x": 1000.0, "c": c.cotes[1]}}
+	jv.j.poser(P.o + q[0], q[1]); if n == "fo_pres": for e in c.E: if e[0] > c.fin * 0.5 and e[2] > 0 and not e[5]: q[2] = e[0] - 1.45; break
+	A.avance += q[2] - (A.phase() - Fosse.PARIS); if n in ["fo_pres", "fo_sol"]: A.regarder()
+	await att(0.3); if n == "fo_book": jv.ouvrir("fosse_book")
+	elif n == "fo_soin": Fosse.F().su = c.n; jv.ouvrir("fosse_soin")
+	await att(1.2)
 func _essai_nuits() -> void:
 	var V: Dictionary = jv.V; jv.vie.dens = 0.0; V.heure = 21.5; Campagne.C.argent = 400000.0; jv.jetons._entree(); await att(0.4); var C: Casino = jv.piece; jv.j.poser(C.o + C.pts.ascenseur, PI); await att(0.2)
 	v(await faire("etage") and jv.menu.id == "nuit_vente", "l’ascenseur du casino : l’étage est à vendre"); v(jv.menu.pn._achete("hotel") and Nuits.a_moi("hotel"), "acheté"); await att(0.3); v(await faire("etage"), "monter"); await att(0.8); v(jv.piece is Nocturne and jv.piece.k == "hotel", "en haut")
@@ -1180,9 +1213,10 @@ func _vue(n: String) -> void:
 				await _vue_mont(z); RenderingServer.render_loop_enabled = true; jv.hud.mini._fond.queue_redraw(); for q in jv.menu.find_children("*", "GrandeCarte", true, false): q.fond.queue_redraw(); pass
 				for i in 5: await RenderingServer.frame_post_draw; pass
 				get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dos, z]); print("CAPTURE ", z, " dessins ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " triangles ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)); RenderingServer.render_loop_enabled = false
-		"cas_tout", "cas_tout2", "cas_neuf", "nu_tout":   # plusieurs vues d'un seul lancement
-			for z in (["nu_salon", "nu_couloir", "nu_rentree", "nu_rpres", "nu_rnadia", "nu_ramen", "nu_rose"] if n == "nu_tout" else ["cas_entree", "cas_barv", "cas_pk", "cas_salle"] if n == "cas_neuf" else ["cas_zeus", "cas_gains", "cas_grand", "cas_bj", "cas_rl"] if n == "cas_tout" else ["cas_slot", "cas_bille", "cas_pk", "cas_caisse", "cas_zinc", "cas_jour"]):
-				if n == "nu_tout": await _vue_nuits(z)
+		"cas_tout", "cas_tout2", "cas_neuf", "nu_tout", "fo_tout":   # plusieurs vues d'un seul lancement
+			for z in (["fo_porte", "fo_entree", "fo_book", "fo_combat", "fo_pres", "fo_sol", "fo_fin", "fo_soin"] if n == "fo_tout" else ["nu_salon", "nu_couloir", "nu_rentree", "nu_rpres", "nu_rnadia", "nu_ramen", "nu_rose"] if n == "nu_tout" else ["cas_entree", "cas_barv", "cas_pk", "cas_salle"] if n == "cas_neuf" else ["cas_zeus", "cas_gains", "cas_grand", "cas_bj", "cas_rl"] if n == "cas_tout" else ["cas_slot", "cas_bille", "cas_pk", "cas_caisse", "cas_zinc", "cas_jour"]):
+				if n == "fo_tout": await _vue_fosse(z)
+				elif n == "nu_tout": await _vue_nuits(z)
 				else: await _vue_casino(z)
 				print("CAPTURE t ", Time.get_ticks_msec(), " ", int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576), " Mo, textures ", int(Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576)); await att(0.5); RenderingServer.render_loop_enabled = true; for i in 4: await RenderingServer.frame_post_draw; pass
 				get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dos, z]); print("CAPTURE ", z, " dessins ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)); RenderingServer.render_loop_enabled = false

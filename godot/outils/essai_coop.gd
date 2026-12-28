@@ -173,6 +173,7 @@ func ville(hote_: bool) -> void:
 	if arg("suite") == "4": await bureaux_v(jv, hote_); return
 	if arg("suite") == "5": await complices_v(jv, hote_, o); return
 	if arg("suite") == "6": await autos_v(jv, hote_, o); return
+	if arg("suite") == "9": await fosse_v(jv, hote_); return
 	if arg("suite") == "8": await nuits_v(jv, hote_); return
 	if arg("suite") == "7": await equipe_v(jv, hote_); return
 	if arg("suite"): await ville2(jv, hote_, o); return
@@ -213,6 +214,12 @@ func ville(hote_: bool) -> void:
 		await jusqua("je le vois à terre", func(): return B.call().f & 32 > 0, 8); await photo("terre"); if Reseau.moi_i == 1: var L := jv.actions().filter(func(x): return x.id == "relever0"); ok("je peux le relever", L.size() == 1); if L: L[0].f.call()
 	await etape(5); await att(1.0)
 ## l'étage du casino à plusieurs : --suite=8 ; un ami accueille, tout le monde le voit, et le coffre ne se vide qu'une fois
+func fosse_v(jv: JeuVille, hote_: bool) -> void:   # la même cage : --suite=9
+	jv.vie.dens = 0.0; if hote_: Empire.V().heure = 23.0
+	await jusqua("il fait nuit pour tous", func(): return absf(float(Empire.V().heure) - 23.0) < 0.5, 8); jv.vie.calmer(); jv.arene._entree(); var A := jv.arene; await etape(1)
+	await jusqua("ensemble en bas", func(): return jv.coop.A.values().all(func(a): return a.dans == 900043), 10); A.descente = false; await etape(2); await att(0.5)
+	var c := A.c(); print("FOSSE %s %d %.1f %s" % [arg("coop"), A.n, A.h, c.L[0].n]); Campagne.C.argent = 3000.0; A.mise = 1000.0
+	ok("son pari à soi", Fosse.parier(c, "0", 1000.0).get("x", 0.0) == 1000.0); var h0 := A.h; await att(2.0); ok("l’horloge avance sans sauter (%.2f)" % (A.h - h0), absf(A.h - h0 - 2.0) < 0.5); A.gong(); ok("à plusieurs, personne n’avance le gong", A.avance == 0.0); await etape(3)
 func nuits_v(jv: JeuVille, hote_: bool) -> void:
 	jv.vie.dens = 0.0; if hote_: var X := Nuits.N("hotel"); X.a_moi = true; X.caisse = 3000.0; Empire.V().heure = 22.0
 	await jusqua("l’étage est au gang", func(): return Nuits.a_moi("hotel") and Nuits.ouvert("hotel"), 10); await etape(1); jv.vie.calmer(); jv.soir._entree("hotel"); var S := jv.piece as Nocturne
