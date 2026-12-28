@@ -2,7 +2,7 @@ class_name PlanRues extends RefCounted
 ## Le dessin de la ville vue du ciel, les noms des rues et le GPS. Rien ici ne dépend du joueur : fabriqué une fois, montré par CarteVille (le radar) et GrandeCarte (touche M).
 const VERT := ["Quai Ouest", "Rue des Forges", "Rue du Lavoir", "Rue des Peupliers", "Rue du Moulin", "Rue Saint-Clair", "Rue des Entrepôts", "Rue du Garage", "Rue des Halles", "Boulevard Carnot", "Rue du Marché", "Rue Neuve", "Avenue de la République", "Rue du Palais", "Rue des Orfèvres", "Boulevard Voltaire", "Rue Montclar", "Rue de la Banque", "Avenue de la Gare", "Rue Pasteur", "Rue des Tilleuls", "Avenue de la Tour", "Boulevard de la Nuit", "Rue des Cèdres", "Rue des Hauts", "Avenue du Phare", "Rue du Rempart Est"]
 const HORI := ["Boulevard Nord", "Rue des Acacias", "Rue du Belvédère", "Rue des Lilas", "Rue Jules-Ferry", "Rue de l’Église", "Rue Haute", "Rue des Marchands", "Grande Rue", "Rue Basse", "Quai de la Rive Nord", "Quai de la Rive Sud", "Rue du Canal", "Rue des Docks", "Rue des Tanneurs", "Rue de la Gare", "Rue des Vignes", "Rue Victor-Hugo", "Rue du Stade", "Rue des Peintres", "Boulevard Sud"]
-const DEHORS := {"ouest": "Route de l’Ouest", "est": "Route de l’Est", "sud": "Route du Sud", "ceinture_o": "Autoroute", "ceinture_e": "Autoroute", "nord": "Route du Nord", "cote": "Route de la Côte", "phare": "Route du Phare", "col": "Route du Col", "sommet": "Route du Sommet", "corniche": "La Corniche"}
+const DEHORS := {"ouest": "Route de l’Ouest", "est": "Route de l’Est", "sud": "Route du Sud", "ceinture_o": "Autoroute", "ceinture_e": "Autoroute", "nord": "Route du Nord", "cote": "Route de la Côte", "aeroport": "Route de l’Aéroport", "aerogare1": "Accès Terminal 1", "aerogare2": "Accès Terminal 2", "phare": "Route du Phare", "col": "Route du Col", "sommet": "Route du Sommet", "corniche": "La Corniche"}
 const EAU := Color("1b4a68")
 const RUE := Color("56667a")
 const AXE := Color("7c8ea3")          # les boulevards
@@ -11,6 +11,7 @@ const BAT := {"appart": "7f8a94", "maison": "8d8374", "villa": "a08f72", "bureau
 const GRANDS := [[9, 12, 15, 18, 21], [0, 8, 10, 11, 20]]   # les rues plus larges, verticales et horizontales
 static var fond: ArrayMesh
 static var relief: Texture2D
+static var ile: Texture2D             # l’aéroport
 static var quartiers := []            # [nom, centre]
 static var reseau: AStar2D
 static var _pts := []
@@ -19,13 +20,14 @@ static var _noms := {}                # nœud -> route
 # ───── le dessin
 static func batir(v: Ville) -> void:
 	if fond: return
-	relief = load("res://assets/ui/terrain.webp"); var P := PackedVector2Array(); var C := PackedColorArray()
+	relief = load("res://assets/ui/terrain.webp"); ile = load("res://assets/ui/aeroport.webp"); var P := PackedVector2Array(); var C := PackedColorArray()
 	var q := func(a: Vector2, b: Vector2, c: Vector2, d: Vector2, k: Color) -> void: for x in [a, b, c, a, c, d]: P.append(x); C.append(k)
 	var r := func(x: float, z: float, w: float, h: float, k: Color) -> void: q.call(Vector2(x, z), Vector2(x + w, z), Vector2(x + w, z + h), Vector2(x, z + h), k)
 	# les routes de campagne : un liseré sombre, puis la chaussée
 	for tour in 2:
 		for n in Dehors.D.routes:
-			var L: Array = Dehors.D.routes[n].p; var grand: bool = n.begins_with("ceinture"); var w := (13.0 if grand else 8.5) if tour == 0 else (9.5 if grand else 5.8); var k := Color("141c22") if tour == 0 else (Color("d3dae2") if grand else Color("99a08f")); var av := PackedVector2Array()
+			if n.begins_with("aerogare"): continue
+			var L: Array = Dehors.D.routes[n].p; var grand: bool = n.begins_with("ceinture") or n == "aeroport"; var w := (13.0 if grand else 8.5) if tour == 0 else (9.5 if grand else 5.8); var k := Color("141c22") if tour == 0 else (Color("d3dae2") if grand else Color("99a08f")); var av := PackedVector2Array()
 			for i in L.size():
 				var a := Vector2(L[maxi(0, i - 1)][0], L[maxi(0, i - 1)][2]); var b := Vector2(L[mini(L.size() - 1, i + 1)][0], L[mini(L.size() - 1, i + 1)][2]); var t := (b - a).normalized().orthogonal() * w; var o := Vector2(L[i][0], L[i][2])
 				if av.size(): q.call(av[0], av[1], o + t, o - t, k)
@@ -55,11 +57,12 @@ static func batir(v: Ville) -> void:
 		var L: Array = som[n]; var s := Vector2.ZERO; for p in L: s += p
 		s /= L.size(); var m: Vector2 = L[0]; for p in L: if p.distance_to(s) < m.distance_to(s): m = p
 		quartiers.append([n, m])
+	quartiers.append(["Aéroport", Vector2(4100, 600)])
 	var A := []; A.resize(Mesh.ARRAY_MAX); A[Mesh.ARRAY_VERTEX] = P; A[Mesh.ARRAY_COLOR] = C; fond = ArrayMesh.new(); fond.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A)
 static func _disque(P: PackedVector2Array, C: PackedColorArray, o: Vector2, r: float, k: Color) -> void:
 	for i in 7: P.append(o); P.append(o + Vector2.from_angle(i * TAU / 7) * r); P.append(o + Vector2.from_angle((i + 1) * TAU / 7) * r); for j in 3: C.append(k)
 static func dessiner(c: CanvasItem) -> void:   # en mètres : celui qui dessine règle sa place et son échelle
-	c.draw_rect(Rect2(-6000, -6000, 12000, 12000), Color("173f5b")); c.draw_rect(Rect2(-6000, -6000, 6000, 12000), Color("26382f")); c.draw_texture_rect(relief, Rect2(Dehors.X0, Dehors.Z0, Dehors.NX * Dehors.PAS, Dehors.NZ * Dehors.PAS), false); c.draw_mesh(fond, null)
+	c.draw_rect(Rect2(-6000, -6000, 12000, 12000), Color("173f5b")); c.draw_rect(Rect2(-6000, -6000, 6000, 12000), Color("26382f")); c.draw_texture_rect(relief, Rect2(Dehors.X0, Dehors.Z0, Dehors.NX * Dehors.PAS, Dehors.NZ * Dehors.PAS), false); c.draw_mesh(fond, null); c.draw_rect(Rect2(2754, -286, 2692, 1772), Color("9fb7c0")); c.draw_texture_rect(ile, Rect2(2760, -280, 2680, 1760), false)
 
 # ───── les rues et le trajet
 static func rue(p: Vector3) -> String:

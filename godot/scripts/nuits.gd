@@ -39,7 +39,7 @@ static func amenager(q: String, i: int) -> bool:   # payer une fois, puis choisi
 	Campagne.garder(); return true
 static func charme(k: String) -> float: return 1.0 + 0.03 * mini(10, N(k).get("amen", {}).get("eu", []).size()) if k == "rubis" else 1.0
 static func neuf() -> Dictionary:
-	var r := {}; for k in L: r[k] = {"a_moi": false, "deco": 0, "secu": 0, "discr": 0, "part": 0.4, "gens": {}, "caisse": 0.0, "regard": 0.0, "ferme": 0, "total": 0.0, "hier": 0.0, "nuit": 0.0, "affaire": null, "amen": {"amb": 0, "plaf": 0, "sol": 0, "plus": [], "eu": []}, "refus": []}
+	var r := {}; for k in L: r[k] = {"a_moi": false, "deco": 0, "secu": 0, "discr": 0, "part": 0.4, "gens": {}, "caisse": 0.0, "regard": 0.0, "ferme": 0, "total": 0.0, "hier": 0.0, "nuit": 0.0, "affaire": null, "amen": {"amb": 0, "plaf": 0, "sol": 0, "plus": [], "eu": []}, "refus": [], "vols": [], "star": {}}
 	return r
 static func N(k: String) -> Dictionary: return Empire.V().nuits[k]
 static func a_moi(k: String) -> bool: return N(k).a_moi
@@ -80,18 +80,20 @@ static func presentees(k: String) -> Array:
 static func reputation(k: String) -> int:   # sur 100
 	var X := N(k); var m := 60.0; if not gens(k).is_empty(): m = gens(k).values().reduce(func(a, q): return a + q.moral, 0.0) / gens(k).size()
 	return int(clampf(m * 0.5 + 10.0 * int(X.deco) + 10.0 * int(X.secu) + (18.0 if X.part < 0.35 else (8.0 if X.part < 0.45 else -14.0)) - X.regard * 0.15, 0, 100))
+static func en_vol(k: String) -> int: return 0 if k != "rubis" else N(k).vols.filter(func(v): return not Vols.star(v)).size()
 static func exige(q: Dictionary) -> int: return [0, 25, 42, 62][q.tal]
 static func commission(q: Dictionary) -> float: return 900.0 * q.tal
 static func proposer(k: String, q: Dictionary) -> String:
-	if not a_moi(k) or gens(k).size() >= places(k) or gens(k).has(q.id) or q.id in N(k).refus: return ""
+	if not a_moi(k) or gens(k).size() + en_vol(k) >= places(k) or gens(k).has(q.id) or q.id in N(k).refus or Vols.de(q.id): return ""
 	if reputation(k) < exige(q): N(k).refus.append(q.id); while N(k).refus.size() > 12: N(k).refus.pop_front()
 	else:
 		if not Empire.payer(commission(q), false, "sale"): return "« Reviens avec de quoi payer. »"
+		if k == "rubis": var v := Vols.reserver(q.duplicate()); return "« %s signe : son contrat, son billet de retour. Elle arrive de %s à %s. Va la chercher à l’aéroport. »" % [q.n, v.de, Vols.heure_txt(v.h)]
 		gens(k)[q.id] = q.duplicate(); Campagne.garder(); return "« %s dit oui. Elle commence ce soir. »" % q.n
 	Campagne.garder(); return "« %s a dit non. Soigne ton équipe et ta maison, et on en reparle. »" % q.n
 static func avance(q: Dictionary) -> float: return 400.0 * q.tal
 static func accueillir(k: String, q: Dictionary) -> bool:
-	if not a_moi(k) or gens(k).size() >= places(k) or gens(k).has(q.id) or not Empire.payer(avance(q), false, "sale"): return false
+	if not a_moi(k) or gens(k).size() + en_vol(k) >= places(k) or gens(k).has(q.id) or not Empire.payer(avance(q), false, "sale"): return false
 	gens(k)[q.id] = q.duplicate(); Campagne.garder(); return true
 static func bouger(k: String, id: String, x: float) -> void: if gens(k).has(id): gens(k)[id].moral = clampf(gens(k)[id].moral + x, 0.0, 100.0)
 static func humeur(q: Dictionary) -> String: return "Ne partirait pour rien au monde" if q.moral > 85 else ("Se plaît ici" if q.moral > 60 else ("Fait ses heures" if q.moral > 40 else ("Pense à partir" if q.moral > 20 else "Fait ses valises")))
@@ -104,8 +106,9 @@ static func partir(k: String, id: String) -> void:
 	Campagne.garder()
 
 # ───── les nuits
-static func recette(k: String, q: Dictionary) -> float: return L[k].tarif * AM.deco[3][int(N(k).deco)] * (0.75 + 0.25 * q.tal) * (0.6 + q.moral / 250.0) * charme(k)   # ce que quelqu'un rapporte en une heure, avant partage
+static func recette(k: String, q: Dictionary) -> float: return L[k].tarif * AM.deco[3][int(N(k).deco)] * (0.75 + 0.25 * q.tal) * (0.6 + q.moral / 250.0) * charme(k) * (float(Vols.vedette().get("x", 1.0)) if k == "rubis" else 1.0)   # ce que quelqu'un rapporte en une heure, avant partage
 static func heure() -> void:
+	Vols.heure()
 	for k in L:
 		var X := N(k); if not X.a_moi: continue
 		var T := ce_soir(k); if not ouvert(k) or T.is_empty(): X.regard = maxf(0.0, X.regard - 1.6); continue

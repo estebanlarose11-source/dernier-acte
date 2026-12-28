@@ -49,6 +49,16 @@ func parler() -> void:
 	if Nuits.present(q): L2.append(["Prends ta soirée", "Payé en repos : le moral remonte", func(): Nuits.reposer(k, id); jv.fermer(); jv.dire("%s rentre se reposer" % q.n, "ok")])
 	L2.append(["Comment vont les affaires ?", "", func(): m.mot = "« Depuis que je suis là, j’ai mis %s de côté. »" % Campagne.eur(q.gagne); m.refaire()]); L2.append(["On s’arrête là", "Chacun reprend sa route", func(): Nuits.partir(k, id); jv.fermer(); jv.dire("%s te serre la main et s’en va" % q.n, "aide"), true, true])
 	m._face(q.n, "%s %s · %d ans · %s" % [Nuits.metier(k, q), "★".repeat(q.tal), q.age, Nuits.humeur(q).to_lower()], dit, L2, q.moral / 100.0)
+## quelqu'un qui arrive : on se présente, on répond à ses questions, et c'est elle (ou lui) qui décide de monter
+func artiste() -> void:
+	var v := Vols.de(str(m.arg)); if v.is_empty(): jv.fermer.call_deferred(); return
+	var f: bool = "Female" in v.q.mod; var route: bool = v.etat == "route"; var qui: String = Vols.STARS[int(v.q.star)][1] if Vols.star(v) else ("danseuse" if f else "danseur"); var L2 := []
+	if route: L2.append(["On y va", "Le Rubis nous attend", jv.fermer])
+	else: L2.append(["Ma voiture est devant", "Tu l’emmènes au Rubis", func(): jv.gare.emmener(v.id); jv.fermer()])
+	L2.append(["Tu connais les conditions ?", "Le contrat", func(): m.mot = "« Je les ai lues trois fois. Ma part, mes horaires, ma loge fermée à clé, un billet de retour quand je veux. Et mes papiers restent dans mon sac. »"; m.refaire()])
+	L2.append(["Rien ne t’oblige, tu sais", "Laisser le choix", func(): m.mot = "« Je sais. C’est pour ça que je suis là : personne ne m’a poussé%s. »" % ("e" if f else ""); m.refaire()])
+	L2.append(["Finalement, non", "Le billet de retour est payé", func(): jv.gare.laisser(v.id, true); jv.fermer(), true, true])
+	m._face(v.q.n, "%s · vol %s de %s" % [qui.capitalize(), v.vol, v.de], "« Alors, on y va ? »" if route else "« C’est toi qui viens du Rubis ? %s. Le vol était %s. »" % [v.q.n, ["long", "calme", "plein", "en retard"][hash(v.id) % 4]], L2)
 func client() -> void:
 	var k: String = m.arg; var X := Nuits.N(k); if X.affaire == null or not Nuits.gens(k).has(X.affaire.id): jv.fermer.call_deferred(); return
 	var f := func(c: String) -> void: var t := Nuits.regler_client(k, c); jv.fermer(); jv.sons.jouer("ok"); jv.dire(t, "or" if Nuits.N(k).affaire == null else "bad")

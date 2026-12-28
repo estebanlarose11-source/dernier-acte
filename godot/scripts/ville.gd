@@ -98,7 +98,7 @@ func _societes() -> void:
 		o.boite = K[n % 4]; n += 1; var S: Dictionary = Acces.BOITES[o.boite]; if o.nom == "TOUR VALMÈRE": o.boite = "credit"; S = Acces.BOITES.credit
 		ou = blocs[Vector2i(int(o.id - 1) / 100 % NX, int(o.id - 1) / 100 / NX)].n; var nom: String = o.nom; var x: Vector3 = Basis(Vector3.UP, -o.r) * (o.porte - o.p); enseigne(o, (S.n as String).to_upper(), S.coul, x.x + 1.75, 2.15, 1.7, 0.42, 0.10); if nom: o.nom = nom
 static func quartier(x: float, z: float) -> String:
-	if not Dehors.dedans(x, z): return "La campagne"
+	if not Dehors.dedans(x, z): return "La campagne" if not Aeroport.dans(x, z) else "Aéroport"
 	var r := rang(z); var c := col(x); var k := ilot(x, z); if k == "P" and c > 0: k = PLAN[r][c - 1]   # un parc suit ses voisins
 	return "Le fleuve" if r == RIV else ("Quartier de la nuit" if k == "N" else ("Zone industrielle" if k == "I" else ("Les Hauts" if k == "V" else ("Centre d’affaires" if k == "T" or c >= 20 and r in [5, 6, 7, 8, 9] else ("Cité des Peupliers" if c < 6 and r < 10 else ("Les Acacias" if r < 4 else ("Vieille ville" if r < 10 else ("Rive sud" if r < 15 else "Les Jardins"))))))))
 static func quartier_de(lieu: String) -> String:

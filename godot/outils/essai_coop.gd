@@ -173,6 +173,7 @@ func ville(hote_: bool) -> void:
 	if arg("suite") == "4": await bureaux_v(jv, hote_); return
 	if arg("suite") == "5": await complices_v(jv, hote_, o); return
 	if arg("suite") == "6": await autos_v(jv, hote_, o); return
+	if arg("suite") == "10": await aero_v(jv, hote_); return
 	if arg("suite") == "9": await fosse_v(jv, hote_); return
 	if arg("suite") == "8": await nuits_v(jv, hote_); return
 	if arg("suite") == "7": await equipe_v(jv, hote_); return
@@ -213,6 +214,17 @@ func ville(hote_: bool) -> void:
 	else:
 		await jusqua("je le vois à terre", func(): return B.call().f & 32 > 0, 8); await photo("terre"); if Reseau.moi_i == 1: var L := jv.actions().filter(func(x): return x.id == "relever0"); ok("je peux le relever", L.size() == 1); if L: L[0].f.call()
 	await etape(5); await att(1.0)
+## aller chercher quelqu'un à l'aéroport à plusieurs : --suite=10
+func aero_v(jv: JeuVille, hote_: bool) -> void:
+	jv.vie.dens = 0.0; if hote_: var X := Nuits.N("rubis"); X.a_moi = true; X.deco = 2; X.secu = 2; X.part = 0.3; Empire.V().heure = 10.0; Campagne.C.argent = 30000.0
+	await jusqua("le Rubis est au gang", func(): return Nuits.a_moi("rubis"), 10); await etape(1); var nb := Nuits.gens("rubis").size()
+	if hote_: var q: Dictionary = Nuits.presentees("rubis")[0]; Nuits.proposer("rubis", q); await att(0.6); Vols.L()[0].h = Empire.temps() - 0.1
+	await jusqua("tout le monde sait qu’elle est posée", func(): return Vols.attendent().size() == 1, 10); await etape(2); var id: String = Vols.L()[0].id if Vols.L() else ""
+	jv.j.poser(jv.gare.rdv() + Vector3(1.0 + jv.gare.avec.size() + Reseau.moi_i, 0, 1.5), 0.0); await jusqua("dans le hall pour tous", func(): return jv.gare.la.has(id), 12); await etape(3)
+	if Reseau.moi_i == 1: jv.gare.emmener(id)
+	await jusqua("un ami l’emmène, elle n’attend plus", func(): return Vols.de(id).get("etat", "") == "route" and not jv.gare.la.has(id), 10); await etape(4)
+	if Reseau.moi_i == 1: var P: Vector3 = jv.ville.lieux.rubis.porte + jv.ville.lieux.rubis.dir * 4.0; jv.poser(P, 0.0); jv.gare.traces.clear(); jv.gare.avec[0].n.position = P + Vector3(1, 0, 0)
+	await jusqua("dans la troupe pour tous, une seule fois", func(): return Nuits.gens("rubis").size() == nb + 1 and Vols.L().is_empty(), 12); await etape(5)
 ## l'étage du casino à plusieurs : --suite=8 ; un ami accueille, tout le monde le voit, et le coffre ne se vide qu'une fois
 func fosse_v(jv: JeuVille, hote_: bool) -> void:   # la même cage : --suite=9
 	jv.vie.dens = 0.0; if hote_: Empire.V().heure = 23.0

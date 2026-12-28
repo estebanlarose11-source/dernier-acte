@@ -7,7 +7,7 @@ const X0 := -3584.0        # agrandie par tools/art/montagne.py
 const Z0 := -3200.0
 const LARG := 3.9          # demi-largeur d'une route
 ## l'autoroute qui fait le tour est deux fois plus large
-static func larg(n: String) -> float: return 7.6 if n.begins_with("ceinture") else LARG
+static func larg(n: String) -> float: return 7.6 if n.begins_with("ceinture") or n == "aeroport" else LARG
 static var H := PackedFloat32Array()
 static var D := {}
 static var cases := {}     # carrés de 64 m -> morceaux de route [route, point]
@@ -21,7 +21,7 @@ var helice := 0.0
 
 static func charger() -> void:
 	if D: return
-	D = JSON.parse_string(FileAccess.get_file_as_string("res://data/campagne.json")); H = FileAccess.get_file_as_bytes("res://data/campagne_h.bin").to_float32_array(); Geole.route()
+	D = JSON.parse_string(FileAccess.get_file_as_string("res://data/campagne.json")); H = FileAccess.get_file_as_bytes("res://data/campagne_h.bin").to_float32_array(); Geole.route(); Aeroport.charger()
 	for n in D.routes:
 		var p: Array = D.routes[n].p
 		for i in p.size() - 1: for d in [Vector2.ZERO, Vector2(8, 8), Vector2(-8, 8), Vector2(8, -8), Vector2(-8, -8)]:
@@ -46,6 +46,7 @@ static func route(x: float, z: float, loin := 60.0) -> Array:
 			if d < b: b = d; r = [d, lerpf(a[1], c[1], t), q[0], q[1], atan2(ux, uz)]
 	return r
 static func sol(x: float, z: float) -> float:
+	if x > 2700.0 and Aeroport.dans(x, z): return Aeroport.hauteur(x, z)
 	var h := terrain(x, z); var r := route(x, z, 8.9); return maxf(h, r[1]) if r and r[0] < larg(r[2]) + 1.3 else h
 static func mouille(x: float, z: float) -> bool: return not dedans(x, z) and sol(x, z) < -2.6
 
@@ -79,7 +80,7 @@ func _terrain() -> void:
 			if q: m.visibility_range_begin = 900; m.visibility_range_end = 6000
 			else: m.visibility_range_end = 900
 	# la mer
-	var e := MeshInstance3D.new(); var p := PlaneMesh.new(); p.size = Vector2(3000, 5200); e.mesh = p; var me := ShaderMaterial.new(); me.shader = load("res://shaders/ville_eau.gdshader"); e.material_override = me; e.position = Vector3(3560, -3.38, 0); e.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(e)
+	var e := MeshInstance3D.new(); var p := PlaneMesh.new(); p.size = Vector2(9000, 9000); e.mesh = p; var me := ShaderMaterial.new(); me.shader = load("res://shaders/ville_eau.gdshader"); e.material_override = me; e.position = Vector3(6560, -3.38, 0); e.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(e)
 	# l'herbe haute, autour de la caméra
 	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for k in 7: var a := k * TAU / 7; var o := Vector3(cos(a), 0, sin(a)) * 0.16; var l := Vector3(-sin(a), 0, cos(a)) * 0.022; var s := Vector3(cos(a * 2.3) * 0.12, 0.34 + 0.12 * sin(k * 2.1), sin(a * 2.3) * 0.12); for q in [[o - l, 0.0], [o + l, 0.0], [o + s, 1.0]]: st.set_uv(Vector2(0, q[1])); st.set_normal(Vector3.UP); st.add_vertex(q[0])
@@ -94,9 +95,10 @@ static var mroute := {}
 static func matroute(s: float, demi: float) -> ShaderMaterial:
 	var k := "%s_%s" % [s, demi]; if mroute.has(k): return mroute[k]
 	var m := ShaderMaterial.new(); m.shader = load("res://shaders/campagne_route.gdshader"); m.set_shader_parameter("goudron", load("res://assets/ville/tex/s_goudron.webp")); m.set_shader_parameter("goudron_n", load("res://assets/ville/tex/s_goudron_n.webp")); m.set_shader_parameter("sorte", s); m.set_shader_parameter("demi", demi); mroute[k] = m; return m
-func _routes() -> void:
+func _routes() -> void:   # celles de l’aéroport sont déjà dans son décor
 	var pierre := StandardMaterial3D.new(); pierre.albedo_texture = load("res://assets/tex/pierre.webp"); pierre.uv1_triplanar = true; pierre.uv1_world_triplanar = true; pierre.uv1_scale = Vector3.ONE * 0.4; pierre.albedo_color = Color(0.8, 0.77, 0.72)
 	for n in D.routes:
+		if n.begins_with("aerogare"): continue
 		var P: Array = D.routes[n].p; var s := 0.0; var i := 0
 		while i < P.size() - 1:   # des morceaux d'une centaine de mètres
 			var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var f := mini(i + 18, P.size() - 1); var no := 0; var o := Vector3(P[i][0], P[i][1], P[i][2])
@@ -116,14 +118,17 @@ func _routes() -> void:
 func _arbres() -> void:
 	var A := FileAccess.get_file_as_bytes("res://data/campagne_arbres.bin").to_float32_array(); var C := {}; var g := RandomNumberGenerator.new(); g.seed = 9
 	for i in A.size() / 4:
+		if _sur_route(A[i * 4], A[i * 4 + 2]): continue
 		var k := Vector3i(int(floor(A[i * 4] / 200.0)), int(floor(A[i * 4 + 2] / 200.0)), g.randi() % 2)
 		if not C.has(k): C[k] = []
 		C[k].append(Transform3D(Basis(Vector3.UP, g.randf() * TAU).scaled(Vector3(1, g.randf_range(0.9, 1.25), 1) * A[i * 4 + 3]), Vector3(A[i * 4], A[i * 4 + 1], A[i * 4 + 2])))
 	for k in C: _serie(Ville.RUE["arbre%d" % k.z], C[k], 720.0, true)
 	for i in A.size() / 4:
+		if _sur_route(A[i * 4], A[i * 4 + 2]): continue
 		var k := Vector2i(int(floor(A[i * 4] / 12.0)), int(floor(A[i * 4 + 2] / 12.0)))
 		if not troncs.has(k): troncs[k] = []
 		troncs[k].append(Vector3(A[i * 4], A[i * 4 + 2], 0.25))
+static func _sur_route(x: float, z: float) -> bool: return x > 1590.0 and absf(z - 585.0) < 60.0 and not route(x, z, 15.0).is_empty()   # la route de l’aéroport
 static var troncs := {}
 ## un tronc touché ? renvoie de combien il faut s'écarter
 static func tronc(x: float, z: float, r: float) -> Vector2:

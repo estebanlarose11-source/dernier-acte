@@ -177,7 +177,7 @@ func vivre(q: Dictionary, dt: float) -> bool:
 	elif q.has("pose") and q.stop <= 0 and q.choc <= 0: an = q.pose; q.yaw = q.pose_yaw
 	else:
 		q.yaw = lerp_angle(q.yaw, atan2(d.x, d.z), 1 - exp(-dt * 6)) if e < 5.0 or q.get("vu_coup", false) and e < 16.0 else q.yaw; an = "phone" if q.has("tel_") else ("filme" if q.get("filme", false) and q.stop > 0 else "")
-	n.vivre(Coups.pose(q, {"x": p.x, "y": lerpf(n.position.y, Ville.sol(p.x, p.z), 0.3), "z": p.z, "yaw": q.yaw, "an": an, "mv": mv}), dt, e > 45.0); return true
+	n.vivre(Coups.pose(q, {"x": p.x, "y": lerpf(n.position.y, Aerogare.y(q, p), 0.3), "z": p.z, "yaw": q.yaw, "an": an, "mv": mv}), dt, e > 45.0); return true
 func _glisse(p: Vector3, v: Vector3) -> Vector3:   # avancer sans traverser les murs
 	var c := p + Vector3.UP * 0.7; var l := v.length(); if l < 1e-4: return p
 	return p + v if get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(c, c + v / l * (l + 0.35), 1)).is_empty() else p

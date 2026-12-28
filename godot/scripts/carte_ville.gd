@@ -20,7 +20,7 @@ func _process(dt: float) -> void:
 	var i := jv.ici(); var c := Vector2(i.x, i.z); _fond.scale = Vector2.ONE * ech; _fond.position = size / 2 - c * ech; _mf.set_shader_parameter("centre", c); _mf.set_shader_parameter("ech", ech); queue_redraw()
 ## chaque lettre de repère : son dessin et sa famille (les filtres de la grande carte)
 const SIGNES := {"1": ["barreaux", "police"], "2": ["croix", "police"], "3": ["alerte", "police"], "P": ["etoile", "chez"], "L": ["maison", "chez"], "U": ["usine", "chez"], "K": ["voiture", "chez"], "G": ["voiture", "boutiques"], "A": ["voiture", "boutiques"], "T": ["chemise", "boutiques"], "F": ["balance", "boutiques"], "€": ["boutique", "boutiques"], "M": ["panier", "boutiques"], "+": ["croix", "boutiques"], "✂": ["ciseaux", "boutiques"],
-	"J": ["jeton", "sorties"], "W": ["chrono", "sorties"], "N": ["club", "sorties"], "V": ["club", "sorties"], "H": ["club", "sorties"], "♪": ["onde", "sorties"], "R": ["resto", "sorties"], "Y": ["verre", "sorties"], "S": ["haltere", "sorties"], "D": ["feuille", "trafic"], "C": ["feuille", "trafic"], "B": ["bijou", "coups"], "·": ["crochet", "coups"], "Q": ["ancre", "coups"], "X": ["barreaux", "police"], "!": ["alerte", "police"]}
+	"✈": ["avion", "sorties"], "♥": ["club", "sorties"], "J": ["jeton", "sorties"], "W": ["chrono", "sorties"], "N": ["club", "sorties"], "V": ["club", "sorties"], "H": ["club", "sorties"], "♪": ["onde", "sorties"], "R": ["resto", "sorties"], "Y": ["verre", "sorties"], "S": ["haltere", "sorties"], "D": ["feuille", "trafic"], "C": ["feuille", "trafic"], "B": ["bijou", "coups"], "·": ["crochet", "coups"], "Q": ["ancre", "coups"], "X": ["barreaux", "police"], "!": ["alerte", "police"]}
 static func signe(q: Array) -> Array:
 	if q[4] == "fourriere": return ["voiture", "police"]
 	if q[4] == "banque" or q[1] == "·" and Campagne.genre(q[4]) == "banque": return ["banque", "coups"]
@@ -38,6 +38,7 @@ func reperes(tout := false) -> Array:
 	if Progression.acces("techno") and Empire.techno().ce_soir and (jv.V.commerces.c_comptoir.a_moi or Empire.techno().ouvert): L.append([jv.nuit.porte("techno").porte, "♪", Color("5af07a"), "Soirée techno : %s" % Empire.techno().T.n, "g_techno"])
 	for s in jv.V.scenes: L.append([Vector3(s.x, 0, s.z), "!", Color("ff8a3a") if s.k == "feu" else Color("5a8cff"), s.nom, "s_%d" % int(s.x)])
 	L.append([jv.geole.porte().porte, "X", Color("8fa3b8"), "Maison d’arrêt", "prison"])
+	L.append_array(jv.gare.reperes())
 	if jv.montee: L.append_array(jv.montee.reperes())
 	for q in jv.gangs.reperes(): L.append([q[0], q[3], q[2], q[1], "g_" + q[1]])
 	for i in jv.fourgon.A.size(): var z: Dictionary = jv.fourgon.A[i]; if jv.fourgon.connu(z.k): L.append([z.p, str(i + 1), Color("e8b030"), "Arrêt %d du fourgon : %s" % [i + 1, nom(z.k)], "f_" + z.k])

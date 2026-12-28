@@ -33,6 +33,8 @@ var a_terre := false             # à terre, un ami peut encore venir
 var menu: MenuVille
 var sons := Sons.new()
 var signaux: Signaux            # incendies et police au loin
+var aero: Aeroport               # l’aéroport, au bout du pont
+var gare: Aerogare               # ses voyageurs, ses vols
 var geole: Geole                # la prison vue de dehors
 var camA := Camera3D.new()
 var monde: WorldEnvironment
@@ -78,7 +80,7 @@ func _init(x := {}) -> void: _x = x
 var _x := {}
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE; V = Empire.V(); add_child(sons); Maison.charger()
-	ville = Ville.new(); ville.heure = V.heure; ville.jour = int(V.jour); add_child(ville); dehors = Dehors.new(ville); ville.add_child(dehors); geole = Geole.new(); geole.jv = self; ville.add_child(geole); signaux = Signaux.new(self); add_child(signaux); secours = Secours.new(self); add_child(secours); vie = Vie.new(ville); add_child(vie); vie.evt.connect(_evt); armes = ArmesVille.new(self); add_child(armes); add_child(bureaux); j.decor = armes; vie.decor = armes; fourgon = Fourgon.new(self); add_child(fourgon); bagarre = Bagarre.new(self); add_child(bagarre); vie.bagarre = bagarre; gangs = Gangs.new(self); add_child(gangs); vie.gangs = gangs; nuit = Nuit.new(self); add_child(nuit); portiere = Portiere.new(self); add_child(portiere); sorties = Sorties.new(self); conso = Conso.new(self); add_child(conso); add_child(sorties); vie.sorties = sorties; soir = Soir.new(self); add_child(soir); arene = Arene.new(self); add_child(arene); foyer = Foyer.new(self); add_child(foyer); ouvrage = Ouvrage.new(self); add_child(ouvrage); recit = Recit.new(self); add_child(recit); complice = Complice.new(self); add_child(complice); coop = VilleReseau.new(self); add_child(coop); antre = Antre.new(self); add_child(antre); jetons = Jetons.new(self); add_child(jetons); Reseau.rue = coop
+	ville = Ville.new(); ville.heure = V.heure; ville.jour = int(V.jour); add_child(ville); dehors = Dehors.new(ville); ville.add_child(dehors); geole = Geole.new(); geole.jv = self; ville.add_child(geole); aero = Aeroport.new(ville); aero.jv = self; ville.add_child(aero); gare = Aerogare.new(self, aero); add_child(gare); signaux = Signaux.new(self); add_child(signaux); secours = Secours.new(self); add_child(secours); vie = Vie.new(ville); add_child(vie); vie.evt.connect(_evt); armes = ArmesVille.new(self); add_child(armes); add_child(bureaux); j.decor = armes; vie.decor = armes; fourgon = Fourgon.new(self); add_child(fourgon); bagarre = Bagarre.new(self); add_child(bagarre); vie.bagarre = bagarre; vie.gare = gare; gangs = Gangs.new(self); add_child(gangs); vie.gangs = gangs; nuit = Nuit.new(self); add_child(nuit); portiere = Portiere.new(self); add_child(portiere); sorties = Sorties.new(self); conso = Conso.new(self); add_child(conso); add_child(sorties); vie.sorties = sorties; soir = Soir.new(self); add_child(soir); arene = Arene.new(self); add_child(arene); foyer = Foyer.new(self); add_child(foyer); ouvrage = Ouvrage.new(self); add_child(ouvrage); recit = Recit.new(self); add_child(recit); complice = Complice.new(self); add_child(complice); coop = VilleReseau.new(self); add_child(coop); antre = Antre.new(self); add_child(antre); jetons = Jetons.new(self); add_child(jetons); Reseau.rue = coop
 	for w in ville.find_children("*", "WorldEnvironment", true, false): monde = w
 	for o in ville.bats + ville.services: var k := Vector2i(int(floor(o.porte.x / 40.0)), int(floor(o.porte.z / 40.0))); _grille.get_or_add(k, []).append(o)
 	add_child(j); j.sol = _sol; j.tiers = Reglages.v.get("tiers_ville", true); habit(); j.pied.connect(func(c): sons.jouer("pas_beton" if piece == null or piece is Prison else "pas_marbre", null, 3 if c else -4))
@@ -114,6 +116,7 @@ func _objectif() -> Array:
 		if P.doses: return [ou, "Emballe tes doses à la table"]
 		if Taule.nb(P.poche) + Taule.nb(P.pochons) > 0: return [ou, "Vends tes pochons, de cellule en cellule ou dans la cour"]
 		return [ou, "Commande un colis au téléphone, ou appelle l’avocat (%s)" % Campagne.eur(Empire.honoraires())]
+	if piece == null and vie.etoiles == 0 and gare.objectif(): return [ou, gare.objectif()]
 	if piece is Locaux: return [piece.S.n, "Regarde sans te faire remarquer. Les portes au voyant rouge demandent un badge" if bureaux.ouvert else "Trouve un badge, passe les portes au voyant rouge, et ressors"]
 	if piece is Maison: return ["Chez quelqu’un", "Remplis ton sac sans bruit et ressors par la porte"]
 	if piece is Magasin and not piece.ferme: return [piece.nom, {"s_bar": "Un verre, une partie, ou un tuyau", "s_pharma": "Fais-toi soigner au comptoir", "s_market": "De quoi manger à la caisse"}[piece.k] + (". Dans les rayons, attends qu’on regarde ailleurs" if piece.k != "s_bar" else "")]
@@ -159,7 +162,7 @@ func habit() -> void:
 	var t: String = Campagne.C.tenue if Campagne.C.tenue in Campagne.C.tenues else "rue"; if t == "rue" and V.look: j.habiller(V.look, Allure.code()); return
 	var h := Tenues.de({"tenue": t, "masque": "cagoules", "g": 0}, Reseau.moi_i, Reglages.v.get("femme", false), Allure.moi()); j.habiller(h[0], h[1])
 func _sol(x: float, y: float, z: float) -> float:
-	if piece == null: return Ville.sol(x, z)
+	if piece == null: return Aeroport.hauteur(x, z, Aeroport.niv) if x > 2700.0 and Aeroport.dans(x, z) else Ville.sol(x, z)
 	return piece.o.y + ((piece as Prison).sol(x - piece.o.x, z - piece.o.z, y - piece.o.y) if piece is Prison else 0.0)
 func poser(p: Vector3, c: float) -> void: p.y = Ville.sol(p.x, p.z); j.poser(p, c); vie.moi = p; vie.t = 0.0; vie._t = 0.0; ville.autour(p)
 func place_de(k: String) -> Array: var o: Dictionary = ville.lieux[k]; return [o.porte + o.dir * 1.6, atan2(o.dir.x, o.dir.z)]
@@ -191,7 +194,7 @@ func _process(dt: float) -> void:
 	elif passe >= 0: var a := coop.auto_de(passe); if a: _camera(dt, a)
 	armes.pas(dt); portiere.pas(dt)
 	if not fige:
-		fourgon.pas(dt); gangs.pas(dt); nuit.pas(dt); arene.pas(dt); sorties.pas(dt); conso.pas(dt); complice.pas(dt); geole.pas(dt); signaux.pas(dt); secours.pas(dt); if piece == null: bagarre.pas(dt)
+		fourgon.pas(dt); gangs.pas(dt); nuit.pas(dt); arene.pas(dt); sorties.pas(dt); conso.pas(dt); complice.pas(dt); geole.pas(dt); aero.nuit = ville.nuit; aero.pas(dt, ici() if piece == null else Vector3(-9999, 0, 0)); gare.pas(dt); signaux.pas(dt); secours.pas(dt); if piece == null: bagarre.pas(dt)
 	_ambiance(dt); _tg += dt; if _tg > 45.0: _tg = 0.0; garder()
 func _temps(dt: float) -> void:
 	var dh := dt * 24.0 / JOUR * vite; var dp := dt * (0.012 if detenu and detenu.en_cour() else 0.021) * vite
@@ -355,6 +358,7 @@ func _chute(f: float) -> void:
 	var a := auto; var v := a.vit; _descendre(); a.coucher(); a.vit = v * 0.3; j.terre = 2.2; blesser(minf(f * 1.3, 30.0)); sons.jouer("aie"); dire("Tu es tombé de la moto", "bad")
 func _choc(f: float, quoi: Object) -> void:
 	sons.jouer("tole", null, clampf(f * 0.6 - 4, -8, 6)); hud.secousse = minf(1.0, f / 14.0); Empire.stat("choc", auto.kmh() + f * 3.6 if auto else f * 3.6)
+	gare.choc(f)
 	if f > 9.0: V.sante = maxf(12, V.sante - (f - 8.0) * 1.6 * Progression.resiste())
 	if f > 8.0: _casser()
 	if f > 8.0 and auto and auto.est_moto(): _chute(f)
@@ -427,7 +431,7 @@ func actions() -> Array:
 		elif q and q.has("clan"): pass   # on ne braque pas une bande
 		elif q: q.mains = 2.5; if not q.get("vide", false): L.append(_a("passant", "Prendre son portefeuille", 0.1, 0.7, depouiller.bind(q)))
 	else: bagarre.actions(L); gangs.actions(p, L); gangs.au_coup(p, null, L); recit.actions(p, L); complice.actions(p, L)
-	L.append_array(fourgon.actions(p)); sorties.dehors(p, L); geole.actions(p, L); nuit.action_porte(p, L); secours.actions_dehors(p, null, L)
+	L.append_array(fourgon.actions(p)); sorties.dehors(p, L); geole.actions(p, L); aero.actions(p, L); gare.actions(p, L); nuit.action_porte(p, L); secours.actions_dehors(p, null, L)
 	for i in dehors.caisses.size(): var c: Array = dehors.caisses[i]; if c[1].distance_to(p) < 2.2 and not V.vides.has("caisse%d" % i): L.append(_a("caisse", "Charger la caisse : %s" % Empire.DROGUES[c[2]].n.to_lower(), c[1].distance_to(p), 2.2, prendre_caisse.bind(i)))
 	return L
 static func _a(id: String, t: String, d: float, dur: float, f: Callable) -> Dictionary: return {"id": id, "t": t, "d": d, "dur": dur, "f": f}

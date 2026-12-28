@@ -137,3 +137,5 @@ Messages coupés à l'envoi : fin de « Braquages », branche « Business, Auto 
 6. (Fait) **Garages et ateliers automobiles** à acheter : ranger ses voitures, les tuner sur place, bien modélisés.
 7. (Fait) **Intérieurs au choix** à l’achat d’un logement : 5 ou 6 présélections toutes prêtes par logement (choisir en un clic, pas de réglage long), logements de fou quand on est très riche ; tout façonner à sa façon : seul on décide, à plusieurs le gang choisit ensemble.
 8. (Fait, 28 décembre) **Casino plus moderne** : marbre noir, noyer, anneaux et lignes de lumière, verre, moquette bleu nuit, tapis de jeu neufs. **Roulette** : une seule grille sur un tapis uni (l'image couvre toute la table), la roue à côté, l'écran des derniers numéros.
+- (Fait, 28 décembre) **Commissariat, hôpital, caserne** où l'on entre ; ambulances et camions de pompiers en ville ; blessé, on se réveille à l'hôpital.
+- (Fait, 28 décembre) **Aéroport** : la carte du chapitre 2 de Zombieland, remise en service, sur une île reliée par un pont ; voyageurs, avions, GPS ; artistes sous contrat à aller chercher en voiture pour Le Rubis, têtes d'affiche d'un soir.

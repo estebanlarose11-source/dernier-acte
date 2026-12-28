@@ -92,6 +92,7 @@ func _draw() -> void:
 	if carton.t > 0: var a := clampf(minf(carton.t, 5.0 - carton.t) * 2, 0, 1); _tx(Hud.T4, W / 2, H * 0.24, carton.h, 32, Color(Hud.OR, a), 1); _tx(T1, W / 2, H * 0.24 + 66, carton.n, 70, Color(Hud.IVOIRE, a), 1, W * 0.8); _tx(T3, W / 2, H * 0.24 + 104, carton.s, 25, Color(Hud.IVOIRE, a * 0.9), 1, W * 0.8)
 	if pan.t > 0: _panneau(W, H)
 	if jv.gps != null and jv.piece == null: _repere(jv.gps, Guide.dist(jv.guide.reste), Hud.OR); _gps(W)
+	if jv.piece == null: for q in jv.gare.reperes(): if q[1] == "♥" and q[0].distance_to(jv.ici()) < 160: _repere(q[0] + Vector3.UP * 2.3, q[3], q[2])
 	if jv.piece == null: for k in jv.ville.lieux: if CarteVille.ICONES.has(k): var p: Vector3 = jv.ville.lieux[k].porte; if p.distance_to(jv.ici()) < 70: _repere(p + Vector3.UP * 2.6, CarteVille.nom(k), Color(CarteVille.ICONES[k][1]))
 	if jv.piece == null: for k in Empire.POINTS: if jv.point(k).distance_to(jv.ici()) < 70: _repere(jv.point(k) + Vector3.UP * 2.3, Empire.POINTS[k].n, SALE.lightened(0.2))
 	if jv.piece == null:

@@ -176,7 +176,7 @@ func grands_phares(o: bool) -> void:   # une vraie lampe, seulement pour la voit
 func conduire(dt: float) -> void:
 	var f := Vector2(sin(cap), cos(cap)); var r := Vector2(f.y, -f.x); var vf := vit.dot(f); var vl := vit.dot(r); var C: Array = CAT[modele]; var vm := vmax(modele) * (0.55 + 0.45 * etat) * (1.0 + 0.06 * prep) * kv * (1.0 - 0.17 * creves()); var ac := accel(modele) * (0.5 + 0.5 * etat) * (1.0 + 0.08 * prep) * ka
 	pousse = pousse and nmax > 0.0 and nos > 0.0 and gaz > 0.0; nos = maxf(0.0, nos - dt / (1.6 + 1.1 * nmax)) if pousse else minf(1.0, nos + dt / 28.0); if pousse: vm *= 1.10 + 0.04 * nmax; ac *= 1.35 + 0.20 * nmax
-	var mou := 1.0; if not Dehors.dedans(position.x, position.z): var q := Dehors.route(position.x, position.z, 6.0); mou = 1.0 if q else (0.72 if modele in ["duster", "classeg", "evoque"] or haut > 0 else (0.86 if modele == "cross" else 0.5))
+	var mou := 1.0; if not Dehors.dedans(position.x, position.z): var q := Dehors.route(position.x, position.z, 6.0); mou = 1.0 if q or Aeroport.dans(position.x, position.z) else (0.72 if modele in ["duster", "classeg", "evoque"] or haut > 0 else (0.86 if modele == "cross" else 0.5))
 	essence = maxf(0, essence - vit.length() * dt / 45000.0 * (1.0 + gaz)); if etat <= 0.02 or essence <= 0: gaz = 0
 	var a := gaz * ac * (1.0 - pow(clampf(vf / vm, 0, 1), 1.7)) * (0.55 + 0.45 * mou)
 	if frein > 0: a = -frein * 13.0 * kf if vf > 0.6 else (-frein * ac * 0.55 if vf > -7.0 else 0.0)

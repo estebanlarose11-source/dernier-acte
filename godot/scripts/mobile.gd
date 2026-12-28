@@ -62,9 +62,20 @@ func _nadia(v: Node) -> void:
 	if K.is_empty(): _bulle(v, "Mais il te faut un endroit d’abord : l’étage du casino, ou Le Rubis.", true); return
 	for k in K:
 		var plein := Nuits.gens(k).size() >= Nuits.places(k); _t(v, "%s · %d sur %d" % [Nuits.L[k].n, Nuits.gens(k).size(), Nuits.places(k)], 24, Hud.T2, Hud.OR); _t(v, "Ta réputation : %d sur 100%s" % [Nuits.reputation(k), ". Plus de place" if plein else ""], 19, Hud.T3, Color(1, 1, 1, 0.75))
+		if k == "rubis": _vols(v)
 		for q in Nuits.presentees(k):
 			var non: bool = q.id in Nuits.N(k).refus; var c := _carte(v); _t(c, "%s, %d ans  %s" % [q.n, q.age, "★".repeat(q.tal)], 23, Hud.T2, Color.WHITE); _t(c, "%s. Demande une réputation de %d." % [q.mot, Nuits.exige(q)], 18, Hud.T3, Color(1, 1, 1, 0.75))
 			_bouton(c, "A dit non" if non else "Proposer · " + Campagne.eur(Nuits.commission(q)), func(): m.mot = Nuits.proposer(k, q); m.refaire(), not non and not plein)
+
+## les arrivées attendues, et les têtes d'affiche à inviter pour un soir
+func _vols(v: Node) -> void:
+	for w in Vols.L():
+		var c := _carte(v, Color(Hud.OR, 0.16)); _t(c, "%s · vol %s, de %s" % [w.q.n, w.vol, w.de], 22, Hud.T2, Color.WHITE); _t(c, "En route avec quelqu’un du gang" if w.etat == "route" else ("Attend dans le hall du Terminal 2" if Vols.pose(w) else "Se pose à %s, Terminal 2" % Vols.heure_txt(w.h)), 18, Hud.T3, Color(1, 1, 1, 0.75))
+		if w.etat != "route": _bouton(c, "Aller à l’aéroport", func(): m.jv.guide.aller(m.jv.gare.depose(), "Terminal 2"); m.jv.fermer())
+	var s := Vols.vedette(); if s: _t(v, "À l’affiche ce soir : %s" % s.n, 21, Hud.T2, Hud.OR); return
+	if Vols.L().any(Vols.star): return
+	_t(v, "Inviter une tête d’affiche, pour un soir", 21, Hud.T2, Hud.OR)
+	for i in Vols.STARS.size(): var S: Array = Vols.STARS[i]; _bouton(v, "%s, %s · %s" % [S[0], S[1], Campagne.eur(S[2])], func(): m.mot = "« Son avion se pose à %s. Va chercher %s à l’aéroport. »" % [Vols.heure_txt(Vols.L()[-1].h), S[0]] if Vols.inviter(i) else "« Pas assez d’argent pour ce cachet. »"; m.refaire(), true)
 
 func _messages(_v = null) -> Array:
 	var D := Empire.briefing(); var L: Array = D.ce_soir + D.chaud + D.manque; if _v == null: return L

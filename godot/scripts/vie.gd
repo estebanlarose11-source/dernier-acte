@@ -64,6 +64,9 @@ func pas(dt: float) -> void:
 
 # ───── circulation
 func _peupler() -> void:
+	if gare and Aeroport.dans(moi.x, moi.z):
+		for c in circ: c.a.queue_free()
+		circ.clear(); gare.peupler(self); return
 	if not Dehors.dedans(moi.x, moi.z):
 		for c in circ: c.a.queue_free()
 		for q in gens: q.n.queue_free()
@@ -131,14 +134,14 @@ func _garer() -> void:
 		var q: Array = _parc[i]; if q.size() < 5: continue
 		if not _sv.has(i): _sv.append(i)
 		if garees.has(i) or parties.has(i) or dist(Vector3(q[0], 0, q[1])) > 125.0: continue
-		var a := Auto.new(q[4]); add_child(a); a.poser(Vector3(q[0], 0.15, q[1]), q[2]); garees[i] = a
+		var a := Auto.new(q[4]); add_child(a); a.poser(Vector3(q[0], 0.15 if q[0] < 2700 else Ville.sol(q[0], q[1]) + 0.02, q[1]), q[2]); garees[i] = a
 	if garees.size() >= mx: return
 	var n := 0
 	for i in _parc.size():
 		var q: Array = _parc[i]; if absi(q[3].x - cx) > 1 or absi(q[3].y - cz) > 1 or garees.has(i) or parties.has(i): continue
-		var h := hash("%d-%d" % [i, v.jour]); if q.size() > 4 or h % 100 > 38 or dist(Vector3(q[0], 0, q[1])) > 105: continue
+		var h := hash("%d-%d" % [i, v.jour]); if q.size() > 4 or h % 100 > (38 if q[0] < 2700 else 72) or dist(Vector3(q[0], 0, q[1])) > 105: continue
 		if dist(Vector3(q[0], 0, q[1])) < 22 and t > 3.0 and n == 0 and garees.size() > 4: continue   # pas sous les yeux du joueur
-		var r := RandomNumberGenerator.new(); r.seed = h; var a := Auto.new(Auto.au_hasard(Ville.ilot(q[0], q[1]) in ["V", "T"], r), Color(Auto.TEINTES[r.randi() % Auto.TEINTES.size()])); add_child(a); a.poser(Vector3(q[0], 0.02, q[1]), q[2]); garees[i] = a; n += 1
+		var r := RandomNumberGenerator.new(); r.seed = h; var a := Auto.new(Auto.au_hasard(Ville.ilot(q[0], q[1]) in ["V", "T"], r), Color(Auto.TEINTES[r.randi() % Auto.TEINTES.size()])); add_child(a); a.poser(Vector3(q[0], 0.02 if q[0] < 2700 else Ville.sol(q[0], q[1]) + 0.02, q[1]), q[2]); garees[i] = a; n += 1
 		if n >= (3 if t > 3.0 else 40) or garees.size() >= mx: return
 const PILOTES := ["Male_Adult_05", "Male_Adult_08", "Male_Adult_11", "Female_Adult_13"]
 func autos() -> Array: return garees.values().filter(func(a): return is_instance_valid(a)) + circ.map(func(c): return c.a)
@@ -172,6 +175,7 @@ func _ronde() -> void:
 	var q: Dictionary = gens[-1]; var p: Vector3 = q.n.position; _ranger(q)
 	for i in 2:
 		var n := Perso.new(["Police_Male_02", "Police_Female_01"][i]); n.equiper(null); add_child(n); n.position = p + Vector3(0.45 - i * 0.9, 0, 0.45 - i * 0.9); var r := q.duplicate(); r.n = n; r.v = 1.25; r.dec = 0.45 - i * 0.9; r.ronde = true; r.erase("pose"); r.mains = 0.0; r.id = neuf(); gens.append(r)
+var gare: Aerogare                     # les voyageurs de l’aéroport
 var gangs: Gangs                       # les bandes rivales
 var sorties: Sorties                   # ceux du port et du terrain de basket
 var controle := {}                     # {q, t} : un agent te demande de t'arrêter
@@ -191,6 +195,8 @@ func _surveiller(q: Dictionary, dt: float) -> bool:   # vrai : il s'occupe du jo
 func _ranger(q: Dictionary) -> void:
 	if q.has("ronde") or q.has("poste") or q.has("clan"): gens.erase(q); q.n.queue_free(); return
 	gens.erase(q); var bu = q.n.get_node_or_null("bulle"); if bu: bu.visible = false
+	var va = q.n.get_node_or_null("valise"); if va: va.queue_free()
+	if q.has("agent"): q.n.queue_free(); return
 	q.n.chute = 0.0; q.n.visible = false; _pool.append(q.n)
 func _marcher(q: Dictionary, dt: float) -> void:
 	var n: Perso = q.n; var e := dist(n.position); if e > 105: _ranger(q); return
@@ -203,12 +209,13 @@ func _marcher(q: Dictionary, dt: float) -> void:
 	if q.terre <= 0 and q.get("mains", 0.0) <= 0 and bagarre and bagarre.vivre(q, dt): return
 	if q.has("poste") and q.terre <= 0 and q.get("mains", 0.0) <= 0 and sorties and sorties.poste(q, dt): return
 	if q.get("mains", 0.0) > 0:   # braqué : il ne bouge plus, les mains en l'air
-		q.mains -= dt; var ve := atan2(moi.x - p.x, moi.z - p.z); q.yaw = lerp_angle(q.yaw, ve, 1 - exp(-dt * 8)); n.vivre({"x": p.x, "y": Ville.sol(p.x, p.z), "z": p.z, "yaw": q.yaw, "an": "panic", "mv": 0.0}, dt, false); if q.mains <= 0: q.fuit = 14.0
+		q.mains -= dt; var ve := atan2(moi.x - p.x, moi.z - p.z); q.yaw = lerp_angle(q.yaw, ve, 1 - exp(-dt * 8)); n.vivre({"x": p.x, "y": Aerogare.y(q, p), "z": p.z, "yaw": q.yaw, "an": "panic", "mv": 0.0}, dt, false); if q.mains <= 0: q.fuit = 14.0
 		return
 	if q.terre > 0:
 		q.terre -= dt; if q.terre <= 0: q.erase("sonne")
-		n.vivre({"x": p.x, "y": Ville.sol(p.x, p.z), "z": p.z, "yaw": q.yaw, "an": "lie", "mv": 0.0}, dt, false); if q.terre <= 0: q.fuit = 12.0
+		n.vivre({"x": p.x, "y": Aerogare.y(q, p), "z": p.z, "yaw": q.yaw, "an": "lie", "mv": 0.0}, dt, false); if q.terre <= 0: q.fuit = 12.0
 		return
+	if q.has("aero"): gare.vivre(q, dt); return
 	var but := _coin(q.b, q.k) + Vector3(q.dec, 0, q.dec); var vm: float = q.v
 	if q.fuit > 0: q.fuit -= dt; vm = 4.4
 	var d := Vector3(but.x - p.x, 0, but.z - p.z); if d.length() < 0.7: q.k = (q.k + q.s + 4) % 4; return
