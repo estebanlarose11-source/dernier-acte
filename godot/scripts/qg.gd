@@ -28,7 +28,7 @@ func _ready() -> void:
 	_b(Vector3(6.4, 0.03, 0.03), Vector3(-5.7, 2.66, 11.90), _m(Color(0.62, 0.30, 1.0), 0.5, 0, 5.0)); _lum(Vector3(-6.0, 2.4, 10.6), Color(0.66, 0.36, 1.0), 1.3, 4.6); _lum(Vector3(-3.1, 2.0, 10.2), Color(1.0, 0.72, 0.42), 0.9, 2.6)
 	for q2 in [["CULTURE", Vector3(-12.3, 2.62, 1.0 - 0.06), PI, Color(1.0, 0.62, 0.90)], ["LABO", Vector3(-12.3, 2.62, -1.0 + 0.06), 0.0, Color(0.72, 0.90, 1.0)], ["CHAMBRE FORTE", Vector3(2.4, 2.66, 5.82), PI, Color(0.95, 0.80, 0.52)], ["PRIVÉ", Vector3(-6.6, 2.72, 5.82), PI, Color(0.80, 0.60, 1.0)]]:
 		var l := Label3D.new(); l.text = q2[0]; l.font = Hud.T2; l.font_size = 72; l.pixel_size = 0.0026; l.position = q2[1]; l.rotation.y = q2[2]; l.modulate = q2[3] * 1.4; l.outline_size = 0; add_child(l)
-	_labo(); montrer()
+	_labo(); montrer(); for pl in Plateau.AU_QG: Plateau.servir(self, pl[0], pl[1], pl[2], 2)
 ## le matériel qui ne bouge pas : verrerie, presses, bidons, balances
 func _labo() -> void:
 	Materiel.poser(self, "labo_kit", Vector3(-18.1, 0.915, -3.30), 0.0); Materiel.poser(self, "labo_kit", Vector3(-10.3, 0.915, -3.32), PI, 0.72)

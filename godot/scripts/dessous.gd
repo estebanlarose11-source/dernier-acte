@@ -59,11 +59,12 @@ func _dortoir(n: int) -> void:   # x de -12 à -2, z de 0 à 9
 	var li: int = Domaine.S.dortoir.lits[n]; var C := [Color(0.40, 0.46, 0.36), Color(0.26, 0.36, 0.50), Color(0.52, 0.20, 0.18)]
 	if n == 0:
 		for i in 5: pose("wooden_crate_01", Vector3(-11.3 + (i % 3) * 0.75, 0.62 * (i / 3), 8.3), 0.1 * i, 1.0, i < 3)
-		pose("cardboard_box_01", Vector3(-9.0, 0, 1.0), 0.6); pose("barrel_03", Vector3(-11.3, 0, 0.8), 0.3); pose("ladder_sectioned_01", Vector3(-7.0, 0, 0.5), 0.0); b(Vector3(-5.5, 0.10, 6.2), Vector3(1.3, 0.2, 1.9), mat("", Color(0.55, 0.52, 0.46), 1, 1.0), true, 0.3); pts.canape = Vector3(-5.5, 0, 5.0); lampe(Vector3(-7, 2.8, 4.5), Color(1.0, 0.82, 0.6), 1.3, 7.0); return
+		pose("cardboard_box_01", Vector3(-9.0, 0, 1.0), 0.6); pose("barrel_03", Vector3(-11.3, 0, 0.8), 0.3); pose("ladder_sectioned_01", Vector3(-7.0, 0, 0.5), 0.0); pose("wooden_crate_01", Vector3(-6.6, 0, 6.2), PI / 2); Plateau.servir(self, "herbe", Vector3(-6.6, 0.352, 6.2), PI / 2); b(Vector3(-5.5, 0.10, 6.2), Vector3(1.3, 0.2, 1.9), mat("", Color(0.55, 0.52, 0.46), 1, 1.0), true, 0.3); pts.canape = Vector3(-5.5, 0, 5.0); lampe(Vector3(-7, 2.8, 4.5), Color(1.0, 0.82, 0.6), 1.3, 7.0); return
 	if n == 1: for i in 4: _lit_(Vector3(-11.2 + i * 1.75, 0, 1.25), 0.0, 1, C[0])
 	else: for i in li / 2: _lit_(Vector3(-11.35 + i * 1.32, 0, 1.18), 0.0, n, C[n - 1])
 	var sol := Vector3(-8.4, 0, 6.0); b(sol + Vector3(0, 0.012, 0), Vector3(4.4, 0.02, 3.2), mat("tapis", [Color(0.70, 0.66, 0.60), Color(0.60, 0.62, 0.70), Color(0.78, 0.34, 0.28)][n - 1], 0.4, 1.0))
 	if n < 3: pose("WoodenTable_01", sol, 0.0); for q in [[-0.7, 0.9, PI], [0.7, 0.9, PI], [-0.6, -0.9, 0.0], [0.7, -0.9, 0.0]]: pose("dining_chair_02", sol + Vector3(q[0], 0, q[1]), q[2])
+	if n < 3: for q in [["herbe", -0.55, 0.12], ["cocaine", 0.62, 0.05]]: Plateau.servir(self, q[0], sol + Vector3(q[1], Maison.mesh("WoodenTable_01").get_aabb().end.y, q[2]))
 	if n < 3: for i in 3: poser("lieux", "bouteille", sol + Vector3(-0.4 + i * 0.35, 0.78, 0.1 * (i % 2)), i, 1.0); poser("lieux", "gobelet", sol + Vector3(-0.2 + i * 0.3, 0.78, -0.2), i)
 	if n == 3:   # le billard, le jukebox, le flipper
 		var bi := poser("commerces", "billard", sol, 0.0); var a := bi.mesh.get_aabb(); mur(sol + Vector3(0, a.size.y / 2, 0), Vector3(a.size.x, a.size.y, a.size.z) * 0.96); for s in [-0.6, 0.6]: b(sol + Vector3(s, 2.0, 0), Vector3(0.5, 0.05, 0.3), lum(Color(1.0, 0.86, 0.62), 4.0)); cyl(sol + Vector3(s, 2.75, 0), 0.01, 1.5, _noir())
@@ -132,7 +133,8 @@ func _bureau(n: int) -> void:
 	pts.bureau = c + Vector3(0, 0, 1.5)
 	if n >= 2:
 		for x in [-5.4, -4.5, 4.5, 5.4]: pose("biblio", Vector3(x, 0, z0 + 0.25), 0.0)
-		pose("Sofa_01" if n == 3 else "sofa_03", Vector3(-6.2, 0, -16.6), PI / 2); pose("CoffeeTable_01", Vector3(-4.9, 0, -16.6), PI / 2); pose("chinese_cabinet" if n == 3 else "modern_wooden_cabinet", Vector3(6.5, 0, -17.2), -PI / 2); poser("commerces", "whisky", Vector3(6.4, Maison.mesh("chinese_cabinet" if n == 3 else "modern_wooden_cabinet").get_aabb().end.y, -17.0), -1.2)
+		pose("Sofa_01" if n == 3 else "sofa_03", Vector3(-6.2, 0, -16.6), PI / 2); pose("CoffeeTable_01", Vector3(-4.9, 0, -16.6), PI / 2); for q in [["cocaine", 0.12], ["ecstasy", -0.36]]: Plateau.servir(self, q[0], Vector3(-4.9, Maison.mesh("CoffeeTable_01").get_aabb().end.y, -16.6 + q[1]), PI / 2)
+		pose("chinese_cabinet" if n == 3 else "modern_wooden_cabinet", Vector3(6.5, 0, -17.2), -PI / 2); poser("commerces", "whisky", Vector3(6.4, Maison.mesh("chinese_cabinet" if n == 3 else "modern_wooden_cabinet").get_aabb().end.y, -17.0), -1.2)
 		b(Vector3(0, 2.35, z0 + 0.09), Vector3(2.3, 1.7, 0.06), _or()); b(Vector3(0, 2.35, z0 + 0.12), Vector3(2.1, 1.5, 0.05), mat("", Blason.coul(), 1, 0.8)); var lo := Sprite3D.new(); lo.texture = HudVille.icone(Blason.B().logo); lo.pixel_size = 1.0 / 96.0; lo.modulate = Color(0.96, 0.88, 0.66); lo.shaded = true; lo.position = Vector3(0, 2.36, z0 + 0.16); add_child(lo)
 		b(Vector3(0, 3.32, z0 + 0.2), Vector3(1.0, 0.04, 0.10), _or()); lampe(Vector3(0, 3.1, z0 + 0.7), Color(1.0, 0.82, 0.55), 1.4, 3.0); pose("vintage_grandfather_clock_01", Vector3(6.6, 0, -14.6), -PI / 2)
 	if n == 3:

@@ -105,10 +105,11 @@ func _salon() -> void:
 	if deco == 0:
 		pose("sofa_02", S, -PI / 2); pose("wooden_crate_01", S + Vector3(-1.1, 0, 0), 0.2); pose("wooden_crate_01", Vector3(x + 0.45, 0, z), PI / 2); pose("Television_01", Vector3(x + 0.42, 0.35, z), PI / 2, 1, false)
 		for q in [[0.5, -1.5, 0.3], [0.9, -1.35, 1.1], [0.55, -1.4, 0.8]]: pose("cardboard_box_01", Vector3(x + q[0], 0.34 if q[2] == 0.8 else 0.0, z + 1.5 - q[1] * 0.25), q[2], 1, false)
-		pts.assise = 0.42; return
+		pts.assise = 0.42; _offrir("herbe", "wooden_crate_01", S + Vector3(-1.1, 0, 0), 0.2); return
 	var gr := W > 9; b(Vector3(S.x - 1.0, 0.012, z), Vector3(3.4 if gr else 2.4, 0.02, 3.4 if gr else 2.4), _tapis()); pts.assise = 0.44
 	if S_.has("fond"): Ecrin.fond(self, S_.fond, x + 0.06, z, 3.6 if gr else 2.9)
 	_canape(S, 2.8 if gr else 2.0); pose("modern_coffee_table_01" if deco == 2 else "CoffeeTable_01", S + Vector3(-1.35, 0, 0), 0.0 if deco == 2 else PI / 2)
+	var tb := "modern_coffee_table_01" if deco == 2 else "CoffeeTable_01"; for q in [["cocaine", 0.11], ["herbe", -0.36]]: _offrir(q[0], tb, S + Vector3(-1.35 + (0.0 if q[1] > 0 else 0.05), 0, q[1]), PI / 2)
 	if S_.has("mur"): Ecrin.meuble_tele(self, Vector3(x, 0, z), 2.6 if gr else 1.9)
 	else: pose("modern_wooden_cabinet", Vector3(x + 0.38, 0, z), PI / 2)
 	_tele(Vector3(x + (0.12 if not S_.has("fond") else 0.20), 1.45, z), 1.5 if gr else 1.1)
@@ -122,6 +123,8 @@ func _salon() -> void:
 	for i in (3 if gr else 1): var pc := Vector3(W / 2 - 0.09, 1.7, -L / 2 + 1.6 + i * 1.5); if role == "logement": pose(_cadre(), pc, -PI / 2, 1.9 if i == 1 else 1.4, false)
 	if k == "b_bourg":
 		var ma := mat("marbre", Color(0.90, 0.88, 0.84), 0.6, 0.2); var cz := z + 5.4; var cx := x + 0.22; if cz < L / 2 - 5.2: b(Vector3(cx, 0.55, cz), Vector3(0.36, 1.1, 1.5), ma, true); b(Vector3(cx, 1.13, cz), Vector3(0.46, 0.07, 1.7), ma); b(Vector3(cx + 0.17, 0.42, cz), Vector3(0.04, 0.72, 0.85), _noir()); pose("ornate_mirror_01", Vector3(x + 0.09, 1.85, cz), PI / 2, 1.7, false)
+## ce qui traîne chez nous, à consommer sur place (pas pendant une visite)
+func _offrir(q: String, meuble: String, p: Vector3, r: float) -> void: if not visite and role != "agence": Plateau.servir(self, q, p + Vector3(0, Maison.mesh(meuble).get_aabb().end.y, 0), r)
 func _socle(p: Vector3) -> Vector3: b(p + Vector3(0, 0.5, 0), Vector3(0.36, 1.0, 0.36), mat("marbre", Color(0.90, 0.88, 0.85), 0.6, 0.2), true); return p + Vector3(0, 1.0, 0)
 func _canape(p: Vector3, l: float) -> void:   # tourné vers l'ouest, vers la télé
 	var t := _m("cuir")
@@ -182,8 +185,9 @@ func _grande_table() -> void:
 		b(p + Vector3(0.10, 0.93, 0.15), Vector3(0.46, 0.04, 0.60), mat("", Color(0.90, 0.91, 0.92), 1, 0.4)); for i in 9: b(p + Vector3(0.24 - 0.13 * (i % 3), 0.935, 0.75 + 0.11 * floorf(i / 3.0)), Vector3(0.10, 0.05, 0.08), mat("", [Color(0.88, 0.88, 0.86), Color(0.40, 0.55, 0.30), Color(0.80, 0.50, 0.62)][i % 3], 1, 0.35))
 		for s in [-0.6, 0.6]: var a := p + Vector3(0, 1.95, s); b(a, Vector3(0.24, 0.05, 1.0), _noir()); b(a - Vector3(0, 0.03, 0), Vector3(0.16, 0.012, 0.92), lum(Color(0.92, 0.97, 1.0), 5.0)); cyl(a + Vector3(0, (H - 1.95) / 2, 0), 0.008, H - 1.95, _noir()); lampe(a - Vector3(0, 0.3, 0), Color(0.92, 0.97, 1.0), 1.6, 3.6)
 		return
-	if deco == 0: pose("WoodenTable_01", p, PI / 2) if W < 9 else pose("WoodenTable_03", p, PI / 2, 1.2); pose("dining_chair_02", p + Vector3(-0.75, 0, 0.1), PI / 2 + 0.3, 1, false); return
-	var gr := W > 9; if gr and S.has("mur"): Ecrin.table(self, p)
+	if deco == 0: pose("WoodenTable_01", p, PI / 2) if W < 9 else pose("WoodenTable_03", p, PI / 2, 1.2); pose("dining_chair_02", p + Vector3(-0.75, 0, 0.1), PI / 2 + 0.3, 1, false); _offrir("cocaine", "WoodenTable_01" if W < 9 else "WoodenTable_03", p + Vector3(0.05, 0, -0.35), PI / 2); _offrir("ecstasy", "WoodenTable_01" if W < 9 else "WoodenTable_03", p + Vector3(0.05, 0, 0.35), 0.0); return
+	var gr := W > 9; if not visite: Plateau.servir(self, "ecstasy", p + Vector3(0.1, 0.76 if not gr else Maison.mesh("dining_table").get_aabb().end.y * 1.15, 0.42), 0.4)
+	if gr and S.has("mur"): Ecrin.table(self, p)
 	elif gr: pose("dining_table", p, PI / 2, 1.15)
 	else: b(p + Vector3(0, 0.74, 0), Vector3(0.80, 0.04, 1.2), _m("bois"), false); cyl(p + Vector3(0, 0.37, 0), 0.05, 0.72, _noir()); cyl(p + Vector3(0, 0.02, 0), 0.30, 0.03, _noir()); mur(p + Vector3(0, 0.4, 0), Vector3(0.7, 0.8, 1.1))
 	for s in ([-0.75, 0.0, 0.75] if gr else [0.0]): for q in [-1.0, 1.0]: pose("dining_chair_02", p + Vector3(q * (1.05 if gr else 0.70), 0, s), -q * PI / 2, 1, false)

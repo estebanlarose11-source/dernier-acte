@@ -32,6 +32,7 @@ func actions() -> Array:
 	_a("canape", P.canape, "Dormir jusqu’à %s" % Empire.prochain()[1], 0.12, 1.6)
 	_a("ville", [7.0, 0, 5.2], "Sortir en ville", 0.5, 1.7)
 	_a("reserve", P.reserve, "La réserve : %d doses" % int(Empire.total(Empire.V().drogue)), 0.12, 1.5)
+	for i in Plateau.AU_QG.size(): var q: Array = Plateau.AU_QG[i]; _a("conso_%d" % i, [q[1].x, 0, q[1].z], Plateau.MOTS[q[0]], 0.5, 1.35)
 	_atelier(P); if Nuits.a_moi("rubis") or Nuits.a_moi("hotel"): _a("rdv", P.nadia, "Prendre rendez-vous avec Nadia", 0.12, 2.2)
 	var m := Campagne.manque() if Reseau.role != "invite" else "C’est l’hôte qui donne le départ"; _a("sortie", P.sortie, "Partir%s : " % (" à %d" % Reseau.nb() if Reseau.nb() > 1 else "") + Campagne.LIEUX[C.cible].n if m == "" else m, 0.9 if m == "" else 0.3, 2.3)
 	_r.sort_custom(func(a, b): return a.d < b.d); return _r

@@ -42,6 +42,7 @@ func _hotel() -> void:
 	b(Vector3(-8.35, 0.55, 5.6), Vector3(0.9, 1.1, 0.9), mat("", Color(0.16, 0.18, 0.20), 1, 0.35, 0.7), true); cyl(Vector3(-7.88, 0.62, 5.6), 0.12, 0.05, or_, Basis(Vector3.FORWARD, PI / 2)); b(Vector3(-7.89, 0.62, 5.86), Vector3(0.03, 0.22, 0.05), or_)
 	# le salon : canapés, table basse, petit bar
 	_canape(Vector3(4.6, 0, 3.5), 0.0, 2.8, cuir); _canape(Vector3(W / 2 - 0.75, 0, 6.2), -PI / 2, 2.8, cuir); _canape(Vector3(-4.6, 0, 3.5), 0.0, 2.4, cuir); for q in [Vector3(4.6, 0, 5.4), Vector3(-4.6, 0, 5.1)]: _table(q, 0.55, 0.42, or_); cyl(q + Vector3(0, 0.44, 0), 0.54, 0.03, mn); cyl(q + Vector3(0.1, 0.53, 0), 0.05, 0.14, lum(Color(1.0, 0.62, 0.30), 3.0))
+	if Nuits.a_moi("hotel"): for q in [["cocaine", 4.35, 5.4], ["ecstasy", -4.75, 5.1]]: Plateau.servir(self, q[0], Vector3(q[1], 0.476, q[2]))
 	b(Vector3(5.4, 0.55, 13.1), Vector3(4.4, 1.1, 0.6), mn, true); b(Vector3(5.4, 1.12, 13.1), Vector3(4.5, 0.05, 0.74), or_); b(Vector3(5.4, 0.98, 12.78), Vector3(4.3, 0.04, 0.02), chaud); for y in 2: b(Vector3(5.4, 1.65 + y * 0.55, L / 2 - 0.26), Vector3(4.2, 0.03, 0.26), or_); b(Vector3(5.4, 1.63 + y * 0.55, L / 2 - 0.14), Vector3(4.2, 0.02, 0.02), chaud); for i in 17: var ha := 0.24 + 0.05 * ((i * 5 + y) % 3); cyl(Vector3(3.45 + i * 0.245, 1.67 + y * 0.55 + ha / 2, L / 2 - 0.26), 0.036, ha, mat("", [Color(0.55, 0.22, 0.05), Color(0.10, 0.42, 0.22), Color(0.85, 0.82, 0.72), Color(0.16, 0.24, 0.62)][(i * 3 + y) % 4], 1, 0.08))
 	for i in 3: var z := 4.1 + i * 1.3; cyl(Vector3(z, 0.72, 12.3), 0.18, 0.08, cuir); cyl(Vector3(z, 0.36, 12.3), 0.03, 0.70, or_); cyl(Vector3(z, 0.02, 12.3), 0.19, 0.03, or_)
 	for z in [5.0, 10.0]: _anneau(Vector3(0, H - 0.30, z), 1.0 if z < 6 else 0.75, 0.022, lum(Color(1.0, 0.86, 0.66), 4.0))
@@ -137,6 +138,7 @@ func _rubis() -> void:
 	if Nuits.en_plus(1): b(Vector3(-7.0, 0.5, -6.4), Vector3(2.6, 1.0, 0.8), capn, true); b(Vector3(-7.0, 1.02, -6.4), Vector3(2.7, 0.05, 0.86), mn); _platines(Vector3(-7.0, 1.05, -6.4))
 	if Nuits.en_plus(3): for q in [Vector3(-8.9, 0, -3.0), Vector3(-8.9, 0, 8.6), Vector3(8.9, 0, -7.4), Vector3(3.4, 0, 12.9), Vector3(-3.4, 0, 12.9)]: cyl(q + Vector3(0, 0.15, 0), 0.30, 0.3, laque); cyl(q + Vector3(0, H - 0.15, 0), 0.30, 0.3, laque); _tube(q + Vector3(0, 0.3, 0), 0.20, H - 0.6, lum(C[0].lerp(C[1], 0.4), 0.55)); for i in 40: var a := i * 2.4; b(q + Vector3(cos(a) * 0.2, 0.4 + i * 0.105, sin(a) * 0.2), Vector3.ONE * (0.03 + 0.02 * (i % 3)), bl)
 	_salons(capi, noyer, ch, velours, tap)
+	if Nuits.a_moi("rubis"): for q in [["cocaine", 6.15, 10.95], ["herbe", 6.65, 11.05]]: Plateau.servir(self, q[0], Vector3(q[1], 0.866, q[2]), PI)   # chez nous : sur le bureau du fond
 	for n in semis: Materiel.semer(self, n, semis[n], 1)
 	sonde(Vector3(0, 2.4, 0), Vector3(W, H, L), env.ambient_light_color, 0.5)
 ## la place d'un client à une table : fauteuil et sens (il regarde la scène)

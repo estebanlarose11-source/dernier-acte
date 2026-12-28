@@ -81,7 +81,7 @@ func _ready() -> void:
 	else: await _essai()
 	get_tree().quit(1 if rate else 0)
 func _essai() -> void:
-	for q in [["guide", _guide_touches], ["rue", _marche], ["secours", _essai_secours], ["aeroport", _essai_aeroport], ["montagne", _essai_montagne], ["montees", _essai_montees], ["golf", _essai_golf], ["casse", _essai_casse], ["ciel", _essai_ciel], ["engins", _essai_engins], ["roue", _essai_roue], ["habits", _essai_habits], ["montres", _essai_montres], ["armurerie", _essai_armurerie], ["triche", _essai_triche], ["chocs", _essai_chocs], ["rencontres", _essai_rencontres], ["carte", _essai_carte], ["perso", _essai_perso], ["conso", _essai_conso], ["usine", _essai_usine], ["quartiers", _essai_quartiers], ["histoire", _essai_histoire], ["police", _police], ["prison", _prison], ["taule", _taule], ["combat", _combat], ["vols", _vols], ["debut", _debut], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["interieurs", _essai_interieurs], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans], ["motos", _motos], ["garages", _garages], ["casino", _essai_casino], ["nuits", _essai_nuits], ["fosse", _essai_fosse], ["dessous", _dessous]]:
+	for q in [["guide", _guide_touches], ["rue", _marche], ["secours", _essai_secours], ["aeroport", _essai_aeroport], ["montagne", _essai_montagne], ["montees", _essai_montees], ["golf", _essai_golf], ["casse", _essai_casse], ["ciel", _essai_ciel], ["engins", _essai_engins], ["roue", _essai_roue], ["habits", _essai_habits], ["montres", _essai_montres], ["armurerie", _essai_armurerie], ["triche", _essai_triche], ["chocs", _essai_chocs], ["rencontres", _essai_rencontres], ["carte", _essai_carte], ["perso", _essai_perso], ["conso", _essai_conso], ["plateaux", _essai_plateaux], ["usine", _essai_usine], ["quartiers", _essai_quartiers], ["histoire", _essai_histoire], ["police", _police], ["prison", _prison], ["taule", _taule], ["combat", _combat], ["vols", _vols], ["debut", _debut], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["interieurs", _essai_interieurs], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans], ["motos", _motos], ["garages", _garages], ["casino", _essai_casino], ["nuits", _essai_nuits], ["fosse", _essai_fosse], ["dessous", _dessous]]:
 		if part in ["", q[0]]: seed(5); await neuf({"ou": "planque", "V": {"heure": 15.0}}); await q[1].call()
 	print("BILAN ville : %d bons, %d ratés" % [bon, rate])
 ## l'engin garé le plus à l'écart de sa sorte
@@ -1256,6 +1256,23 @@ func _essai_conso() -> void:
 	await pr.call("ecstasy"); await att(1.5); v(o.filtre.r.visible and o.filtre.v.rose > 0.4, "l'écran devient rosé"); await pr.call("cartouche"); v(Conso.a("tabac"), "une cigarette"); await pr.call("whisky"); v(jv.sorties.ivre >= 1.0, "un verre"); var s: float = jv.V.sante; await pr.call("medicament"); v(jv.V.sante > s, "un médicament soigne")
 	Conso.oublier(); jv.V.sante = 100.0; for i in 3: await pr.call("cocaine")
 	v(Conso.mal > 0 and jv.j.terre > 0, "trop d'un coup : malaise"); v(jv.V.sante >= 1.0, "mais je ne meurs pas"); Conso.oublier(); await att(6.0); v(jv.j.terre <= 0 and jv.j.an == "", "je me relève"); jv.ouvrir("poche"); await att(0.1); v(jv.menu.id == "poche", "la page « Sur toi » s'ouvre"); jv.fermer()
+## ce qui traîne chez nous : on se sert sur la table
+func _essai_plateaux() -> void:
+	var V: Dictionary = jv.V; V.sac = {}; V.sante = 100.0; Conso.oublier(); Immo.B("b_studio").a_moi = true; Immo.B("b_studio").role = "logement"
+	for ou in ["b_studio", "b_loft", "dessous"]:
+		if ou == "dessous": for z in ["dortoir", "bureau"]: Empire.V().domaine[z] = 2
+		if ou == "dessous": jv.antre.descendre()
+		else: Immo.B(ou).a_moi = true; Immo.B(ou).role = "logement"; Immo.B(ou).travaux = 1; jv.foyer.entrer(ou)
+		await att(2.0); var N := get_tree().get_nodes_in_group("plateau").filter(func(n): return jv.piece.is_ancestor_of(n)); v(N.size() >= 2, "%s : %d plateaux" % [ou, N.size()])
+		for n: Plateau in N:
+			Conso.oublier(); V.sante = 100.0; var d := n.global_position; var ok := false
+			for a in 12:
+				var q := Vector3(d.x + cos(a * TAU / 12) * 1.0, jv.piece.o.y, d.z + sin(a * TAU / 12) * 1.0); jv.j.poser(q, atan2(d.x - q.x, d.z - q.z)); await att(0.25)
+				if jv.actions().any(func(x): return x.id == "prise" and x.t == Plateau.MOTS[n.k]): ok = true; break
+			var r := n.reste(); v(ok, "%s : %s à portée" % [ou, n.k]); if not ok: continue
+			jv.conso.servir(n); await att(Conso.P[n.k][2] + 0.4); v(Conso.a(n.k) and n.reste() == r - 1 and V.sante < 100.0, "%s : %s consommé (reste %d)" % [ou, n.k, n.reste()])
+		jv.sortir(); await att(1.6)
+	Conso.oublier(); v("nuage" not in Conso.sur_place("ecstasy") and Conso.a("ecstasy"), "au QG aussi"); Conso.oublier()
 ## l'usine et le coin de travail du studio, du premier pot jusqu'aux employés qui trahissent
 func _essai_usine() -> void:
 	var V: Dictionary = jv.V; var C: Dictionary = Campagne.C; var k := "b_studio"; Immo.B(k).a_moi = true; Immo.B(k).role = "logement"; C.argent = 3000.0; V.sac = {}; var o := jv.ouvrage; jv.foyer.entrer(k); await att(2.0); var S: Logis = jv.piece as Logis; v(S != null, "chez moi : " + k)

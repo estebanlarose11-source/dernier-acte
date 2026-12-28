@@ -450,6 +450,9 @@ func _fouille() -> void:
 
 # ───── ce qu'on peut faire ici
 func actions() -> Array:
+	var L := _gestes(); if piece: conso.sur_table(L)
+	return L
+func _gestes() -> Array:
 	var L := []; var p = j.position
 	if auto:
 		if auto.vit.length() < 3.0:

@@ -117,8 +117,14 @@ func rentrer(res: Dictionary) -> void: var b := Campagne.encaisser(res); b.defis
 
 # ───── les postes de la planque : la caméra se pose devant, le menu s'ouvre à droite
 const VUES := {"affaires": [0.00, 2.00, -0.90, 0.00, 0.00], "blanchir": [0.00, 2.00, -0.90, 0.00, 0.00], "rue": [0.00, 2.00, -0.90, 0.00, 0.00], "atelier": [-12.20, 1.70, 1.90, 115.00, -6.00], "rdv": [-5.90, 1.60, 10.20, -90.00, -3.00], "reserve": [-17.20, 1.60, -0.50, 90.00, -4.00], "briefing": [0.00, 2.00, -0.90, 0.00, 0.00], "debrief": [0.00, 2.00, -0.90, 0.00, 0.00], "canape": [-5.20, 1.55, 8.90, 78.00, -14.00], "plan": [1.40, 1.78, -1.70, -90.00, 0.00], "equipe": [4.05, 1.78, -2.95, 0.00, 0.00], "pixel": [-5.75, 1.62, -3.85, 90.00, -6.00], "telephone": [-1.05, 1.42, 3.75, 180.00, -12.00], "argent": [0.75, 1.45, 9.35, 180.00, -5.00], "bijoux": [2.70, 1.45, 9.35, 180.00, -5.00], "etabli": [9.90, 1.62, -0.55, -90.00, -9.00], "armes": [12.00, 1.72, -2.75, 0.00, 0.00], "voiture": [10.90, 1.45, 4.60, 8.00, -7.00], "penderie": [-5.00, 1.62, 3.35, 180.00, -6.00], "bilan": [4.60, 1.80, 2.60, 62.00, -5.00]}
+## ce qui traîne sur les tables du QG (plateau.gd)
+func _consommer(i: int) -> void:
+	var q: Array = Plateau.AU_QG[i]; var N: Array = get_tree().get_nodes_in_group("plateau").filter(func(n): return n.k == q[0] and n.position.is_equal_approx(q[1])); if N and N[0].reste() == 0: s.info("Il n’y en a plus, reviens plus tard", "aide"); return
+	if N: N[0].prendre()
+	sons.jouer("sac" if q[0] == "cocaine" else "zip"); s.info(Conso.sur_place(q[0]), "ok")
 func bureau(k: String, x = null) -> void:
 	if ":" in k: x = k.get_slice(":", 1); k = k.get_slice(":", 0)
+	if k.begins_with("conso_"): _consommer(int(k.get_slice("_", 1))); return
 	if k == "ville": voyage.emit("ville", "ville", {"ou": "planque"}); return
 	if k == "sortie" or k == "plan" and Reseau.role == "invite": partir(); return
 	if ouvre == "": vise0 = j.cam.global_transform; camT.global_transform = vise0; camT.fov = j.cam.fov; viseT = 0.0

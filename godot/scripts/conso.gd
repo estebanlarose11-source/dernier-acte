@@ -52,6 +52,20 @@ func prendre(q: Array) -> bool:
 	else: D[q[0]] = int(D[q[0]]) - 1; if D[q[0]] <= 0: D.erase(q[0])
 	if q[1] == "soin": jv.V.sante = minf(100.0, jv.V.sante + 30.0); jv.sons.jouer("zip"); jv.dire("Un médicament : + 30 santé", "or"); jv.garder(); return true
 	jv.armes.ranger(); jv.j.an = P[q[1]][1]; en = {"k": q[1], "t": 0.0, "d": P[q[1]][2], "pur": pur, "n": q[0]}; jv.sons.jouer({"boit": "verre", "sniffe": "sac"}.get(jv.j.an, "zip"), null, -10); return true
+## ce qui est posé sur la table, à prendre d'un geste (plateau.gd)
+func sur_table(L: Array) -> void:
+	if jv.piece == null or jv.detenu or not libre(): return
+	for n: Plateau in jv.get_tree().get_nodes_in_group("plateau"):
+		if not jv.piece.is_ancestor_of(n) or n.reste() == 0: continue
+		var d: Vector3 = n.global_position - jv.j.position; var e := Vector2(d.x, d.z).length(); if e < 1.45 and absf(d.y - 0.6) < 0.9: L.append(JeuVille._a("prise", Plateau.MOTS[n.k], e * 0.8, 0.2, servir.bind(n)))
+func servir(n: Plateau) -> void:
+	if not libre(): return
+	n.prendre(); jv.armes.ranger(); jv.j.an = P[n.k][1]; en = {"k": n.k, "t": 0.0, "d": P[n.k][2], "pur": 0.75, "n": n.k}; jv.sons.jouer({"sniffe": "sac"}.get(jv.j.an, "zip"), null, -10)
+## au QG : l'effet tout de suite, sans la ville autour. Rend ce qu'il faut dire
+static func sur_place(k: String) -> String:
+	var X: Array = P[k]; var V := Empire.V(); V.sante = maxf(1.0, float(V.get("sante", 100.0)) - X[3]); charge += X[5] * 1.2; E[k] = minf(X[4] * 1.6, E.get(k, 0.0) + X[4] * 1.1); if k == "cocaine": E.erase("descente")
+	Empire.stat("consomme", 1); if charge >= MALAISE: mal = 14.0; charge = 1.6; E.erase("cocaine"); V.sante = maxf(1.0, V.sante - 25.0); return "Trop d’un coup : malaise"
+	return {"herbe": "Tu respires. Tout ralentit un peu", "cocaine": "Le cœur s’emballe : tu te sens très rapide", "ecstasy": "Le monde devient rosé"}[k] + "  (- %d santé)" % int(X[3])
 func _effet() -> void:
 	var k: String = en.k; var X: Array = P[k]; var pur: float = en.pur; jv.V.sante = maxf(1.0, jv.V.sante - X[3]); charge += X[5] * (0.6 + 0.8 * pur if k in Empire.DROGUES else 1.0)
 	if k == "alcool": jv.sorties.ivre = minf(4.0, jv.sorties.ivre + 1.0)
