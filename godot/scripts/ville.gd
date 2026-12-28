@@ -210,6 +210,8 @@ func _nommer(o: Dictionary, k := "") -> void:   # une boutique : son enseigne
 		if _nbo % 10 == 2 and _nbo / 10 % 3 == 0 and _nbo < 120: var q: Array = Horlogerie.NOMS[_nbo / 30 % 4]; o.salle = "s_montre"; magasins.append(o); o.noeud_ens.queue_free(); enseigne(o, q[0], q[1], f[0], f[1], f[2], f[3], f[4])
 		# une sur dix, quatre en tout : un magasin de vêtements
 		if _nbo % 10 == 2 and _nbo / 10 % 3 == 1 and _nbo < 120: var q: Array = Boutique.ENSEIGNES[_nbo / 30 % 4]; o.salle = "s_mode"; magasins.append(o); o.noeud_ens.queue_free(); enseigne(o, q[0], q[1], f[0], f[1], f[2], f[3], f[4])
+		# une sur dix, quatre en tout : une armurerie
+		if _nbo % 10 == 2 and _nbo / 10 % 3 == 2 and _nbo < 120: var q: Array = Armurerie.NOMS[_nbo / 30 % 4]; o.salle = "s_arme"; magasins.append(o); o.noeud_ens.queue_free(); enseigne(o, q[0], q[1], f[0], f[1], f[2], f[3], f[4])
 		# deux sur dix : un café, un kebab, un restaurant, un coiffeur ou un fast-food
 		if _nbo % 5 == 4: var t: String = Salle.ADRESSES.keys()[_nba % 5]; var N: Array = Salle.ADRESSES[t]; var q: Array = N[(_nba / 5) % N.size()]; _nba += 1; o.salle = t; magasins.append(o); o.noeud_ens.queue_free(); enseigne(o, q[0], q[1], f[0], f[1], f[2], f[3], f[4])
 

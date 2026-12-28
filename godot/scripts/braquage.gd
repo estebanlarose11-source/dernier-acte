@@ -580,7 +580,7 @@ func _cible(id):
 	var c := crew(str(id)); return c if c and c.st == "ok" else null
 func blesser(t: Dictionary, d: float, par) -> void:
 	if est_joueur(t):
-		if t.down > 0: return
+		if t.down > 0 or Triche.invincible: return
 		t.regen = 6.0; var a: float = minf(t.arm, d * 0.75); t.arm -= a; t.hp -= d - a; dest = t; E("aie", {"d": d, "by": par}); dest = null
 		if t.hp <= 0:
 			t.hp = 0.0; t.down = 30.0

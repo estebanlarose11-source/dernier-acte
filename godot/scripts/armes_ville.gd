@@ -47,6 +47,11 @@ func objet(n: String) -> Node3D:
 			s.free()
 	var o := Node3D.new(); var m := MeshInstance3D.new(); m.mesh = objets.get(n); m.layers = 2; o.add_child(m); return o
 
+## on vient d'acheter ou de modifier une arme : tout reprendre
+func neuves() -> void:
+	ranger(); if jr: jr.queue_free(); jr = null
+	Donnees.mienne = {}; for k in Campagne.C.armes: Donnees.mienne[k] = Campagne.arme(k)
+	for a in liste(): ResourceLoader.load_threaded_request("res://assets/armes/%s.glb" % ("xd" if a == "p38" else a))
 func liste() -> Array: var L: Array = Campagne.C.get("prises", []).duplicate(); L.append(Campagne.C.poche); return L   # la même chose que dans un braquage
 func arme() -> String: return jr.arme if jr else str(Campagne.C.poche)
 func chiffres() -> Dictionary: return Donnees.arme(arme())
@@ -105,7 +110,7 @@ func _feu() -> void:
 	if m[0] <= 0:
 		if not _appui: jv.sons.jouer("vide"); recharger()
 		return
-	_t = 60.0 / a.rpm; m[0] -= 1; jr.jouer("fire", 0.0); _pose = 1.2; var b := jr.cam.global_basis; var o := jr.cam.global_position; var bo := jr.bout()
+	_t = 60.0 / a.rpm; m[0] -= int(not Triche.balles); jr.jouer("fire", 0.0); _pose = 1.2; var b := jr.cam.global_basis; var o := jr.cam.global_position; var bo := jr.bout()
 	if jv.j.tiers: o += -b.z * (1.35 if jr.vise else 2.3); bo = jv.j.position + Vector3(0, 1.42 - (0.4 if jv.j.bas else 0.0), 0) + jv.j.avant() * 0.8 - b.x * -0.12
 	var e: float = a.spr * Conso.calme() * (0.12 if jr.vise and a.pel == 1 else (0.75 if jr.vise else 1.0)) * (1 + jv.j.mv * 0.14 + jr.kick * 0.18) * (0.75 if jv.j.bas else 1.0)
 	var vus := []   # les traits, pour les amis

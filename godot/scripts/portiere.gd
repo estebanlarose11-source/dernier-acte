@@ -88,7 +88,7 @@ func _feu(a: Auto) -> void:
 	if m[0] <= 0:
 		if not _appui: S.jouer("vide"); recharger()
 		return
-	_t = 60.0 / A.rpm; m[0] -= 1; var d := devant(); var o: Vector3 = jv.camA.global_position + d * _d; var x := Vector3(-d.z, 0, d.x).normalized(); var y := x.cross(d); var e := ecart(); var bo := bout(a); var vus := []; var T := jv.armes; T.touche_ = 0.0
+	_t = 60.0 / A.rpm; m[0] -= int(not Triche.balles); var d := devant(); var o: Vector3 = jv.camA.global_position + d * _d; var x := Vector3(-d.z, 0, d.x).normalized(); var y := x.cross(d); var e := ecart(); var bo := bout(a); var vus := []; var T := jv.armes; T.touche_ = 0.0
 	for i in int(A.pel):
 		var an := randf() * TAU; var r := sqrt(randf()) * e; var z := (d + x * cos(an) * r + y * sin(an) * r).normalized(); var q := jv.vie.tirer(o, z, A.dmg, a); var p: Vector3 = o + z * float(q.t)
 		if i < 4: T.trace(bo, p); vus.append(p)

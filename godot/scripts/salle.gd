@@ -16,6 +16,7 @@ const LIEUX := {   # type, largeur, longueur, ouverture, fermeture (26 : 2 h du 
 	"s_market": {"n": "Supérette", "t": "superette", "W": 12.0, "L": 14.0, "de": 7, "a": 23, "caisse": [200, 560]},
 	"s_montre": {"n": "Horlogerie", "t": "horlogerie", "W": 10.0, "L": 12.0, "de": 10, "a": 19, "caisse": [900, 2400]},   # voir Horlogerie
 	"s_mode": {"n": "Vêtements", "t": "mode", "W": 11.0, "L": 13.0, "de": 9, "a": 20, "caisse": [300, 1100]},   # voir Boutique
+	"s_arme": {"n": "Armurerie", "t": "armurerie", "W": 10.0, "L": 12.0, "de": 9, "a": 20, "caisse": [600, 1800]},   # voir Armurerie
 	"a_kebab": {"n": "Kebab", "t": "kebab", "W": 8.4, "L": 11.0, "de": 11, "a": 26, "caisse": [160, 420]},        # les autres adresses de la ville, une dizaine de noms : voir ADRESSES
 	"a_burger": {"n": "Burger", "t": "burger", "W": 11.0, "L": 12.0, "de": 10, "a": 24, "caisse": [260, 620]},
 	"a_cafe": {"n": "Café", "t": "cafe", "W": 9.0, "L": 11.0, "de": 7, "a": 22, "caisse": [90, 300]},

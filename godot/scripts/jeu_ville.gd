@@ -230,7 +230,7 @@ var _fc := 0.0
 var pare_ := false
 func parade() -> bool: return etat == "pied" and auto == null and not armes.sortie and j.terre <= 0 and j.an == "" and (pare_ or not robot and (Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) or Input.get_joy_axis(0, JOY_AXIS_TRIGGER_LEFT) > 0.4))
 func blesser(x: float) -> void:
-	if a_terre: return
+	if a_terre or Triche.invincible: return
 	x *= Progression.resiste() * Conso.dur(); var g: float = minf(V.gilet, x * 0.6 * clampf(Campagne.val("gilet") / 75.0, 0.25, 1.0)); V.gilet -= g; V.sante = maxf(0, V.sante - (x - g)); hud.secousse = 1.0 if x > 14 else 0.45; sons.jouer("coup")
 	if x > 14: Empire.stat("terre", 1); j.terre = 2.2; relache = false
 	if V.sante <= 0:

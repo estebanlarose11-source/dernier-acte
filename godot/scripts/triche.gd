@@ -1,0 +1,146 @@
+class_name Triche extends RefCounted
+## Le « mode menu » : tout ce qui permet de découvrir le jeu sans passer par l'histoire. Réservé à celui qui garde la sauvegarde. L'écran est dans PanneauHote (F10).
+## Les pouvoirs durent jusqu'à ce qu'on ferme le jeu ; l'argent, les armes et les biens restent dans la partie.
+static var invincible := false
+static var paix := false       # la police ne cherche jamais
+static var balles := false     # chargeur sans fin
+static var vite := false       # courir deux fois plus vite, sans fatigue
+const SANS := ["taxi", "ambulance", "pompier", "voiturette", "helico"]
+const POUVOIRS := [["invincible", "Invincible"], ["paix", "Jamais recherché"], ["balles", "Balles sans fin"], ["vite", "Courir très vite"]]
+const ENDROITS := [["planque", "La planque"], ["casino", "Le casino"], ["armurerie", "Une armurerie"], ["vetements", "Un magasin de vêtements"], ["concession", "La concession auto"], ["rubis", "Le Rubis"], ["neon", "La boîte Néon"], ["golf", "Le golf"], ["aeroport", "L’aéroport"], ["prison", "Devant la prison"], ["hopital", "L’hôpital"], ["police", "Le commissariat"], ["sommet", "Le sommet de la montagne"], ["port", "Le port"], ["bijouterie", "La bijouterie"], ["banque", "La grande banque"], ["gps", "Mon repère sur la carte"]]
+## [page, [[ce qu'on lit, ce qu'on fait]]]
+const PAGES := [
+	["Argent", [["+ 10 000 €", "argent:10000"], ["+ 100 000 €", "argent:100000"], ["+ 1 million", "argent:1000000"], ["+ 100 millions", "argent:100000000"], ["+ 1 million d’argent propre", "propre:1000000"], ["Remettre à zéro", "zero"]]],
+	["Pouvoirs", []],
+	["Armes", [["Toutes les armes", "armes"], ["Tous les accessoires au maximum", "mods"], ["Refaire le plein de balles", "balles_"], ["Fumigènes, brouilleurs, charges", "conso"], ["Santé et gilet à fond", "soin"], ["Tenues et masques de braquage", "tenues"]]],
+	["Voitures", []],
+	["Biens", [["Acheter la planque", "planque"], ["Planque et matériel au maximum", "materiel"], ["Tous les logements", "logements"], ["Tous les garages", "garages"], ["Tous les commerces", "commerces"], ["Hôtel du casino et Rubis", "nuits"], ["L’usine, tout installée", "usine"], ["Toutes les montres", "montres"], ["Tous les vêtements", "habits"], ["Remplir les stocks", "stock"]]],
+	["Gang", [["+ 500 d’expérience", "xp:500"], ["Dernier palier : tout est ouvert", "xp:99999"], ["Toutes les spécialités au maximum", "special"], ["+ 20 points de talent", "talents"], ["Histoire : chapitre suivant", "chapitre"], ["Oublier la police et la chaleur", "chaleur"], ["Aller en prison", "prison"], ["Sortir de prison", "libre"]]],
+	["Aller à", []],
+	["Heure", [["Matin, 8 h", "heure:8"], ["Midi", "heure:12"], ["Soir, 19 h", "heure:19"], ["Nuit, 23 h", "heure:23"], ["Avancer de 6 heures", "avance"], ["Copier la campagne à partager", "export"], ["Faire une copie de secours", "copie"]]]]
+static func liste(i: int) -> Array:
+	match PAGES[i][0]:
+		"Pouvoirs": return POUVOIRS.map(func(q): return ["%s : %s" % [q[1], "OUI" if pouvoir(q[0]) else "non"], "pouvoir:" + q[0]])
+		"Aller à": return ENDROITS.map(func(q): return [q[1], "aller:" + q[0]])
+		"Voitures": return [["Toutes les voitures à moi", "autos"], ["Réparer ma voiture", "reparer"], ["Faire venir un hélicoptère", "auto:helico"]] + modeles().map(func(k): return ["Faire venir : " + Auto.CAT[k][0], "auto:" + k])
+	return PAGES[i][1]
+static func modeles() -> Array: var K := Auto.CAT.keys().filter(func(k): return Auto.CAT[k][5] < 9 and not k in SANS); K.sort_custom(func(a, b): return Auto.CAT[a][1] > Auto.CAT[b][1]); return K
+static func pouvoir(k: String) -> bool: return {"invincible": invincible, "paix": paix, "balles": balles, "vite": vite}[k]
+static func basculer(k: String) -> void:
+	match k:
+		"invincible": invincible = not invincible
+		"paix": paix = not paix
+		"balles": balles = not balles
+		"vite": vite = not vite
+
+static func faire(ordre: String, jv: JeuVille) -> String:
+	var k := ordre.get_slice(":", 0); var x := ordre.get_slice(":", 1) if ":" in ordre else ""; var V := Empire.V(); var C: Dictionary = Campagne.C; var r := "Fait."
+	match k:
+		"argent": C.argent += float(x); r = "Tu as " + Campagne.gros(C.argent)
+		"propre": V.propre += float(x); r = "Argent propre : " + Campagne.gros(V.propre)
+		"zero": C.argent = 0.0; V.propre = 0.0; r = "Plus un sou."
+		"pouvoir":
+			basculer(x); if x == "paix" and paix and jv: jv.vie.calmer()
+			r = "Activé jusqu’à la fermeture du jeu." if pouvoir(x) else "Coupé."
+		"armes":
+			for a in Campagne.ARSENAL: if not a in C.armes: C.armes.append(a)
+			if C.prises.size() < 2: C.prises = ["m4a1", "spas12"]
+			_armes(jv); r = "Dix armes à toi. Touches 1, 2 et 3 dans la rue ; on choisit lesquelles chez l’armurier ou à la planque."
+		"mods":
+			for a in C.armes: C.mods[a] = 3
+			_armes(jv)
+		"balles_": V.mun = {}; _armes(jv)
+		"conso": for q in Campagne.CONSO: C.conso[q] = Campagne.CONSO[q].max
+		"soin":
+			V.sante = 100.0; V.gilet = 100.0; if jv and jv.a_terre: jv.relever("Le mode menu"); V.sante = 100.0
+		"tenues":
+			for t in Tenues.TENUES: if not t in C.tenues: C.tenues.append(t)
+			for t in Tenues.MASQUES: if not t in C.masques: C.masques.append(t)
+		"autos":
+			var A: Array = V.garage.map(func(q): return q.m); var n := 0
+			for m in modeles(): if not m in A: V.garage.append({"m": m, "c": Auto.TEINTES[randi() % Auto.TEINTES.size()], "etat": 1.0, "ou": Garages.ou_libre()}); n += 1
+			r = "%d véhicules de plus. Téléphone, « Garage » : choisis celui qui t’attend." % n if n else "Tu les as déjà tous."
+		"reparer":
+			if jv == null: return "Seulement en ville."
+			var a: Auto = jv.auto if jv.auto else (jv.mienne if is_instance_valid(jv.mienne) else null); if a == null: return "Monte dans une voiture d’abord."
+			a.reparer(); a.etat = 1.0; r = "Comme neuve."
+		"auto": return _venir(x, jv)
+		"planque": V.planque = true; r = "La planque est à toi : P sur la carte."
+		"materiel":
+			V.planque = true; for q in Campagne.AM: C.niv[q] = Campagne.AM[q].lv.size() - 1
+			for q in Domaine.S: V.domaine[q] = 3
+			V.reserve = Empire.RESERVE.size() - 1
+		"logements":
+			for q in Immo.BIENS: if not Immo.B(q).a_moi: Immo.B(q).a_moi = true; Immo.B(q).achat_j = int(V.jour); Styles.poser(q, Styles.CHOIX[q][-1])
+			r = "Six logements, avec leur plus bel intérieur. Les adresses sont sur la carte."
+		"garages": for q in Garages.G: V.garages[q] = true
+		"commerces": for q in Empire.COMMERCES: V.commerces[q].a_moi = true
+		"nuits": for q in Nuits.L: Nuits.N(q).a_moi = true
+		"usine":
+			var U := Usine.U("usine"); U.a_moi = true; U.merge({"herbe": 3, "cocaine": 3, "ecstasy": 3}, true)
+			U.reserve = Usine.RESERVE.size() - 1; U.filtre = Usine.FILTRE.size() - 1
+		"montres": for q in Montres.M: Montres.C()[q] = maxi(1, int(Montres.C().get(q, 0)))
+		"habits": for i in Habits.TABLES.size(): for q in Habits.TABLES[i]: Habits.a_moi()["%s_%s" % [Habits.SORTES[i], q]] = 1
+		"stock":
+			for d in Empire.DROGUES: Empire.melanger(V.drogue, d, clampf(Empire.place() - Empire.total(V.drogue), 0, 400), 0.8)
+			for p in Empire.POINTS: if V.points[p].equipe: for d in Empire.POINTS[p].gout: Empire.melanger(V.points[p].stock, d, 200, 0.75)
+			if jv: Empire.melanger(V.sac, "herbe", 60, 0.75); Empire.melanger(V.sac, "cocaine", 20, 0.75)
+		"xp": Progression.gang(minf(float(x), maxf(500.0, 7000.0 - float(C.xp)))); r = "Palier : %s" % Progression.titre()
+		"special":
+			for b in Progression.BRANCHES: Progression.perso(b, 1500.0)
+			for b in ["m_herbe", "m_cocaine", "m_ecstasy"]: Progression.perso(b, 1500.0)
+		"talents": C.points += 20; r = "%d points à placer, page Réputation de la planque." % int(C.points)
+		"chapitre":
+			var H := Histoire.H()
+			if int(H.ch) + 1 < Histoire.CH.size():
+				H.ch = int(H.ch) + 1; r = "Chapitre : " + Histoire.chapitre().n
+			else:
+				H.fini = true; r = "L’histoire est terminée."
+		"chaleur":
+			if jv: jv.vie.calmer()
+			V.etoiles = 0; V.casier = 0; V.fisc = 0.0; V.chaleur = {}; C.vigi = {}; for p in V.points.values(): p.chaud = 0.0
+		"prison":
+			if V.prison: return "Tu y es déjà."
+			PanneauHote.montrer(false)
+			if jv: jv.aller_en_prison(2)
+			else: V.prison = Taule.neuve(5); Reseau.main.aller("ville", "ville", {})
+		"libre":
+			if not V.prison: return "Tu es déjà dehors."
+			PanneauHote.montrer(false)
+			if jv and jv.detenu: jv.liberer(false)
+			else: V.prison = null
+		"heure": V.heure = float(x); r = "Il est %s h." % x; if jv and jv.piece == null: jv.ville.regler_heure(V.heure)
+		"avance": Empire.avancer(6.0, true); r = Empire.jour_nom().capitalize() + ", %d h" % int(V.heure); if jv and jv.piece == null: jv.ville.regler_heure(V.heure)
+		"aller": return _aller(x, jv)
+		"export": var p = Sauvegarde.exporter(); return p if p else "Pas encore de campagne du gang."
+		"copie": Campagne.garder(); var solo: bool = Sauvegarde.slot == "solo"; var c = Sauvegarde.copier("campagne.dat" if solo else "gang.dat", "solo" if solo else "gang"); return c if c else "Rien à copier."
+		_: return "?"
+	Campagne.garder(); return r
+static func _armes(jv: JeuVille) -> void: if jv: jv.armes.neuves()
+static func _dehors(jv: JeuVille) -> String: return "Seulement en ville : sors de la planque." if jv == null else ("Sors de prison d’abord." if jv.detenu else ("Sors du bâtiment d’abord." if jv.piece else ""))
+static func _venir(m: String, jv: JeuVille) -> String:
+	var e := _dehors(jv); if e: return e
+	if jv.auto: jv._descendre()
+	var f: Vector3 = jv.j.avant(); var p: Vector3 = jv.j.position + f * (9.0 if m == "helico" else 5.0); p.y = Ville.sol(p.x, p.z); var c: float = jv.j.lacet + PI / 2; var a: Auto
+	if m == "helico": a = jv.ciel._poser("noir", p, c)
+	else: a = Auto.new(m, Color(Auto.TEINTES[randi() % Auto.TEINTES.size()])); jv.add_child(a); a.poser(p, c)
+	a.volee = true; jv.laissees.append(a); return "%s, juste devant toi. Touche F pour monter." % Auto.CAT[m][0]
+## où tombe-t-on ? [place, direction], ou rien
+static func ou(k: String, jv: JeuVille) -> Array:
+	var L: Dictionary = jv.ville.lieux; var t: String = {"armurerie": "s_arme", "vetements": "s_mode"}.get(k, "")
+	if t:
+		var b = null; for o in jv.ville.magasins: if o.salle == t and (b == null or o.porte.distance_to(jv.ici()) < b.porte.distance_to(jv.ici())): b = o
+		return [] if b == null else [b.porte + b.dir * 1.6, b.dir]
+	match k:
+		"gps": return [] if jv.gps == null else [jv.gps as Vector3, Vector3.BACK]
+		"sommet": var P: Array = Dehors.D.routes.sommet.p; var q: Array = P[-3]; return [Vector3(q[0], 0, q[2]), Vector3.BACK]
+		"aeroport": var p := Aeroport.monde(612, 0, -322); return [p, Vector3.BACK]
+		"prison": var q: Dictionary = jv.geole.porte(); return [q.porte + q.dir * 3.0, q.dir]
+	if L.has(k): return [L[k].porte + L[k].dir * 1.8, L[k].dir]
+	for s in jv.ville.services: if str(s.get("lieu", "")) == k: return [s.porte + s.dir * 1.8, s.dir]
+	return []
+static func _aller(k: String, jv: JeuVille) -> String:
+	var e := _dehors(jv); if e: return e
+	var q := ou(k, jv); if q.is_empty(): return "Pose d’abord un repère sur la carte (M)." if k == "gps" else "Endroit introuvable."
+	if jv.auto: jv._descendre()
+	PanneauHote.montrer(false); jv.poser(q[0], atan2(-q[1].x, -q[1].z)); return "Te voilà."

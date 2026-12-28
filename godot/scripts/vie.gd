@@ -242,6 +242,7 @@ func _voit(a: Vector3, b: Vector3) -> bool: var q := PhysicsRayQueryParameters3D
 # ───── police
 func chercher(n: int) -> void:   # au moins n étoiles
 	if autrui >= 0: evt.emit("autrui", [autrui, n]); return
+	if Triche.paix: return
 	if n > etoiles: evt.emit("repere", n)
 	if n > etoiles and n < 3 and chaud > 0.75: n += 1   # ici, ils ne prennent plus de gants
 	etoiles = clampi(maxi(etoiles, n), 0, 5); cache = 0.0; der = moi

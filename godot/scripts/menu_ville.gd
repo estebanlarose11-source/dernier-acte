@@ -8,13 +8,19 @@ var id := ""
 var arg = null
 var mot := ""
 var fermable := true
-func _init(v: JeuVille) -> void: jv = v; layer = 5; process_mode = PROCESS_MODE_ALWAYS; pg = PagesGarage.new(self); pc = PagesCasino.new(self); pn = PagesNuits.new(self); pf = PagesFosse.new(self); ps = PagesSecours.new(self); pm = PagesMontres.new(self); pgo = PagesGolf.new(self)
+func _init(v: JeuVille) -> void: jv = v; layer = 5; process_mode = PROCESS_MODE_ALWAYS; pg = PagesGarage.new(self); pc = PagesCasino.new(self); pn = PagesNuits.new(self); pf = PagesFosse.new(self); ps = PagesSecours.new(self); pm = PagesMontres.new(self); pa = PagesArmes.new(self); pgo = PagesGolf.new(self)
 var pg: PagesGarage
 var pc: PagesCasino
 var pn: PagesNuits
 var pf: PagesFosse
 var ps: PagesSecours
 var pm: PagesMontres
+var pa: PagesArmes
+func _armurier() -> void: pa.parler()
+func _rayon_armes() -> void: pa.rayon()
+func _arme_v() -> void: pa.arme()
+func _munitions() -> void: pa.munitions()
+func _arriere() -> void: pa.arriere()
 func _horloger() -> void: pm.horloger()
 func _montre() -> void: pm.montre()
 func _collection() -> void: pm.collection()
@@ -95,7 +101,7 @@ func _jauge(p: Node, a: float, c := Hud.OR) -> void:
 
 # ───── pause, téléphone, carte
 func _pause() -> void:
-	var v := _page("Pause", "La ville t’attend. Ta partie s’enregistre toute seule." if not Reseau.a_plusieurs() else "La rue continue pendant que ce menu est ouvert.", ([["Sauvegarder", func(): Reseau.sauver(); mot = "Sauvegardé, %s." % Sauvegarde.date(Time.get_unix_time_from_system()); refaire()]] if Reseau.role == "hote" else []) + [["Quitter vers le titre", jv.quitter]]); var b := _boite(v); for q in [["Z Q S D", "marcher, conduire"], ["Maj / C", "courir, marcher sans bruit"], ["E", "agir, garder appuyé"], ["F", "monter, voler une voiture, descendre"], ["V", "changer de vue"], ["T  ·  M", "téléphone, carte"], ["R  ·  K", "radio, klaxon"]]: _couple(b, q[1].capitalize(), q[0], Hud.OR)
+	var v := _page("Pause", "La ville t’attend. Ta partie s’enregistre toute seule." if not Reseau.a_plusieurs() else "La rue continue pendant que ce menu est ouvert.", ([["Sauvegarder", func(): Reseau.sauver(); mot = "Sauvegardé, %s." % Sauvegarde.date(Time.get_unix_time_from_system()); refaire()]] if Reseau.role == "hote" else []) + ([["Mode menu (F10)", func(): jv.fermer(); PanneauHote.montrer(true)]] if Reseau.role != "invite" else []) + [["Quitter vers le titre", jv.quitter]]); var b := _boite(v); for q in [["Z Q S D", "marcher, conduire"], ["Maj / C", "courir, marcher sans bruit"], ["E", "agir, garder appuyé"], ["F", "monter, voler une voiture, descendre"], ["V", "changer de vue"], ["T  ·  M", "téléphone, carte"], ["R  ·  K", "radio, klaxon"]]: _couple(b, q[1].capitalize(), q[0], Hud.OR)
 	var h := _ligne(v); _txt(h, "Souris", 23, Hud.T2, Hud.OR); var s := HSlider.new(); s.min_value = 0.3; s.max_value = 2.5; s.step = 0.05; s.value = Reglages.v.souris; s.custom_minimum_size = Vector2(320, 30); h.add_child(s); s.value_changed.connect(func(x): Reglages.v.souris = x; Reglages.garder())
 	h = _ligne(v); _txt(h, "Musique", 23, Hud.T2, Hud.OR); var s2 := HSlider.new(); s2.max_value = 1.0; s2.step = 0.02; s2.value = Reglages.v.musique; s2.custom_minimum_size = Vector2(320, 30); h.add_child(s2); s2.value_changed.connect(func(x): Reglages.v.musique = x; jv.sons.regler(); Reglages.garder())
 	h = _ligne(v); _txt(h, "Flou de mouvement", 23, Hud.T2, Hud.OR); var s3 := HSlider.new(); s3.max_value = 1.0; s3.step = 0.05; s3.value = Reglages.v.flou_mvt; s3.custom_minimum_size = Vector2(320, 30); h.add_child(s3); s3.value_changed.connect(func(x): Reglages.v.flou_mvt = x; Reglages.garder())

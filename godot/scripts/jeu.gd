@@ -286,7 +286,7 @@ func _gachette() -> void:
 	elif not Donnees.arme(j.arme).auto: _feu()
 func _feu() -> void:
 	var a: Dictionary = Donnees.arme(j.arme); if tirT > 0 or j.recharge > 0 or j.pret > 0.15 or j.mun[j.arme][0] <= 0: return
-	tirT = 60.0 / a.rpm; j.mun[j.arme][0] -= 1; j.jouer("fire", 0.0); mitraille += 1; var b := j.cam.global_basis; var o := j.cam.global_position; var m := j.bout()
+	tirT = 60.0 / a.rpm; j.mun[j.arme][0] -= int(not Triche.balles); j.jouer("fire", 0.0); mitraille += 1; var b := j.cam.global_basis; var o := j.cam.global_position; var m := j.bout()
 	if j.tiers: o += -b.z * 1.6
 	var e: float = a.spr * Conso.calme() * (0.12 if j.vise and a.pel == 1 else (0.75 if j.vise else 1.0)) * (1 + S.pl.mv * 0.14 + j.kick * 0.18) * (0.75 if S.pl.crouch else 1.0); var touche := ""; var pts := []; var tch := []
 	for i in int(a.pel):

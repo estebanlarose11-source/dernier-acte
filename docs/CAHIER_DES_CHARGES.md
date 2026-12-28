@@ -22,7 +22,7 @@ Messages coupés à l'envoi : fin de « Braquages », branche « Business, Auto 
 | Solo et gang séparés, copie datée avant tout remplacement, version la plus récente reconnue | ✅ |
 | Fichier à partager, copie reçue par les amis (l'un d'eux peut reprendre la campagne) | ✅ |
 | Journal du gang daté | ✅ sur le téléphone et à l’écran titre (`menus.gd` `_journal`) |
-| Panneau de l'hôte (F10) | ✅ |
+| Mode menu (F10) : argent, pouvoirs, armes, voitures, biens, téléportation, heure | ✅ |
 | Briefing, sommeil collectif, débrief de soirée | ✅ |
 | Ville à plusieurs (2 ou 3) : rue partagée, voitures, passager, cambriolage et fourgon ensemble, relever un ami, donner de l’argent, tirs visibles | ✅ essayé par robots sur un seul PC ; à essayer sur de vrais PC |
 | Jouer à distance, chacun sa box | 🟢 `passage.gd` : un code de 8 lettres, connexion directe entre les deux PC (STUN, rendez-vous chiffré par boîtes publiques), secours UPnP. Essayé entre deux box simulées (`--coop=hote --cas=loin`) ; **pas encore entre deux vraies box**. Limite : deux connexions très fermées (partage 4G) peuvent se refuser, un relais payant serait alors nécessaire |
@@ -146,3 +146,6 @@ Messages coupés à l'envoi : fin de « Braquages », branche « Business, Auto 
 - (Fait, 28 décembre) **Hélicoptère** : la prison visible du dehors, se poser dans la cour pendant la promenade d'un ami, l'embarquer, semer la police.
 - (Fait, 28 décembre) **Roue d'actions** : gestes drôles, doigt et bras d'honneur, danses ridicules, consommer ce qu'on a sur soi ; vue par les amis. Pas de geste mimant l'acte sexuel (refusé par Claude, dit au propriétaire).
 - (Fait, 28 décembre) **Magasins de vêtements** : garde-robe pièce par pièce, pour homme et pour femme : costumes, chemises, cravates, t-shirts, débardeurs, shorts, jeans, joggings, casquettes, chaussures. Quatre boutiques et Chez Lison où l'on entre, cabine d'essayage, seize couleurs, motifs, cravates, friperie à moitié prix, garde-robe chez soi.
+- (Fait, 28 décembre) **Armureries** : quatre en ville, un armurier à qui l'on parle, les dix armes exposées, accessoires, balles, gilet, fumigènes ; cambriolage la nuit.
+- (Fait, 28 décembre) **Mode menu** : F10 ou menu Échap, pour découvrir le jeu sans passer par l'histoire.
+- (Fait, 28 décembre) **Rubis** : nouvelles artistes et deux salons de danse privée, ajoutés par le propriétaire avec ChatGPT.

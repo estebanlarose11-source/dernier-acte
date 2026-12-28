@@ -75,7 +75,7 @@ func avant() -> Vector3: return Vector3(sin(lacet), 0, cos(lacet))
 func bouger(dt: float) -> void:
 	terre = maxf(0, terre - dt); var v := bouge.limit_length(1) if terre <= 0 and an == "" and not cloue else Vector2.ZERO; if souffle <= 0.01: _creve = true
 	elif souffle > 0.3: _creve = false
-	var fonce := court and not bas and not vise and not pare and v.y > -0.2 and v != Vector2.ZERO and not _creve; souffle = clampf(souffle + (-dt / (15.0 * forme * air) if fonce else dt / (7.0 if mv < 0.5 else 11.0)), 0, 1); var vm := (1.7 if bas or vise or pare else (5.7 if fonce else 3.1)) * charge * stim; var f := avant(); var r := Vector3(-f.z, 0, f.x)
+	var fonce := court and not bas and not vise and not pare and v.y > -0.2 and v != Vector2.ZERO and not _creve; souffle = clampf(souffle + ((0.0 if Triche.vite else -dt / (15.0 * forme * air)) if fonce else dt / (7.0 if mv < 0.5 else 11.0)), 0, 1); var vm := (1.7 if bas or vise or pare else (5.7 if fonce else 3.1)) * charge * stim * (2.2 if Triche.vite and fonce else 1.0); var f := avant(); var r := Vector3(-f.z, 0, f.x)
 	_repos = maxf(0, _repos - dt); if esq > 0: esq -= dt; velocity = _pas_cote * 6.2 * (0.4 + esq / Coups.ESQUIVE)
 	velocity = velocity.lerp((f * v.y + r * v.x) * vm, 1 - exp(-dt * 11)); velocity.y = 0; position.y = y; move_and_slide()
 	var s: float = sol.call(position.x, y, position.z) if sol.is_valid() else 0.0
