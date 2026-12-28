@@ -39,8 +39,10 @@ func _ready() -> void:
 			elif v == "ville": j.bureau("plan"); j.menus.bureau.ouvrir("ville")
 			elif v != "titre" and v != "planque" and v != "plusieurs" and not v.begins_with("pl_"): j.bureau(v)
 			elif v.begins_with("pl_"):
+				j.hud.visible = not "--nu" in OS.get_cmdline_user_args()
 				if j.etat == "bureau": j.fermer_bureau()
-				var q: Array = {"pl_garage": [6.4, 4.6, 2.4, -0.05], "pl_coffres": [2.2, 1.0, 0.1, -0.08], "pl_pixel": [-4.6, 0.6, -2.3, -0.02], "pl_murs": [0.4, 2.2, PI, 0.0], "pl_masques": [-4.2, 2.6, 0.0, -0.05]}[v]; _va(j, q[0], q[1], q[2], q[3])
+				if v == "pl_culture": _rempli()
+				var q: Array = {"pl_salle": [4.2, 4.6, -2.55, -0.05], "pl_affaires": [-0.6, 0.2, PI, 0.03], "pl_est": [-6.4, -0.6, 1.75, -0.06], "pl_culture": [-9.6, 1.45, -1.05, -0.08], "pl_culture2": [-12.3, 1.6, -0.75, -0.12], "pl_labo": [-12.6, -1.6, -2.25, -0.16], "pl_labo2": [-17.0, -1.7, 2.75, -0.18], "pl_couloir": [-10.0, 0.0, -PI / 2, -0.05], "pl_coffre": [2.4, 4.0, 0.0, -0.06], "pl_coffre2": [2.4, 6.7, -0.25, -0.2], "pl_salon": [-6.9, 6.9, 0.25, -0.1], "pl_salon2": [-3.6, 7.6, -0.75, -0.1], "pl_garage": [6.4, 4.6, 2.4, -0.05], "pl_pixel": [-4.6, 0.6, -2.3, -0.02], "pl_masques": [-3.75, 2.6, 0.0, -0.05], "pl_porte": [9.6, 4.6, -2.0, -0.04]}[v]; _va(j, q[0], q[1], q[2], q[3])
 		else:
 			C.cible = lieu; var o := Campagne.options(); o.arr = "derriere" if "arr" in v else "client"; o.graine = 7; for z in OS.get_cmdline_user_args(): if z.begins_with("--look="): o.look = {"tenue": z.get_slice("=", 1).get_slice("/", 0), "masque": z.get_slice("/", 1), "g": 0}
 			for z in OS.get_cmdline_user_args(): if z.begins_with("--arme="): C.poche = z.get_slice("=", 1); C.prises = []
@@ -131,3 +133,12 @@ func _casse(j: Jeu, v: String) -> void:
 	if k == "tiers": j.j.tiers = true; _va(j, P.devant[0] - 0.4, P.devant[2] + 1.6, PI - 0.5)
 	j.monde.temps = 3.0
 	await get_tree().process_frame
+
+## un QG qui tourne : plants à tous les âges, lots en route, réserve et chambre forte garnies
+func _rempli() -> void:
+	var V := Empire.V(); V.domaine.labo = 3; var X := Usine.U("qg"); for i in Usine.cap("qg", "herbe"): X.bacs[str(i)] = {"t": 0.15 + 0.12 * (i % 8), "eau": 20.0, "soin": 1.0}
+	for d in ["cocaine", "ecstasy"]: X.lots[d] = {"g": 180.0, "pur": 0.7, "reste": 2.0}
+	V.reserve = 2; for d in Empire.DROGUES: Empire.melanger(V.drogue, d, 6000, 0.7)
+	var C: Dictionary = Campagne.C; C.argent = 1240000.0; for f in ["w_sub", "bague", "montre_or", "collier", "montre", "diamant"]: if Campagne.OBJ.has(f): C.stock[f] = 6
+	for k in Montres.M: C.stock[k] = 1
+	V.nuits.rubis.a_moi = true

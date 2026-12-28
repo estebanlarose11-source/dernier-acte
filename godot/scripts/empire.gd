@@ -22,7 +22,7 @@ const POINTS := {
 	"sud": {"n": "Cité du Sud", "c": [23, 16], "gout": {"herbe": 38, "cocaine": 1.8, "ecstasy": 9}, "pur": 0.35, "bande": 80, "prix": 0}}
 ## ce qu'une équipe sait faire : [nom, prix, salaire par jour, explication]
 const EQUIPES := [["Tu vends seul", 0, 0, "Les clients viennent te voir. Rien ne se vend sans toi."], ["Deux vendeurs", 2500, 260, "Ils vendent jour et nuit. À toi d’apporter la marchandise et de ramasser la caisse."],
-	["Un atelier de coupe", 9000, 520, "Ils coupent ce que tu apportes, juste assez pour que les clients restent."], ["Un chef de coin", 26000, 1100, "Si tu ne passes pas de la journée, il porte la caisse à la planque et revient chargé."]]
+	["Un atelier de coupe", 9000, 520, "Ils coupent ce que tu apportes, juste assez pour que les clients restent."], ["Un chef de coin", 26000, 1100, "Si tu ne passes pas de la journée, il porte la caisse au QG et revient chargé."]]
 ## la nuit
 const CLUBS := {"neon": {"n": "Néon", "gout": {"cocaine": 11.0, "ecstasy": 7.0}, "pur": 0.60, "prix": 1.45, "entree": 60, "contact": 1800, "part": 0.15, "videur": 0.25}, "velvet": {"n": "Le Velvet", "gout": {"cocaine": 17.0, "ecstasy": 3.0}, "pur": 0.75, "prix": 1.85, "entree": 200, "contact": 9000, "part": 0.20, "videur": 0.40}}
 const TECHNO := [{"n": "Hangar 9", "lieu": "hangar", "fouille": 0.30, "gout": {"ecstasy": 95.0, "herbe": 30.0, "cocaine": 3.0}}, {"n": "Les docks du port", "site": "port", "fouille": 0.18, "gout": {"ecstasy": 120.0, "herbe": 38.0, "cocaine": 3.0}}, {"n": "La casse", "site": "casse", "fouille": 0.10, "gout": {"ecstasy": 75.0, "herbe": 30.0, "cocaine": 2.0}}]
@@ -38,7 +38,7 @@ const COMMERCES := {
 	"c_hotel": {"n": "Hôtel Terminus", "prix": 1600000, "h": 5200, "max": 420000, "gain": 8000, "de": 0, "a": 24, "frais": 0.09, "bonus": "Ouvert jour et nuit."}}
 const AMELIO := [["D’origine", 0.0, 1.0], ["Double caisse", 0.35, 1.6], ["Comptable discret", 0.8, 2.5], ["Franchise", 1.6, 4.0]]   # nom, prix en part du commerce, vitesse et réserve
 ## place pour la drogue à la planque, en doses
-const RESERVE := [[0, 2500, "Une cave humide"], [6000, 9000, "Une cache derrière l’établi"], [38000, 32000, "Une cave aménagée"], [220000, 130000, "Un entrepôt sous la planque"]]
+const RESERVE := [[0, 2500, "Une cave humide"], [6000, 9000, "Une cache derrière l’établi"], [38000, 32000, "Une cave aménagée"], [220000, 130000, "Un entrepôt sous le QG"]]
 const JOURS := ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
 
 # ───── état
@@ -51,7 +51,7 @@ func neuf() -> Dictionary:
 		"badges": 0, "fourn": {"ouvert": false, "jour": 0, "g": 0.0}, "tuyaux": [], "vip": null, "soiree": {}, "acces": {}, "chantages": {},
 		"fourgon": {"sem": "", "vus": [], "libre": 1, "pris": 0}, "fonds": [], "balise": false, "sacs_planque": [], "chaleur": {}, "arrose": 0, "reperes": {}, "butin_chaud": {}, "pieces": 0, "premiere": false,
 		"scenes": [], "scene": "", "feu": 0.0, "dedans": {"amis": 0, "jour": -1, "colis": 0.0}, "repas": 0.0, "encas": 0, "trousse": 0, "defis": {}, "rayons": {}, "tickets": [0, 0], "force": 0.0, "cardio": 0.0, "sport": {"jour": 0, "force": 0, "cardio": 0}, "look": "", "tournee": 0, "basket": [0, 0], "manifeste": 0, "cargo": [0, 0],
-		"gangs": Bandes.neuf(), "attaque": null, "biens": Immo.neuf(), "usine": Usine.neuf(), "nuits": Nuits.neuf(), "labo": Usine.neuf(), "territoire": Territoire.neuf(), "roles": {}, "missions": {}, "coup": null, "coup_j": 0, "blason": Blason.neuf(), "domaine": Domaine.neuf(), "garages": Garages.neuf(), "histoire": Histoire.neuf(), "memoire": {}, "rencontre": null, "recents": {}, "temoin_j": 0, "fouille_j": 0, "mandat": 0, "enquete": {"x": 0.0, "notes": []}, "points_moi": [], "planque": true, "chez": "", "repos": 0.0, "frigo": 0.0}
+		"gangs": Bandes.neuf(), "attaque": null, "biens": Immo.neuf(), "usine": Usine.neuf(), "nuits": Nuits.neuf(), "voies": {}, "fait": {}, "labo": Usine.neuf(), "qg": Usine.neuf(), "territoire": Territoire.neuf(), "roles": {}, "missions": {}, "coup": null, "coup_j": 0, "blason": Blason.neuf(), "domaine": Domaine.neuf(), "garages": Garages.neuf(), "histoire": Histoire.neuf(), "memoire": {}, "rencontre": null, "recents": {}, "temoin_j": 0, "fouille_j": 0, "mandat": 0, "enquete": {"x": 0.0, "notes": []}, "points_moi": [], "planque": true, "chez": "", "repos": 0.0, "frigo": 0.0}
 func V() -> Dictionary:
 	if not Campagne.C.get("ville") is Dictionary or Campagne.C.ville.is_empty(): Campagne.C.ville = neuf()
 	elif not is_same(_ok, Campagne.C.ville): _completer(Campagne.C.ville, neuf()); _ok = Campagne.C.ville
@@ -60,7 +60,7 @@ var _ok = null
 static func _completer(a: Dictionary, b: Dictionary) -> void:
 	for k in b:
 		if not a.has(k): a[k] = b[k]
-		elif a[k] is Dictionary and b[k] is Dictionary and k in ["points", "clubs", "commerces", "techno", "biens", "usine", "labo", "mat", "territoire", "histoire", "blason", "domaine", "garages", "nuits", "hotel", "rubis", "amen"] + POINTS.keys() + CLUBS.keys() + COMMERCES.keys() + Immo.BIENS.keys(): _completer(a[k], b[k])
+		elif a[k] is Dictionary and b[k] is Dictionary and k in ["points", "clubs", "commerces", "techno", "biens", "usine", "labo", "qg", "mat", "territoire", "histoire", "blason", "domaine", "garages", "nuits", "hotel", "rubis", "amen"] + POINTS.keys() + CLUBS.keys() + COMMERCES.keys() + Immo.BIENS.keys(): _completer(a[k], b[k])
 func dire(t: String, x: String, g := "or") -> void:
 	var v := V(); v.journal.push_front([v.jour, v.heure, t, x, g]); if v.journal.size() > 40: v.journal.resize(40)
 	nouvelle.emit(t, x, g)
@@ -77,11 +77,11 @@ const PLANQUE := 9000.0
 func abri() -> bool: return V().planque or Reseau.actif()
 func acheter_planque() -> bool:
 	if V().planque or not payer(PLANQUE, false, "sale"): return false
-	V().planque = true; dire("La planque est à toi", "Un vrai coffre-fort, une réserve, un établi, une équipe à monter."); Campagne.garder(); return true
+	V().planque = true; dire("Le QG est à toi", "Un vrai coffre-fort, une réserve, un établi, une équipe à monter."); Campagne.garder(); return true
 # ───── argent : sale dans le coffre de la planque, propre à la banque
 func sale(x: float) -> float:   # renvoie ce qui est vraiment entré
 	var C := Campagne.C; var n := minf(x, maxf(0, Campagne.coffre() - C.argent)) if x > 0 else x; C.argent = maxf(0, C.argent + n); if x > 0: C.gagne += n
-	if x > n + 1: dire("Coffre plein", "%s n’ont pas trouvé de place à la planque." % Campagne.eur(x - n), "bad")
+	if x > n + 1: dire("Coffre plein", "%s n’ont pas trouvé de place au QG." % Campagne.eur(x - n), "bad")
 	return n
 func propre(x: float) -> void: var v := V(); v.propre = maxf(0, v.propre + x); if x > 0: v.declare += x
 ## payer : en propre si on peut, sinon en sale (et le fisc regarde les gros achats)
@@ -184,7 +184,7 @@ func _livraison(id: String) -> void:
 	if randf() < risque: var x: float = p.caisse; p.caisse = 0.0; dire("Convoi intercepté", "%s : la caisse de %s n’est jamais arrivée." % [POINTS[id].n, Campagne.eur(x)], "bad"); return
 	var c: float = roundf(p.caisse); p.caisse = 0.0; sale(c); var R: Dictionary = V().drogue; var pris := 0.0
 	if p.equipe >= 3: for d in POINTS[id].gout: if R.has(d): pris += ravitailler(id, d, minf(R[d].g, POINTS[id].gout[d] * 20.0), R)
-	dire("Livraison", "%s : %s rentrés à la planque, %d doses reparties." % [POINTS[id].n, Campagne.eur(c), int(pris)], "or" if pris > 0 else "aide")
+	dire("Livraison", "%s : %s rentrés au QG, %d doses reparties." % [POINTS[id].n, Campagne.eur(c), int(pris)], "or" if pris > 0 else "aide")
 ## vendre soi-même à un client : {ok, prix, n, mot, balance}
 func vente(d: String, D: Dictionary, attendu: float, k := 1.0, gros := 1, qui = "", ou := "detail") -> Dictionary:   # ou : detail, livraison, club, techno
 	if not D.has(d): return {"ok": false, "mot": "Tu n’as pas ça sur toi."}
@@ -290,7 +290,7 @@ func acheter_fourn(q: float) -> bool:
 	f.g += q; melanger(V().drogue, "cocaine", q, FOURN[2]); Campagne.garder(); return true
 ## le semi-grossiste du quartier : de quoi commencer, cher et moyen, en petite quantité chaque jour
 const NADIR := {"herbe": 200.0, "ecstasy": 80.0, "cocaine": 15.0}
-func prix_nadir(d: String) -> float: return DROGUES[d].prix * 0.55
+func prix_nadir(d: String) -> float: return DROGUES[d].prix * (0.495 if Conseils.dans("drogue") else 0.55)
 func reste_nadir(d: String) -> float: var n: Dictionary = V().get_or_add("nadir", {"jour": 0}); return NADIR[d] if n.jour != V().jour else NADIR[d] - n.get(d, 0.0)
 func acheter_nadir(d: String, q: float, D: Dictionary) -> bool:
 	q = minf(q, reste_nadir(d)); if q < 1 or not payer(roundf(q * prix_nadir(d)), false, "sale"): return false
@@ -322,8 +322,8 @@ func briefing() -> Dictionary:   # {tourne: [], manque: [], chaud: [], ce_soir: 
 		if p.bande > 60: r.chaud.append("%s : une autre bande tourne autour" % n)
 	for k in COMMERCES: var c: Dictionary = v.commerces[k]; if c.a_moi: (r.tourne if c.sale > 0 else r.manque).append("%s blanchit encore %s" % [COMMERCES[k].n, Campagne.eur(c.sale)] if c.sale > 0 else "%s n’a plus rien à blanchir" % COMMERCES[k].n)
 	Immo.resume(r); Bandes.resume(r); Acces.resume(r); Usine.resume(r); Nuits.resume(r); Territoire.resume(r); Roles.resume(r); Histoire.resume(r)
-	for d in DROGUES: if v.drogue.has(d): r.tourne.append("À la planque : %d %s de %s, %s" % [int(v.drogue[d].g), DROGUES[d].u, DROGUES[d].n.to_lower(), qualite(v.drogue[d].pur)])
-	if v.drogue.is_empty() and tenus() > 0: r.manque.append("Plus rien en réserve à la planque")
+	for d in DROGUES: if v.drogue.has(d): r.tourne.append("Au QG : %d %s de %s, %s" % [int(v.drogue[d].g), DROGUES[d].u, DROGUES[d].n.to_lower(), qualite(v.drogue[d].pur)])
+	if v.drogue.is_empty() and tenus() > 0: r.manque.append("Plus rien en réserve au QG")
 	for q in v.chaleur: if degre(q): r.chaud.append("%s : quartier %s" % [q, degre(q)])
 	if v.fisc > 45: r.chaud.append("Le fisc s’intéresse à toi (%d sur 100)" % int(v.fisc))
 	if Campagne.C.argent > Campagne.coffre() * 0.9: r.chaud.append("Le coffre-fort est presque plein")

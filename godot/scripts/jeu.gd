@@ -58,7 +58,8 @@ func _ready() -> void:
 	else: titre()
 func _projos_non() -> void: monde.lum_max = 1.0; monde.lum = 1.0; monde.expo = 1.0; camT.make_current()
 func _projos(o: bool) -> void: rampe.visible = o
-func _regle() -> void: Reglages.appliquer(decor.env, decor.soleil, get_viewport())
+func _regle() -> void:
+	Reglages.appliquer(decor.env, decor.soleil, get_viewport()); if j: j.fov = Reglages.v.fov
 
 # ───── la planque, les petits braquages
 func titre_planque() -> void:
@@ -73,7 +74,7 @@ func planque(x: Dictionary) -> void:
 	s = Repaire.new({"diff": Reglages.v.diff, "ou": x.get("ou", "depart")}, get_world_3d().direct_space_state); S = s.S; _chiffres(true); _entrer([Campagne.C.poche])
 	sons.musique("infiltration"); sons.brancher(s, j.cam)
 	if x.has("bilan"): bureau("bilan", x.bilan)
-	elif not Campagne.C.vu.has("accueil"): Campagne.C.vu.accueil = 1; Campagne.garder(); hud.carton = {"h": "La planque", "n": "Un vrai repaire", "s": "Un coffre-fort, une réserve, un établi, et de la place pour une équipe", "t": 6.0}; _pixel_dit(6.5, "Il ne reste que toi, moi, un vieux P trente-huit et quelques billets."); _pixel_dit(13.0, "On recommence par des petites boutiques. Laverie, boulangerie, épicerie."); _pixel_dit(20.0, "Avec l’argent, on achète du matériel, des armes, une équipe. Et un jour, on retourne à la banque.")
+	elif not Campagne.C.vu.has("accueil"): Campagne.C.vu.accueil = 1; Campagne.garder(); hud.carton = {"h": "Le QG", "n": "Un vrai repaire", "s": "Un coffre-fort, une réserve, un établi, et de la place pour une équipe", "t": 6.0}; _pixel_dit(6.5, "Il ne reste que toi, moi, un vieux P trente-huit et quelques billets."); _pixel_dit(13.0, "On recommence par des petites boutiques. Laverie, boulangerie, épicerie."); _pixel_dit(20.0, "Avec l’argent, on achète du matériel, des armes, une équipe. Et un jour, on retourne à la banque.")
 func _pixel_dit(q: float, x: String) -> void: _apres(q, func(): sons.dire("Pixel", x); hud._evt("dit", {"who": "Pixel", "txt": x.replace("P trente-huit", "P38"), "t": 6.0}))
 func casse(x: Dictionary) -> void:
 	s = Casse.new(x, get_world_3d().direct_space_state); S = s.S; _chiffres(true); _entrer(_armes_moi()); var L: Dictionary = s.L; hud.carton = {"h": "Le casse", "n": L.n, "s": L.s, "t": 4.5}; sons.jouer("sting"); sons.brancher(s, j.cam)
@@ -115,8 +116,9 @@ func _regarde(dt: float) -> void:   # arrêté : on regarde la suite par-dessus 
 func rentrer(res: Dictionary) -> void: var b := Campagne.encaisser(res); b.defis = res.get("defis", []); b.t = res.get("t", 0.0); voyage.emit("planque", "planque", {"ou": "voiture", "bilan": b})
 
 # ───── les postes de la planque : la caméra se pose devant, le menu s'ouvre à droite
-const VUES := {"reserve": [6.2, 1.7, -2.9, 0.2, -0.12], "briefing": [-0.45, 1.78, -2.55, 0.0, 0.0], "debrief": [3.75, 1.78, -2.95, 0.0, 0.0], "canape": [-5.6, 1.55, 3.4, 78.0, -14.0], "plan": [-0.45, 1.78, -2.55, 0.0, 0.0], "equipe": [3.75, 1.78, -2.95, 0.0, 0.0], "pixel": [-5.75, 1.62, -3.85, 90.0, -6.0], "telephone": [-1.05, 1.42, 3.75, 180.0, -12.0], "argent": [0.75, 1.25, 3.45, 180.0, -5.0], "bijoux": [2.70, 1.35, 3.25, 180.0, -5.0], "etabli": [9.9, 1.62, -0.55, -90.0, -9.0], "armes": [12.0, 1.72, -2.75, 0.0, 0.0], "voiture": [10.9, 1.45, 4.6, 8.0, -7.0], "penderie": [-5.0, 1.62, 3.35, 180.0, -6.0], "bilan": [4.6, 1.8, 2.6, 62.0, -5.0]}
+const VUES := {"affaires": [0.00, 2.00, -0.90, 0.00, 0.00], "blanchir": [0.00, 2.00, -0.90, 0.00, 0.00], "rue": [0.00, 2.00, -0.90, 0.00, 0.00], "atelier": [-12.20, 1.70, 1.90, 115.00, -6.00], "rdv": [-5.90, 1.60, 10.20, -90.00, -3.00], "reserve": [-17.20, 1.60, -0.50, 90.00, -4.00], "briefing": [0.00, 2.00, -0.90, 0.00, 0.00], "debrief": [0.00, 2.00, -0.90, 0.00, 0.00], "canape": [-5.20, 1.55, 8.90, 78.00, -14.00], "plan": [1.40, 1.78, -1.70, -90.00, 0.00], "equipe": [4.05, 1.78, -2.95, 0.00, 0.00], "pixel": [-5.75, 1.62, -3.85, 90.00, -6.00], "telephone": [-1.05, 1.42, 3.75, 180.00, -12.00], "argent": [0.75, 1.45, 9.35, 180.00, -5.00], "bijoux": [2.70, 1.45, 9.35, 180.00, -5.00], "etabli": [9.90, 1.62, -0.55, -90.00, -9.00], "armes": [12.00, 1.72, -2.75, 0.00, 0.00], "voiture": [10.90, 1.45, 4.60, 8.00, -7.00], "penderie": [-5.00, 1.62, 3.35, 180.00, -6.00], "bilan": [4.60, 1.80, 2.60, 62.00, -5.00]}
 func bureau(k: String, x = null) -> void:
+	if ":" in k: x = k.get_slice(":", 1); k = k.get_slice(":", 0)
 	if k == "ville": voyage.emit("ville", "ville", {"ou": "planque"}); return
 	if k == "sortie" or k == "plan" and Reseau.role == "invite": partir(); return
 	if ouvre == "": vise0 = j.cam.global_transform; camT.global_transform = vise0; camT.fov = j.cam.fov; viseT = 0.0
@@ -209,7 +211,8 @@ func _pied(court: bool) -> void:
 # ───── commandes
 func _unhandled_input(e: InputEvent) -> void:
 	if etat == "jeu" and e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED: j.regarder(e.relative)
-	if e is InputEventKey and not e.echo and e.pressed: _touche(e.physical_keycode)
+	if e is InputEventKey and not e.echo and e.pressed: _touche(Touches.de(e))
+	elif e is InputEventMouseButton and e.pressed and Touches.de(e): _touche(Touches.de(e))
 	elif e is InputEventMouseButton and e.pressed and etat == "jeu":
 		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED: capturer(true)
 		elif e.button_index == MOUSE_BUTTON_WHEEL_UP: _roue(-1)
@@ -318,9 +321,9 @@ func _actions() -> void:
 	if b == null or act == null or b.id != act.id: tenu = 0
 	act = b
 func _interagir(dt: float) -> void:
-	var e := Input.is_physical_key_pressed(KEY_E) or Input.is_joy_button_pressed(0, JOY_BUTTON_A) or robot and Input.is_action_pressed("ui_accept")
+	var e := Touches.tient(KEY_E) or Input.is_joy_button_pressed(0, JOY_BUTTON_A) or robot and Input.is_action_pressed("ui_accept")
 	if not e: relache = false
-	if s.masquable() and (Input.is_physical_key_pressed(KEY_H) or Input.is_joy_button_pressed(0, JOY_BUTTON_DPAD_DOWN)):
+	if s.masquable() and (Touches.tient(KEY_H) or Input.is_joy_button_pressed(0, JOY_BUTTON_DPAD_DOWN)):
 		masqT += dt; hud.act = {"txt": "Mettre le masque et lancer le braquage" if petit() else "Mettre les masques et lancer le braquage", "k": "H"}; hud.tenu = minf(1, masqT / 0.9)
 		if masqT > 0.9: masqT = 0; Reseau.agir(s, "masquer", [false])
 		return
@@ -387,11 +390,11 @@ func _process(dt: float) -> void:
 	else: s.pas(g if etat == "plan" and S.dlg == null else dt)
 	j.vise = _peut() and S.pl.arme and j.recharge <= 0 and (Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) or Input.get_joy_axis(0, JOY_AXIS_TRIGGER_LEFT) > 0.4)
 	if etat == "jeu" and not robot:
-		var v := Vector2.ZERO; for q in [[KEY_W, 0, 1], [KEY_S, 0, -1], [KEY_D, 1, 0], [KEY_A, -1, 0], [KEY_UP, 0, 1], [KEY_DOWN, 0, -1], [KEY_RIGHT, 1, 0], [KEY_LEFT, -1, 0]]: if Input.is_physical_key_pressed(q[0]): v += Vector2(q[1], q[2])
+		var v := Vector2.ZERO; for q in [[KEY_W, 0, 1], [KEY_S, 0, -1], [KEY_D, 1, 0], [KEY_A, -1, 0], [KEY_UP, 0, 1], [KEY_DOWN, 0, -1], [KEY_RIGHT, 1, 0], [KEY_LEFT, -1, 0]]: if Touches.tient(q[0]): v += Vector2(q[1], q[2])
 		var m := Vector2(Input.get_joy_axis(0, JOY_AXIS_LEFT_X), -Input.get_joy_axis(0, JOY_AXIS_LEFT_Y)); if m.length() > 0.2: v += m
 		var r := Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y)); if r.length() > 0.14: j.regarder(r * r.length() * dt * 1300)
 		j.bouge = v
-		if S.fin == null: j.court_ = Input.is_physical_key_pressed(KEY_SHIFT) or Input.is_joy_button_pressed(0, JOY_BUTTON_LEFT_STICK)
+		if S.fin == null: j.court_ = Touches.tient(KEY_SHIFT) or Input.is_joy_button_pressed(0, JOY_BUTTON_LEFT_STICK)
 	elif etat != "jeu": j.bouge = Vector2.ZERO
 	if S.fin != null: j.bouge = Vector2.ZERO
 	tirT = maxf(0, tirT - dt); criT = maxf(0, criT - dt)

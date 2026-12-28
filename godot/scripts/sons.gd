@@ -38,7 +38,7 @@ func _ready() -> void:
 	voix.bus = "Voix"; add_child(voix); _regle(cri); cri.bus = "Voix"; add_child(cri); regler(); Reglages.change.connect(regler)
 func _regle(p: AudioStreamPlayer3D) -> void: p.bus = "Sons"; p.attenuation_model = AudioStreamPlayer3D.ATTENUATION_INVERSE_DISTANCE; p.unit_size = 7; p.max_distance = 40; p.panning_strength = 0.8; p.attenuation_filter_cutoff_hz = 9000; p.attenuation_filter_db = -14
 func regler() -> void:
-	for q in [["Musique", Reglages.v.musique * 0.75], ["Sons", Reglages.v.sons], ["Voix", minf(1, Reglages.v.sons * 1.15)]]: AudioServer.set_bus_volume_db(AudioServer.get_bus_index(q[0]), linear_to_db(maxf(0.0001, q[1])))
+	for q in [["Musique", Reglages.v.musique * 0.75 * Reglages.v.general], ["Sons", Reglages.v.sons * Reglages.v.general], ["Voix", minf(1, Reglages.v.sons * 1.15) * Reglages.v.voix_v * Reglages.v.general]]: AudioServer.set_bus_volume_db(AudioServer.get_bus_index(q[0]), linear_to_db(maxf(0.0001, q[1])))
 func flux(n: String, dos := "sons") -> AudioStream:
 	var k := dos + "/" + n
 	if not cache.has(k): var f := D + k + ".ogg"; cache[k] = load(f) if ResourceLoader.exists(f) else null

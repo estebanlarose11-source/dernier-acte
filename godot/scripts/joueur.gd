@@ -131,7 +131,8 @@ func dehors() -> bool: return pl.arme
 
 func lunette() -> bool: return arme == "sniper" and vise and not tiers and ads > 0.75
 func regarder(rel: Vector2) -> void:
-	var k: float = 0.0021 * Reglages.v.souris * (0.6 if vise else 1.0) * (0.4 if lunette() else 1.0); lacet = wrapf(lacet - rel.x * k, -PI, PI); pitch = clampf(pitch - rel.y * k, -1.45, 1.45); sway -= rel * 0.0006
+	var k: float = 0.0021 * Reglages.v.souris * (0.6 * Reglages.v.souris_vise if vise else 1.0) * (0.4 if lunette() else 1.0); if Reglages.v.inverse: rel.y = -rel.y
+	lacet = wrapf(lacet - rel.x * k, -PI, PI); pitch = clampf(pitch - rel.y * k, -1.45, 1.45); sway -= rel * 0.0006
 
 func bouger(dt: float, lent: float) -> void:
 	var v := Vector2.ZERO; var court := false
@@ -169,6 +170,7 @@ func image(dt: float, secousse: float) -> void:
 	_porter(dt); kick *= exp(-dt * 9); ads += ((1.0 if vise and not tiers and recharge <= 0 and pret <= 0.12 else 0.0) - ads) * minf(1, dt * 13); var e := ads * ads * (3 - 2 * ads); bob += dt * pl.mv * 2.1; sway *= exp(-dt * 8); sway = sway.clamp(Vector2(-0.035, -0.035), Vector2(0.035, 0.035))
 	var b := Basis(Vector3.UP, lacet + PI) * Basis(Vector3.RIGHT, pitch + kick * 0.012); b = b * Basis(Vector3.BACK, pench)
 	if pl.down > 0: b = b * Basis(Vector3.BACK, 0.5)
+	secousse *= Reglages.v.secousses
 	if secousse > 0: b = b * Basis(Vector3.RIGHT, randf_range(-1, 1) * secousse * 0.012) * Basis(Vector3.BACK, randf_range(-1, 1) * secousse * 0.01)
 	var o := Vector3(position.x, y + haut + sin(bob * 2) * 0.012 * minf(1, pl.mv / 3), position.z)
 	if tiers:

@@ -48,7 +48,9 @@ func ranger() -> void:
 func recharger() -> void:
 	var m := reste(); var A := chiffres(); if not sortie or recharge >= 0 or m[0] >= int(A.mag) or m[1] <= 0: return
 	recharge = A.rel * (1.35 if jv.auto else 1.0); jv.sons.jouer("meca")
-func tourner(r: Vector2) -> void: var k: float = 0.0021 * Reglages.v.souris * (0.6 if vise else 1.0); yaw = wrapf(yaw - r.x * k, -PI, PI); pitch = clampf(pitch - r.y * k, -0.6, 0.6); _calme = 0.0
+func tourner(r: Vector2) -> void:
+	var k: float = 0.0021 * Reglages.v.souris * (0.6 * Reglages.v.souris_vise if vise else 1.0); if Reglages.v.inverse: r.y = -r.y
+	yaw = wrapf(yaw - r.x * k, -PI, PI); pitch = clampf(pitch - r.y * k, -0.6, 0.6); _calme = 0.0
 func devant() -> Vector3: return Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch))
 
 func pas(dt: float) -> void:

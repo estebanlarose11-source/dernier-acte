@@ -62,7 +62,7 @@ func _effet() -> void:
 	jv.garder()
 func pas(dt: float) -> void:
 	temps(dt); var j: Pieton = jv.j; j.stim = vitesse(); j.air = souffle(); filtre.montrer(dt)
-	var f: float = 72.0 + 9.0 * filtre.v.vif; if absf(j.cam.fov - f) > 0.05: j.cam.fov = lerpf(j.cam.fov, f, 1 - exp(-dt * 3))
+	var f: float = Reglages.v.fov - 6.0 + 9.0 * filtre.v.vif; if absf(j.cam.fov - f) > 0.05: j.cam.fov = lerpf(j.cam.fov, f, 1 - exp(-dt * 3))
 	if en.is_empty(): return
 	if j.terre > 0 or jv.auto or j.an != P[en.k][1]:
 		if j.an == P[en.k][1]: j.an = ""

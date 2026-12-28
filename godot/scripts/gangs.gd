@@ -260,7 +260,7 @@ func _convoi(dt: float) -> void:
 	if not est_van(): _van()
 	var c: Dictionary = V().convoi
 	if van.etat <= 0.03: echec("Le chargement a brûlé avec le moteur. Le cartel est furieux"); return
-	if Empire.temps() > float(c.limite): jv.dire("Le cartel n’a pas attendu. La marchandise rentre à la planque", "bad"); annuler(); return
+	if Empire.temps() > float(c.limite): jv.dire("Le cartel n’a pas attendu. La marchandise rentre au QG", "bad"); annuler(); return
 	if jv.auto == van and c.embuscade and van.position.distance_to(depart) > 220.0:
 		c.embuscade = false; var g := "loups"; for k in Bandes.GANGS: if not Bandes.treve(k) and Bandes.etat(k).haine > Bandes.etat(g).haine: g = k
 		lancer(g, 3, "van"); if c.prix > 60000.0: lancer(g, 2, "van")
@@ -303,5 +303,5 @@ func objectif() -> String:
 	if vie.gens.any(func(q): return q.has("clan") and q.get("rage", 0.0) > 0): return "Bats-toi, ou cours : ils finissent par lâcher"
 	if v.attaque != null: return "Va défendre %s : encore %d homme%s" % [Empire.POINTS[v.attaque.k].n, int(v.attaque.reste), "s" if v.attaque.reste > 1 else ""]
 	var co := Roles.coup(); if co: for r in Roles.R: if co[r] == "" and (r in Roles.de() or not Reseau.a_plusieurs()): return "%s : %s" % [co.n, (Roles.R[r].part as String).to_lower() + (" (%d %s de %s)" % [int(co.q), Empire.DROGUES[co.d].u, Empire.DROGUES[co.d].n.to_lower()] if r == "chimiste" else "")]
-	if a_moi_convoi(): return "Conduis le chargement au rendez-vous du cartel" if jv.auto == van else "Monte dans le Duster chargé, devant la planque"
+	if a_moi_convoi(): return "Conduis le chargement au rendez-vous du cartel" if jv.auto == van else "Monte dans le Duster chargé, devant le QG"
 	return ""

@@ -59,6 +59,7 @@ func _process(dt: float) -> void:
 	queue_redraw()
 
 func _tx(f: Font, x: float, y: float, v: String, z: int, c := IVOIRE, al := 0, w := -1.0, ombre := true) -> float:
+	v = Touches.txt(v)
 	var l := f.get_string_size(v, HORIZONTAL_ALIGNMENT_LEFT, -1, z).x; if w > 0 and l > w: z = int(z * w / l); l = w
 	if al == 1: x -= l / 2
 	elif al == 2: x -= l
@@ -221,7 +222,7 @@ func _casse(W: float, H: float, M: float) -> void:
 	var cap: float = s.sac_max(); y = H - M; var pl_: bool = S.pl.sacP > cap - 0.5; _bloc(M - 18, y - 84, 336, 112); _tx(T1, M, y - 34, Campagne.eur(s.valeur_sac()), 46, OR); _barre(M, y - 18, 300, 9, S.pl.sacP / cap, ROUGE if pl_ else IVOIRE); _tx(T3, M, y + 14, "Sac  %s / %d kg" % [str(snappedf(S.pl.sacP, 0.1)).replace(".", ",").trim_suffix(",0"), int(cap)] + ("   ·   plein" if pl_ else ""), 20, ROUGE if pl_ else Color(IVOIRE, 0.85))
 	if S.chP: _tx(T3, M + 340, y + 14, "Dans la voiture : %d sac%s, %s" % [S.chP, "s" if S.chP > 1 else "", Campagne.eur(S.chC + Casse._cote(S.chO))], 20, Color(OR, 0.95))
 func _planque(W: float, H: float, M: float) -> void:
-	_panneau_objectifs(M, "La planque"); var C: Dictionary = Campagne.C; var cap := Campagne.val("coffre")
+	_panneau_objectifs(M, "Le QG"); var C: Dictionary = Campagne.C; var cap := Campagne.val("coffre")
 	_bloc(W - M - 280, 28, 298, 116 + (32 if Campagne.pieces() else 0)); _tx(T1, W - M, 84, Campagne.gros(C.argent), 54, OR, 2); _barre(W - M - 260, 102, 260, 6, C.argent / cap, OR); _tx(T3, W - M, 132, "Coffre-fort : %s" % Campagne.AM.coffre.lv[Campagne.niv("coffre")][2], 19, Color(IVOIRE, 0.8), 2)
 	var n := Campagne.pieces(); if n: _tx(T2, W - M, 164, "%d bijou%s  ·  environ %s" % [n, "x" if n > 1 else "", Campagne.gros(Campagne.valeur() - Campagne.valeur("divers"))], 21, IVOIRE, 2)
 	if Reseau.actif():

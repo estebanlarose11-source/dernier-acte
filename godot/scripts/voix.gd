@@ -38,7 +38,7 @@ func _process(dt: float) -> void:
 		var c := _corps(i); if c: g.p3.global_position = c.global_position + Vector3.UP * 1.6
 	if micro: _capter()
 	_vu.visible = parle or gens.values().any(func(g): return g.t > 0); if _vu.visible: _vu.queue_redraw()
-func _tient() -> bool: return Input.is_physical_key_pressed(KEY_N) and not get_viewport().gui_get_focus_owner() is LineEdit and get_window().has_focus()
+func _tient() -> bool: return Touches.tient(KEY_N) and not get_viewport().gui_get_focus_owner() is LineEdit and get_window().has_focus()
 func _capter() -> void:
 	var n := prise.get_frames_available(); if n <= 0: return
 	var B := prise.get_buffer(n); var k := float(HZ) / AudioServer.get_mix_rate(); var s := 0.0; var m := 0.0

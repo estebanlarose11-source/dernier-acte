@@ -43,7 +43,7 @@ func _ready() -> void:
 		await att(0.1); jv = null; if is_instance_valid(main.boite): for q in main.boite.get_children(): if q is JeuVille: jv = q
 		if jv and jv.film and not main.occupe: break
 	verif("le film commence", jv != null and is_instance_valid(jv.film)); await att(1.5); await tape(KEY_SPACE); await att(0.5); verif("on arrive au studio", jv.piece is Logis and jv.etat == "pied"); verif("presque les mains vides", Campagne.C.argent == 300 and not Empire.abri() and Campagne.C.armes == ["p38"], Campagne.C.argent)
-	C = Campagne.C; C.argent = Empire.PLANQUE; verif("acheter la planque", Empire.acheter_planque()); jv.entrer_planque(); verif("on marche dans la planque", await dans("planque", "jeu")); C.argent = 300; P = Carte.d.points; await att(1.0)
+	C = Campagne.C; C.argent = Empire.PLANQUE; verif("acheter le QG", Empire.acheter_planque()); jv.entrer_planque(); verif("on marche dans le QG", await dans("planque", "jeu")); C.argent = 300; P = Carte.d.points; await att(1.0)
 	if jeu().etat == "bureau": await tape(KEY_ESCAPE)
 	for k in ["plan", "equipe", "pixel", "telephone", "argent", "bijoux", "etabli", "armes", "voiture", "penderie"]:
 		var q: Array = P[k]; var r := await fais(k, q[0], q[2], q[0] + sin(q[3]), q[2] + cos(q[3])); await att(0.3); verif("poste " + k, r and jeu().etat == "bureau" and jeu().ouvre == k, jeu().ouvre); await tape(KEY_ESCAPE); verif("  fermé", jeu().etat == "jeu", jeu().etat)

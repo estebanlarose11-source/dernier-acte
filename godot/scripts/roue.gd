@@ -21,7 +21,7 @@ var L := []                    # [clé, nom, dessin, détail]
 var _pad := false
 static var derniere := 0
 func _init(v: JeuVille) -> void: jv = v; page = derniere; name = "Roue"
-func _ready() -> void: set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); mouse_filter = Control.MOUSE_FILTER_IGNORE; tenue = not jv.robot and Input.is_physical_key_pressed(KEY_B); _remplir()
+func _ready() -> void: set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); mouse_filter = Control.MOUSE_FILTER_IGNORE; tenue = not jv.robot and Touches.tient(KEY_B); _remplir()
 func _remplir() -> void:
 	derniere = page; sur = -1; L = []
 	if ORDRE[page] != 3: L = P[ORDRE[page]].map(func(q): return [q[0], q[1], q[2], ""])
@@ -34,7 +34,7 @@ func _process(dt: float) -> void:
 	if not jv.robot:
 		var n := -1; if v.length() > R0 * 0.55 and L.size(): n = posmod(roundi((v.angle() + PI / 2) / (TAU / _n())), _n()); if n >= L.size(): n = -1
 		if n != sur: sur = n; if n >= 0: jv.sons.jouer("clic", null, -16)
-	if tenue and not Input.is_physical_key_pressed(KEY_B):
+	if tenue and not Touches.tient(KEY_B):
 		tenue = false; if t > 0.28 and sur >= 0: choisir(sur); return
 	queue_redraw()
 func _n() -> int: return maxi(4, L.size())
@@ -46,8 +46,8 @@ func _input(e: InputEvent) -> void:
 		elif e.button_index == MOUSE_BUTTON_RIGHT: jv.fermer()
 		get_viewport().set_input_as_handled()
 	elif e is InputEventKey and e.pressed and not e.echo:
-		if e.physical_keycode in [KEY_A, KEY_LEFT]: tourner(-1)
-		elif e.physical_keycode in [KEY_D, KEY_RIGHT]: tourner(1)
+		if Touches.de(e) in [KEY_A, KEY_LEFT]: tourner(-1)
+		elif Touches.de(e) in [KEY_D, KEY_RIGHT]: tourner(1)
 		elif e.physical_keycode >= KEY_1 and e.physical_keycode <= KEY_8: choisir(e.physical_keycode - KEY_1)
 		else: return
 		get_viewport().set_input_as_handled()

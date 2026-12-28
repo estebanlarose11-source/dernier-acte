@@ -10,7 +10,7 @@ func _petit(p: Node, t: String, w := L - 70) -> void: m._txt(p, t, 21, null, Col
 
 # ───── les dessous
 func escalier() -> void:
-	m._face("L’escalier", "", "Où veux-tu aller ?", [["La planque", "La grande pièce, l’équipe, le plan", func(): jv.fermer(); jv.noir(func(): jv._dehors(jv.bat); jv.entrer_planque())], ["La rue", "Par la porte de service", func(): jv.fermer(); jv.sortir()]])
+	m._face("L’escalier", "", "Où veux-tu aller ?", [["Le QG", "La grande pièce, l’équipe, le plan", func(): jv.fermer(); jv.noir(func(): jv._dehors(jv.bat); jv.entrer_planque())], ["La rue", "Par la porte de service", func(): jv.fermer(); jv.sortir()]])
 func domaine() -> void:
 	var v := m._page("Les dessous", "Ce que tu construis ici sert à tout le gang. Aucun niveau demandé : tu paies, on installe."); var K := Domaine.S.keys(); K.erase(m.arg); K.push_front(m.arg)
 	for k in K:
@@ -22,7 +22,7 @@ func homme() -> void:
 	m._face("Un de tes hommes", "%d logés ici" % Domaine.loges(), E[randi() % E.size()], [["Autre chose ?", "Il te dit ce qu’il a vu", func(): m.mot = E[randi() % E.size()]; m.refaire()],
 		["Payer une tournée", "Déjà fait aujourd’hui" if fait else "%s : tout le monde a le moral" % Campagne.eur(Domaine.prix_tournee()), func(): if Domaine.tournee(): m.mot = "« Santé, patron ! »"; jv.sons.jouer("billets"); m.refaire(), not fait and Empire.peut(Domaine.prix_tournee())]])
 func coupe() -> void:
-	var V: Dictionary = jv.V; var v := m._page("Le labo", "Une vraie table, une vraie balance : ici, couper donne %d %% de doses en plus." % roundi((Domaine.coupe() - 1) * 100)); if V.drogue.is_empty(): m._txt(v, "La réserve de la planque est vide.", 24, Hud.T4, Hud.OR)
+	var V: Dictionary = jv.V; var v := m._page("Le labo", "Une vraie table, une vraie balance : ici, couper donne %d %% de doses en plus." % roundi((Domaine.coupe() - 1) * 100)); if V.drogue.is_empty(): m._txt(v, "La réserve du QG est vide.", 24, Hud.T4, Hud.OR)
 	for d in V.drogue: var D: Dictionary = Empire.DROGUES[d]; var b := m._boite(v); m._txt(b, D.n, 27, Hud.T2, Color(D.coul)); m._couple(b, "En réserve", "%d %s, %s" % [int(V.drogue[d].g), D.u, Empire.qualite(V.drogue[d].pur)]); var h := m._ligne(b); for f in [1.15, 1.35, 1.6]: m._b(h, "+ %d %% de doses" % roundi((f - 1) * 100), func(): jv.sons.jouer("sac" if Empire.couper(d, f) else "non"); m.refaire(), true, 22)
 func patron() -> void:
 	var V: Dictionary = jv.V; var v := m._page("Le bureau du patron", "Tout ce qui est à toi, d’un coup d’œil.", [["Le nom et le logo", func(): m.ouvrir("blason")], ["Les quartiers", func(): m.ouvrir("telephone", "quartiers")]]); var b := m._boite(v); m._txt(b, Blason.B().nom if Blason.B().get("nom", "") else "Le gang", 30, Hud.T2, Hud.OR)

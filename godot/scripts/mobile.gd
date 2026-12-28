@@ -2,7 +2,7 @@ class_name Mobile extends Control
 ## Le téléphone que l'on tient : un vrai écran, des applications, des messages. Les règles sont ailleurs, ici on ne fait que montrer et appuyer.
 const LG := 486.0; const HT := 968.0; const W := 418.0        # coque, et largeur utile de l'écran
 const APPS := [   # nom, titre, dessin, deux couleurs
-	["messages", "Messages", "bulle", "35c759", "1f9a45"], ["carte", "Plan", "plan", "4aa3f0", "2f6fd0"], ["butin", "Revendre", "sac", "f0a53a", "d06a1c"], ["banque", "Argent", "billets", "3fb0a0", "1f7f78"],
+	["conseils", "Le guide", "drapeau", "f0a53a", "b8562a"], 	["messages", "Messages", "bulle", "35c759", "1f9a45"], ["carte", "Plan", "plan", "4aa3f0", "2f6fd0"], ["butin", "Revendre", "sac", "f0a53a", "d06a1c"], ["banque", "Argent", "billets", "3fb0a0", "1f7f78"],
 	["taxi", "Taxi", "auto", "f5c83a", "d89a12"], ["immo", "Immobilier", "maison", "e2604f", "a82f3a"], ["gang", "Le gang", "groupe", "8a6cf0", "5a3fc0"], ["roles", "Missions", "etoile", "e0913a", "a8561a"], ["quartiers", "La ville", "drapeau", "e8b93a", "a87a12"], ["helico", "Hélico", "helico", "4a90c8", "24507c"], ["histoire", "Histoire", "feu", "c0463a", "7a1f1c"], ["cartel", "Cartel", "club", "c0466a", "7a1f48"],
 	["acces", "Accès", "cle", "5f7488", "35465a"], ["fourgon", "Valgarde", "gilet", "5a6f3a", "36481f"], ["amis", "Amis", "coeur", "f0568a", "b82a62"], ["nadia", "Nadia", "coeur", "b8436a", "6e1f3e"], ["reglages", "Réglages", "roue", "8a8f98", "565b64"]]
 var m: MenuVille; var jv: JeuVille; var app := ""
@@ -44,7 +44,7 @@ func ouvrir(k: String) -> void:
 		"carte": m.ouvrir("carte")
 		"immo": m.ouvrir("agence")
 		"cartel", "acces": m.ouvrir(k)
-		"reglages": m.ouvrir("pause")
+		"reglages": m.ouvrir("reglages")
 		_: m.ouvrir("telephone", k if k else null)
 
 # ───── une application
@@ -56,6 +56,16 @@ func _appli() -> void:
 	call("_" + app, v); _barre()
 func _barre() -> void: var b := Panel.new(); b.add_theme_stylebox_override("panel", st(Color(1, 1, 1, 0.75), 3)); b.position = Vector2(ecran.size.x / 2 - 72, ecran.size.y - 15); b.size = Vector2(144, 5); b.mouse_filter = MOUSE_FILTER_IGNORE; ecran.add_child(b)
 
+## le guide : les quatre façons de gagner de l'argent, étape par étape
+func _conseils(v: Node) -> void:
+	var moi := Conseils.voie(); var on := Conseils.actif(); _t(v, "Quatre façons de gagner de l’argent. Suis-en une, change quand tu veux : rien n’est jamais fermé.", 19, Hud.T3, Color(1, 1, 1, 0.75))
+	_bouton(v, "Guide à l’écran : %s" % ("activé" if on else "coupé"), func(): Reglages.v.guide = not on; Reglages.garder(); m.refaire(), true, Color(1, 1, 1, 0.12))
+	for k in ([moi] if moi else []) + Conseils.D.keys().filter(func(q): return q != moi):
+		var D: Dictionary = Conseils.D[k]; var n := Conseils.numero(k); var co := Color(D.coul); var b := _carte(v, Color(co, 0.20) if k == moi else Color(1, 1, 1, 0.07)); _t(b, D.n, 27, Hud.T2, co.lightened(0.3)); _t(b, D.d, 18, Hud.T3, Color(1, 1, 1, 0.75)); _t(b, D.gain + "  ·  " + D.risque.to_lower(), 17, Hud.T3, Hud.OR)
+		if k == moi:
+			for i in D.E.size(): var q: Array = Conseils.E[D.E[i]]; var fa := Conseils.faite(D.E[i]); _t(b, ("✓  " if fa else ("▶  " if i == n else "·   ")) + q[0], 20, Hud.T2 if i == n else Hud.T3, Color(1, 1, 1, 0.45) if fa else (Color.WHITE if i == n else Color(1, 1, 1, 0.75))); if i == n: _t(b, q[1], 18, Hud.T3, Color(1, 1, 1, 0.8)); if q[2]: _bouton(b, "M’y emmener", func(): jv.fermer(); jv.y_aller())
+			if n >= D.E.size(): _t(b, "Tu as tout fait. Choisis-en une autre.", 19, Hud.T4, Hud.OR)
+		else: _t(b, "Étape %d sur %d : %s" % [n + 1, D.E.size(), Conseils.E[D.E[n]][0].to_lower()] if n < D.E.size() else "Terminé", 18, Hud.T3, Color(1, 1, 1, 0.7)); _bouton(b, "Suivre celle-ci", func(): Conseils.choisir(k); jv.sons.jouer("ok"); m.refaire())
 ## Nadia : elle présente des femmes qui cherchent une maison ; chacune décide, d'après ta réputation
 func _nadia(v: Node) -> void:
 	var K := Nuits.L.keys().filter(func(k): return Nuits.a_moi(k)); _bulle(v, "Je connais des femmes qui cherchent une bonne maison. Je te les présente, elles choisissent. Celles qui ont le choix regardent comment tu traites les autres.", true)
@@ -101,7 +111,7 @@ func _banque(v: Node) -> void:
 	var V: Dictionary = jv.V; var b := _carte(v, Color("17352f")); _t(b, "Billets cachés", 20, Hud.T3, Color(1, 1, 1, 0.7)); _t(b, Campagne.eur(Campagne.C.argent), 46, Hud.T1, Hud.OR); _jauge(b, Campagne.C.argent / Campagne.coffre()); _t(b, "Place totale : %s" % Campagne.eur(Campagne.coffre()), 19, Hud.T3, Color(1, 1, 1, 0.65))
 	b = _carte(v, Color("152c42")); _t(b, "Compte en banque", 20, Hud.T3, Color(1, 1, 1, 0.7)); _t(b, Campagne.eur(V.propre), 46, Hud.T1, Color("8fd0ff")); _t(b, "Argent propre : personne ne demande d’où il vient", 19, Hud.T3, Color(1, 1, 1, 0.65))
 	b = _carte(v); _paire(b, "Le fisc", "tranquille" if V.fisc < 30 else ("curieux" if V.fisc < 65 else "sur ton dos"), Color("9fd8a4") if V.fisc < 30 else Hud.ROUGE.lightened(0.3)); _jauge(b, V.fisc / 100.0, Hud.ROUGE)
-	if not Empire.abri(): b = _carte(v, Color(Hud.OR, 0.14)); _paire(b, "La planque", Campagne.eur(Empire.PLANQUE), Hud.OR); _jauge(b, Campagne.C.argent / Empire.PLANQUE); _bouton(b, "M’y guider", func(): jv.gps = jv.ville.lieux.planque.porte; jv.fermer())
+	if not Empire.abri(): b = _carte(v, Color(Hud.OR, 0.14)); _paire(b, "Le QG", Campagne.eur(Empire.PLANQUE), Hud.OR); _jauge(b, Campagne.C.argent / Empire.PLANQUE); _bouton(b, "M’y guider", func(): jv.gps = jv.ville.lieux.planque.porte; jv.fermer())
 func _taxi(v: Node) -> void:
 	_t(v, "On paie d’avance, on arrive tout de suite." if jv.vie.etoiles == 0 else "Aucun taxi ne s’arrête quand la police te cherche.", 20, Hud.T3, Color(1, 1, 1, 0.7)); var L := []
 	for k in Immo.a_moi(): L.append([jv.place_de(k)[0], Immo.BIENS[k].n])
@@ -126,7 +136,7 @@ func _gang(v: Node) -> void:
 	var q := Ville.quartier(jv.ici().x, jv.ici().z); b = _carte(v); _t(b, "Le commissaire Vasseur", 23, Hud.T2, Color.WHITE); _t(b, Progression.manque("commissaire") if not Progression.acces("commissaire") else ("%s est calme." % q if Empire.chaleur(q) < 10 else "%s : la police y tourne à %d sur 100. Une enveloppe par jour, et il regarde ailleurs." % [q, int(Empire.chaleur(q))]), 19, Hud.T3, Color(1, 1, 1, 0.65))
 	if Progression.acces("commissaire") and Empire.chaleur(q) >= 10: _or(b, "Déjà vu aujourd’hui" if V.arrose == V.jour else "Donner l’enveloppe", Empire.prix_silence(q), func(): m._acheter(Empire.acheter_silence.bind(q)), V.arrose != V.jour)
 	if V.fourn.ouvert:
-		b = _carte(v); _t(b, "Le contact du club", 23, Hud.T2, Color.WHITE); _t(b, JeuVille._chez("Cocaïne très pure, livrée à la planque. Encore %d g aujourd’hui." % int(Empire.fourn_reste())), 19, Hud.T3, Color(1, 1, 1, 0.65)); for g in [25.0, 50.0, 150.0]: _or(b, "%d g" % int(g), g * Empire.FOURN[1], func(): m._acheter(func(): return Empire.acheter_fourn(g)), Empire.fourn_reste() >= g)
+		b = _carte(v); _t(b, "Le contact du club", 23, Hud.T2, Color.WHITE); _t(b, JeuVille._chez("Cocaïne très pure, livrée au QG. Encore %d g aujourd’hui." % int(Empire.fourn_reste())), 19, Hud.T3, Color(1, 1, 1, 0.65)); for g in [25.0, 50.0, 150.0]: _or(b, "%d g" % int(g), g * Empire.FOURN[1], func(): m._acheter(func(): return Empire.acheter_fourn(g)), Empire.fourn_reste() >= g)
 	if V.vip: b = _carte(v, Color(Hud.OR, 0.14)); _t(b, "Contrat : %s" % V.vip.qui, 23, Hud.T2, Hud.OR); _t(b, "%d %s de %s, %s au moins, avant 5 h. Il paie %s." % [int(V.vip.g), Empire.DROGUES[V.vip.d].u, Empire.DROGUES[V.vip.d].n.to_lower(), Empire.qualite(V.vip.pur), Campagne.eur(V.vip.prix)], 20, Hud.T3, Color.WHITE); var p = jv.point(V.vip.ou); _bouton(b, "Livrer maintenant" if p.distance_to(jv.ici()) < 30 else "Me guider jusqu’à lui", m._vip.bind(p))
 ## ton rôle, ta mission du jour, et le gros coup du gang
 func _roles(v: Node) -> void:
@@ -179,7 +189,7 @@ func _amis(v: Node) -> void:
 		if Reseau.loin.etat != "ouvert": _t(b, Reseau.loin.mot if Reseau.loin.mot else "Un ami est chez lui ? Il lui faut un code Internet.", 19, Hud.T3, Color(1, 1, 1, 0.7)); _bouton(b, "Inviter à distance", Reseau.ouvrir_loin, Reseau.loin.etat != "cherche")
 	_voix(v)
 	for a in Reseau.amis.values():
-		var la: Dictionary = jv.coop.A.get(a.i, {}); var ou := "à la planque" if la.is_empty() else ("dans un bâtiment" if la.dans != -1 else "%s, à %d m" % [Ville.quartier(la.p.x, la.p.z), int(la.p.distance_to(jv.ici()))]); var b := _carte(v); _t(b, a.n, 25, Hud.T2, Reseau.COUL[a.i]); _t(b, ou, 19, Hud.T3, Color(1, 1, 1, 0.7)); var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 8); b.add_child(h)
+		var la: Dictionary = jv.coop.A.get(a.i, {}); var ou := "au QG" if la.is_empty() else ("dans un bâtiment" if la.dans != -1 else "%s, à %d m" % [Ville.quartier(la.p.x, la.p.z), int(la.p.distance_to(jv.ici()))]); var b := _carte(v); _t(b, a.n, 25, Hud.T2, Reseau.COUL[a.i]); _t(b, ou, 19, Hud.T3, Color(1, 1, 1, 0.7)); var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 8); b.add_child(h)
 		if la and la.dans == 900010:
 			_t(b, "En prison. On peut faire sauter le mur de la cour pendant la promenade (9 h à 11 h 30, 14 h à 18 h) : il aura %d secondes pour passer." % int(Complice.TROU), 19, Hud.T3, Color("ffb8a8")); if jv.complice.charge: _bouton(b, "Aller au mur de la prison", func(): jv.guide.aller(jv.geole.lieu_lancer(1.0), "Le mur de la prison"); jv.fermer())
 			else: _or(b, "Acheter la charge", Complice.CHARGE, func(): m._acheter(jv.complice.acheter), jv.detenu == null)

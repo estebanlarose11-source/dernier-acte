@@ -168,7 +168,7 @@ func amenager() -> void:
 		var o: Node3D = decor.objet("arme_" + a); o.transform = Transform3D(Basis(Vector3.UP, PI / 2), Vector3(RATEL[i][0], RATEL[i][1], -5.86)); A.add_child(o); i += 1
 	if N.gilet: for z in int(N.gilet): _gilet(Vector3(9.3 + z * 0.5, 2.58, -5.84), _mat([Color(0.10, 0.13, 0.2), Color(0.16, 0.18, 0.12), Color(0.09, 0.10, 0.11), Color(0.045, 0.045, 0.05)][z], 0.9), A)
 	# la penderie : tous les masques de l'équipe, exposés devant le vieux rideau
-	var bois := _mat(Color(0.17, 0.10, 0.06), 0.5); var nm := 0
+	var bois := _mat(Color(0.10, 0.105, 0.115), 0.4, 0.5); var nm := 0
 	for y: float in [1.18, 1.62]: _cube(Vector3(3.3, 0.035, 0.24), Vector3(-3.75, y, 5.66), bois, A)
 	for x: float in [-5.36, -2.14]: _cube(Vector3(0.05, 1.66, 0.24), Vector3(x, 0.83, 5.66), bois, A)
 	for f in Tenues.MASQUES: if f in Campagne.C.masques: for z in 2: var o: Node3D = decor.objet(Tenues.MASQUES[f].m[z].trim_prefix("+")); o.transform = T(-5.12 + 0.34 * (nm % 9), 1.34 + 0.44 * (nm / 9), 5.63, PI); A.add_child(o); nm += 1
@@ -193,7 +193,9 @@ func _ballot(p: Vector3, c: Color) -> void:
 	var g := Node3D.new(); g.position = p; g.rotation.y = 0.04 * (int(p.z * 13) % 3 - 1); amen.add_child(g); planche.append(g); var m := _mat(Color(0.30, 0.22, 0.13), 0.35); m.clearcoat_enabled = true; m.clearcoat = 0.7; _cube(Vector3(0.42, 0.22, 0.56), Vector3.ZERO, m, g)
 	for z: float in [-0.14, 0.14]: _cube(Vector3(0.426, 0.226, 0.05), Vector3(0, 0, z), _mat(Color(0.55, 0.42, 0.25), 0.4), g)
 	_cube(Vector3(0.18, 0.004, 0.12), Vector3(0, 0.113, 0), _mat(c, 0.7), g); _cube(Vector3(0.004, 0.10, 0.16), Vector3(-0.213, 0, 0), _mat(c, 0.7), g)
+var qg: QG
 func _planque(dt: float) -> void:
+	if not qg: qg = QG.new(decor); add_child(qg)
 	amenager(); var C: Dictionary = Campagne.C; var ou: Array = S.get("ouvert", [])
 	for q in portesC: q[0].rotation.y = lerpf(q[0].rotation.y, -2.0 if "argent" in ou else -0.95, 1 - exp(-dt * 4))
 	var sg := "%s%s%d%s%s" % [_niv, C.stock, int(C.argent), C.equipe, str(C.plan) + C.cible + str(Empire.V().drogue) + str(Empire.V().sacs_planque.size())]; if sg == _sig2: return

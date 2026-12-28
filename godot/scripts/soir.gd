@@ -5,7 +5,7 @@ func _init(v: JeuVille) -> void: jv = v; name = "Soir"
 func S() -> Nocturne: return jv.piece as Nocturne
 func _ready() -> void: Nuits.placer(jv.ville)
 func porte(e: float) -> Dictionary:
-	if not Nuits.a_moi("rubis"): return JeuVille._a("rubis", "Club à vendre : %s" % Campagne.eur(Nuits.L.rubis.prix), e, 0.35, func(): jv.ouvrir("nuit_vente", "rubis"))
+	if not Nuits.a_moi("rubis"): return JeuVille._a("rubis", "Club à vendre : %s" % Campagne.eur(Nuits.prix("rubis")), e, 0.35, func(): jv.ouvrir("nuit_vente", "rubis"))
 	return JeuVille._a("rubis", "Entrer au Rubis", e, 0.4, entrer.bind("rubis"))
 func ascenseur(e: float) -> Dictionary:
 	if not Nuits.a_moi("hotel"): return JeuVille._a("etage", "Le dernier étage est à vendre : %s" % Campagne.eur(Nuits.L.hotel.prix), e, 0.35, func(): jv.ouvrir("nuit_vente", "hotel"))

@@ -51,8 +51,9 @@ static func ouvert(k: String, h := -1.0) -> bool:
 static func present(q: Dictionary) -> bool: return int(q.get("repos", 0)) <= int(Empire.V().jour)
 static func ce_soir(k: String) -> Array: return gens(k).keys().filter(func(i): return present(gens(k)[i]))
 static func metier(k: String, q: Dictionary) -> String: return L[k].metier[0 if "Female" in str(q.mod) else 1]
+static func prix(k: String) -> float: return L[k].prix * (0.85 if k == "rubis" and Conseils.dans("nuit") else 1.0)
 static func acheter(k: String) -> bool:
-	if a_moi(k) or not Empire.payer(L[k].prix, true): return false
+	if a_moi(k) or not Empire.payer(prix(k), true): return false
 	N(k).a_moi = true; Empire.dire(L[k].n, "C’est à nous. %s t’attend à l’intérieur. Et Nadia, dans ton téléphone, connaît du monde." % L[k].gerant); Campagne.garder(); return true
 static func prix_de(k: String, q: String) -> float: var n := int(N(k)[q]); return float(AM[q][2][n + 1]) if n < 2 else -1.0
 static func ameliorer(k: String, q: String) -> bool:

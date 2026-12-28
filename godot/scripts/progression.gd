@@ -10,7 +10,7 @@ signal change
 const PALIERS := [
 	{"n": "Petite frappe", "xp": 0, "points": 1, "commerces": 0, "ouvre": ["Vente de drogue au détail, en solo", "Cambriolages de maisons", "Petits commerces", "La prison, avec caution ou avocat"]},
 	{"n": "Équipe de rue", "xp": 500, "points": 1, "commerces": 0, "ouvre": ["Un point de deal tenu par une équipe", "Les boîtes de nuit", "Le receleur : bijoux et montres"]},
-	{"n": "Réseau installé", "xp": 1500, "points": 3, "commerces": 1, "ouvre": ["Trois points de deal", "La recette livrée toute seule à la planque", "Les soirées techno", "Le cartel : la vente en gros", "Un premier commerce légal", "Le garagiste véreux", "Un commissaire qui regarde ailleurs"]},
+	{"n": "Réseau installé", "xp": 1500, "points": 3, "commerces": 1, "ouvre": ["Trois points de deal", "La recette livrée toute seule au QG", "Les soirées techno", "Le cartel : la vente en gros", "Un premier commerce légal", "Le garagiste véreux", "Un commissaire qui regarde ailleurs"]},
 	{"n": "Organisation", "xp": 3500, "points": 3, "commerces": 3, "ouvre": ["Les bijouteries", "Alertes de stock et réglage de la coupe", "Trois commerces légaux", "La hackeuse : alarme et caméras retardées", "Avocat 20 % moins cher"]},
 	{"n": "Gros bonnet", "xp": 7000, "points": 999, "commerces": 999, "ouvre": ["Les banques", "Des points de deal dans toute la ville", "Les contrats VIP, la nuit", "Le blanchiment au maximum"]}]
 ## chaque accès : le palier qu'il demande (0 à 4)
@@ -97,7 +97,7 @@ func convoi(p = "") -> float: return (0.60 if a("conduite", 5, p) else 1.0) * Te
 # ───── gagner : toujours chez l'hôte (ou seul)
 ## source : clé de SOURCES ; p : qui l'a fait ; q : qualité du travail, de 0 à 1 (elle place le gain entre le minimum et le maximum)
 func gain(source: String, p = "", q := 0.5) -> int:
-	Roles.compte(source, p, q); if p is String and p == "": Histoire.compte(source)
+	Roles.compte(source, p, q); if p is String and p == "": Histoire.compte(source); Conseils.compter(source)
 	if Reseau.role == "invite":
 		if not Reseau._sim() and multiplayer.get_unique_id() != 1: Reseau.gang.gagne.rpc_id(1, source, q)
 		return 0

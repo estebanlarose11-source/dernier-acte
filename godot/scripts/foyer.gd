@@ -52,7 +52,7 @@ func _poser(k: String) -> void:
 	jv.ranger(); jv.V.gilet = 100.0; jv.V.mun = {}; for d in jv.V.drogue.keys(): var pur: float = jv.V.drogue[d].pur; Empire.melanger(Immo.B(k).drogue, d, Empire.retirer(jv.V.drogue, d, Immo.place(k)), pur)
 	var reste := 0; for z in jv.V.butin: reste += int(jv.V.butin[z])
 	if n > reste: jv.dire("%d objet%s sous le lit. Téléphone, « Revendre »" % [n - reste, "s" if n - reste > 1 else ""], "or")
-	if reste: jv.dire("Plus de place ici : %d objets restent dans ton sac. Il te faudrait une planque" % reste, "bad")
+	if reste: jv.dire("Plus de place ici : %d objets restent dans ton sac. Il te faudrait un QG" % reste, "bad")
 func _dedans(k: String, vis: bool) -> void:
 	jv.bat = jv.ville.lieux[k]; var L := Logis.new(k, jv.ville.nuit, vu(k), vis); jv._dedans(L, L.pts.entree, PI); _vu = _etat(k, vis)
 ## le logement tel qu’on le montre : l’intérieur qu’on essaie passe devant le vrai

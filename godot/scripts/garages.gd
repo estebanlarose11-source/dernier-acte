@@ -12,7 +12,7 @@ static func neuf() -> Dictionary:
 	return r
 static func a_moi(k: String) -> bool: return Domaine.niv("garage") > 0 and Empire.abri() if k == "planque" else bool(Empire.V().garages.get(k, false))
 static func miens() -> Array: return (["planque"] + G.keys()).filter(a_moi)
-static func nom(k: String) -> String: return "Garage de la planque" if k == "planque" else (G[k].n if G.has(k) else "Dans la rue")
+static func nom(k: String) -> String: return "Garage du QG" if k == "planque" else (G[k].n if G.has(k) else "Dans la rue")
 static func places(k: String) -> int: return Domaine.S.garage.places[Domaine.niv("garage")] if k == "planque" else (int(G[k].places) if G.has(k) else 0)
 static func niv(k: String) -> int: return maxi(1, Domaine.niv("garage")) if k == "planque" else int(G[k].niv)
 static func acheter(k: String) -> bool:

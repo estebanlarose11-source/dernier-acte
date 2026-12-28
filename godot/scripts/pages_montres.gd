@@ -27,11 +27,11 @@ func _porter(b: Node, k: String) -> void:
 func collection() -> void:
 	var L := Montres.miennes(); var D := Montres.dehors(); var v := m._page("Ta collection", "%s sur %d modèles. Valeur : %s." % [("%d montres" % L.size()) if L.size() != 1 else "Une montre", Montres.M.size(), Campagne.eur(Montres.valeur())] if L else "Rien encore. Les horlogers en vendent, les villas et le golf en cachent.", [["Retour à la boutique", func(): m.ouvrir("horloger")]] if jv.piece is Horlogerie else [])
 	if D:
-		var b := m._boite(v, Color(Hud.OR, 0.1)); m._txt(b, "Pas encore rangées", 26, Hud.T2, Hud.OR); m._txt(b, "Dans ton sac ou à la planque. Garde-les, ou revends-les au téléphone à monsieur Anselme.", 20, null, Color(Hud.IVOIRE, 0.75), 780)
+		var b := m._boite(v, Color(Hud.OR, 0.1)); m._txt(b, "Pas encore rangées", 26, Hud.T2, Hud.OR); m._txt(b, "Dans ton sac ou au QG. Garde-les, ou revends-les au téléphone à monsieur Anselme.", 20, null, Color(Hud.IVOIRE, 0.75), 780)
 		for k in D: var h := m._ligne(b); _image(h, k, 74); m._etire(m._txt(h, "%s%s" % [Montres.nom(k), " × %d" % D[k] if D[k] > 1 else ""], 23)); m._b(h, "Garder", func(): if Montres.garder(k): jv.sons.jouer("ok"); m.mot = "Elle rejoint ta collection."; jv.garder(); m.refaire())
 	if L:
 		var g := _grille(v); for k in L: _carte(g, k, ("À ton poignet" if Montres.portee() == k else Campagne.eur(Montres.prix(k))) + (" × %d" % Montres.C()[k] if Montres.C()[k] > 1 else ""), Hud.OR, func(): m.ouvrir("ma_montre", k))
 func ma_montre() -> void:
 	var k := str(m.arg); if not Montres.a(k): m.ouvrir("collection"); return
 	var Q: Array = Montres.M[k]; var v := m._page(Q[0], "", [["Retour à la collection", func(): m.ouvrir("collection")]]); var b := m._boite(v); _image(b, k, 420); m._txt(b, Q[1], 40, Hud.T1, Hud.OR); m._txt(b, "« %s »" % Q[3], 23, Hud.T4, Hud.IVOIRE, 780); m._couple(b, "Valeur neuve", Campagne.eur(Montres.prix(k))); m._couple(b, "Revente", Campagne.eur(Campagne.revente(k))); _porter(b, k)
-	m._b(b, "La sortir pour la revendre", func(): Montres.sortir(k); jv.j.montrer(Montres.portee()); m.mot = "Elle est à la planque, prête à être vendue."; jv.garder(); m.ouvrir("collection"))
+	m._b(b, "La sortir pour la revendre", func(): Montres.sortir(k); jv.j.montrer(Montres.portee()); m.mot = "Elle est au QG, prête à être vendue."; jv.garder(); m.ouvrir("collection"))

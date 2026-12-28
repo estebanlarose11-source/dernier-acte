@@ -85,7 +85,7 @@ var _n := 0                    # où on en est de l'enchaînement
 var _nT := 0.0
 var _file: Array = []          # les coups partis qui n'ont pas encore touché
 func lancer() -> Array:        # [geste, main, force] ; partagé avec la prison
-	var g: int = Coups.PIED if Input.is_physical_key_pressed(KEY_SHIFT) and jv.j.souffle > 0.15 or pied_ else Coups.SUITE[_n % 4]; _n = 0 if _nT <= 0 or g == Coups.PIED else _n; if _nT <= 0 and g != Coups.PIED: g = Coups.SUITE[0]
+	var g: int = Coups.PIED if Touches.tient(KEY_SHIFT) and jv.j.souffle > 0.15 or pied_ else Coups.SUITE[_n % 4]; _n = 0 if _nT <= 0 or g == Coups.PIED else _n; if _nT <= 0 and g != Coups.PIED: g = Coups.SUITE[0]
 	_n += int(g != Coups.PIED); _nT = 0.95; cote = 1 - cote; if g == Coups.PIED: cote = 1
 	var k := 1.0 if jv.j.souffle > 0.08 else 0.6; jv.j.souffle = maxf(0, jv.j.souffle - [0.03, 0.045, 0.055, 0.08][g]); jv.j.boxer(cote, g); if jv.j.elan > 0: k *= 1.35; jv.j.elan = 0.0
 	return [g, cote, k * Coups.G[g][3] * randf_range(0.88, 1.15) * jv.sorties.poing()]

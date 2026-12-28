@@ -241,7 +241,7 @@ func _prendre(obj: String, n: int) -> int:   # combien sont entrés dans le sac
 		return maxi(0, c)
 	var B: Dictionary = V().get_or_add("butin", {}); var p := 0
 	for z in n: if jv.poids() + Campagne.OBJ[obj].p <= jv.sac_max(): B[obj] = int(B.get(obj, 0)) + 1; p += 1
-	if p == 0: jv.dire("Ton sac est plein : rapporte le butin à la planque", "bad")
+	if p == 0: jv.dire("Ton sac est plein : rapporte le butin au QG", "bad")
 	return p
 func _armoire() -> void:
 	var S := salle(); var n := _prendre("medicament", 14); if n == 0: return
@@ -437,7 +437,7 @@ func forcer(c: Dictionary) -> void:
 			if jv.poids() + Campagne.OBJ[k].p > jv.sac_max(): plein = true; break
 			B[k] = int(B.get(k, 0)) + 1; n += 1
 		if n: mots.append("%s × %d" % [Campagne.OBJ[k].n, n])
-	if mots.is_empty(): jv.dire("Ton sac est plein : rapporte le butin à la planque", "bad"); return
+	if mots.is_empty(): jv.dire("Ton sac est plein : rapporte le butin au QG", "bad"); return
 	V().vides["cont%d" % c.i] = V().jour + 2; jv.sons.jouer("sac"); jv.dire(", ".join(mots) + (". Le reste ne rentre pas" if plein else ""), "or"); Progression.gain("serrure"); jv.chauffe(4.0); Empire.stat("conteneurs", 1); jv.garder()
 ## Basile, le docker qui sait lire les bordereaux
 func manifeste() -> bool:

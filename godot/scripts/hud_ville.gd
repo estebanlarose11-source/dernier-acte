@@ -52,6 +52,7 @@ func _process(dt: float) -> void:
 	_to -= dt; _calme += dt; if _to <= 0 and pan.t <= 0 and not jv.portiere.sortie: _to = 1.5; if jv.objectif()[1] != _obj or _calme > 90.0: activite()
 	var e = jv.vie.etoiles if jv.piece == null else 0; var u := 0.0 if e == 0 else (1.0 if e <= 2 or fposmod(t * 2.6, 1.0) < 0.5 else 2.0); mini.teinter(int(u))
 func _tx(f: Font, x: float, y: float, s: String, z: int, c := Hud.IVOIRE, al := 0, w := -1.0) -> float:
+	s = Touches.txt(s)
 	var l := f.get_string_size(s, 0, -1, z).x; if w > 0 and l > w: z = int(z * w / l); l = w
 	var p := Vector2(x - (l / 2 if al == 1 else (l if al == 2 else 0.0)), y); draw_string_outline(f, p, s, 0, -1, z, 6, Color(0, 0, 0, 0.5 * c.a)); draw_string(f, p, s, 0, -1, z, c); return l
 func _barre(x: float, y: float, w: float, h: float, a: float, c: Color) -> void: draw_rect(Rect2(x, y, w, h), Color(0, 0, 0, 0.55)); draw_rect(Rect2(x, y, w * clampf(a, 0, 1), h), c)
@@ -89,7 +90,7 @@ func _draw() -> void:
 	if jv.act and jv.parcours.etat in ["", "fini"]: var tx: String = jv.act.t; _touche(W / 2, yy, "E", tx, jv.tenu / jv.act.dur if jv.act.dur > 0 else 0.0); yy += 56
 	if jv.auto == null and jv.piece == null and jv.passe < 0 and jv.bord >= 0: _touche(W / 2, yy, "F", "Monter avec " + jv.coop.nom(jv.bord), 0.0)
 	elif jv.auto == null and jv.piece == null and jv.passe < 0 and is_instance_valid(jv.cible) and jv.cible and jv.cible != jv.fourgon.a: _touche(W / 2, yy, "F", ("Monter : " if jv.a_soi(jv.cible) else "Prendre : ") + Auto.CAT[jv.cible.modele][0], jv.vole / jv.duree_serrure(jv.cible) if jv.vole > 0 else 0.0)
-	y = 150.0; for i in infos: _tx(T2, 44, y, i.x, 25, Color({"or": Hud.OR, "bad": Hud.ROUGE.lightened(0.3), "aide": Color("a9d2ff")}.get(i.c, Hud.IVOIRE), clampf(i.l, 0, 1)), 0, W * 0.55); y += 34
+	y = maxf(150.0, _guide() + 44.0); for i in infos: _tx(T2, 44, y, i.x, 25, Color({"or": Hud.OR, "bad": Hud.ROUGE.lightened(0.3), "aide": Color("a9d2ff")}.get(i.c, Hud.IVOIRE), clampf(i.l, 0, 1)), 0, W * 0.55); y += 34
 	if carton.t > 0: var a := clampf(minf(carton.t, 5.0 - carton.t) * 2, 0, 1); _tx(Hud.T4, W / 2, H * 0.24, carton.h, 32, Color(Hud.OR, a), 1); _tx(T1, W / 2, H * 0.24 + 66, carton.n, 70, Color(Hud.IVOIRE, a), 1, W * 0.8); _tx(T3, W / 2, H * 0.24 + 104, carton.s, 25, Color(Hud.IVOIRE, a * 0.9), 1, W * 0.8)
 	if pan.t > 0: _panneau(W, H)
 	if jv.gps != null and jv.piece == null: _repere(jv.gps, Guide.dist(jv.guide.reste), Hud.OR); _gps(W)
@@ -142,7 +143,7 @@ func _radar(H: float) -> void:
 	draw_arc(c, R, 0, TAU, 96, h.lerp(Color("8fc6ee"), 0.35), 3.0, true)
 	for i in 72: var a := i * TAU / 72; var d := Vector2(sin(a), -cos(a)); draw_line(c + d * (R - (12 if i % 9 == 0 else 6)), c + d * (R - 2), Color(0.8, 0.9, 1.0, 0.75 if i % 9 == 0 else 0.35), 2.0 if i % 9 == 0 else 1.0)
 	for q in [["N", Vector2(0, -R - 2)], ["S", Vector2(0, R + 16)], ["O", Vector2(-R - 6, 9)], ["E", Vector2(R + 8, 9)]]: _tx(Hud.T2, c.x + q[1].x, c.y + q[1].y, q[0], 25, Color("dfe8f0"), 1)
-	var y := H - 316.0; var L := [["etoile", "Planque", Color("f5a23a"), 146.0], ["boutique", "Commerces", Color("4a86e0"), 166.0], ["", "Points de deal", SALE, 180.0], ["club", "Boîtes de nuit", Color("3fd0e0"), 188.0], ["gyro", "Police", Color("ff4a3a"), 190.0]]
+	var y := H - 316.0; var L := [["etoile", "QG", Color("f5a23a"), 146.0], ["boutique", "Commerces", Color("4a86e0"), 166.0], ["", "Points de deal", SALE, 180.0], ["club", "Boîtes de nuit", Color("3fd0e0"), 188.0], ["gyro", "Police", Color("ff4a3a"), 190.0]]
 	for q in L:
 		if q[0] != "": _icone(q[0], c.x + q[3], y - 21, 25, q[2])
 		else: draw_circle(Vector2(c.x + q[3] + 12, y - 8), 8, q[2], true, -1, true)
@@ -177,6 +178,16 @@ func _arme(W: float, H: float) -> void:
 	if au.nmax > 0: draw_arc(c, 82, a0, a0 + PI * 1.5 * au.nos, 48, Color("9a5cff") if not au.pousse else Color.WHITE, 4, true)
 	_barre(x + 20, y + 100, 228, 4, au.etat, Hud.ROUGE if au.etat < 0.35 else CIEL)
 # ───── en bas au milieu : le panneau d'activité
+## le guide : l'étape en cours, comment faire, où aller. Rend le bas de la carte
+func _guide() -> float:
+	var e := Conseils.maintenant(); if e == "" or not Conseils.actif() or jv.detenu or jv.V.prison or jv.etat == "noir" or jv.vie.etoiles > 0 or jv.alerte > 0: return 0.0
+	var k := Conseils.voie(); var d: Dictionary = Conseils.D[k]; var q: Array = Conseils.E[e]; var co := Color(d.coul); var w := 430.0; var L := _couper(q[1], 18, w - 40); var et := Conseils.etat(e); var ba: bool = et[1] > 1; var h := 88.0 + L.size() * 23 + (30 if ba else 0) + (30 if q[2] else 0); var x := 38.0; var y := 30.0
+	_boite(x, y, w, h); draw_rect(Rect2(x, y + 6, 4, h - 12), co); _icone(d.ic, x + 18, y + 14, 26, co.lightened(0.2)); _tx(Hud.T3, x + 54, y + 33, "%s  ·  étape %d sur %d" % [d.n, Conseils.numero(k) + 1, d.E.size()], 18, Color(1, 1, 1, 0.72))
+	_tx(Hud.T2, x + 18, y + 68, q[0], 25, Hud.IVOIRE, 0, w - 36); y += 94
+	for l in L: _tx(Hud.T3, x + 18, y, l, 18, Color(1, 1, 1, 0.82)); y += 23
+	if ba: _barre(x + 18, y - 4, w - 190, 7, float(et[0]) / et[1], co); _tx(Hud.T2, x + w - 18, y + 5, "%s / %s" % [Campagne.gros(et[0]).replace(" €", ""), Campagne.gros(et[1])] if et[1] > 100 else "%d / %d" % [et[0], et[1]], 18, Color.WHITE, 2); y += 30
+	if q[2]: _tx(Hud.T2, x + 18, y + 4, "[G] M’y emmener", 18, co.lightened(0.35)); _tx(Hud.T3, x + w - 18, y + 4, "[T] le guide complet", 18, Color(1, 1, 1, 0.6), 2)
+	return 30.0 + h
 func _panneau(W: float, H: float) -> void:
 	var a := clampf(minf(pan.t * 2.5, (pan.d - pan.t) * 4.0), 0, 1); a = a * a * (3 - 2 * a); var w := 540.0; var L: Array = _couper(pan.x, 23, w - 90); var h := 62.0 + L.size() * 28 + (50 if pan.mode else 6) + (44 if pan.has("touches") else 0); var x := W / 2 - w / 2; var y := H - 40 - h + (1 - a) * 26
 	_boite(x, y, w, h, a); var b: StyleBoxFlat = _st.tete; b.bg_color = Color(0.09, 0.20, 0.30, 0.9 * a); draw_style_box(b, Rect2(x + 2, y + 2, w - 4, 40)); _tx(Hud.T2, x + 18, y + 31, pan.titre, 24, Color(1, 1, 1, a)); y += 70

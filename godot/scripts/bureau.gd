@@ -11,6 +11,7 @@ func ouvrir(k: String, x = null) -> void:
 	if k == "telephone" and id != k:   # ça sonne, puis il décroche
 		var mots := "Monsieur Anselme, bijoutier. J’aurais bien racheté ces bijoux… Qu’est-ce que tu me proposes ?" if Campagne.pieces() else "Monsieur Anselme, bijoutier. Rappelle-moi quand tu auras quelque chose qui brille."
 		m.jeu.sons.jouer("sonnerie"); m.get_tree().create_timer(1.2).timeout.connect(func(): if id == "telephone" and m.jeu.ouvre == "telephone": m.jeu.sons.dire("Monsieur Anselme", mots))
+	if ":" in k: x = k.get_slice(":", 1); k = k.get_slice(":", 0)
 	id = k; if x != null: arg = x
 	call("_" + k)
 func refaire() -> void: ouvrir(id)
@@ -110,7 +111,7 @@ func _pixel() -> void:
 func _telephone() -> void:
 	var C: Dictionary = Campagne.C; var v := _page("Le téléphone"); m._txt(v, mot if mot else ("« Monsieur Anselme, bijoutier. J’aurais bien racheté ces bijoux… Qu’est-ce que tu me proposes ? »" if Campagne.pieces() else "« Monsieur Anselme, bijoutier. Rappelle-moi quand tu auras quelque chose qui brille. »"), 24, Hud.T4, Hud.OR, L - 30); mot = ""
 	if Campagne.signales():
-		var bs := _boite(v); m._txt(bs, "%d pièce%s recherchée%s" % [Campagne.signales(), "s" if Campagne.signales() > 1 else "", "s" if Campagne.signales() > 1 else ""], 25, Hud.T2, Hud.ROUGE.lightened(0.25)); m._txt(bs, "La police a les photos et les numéros. Vendues maintenant, elles rapportent un tiers de moins et attirent du monde près de la planque. Attends %d jours, ou fais démonter les pierres et fondre l’or." % Campagne.TRACE_JOURS, 21, Hud.T3, Color(Hud.IVOIRE, 0.88), L - 70)
+		var bs := _boite(v); m._txt(bs, "%d pièce%s recherchée%s" % [Campagne.signales(), "s" if Campagne.signales() > 1 else "", "s" if Campagne.signales() > 1 else ""], 25, Hud.T2, Hud.ROUGE.lightened(0.25)); m._txt(bs, "La police a les photos et les numéros. Vendues maintenant, elles rapportent un tiers de moins et attirent du monde près du QG. Attends %d jours, ou fais démonter les pierres et fondre l’or." % Campagne.TRACE_JOURS, 21, Hud.T3, Color(Hud.IVOIRE, 0.88), L - 70)
 		_achat(_ligne(bs), "Tout faire démonter", Campagne.prix_demonter(), func(): if Campagne.demonter(): mot = "« Plus de numéros, plus d’histoires. »"; m.jeu.sons.jouer("ok"); refaire())
 	for q in [["Monsieur Anselme, bijoutier", Campagne.ACHETEURS.anselme, "anselme"], ["Odette, brocanteuse", Campagne.ACHETEURS.odette, "odette"]]:
 		var b := _boite(v); var h := _ligne(b); _etire(m._txt(h, q[0], 27, Hud.T2)); var tot := 0.0; for f in q[1]: tot += Campagne.valeur(f)
@@ -231,7 +232,7 @@ func _bilan() -> void:
 	var B: Dictionary = arg; var ok: bool = B.ok; var v := _page("Le bilan"); m._txt(v, Campagne.LIEUX[B.lieu].n, 30, Hud.T4, Hud.OR); m._txt(v, B.why, 25, Hud.T2, Hud.IVOIRE, L - 30)
 	if not ok:
 		var b := _boite(v, Color(0.5, 0.08, 0.05, 0.25)); m._txt(b, "Arrêté : tout le butin est perdu" if B.arrete else "Aucun butin cette fois", 34, Hud.T1, Hud.ROUGE.lightened(0.15)); if B.caution > 0: m._txt(b, "Avocat et caution : %s" % Campagne.eur(B.caution), 24)
-		m._txt(b, "Rien n’est fini : la planque, les machines et l’équipe sont toujours là.", 22, Hud.T3, Color(Hud.IVOIRE, 0.8))
+		m._txt(b, "Rien n’est fini : le QG, les machines et l’équipe sont toujours là.", 22, Hud.T3, Color(Hud.IVOIRE, 0.8))
 	else:
 		var b := _boite(v); m._txt(b, Campagne.eur(B.brut), 62, Hud.T1, Hud.OR); m._txt(b, "de butin en %s" % Hud.mmss(B.get("t", 0.0)), 22, Hud.T3, Color(Hud.IVOIRE, 0.8)); var R := func(t: String, x: String, c := Hud.IVOIRE): var l := _ligne(b); _etire(m._txt(l, t, 23)); m._txt(l, x, 23, Hud.T2, c)
 		if B.part: R.call("Part de l’équipe", "%d %%" % B.part)
@@ -249,3 +250,62 @@ func _bilan() -> void:
 	for i in B.pris: m._txt(v, "%s a été arrêté. Tu peux payer sa caution au tableau de l’équipe." % Campagne.GENS[i].n, 22, Hud.T2, Hud.ROUGE.lightened(0.2), L - 30)
 	var co := Repaire.conseil(); if co: m._txt(v, "Tu peux déjà améliorer : %s." % co, 22, Hud.T4, Hud.OR, L - 30)
 	_pied([["Appeler le bijoutier" if Campagne.pieces() else "Vendre la marchandise", func(): m.jeu.bureau("telephone"), not Campagne.C.stock.is_empty()], ["Réputation", func(): m.jeu.bureau("talents"), true]])
+
+# ───── le QG : toutes les affaires d'un coup d'œil, l'atelier, les rendez-vous, l'argent à blanchir, la rue
+func _photo(p: Node, k: String, h: float) -> void:
+	var t := Affaires.photo(k); if not t: return
+	var r := TextureRect.new(); r.texture = t; r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; r.custom_minimum_size = Vector2(0, h); r.clip_contents = true; p.add_child(r)
+func _affaires() -> void:
+	m.fermer(); m.ou = "bureau"; var f := ColorRect.new(); f.color = Color(0.012, 0.018, 0.035, 0.90); m.racine.add_child(f); f.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var tete := HBoxContainer.new(); m.racine.add_child(tete); tete.anchor_right = 1; tete.offset_left = 50; tete.offset_right = -50; tete.offset_top = 30; _etire(m._txt(tete, "Les affaires", 58, Hud.T1)); var ar := m._txt(tete, "%s au coffre   ·   %s à la banque" % [Campagne.gros(Campagne.C.argent), Campagne.gros(Empire.V().propre)], 28, Hud.T2, Hud.OR); ar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 14); m.racine.add_child(h); h.set_anchors_preset(Control.PRESET_FULL_RECT); h.offset_left = 50; h.offset_right = -50; h.offset_top = 122; h.offset_bottom = -116
+	for c in Affaires.colonnes():
+		var a := PanelContainer.new(); var st := StyleBoxFlat.new(); st.bg_color = Color(0.055, 0.075, 0.105, 0.97); st.set_corner_radius_all(6); st.border_width_top = 5; st.border_color = c.coul; a.add_theme_stylebox_override("panel", st); a.size_flags_horizontal = Control.SIZE_EXPAND_FILL; a.size_flags_stretch_ratio = 1; h.add_child(a)
+		var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 0); a.add_child(v); _photo(v, c.k, 150); var mg := MarginContainer.new(); for q in ["left", "right"]: mg.add_theme_constant_override("margin_" + q, 16)
+		mg.add_theme_constant_override("margin_top", 10); mg.add_theme_constant_override("margin_bottom", 14); mg.size_flags_vertical = Control.SIZE_EXPAND_FILL; v.add_child(mg); var w := VBoxContainer.new(); w.add_theme_constant_override("separation", 6); mg.add_child(w); var l := (m.racine.size.x - 100 - 70) / 6.0 - 34
+		m._txt(w, c.n, 27, Hud.T2); m._txt(w, c.gros, 38, Hud.T1, c.coul.lightened(0.3)); m._txt(w, c.sous, 19, Hud.T3, Color(Hud.IVOIRE, 0.65), l)
+		for q in c.L: var tr := ColorRect.new(); tr.color = Color(1, 1, 1, 0.09); tr.custom_minimum_size.y = 1; w.add_child(tr); m._txt(w, q[0], 18, Hud.T3, Color(Hud.IVOIRE, 0.62)); m._txt(w, q[1], 22, Hud.T2, Hud.IVOIRE, l)
+		var vide := Control.new(); vide.size_flags_vertical = Control.SIZE_EXPAND_FILL; w.add_child(vide); m._txt(w, c.mot, 20, Hud.T2, Hud.ROUGE.lightened(0.35) if c.mal else Color("63d08a"), l)
+		for q in c.A: var b := m._bouton(w, q[0], func(): m.jeu.bureau(q[1]), 20); b.clip_text = true; b.custom_minimum_size.x = 40
+	var x := Affaires.dehors(); _pied([["Faire rentrer les caisses : %s" % Campagne.gros(x * (1.0 - Affaires.PORT)), _rentrer, x >= 100.0]])
+func _rentrer() -> void:
+	var x := Affaires.rentrer(); m.jeu.sons.jouer("billets" if x > 0 else "non"); m.jeu.s.info("%s de plus au coffre" % Campagne.eur(x) if x > 0 else "Le coffre est plein", "ok" if x > 0 else "bad"); refaire()
+func _atelier() -> void:
+	var w := "qg"; var X := Usine.U(w); var v := _page("L’atelier", "Ce qui sort d’ici va tout droit dans la réserve : encore %d doses de place." % int(Empire.place()))
+	for d in Usine.COTES:
+		var C: Dictionary = Usine.COTES[d]; var D: Dictionary = Empire.DROGUES[d]; var b := _boite(v); var h := _ligne(b); _etire(m._txt(h, D.n, 30, Hud.T2, Color(D.coul))); m._txt(h, "%d %s d’avance" % [int(X.mat[d]), C.mat], 21, Hud.T3)
+		var l := Usine.lot(w, d); var cap := Usine.cap(w, d)
+		if d == "herbe":
+			var se := Usine.secs(w); var mu := Usine.murs_(w).size(); m._txt(b, "%d plants sur %d.%s%s" % [X.bacs.size(), cap, " %d sont mûrs." % mu if mu else "", " %d ont soif." % se if se else ""], 21, Hud.T3, Color(Hud.IVOIRE, 0.8)); var g := _ligne(b)
+			m._bouton(g, "Planter", _fait.bind(func(): return Usine.planter(w)), 22).disabled = X.mat.herbe < 1.0 or Usine.libres(w) == 0; m._bouton(g, "Arroser", _fait.bind(func(): Usine.arroser(w); return 1), 22).disabled = se == 0; m._bouton(g, "Couper", _fait.bind(func(): return Usine.recolter(w, 0.75)), 22).disabled = mu == 0
+		else:
+			if l: m._txt(b, "Le lot est prêt : %d %s." % [int(l.g), D.u] if Usine.pret(w, d) else "En route : encore %d h." % ceili(l.reste), 21, Hud.T3); _barre(b, 1.0 - l.reste / C.h, Color(D.coul))
+			var g := _ligne(b); m._bouton(g, "Lancer un lot", _fait.bind(func(): return Usine.lancer(w, d, 0.75)), 22).disabled = Usine.peut_lancer(w, d) != ""; m._bouton(g, "Ranger le lot", _fait.bind(func(): return Usine.ramasser(w, d)), 22).disabled = not Usine.pret(w, d)
+		var n := float(cap); _achat(_ligne(b), "Commander %d %s" % [cap, C.mat], n * C.prix, _fait.bind(func(): return 1 if Usine.commander(w, d, n) else 0))
+	var k := Domaine.niv("labo"); m._txt(v, ["Aménage le labo dans les dessous : plus de place, et deux personnes qui arrosent pour toi.", "Tes gens arrosent. Au niveau suivant, ils rangeront aussi la marchandise.", "Tes gens arrosent et rangent. Il te reste à relancer.", "L’atelier tourne à plein."][mini(k, 3)], 21, Hud.T4, Hud.OR, L - 30); _pied([["Le tableau", m.jeu.bureau.bind("affaires"), true]])
+func _fait(f: Callable) -> void: var r = f.call(); m.jeu.sons.jouer("ok" if r else "non"); refaire()
+## Nadia prend les rendez-vous : on lit un dossier, on propose, et c'est elle (ou lui) qui dit oui ou non
+func _rdv() -> void:
+	var L2: Array = ["rubis", "hotel"].filter(func(q): return Nuits.a_moi(q)); if L2.is_empty(): _page("Les rendez-vous", "Il te faut d’abord un club ou l’étage du casino."); _pied([]); return
+	var k: String = arg if arg in L2 else L2[0]; var v := _page("Les rendez-vous", "« %s, j’ai tes dossiers. Chacun regarde comment tu traites ton équipe, puis dit oui ou non. »" % Nuits.L[k].n); if L2.size() > 1: m._choix(v, L2.map(func(q): return [q, Nuits.L[q].n]), k, func(q): arg = q; refaire(), 22)
+	var plein := Nuits.gens(k).size() + Nuits.en_vol(k) >= Nuits.places(k); m._txt(v, "%d sur %d places prises   ·   réputation %d sur 100" % [Nuits.gens(k).size() + Nuits.en_vol(k), Nuits.places(k), Nuits.reputation(k)], 22, Hud.T2, Hud.OR); if mot: m._txt(v, mot, 24, Hud.T4, Hud.OR, L - 30); mot = ""
+	if k == "rubis" and Vols.L(): _titre(v, "Déjà prévues"); for z in Vols.L(): m._txt(v, "%s arrive de %s à %s. À toi d’aller à l’aéroport." % [z.q.n, z.de, Vols.heure_txt(z.h)], 21, Hud.T3)
+	_titre(v, "Disponibles aujourd’hui")
+	for q in Nuits.presentees(k):
+		var b := _boite(v); var h := _ligne(b); _etire(m._txt(h, "%s, %d ans" % [q.n, q.age], 27, Hud.T2)); m._txt(h, "★".repeat(q.tal), 24, Hud.T3, Hud.OR); m._txt(b, q.mot + ".", 21, Hud.T3, Color(Hud.IVOIRE, 0.75))
+		if q.id in Nuits.N(k).refus: m._txt(b, "A dit non pour l’instant.", 21, Hud.T3, Hud.ROUGE.lightened(0.3)); continue
+		_achat(_ligne(b), "Proposer un contrat", Nuits.commission(q), func(): mot = Nuits.proposer(k, q); m.jeu.sons.jouer("ok" if mot else "non"); refaire()).disabled = plein or Campagne.C.argent < Nuits.commission(q)
+	_pied([["Le tableau", m.jeu.bureau.bind("affaires"), true]])
+func _blanchir() -> void:
+	var V := Empire.V(); var v := _page("Blanchir l’argent", "Tes commerces mélangent l’argent sale à leur recette. Il ressort propre, moins les frais.")
+	for k in V.commerces:
+		var c: Dictionary = V.commerces[k]; if not c.a_moi: continue
+		var b := _boite(v); var h := _ligne(b); _etire(m._txt(h, Empire.COMMERCES[k].n, 27, Hud.T2)); m._txt(h, "%s par heure" % Campagne.gros(Empire.vitesse(k)), 21, Hud.T3); var pl := Empire.plafond(k); _barre(b, c.sale / pl); m._txt(b, "%s en cours sur %s" % [Campagne.gros(c.sale), Campagne.gros(pl)], 20, Hud.T3, Color(Hud.IVOIRE, 0.75))
+		m._bouton(b, "Déposer %s" % Campagne.gros(minf(Campagne.C.argent, pl - c.sale)), _fait.bind(func(): return Empire.deposer(k, minf(Campagne.C.argent, pl - c.sale))), 22).disabled = Campagne.C.argent < 1 or pl - c.sale < 1
+	_pied([["Le tableau", m.jeu.bureau.bind("affaires"), true]])
+func _rue() -> void:
+	var V := Empire.V(); var v := _page("La rue", "Là où ça chauffe, la police passe plus souvent. Le commissaire peut regarder ailleurs, une fois par jour."); _titre(v, "Le dossier de la police", "%d sur 100" % int(V.enquete.x)); _barre(v, V.enquete.x / 100.0, Hud.ROUGE)
+	for n in V.enquete.notes.slice(-4): m._txt(v, str(n), 20, Hud.T3, Color(Hud.IVOIRE, 0.7), L - 30)
+	var Q: Array = V.chaleur.keys().filter(func(q): return V.chaleur[q] >= 1.0); Q.sort_custom(func(a, b): return V.chaleur[a] > V.chaleur[b]); if Q.is_empty(): m._txt(v, "Tout est calme en ville.", 23, Hud.T4, Hud.OR)
+	for q in Q: var b := _boite(v); var h := _ligne(b); _etire(m._txt(h, "%s : %s" % [q, Empire.degre(q).to_lower()], 24, Hud.T2)); _achat(h, "Acheter le silence", Empire.prix_silence(q), _fait.bind(func(): return Empire.acheter_silence(q))); _barre(b, Empire.chaleur(q) / 100.0, Hud.ROUGE)
+	_pied([["Le tableau", m.jeu.bureau.bind("affaires"), true]])

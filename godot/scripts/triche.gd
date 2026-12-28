@@ -7,14 +7,14 @@ static var balles := false     # chargeur sans fin
 static var vite := false       # courir deux fois plus vite, sans fatigue
 const SANS := ["taxi", "ambulance", "pompier", "voiturette", "helico"]
 const POUVOIRS := [["invincible", "Invincible"], ["paix", "Jamais recherché"], ["balles", "Balles sans fin"], ["vite", "Courir très vite"]]
-const ENDROITS := [["planque", "La planque"], ["casino", "Le casino"], ["armurerie", "Une armurerie"], ["vetements", "Un magasin de vêtements"], ["concession", "La concession auto"], ["rubis", "Le Rubis"], ["trottoir", "Les rencontres de nuit"], ["neon", "La boîte Néon"], ["golf", "Le golf"], ["aeroport", "L’aéroport"], ["prison", "Devant la prison"], ["hopital", "L’hôpital"], ["police", "Le commissariat"], ["sommet", "Le sommet de la montagne"], ["port", "Le port"], ["bijouterie", "La bijouterie"], ["banque", "La grande banque"], ["gps", "Mon repère sur la carte"]]
+const ENDROITS := [["planque", "Le QG"], ["casino", "Le casino"], ["armurerie", "Une armurerie"], ["vetements", "Un magasin de vêtements"], ["concession", "La concession auto"], ["rubis", "Le Rubis"], ["trottoir", "Les rencontres de nuit"], ["neon", "La boîte Néon"], ["golf", "Le golf"], ["aeroport", "L’aéroport"], ["prison", "Devant la prison"], ["hopital", "L’hôpital"], ["police", "Le commissariat"], ["sommet", "Le sommet de la montagne"], ["port", "Le port"], ["bijouterie", "La bijouterie"], ["banque", "La grande banque"], ["gps", "Mon repère sur la carte"]]
 ## [page, [[ce qu'on lit, ce qu'on fait]]]
 const PAGES := [
 	["Argent", [["+ 10 000 €", "argent:10000"], ["+ 100 000 €", "argent:100000"], ["+ 1 million", "argent:1000000"], ["+ 100 millions", "argent:100000000"], ["+ 1 million d’argent propre", "propre:1000000"], ["Remettre à zéro", "zero"]]],
 	["Pouvoirs", []],
 	["Armes", [["Toutes les armes", "armes"], ["Tous les accessoires au maximum", "mods"], ["Refaire le plein de balles", "balles_"], ["Fumigènes, brouilleurs, charges", "conso"], ["Santé et gilet à fond", "soin"], ["Tenues et masques de braquage", "tenues"]]],
 	["Voitures", []],
-	["Biens", [["Acheter la planque", "planque"], ["Planque et matériel au maximum", "materiel"], ["Tous les logements", "logements"], ["Tous les garages", "garages"], ["Tous les commerces", "commerces"], ["Hôtel du casino et Rubis", "nuits"], ["L’usine, tout installée", "usine"], ["Toutes les montres", "montres"], ["Tous les vêtements", "habits"], ["Remplir les stocks", "stock"]]],
+	["Biens", [["Acheter le QG", "planque"], ["QG et matériel au maximum", "materiel"], ["Tous les logements", "logements"], ["Tous les garages", "garages"], ["Tous les commerces", "commerces"], ["Hôtel du casino et Rubis", "nuits"], ["L’usine, tout installée", "usine"], ["Toutes les montres", "montres"], ["Tous les vêtements", "habits"], ["Remplir les stocks", "stock"]]],
 	["Gang", [["+ 500 d’expérience", "xp:500"], ["Dernier palier : tout est ouvert", "xp:99999"], ["Toutes les spécialités au maximum", "special"], ["+ 20 points de talent", "talents"], ["Histoire : chapitre suivant", "chapitre"], ["Oublier la police et la chaleur", "chaleur"], ["Aller en prison", "prison"], ["Sortir de prison", "libre"]]],
 	["Aller à", []],
 	["Heure", [["Matin, 8 h", "heure:8"], ["Midi", "heure:12"], ["Soir, 19 h", "heure:19"], ["Nuit, 23 h", "heure:23"], ["Avancer de 6 heures", "avance"], ["Copier la campagne à partager", "export"], ["Faire une copie de secours", "copie"]]]]
@@ -45,7 +45,7 @@ static func faire(ordre: String, jv: JeuVille) -> String:
 		"armes":
 			for a in Campagne.ARSENAL: if not a in C.armes: C.armes.append(a)
 			if C.prises.size() < 2: C.prises = ["m4a1", "spas12"]
-			_armes(jv); r = "Dix armes à toi. Touches 1, 2 et 3 dans la rue ; on choisit lesquelles chez l’armurier ou à la planque."
+			_armes(jv); r = "Dix armes à toi. Touches 1, 2 et 3 dans la rue ; on choisit lesquelles chez l’armurier ou au QG."
 		"mods":
 			for a in C.armes: C.mods[a] = 3
 			_armes(jv)
@@ -65,7 +65,7 @@ static func faire(ordre: String, jv: JeuVille) -> String:
 			var a: Auto = jv.auto if jv.auto else (jv.mienne if is_instance_valid(jv.mienne) else null); if a == null: return "Monte dans une voiture d’abord."
 			a.reparer(); a.etat = 1.0; r = "Comme neuve."
 		"auto": return _venir(x, jv)
-		"planque": V.planque = true; r = "La planque est à toi : P sur la carte."
+		"planque": V.planque = true; r = "Le QG est à toi : P sur la carte."
 		"materiel":
 			V.planque = true; for q in Campagne.AM: C.niv[q] = Campagne.AM[q].lv.size() - 1
 			for q in Domaine.S: V.domaine[q] = 3
@@ -89,7 +89,7 @@ static func faire(ordre: String, jv: JeuVille) -> String:
 		"special":
 			for b in Progression.BRANCHES: Progression.perso(b, 1500.0)
 			for b in ["m_herbe", "m_cocaine", "m_ecstasy"]: Progression.perso(b, 1500.0)
-		"talents": C.points += 20; r = "%d points à placer, page Réputation de la planque." % int(C.points)
+		"talents": C.points += 20; r = "%d points à placer, page Réputation du QG." % int(C.points)
 		"chapitre":
 			var H := Histoire.H()
 			if int(H.ch) + 1 < Histoire.CH.size():
@@ -117,7 +117,7 @@ static func faire(ordre: String, jv: JeuVille) -> String:
 		_: return "?"
 	Campagne.garder(); return r
 static func _armes(jv: JeuVille) -> void: if jv: jv.armes.neuves()
-static func _dehors(jv: JeuVille) -> String: return "Seulement en ville : sors de la planque." if jv == null else ("Sors de prison d’abord." if jv.detenu else ("Sors du bâtiment d’abord." if jv.piece else ""))
+static func _dehors(jv: JeuVille) -> String: return "Seulement en ville : sors du QG." if jv == null else ("Sors de prison d’abord." if jv.detenu else ("Sors du bâtiment d’abord." if jv.piece else ""))
 static func _venir(m: String, jv: JeuVille) -> String:
 	var e := _dehors(jv); if e: return e
 	if jv.auto: jv._descendre()

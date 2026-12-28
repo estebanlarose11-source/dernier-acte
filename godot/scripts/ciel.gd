@@ -84,7 +84,7 @@ func _bruit(dt: float) -> void:
 		var h: float = b.position.y - Ville.sol(b.position.x, b.position.z)
 		if h < 7.0: for i in 2: var a := randf() * TAU; var d := Vector3(sin(a), 0, cos(a)); jv.armes.fumee.add(b.position - Vector3(0, h - 0.15, 0) + d * randf_range(2.0, 5.0), d * randf_range(5.0, 9.0) + Vector3(0, randf_range(0.2, 1.0), 0), randf_range(0.5, 1.0), randf_range(0.25, 0.6), Color(0.62, 0.58, 0.50, 0.16))
 func _pilote(a: Auto, dt: float) -> void:
-	if not jv.robot: a.vol.bas = Input.is_physical_key_pressed(KEY_SHIFT) or Input.is_physical_key_pressed(KEY_CTRL) or Input.is_joy_button_pressed(0, JOY_BUTTON_B)
+	if not jv.robot: a.vol.bas = Touches.tient(KEY_SHIFT) or Touches.tient(KEY_CTRL) or Input.is_joy_button_pressed(0, JOY_BUTTON_B)
 	if a == mien: var p := a.position; E().mien = {"p": [p.x, p.y if a.vol.pose else Heli.sol(p), p.z], "cap": a.cap, "etat": a.etat}
 	if a.etat < 0.35 and randf() < 0.5: jv.armes.fumee.add(a.position + Vector3(0, 3.0, 0) - a.avant() * 1.2, Vector3(randf_range(-0.5, 0.5), 1.5, randf_range(-0.5, 0.5)), 1.2, randf_range(0.4, 0.9), Color(0.08, 0.08, 0.08, 0.4))
 	if a.etat <= 0.0 and a.vol.h < 1.5: _ecraser(a); return

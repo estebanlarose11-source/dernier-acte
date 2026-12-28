@@ -486,7 +486,7 @@ func faire(id: String) -> void:
 			if b != "arriere" or pl.z <= P.porte[2]: Progression.gain("serrure", pl)
 			ouvrir_porte(b); E("porte_l", b); if b == "chambre": alerte(true, "La grille forcée a déclenché l’alarme")
 		"hack": pirater(b, 24.0 if b == "chambre" else (30.0 if S.surs[int(b)].t == "electronique" else 40.0))
-		"non": info("Améliore le décodeur de Pixel à la planque, puis reviens", "warn")
+		"non": info("Améliore le décodeur de Pixel au QG, puis reviens", "warn")
 		"lier": var o: Dictionary = S.ot[int(b)]; o.att = true; o.st = "sol"
 		"emmener": var o: Dictionary = S.ot[int(b)]; o.st = "suit"; o.suit = pl.id
 		"lacher":

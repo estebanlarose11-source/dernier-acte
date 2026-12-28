@@ -20,12 +20,15 @@ const NOMS := {false: ["Karim", "Loïc", "Marcel", "Yanis", "Bruno", "Sofiane", 
 const TRAITS := {"droit": ["Droit dans ses bottes", 0.95], "bavard": ["Parle un peu trop", 0.7], "joueur": ["Des dettes de jeu", 0.35], "famille": ["Deux enfants à nourrir", 0.75], "ancien": ["Sort de prison, comme toi", 0.8], "ambitieux": ["Veut ta place, un jour", 0.5], "discret": ["Ne dit jamais un mot", 0.9]}
 
 static func neuf() -> Dictionary: return {"a_moi": false, "herbe": 1, "cocaine": 0, "ecstasy": 0, "reserve": 0, "filtre": 0, "mat": {"herbe": 0.0, "cocaine": 0.0, "ecstasy": 0.0}, "bacs": {}, "lots": {}, "stock": {}, "gens": {}, "affaire": null, "odeur": 0.0, "fait": 0.0, "ou": "", "num": 0}
+## « qg » : l'atelier du QG. Il grandit avec Domaine (« labo ») et range tout droit dans la réserve du gang.
+const QG := {"herbe": [4, 8, 12, 16], "cocaine": [40, 90, 180, 320], "ecstasy": [60, 180, 420, 900]}
 static func U(w: String) -> Dictionary: return Empire.V()[w]
-static func a_moi(w := "usine") -> bool: return U(w).a_moi
-static func niv(w: String, d: String) -> int: return int(U(w)[d]) if w == "usine" else 1
-static func cap(w: String, d: String) -> int: return int(COTES[d].labo) if w == "labo" else int(COTES[d].cap[clampi(niv(w, d), 0, 3)])
+static func a_moi(w := "usine") -> bool: return Empire.abri() if w == "qg" else bool(U(w).a_moi)
+static func niv(w: String, d: String) -> int: return int(U(w)[d]) if w == "usine" else (Domaine.niv("labo") if w == "qg" else 1)
+static func stk(w: String) -> Dictionary: return Empire.V().drogue if w == "qg" else U(w).stock
+static func cap(w: String, d: String) -> int: return int(COTES[d].labo) if w == "labo" else int(QG[d][niv(w, d)]) if w == "qg" else int(COTES[d].cap[clampi(niv(w, d), 0, 3)])
 static func reserve(w: String) -> int: return RES_LABO if w == "labo" else int(RESERVE[int(U(w).reserve)][1])
-static func place(w: String) -> float: return maxf(0.0, reserve(w) - Empire.total(U(w).stock))
+static func place(w: String) -> float: return Empire.place() if w == "qg" else maxf(0.0, reserve(w) - Empire.total(U(w).stock))
 
 # ───── acheter et agrandir
 static func acheter() -> bool:
@@ -74,7 +77,9 @@ static func recolter(w: String, q: float, p = "", tal := -1.0) -> float:   # q :
 	for i in murs_(w):
 		var g := BAC * (rendement("herbe", p) if tal < 0 else 0.85 + 0.12 * tal); if place(w) < n + g: break
 		n += g; s += g * (purete("herbe", 0.6 * float(B[i].soin) + 0.4 * q, p) if tal < 0 else 0.40 + 0.11 * tal * float(B[i].soin)); B.erase(i)
-	if n > 0: Empire.melanger(U(w).stock, "herbe", n, s / n); U(w).fait += n; Campagne.garder()
+	if n > 0:
+		Empire.melanger(stk(w), "herbe", n, s / n); U(w).fait += n; Campagne.garder()
+		if tal < 0: Conseils.compter("recolte")
 	return n
 
 # ───── la cocaïne et l'ecstasy : un lot à la fois, trois gestes, puis ça sèche ou ça tourne
@@ -90,7 +95,7 @@ static func pret(w: String, d: String) -> bool: return not lot(w, d).is_empty() 
 static func ramasser(w: String, d: String) -> float:
 	if not pret(w, d): return 0.0
 	var l := lot(w, d); var n := minf(place(w), l.g); if n < 1.0: return 0.0
-	Empire.melanger(U(w).stock, d, n, l.pur); l.g -= n; U(w).fait += n; if l.g < 1.0: U(w).lots.erase(d)
+	Empire.melanger(stk(w), d, n, l.pur); l.g -= n; U(w).fait += n; if l.g < 1.0: U(w).lots.erase(d)
 	Campagne.garder(); return n
 ## du stock vers le sac, ou vers la planque
 static func charger(w: String, d: String, n: float, D: Dictionary) -> float:
@@ -137,8 +142,8 @@ static func _tal(k: String) -> float: return float(au_poste(k).reduce(func(m, q)
 
 # ───── le temps qui passe
 static func heure() -> void:
-	for w in ["labo", "usine"]:
-		var X := U(w); if not X.a_moi: continue
+	for w in ["labo", "usine", "qg"]:
+		var X := U(w); if not a_moi(w): continue
 		var actif := 0.0
 		for b in X.bacs.values():
 			if b.t >= 1.0: actif += 0.5; continue
@@ -146,6 +151,12 @@ static func heure() -> void:
 			if b.eau > 0.0: b.t = minf(1.0, b.t + 1.0 / COTES.herbe.h)
 			if b.eau < 0.3: b.soin = maxf(0.0, b.soin - 0.09)
 		for d in X.lots: if X.lots[d].reste > 0: X.lots[d].reste = maxf(0.0, X.lots[d].reste - 1.0); actif += 2.0
+		if w == "qg":   # tes hommes arrosent dès qu'ils sont logés à l'atelier ; plus haut, ils rentrent aussi la marchandise
+			if niv(w, "herbe") >= 1: arroser(w)
+			if niv(w, "herbe") >= 2: recolter(w, 0.0, "", 1.5)
+			if niv(w, "herbe") >= 2: for d in ["cocaine", "ecstasy"]: ramasser(w, d)
+			if actif > 0: Empire.chauffer(Ville.quartier_de("planque"), 0.05 * actif)
+			continue
 		if w == "labo": if X.ou != "" and actif > 0: Immo.mefier(X.ou, 0.22 * actif); continue
 		_travail(); X.odeur = clampf(X.odeur + actif * 0.10 * FILTRE[int(X.filtre)][1] * Territoire.odeur() - 0.45 - 0.35 * _tal("garde"), 0.0, 100.0)
 		if X.odeur >= 80.0 and randf() < 0.10: descente()
@@ -196,11 +207,11 @@ static func trancher(c: String) -> String:
 	Campagne.garder(); return mot
 static func resume(r: Dictionary) -> void:
 	var L := U("labo"); var X := U("usine")
-	for w in ["labo", "usine"]:
-		if not U(w).a_moi: continue
-		var n := "Le studio" if w == "labo" else "L’usine"; if murs_(w): r.ce_soir.append("%s : %d plants à couper" % [n, murs_(w).size()])
+	for w in ["labo", "usine", "qg"]:
+		if not a_moi(w): continue
+		var n: String = {"labo": "Le studio", "qg": "Le QG"}.get(w, "L’usine"); if murs_(w): r.ce_soir.append("%s : %d plants à couper" % [n, murs_(w).size()])
 		for d in ["cocaine", "ecstasy"]: if pret(w, d): r.ce_soir.append("%s : un lot de %s est prêt" % [n, Empire.DROGUES[d].n.to_lower()])
-		if secs(w) and (w == "labo" or _tal("herbe") <= 0): r.manque.append("%s : %d plants ont soif" % [n, secs(w)])
+		if secs(w) and (w == "labo" or w == "qg" and niv(w, "herbe") < 1 or w == "usine" and _tal("herbe") <= 0): r.manque.append("%s : %d plants ont soif" % [n, secs(w)])
 		if place(w) < 1: r.manque.append("%s : la réserve est pleine" % n)
 	if X.a_moi and X.affaire != null and gens().has(X.affaire.id): r.chaud.append("%s t’attend à l’usine. Il faut qu’on parle" % gens()[X.affaire.id].n)
 	if X.a_moi and X.odeur > 55: r.chaud.append("L’usine se sent dans tout le quartier")

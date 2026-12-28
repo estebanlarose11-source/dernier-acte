@@ -92,7 +92,7 @@ func aller(p: Vector3, n: String) -> void: jv.guide.aller(p, n); jv.sons.jouer("
 func infos(k: String) -> Array:
 	var L := []; var V: Dictionary = jv.V
 	if Campagne.LIEUX.has(k): var f := int(Campagne.C.faits.get(k, 0)); L.append("À voler : " + str(Campagne.LIEUX[k].but)); L.append("Jamais braqué" if f == 0 else "Déjà braqué %d fois" % f)
-	elif k == "rubis": L.append("À toi : %s dans le coffre" % Campagne.eur(Nuits.N(k).caisse) if Nuits.a_moi(k) else "Club à vendre : " + Campagne.eur(Nuits.L.rubis.prix))
+	elif k == "rubis": L.append("À toi : %s dans le coffre" % Campagne.eur(Nuits.N(k).caisse) if Nuits.a_moi(k) else "Club à vendre : " + Campagne.eur(Nuits.prix("rubis")))
 	elif k == "usine": L.append("À toi : herbe, cocaïne, ecstasy" if Usine.a_moi() else "À vendre : " + Campagne.eur(Usine.PRIX))
 	elif Garages.G.has(k): L.append("À toi : %d voitures sur %d places" % [Garages.dedans(k).size(), Garages.places(k)] if Garages.a_moi(k) else "Garage à vendre : %s, %d places" % [Campagne.eur(Garages.G[k].prix), Garages.G[k].places])
 	elif Immo.BIENS.has(k): L.append("À toi : " + Immo.ROLES[Immo.B(k).role][0].to_lower() if Immo.B(k).a_moi else "À vendre : " + Campagne.eur(Immo.BIENS[k].prix))
@@ -115,7 +115,7 @@ func zoomer(f: float, ou: Vector2) -> void: _vz = clampf(_vz * f, ZMIN, ZMAX); _
 func _process(dt: float) -> void:
 	t += dt; var L: bool = get_viewport().gui_get_focus_owner() is LineEdit
 	if not L and not jv.robot:
-		var k := func(a: int, b: int) -> float: return 1.0 if Input.is_physical_key_pressed(a) or Input.is_physical_key_pressed(b) else 0.0
+		var k := func(a: int, b: int) -> float: return 1.0 if Touches.tient(a) or Touches.tient(b) else 0.0
 		var d := Vector2(k.call(KEY_D, KEY_RIGHT) - k.call(KEY_A, KEY_LEFT), k.call(KEY_S, KEY_DOWN) - k.call(KEY_W, KEY_UP)) + jv._manche(JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y) * Vector2(1, -1); c += d * dt * 900.0 / z
 		var r := k.call(KEY_KP_ADD, KEY_PAGEUP) - k.call(KEY_KP_SUBTRACT, KEY_PAGEDOWN) + jv._manche(JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y).y as float; if r: _vz = clampf(_vz * exp(r * dt * 1.6), ZMIN, ZMAX); _anc = size / 2
 	if absf(_vz - z) > 0.0005: var a := monde(_anc); z = lerpf(z, _vz, 1.0 - exp(-dt * 14.0)); c += a - monde(_anc)

@@ -12,7 +12,7 @@ const BIENS := {   # ilot et genre : le bâtiment ; doses, kg, cash : ce qu'on p
 const ROLES := {
 	"logement": ["Chez toi", "Tu y dors, tu y manges, tu y sèmes la police. C’est là que tu te réveilles après un coup dur."],
 	"cache": ["Une cache", "Quatre fois plus de place pour la drogue, le butin et les billets. Plus c’est plein, plus les voisins se méfient."],
-	"atelier": ["Un atelier de coupe", "Couper ailleurs qu’à la planque, avec 10 % de doses en plus. L’odeur finit par se sentir."],
+	"atelier": ["Un atelier de coupe", "Couper ailleurs qu’au QG, avec 10 % de doses en plus. L’odeur finit par se sentir."],
 	"location": ["En location", "Un locataire paie chaque matin, en argent propre. Tu n’y entres plus."]}
 const PART := {"logement": 0.25, "cache": 1.0, "atelier": 0.6, "location": 0.0}   # ce qu'on peut y cacher, selon à quoi il sert
 const DECO := [["Dans son jus", 0.0], ["Meublé", 0.12], ["Refait à neuf", 0.30]]   # nom, prix en part du logement

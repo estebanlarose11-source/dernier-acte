@@ -12,6 +12,7 @@ const M := {  # matière : [texture, relief, rugosité, métal, brillant, teinte
 	"livres": ["livres", 0.0, 0.7, 0.0, 0.3], "tableaux": ["tableaux", 0.0, 0.45, 0.0, 0.4], "cadran": ["cadran", 0.0, 0.25, 0.0, 0.5], "rosace": ["rosace", 0.0, 0.1, 0.0, 0.55], "etendard": ["etendard", 0.0, 0.85, 0.0, 0.3], "feuille": ["feuille", 0.0, 0.45, 0.0, 0.4], "buis": ["feuille", 0.0, 0.9, 0.0, 0.2, Color(0.75, 0.8, 0.7)], "danger": ["danger", 0.0, 0.7, 0.0, 0.3],
 	"eau": ["", 0.0, 0.02, 0.0, 0.7, Color(0.10, 0.15, 0.18)], "rouge": ["", 0.0, 0.5, 0.0, 0.4, Color(0.52, 0.09, 0.10)], "vert": ["", 0.0, 0.12, 0.0, 0.6, Color(0.05, 0.34, 0.24)], "carton": ["", 0.0, 0.95, 0.0, 0.2, Color(0.58, 0.48, 0.36)], "caoutchouc": ["", 0.0, 0.85, 0.0, 0.3, Color(0.12, 0.12, 0.12)],
 	"damier": ["damier", 0.5, 0.25, 0.0, 0.5], "tomettes": ["tomettes", 0.9, 0.55, 0.0, 0.45], "metro": ["metro", 0.9, 0.18, 0.0, 0.55], "lino": ["lino", 0.0, 0.38, 0.0, 0.45], "panneaux": ["panneaux", 0.0, 0.5, 0.0, 0.4], "chrome": ["", 0.0, 0.2, 0.9, 0.5, Color(0.78, 0.79, 0.81)],
+	"beton_sol": ["beton_sol", 0.9, 0.30, 0.0, 0.5, Color(0.80, 0.82, 0.85)], "acier": ["", 0.0, 0.42, 0.55, 0.5, Color(0.17, 0.18, 0.20)], "acier_b": ["", 0.0, 0.26, 0.85, 0.5, Color(0.72, 0.74, 0.77)], "enduit": ["platre", 0.5, 0.9, 0.0, 0.3, Color(0.76, 0.78, 0.80)], "graphite": ["beton", 0.7, 0.7, 0.0, 0.35, Color(0.42, 0.44, 0.48)], "noyer": ["bois", 0.6, 0.8, 0.0, 0.5, Color(0.40, 0.42, 0.42)], "dalle_mur": ["beton", 1.0, 0.75, 0.0, 0.35, Color(0.86, 0.90, 0.95)],
 	"facade": ["", 0.0, 0.34, 0.0, 0.5], "store_t": ["", 0.0, 0.8, 0.0, 0.3], "platre_t": ["platre", 0.5, 0.9, 0.0, 0.3], "papier_t": ["papier_peint", 0.0, 0.85, 0.0, 0.3], "lambris_t": ["lambris", 0.9, 0.5, 0.0, 0.45],   # leur teinte vient du lieu (Carte.d.teintes)
 }
 const RELIEFS := ["beton", "beton_sol", "blinde", "boiserie", "brique", "metal", "pierre", "rideau", "bois", "cuir", "platre", "moquette", "tapis", "coffre_sol", "asphalte", "parquet", "carrelage", "rideau_fer", "brique_claire", "damier", "tomettes", "metro", "lambris"]
@@ -166,6 +167,7 @@ func _masques() -> void:
 func objet(n: String, couche := 2) -> Node3D:
 	var o := Node3D.new(); o.name = n
 	if not objets.has(n) and Tenues_.has(n): _masques()
+	if n.begins_with("m:"): objets[n] = [[Materiel.mesh(n.substr(2)), Transform3D.IDENTITY]]
 	if not objets.has(n): _modeles([n])
 	for q in objets[n]:
 		var m := MeshInstance3D.new(); m.mesh = q[0]; m.transform = q[1]; m.layers = couche; o.add_child(m)

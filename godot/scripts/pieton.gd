@@ -71,7 +71,9 @@ func montrer(k: String) -> void:
 	if corps: corps.montre(k)
 func poser(p: Vector3, c := 0.0) -> void:
 	position = p; y = p.y; vy = 0; velocity = Vector3.ZERO; lacet = c; cap = c; mv = 0; pitch = -0.08; if corps: corps.position = p; corps.rotation.y = c
-func regarder(rel: Vector2) -> void: var k: float = 0.0021 * Reglages.v.souris * (sens if arme else 1.0); lacet = wrapf(lacet - rel.x * k, -PI, PI); pitch = clampf(pitch - rel.y * k, -1.3, 1.1)
+func regarder(rel: Vector2) -> void:
+	var k: float = 0.0021 * Reglages.v.souris * (sens * Reglages.v.souris_vise if arme and vise else (sens if arme else 1.0)); if Reglages.v.inverse: rel.y = -rel.y
+	lacet = wrapf(lacet - rel.x * k, -PI, PI); pitch = clampf(pitch - rel.y * k, -1.3, 1.1)
 func avant() -> Vector3: return Vector3(sin(lacet), 0, cos(lacet))
 func bouger(dt: float) -> void:
 	terre = maxf(0, terre - dt); var v := bouge.limit_length(1) if terre <= 0 and an == "" and not cloue else Vector2.ZERO; if souffle <= 0.01: _creve = true

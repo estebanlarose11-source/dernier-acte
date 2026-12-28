@@ -386,6 +386,29 @@ Modèles repris de Sketchfab (allégés, textures réduites) :
 | Montre | [Watch Tissot T-Race MOTOGP Limited Edition SDC](https://sketchfab.com/3d-models/50f52cd6d0a64013a54d20ca577a76a8) | Lambo_SC04 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Montre | [Wrist watch](https://sketchfab.com/3d-models/88a72f698eda415d8217de52c86a650a) | a.aazhgirevich | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Montre | [Chronograph Watch](https://sketchfab.com/3d-models/a94357292cd64fdbb1714935798ca991) | tityus | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Atelier et butin | [Weed Plant Medium 1](https://sketchfab.com/3d-models/9a0ef9a9e3c54236972f2d08fce63578) | 3D Crackhouse | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Atelier et butin | [Weed Plant Medium 2](https://sketchfab.com/3d-models/cd1c228877104f14b9fefc6d85d86f79) | 3D Crackhouse | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Atelier et butin | [Cannabis Plant Small 1](https://sketchfab.com/3d-models/ba43fb61d567418b8271c50d4422a180) | 3D Crackhouse | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Atelier et butin | [Cannabis Plant Small 2](https://sketchfab.com/3d-models/d36fce68307f4db28ed550ced16166c8) | 3D Crackhouse | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Atelier et butin | [Cocaine Brick](https://sketchfab.com/3d-models/49f12d3a4cca4ce4a52ed8313d3f8dd4) | 3D Crackhouse | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Atelier et butin | [Cocaine Brick Cut](https://sketchfab.com/3d-models/56304c0f7e3648c38cf71c2441cb60b3) | 3D Crackhouse | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Atelier et butin | [Cocaine Pile](https://sketchfab.com/3d-models/f7bcb95c55284e3ba950b1e6d01ec6f4) | 3D Crackhouse | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Atelier et butin | [Drug Pack](https://sketchfab.com/3d-models/af40636101a3437786e2998f96b716f4) | 3D Crackhouse | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Atelier et butin | [Cash Pile and Money Stacks](https://sketchfab.com/3d-models/87fa8f53ad404b1487ecf85fb1404eeb) | 3D Crackhouse | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Atelier et butin | [Money Stacks](https://sketchfab.com/3d-models/1998b42922be4cbbb752de8b307bdaf4) | 3D Crackhouse | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Atelier et butin | [Money Crate](https://sketchfab.com/3d-models/6dff4a83c3f44d138f29cae51bb9266d) | 3D Crackhouse | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Atelier et butin | [Cash Sack](https://sketchfab.com/3d-models/c0831bf5c46848eebc868dfbfcf23009) | 3D Crackhouse | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Atelier et butin | [Money Stack in a Wrap](https://sketchfab.com/3d-models/bd6c2c8a9d85417795f2caeaa4c43878) | 3D Crackhouse | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Atelier et butin | [Weed Brick Open](https://sketchfab.com/3d-models/c39649b68c87450ea65e5fd5b7c43a73) | 3D Crackhouse | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Atelier et butin | [Weed Bag Half Full](https://sketchfab.com/3d-models/c8e17ed670fe4c87b71d977f92f777fb) | 3D Crackhouse | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Atelier et butin | [Small Weed Bag](https://sketchfab.com/3d-models/b8eea348207c40d9a277d6bf9226a6e4) | 3D Crackhouse | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Atelier et butin | [Bank Vault Door](https://sketchfab.com/3d-models/66ed0c4af0284ed09363a4c35ee7ba3d) | CommonSpence | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Atelier et butin | [Jewellery Display](https://sketchfab.com/3d-models/31564fee21444c76a67179e35a8cdff5) | MeroJ | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Atelier et butin | [Warehouse Shelving Unit](https://sketchfab.com/3d-models/788cc9b477684951934ff8b1ebb978e1) | jimbogies | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Atelier et butin | [Boltless shelving bay 1600 x 600 x 2300 mm](https://sketchfab.com/3d-models/c4032636399c43f39146660be9a90c4b) | Daniel Rosehill | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Atelier et butin | [Chemistry Glassware](https://sketchfab.com/3d-models/b8594f7dc7e8442dbaaae7a11da4a962) | maxdragonn | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Atelier et butin | [LSD Drug Lab Kit](https://sketchfab.com/3d-models/233741abae9f458db9ef433b7a76195d) | 3D Crackhouse | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Atelier et butin | [pill press](https://sketchfab.com/3d-models/c789e06c992c48ad9ca7737fb377158a) | BMT420 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 
 **Personnages et animations** : Microsoft Rocketbox Avatar Library, Microsoft (licence MIT), https://github.com/microsoft/Microsoft-Rocketbox
 

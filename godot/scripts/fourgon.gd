@@ -313,7 +313,7 @@ func livrer() -> float:
 		else: jv.V.sacs_planque.append(L.pop_back())
 	if neufs: Progression.gain("fourgon", "", clampf(neufs / 8.0, 0, 1))
 	if x > 0: Empire.dire("Fourgon", "%s rangés dans le coffre-fort" % Campagne.eur(x))
-	if jv.V.sacs_planque: Empire.dire("Coffre-fort plein", "%d sacs attendent dans un coin de la planque. Agrandis le coffre-fort." % jv.V.sacs_planque.size(), "bad")
+	if jv.V.sacs_planque: Empire.dire("Coffre-fort plein", "%d sacs attendent dans un coin du QG. Agrandis le coffre-fort." % jv.V.sacs_planque.size(), "bad")
 	return x
 ## ce que le téléphone en dit
 func resume() -> Array:

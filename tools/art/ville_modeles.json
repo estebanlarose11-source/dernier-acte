@@ -592,5 +592,156 @@
 "facade": 0,
 "t": 4000
 }
+},
+"materiel": {
+"plant_m1": {
+"facade": 0,
+"h": 1.25,
+"t": 4600,
+"px": 1024,
+"deux": 1
+},
+"plant_m2": {
+"facade": 0,
+"h": 1.25,
+"t": 4600,
+"px": 1024,
+"deux": 1
+},
+"plant_p1": {
+"facade": 0,
+"h": 0.62,
+"t": 1900,
+"px": 512,
+"deux": 1
+},
+"plant_p2": {
+"facade": 0,
+"h": 0.62,
+"t": 1900,
+"px": 512,
+"deux": 1
+},
+"coke_pain": {
+"facade": 0,
+"l": 0.2,
+"px": 512
+},
+"coke_coupe": {
+"facade": 0,
+"l": 0.34,
+"px": 512,
+"deux": 1
+},
+"coke_tas": {
+"facade": 0,
+"l": 0.42,
+"px": 512,
+"deux": 1
+},
+"colis": {
+"facade": 0,
+"l": 0.3,
+"px": 1024
+},
+"billets_tas": {
+"facade": 0,
+"l": 1.05,
+"px": 1024
+},
+"billets_pile": {
+"facade": 0,
+"l": 0.36,
+"px": 512
+},
+"billets_caisse": {
+"facade": 0,
+"l": 1.0,
+"px": 1024
+},
+"billets_sac": {
+"facade": 0,
+"l": 0.75,
+"px": 1024
+},
+"billets_film": {
+"facade": 0,
+"l": 0.42,
+"px": 512
+},
+"beuh_pain": {
+"facade": 0,
+"l": 0.26,
+"px": 512,
+"deux": 1
+},
+"beuh_sac": {
+"facade": 0,
+"h": 0.34,
+"px": 512,
+"deux": 1
+},
+"beuh_sachet": {
+"facade": 0,
+"h": 0.13,
+"px": 512,
+"deux": 1
+},
+"porte_coffre": {
+"facade": 0,
+"h": 2.35,
+"t": 14000,
+"px": 1024
+},
+"buste": {
+"facade": 0,
+"h": 0.34,
+"t": 2500,
+"px": 512
+},
+"rayon_carton": {
+"facade": 0,
+"h": 2.0,
+"px": 1024,
+"deux": 1
+},
+"rayon": {
+"facade": 0,
+"h": 2.2
+},
+"fiole": {
+"facade": 0,
+"de": "verrerie",
+"garde": "erlenmeyer",
+"h": 0.24,
+"deux": 1
+},
+"eprouvette": {
+"facade": 0,
+"de": "verrerie",
+"garde": "cylinder_a",
+"h": 0.3,
+"deux": 1
+},
+"becher": {
+"facade": 0,
+"de": "verrerie",
+"garde": "beaker_a",
+"h": 0.17,
+"deux": 1
+},
+"labo_kit": {
+"facade": 0,
+"l": 1.55,
+"t": 12100,
+"px": 1024,
+"deux": 1
+},
+"presse": {
+"facade": 0,
+"l": 0.62,
+"t": 9000,
+"px": 1024
+}
 }
 }

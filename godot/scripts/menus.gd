@@ -5,7 +5,6 @@ var racine := Control.new()
 var th := Theme.new()
 var ou := ""
 var bureau: Bureau
-const TOUCHES := [["Z Q S D", "Se déplacer"], ["Maj", "Courir"], ["C", "S’accroupir"], ["Souris", "Regarder"], ["Clic gauche", "Tirer"], ["Clic droit", "Viser"], ["1  2  3", "Changer d’arme (la même touche la range pendant l’entrée)"], ["R", "Recharger"], ["E", "Agir (rester appuyé)"], ["H", "Mettre le masque (rester appuyé)"], ["F", "Crier : tout le monde à terre"], ["G", "Lancer le sac"], ["X  /  B", "Fumigène / brouilleur portable (à acheter à l’établi)"], ["T", "Pixel coupe les caméras (petits casses) ; appeler Varga (banque)"], ["Tab", "Le plan"], ["V", "Vue derrière l’épaule"], ["1 à 4", "Répondre dans un dialogue"], ["Échap", "Pause"], ["F11", "Plein écran"]]
 
 func _init(g: Jeu) -> void: jeu = g; bureau = Bureau.new(self); process_mode = Node.PROCESS_MODE_ALWAYS
 func _ready() -> void:
@@ -24,9 +23,7 @@ static func styles(th: Theme) -> void:
 	var ra := Mobile.st(Color(0.20, 0.32, 0.44, 0.9), 5); ra.content_margin_top = 5; ra.content_margin_bottom = 5; th.set_stylebox("slider", "HSlider", ra); var rp := Mobile.st(Hud.OR, 5); rp.content_margin_top = 5; rp.content_margin_bottom = 5; th.set_stylebox("grabber_area", "HSlider", rp); th.set_stylebox("grabber_area_highlight", "HSlider", rp)
 	for k in ["VScrollBar"]: th.set_stylebox("scroll", k, Mobile.st(Color(1, 1, 1, 0.05), 4, 4)); th.set_stylebox("grabber", k, Mobile.st(Color(0.40, 0.65, 0.85, 0.55), 4, 4)); th.set_stylebox("grabber_highlight", k, Mobile.st(Hud.OR, 4, 4)); th.set_stylebox("grabber_pressed", k, Mobile.st(Hud.OR, 4, 4))
 	th.set_color("font_color", "Label", Hud.IVOIRE); var pm := carte(Color("141f2d"), Color(0.34, 0.60, 0.80, 0.5), 10, 10); th.set_stylebox("panel", "PopupMenu", pm); th.set_font_size("font_size", "PopupMenu", 22)
-func fenetre() -> void:
-	if DisplayServer.get_name() == "headless" or jeu.robot: return
-	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if Reglages.v.plein else DisplayServer.WINDOW_MODE_WINDOWED)
+func fenetre() -> void: if not jeu.robot: Reglages.fenetre()
 func fermer() -> void:
 	ou = ""
 	for c in racine.get_children(): racine.remove_child(c); c.queue_free()
@@ -59,10 +56,10 @@ func titre() -> void:
 		var n := _bouton(d, "Nouvelle carrière", nouvelle, 31 if not b else 27)
 		if g: _bouton(d, "Reprendre la banque   (acte %s, %s)" % [Hud.ACT[g.S.act], Hud.mmss(g.S.t)], func(): jeu.voyage.emit("banque", "banque", g))
 		_bouton(d, "Jouer à 2 ou 3", func(): plusieurs(), 29)
-		_bouton(d, "Partie libre : la banque", prepare); _bouton(d, "Mon personnage", func(): personnage(titre, titre)); _bouton(d, "Réglages", func(): reglages(titre)); _bouton(d, "Commandes", func(): commandes(titre)); _bouton(d, "Crédits", credits); _bouton(d, "Quitter", func(): get_tree().quit()); _premier(b if b else n)
+		_bouton(d, "Partie libre : la banque", prepare); _bouton(d, "Mon personnage", func(): personnage(titre, titre)); _bouton(d, "Réglages", func(): reglages(titre)); _bouton(d, "Commandes", func(): reglages(titre, "touches")); _bouton(d, "Crédits", credits); _bouton(d, "Quitter", func(): get_tree().quit()); _premier(b if b else n)
 	else:
 		if g: b = _bouton(d, "Reprendre   (acte %s, %s)" % [Hud.ACT[g.S.act], Hud.mmss(g.S.t)], func(): jeu.partie(g), 31)
-		var n := _bouton(d, "Préparer le braquage", prepare, 31); _bouton(d, "Réglages", func(): reglages(titre)); _bouton(d, "Commandes", func(): commandes(titre)); _bouton(d, "Quitter", func(): get_tree().quit()); _premier(b if b else n)
+		var n := _bouton(d, "Préparer le braquage", prepare, 31); _bouton(d, "Réglages", func(): reglages(titre)); _bouton(d, "Commandes", func(): reglages(titre, "touches")); _bouton(d, "Quitter", func(): get_tree().quit()); _premier(b if b else n)
 	if jeu.petit(): _journal()
 	var c := ConfigFile.new()
 	if c.load(Jeu.FR) == OK: var f: Array = c.get_value("r", "fins", []).filter(func(k): return Donnees.FINS.has(k)); if f: _vide(v, 20); _txt(v, "Fins vues : %d / 7   %s" % [f.size(), "  ·  ".join(f.map(func(k): return Donnees.FINS[k].n))], 21, Hud.T3, Color(Hud.IVOIRE, 0.7), 640)
@@ -75,7 +72,7 @@ func _journal() -> void:   # ce qui s'est passé la dernière fois : le gang d'a
 func nouvelle() -> void:
 	fermer(); ou = "nouvelle"; _fond(0.95, true); var v := _colonne(110, 800, 200, 60); var vieux := Campagne.commencee(); _txt(v, "Tout recommencer ?" if vieux else "Tout reprendre à zéro", 70, Hud.T1)
 	if vieux: _txt(v, "Ta carrière actuelle sera effacée : %s, %d casses réussis et toutes tes améliorations." % [Campagne.eur(Campagne.C.argent), Campagne.C.casses], 26, Hud.T3, Hud.ROUGE.lightened(0.25), 760); _vide(v, 10)
-	_txt(v, "Tu sors de prison. Il te reste 300 €, un studio aux Halles et une vieille Twingo. Vole, revends, achète ta planque, monte ton équipe. Et un jour, la Banque Centrale.", 26, Hud.T3, Color(Hud.IVOIRE, 0.88), 760); _vide(v, 16)
+	_txt(v, "Tu sors de prison. Il te reste 300 €, un studio aux Halles et une vieille Twingo. Vole, revends, achète ton QG, monte ton équipe. Et un jour, la Banque Centrale.", 26, Hud.T3, Color(Hud.IVOIRE, 0.88), 760); _vide(v, 16)
 	_premier(_bouton(v, "Sortir de prison", func(): personnage(func(): Campagne.debut(); jeu.oublier(); jeu.voyage.emit("ville", "ville", {"ou": "b_studio", "sortie": true}), nouvelle, "Sortir de prison"), 32)); _bouton(v, "Garder ma carrière" if vieux else "Retour", titre, 27)
 
 ## fabriquer son personnage : au début d'une carrière, avant de rejoindre des amis, ou quand on veut
@@ -133,43 +130,30 @@ func _champ(p: Node, t: String, vide: String, w: float) -> LineEdit:
 	var e := LineEdit.new(); e.text = t; e.placeholder_text = vide; e.custom_minimum_size.x = w; e.add_theme_font_size_override("font_size", 25); var s := StyleBoxFlat.new(); s.bg_color = Color(1, 0.95, 0.85, 0.10); s.set_content_margin_all(9); s.content_margin_left = 16; e.add_theme_stylebox_override("normal", s); p.add_child(e); return e
 
 # ───── réglages, commandes, crédits
-func reglages(retour: Callable) -> void:
-	fermer(); ou = "reglages"; _fond(0.94, jeu.etat == "titre"); var v := _colonne(110, 860, 110, 50); var R: Dictionary = Reglages.v; _txt(v, "Réglages", 76, Hud.T1); _vide(v, 8)
-	if jeu.etat == "titre" or jeu.s is Repaire: _txt(v, "Difficulté", 25, Hud.T2, Hud.OR); _choix(v, [["facile", "Répétition (facile)"], ["normal", "Première (normal)"], ["dur", "Gala (difficile)"]], R.diff, func(k): R.diff = k, 21)
-	_txt(v, "Qualité de l’image", 25, Hud.T2, Hud.OR); var L := []; for i in 4: L.append([i, Reglages.NOMS[i]])
-	_choix(v, L, R.q, func(k): R.q = k; Reglages.garder(), 21)
-	_choix(v, [[true, "Fluidité automatique"], [false, "Image fixe, sans adaptation"]], R.fluide, func(k): R.fluide = k; Reglages.garder(), 21)
-	for q in [["Souris", "souris", 0.2, 3.0], ["Flou de mouvement", "flou_mvt", 0.0, 1.0], ["Champ de vision", "fov", 60.0, 100.0], ["Musique", "musique", 0.0, 1.0], ["Sons et voix", "sons", 0.0, 1.0]]:
-		var h := HBoxContainer.new(); v.add_child(h); var l := _txt(h, q[0], 25, Hud.T2); l.custom_minimum_size.x = 260; var c := HSlider.new(); c.min_value = q[2]; c.max_value = q[3]; c.step = (q[3] - q[2]) / 40; c.value = R[q[1]]; c.custom_minimum_size = Vector2(420, 44); c.size_flags_vertical = Control.SIZE_SHRINK_CENTER; h.add_child(c)
-		var fmt := func(x: float) -> String: return "%d°" % x if q[1] == "fov" else "%d %%" % roundi(x * 100)
-		var n := _txt(h, "  " + fmt.call(R[q[1]]), 25)
-		c.value_changed.connect(func(x: float): R[q[1]] = x; n.text = "  " + fmt.call(x); if q[1] in ["musique", "sons"]: jeu.sons.regler(); if q[1] == "fov" and jeu.j: jeu.j.fov = x)
-	_txt(v, "Écran", 25, Hud.T2, Hud.OR); _choix(v, [[true, "Plein écran"], [false, "Fenêtre"]], R.plein, func(k): R.plein = k; fenetre()); _vide(v, 14)
-	var b := _bouton(v, "Enregistrer et revenir", func(): Reglages.garder(); retour.call()); b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN; _premier(b)
-func commandes(retour: Callable) -> void:
-	fermer(); ou = "commandes"; _fond(0.95, jeu.etat == "titre"); var v := _colonne(110, 900, 70, 40); _txt(v, "Commandes", 76, Hud.T1); var g := GridContainer.new(); g.columns = 2; g.add_theme_constant_override("h_separation", 34); g.add_theme_constant_override("v_separation", 5); v.add_child(g)
-	for q in TOUCHES: var l := _txt(g, q[0], 24, Hud.T2, Hud.OR); l.custom_minimum_size.x = 170; _txt(g, q[1], 24)
-	_txt(v, "Une manette Xbox ou PlayStation marche aussi.", 21, Hud.T3, Color(Hud.IVOIRE, 0.7)); var b := _bouton(v, "Retour", retour); b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN; _premier(b)
+func reglages(retour: Callable, onglet := "image") -> void:
+	fermer(); ou = "reglages"; var e := EcranReglages.new(jeu.sons, jeu.etat == "titre" or jeu.s is Repaire); e.onglet = onglet; racine.add_child(e); e.ferme.connect(retour)
 func credits() -> void:
 	fermer(); ou = "credits"; _fond(0.96); var v := _colonne(110, 1500, 80, 40); _txt(v, "Crédits", 76, Hud.T1); var sc := ScrollContainer.new(); sc.size_flags_vertical = Control.SIZE_EXPAND_FILL; v.add_child(sc); var f := "res://data/credits.txt"; _txt(sc, FileAccess.get_file_as_string(f) if FileAccess.file_exists(f) else "", 21, Hud.T3, Color(Hud.IVOIRE, 0.9), 1460); var b := _bouton(v, "Retour", titre); b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN; _premier(b)
 
 # ───── pause
-func _loin(v: Node) -> void:   # inviter quelqu'un qui n'est pas sur la même box
-	var b := _bouton(v, "Inviter par Internet", Reseau.ouvrir_loin); var l := _txt(v, "", 22, Hud.T3, Hud.OR, 540); var t := Timer.new(); t.wait_time = 0.3; t.autostart = true; t.process_mode = Node.PROCESS_MODE_ALWAYS; v.add_child(t)
-	var f := func(): var q: Dictionary = Reseau.loin; b.disabled = q.etat in ["cherche", "ouvert"]; l.text = "Code pour tes amis : %s" % q.code if q.etat == "ouvert" else q.mot; l.visible = l.text != ""
-	t.timeout.connect(f); f.call()
-func _sauver(v: Node) -> void:   # l'hôte garde la campagne de tout le monde
-	var b := _bouton(v, "Sauvegarder la campagne", func(): pass); b.pressed.connect(func(): Reseau.sauver(); jeu.sons.jouer("ok"); b.text = "Sauvegardé, %s" % Sauvegarde.date(Time.get_unix_time_from_system()))
 func pause() -> void:
-	fermer(); ou = "pause"; _fond(0.8); var v := _colonne(110, 560, 190, 60); var cs: bool = jeu.s is Casse; _txt(v, "Entracte", 90, Hud.T1); _txt(v, ("Si tu pars maintenant, tu perds ce que tu portes." if jeu.S.masque else "Personne ne t’a vu : tu peux repartir sans risque.") if cs else "Partie enregistrée.", 24, Hud.T4, Hud.OR, 540); _vide(v, 24); _premier(_bouton(v, "Reprendre", func(): jeu.pause(false), 31)); _bouton(v, "Réglages", func(): reglages(pause)); _bouton(v, "Commandes", func(): commandes(pause))
-	if cs and not Reseau.a_plusieurs(): _bouton(v, "Abandonner et rentrer à la planque", func(): get_tree().paused = false; jeu.s.finir("arrete" if jeu.S.masque else "rate", "Tu as abandonné en plein casse." if jeu.S.masque else "Tu as préféré repartir."); jeu.rentrer(jeu.s.resultat()))
-	if Reseau.role == "hote" and Reseau.amis.size() < Reseau.INVITES: _loin(v)
-	if Reseau.role == "hote": _sauver(v)
-	if Reseau.actif(): racine.get_child(1).get_child(1).text = "La partie continue pendant que ce menu est ouvert."
-	elif jeu.s is Repaire: _bouton(v, "Ouvrir la partie à des amis", heberger)
-	if jeu.s is Repaire and Reseau.role != "invite": _bouton(v, "Finir la soirée", func(): jeu.pause(false); jeu.finir_soiree())
-	if cs and Reseau.role == "hote" and Reseau.a_plusieurs(): _bouton(v, "Abandonner : tout le monde rentre", func(): jeu.pause(false); jeu.s.finir("arrete" if jeu.S.masque else "rate", "Le coup est abandonné."))
-	_bouton(v, "Quitter la partie de mes amis" if Reseau.role == "invite" else ("Fermer la partie et revenir au titre" if Reseau.actif() else "Revenir au titre"), func(): jeu.garder(); Reseau.fermer(); jeu.vers_titre())
+	fermer(); ou = "pause"; var cs: bool = jeu.s is Casse; var qg: bool = jeu.s is Repaire; var S: Dictionary = jeu.S
+	var x := "La partie continue pendant que ce menu est ouvert." if Reseau.actif() else (("Si tu pars maintenant, tu perds ce que tu portes." if S.masque else "Personne ne t’a vu : tu peux repartir sans risque.") if cs else "Partie enregistrée.")
+	var p := EcranPause.new(jeu.sons, x); var L := [["Reprendre", func(): jeu.pause(false), true]]
+	if qg: L.append(["Le plan du prochain coup", func(): jeu.pause(false); jeu.bureau("plan")]); L.append(["Les affaires", func(): jeu.pause(false); jeu.bureau("affaires")])
+	elif not cs: L.append(["Le plan de la banque", func(): jeu.pause(false); jeu.plan(true)])
+	L.append(["Réglages", func(): reglages(pause)]); L.append(["Changer les touches", func(): reglages(pause, "touches")])
+	if Reseau.role == "hote": L.append(["Sauvegarder la campagne", EcranPause.sauver])
+	if qg and not Reseau.actif(): L.append(["Jouer avec des amis", heberger])
+	if qg and Reseau.role != "invite": L.append(["Finir la soirée", func(): jeu.pause(false); jeu.finir_soiree()])
+	if cs and not Reseau.a_plusieurs(): L.append(["Abandonner, rentrer au QG", func(): get_tree().paused = false; jeu.s.finir("arrete" if S.masque else "rate", "Tu as abandonné en plein casse." if S.masque else "Tu as préféré repartir."); jeu.rentrer(jeu.s.resultat())])
+	if cs and Reseau.role == "hote" and Reseau.a_plusieurs(): L.append(["Abandonner : tout le monde rentre", func(): jeu.pause(false); jeu.s.finir("arrete" if S.masque else "rate", "Le coup est abandonné.")])
+	L.append(["Quitter la partie de mes amis" if Reseau.role == "invite" else ("Fermer la partie, revenir au titre" if Reseau.actif() else "Revenir au titre"), func(): jeu.garder(); Reseau.fermer(); jeu.vers_titre()])
+	p.L = L; var C: Dictionary = Campagne.C
+	if qg: p.infos = [["Au coffre", Campagne.gros(C.argent)], ["Niveau du gang", str(Progression.palier() + 1)], ["Prochain coup", Campagne.LIEUX[C.cible].n if C.cible in Campagne.LIEUX else "À choisir"]]
+	elif cs: p.infos = [["Dans ton sac", Campagne.gros(jeu.s.valeur_sac())], ["Coffres ouverts", "%d sur %d" % [S.surs.filter(func(q): return q.s == 2).size(), S.surs.size()]], ["Police", "En route" if S.get("alarme", false) else "Pas prévenue"]]
+	if qg and Conseils.maintenant(): var q: Array = Conseils.E[Conseils.maintenant()]; p.but = [q[0], q[1]]
+	racine.add_child(p); if Reseau.role == "hote" and Reseau.amis.size() < Reseau.INVITES: p.loin()
 
 # ───── plan tactique
 func plan(s: Braquage, niveau := -1) -> void:
@@ -180,7 +164,7 @@ func plan(s: Braquage, niveau := -1) -> void:
 	_txt(v, "La Troupe", 26, Hud.T2, Hud.OR); var J := Donnees.JOBS.keys().filter(func(k): return k != "tunnel" or (S.act >= 3 and S.tunnel < 1))
 	for c in S.crew:
 		var l := HBoxContainer.new(); l.add_theme_constant_override("separation", 12); v.add_child(l); var n := _txt(l, c.n, 25, Hud.T2, Hud.IVOIRE if c.st in ["ok", "distance"] else Hud.ROUGE); n.custom_minimum_size.x = 160
-		var e := _txt(l, "Moral %d · Fatigue %d" % [c.moral, c.fat] if c.st == "ok" else {"down": "À terre", "mort": "Mort", "capture": "Capturé", "distance": "À la planque"}[c.st], 19, Hud.T3, Color(Hud.IVOIRE, 0.72)); e.custom_minimum_size.x = 180; e.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		var e := _txt(l, "Moral %d · Fatigue %d" % [c.moral, c.fat] if c.st == "ok" else {"down": "À terre", "mort": "Mort", "capture": "Capturé", "distance": "Au QG"}[c.st], 19, Hud.T3, Color(Hud.IVOIRE, 0.72)); e.custom_minimum_size.x = 180; e.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		if c.st != "ok": continue
 		var o := OptionButton.new(); o.custom_minimum_size.x = 280; o.add_theme_font_size_override("font_size", 21); l.add_child(o)
 		for i in J.size(): o.add_item(Donnees.JOBS[J[i]].n + ("  ★" if J[i] in Donnees.SPEC.get(c.id, [c.job]) else "")); o.set_item_tooltip(i, Donnees.JOBS[J[i]].d); if J[i] == c.job: o.select(i)
@@ -204,7 +188,7 @@ func fin(S: Dictionary, r: Dictionary) -> void:
 	for x in L: var c := VBoxContainer.new(); c.custom_minimum_size.x = 220; g.add_child(c); _txt(c, x[1], 40, Hud.T1); _txt(c, x[0], 21, Hud.T3, Color(Hud.IVOIRE, 0.7))
 	if r.bat: _txt(v, "Nouveau record pour cette difficulté : avant, %s M€." % Braquage.nb(r.avant), 24, Hud.T2, Hud.OR)
 	_vide(v, 8); _txt(v, q.e, 30, Hud.T4, Hud.IVOIRE, 980); _vide(v, 12); var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 12); v.add_child(h);
-	if jeu.S.opt.get("camp", false): _premier(_bouton(h, "Rentrer à la planque", func(): jeu.rentrer(jeu.s.resultat()), 32))
+	if jeu.S.opt.get("camp", false): _premier(_bouton(h, "Rentrer au QG", func(): jeu.rentrer(jeu.s.resultat()), 32))
 	else: _premier(_bouton(h, "Refaire le braquage", prepare2, 30)); _bouton(h, "Revenir au titre", jeu.vers_titre, 30)
 	; _txt(v, "Fins vues : %d / 7" % r.fins, 21, Hud.T3, Color(Hud.IVOIRE, 0.65))
 func prepare2() -> void: jeu.voyage.emit("banque", "banque", {"opt": jeu.S.opt})

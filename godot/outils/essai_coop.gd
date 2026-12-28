@@ -41,7 +41,7 @@ func photo(n: String) -> void:
 	var arret: bool = not RenderingServer.render_loop_enabled; RenderingServer.render_loop_enabled = true; for i in 3: await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png("%s/%s_%s.png" % [dos, qui, n]); print("CAPTURE ", n); if arret: RenderingServer.render_loop_enabled = false
 func hote() -> void:
-	Reglages.v.internet = arg("cas") == "loin"; ok("ouvrir", Reseau.ouvrir("solo")); main.aller("planque", "planque", {}); await jusqua("dans la planque", func(): return jeu() and jeu().s is Repaire and not main.occupe)
+	Reglages.v.internet = arg("cas") == "loin"; ok("ouvrir", Reseau.ouvrir("solo")); main.aller("planque", "planque", {}); await jusqua("dans le QG", func(): return jeu() and jeu().s is Repaire and not main.occupe)
 	if arg("cas") == "loin": await jusqua("code Internet", func(): return Reseau.loin.etat == "ouvert" and Reseau.passage.en_ligne(), 25); print("INVITATION ", Reseau.invitation(), " ", Reseau.passage.adr); var f := FileAccess.open("/tmp/code.txt", FileAccess.WRITE); f.store_string(Reseau.loin.code); f.close()
 	await jusqua("les amis arrivent", func(): return Reseau.amis.size() == nb - 1 and Reseau.amis.values().all(func(a): return a.has("x")), 60); await va(0.5, 1.0, 0.0)
 	if arg("cas") == "loin": await loin_h(); return
@@ -72,7 +72,7 @@ func invite() -> void:
 		await jusqua("le code est arrivé", func(): return FileAccess.file_exists("/tmp/code.txt"), 60); Reseau.suivi.connect(func(t): print("SUIVI ", t)); Reseau.echec.connect(func(t): print("ÉCHEC ", t)); if arg("faux"): Reseau.rejoindre("ABCD EFGH"); await jusqua("mauvais code refusé", func(): return Reseau.passage.mode == "", 30); return
 		var t0 := Time.get_ticks_msec(); Reseau.rejoindre(FileAccess.get_file_as_string("/tmp/code.txt").to_lower()); await jusqua("relié", func(): return Reseau.role == "invite", 32); print("EN ", Time.get_ticks_msec() - t0, " ms")
 	else: Reseau.rejoindre("127.0.0.1")
-	await jusqua("dans la planque", func(): return Reseau.role == "invite" and jeu() and jeu().s is Repaire and not main.occupe and not Reseau.amis.is_empty(), 60); if not Reseau.actif(): return
+	await jusqua("dans le QG", func(): return Reseau.role == "invite" and jeu() and jeu().s is Repaire and not main.occupe and not Reseau.amis.is_empty(), 60); if not Reseau.actif(): return
 	if arg("cas") == "loin": Campagne.C.argent = 4321.0; await att(8.0); await jusqua("la copie de l’hôte est chez moi", func(): return Sauvegarde.copie() != null, 10); await att(4.0); ok("toujours reliés", Reseau.role == "invite"); await att(4.0); return
 	if arg("cas") == "soiree": await soiree_i(); return
 	if arg("cas") == "ville": await ville(false); return
@@ -330,7 +330,7 @@ func ville2(jv: JeuVille, hote_: bool, o: Vector3) -> void:
 	else: await jusqua("je vois ses tirs", func(): return C.tirs > 0, 10)
 	await etape(8); jv.vie.calmer()
 	# l'hôte rentre : l'heure continue dehors
-	if hote_: jv.fourgon.balise = 0.0; jv.V.fonds = []; jv.V.balise = false; jv.entrer_planque(); await jusqua("à la planque", func(): return jeu() and jeu().s is Repaire and not main.occupe, 40); await att(8.0); jeu().bureau("ville"); await jusqua("je ressors", func(): return V_() != null and not main.occupe, 40); jv = V_(); jv.robot = true; await att(1.5); jv.coop.dit("essai", [9])
+	if hote_: jv.fourgon.balise = 0.0; jv.V.fonds = []; jv.V.balise = false; jv.entrer_planque(); await jusqua("au QG", func(): return jeu() and jeu().s is Repaire and not main.occupe, 40); await att(8.0); jeu().bureau("ville"); await jusqua("je ressors", func(): return V_() != null and not main.occupe, 40); jv = V_(); jv.robot = true; await att(1.5); jv.coop.dit("essai", [9])
 	else: await jusqua("il n’est plus dans la rue", func(): return not C.A.has(0), 12); await att(2.0); var h: float = jv.V.heure; await att(4.0); ok("l’heure avance", jv.V.heure > h + 0.01, jv.V.heure - h); await jusqua("il revient", func(): return C.A.has(0) and C.essais.get(0, 0) >= 9, 40)
 	await att(1.0)
 	if hote_: Campagne.C.cible = "epicerie"; jv.braquer("epicerie")
