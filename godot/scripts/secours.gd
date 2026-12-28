@@ -180,7 +180,7 @@ func actions_dehors(p: Vector3, a: Auto, L: Array) -> void:
 		var s: Dictionary = jv.signaux.scene_vue(p, 17.0); if s and s.k == "feu": L.append(JeuVille._a("arroser", "Prendre la lance", 0.1, 7.0, _arroser.bind(s)))
 		if L.any(func(q): return q.id == "arroser") and jet == null: _lance()
 		if jet: var v := jv.j.avant(); jet.global_position = p + Vector3(0, 1.25, 0) + v * 0.7; if s: var u := (Vector3(s.x, p.y + 9.0, s.z) + _mur(s) * 5.0 - jet.global_position); jet.direction = u.normalized()
-func _mur(s: Dictionary) -> Vector3: var c := Ville.centre(Ville.col(s.x), Ville.rang(s.z)) - Vector3(s.x, 0, s.z); c.y = 0; return c.normalized()
+func _mur(s: Dictionary) -> Vector3: return -Signaux.sens(s)
 func _stabiliser() -> void: garde.etape = 2; jv.sons.jouer("zip"); jv.dire("Il respire. Remonte dans l’ambulance, à côté, pour le charger", "aide")
 func _charger() -> void:
 	var G := garde; if G.n and is_instance_valid(G.n): G.n.queue_free()

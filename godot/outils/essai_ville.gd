@@ -178,7 +178,9 @@ func _vue_secours(n: String) -> void:
 		return
 	var q1: Array = jv.place_de("cafe"); jv.V.scenes = []; jv.poser(q1[0], q1[1]); await att(0.1); _vivre(3.0); var qq: Dictionary = {}; for z in jv.vie.gens: if not z.has("clan") and jv.vie.dist(z.n.position) < 30.0: qq = z; break
 	if qq: qq.terre = 90.0; Z.envoyer(qq); for i in 80: if Z.inter and Z.inter.get("pres", 0.0) < 1.0: _vivre(0.5)
-	if qq: var pp: Vector3 = qq.n.position; var aa: Vector3 = Z.inter.a.position if Z.inter else pp + Vector3(5, 0, 0); var dd := (pp - aa); dd.y = 0; dd = dd.normalized(); jv.poser(pp + dd * 4.0 + Vector3(dd.z, 0, -dd.x) * 2.5, atan2(-dd.x, -dd.z)); await att(0.3)
+	if qq:
+		var pp: Vector3 = qq.n.position; var aa: Vector3 = Z.inter.a.position if Z.inter else pp + Vector3(5, 0, 0); var mi := (pp + aa) / 2.0; mi.y = pp.y; var se := Signaux.sens({"x": pp.x, "z": pp.z}); print("AMBU ", pp, aa, se, Z.inter.keys() if Z.inter else [])
+		var ou := mi + se * 7.5 + Vector3(se.z, 0, -se.x) * 2.5; var re := mi - ou; jv.poser(Vector3(ou.x, 0, ou.z), atan2(re.x, re.z)); await att(0.3)
 func _essai_fosse() -> void:
 	# les règles : la maison garde sa part, le tuyau vaut son prix, chaque combat finit par un seul debout
 	var ok := true; var g := [0.0, 0.0, 0.0]; var nb := [0, 0]; var du := []; var ps := 0.0; var pr := 0.0
@@ -412,8 +414,9 @@ func _vols() -> void:
 		jv.laissees.erase(a); jv.vie.flics = jv.vie.flics.filter(func(f): return f.a != a); a.queue_free(); await att(0.2)
 	v(pris.size() == 5, "volées : " + ", ".join(pris)); jv.vie.calmer(); await att(6.0); var c: Array = jv.vie.circ.filter(func(q): return q.a.modele != "police"); v(c.size() > 0, "%d voitures roulent" % c.size()); if c.is_empty(): return
 	var ok := false
-	for q in c: 
-		var a: Auto = q.a; if not is_instance_valid(a): continue
+	for q in c:
+		if not is_instance_valid(q.a): continue
+		var a: Auto = q.a
 		jv.poser(a.position + Basis(Vector3.UP, a.cap) * Vector3(1.9, 0, 9.0), 0); jv.appuiF = true; for i in 70: if jv.auto == null: await att(0.05)
 		jv.appuiF = false; ok = jv.auto != null; if ok: break
 		await att(0.2)
