@@ -987,5 +987,107 @@
 "t": 3400,
 "px": 512
 }
+},
+"brut": {
+"Barrel_01": {
+"facade": 0,
+"t": 1800,
+"px": 512
+},
+"barrel_03": {
+"facade": 0,
+"t": 1800,
+"px": 512
+},
+"wooden_crate_01": {
+"facade": 0,
+"t": 1200,
+"px": 512
+},
+"wooden_crate_02": {
+"facade": 0,
+"t": 1200,
+"px": 512
+},
+"metal_stool_03": {
+"facade": 0,
+"t": 1800,
+"px": 512
+},
+"medical_box": {
+"facade": 0,
+"t": 1500,
+"px": 512
+},
+"metal_trash_can": {
+"facade": 0,
+"t": 1500,
+"px": 512
+},
+"plastic_monobloc_chair_01": {
+"facade": 0,
+"t": 2200,
+"px": 512
+},
+"caged_hanging_light": {
+"facade": 0,
+"t": 2200,
+"px": 512
+},
+"industrial_wall_sconce": {
+"facade": 0,
+"t": 2000,
+"px": 512
+},
+"korean_fire_extinguisher_01": {
+"facade": 0,
+"t": 2000,
+"px": 512
+},
+"power_box_01": {
+"facade": 0,
+"t": 2200,
+"px": 512
+},
+"CashRegister_01": {
+"facade": 0,
+"t": 3500,
+"px": 512
+},
+"painted_wooden_bench": {
+"facade": 0,
+"t": 1800,
+"px": 512
+},
+"security_camera_01": {
+"facade": 0,
+"t": 1800,
+"px": 512
+},
+"boombox": {
+"facade": 0,
+"t": 3000,
+"px": 512
+},
+"trashbag": {
+"facade": 0,
+"t": 1600,
+"px": 512
+},
+"old_military_crate": {
+"facade": 0,
+"t": 1600,
+"px": 512
+},
+"metal_office_desk": {
+"facade": 0,
+"t": 3000,
+"px": 512
+},
+"plastic_crate_01": {
+"facade": 0,
+"t": 2500,
+"px": 512
+}
 }
 }

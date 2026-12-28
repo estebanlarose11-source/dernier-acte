@@ -12,12 +12,14 @@ static var mats := {}
 func _init() -> void:
 	corps.collision_layer = 1; corps.collision_mask = 0; add_child(corps); env.background_mode = Environment.BG_COLOR; env.background_color = Color(0.02, 0.025, 0.04); env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; env.ambient_light_color = Color(0.86, 0.84, 0.92); env.ambient_light_energy = 0.38; env.tonemap_mode = Environment.TONE_MAPPER_AGX; env.tonemap_exposure = 1.2; env.tonemap_white = 8.0; env.ssao_enabled = Reglages.q().ssao > 0; env.ssao_intensity = 2.6; env.ssao_radius = 0.9
 	env.glow_enabled = true; env.glow_intensity = 0.4; env.glow_hdr_threshold = 1.3
+const BRUT := ["banche", "sol_use", "contreplaque", "rouille", "tole_relief", "brique_usee", "caoutchouc", "peinture_usee"]   # matières complètes, avec leur brillance (tools/art/textures_fosse.py)
 static func mat(t: String, c := Color.WHITE, e := 0.5, r := 0.85, m := 0.0) -> StandardMaterial3D:
 	var k := "%s%s%.2f%.2f%.2f" % [t, c.to_html(), e, r, m]; if mats.has(k): return mats[k]
 	var a := StandardMaterial3D.new(); a.albedo_color = c; a.roughness = r; a.metallic = m
 	if t:
 		e *= {"brique": 1.9, "brique_claire": 1.7, "cuir": 1.6}.get(t, 1.0)   # la vraie taille d’une brique, d’un grain de cuir
 		a.albedo_texture = load("res://assets/tex/%s.webp" % t); a.uv1_triplanar = true; a.uv1_world_triplanar = true; a.uv1_scale = Vector3.ONE * e; var tn := t.trim_suffix("_clair"); if ResourceLoader.exists("res://assets/tex/%s_n.webp" % tn): a.normal_enabled = true; a.normal_texture = load("res://assets/tex/%s_n.webp" % tn); a.normal_scale = 0.7
+		if t in BRUT: a.normal_scale = 1.0; a.roughness_texture = load("res://assets/tex/%s_r.webp" % t); a.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
 	elif c.a >= 1.0:   # une couleur unie a quand même un grain : traces sur la laque, peau d'orange sur la peinture, brossage sur le métal
 		var n := "fin_metal" if m > 0.5 else ("fin_lisse" if r < 0.42 else "fin_mat"); a.albedo_texture = load("res://assets/tex/%s.webp" % n); a.uv1_triplanar = true; a.uv1_world_triplanar = true; a.uv1_scale = Vector3.ONE * (0.9 if m <= 0.5 else 1.4)
 		a.normal_enabled = true; a.normal_texture = load("res://assets/tex/%s_n.webp" % n); a.normal_scale = 0.16 if m > 0.5 else 0.3; a.roughness_texture = load("res://assets/tex/%s_r.webp" % n); a.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN; a.roughness = minf(1.0, r * (1.25 if n == "fin_mat" else 1.5))
