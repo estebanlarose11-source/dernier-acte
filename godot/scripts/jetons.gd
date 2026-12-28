@@ -102,7 +102,7 @@ func asseoir(i: int) -> void:
 		tapis = Tapis.new(J.c, jv.sons); S.add_child(tapis)
 		if J.t == "pok": bl = 0.0; phase = "table"; mot = "Choisis ta table. Tu peux te lever quand tu veux avec ce qui te reste."
 		elif J.t == "bj": mot = "« Faites vos jeux. »"
-		else: mot = "« Faites vos jeux. » Clique sur le tapis pour poser un jeton, clic droit pour l’enlever."; R = {}; _rn = {}
+		else: mot = "« Faites vos jeux. » Clique sur le tapis pour poser un jeton, clic droit pour l’enlever."; R = {}; _rn = {}; sorties = (S.tableaux[i][0] as Array).duplicate()
 	jv.ouvrir("casino_jeu")
 ## se lever : ce qui est posé sur une table revient, une main en cours se termine toute seule
 func lever() -> void:
@@ -176,8 +176,8 @@ func _camera(dt: float) -> void:
 			"bj": o = c + Vector3(0, 1.12, 1.06); v = c + Vector3(0, 0.0, 0.24); f = 62
 			"pok": o = c + Vector3(0, 0.92, 1.18); v = c + Vector3(0, 0.06, -0.12); f = 66
 			"rou":
-				if _bille_vue: o = c + Vector3(-1.02, 0.86, 0.52); v = c + Vector3(-1.02, 0.08, 0.0); f = 52
-				else: o = c + Vector3(0.40, 1.22, 0.74); v = c + Vector3(0.40, 0.0, 0.10); f = 68
+				if _bille_vue: o = c + Vector3(-0.78, 0.98, 0.52); v = c + Vector3(-0.80, 0.0, -0.05); f = 58   # la roue de près, le début de la grille à côté
+				else: o = c + Vector3(-0.06, 1.42, 0.62); v = c + Vector3(-0.06, 0.0, 0.13); f = 66   # toute la table : la roue à gauche, la grille à droite
 	var T := Transform3D(Basis.looking_at(v - o), o); if not _pose: _pose = true; _cam = T if jv.robot else jv.j.cam.global_transform.orthonormalized(); _fov = jv.j.cam.fov; jv.camA.make_current()
 	var a := 1.0 - exp(-dt * 5.5); _cam = _cam.interpolate_with(T, a); _fov = lerpf(_fov, f, a); jv.camA.global_transform = _cam; jv.camA.fov = _fov
 func _maj() -> void: if jv.menu.id == "casino_jeu": jv.menu.refaire()
@@ -267,7 +267,7 @@ func enlever(k: String) -> void:
 	C().jetons += R[k]; R.erase(k); _pile(k); jv.sons.jouer("jeton"); _maj()
 func _pile(k: String) -> void:
 	if _rn.has(k): tapis.oter(_rn[k]); _rn.erase(k)
-	if R.has(k): _rn[k] = tapis.jetons(_case_monde(k), R[k])
+	if R.has(k): var t := tapis.jetons(_case_monde(k), R[k]); t.scale = Vector3(1.5, 1.2, 1.5); _rn[k] = t; for l in t.find_children("*", "Label3D", true, false): (l as Label3D).pixel_size *= 0.72; (l as Label3D).modulate = Color.WHITE
 func effacer() -> void: for k in R.keys(): enlever(k)
 func rejouer() -> void:
 	var s := 0.0; for k in der: s += der[k]
@@ -282,7 +282,7 @@ func lancer_bille(force := -1) -> void:
 	survol = ""; var n := force if force >= 0 else randi() % 37; var x := 0.0; for k in R: x += R[k] * Cartes.paye(k, n)
 	gagner(x); c.montre = c.jetons - x; _bille_vue = true; _maj(); tapis.lancer(D.cyl, n, 6.0 if not jv.robot else 0.6); var id := sess
 	while not tapis.fini(): await get_tree().process_frame; if id != sess: return
-	jv.sons.jouer("c_gain" if x > s else ("jeton" if x > 0 else "non")); sorties.push_front(n); if sorties.size() > 14: sorties.pop_back()
+	(K() as Casino).numeros(i_jeu, n); jv.sons.jouer("c_gain" if x > s else ("jeton" if x > 0 else "non")); sorties.push_front(n); if sorties.size() > 14: sorties.pop_back()
 	var coul := "zéro" if n == 0 else ("rouge" if n in Cartes.ROUGES else "noir"); mot = "%d, %s.  %s" % [n, coul, "Tu touches %s" % Campagne.eur(x) if x > 0 else "Rien cette fois"]; c.erase("montre"); _maj()
 	if not await _att(1.9): return
 	_bille_vue = false; var p := _case_monde("n%d" % n); tapis.mot(p + Vector3(0, 0.10, 0), str(n), 0.09, Hud.OR); for k in R:

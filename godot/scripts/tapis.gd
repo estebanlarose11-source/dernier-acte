@@ -47,5 +47,5 @@ func fini() -> bool: return _b.is_empty() or _b.t >= _b.T
 func _process(dt: float) -> void:
 	if _b.is_empty() or not is_instance_valid(_b.cyl): return
 	_b.t += dt; var x := clampf(_b.t / _b.T, 0.0, 1.0); var reste := 1.0 - x; var a: float = _b.case - _b.cyl.rotation.y + reste * reste * TAU * 9.0 + 0.6 * maxf(0.0, 0.14 - reste) * sin(x * 90.0) * reste * 20.0 * float(reste > 0)   # angle absolu, sens des aiguilles
-	var r := lerpf(0.395, 0.232, smoothstep(0.62, 0.93, x)); var h := lerpf(0.128, 0.118, smoothstep(0.62, 0.93, x)) + (0.045 * absf(sin((x - 0.80) * 52.0)) * clampf((1.0 - x) * 6.0, 0, 1) if x > 0.80 else 0.0)
+	var r := lerpf(0.412, 0.190, smoothstep(0.62, 0.93, x)); var h := lerpf(0.146, 0.119, smoothstep(0.62, 0.93, x)) + (0.045 * absf(sin((x - 0.80) * 52.0)) * clampf((1.0 - x) * 6.0, 0, 1) if x > 0.80 else 0.0)
 	bille.position = _b.cyl.position - Vector3(0, 0.106, 0) - c + Vector3(sin(a) * r, h, -cos(a) * r) + (c - position)

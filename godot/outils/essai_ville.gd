@@ -1,7 +1,7 @@
 extends Node
 ## Le quartier test joué tout seul : --essaiville (contrôles, sans image) ou --jeuville=rue,volant,… --sortie=dossier (captures).
 var main: Node
-const INT := ["int_tout", "mont_tout", "mont_tout2", "cas_tout", "cas_tout2", "rixe", "courmuscu", "table", "couloir", "villa", "maison", "appart", "club", "techno", "velvet", "docks", "epaves", "vip", "descente", "danser", "bar", "cellule", "cour", "nef", "vente", "chezmoi", "stock", "repas", "coupe", "banc", "sac", "bureau", "bureaujour", "plateau", "relais", "acces", "zinc", "billard", "flech", "vol", "soin", "chemist", "geole", "geolenuit", "geolemur", "geolehaut"]
+const INT := ["cas_neuf", "int_tout", "mont_tout", "mont_tout2", "cas_tout", "cas_tout2", "rixe", "courmuscu", "table", "couloir", "villa", "maison", "appart", "club", "techno", "velvet", "docks", "epaves", "vip", "descente", "danser", "bar", "cellule", "cour", "nef", "vente", "chezmoi", "stock", "repas", "coupe", "banc", "sac", "bureau", "bureaujour", "plateau", "relais", "acces", "zinc", "billard", "flech", "vol", "soin", "chemist", "geole", "geolenuit", "geolemur", "geolehaut"]
 var jv: JeuVille
 var bon := 0
 var rate := 0
@@ -136,6 +136,13 @@ func _vue_casino(n: String) -> void:
 			va.call("pok"); await att(0.4); N.cave(200.0); for z in 400: if N.phase == "toi" and N.P.rue >= 1: break
 			else: await att(0.1); if N.phase == "toi": N.jouer_poker("suivre")
 			await att(0.6)
+		"cas_tourne": va.call("rou"); await att(0.5); N.poser("n17"); N.poser("rouge"); jv.robot = false; N.lancer_bille(17); await att(4.6); jv.robot = true
+		"cas_roue": jv.j.poser(S.o + S.pts.roue + Vector3(-5.4, 0, -2.2), PI / 2 + 0.6 - PI / 4); jv.j.lacet = PI / 4 + 0.1
+		"cas_entree": jv.j.poser(S.o + Vector3(-6.0, 0, 11.0), 0); jv.j.lacet = -0.75
+		"cas_barv": jv.j.poser(S.o + Vector3(-6.0, 0, -11.5), PI); jv.j.lacet = PI + 0.4
+		"cas_salle": jv.j.poser(S.o + S.pts.entree + Vector3(0, 0, -1.5), PI); jv.j.lacet = PI
+		"cas_tables": jv.j.poser(S.o + Vector3(3.4, 0, 3.7), PI / 2 + 0.35); jv.j.lacet = PI / 2 + 0.35
+		"cas_rangees": jv.j.poser(S.o + Vector3(-8.4, 0, 9.4), PI + 0.45); jv.j.lacet = PI + 0.45
 		"cas_caisse": jv.j.poser(S.o + S.pts.caisse, PI / 2); jv.j.lacet = PI / 2; jv.ouvrir("caisse_casino")
 		"cas_zinc": jv.j.poser(S.o + S.pts.bar + Vector3(0.8, 0, 0.6), 0); jv.j.lacet = 0; jv.ouvrir("bar_casino")
 		"cas_jour": N.tourner_roue(); await att(2.5)
@@ -1134,8 +1141,8 @@ func _vue(n: String) -> void:
 				await _vue_mont(z); RenderingServer.render_loop_enabled = true; jv.hud.mini._fond.queue_redraw(); for q in jv.menu.find_children("*", "GrandeCarte", true, false): q.fond.queue_redraw(); pass
 				for i in 5: await RenderingServer.frame_post_draw; pass
 				get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dos, z]); print("CAPTURE ", z, " dessins ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " triangles ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)); RenderingServer.render_loop_enabled = false
-		"cas_tout", "cas_tout2":   # plusieurs vues d'un seul lancement
-			for z in (["cas_zeus", "cas_gains", "cas_grand", "cas_bj", "cas_rl"] if n == "cas_tout" else ["cas_slot", "cas_bille", "cas_pk", "cas_caisse", "cas_zinc", "cas_jour"]):
+		"cas_tout", "cas_tout2", "cas_neuf":   # plusieurs vues d'un seul lancement
+			for z in (["cas_entree", "cas_barv", "cas_pk", "cas_salle"] if n == "cas_neuf" else ["cas_zeus", "cas_gains", "cas_grand", "cas_bj", "cas_rl"] if n == "cas_tout" else ["cas_slot", "cas_bille", "cas_pk", "cas_caisse", "cas_zinc", "cas_jour"]):
 				await _vue_casino(z); print("CAPTURE t ", Time.get_ticks_msec(), " ", int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576), " Mo, textures ", int(Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576)); await att(0.5); RenderingServer.render_loop_enabled = true; for i in 4: await RenderingServer.frame_post_draw; pass
 				get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dos, z]); print("CAPTURE ", z, " dessins ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)); RenderingServer.render_loop_enabled = false
 		"createur", "createur2": Reglages.v.moi = "Male_Adult_10|#12.1.3.4.7.6" if n == "createur" else "Female_Adult_04|#8.11.0.6.4.4"; jv.ouvrir("miroir"); await att(0.4); if n == "createur2": (jv.menu.racine.get_child(0) as Createur)._vers = 1.0; await att(1.2)

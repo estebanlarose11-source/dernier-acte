@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 # Images du casino : symboles et affiches des machines à sous de SpinBet (le site du propriétaire, dépôt lu et jamais modifié), cartes à jouer, tapis et roulette dessinés ici.
-# → godot/assets/casino/*.webp. Usage : python3 tools/art/casino.py [dossier de bling-casino]
+# → godot/assets/casino/*.webp. Usage : python3 tools/art/casino.py [dossier de bling-casino] ; ou « tables » tout seul : ne refaire que les tapis, le cylindre, la moquette et la roue du jour
 import sys,os,re,json,math
 from PIL import Image,ImageDraw,ImageFont,ImageFilter,ImageEnhance
 from fontTools.ttLib import TTFont
-SRC=(sys.argv[1] if len(sys.argv)>1 else '/home/user/estebanlarose11-source/bling-casino')+'/assets/games/'; OUT='godot/assets/casino/'; os.makedirs(OUT,exist_ok=True)
+TAB='tables' in sys.argv; SRC=(sys.argv[1] if len(sys.argv)>1 and not TAB else '/home/user/estebanlarose11-source/bling-casino')+'/assets/games/'; OUT='godot/assets/casino/'; os.makedirs(OUT,exist_ok=True)
 T='/tmp/polices_casino'; os.makedirs(T,exist_ok=True); P={}
 for k,f in dict(b='bodoni-moda-latin-700-normal',i='bodoni-moda-latin-500-italic',s='barlow-semi-condensed-latin-700-normal').items():
     P[k]=f'{T}/{k}.ttf'; t=TTFont(f'godot/assets/polices/{f}.woff2'); t.flavor=None; t.save(P[k])
 F=lambda k,n: ImageFont.truetype(P[k] if k in P else '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',n)
 # ── les machines : une planche de 5 × 4 cases par machine (symboles dans l'ordre, puis joker, bonus, pièce, pierre), et l'affiche
-gd=open('godot/scripts/machines.gd').read(); C=192
+gd='' if TAB else open('godot/scripts/machines.gd').read(); C=192
 for m in re.finditer(r'^\t"(\w+)": \{"n".*$',gd,re.M):
     k=m[1]; L=m[0]; n=len(json.loads('['+re.search(r'"w": \[(.*?)\]',L)[1]+']')); sy=re.search(r'"sym": \[(.*?)\]',L); sy=json.loads('['+sy[1]+']') if sy else [f's{i}' for i in range(n)]
     im=json.loads('['+re.search(r'"img": \[(.*?)\]',L)[1]+']'); A=Image.new('RGBA',(C*5,C*4))
@@ -57,58 +57,63 @@ from PIL import ImageChops
 import random; random.seed(4)
 def feutre(W,H,c):
     im=Image.new('RGB',(W,H),c); n=Image.effect_noise((W,H),26).convert('L'); return ImageChops.multiply(im,Image.merge('RGB',[n.point(lambda v:min(255,int(205+(v-128)*.55)))]*3))
-OR=(226,188,104); BL=(240,236,224)
+OR=(214,184,140); BL=(236,238,240)   # champagne et blanc froid : la salle est moderne, noire et bleu nuit
 def arc(im,t,cx,cy,r,a0,a1,f,c):   # texte en arc
     for i,ch in enumerate(t):
         a=a0+(a1-a0)*i/(len(t)-1); g=Image.new('RGBA',(f.size*3,)*2); ImageDraw.Draw(g).text((f.size*1.5,)*2,ch,font=f,fill=c,anchor='mm'); g=g.rotate(-(a-90)*-1 if False else 90-a,resample=Image.BICUBIC); im.paste(g,(int(cx+r*math.cos(math.radians(a))-f.size*1.5),int(cy+r*math.sin(math.radians(a))-f.size*1.5)),g)
+def halo(im,q,r,c):   # une lueur douce dans le tapis
+    W,H=im.size; y,x=np.mgrid[0:H,0:W]; d=np.clip(1-np.hypot((x-q[0])/r[0],(y-q[1])/r[1]),0,1)[...,None]**1.5; A=np.asarray(im,float); return Image.fromarray(np.clip(A+d*np.array(c),0,255).astype('u1'))
+import numpy as np
 # blackjack : 2,2 × 1,24 m, le croupier en haut
-W,H=1408,794; im=feutre(W,H,(20,92,62)); d=ImageDraw.Draw(im); cx=W/2
-arc(im,'LE BLACKJACK PAIE 3 POUR 2',cx,-330,760,113,67,F('b',46),OR); arc(im,'Le croupier tire jusqu’à 16 et reste à 17',cx,-330,830,108,72,F('i',30),BL)
-for r in (712,868): d.arc((cx-r,-330-r,cx+r,-330+r),62,118,fill=OR,width=4)
+W,H=1408,794; im=halo(feutre(W,H,(15,30,44)),(704,420),(900,560),(4,20,28)); d=ImageDraw.Draw(im); cx=W/2
+arc(im,'BLACKJACK PAIE 3 POUR 2',cx,-330,760,111,69,F('s',50),OR); arc(im,'LE CROUPIER TIRE JUSQU’À 16 ET RESTE À 17',cx,-330,830,111,69,F('s',24),BL)
+for r in (712,868): d.arc((cx-r,-330-r,cx+r,-330+r),62,118,fill=OR,width=3)
 for i in range(5):
     a=math.radians(90+(i-2)*16); x,y=cx+math.cos(a)*1010,-330+math.sin(a)*1010
-    if 0<x<W: d.ellipse((x-62,y-62,x+62,y+62),outline=OR,width=5); d.ellipse((x-52,y-52,x+52,y+52),outline=OR,width=2)
-im.save(OUT+'tapis_bj.webp',quality=88)
+    if 0<x<W: d.ellipse((x-60,y-60,x+60,y+60),outline=OR,width=4)
+im.save(OUT+'tapis_bj.webp',quality=90)
 # poker : 2,6 × 1,4 m
-W,H=1664,896; im=feutre(W,H,(24,44,92)); d=ImageDraw.Draw(im); d.rounded_rectangle((150,140,W-150,H-140),310,outline=OR,width=5); d.rounded_rectangle((166,156,W-166,H-156),296,outline=OR,width=2)
-for i in range(5): x=W/2+(i-2)*132; d.rounded_rectangle((x-54,H/2-76,x+54,H/2+76),12,outline=(150,164,205),width=3)
-d.text((W/2,H/2-168),'LE CASINO DU LAC',font=F('b',50),fill=OR,anchor='mm'); d.text((W/2,H/2+158),'Texas Hold’em',font=F('i',44),fill=BL,anchor='mm'); im.save(OUT+'tapis_poker.webp',quality=88)
-# roulette : 14 × 5 cases de 100 px ; la colonne 0 est le zéro. Le jeu lit la case sous la souris (JeuRoulette)
-W,H=1400,520; im=feutre(W,H,(18,88,58)); d=ImageDraw.Draw(im); RO={1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36}; RG=(172,24,30); NO=(22,22,26)
-def case(x,y,l,h,t,c=None,z=44):
-    d.rectangle((x+2,y+2,x+l-2,y+h-2),fill=c,outline=BL,width=3)
-    if t: d.text((x+l/2,y+h/2),t,font=F('s',z),fill=BL,anchor='mm')
-case(0,10,100,300,'0',(18,120,60),70)
-for n in range(1,37): case(100+(n-1)//3*100,10+(2-(n-1)%3)*100,100,100,str(n),RG if n in RO else NO,56)
-for i in range(3): case(1300,10+i*100,100,100,'2 à 1',None,34); case(100+i*400,310,400,100,['1re DOUZAINE','2e DOUZAINE','3e DOUZAINE'][i])
-for i,t in enumerate(['1 à 18','PAIR','','','IMPAIR','19 à 36']): case(100+i*200,410,200,100,t,[None,None,RG,NO,None,None][i])
-im.save(OUT+'tapis_roulette.webp',quality=90)
-# le cylindre vu de dessus : 37 cases
+W,H=1664,896; im=halo(feutre(W,H,(30,22,54)),(832,448),(960,520),(16,10,34)); d=ImageDraw.Draw(im); d.rounded_rectangle((150,140,W-150,H-140),310,outline=OR,width=4)
+for i in range(5): x=W/2+(i-2)*132; d.rounded_rectangle((x-54,H/2-76,x+54,H/2+76),12,outline=(128,120,170),width=3)
+d.text((W/2,H/2-168),'C A S I N O   D U   L A C',font=F('s',40),fill=OR,anchor='mm'); d.text((W/2,H/2+158),'TEXAS HOLD’EM',font=F('s',34),fill=BL,anchor='mm'); im.save(OUT+'tapis_poker.webp',quality=90)
+# roulette : TOUTE la table (3,32 × 1,14 m, coin à -1,72 / -0,64), sinon l'image se répète. Un tapis uni et une seule grille, 14 × 5 cases de 14 cm depuis (-0,52 ; -0,341).
+# Le jeu lit la case sous la souris avec les mêmes nombres (Jetons._survol)
+W,H=2816,968; e=W/3.32; ez=H/1.14; X=lambda m:(m+1.72)*e; Z=lambda m:(m+.64)*ez; K=.14
+im=halo(feutre(W,H,(9,44,52)),(X(.46),Z(0)),(1500,760),(4,26,28)); d=ImageDraw.Draw(im); RO={1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36}; RG=(178,26,42); NO=(17,18,24)
+def case(i,j,l,h,t='',c=None,z=52):   # en cases
+    x0,y0,x1,y1=[int(round(v)) for v in (X(-.52+i*K),Z(-.341+j*K),X(-.52+(i+l)*K),Z(-.341+(j+h)*K))]
+    if c: d.rectangle((x0,y0,x1,y1),fill=c)
+    d.rectangle((x0,y0,x1,y1),outline=BL,width=3)
+    if t: d.text(((x0+x1)/2,(y0+y1)/2),t,font=F('s',z),fill=BL,anchor='mm')
+    return (x0+x1)/2,(y0+y1)/2
+case(0,0,1,3,'0',(10,122,84),84)
+for n in range(1,37): case(1+(n-1)//3,2-(n-1)%3,1,1,str(n),RG if n in RO else NO,66)
+for i in range(3): case(13,i,1,1,'2 à 1',None,38); case(1+i*4,3,4,1,['1 à 12','13 à 24','25 à 36'][i],None,50)
+for i,t in enumerate(['1 à 18','PAIR','','','IMPAIR','19 à 36']):
+    x,y=case(1+i*2,4,2,1,t,None,46)
+    if not t: d.polygon([(x-84,y),(x,y-40),(x+84,y),(x,y+40)],fill=RG if i==2 else NO,outline=BL)
+im.save(OUT+'tapis_roulette.webp',quality=92)
+# le cylindre vu de dessus : 37 cases, un anneau de numéros et un anneau de cases où tombe la bille
 O=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26]; N=1024; im=Image.new('RGBA',(N*2,N*2)); d=ImageDraw.Draw(im); c=N
-d.ellipse((4,4,2*N-4,2*N-4),fill=(74,38,18,255)); d.ellipse((30,30,2*N-30,2*N-30),fill=(196,152,66,255)); R0=N-46
+d.ellipse((4,4,2*N-4,2*N-4),fill=OR+(255,)); R0=N-22
 for i,n in enumerate(O):
-    a=i*360/37-90-180/37; co=(18,120,60,255) if n==0 else ((168,22,28,255) if n in RO else (20,20,24,255)); d.pieslice((c-R0,c-R0,c+R0,c+R0),a,a+360/37,fill=co,outline=(214,176,96,255),width=5)
-R1=N*.66; d.ellipse((c-R1,c-R1,c+R1,c+R1),outline=(214,176,96,255),width=10)
+    a=i*360/37-90-180/37; co=(10,122,84) if n==0 else (RG if n in RO else NO); d.pieslice((c-R0,c-R0,c+R0,c+R0),a,a+360/37,fill=co+(255,),outline=OR+(255,),width=4)
+R1=N*.66; A_=Image.new('L',im.size); ImageDraw.Draw(A_).ellipse((c-R1,c-R1,c+R1,c+R1),fill=95); im.paste((6,8,12,255),(0,0),A_); d=ImageDraw.Draw(im); d.ellipse((c-R1,c-R1,c+R1,c+R1),outline=OR+(255,),width=8)
 for i,n in enumerate(O):
-    a=i*360/37; g=Image.new('RGBA',(200,200)); ImageDraw.Draw(g).text((100,100),str(n),font=F('s',104),fill=BL,anchor='mm'); g=g.rotate(-a,resample=Image.BICUBIC); r=N*.82; im.alpha_composite(g,(int(c+r*math.sin(math.radians(a))-100),int(c-r*math.cos(math.radians(a))-100)))
-R2=N*.46; d=ImageDraw.Draw(im); d.ellipse((c-R2,c-R2,c+R2,c+R2),fill=(92,48,24,255),outline=(214,176,96,255),width=12)
-for i in range(8): a=math.radians(i*45); d.line((c+math.cos(a)*R2*.2,c+math.sin(a)*R2*.2,c+math.cos(a)*R2,c+math.sin(a)*R2),fill=(150,96,44,255),width=6)
-im.resize((N,N),Image.LANCZOS).save(OUT+'cylindre.webp',quality=92)
-# ── la moquette de la salle : grenat, éventails dorés ; elle se répète
-W=512; S=2; im=Image.new('RGB',(W*S,W*S),(92,14,26)); d=ImageDraw.Draw(im); r=128*S
-for j in range(-1,10):
-    for i in range(-1,6):
-        cx=i*r*2+(r if j%2 else 0); cy=j*r//1*1
-        cy=j*r
-        if cy>W*S+r: continue
-        for k,(q,c) in enumerate([(1.0,(168,124,52)),(.965,(70,10,22)),(.78,(150,108,46)),(.755,(104,18,32)),(.55,(168,124,52)),(.525,(58,8,18)),(.28,(190,146,66)),(.25,(120,22,36))]): d.pieslice((cx-r*q,cy-r*q,cx+r*q,cy+r*q),180,360,fill=c)
-n=Image.effect_noise((W*S,W*S),30).convert('L').point(lambda v:min(255,int(214+(v-128)*.5))); im=ImageChops.multiply(im,Image.merge('RGB',[n]*3)).resize((W,W),Image.LANCZOS); im.save(OUT+'moquette.webp',quality=88)
+    a=i*360/37; g=Image.new('RGBA',(220,220)); ImageDraw.Draw(g).text((110,110),str(n),font=F('s',118),fill=BL+(255,),anchor='mm'); g=g.rotate(-a,resample=Image.BICUBIC); r=N*.82; im.alpha_composite(g,(int(c+r*math.sin(math.radians(a))-110),int(c-r*math.cos(math.radians(a))-110)))
+R2=N*.46; d=ImageDraw.Draw(im); d.ellipse((c-R2,c-R2,c+R2,c+R2),fill=NO+(255,),outline=OR+(255,),width=10)
+im.resize((N,N),Image.LANCZOS).save(OUT+'cylindre.webp',quality=94)
+# ── la moquette : de grandes vagues bleu nuit et pétrole, un filet champagne ; elle se répète
+W=1024; y,x=np.mgrid[0:W,0:W]/W*2*math.pi; f=(y*4+1.9*np.sin(x)+.7*np.sin(2*x+1.1)+.5*np.sin(y+x))/(2*math.pi); k=np.floor(f).astype(int)%4; u=f%1
+T_=np.array([(17,21,32),(20,27,42),(15,33,42),(22,23,37)],float); A=T_[k]*(1.0-.38*u[...,None])+np.array((8,14,20))*(1-u[...,None])
+g=np.hypot(*np.gradient(np.unwrap(np.unwrap(f*2*math.pi,axis=0),axis=1)/(2*math.pi))); dist=np.minimum(u,1-u)/np.maximum(g,1e-6); l=np.clip(2.6-dist,0,1)[...,None]; A=A*(1-l)+np.array((176,146,104))*l
+rng=np.random.default_rng(3); A*=rng.normal(1,.10,(W,W,1)); Image.fromarray(np.clip(A,0,255).astype('u1')).resize((512,512),Image.LANCZOS).save(OUT+'moquette.webp',quality=90)
 # ── la roue du jour : seize parts (Jetons.ROUE dans le même ordre)
-LOTS=['500 €','1 000 €','UN VERRE','2 500 €','500 €','5 000 €','RIEN','1 000 €','10 000 €','500 €','UN VERRE','2 500 €','LA VOITURE','1 000 €','RIEN','25 000 €']; N=1024; im=Image.new('RGBA',(N,N)); d=ImageDraw.Draw(im); c=N/2; CL=[(122,18,34),(24,40,86),(18,86,58),(70,30,92)]
-d.ellipse((2,2,N-2,N-2),fill=(196,152,66,255))
+LOTS=['500 €','1 000 €','UN VERRE','2 500 €','500 €','5 000 €','RIEN','1 000 €','10 000 €','500 €','UN VERRE','2 500 €','LA VOITURE','1 000 €','RIEN','25 000 €']; N=1024; im=Image.new('RGBA',(N,N)); d=ImageDraw.Draw(im); c=N/2; CL=[(20,30,58),(14,88,98),(74,42,130),(34,36,46)]
+d.ellipse((2,2,N-2,N-2),fill=OR+(255,))
 for i,t in enumerate(LOTS):
-    a=i*22.5-90-11.25; f=(214,170,70) if 'VOIT' in t else CL[i%4]; d.pieslice((26,26,N-26,N-26),a,a+22.5,fill=f+(255,),outline=(226,188,104,255),width=5)
+    a=i*22.5-90-11.25; f=(226,190,120) if 'VOIT' in t else CL[i%4]; d.pieslice((26,26,N-26,N-26),a,a+22.5,fill=f+(255,),outline=OR+(255,),width=5)
     g=Image.new('RGBA',(N,N)); ImageDraw.Draw(g).text((c+300,c),t,font=F('s',54 if len(t)<9 else 44),fill=(30,16,8,255) if 'VOIT' in t else BL+(255,),anchor='mm'); im.alpha_composite(g.rotate(-(a+11.25),resample=Image.BICUBIC))
-d=ImageDraw.Draw(im); d.ellipse((c-92,c-92,c+92,c+92),fill=(196,152,66,255),outline=(120,84,30,255),width=8)
+d=ImageDraw.Draw(im); d.ellipse((c-92,c-92,c+92,c+92),fill=OR+(255,),outline=(120,84,30,255),width=8)
 for i in range(16): a=math.radians(i*22.5-90+11.25); x,y=c+math.cos(a)*(c-14),c+math.sin(a)*(c-14); d.ellipse((x-9,y-9,x+9,y+9),fill=(255,240,200,255))
 im.save(OUT+'roue.webp',quality=90)
