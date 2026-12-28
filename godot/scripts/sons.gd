@@ -3,8 +3,8 @@ class_name Sons extends Node
 const D := "res://assets/"
 const N3 := 20
 const N2 := 10
-const PORTEE := {"tir": 90.0, "porte": 120.0, "boum": 120.0, "barr": 50.0, "verre": 60.0, "pas": 16.0, "impact": 25.0, "coffre": 45.0, "panne": 45.0, "sac": 28.0}
-const NIV := {"tir": 0.0, "pas": -14.0, "impact": -12.0, "clic": -12.0, "radio": -14.0, "ok": -8.0, "non": -8.0, "meca": -8.0, "vide": -8.0, "douille": -14.0, "sac": -5.0, "zip": -10.0, "touche": -8.0, "billets": -8.0, "caisse": -6.0, "serrure": -4.0, "sonnerie": -10.0}
+const PORTEE := {"tir": 90.0, "porte": 120.0, "boum": 120.0, "barr": 50.0, "verre": 60.0, "pas": 16.0, "impact": 25.0, "coffre": 45.0, "panne": 45.0, "sac": 28.0, "battant": 14.0, "ferme": 14.0}
+const NIV := {"tir": 0.0, "pas": -14.0, "impact": -12.0, "clic": -12.0, "radio": -14.0, "ok": -8.0, "non": -8.0, "meca": -8.0, "vide": -8.0, "douille": -14.0, "sac": -5.0, "zip": -10.0, "touche": -8.0, "billets": -8.0, "caisse": -6.0, "serrure": -4.0, "sonnerie": -10.0, "battant": -15.0, "ferme": -12.0}
 const MUS := {0: "titre", 1: "infiltration", 2: "infiltration", 3: "percee", 4: "siege", 5: "final"}
 var cache := {}
 var p3: Array[AudioStreamPlayer3D] = []
@@ -29,6 +29,7 @@ var chez := false
 
 func _init() -> void: process_mode = Node.PROCESS_MODE_ALWAYS
 func _ready() -> void:
+	add_to_group("sons")
 	for n in ["Musique", "Sons", "Voix"]:
 		if AudioServer.get_bus_index(n) < 0: AudioServer.add_bus(); AudioServer.set_bus_name(AudioServer.bus_count - 1, n); AudioServer.set_bus_send(AudioServer.bus_count - 1, "Master")
 	if AudioServer.get_bus_effect_count(0) == 0: var l := AudioEffectHardLimiter.new(); l.ceiling_db = -0.5; AudioServer.add_bus_effect(0, l)

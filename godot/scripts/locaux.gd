@@ -69,7 +69,8 @@ func porte_v(p: Vector3, r: float, n := "") -> void:   # r : le sens du mur ; la
 	var q := Basis(Vector3.UP, r); for s in [-1.0, 1.0]: b(p + q * Vector3(0, 1.06, s * 0.53), Vector3(0.10, 2.12, 0.06), _noir(), false, r)
 	b(p + Vector3(0, 2.15, 0), Vector3(0.10, 0.06, 1.12), _noir(), false, r); var v := Node3D.new(); v.transform = Transform3D(q, p + q * Vector3(0, 0, -0.5)); add_child(v)
 	for z in [[Vector3(0, 1.05, 0.5), Vector3(0.02, 2.06, 0.98), depoli() if n == "" else mat("blinde", Color(0.32, 0.34, 0.37), 0.8, 0.45, 0.5)], [Vector3(0.05, 1.05, 0.9), Vector3(0.03, 0.34, 0.03), _acier()], [Vector3(-0.05, 1.05, 0.9), Vector3(0.03, 0.34, 0.03), _acier()]]: var m := MeshInstance3D.new(); var x := BoxMesh.new(); x.size = z[1]; m.mesh = x; m.material_override = z[2]; m.position = z[0]; v.add_child(m)
-	if n == "": v.rotation.y = r + 1.45; return
+	if n == "":
+		var d := Porte.new(); d.larg = 1.0; d.signe = 1.0; d.transform = Transform3D(Basis(Vector3.UP, r - PI / 2), p); add_child(d); v.get_parent().remove_child(v); d.gond.position = Vector3(0.5, 0, 0); d.add_child(d.gond); v.transform = Transform3D(Basis(Vector3.UP, PI / 2), Vector3.ZERO); d.gond.add_child(v); d.vue.collision_layer = 0; return
 	b(p + q * Vector3(-0.09, 1.2, 0.72), Vector3(0.05, 0.16, 0.09), _noir(), false, r); var l := MeshInstance3D.new(); var y := BoxMesh.new(); y.size = Vector3(0.012, 0.025, 0.05); l.mesh = y; l.material_override = lum(Color(1.0, 0.12, 0.08), 4.0); l.position = p + q * Vector3(-0.12, 1.25, 0.72); add_child(l)
 	portes.append({"p": p, "n": n, "pivot": v, "mur": mur(p + Vector3(0, 1.05, 0), Vector3(0.12, 2.1, 1.0), r), "led": l, "ouverte": false, "r": r})
 func ouvrir(i: int, vite := false) -> void:

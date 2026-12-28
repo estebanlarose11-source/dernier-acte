@@ -57,6 +57,7 @@ signal pied(court: bool)
 
 func _init(p: Dictionary) -> void: pl = p
 func _ready() -> void:
+	add_to_group("marcheurs")
 	collision_layer = 0; collision_mask = 11; var c := CollisionShape3D.new(); var s := CylinderShape3D.new(); s.radius = 0.32; s.height = 1.2; c.shape = s; c.position.y = 1.05; add_child(c)
 	motion_mode = CharacterBody3D.MOTION_MODE_FLOATING; add_child(cam); cam.top_level = true; cam.near = 0.04; cam.far = 260; cam.make_current(); position = Vector3(pl.x, pl.y, pl.z); y = pl.y; lacet = pl.yaw; fov = Reglages.v.fov
 	for a in Donnees.ARMES: mun[a] = [int(Donnees.arme(a).mag), int(Donnees.arme(a).res)]

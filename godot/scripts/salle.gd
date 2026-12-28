@@ -90,7 +90,7 @@ func _miroirs() -> void:
 func _reflets() -> void:
 	var r := ReflectionProbe.new(); r.size = Vector3(W + 0.6, H + 0.6, L + 0.6); r.position = Vector3(0, H / 2, 0); r.origin_offset = Vector3(0, 0.1, 0); r.interior = true; r.box_projection = true; r.update_mode = ReflectionProbe.UPDATE_ONCE; r.ambient_mode = ReflectionProbe.AMBIENT_COLOR; r.ambient_color = Color(1.0, 0.96, 0.90); r.ambient_color_energy = 0.12 if ferme else 0.75; r.max_distance = 40; add_child(r)
 func _murs(sol: Material, mur_: Material, bas_: Material = null, plaf: Material = null) -> void:
-	b(Vector3(0, -0.05, 0), Vector3(W, 0.1, L), sol); b(Vector3(0, H + 0.05, 0), Vector3(W, 0.1, L), plaf if plaf else mat("", Color(0.86, 0.85, 0.82), 1, 0.95))
+	b(Vector3(0, -0.05, 0), Vector3(W, 0.1, L), sol); b(Vector3(0, H + 0.05, 0), Vector3(W, 0.1, L), plaf if plaf else mat("platre", Color(1.12, 1.12, 1.14), 0.35, 0.95))
 	for q in [[0, -L / 2 - 0.1, W, 0.2], [-W / 2 - 0.1, 0, 0.2, L + 0.4], [W / 2 + 0.1, 0, 0.2, L + 0.4]]:
 		b(Vector3(q[0], H / 2, q[1]), Vector3(q[2], H, q[3]), mur_, true)
 		if bas_: b(Vector3(q[0], 0.55, q[1]), Vector3(q[2] + (0.04 if q[2] < 1 else 0.0), 1.1, q[3] + (0.04 if q[3] < 1 else 0.0)), bas_); b(Vector3(q[0], 1.12, q[1]), Vector3(q[2] + (0.09 if q[2] < 1 else 0.0), 0.05, q[3] + (0.09 if q[3] < 1 else 0.0)), mat("", Color(0.16, 0.14, 0.13), 1, 0.5))
@@ -241,7 +241,7 @@ func _resto() -> void:
 		var p := Vector3(q[0], 0, q[1]); cyl(p + Vector3(0, 0.40, 0), 0.60, 0.72, nap, Basis.IDENTITY, 0.52); cyl(p + Vector3(0, 0.765, 0), 0.53, 0.02, nap); mur(p + Vector3(0, 0.6, 0), Vector3(0.85, 1.2, 0.85)); cyl(p + Vector3(0, 0.88, 0), 0.012, 0.20, lait); cyl(p + Vector3(0, 0.99, 0), 0.012, 0.035, lum(Color(1.0, 0.66, 0.24), 6.0), Basis.IDENTITY, 0.002); lampe(p + Vector3(0, 1.25, 0), Color(1.0, 0.66, 0.36), 0.75, 2.6)
 		for s in [-1.0, 1.0]: _chaise(p + Vector3(0, 0, s * 0.80), 0.0 if s < 0 else PI); _assiette(p + Vector3(0, 0.78, s * 0.30), 1); _verre(p + Vector3(0.17, 0.78, s * 0.26), Color(0.32, 0.02, 0.05)); b(p + Vector3(-0.17, 0.782, s * 0.30), Vector3(0.015, 0.006, 0.18), lait)
 		i += 1
-	pose("Chandelier_01", Vector3(0, H - 1.1, 1.8), 0, 1.35, false); lampe(Vector3(0, H - 1.0, 1.8), Color(1.0, 0.78, 0.52), 3.0, 8.5, true); lampe(Vector3(-2.6, 2.5, -L / 2 + 1.4), Color(1.0, 0.75, 0.5), 1.6, 5.5); lampe(Vector3(3.0, 2.5, -L / 2 + 1.8), Color(1.0, 0.75, 0.5), 1.4, 5.0)
+	pose("Chandelier_01", Vector3(0, H - 1.1, 1.8), 0, 1.35, false); lampe(Vector3(0, H - 1.0, 1.8), Color(1.0, 0.78, 0.52), 3.0, 8.5); lampe(Vector3(-2.6, 2.5, -L / 2 + 1.4), Color(1.0, 0.75, 0.5), 1.6, 5.5); lampe(Vector3(3.0, 2.5, -L / 2 + 1.8), Color(1.0, 0.75, 0.5), 1.4, 5.0)
 	for s in [-1.0, 1.0]: for n in 3: var p := Vector3(s * (W / 2 - 0.03), 1.55, -2.0 + n * 2.9); pose("hanging_picture_frame_01", p, -s * PI / 2, 1.5, false); b(p + Vector3(-s * 0.08, 1.32, 0), Vector3(0.10, 0.05, 0.4), lait)
 	_bureau(Vector3(3.6, 0, -L / 2 + 0.05)); _ardoise(Vector3(1.5, 1.8, -L / 2 + 0.04), ["CE SOIR", "Entrecôte   45 €", "Homard      78 €", "Tarte       12 €"])
 	_personne("Business_Male_05", Vector3(-1.9, 0, z - 0.75), 0.0, "", "caisse"); _personne("Business_Female_01", Vector3(1.9, 0, 2.6), 2.4, "ecoute"); _clientele(7)

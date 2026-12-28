@@ -269,7 +269,7 @@ func effrayer(p: Vector3, r: float) -> void: for q in gens: if q.n.position.dist
 func temoin(p: Vector3, r := 26.0) -> bool:
 	for q in gens: if q.terre <= 0 and q.n.position.distance_to(p) < r * (0.6 if v.nuit > 0.7 else 1.0) and _voit(q.n.position + Vector3.UP * 1.6, p + Vector3.UP * 1.2): return true
 	return false
-func _voit(a: Vector3, b: Vector3) -> bool: var q := PhysicsRayQueryParameters3D.create(a, b, 1); return get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+func _voit(a: Vector3, b: Vector3) -> bool: var q := PhysicsRayQueryParameters3D.create(a, b, 65); return get_world_3d().direct_space_state.intersect_ray(q).is_empty()
 
 # ───── police
 func chercher(n: int) -> void:   # au moins n étoiles

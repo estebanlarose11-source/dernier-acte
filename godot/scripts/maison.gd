@@ -75,10 +75,10 @@ func _logement() -> void:
 	if genre == "bureau": pa = mat("moquette", Color(0.5, 0.55, 0.62), 0.5, 1.0)
 	_sol(0, 0, c * 2, P, pa if genre != "villa" else mat("marbre", Color(0.9, 0.88, 0.84), 0.35, 0.18), pl)
 	cloison(Vector2(-c, -P / 2), Vector2(c, -P / 2), 0, H, m); cloison(Vector2(-c, P / 2), Vector2(c, P / 2), 0, H, m); _tableau(Vector3(0, 1.6, -P / 2 + 0.09), 0)
-	for l in int(P / 5.5) + 1: var z := P / 2 - 2.2 - l * 5.0; lampe(Vector3(0, H - 0.5, z), Color(1, 0.8, 0.58), 0.9, 5.0); b(Vector3(0, H - 0.06, z), Vector3(0.36, 0.1, 0.36), lum(Color(1, 0.86, 0.66), 1.6))
+	for l in int(P / 5.5) + 1: var z := P / 2 - 2.2 - l * 5.0; lampe(Vector3(0, H - 0.5, z), Color(1, 0.8, 0.58), 0.9, 5.0); plafonnier(Vector3(0, H, z))
 	# le couloir : tapis, appliques ; dans une villa, une console et un miroir
 	b(Vector3(0, 0.012, -0.2), Vector3(c * 0.95, 0.02, P - 2.6), mat("moquette", [Color(1.0, 0.30, 0.28), Color(0.36, 0.55, 0.90), Color(0.45, 0.75, 0.50), Color(0.95, 0.75, 0.50)][absi(int(bat.id)) % 4], 0.7, 1.0))
-	for i in int(P / 5.0): for q in [-1.0, 1.0]: b(Vector3(q * (c - 0.10), 1.85, P / 2 - 1.15 - i * 5.0), Vector3(0.07, 0.24, 0.15), lum(Color(1, 0.80, 0.55), 1.8)); b(Vector3(q * (c - 0.075), 1.70, P / 2 - 1.15 - i * 5.0), Vector3(0.05, 0.10, 0.07), mat("", Color(0.6, 0.47, 0.25), 1, 0.3, 0.9))
+	for i in int(P / 5.0): for q in [-1.0, 1.0]: applique(Vector3(q * (c - 0.06), 1.78, P / 2 - 1.15 - i * 5.0), Vector3(-q, 0, 0))
 	if genre == "villa": var cc := _dos("side_table_01", Vector3(-0.5, 0, -P / 2 + 0.1), 0.0); pose("ceramic_vase_01", cc.p + Vector3(0, cc.h, 0), 0, 1, false)
 	var plan: Array = PROG[genre][absi(hash("plan-%d" % int(bat.id))) % PROG[genre].size()]
 	for s in 2:
@@ -89,7 +89,7 @@ func _logement() -> void:
 		cloison(Vector2(-c if s == 0 else c, P / 2), Vector2(-c if s == 0 else c, -P / 2), 0, H, m, tr)
 		for q in po:
 			var sg := -1.0 if s == 0 else 1.0; for k in [-1.0, 1.0]: b(Vector3(sg * c, 1.06, q[5] + k * 0.5), Vector3(0.18, 2.12, 0.07), mat("bois", Color(0.85, 0.78, 0.7), 0.6)); 
-			b(Vector3(sg * c, 2.15, q[5]), Vector3(0.18, 0.08, 1.07), mat("bois", Color(0.85, 0.78, 0.7), 0.6)); b(Vector3(sg * (c + 0.45), 1.04, q[5] + 0.5 + 0.0), Vector3(0.86, 2.05, 0.045), mat("bois", Color(0.72, 0.6, 0.5), 0.5))
+			b(Vector3(sg * c, 2.15, q[5]), Vector3(0.18, 0.08, 1.07), mat("bois", Color(0.85, 0.78, 0.7), 0.6)); Porte.poser(self, Vector3(sg * c, 0, q[5]), sg * PI / 2, 0.95, 2.12, Color(0.80, 0.68, 0.56) if riche else Color(0.72, 0.71, 0.68), "bois" if riche else "", sg < 0)
 			_piece(q[0], Rect2(q[1], q[3], q[2] - q[1], q[4] - q[3]), s, m, pl, pa)
 func _glace_mur(p: Vector3, t: Vector2) -> void: b(p, Vector3(t.x, t.y, 0.02), mat("", Color(0.75, 0.80, 0.84), 1, 0.04, 1.0))
 func _part(n: String) -> float: return {"salon": 1.35, "grand_salon": 1.6, "bain": 0.62, "buanderie": 0.55, "dressing": 0.62, "sport": 0.95, "enfant": 0.85, "archives": 0.6, "serveurs": 0.6, "openspace": 1.5}.get(n, 1.0)

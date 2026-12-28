@@ -4,7 +4,7 @@ class_name Materiel extends RefCounted
 static var MES := {}
 static func mesh(n: String) -> Mesh:
 	if MES.is_empty():
-		for lot in ["materiel", "nuit", "brut", "vie"]:
+		for lot in ["materiel", "nuit", "brut", "vie", "pro"]:
 			var J: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ville_%s.json" % lot)); var MAT := Ville.matieres(J._mat); var s: Node3D = load("res://assets/ville/%s.glb" % lot).instantiate()
 			if lot == "nuit": MAT["verres_0"] = _verre(); MAT["champagne_0"] = _bouteille()
 			for q: MeshInstance3D in s.find_children("*", "MeshInstance3D", true, false):

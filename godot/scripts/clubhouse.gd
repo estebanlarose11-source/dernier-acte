@@ -33,7 +33,6 @@ func _vert() -> Material: return mat("papier_peint", Color(0.62, 0.86, 0.70), 0.
 func _cuir(c := Color(0.36, 0.17, 0.10)) -> Material: return mat("cuir", _vif(c, 2.2), 1.2, 0.45)
 func plante(p: Vector3, h := 1.6, t := 0) -> void:
 	cyl(p + Vector3(0, 0.24, 0), 0.18, 0.48, mat("", Color(0.90, 0.89, 0.85), 1, 0.35), Basis.IDENTITY, 0.25); mur(p + Vector3(0, 0.6, 0), Vector3(0.45, 1.2, 0.45)); var i := MeshInstance3D.new(); i.mesh = Ecrin.plante(t); i.material_override = Ecrin.feuille_mat(); i.position = p + Vector3(0, 0.44, 0); i.rotation.y = p.x * 3.0; i.scale = Vector3.ONE * maxf(0.6, h - 0.4); add_child(i)
-func applique(p: Vector3, r: float) -> void: var B := Basis(Vector3.UP, r); b(p, Vector3(0.12, 0.30, 0.10), lum(Color(1, 0.80, 0.55), 1.9), false, r); b(p + B * Vector3(0, -0.2, 0), Vector3(0.06, 0.16, 0.06), _or(), false, r)
 func lustre(p: Vector3, r := 0.9) -> void:   # une couronne de laiton et ses bougies électriques
 	cyl(p + Vector3(0, 0.55, 0), 0.015, 1.1, _or()); for i in 16: var a := i * TAU / 16; var B := Basis(Vector3.UP, a); b(p + B * Vector3(0, 0, r), Vector3(r * 0.41, 0.05, 0.05), _or(), false, a); if i % 2 == 0: cyl(p + B * Vector3(0, 0.10, r), 0.022, 0.16, mat("", Color(0.95, 0.93, 0.86))); b(p + B * Vector3(0, 0.22, r), Vector3(0.035, 0.08, 0.035), lum(Color(1, 0.84, 0.58), 5.0)); b(p + B * Vector3(0, 0.02, r / 2), Vector3(0.02, 0.02, r), _or(), false, a)
 	lampe(p + Vector3(0, -0.2, 0), Color(1, 0.84, 0.62), lerpf(1.5, 1.05, nuit), 9.0, true)
@@ -57,7 +56,7 @@ func bouteilles(p: Vector3, r: float, n: int, long: float) -> void:
 	for i in n: var q := p + B * Vector3(-long / 2 + long * (i + 0.5) / n, 0, 0.02 * (i % 2)); var c := mat("", C[(i * 7 + n) % 5], 1, 0.08, 0.1); cyl(q + Vector3(0, 0.10, 0), 0.037, 0.20, c); cyl(q + Vector3(0, 0.235, 0), 0.036, 0.07, c, Basis.IDENTITY, 0.013); cyl(q + Vector3(0, 0.29, 0), 0.013, 0.05, _or()); b(q + B * Vector3(0, 0.10, 0.030), Vector3(0.05, 0.08, 0.018), mat("", Color(0.90, 0.86, 0.74)), false, r)
 func porte_ouverte(x: float, z: float, s: float) -> void:   # une porte du couloir : cadre et battant ouvert vers la pièce, du côté s
 	var c := _plein(Color(0.50, 0.33, 0.21)); for k in [-1.0, 1.0]: b(Vector3(x + k * 0.56, 1.10, z), Vector3(0.10, 2.2, 0.20), c)
-	b(Vector3(x, 2.24, z), Vector3(1.24, 0.10, 0.20), c); b(Vector3(x - 0.48, 1.08, z + s * 0.50), Vector3(0.05, 2.12, 0.96), c); b(Vector3(x - 0.45, 1.02, z + s * 0.88), Vector3(0.05, 0.03, 0.12), _or())
+	b(Vector3(x, 2.24, z), Vector3(1.24, 0.10, 0.20), c); Porte.poser(self, Vector3(x, 0, z), 0.0 if s > 0 else PI, 1.02, 2.18, Color(0.50, 0.33, 0.21), "bois", s < 0)
 
 # ───── les murs
 func _coque() -> void:
@@ -74,7 +73,7 @@ func _coque() -> void:
 	porte_ouverte(21.8, C1, 1.0); porte_ouverte(29.0, C1, 1.0)
 	b(Vector3(0, -0.05, (C0 + C1) / 2), Vector3(W, 0.1, C1 - C0), mat("parquet", Color(1.05, 0.82, 0.61), 0.45, 0.4)); b(Vector3(-21.5, 0.012, 1.1), Vector3(20.6, 0.02, 1.3), mat("moquette", Color(0.48, 0.92, 0.68), 0.7, 1.0)); b(Vector3(20.5, 0.012, 1.1), Vector3(22.4, 0.02, 1.3), mat("moquette", Color(0.48, 0.92, 0.68), 0.7, 1.0))
 	for i in 10:   # soubassements, appliques, gravures
-		var u: float = [-31.0, -25.0, -18.0, -11.6, 9.8, 17.0, 18.3, 24.6, 26.6, 31.2][i]; for s in [-1.0, 1.0]: applique(Vector3(u, 2.0, 1.1 - s * 1.0), 0.0 if s > 0 else PI)
+		var u: float = [-31.0, -25.0, -18.0, -11.6, 9.8, 17.0, 18.3, 24.6, 26.6, 31.2][i]; for s in [-1.0, 1.0]: applique(Vector3(u, 1.85, 1.1 - s * 1.0), Vector3(0, 0, s))
 	for s in [-1.0, 1.0]: for q in [[-32.0, -29.1], [-27.9, -22.1], [-20.9, -15.1], [-13.9, -11.0]]: b(Vector3((q[0] + q[1]) / 2, 0.5, 1.1 - s * 1.02), Vector3(q[1] - q[0], 1.0, 0.03), _bois(Color(0.80, 0.76, 0.68)))
 	for i in 6: plaque(Vector3(-27.45 + (i % 3) * 7.0, 1.62, 0.075 if i >= 3 else 2.125), 0.0 if i >= 3 else PI, SUITES[i], 0.09)
 	for q in [[14.9, 2.125, PI, "BOUTIQUE"], [23.0, 2.125, PI, "DIRECTION"], [30.2, 2.125, PI, "VESTIAIRE"], [15.2, 0.075, 0.0, "RESTAURANT"], [28.9, 0.075, 0.0, "COFFRES DES MEMBRES"]]: plaque(Vector3(q[0], 2.75 if q[3] in ["BOUTIQUE", "RESTAURANT"] else 1.62, q[1]), q[2], q[3], 0.10)
@@ -237,7 +236,7 @@ func _suite(i: int) -> void:
 	else: var ar := _dos("drawer_cabinet", pt.call(6.88, 5.9), -PI / 2); _tiroir(ar, "Fouiller l’armoire", "vetements")
 	fauteuil(pt.call(5.9, L - 1.0), ro + 0.5 * s); pose("side_table_01", pt.call(4.9, L - 0.8), 0); sac_clubs(pt.call(0.45, 0.9), PI / 2, [Color(0.50, 0.08, 0.10), Color(0.07, 0.10, 0.22), Color(0.10, 0.24, 0.15), Color(0.80, 0.78, 0.72), Color(0.08, 0.08, 0.09), Color(0.45, 0.30, 0.18)][i], i % 2 == 0)
 	b(pt.call(1.9, 0.75, 0.24), Vector3(0.72, 0.26, 0.46), _cuir([Color(0.34, 0.20, 0.12), Color(0.10, 0.12, 0.18)][i % 2]), true, 0.2); prendre_a(pt.call(1.9, 0.9, 0.5), "Fouiller la valise", {"sac_luxe": 1, "devises": 1} if i % 2 else {"blouson": 1, "tablette": 1}, 200.0, 1.8, 5)
-	lampe(pt.call(3.4, L * 0.55, 2.7), Color(1, 0.84, 0.64), lerpf(0.9, 0.25, nuit), 6.0); b(pt.call(3.4, L * 0.55, HC - 0.06), Vector3(0.5, 0.1, 0.5), lum(Color(1, 0.86, 0.66), lerpf(1.6, 0.4, nuit)))
+	lampe(pt.call(3.4, L * 0.55, 2.7), Color(1, 0.84, 0.64), lerpf(0.9, 0.25, nuit), 6.0); plafonnier(pt.call(3.4, L * 0.55, HC), 0.24)
 
 # ───── marcher : une grille pour que le gardien contourne les meubles
 func _zone(p: Vector3, t: Vector3, r: float) -> Rect2i:

@@ -440,13 +440,23 @@ MODÈLES 3D (allégés pour le jeu)
 •  Commercial Coffee Machine, par M.Reslan : Restaurant, sport et prison. CC BY 4.0
 •  Commercial Fridge, par Sean Thomas : Restaurant, sport et prison. CC BY 4.0
 •  Vintage / Old punching bag, par maxsbond.work : Restaurant, sport et prison. CC BY 4.0
-•  Metal Bunk Bed, par Grimaud : Restaurant, sport et prison. CC BY 4.0
 •  Filthy Prison Toilet - 4096px², par Mark Peters : Restaurant, sport et prison. CC BY 4.0
 •  Less healthy food pack, par Pneshik : Restaurant, sport et prison. CC BY 4.0
 •  Burger Meal, par Harry Charalambous : Restaurant, sport et prison. CC BY 4.0
 •  Foosball Table, par owestgate : Restaurant, sport et prison. CC BY 4.0
 •  Incline Bench, par Sousinho : Restaurant, sport et prison. CC BY 4.0
 •  🏋️ Pull-Up Bar – Game-Ready Low Poly 3D Model, par skrrrr : Restaurant, sport et prison. CC BY 4.0
+•  Pool Table Traditional, par fizyman : Bureaux, hôpital et bars. CC BY 4.0
+•  Jukebox, par SamTheCaribbean : Bureaux, hôpital et bars. CC BY 4.0
+•  Office Chair Modern, par thethieme : Bureaux, hôpital et bars. CC BY 4.0
+•  pinball machine, par higan69 : Bureaux, hôpital et bars. CC BY 4.0
+•  Water cooler, par tboiston : Bureaux, hôpital et bars. CC BY 4.0
+•  Locker, par neverfollow81 : Bureaux, hôpital et bars. CC BY 4.0
+•  Ambulance Stretcher 2, par Danish Shah : Bureaux, hôpital et bars. CC BY 4.0
+•  Hospital Bed, par Ansh_Singla : Bureaux, hôpital et bars. CC BY 4.0
+•  Iv drip stand, par saba.nazir : Bureaux, hôpital et bars. CC BY 4.0
+•  Monitor with heart rate, par Sousinho : Bureaux, hôpital et bars. CC BY 4.0
+•  Waiting Room Chairs, par Connor Wassall : Bureaux, hôpital et bars. CC BY 4.0
 
 PERSONNAGES ET ANIMATIONS
 Microsoft Rocketbox Avatar Library, Microsoft (licence MIT), https://github.com/microsoft/Microsoft-Rocketbox

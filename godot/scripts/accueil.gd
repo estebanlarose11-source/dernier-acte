@@ -66,11 +66,12 @@ func _horloge(p: Vector3, r: float) -> void:
 	var B := Basis(Vector3.UP, r); var X := B * Basis(Vector3.RIGHT, PI / 2); cyl(p, 0.21, 0.05, _uni(Color(0.10, 0.10, 0.11), 0.4), X); cyl(p + B * Vector3(0, 0, 0.012), 0.185, 0.05, _uni(Color(0.95, 0.95, 0.93), 0.5), X); var h: float = Empire.V().heure
 	for q in [[h / 12.0, 0.10, 0.022], [fposmod(h, 1.0), 0.15, 0.014]]: var a: float = q[0] * TAU; b(p + B * Vector3(sin(a) * q[1] / 2, cos(a) * q[1] / 2, 0.042), Vector3(q[2], q[1], 0.006) if absf(cos(a)) > 0.7 else Vector3(q[1], q[2], 0.006), _uni(Color(0.05, 0.05, 0.05)), false, r)
 func _extincteur(p: Vector3) -> void: cyl(p + Vector3(0, 0.75, 0), 0.07, 0.42, _uni(Color(0.70, 0.03, 0.03), 0.3)); cyl(p + Vector3(0, 1.0, 0), 0.025, 0.10, _uni(Color(0.08, 0.08, 0.08), 0.4)); b(p + Vector3(0, 1.45, 0), Vector3(0.2, 0.2, 0.05), _uni(Color(0.75, 0.04, 0.04), 0.5))
-func _chaises(p: Vector3, n: int, r: float, c: Color) -> Array:   # une rangée de coques sur une poutre
-	var B := Basis(Vector3.UP, r); var a := _uni(Color(0.55, 0.56, 0.58), 0.3, 0.8); var m := _uni(c, 0.5); var R := []; var w := n * 0.58
-	b(p + Vector3(0, 0.36, 0), Vector3(w, 0.05, 0.07), a, false, r); for s in [-1.0, 1.0]: b(p + B * Vector3(s * (w / 2 - 0.2), 0.18, 0), Vector3(0.05, 0.36, 0.42), a, false, r)
-	for i in n: var q := p + B * Vector3((i - (n - 1) / 2.0) * 0.58, 0, 0); b(q + Vector3(0, 0.44, 0), Vector3(0.48, 0.05, 0.44), m, false, r); b(q + B * Vector3(0, 0.70, -0.22), Vector3(0.48, 0.46, 0.05), m, false, r); R.append(q)
-	mur(p + Vector3(0, 0.45, 0), Vector3(w, 0.9, 0.5), r); return R
+func _chaises(p: Vector3, n: int, r: float, c: Color) -> Array:   # une rangée de bancs d'attente à deux places
+	var B := Basis(Vector3.UP, r); var R := []; var k := (n + 1) / 2
+	for i in k:
+		var q := p + B * Vector3((i - (k - 1) / 2.0) * 1.20, 0, 0); var m := pose("m:banc_attente", q, r, 1.0, false); m.scale = Vector3(0.80, 1.0, 0.92); Materiel.teindre(m, (c * 2.6).lerp(Color.WHITE, 0.30))
+		for s in [-0.29, 0.29]: if R.size() < n: R.append(q + B * Vector3(s, 0, 0.02))
+	mur(p + Vector3(0, 0.45, 0), Vector3(k * 1.2, 0.9, 0.5), r); return R
 func _guichet(x0: float, x1: float, z: float, face: Material, dessus: Material) -> void:
 	var c := Vector3((x0 + x1) / 2, 0, z); b(c + Vector3(0, 0.54, 0), Vector3(x1 - x0, 1.08, 0.6), face); b(c + Vector3(0, 1.10, 0.04), Vector3(x1 - x0 + 0.12, 0.05, 0.78), dessus); b(c + Vector3(0, 0.05, 0.28), Vector3(x1 - x0, 0.10, 0.08), _uni(Color(0.08, 0.08, 0.09))); b(c + Vector3(0, 0.14, 0.315), Vector3(x1 - x0 - 0.2, 0.025, 0.012), lum(Color(0.75, 0.88, 1.0), 1.6)); mur(c + Vector3(0, 1.0, 0), Vector3(x1 - x0, 2.0, 0.6))
 func _ecran(p: Vector3, r: float, c := Color(0.30, 0.55, 0.85)) -> void: var B := Basis(Vector3.UP, r); var n := _uni(Color(0.06, 0.06, 0.07), 0.4); b(p + Vector3(0, 0.30, 0), Vector3(0.52, 0.32, 0.03), n, false, r); b(p + B * Vector3(0, 0.30, 0.018), Vector3(0.48, 0.28, 0.006), lum(c, 0.7), false, r); b(p + Vector3(0, 0.07, 0), Vector3(0.05, 0.14, 0.05), n, false, r); b(p + Vector3(0, 0.01, 0), Vector3(0.22, 0.02, 0.16), n, false, r); b(p + B * Vector3(0, 0.012, 0.24), Vector3(0.42, 0.02, 0.14), n, false, r)
@@ -82,7 +83,8 @@ func _bureau(p: Vector3, r: float, mod := "", an := "assis", role := "") -> void
 	cyl(p + B * Vector3(-0.62, 0.81, 0.15), 0.035, 0.09, _uni(Color(0.7, 0.2, 0.15))); var c := p + B * Vector3(0, 0, 0.72); b(c + Vector3(0, 0.44, 0), Vector3(0.46, 0.07, 0.44), _uni(Color(0.10, 0.11, 0.13), 0.8), false, r); b(c + B * Vector3(0, 0.80, 0.22), Vector3(0.42, 0.5, 0.05), _uni(Color(0.10, 0.11, 0.13), 0.8), false, r); cyl(c + Vector3(0, 0.22, 0), 0.03, 0.42, me); cyl(c + Vector3(0, 0.03, 0), 0.24, 0.04, me)
 	if mod: _gens(mod, c, r + PI, an, role)
 func _casiers(p: Vector3, n: int, r: float, c: Color) -> void:
-	var B := Basis(Vector3.UP, r); for i in n: var q := p + B * Vector3((i - (n - 1) / 2.0) * 0.52, 0.95, 0); b(q, Vector3(0.50, 1.9, 0.5), _uni(c, 0.4, 0.4), false, r); b(q + B * Vector3(0.17, 0, 0.255), Vector3(0.03, 0.14, 0.02), _uni(Color(0.7, 0.7, 0.72), 0.3, 0.8), false, r); for y in 4: b(q + B * Vector3(0, 0.62 + y * 0.06, 0.252), Vector3(0.26, 0.02, 0.01), _uni(c.darkened(0.6)), false, r)
+	var B := Basis(Vector3.UP, r); var w := n * 0.52; var k := maxi(1, roundi(w / 2.0))   # de vrais vestiaires en tôle
+	for i in k: var m := pose("m:casier", p + B * Vector3((i - (k - 1) / 2.0) * w / k, 0, 0), r, 1.0, false); m.scale = Vector3(w / k / 2.0, 1.0, 1.0); Materiel.teindre(m, c.lerp(Color.WHITE, 0.55))
 	mur(p + Vector3(0, 0.95, 0), Vector3(n * 0.52, 1.9, 0.5), r)
 func _rayonnage(p: Vector3, l: float, r: float, quoi: String) -> void:
 	var B := Basis(Vector3.UP, r); var a := _uni(Color(0.50, 0.52, 0.55), 0.4, 0.7); for s in [-1.0, 1.0]: for d in [-0.2, 0.2]: b(p + B * Vector3(s * l / 2, 1.0, d), Vector3(0.04, 2.0, 0.04), a, false, r)
@@ -105,13 +107,15 @@ func _barreaux(a: Vector2, z: Vector2, h: float) -> void:   # une grille entre d
 	mur(Vector3(c.x, h / 2, c.y), Vector3(l, h, 0.1), r)
 func _lit(p: Vector3, r: float, mod := "", rideau := true) -> void:   # un lit d'hôpital, la tête du côté -Z avant rotation
 	var B := Basis(Vector3.UP, r); var a := _uni(Color(0.80, 0.82, 0.84), 0.3, 0.6); var dr := _uni(Color(0.55, 0.80, 0.80), 0.95)
-	b(p + Vector3(0, 0.40, 0), Vector3(0.92, 0.08, 2.05), a, false, r); b(p + Vector3(0, 0.52, 0), Vector3(0.88, 0.16, 2.0), _uni(Color(0.92, 0.94, 0.95), 0.9), false, r); b(p + B * Vector3(0, 0.64, -0.78), Vector3(0.56, 0.11, 0.36), _uni(Color(0.98, 0.98, 0.98), 0.9), false, r); b(p + B * Vector3(0, 0.80, -1.04), Vector3(0.92, 0.75, 0.05), a, false, r); b(p + B * Vector3(0, 0.66, 1.03), Vector3(0.92, 0.42, 0.05), a, false, r)
-	for x in [-0.4, 0.4]: for z in [-0.9, 0.9]: cyl(p + B * Vector3(x, 0.19, z), 0.02, 0.38, a); cyl(p + B * Vector3(x, 0.05, z), 0.05, 0.03, _uni(Color(0.1, 0.1, 0.1)), Basis(Vector3.RIGHT, PI / 2))
-	mur(p + Vector3(0, 0.5, 0), Vector3(0.95, 1.0, 2.1), r)
-	# la potence, la poche, le moniteur
-	cyl(p + B * Vector3(0.72, 0.95, -0.85), 0.015, 1.9, a); b(p + B * Vector3(0.72, 1.72, -0.80), Vector3(0.14, 0.24, 0.05), _uni(Color(0.75, 0.88, 0.92), 0.1), false, r); b(p + B * Vector3(-0.74, 0.55, -0.80), Vector3(0.42, 1.1, 0.42), _uni(Color(0.86, 0.88, 0.89), 0.4), false, r); b(p + B * Vector3(-0.74, 1.28, -0.85), Vector3(0.40, 0.30, 0.12), _uni(Color(0.10, 0.11, 0.12)), false, r); b(p + B * Vector3(-0.74, 1.28, -0.785), Vector3(0.35, 0.24, 0.01), lum(Color(0.05, 0.30, 0.16), 0.8), false, r)
-	var i := 0; for y in 9: var h := [0.0, 0.0, 0.03, -0.02, 0.09, -0.05, 0.0, 0.02, 0.0][y] as float; b(p + B * Vector3(-0.88 + y * 0.035, 1.28 + h, -0.777), Vector3(0.03, 0.012, 0.004), lum(Color(0.3, 1.0, 0.5), 2.5), false, r); i += 1
-	if rideau: for s in [-1.0, 1.0]: for j in 9: b(p + B * Vector3(s * 1.28 + (0.03 if j % 2 else -0.03), 1.25, -1.0 + j * 0.13), Vector3(0.05, 1.9, 0.14), dr, false, r)
+	var li := pose("m:lit_medical", p, r, 1.0, false); li.scale = Vector3(0.80, 0.94, 1.03); mur(p + Vector3(0, 0.5, 0), Vector3(0.95, 1.0, 2.1), r)
+	pose("m:perfusion", p + B * Vector3(0.86, 0, -0.80), r + 0.4, 1.0, false); var mt := p + B * Vector3(-0.80, 0, -0.80)   # la potence, le chariot et son moniteur
+	b(mt + Vector3(0, 0.50, 0), Vector3(0.44, 0.72, 0.42), _uni(Color(0.86, 0.88, 0.89), 0.4), false, r); for y in 3: b(mt + Vector3(0, 0.27 + y * 0.23, 0) + B * Vector3(0, 0, 0.213), Vector3(0.39, 0.20, 0.012), _uni(Color(0.42, 0.66, 0.74), 0.4), false, r); b(mt + Vector3(0, 0.32 + y * 0.23, 0) + B * Vector3(0, 0, 0.228), Vector3(0.16, 0.014, 0.018), a, false, r)
+	for x in [-0.18, 0.18]: for z in [-0.17, 0.17]: cyl(mt + B * Vector3(x, 0.05, z), 0.045, 0.025, _uni(Color(0.1, 0.1, 0.1)), Basis(Vector3.RIGHT, PI / 2))
+	pose("m:moniteur", mt + Vector3(0, 0.87, 0), r, 1.0, false)
+	if rideau:   # le rideau replié contre le mur, sur sa tringle
+		for s in [-1.0, 1.0]:
+			cyl(p + B * Vector3(s * 1.30, 2.24, -0.20), 0.012, 2.0, a, B * Basis(Vector3.RIGHT, PI / 2))
+			for j in 13: cyl(p + B * Vector3(s * 1.30 + (0.035 if j % 2 else -0.035), 1.24, -1.12 + j * 0.075), 0.052, 1.96, dr, Basis.IDENTITY, 0.044)
 	if mod:
 		b(p + B * Vector3(0, 0.74, 0.42), Vector3(0.86, 0.22, 1.10), _uni(Color(0.50, 0.72, 0.80), 0.95), false, r); malades.append({"p": p, "r": r}); _gens(mod, p + Vector3(0, 0.60, 0), r + PI, "lie", "malade")
 
@@ -123,7 +127,7 @@ func _police() -> void:
 	b(Vector3(0, 2.55, 2.10), Vector3(5.2, 0.8, 0.06), bl); _dit(Vector3(0, 2.62, 2.14), "POLICE NATIONALE", 0.34, Color.WHITE); _dit(Vector3(0, 2.32, 2.14), "ACCUEIL DU PUBLIC", 0.14, Color(0.75, 0.85, 1.0))
 	_gens("Business_Female_01", Vector3(-1.4, 0, 3.4), 0.0, "idle_neutral_01", "vue"); _gens("Police_Male_07", Vector3(1.7, 0, 3.4), 0.0, "work_table", "vue"); pts.accueil = Vector3(-1.4, 0, 5.1)
 	var A := _chaises(Vector3(-11.3, 0, 6.2), 5, PI / 2, Color(0.10, 0.20, 0.44)); var i := 0; for m in ["Male_Adult_11", "Female_Adult_08", "Male_Adult_18"]: _gens(m, A[[0, 2, 4][i]], PI / 2, "assis"); i += 1
-	_chaises(Vector3(-5.6, 0, 9.3), 4, PI, Color(0.10, 0.20, 0.44)); pose("potted_plant_04", Vector3(-11.2, 0, 9.0)); pose("potted_plant_04", Vector3(10.9, 0, 9.0)); b(Vector3(5.6, 0.95, 9.7), Vector3(0.9, 1.9, 0.5), _uni(Color(0.55, 0.05, 0.05), 0.4), true); b(Vector3(5.6, 1.2, 9.44), Vector3(0.7, 1.1, 0.02), lum(Color(0.95, 0.85, 0.75), 0.9))
+	pose("m:fontaine", Vector3(11.6, 0, 2.7), -PI / 2); _chaises(Vector3(-5.6, 0, 9.3), 4, PI, Color(0.10, 0.20, 0.44)); pose("potted_plant_04", Vector3(-11.2, 0, 9.0)); pose("potted_plant_04", Vector3(10.9, 0, 9.0)); b(Vector3(5.6, 0.95, 9.7), Vector3(0.9, 1.9, 0.5), _uni(Color(0.55, 0.05, 0.05), 0.4), true); b(Vector3(5.6, 1.2, 9.44), Vector3(0.7, 1.1, 0.02), lum(Color(0.95, 0.85, 0.75), 0.9))
 	# les avis de recherche, à droite
 	b(Vector3(11.96, 1.75, 6.0), Vector3(0.05, 1.7, 4.4), mat("liege", Color(0.9, 0.8, 0.66), 0.8, 0.95)); _plaque(Vector3(11.93, 2.78, 6.0), "AVIS DE RECHERCHE", -PI / 2, Color(0.55, 0.05, 0.05))
 	for j in 8: var q := Vector3(11.92, 2.15 - (j / 4) * 0.82, 7.65 - (j % 4) * 1.1); b(q, Vector3(0.012, 0.68, 0.50), _uni(Color(0.94, 0.93, 0.88), 0.9)); b(q + Vector3(-0.008, 0.06, 0), Vector3(0.01, 0.36, 0.34), _uni([Color(0.35, 0.38, 0.42), Color(0.42, 0.36, 0.32)][j % 2], 0.9)); b(q + Vector3(-0.014, 0.10, 0), Vector3(0.01, 0.16, 0.12), _uni([Color(0.72, 0.56, 0.46), Color(0.45, 0.31, 0.24), Color(0.80, 0.66, 0.56)][j % 3], 0.9)); b(q + Vector3(-0.013, -0.06, 0), Vector3(0.01, 0.12, 0.26), _uni(Color(0.12, 0.13, 0.16), 0.9)); _dit(q + Vector3(-0.02, 0.29, 0), "RECHERCHÉ", 0.065, Color(0.6, 0.05, 0.05), -PI / 2); _dit(q + Vector3(-0.02, -0.21, 0), ["Vol à main armée", "Trafic", "Évasion", "Braquage"][j % 4], 0.048, Color(0.1, 0.1, 0.1), -PI / 2)
@@ -173,7 +177,7 @@ func _hopital() -> void:
 	b(Vector3(-7.0, 0.012, 0.0), Vector3(0.12, 0.012, 4.0), _uni(Color(0.75, 0.05, 0.05))); b(Vector3(-4.0, 0.012, -2.0), Vector3(17.0, 0.012, 0.12), _uni(Color(0.75, 0.05, 0.05)))
 	i = 0; for x in [-11.2, -8.2, -5.2, -2.2, 0.8]: _lit(Vector3(x, 0, -8.7), 0.0, ["Male_Adult_05", "", "Female_Adult_04", "", "Business_Male_02"][i]); i += 1
 	for k in 5: _dit(Vector3(-11.2 + k * 3.0, 2.3, -9.95), str(k + 1), 0.34, Color(0.08, 0.40, 0.38))
-	pts.lit = Vector3(-8.2, 0, -8.7); pts.docteur = Vector3(-7.4, 0, -5.0)
+	pose("m:fontaine", Vector3(6.4, 0, 2.38), 0.0); pose("m:brancard", Vector3(-12.2, 0, -1.6), 0.0); pose("m:brancard", Vector3(11.2, 0, 3.0), PI / 2 + 0.06); pose("m:perfusion", Vector3(12.4, 0, 3.4), 0.5); pts.lit = Vector3(-8.2, 0, -8.7); pts.docteur = Vector3(-7.4, 0, -5.0)
 	_gens("Medical_Male_05", Vector3(-8.4, 0, -4.9), PI / 2, "idle_neutral_03", "docteur"); _gens("Medical_Female_03", Vector3(-3.9, 0, -8.4), -PI / 2, "work_mid", "vue"); _gens("Medical_Female_02", Vector3(2.0, 0, -4.0), PI, "idle_neutral_01", "ronde", [Vector3(3.6, 0, -4.4), Vector3(-10.8, 0, -4.2), Vector3(-7.0, 0, -0.6)])
 	b(Vector3(-12.6, 0.9, -1.6), Vector3(0.6, 1.8, 2.6), _uni(Color(0.88, 0.90, 0.91), 0.35), true); for y in 4: b(Vector3(-12.28, 0.4 + y * 0.38, -1.6), Vector3(0.02, 0.02, 2.4), ve); b(Vector3(3.6, 0.45, -0.8), Vector3(1.6, 0.9, 0.6), _uni(Color(0.88, 0.90, 0.91), 0.35), true); b(Vector3(3.6, 0.92, -0.8), Vector3(1.7, 0.04, 0.7), _uni(Color(0.70, 0.73, 0.75), 0.25, 0.8)); for x in 5: cyl(Vector3(3.0 + x * 0.28, 1.02, -0.8), 0.04, 0.16, _uni([Color(0.5, 0.2, 0.05), Color(0.9, 0.9, 0.9), Color(0.1, 0.4, 0.6)][x % 3], 0.2))
 	# le couloir du personnel et la réserve de médicaments

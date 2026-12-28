@@ -1235,5 +1235,79 @@
 "t": 2356,
 "px": 512
 }
+},
+"pro": {
+"billard": {
+"facade": 0,
+"h": 0.86,
+"t": 12000,
+"px": 1024,
+"garde": "pooltable"
+},
+"jukebox": {
+"facade": 0,
+"h": 1.5,
+"t": 9000,
+"px": 1024,
+"r": -90
+},
+"chaise_bureau": {
+"facade": 0,
+"h": 1.05,
+"t": 1300,
+"px": 512
+},
+"flipper": {
+"facade": 0,
+"h": 1.85,
+"t": 9000,
+"px": 1024
+},
+"fontaine": {
+"facade": 0,
+"h": 1.3,
+"t": 2200,
+"px": 512
+},
+"casier": {
+"facade": 0,
+"h": 1.9,
+"t": 1700,
+"px": 1024
+},
+"brancard": {
+"facade": 0,
+"h": 0.95,
+"t": 9000,
+"px": 512
+},
+"lit_medical": {
+"facade": 0,
+"h": 1.05,
+"t": 9000,
+"px": 1024,
+"r": 90
+},
+"perfusion": {
+"facade": 0,
+"h": 1.95,
+"t": 4000,
+"px": 512
+},
+"moniteur": {
+"facade": 0,
+"h": 0.42,
+"t": 1200,
+"px": 512
+},
+"banc_attente": {
+"facade": 0,
+"de": "sieges_attente",
+"garde": "Box001",
+"h": 0.85,
+"t": 3500,
+"px": 512,
+"r": 90
+}
 }
 }

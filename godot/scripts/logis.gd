@@ -156,7 +156,7 @@ func _cuisine(l: float) -> void:
 func _chambre(ch: Array) -> void:
 	var x := -W / 2; var z := L / 2; var w: float = ch[0] if ch else 2.6; var d: float = ch[1] if ch else 3.2; var p := Vector3(x + (1.15 if ch.is_empty() else w / 2 - 0.25), 0, z - 0.12)
 	if ch: var m := _m("mur"); cloison(Vector2(x + w, z - d), Vector2(x + w, z), 0, H, m, [[1.0, 1.0, 2.12]]); cloison(Vector2(x, z - d), Vector2(x + w, z - d), 0, H, m); for s in [-0.52, 0.52]: b(Vector3(x + w, 1.06, z - d + 1.0 + s), Vector3(0.17, 2.12, 0.06), _m("bois"))
-	if ch: b(Vector3(x + w, 2.15, z - d + 1.0), Vector3(0.17, 0.07, 1.1), _m("bois"))
+	if ch: b(Vector3(x + w, 2.15, z - d + 1.0), Vector3(0.17, 0.07, 1.1), _m("bois")); Porte.poser(self, Vector3(x + w, 0, z - d + 1.0), -PI / 2, 0.98, 2.1, Color(0.62, 0.50, 0.40) if deco else Color(0.72, 0.71, 0.68), "bois" if deco else "", false)
 	if k == "b_loft": p = Vector3(x + 2.0, 0, z - 0.12)
 	_lit(p); pts.lit = p + Vector3(1.35 if ch.is_empty() or w > 4 else 1.2, 0, -1.3); pts.oreiller = p + Vector3(0, 0.62 if deco else 0.28, -0.75)
 	var pe := Vector3(x + 0.08, 0, z - d + 0.95) if ch else Vector3(x + 0.08, 0, z - 3.3); var q := Ecrin.armoire(self, pe) if S.has("mur") else _coin("drawer_cabinet" if deco < 2 else "vintage_cabinet_01", pe, PI / 2); pts.penderie = q + Vector3(0.85, 0, 0)
@@ -204,17 +204,7 @@ func _milieu() -> void:
 		"b_loft":   # l'établi et la caisse à outils
 			_coin("metal_office_desk", Vector3(x + 0.08, 0, 2.1), PI / 2); pose("metal_tool_chest", Vector3(x + 0.5, 0.79, 1.6), PI / 2, 0.8, false); pose("boombox", Vector3(x + 0.4, 0.79, 2.6), PI / 2, 0.9, false); pose("desk_lamp_arm_01", Vector3(x + 0.35, 0.79, 2.1), PI / 2, 0.8, false)
 		"b_bourg": if st in ["", "signature", "chic", "or", "casino"]: _coin("GothicCabinet_01" if deco == 2 else "chinese_cabinet", Vector3(W / 2 - 0.08, 0, -1.25), -PI / 2); pose("vintage_grandfather_clock_01", Vector3(-1.6, 0, L / 2 - 0.40), PI); if mil == "": b(Vector3(0.4, 0.012, 1.2), Vector3(1.6, 0.02, 4.4), _tapis())
-func _billard(p: Vector3) -> void:
-	var bo := mat("bois", Color(0.30, 0.18, 0.12), 0.8, 0.3); b(p + Vector3(0, 0.012, 0), Vector3(3.0, 0.02, 4.0), mat("tapis", Color(0.55, 0.55, 0.60), 0.4, 1.0)); b(p + Vector3(0, 0.70, 0), Vector3(1.44, 0.20, 2.64), bo, true); b(p + Vector3(0, 0.805, 0), Vector3(1.22, 0.02, 2.42), mat("", Color(0.05, 0.30, 0.24), 1, 1.0)); mur(p + Vector3(0, 0.4, 0), Vector3(1.4, 0.8, 2.6))
-	for s in [-1.0, 1.0]: b(p + Vector3(s * 0.67, 0.835, 0), Vector3(0.11, 0.06, 2.64), bo); b(p + Vector3(0, 0.835, s * 1.27), Vector3(1.44, 0.06, 0.11), bo); for q in [-1.0, 1.0]: cyl(p + Vector3(s * 0.55, 0.30, q * 1.1), 0.05, 0.60, bo, Basis.IDENTITY, 0.09)
-	for s in [-1.0, 1.0]: for q in [-1.0, 0.0, 1.0]: cyl(p + Vector3(s * 0.60, 0.819, q * 1.20), 0.055, 0.006, _noir())
-	var C := [Color(0.90, 0.72, 0.08), Color(0.08, 0.18, 0.60), Color(0.75, 0.06, 0.05), Color(0.30, 0.10, 0.42), Color(0.90, 0.36, 0.05), Color(0.05, 0.36, 0.16), Color(0.42, 0.06, 0.07), Color(0.04, 0.04, 0.05), Color(0.92, 0.90, 0.84)]; var B := []
-	for i in 4: for j in i + 1: B.append(Vector3((j - i / 2.0) * 0.062, 0.845, -0.55 - i * 0.054))
-	B.append(Vector3(0.12, 0.845, 0.62))
-	for i in B.size(): var m := MeshInstance3D.new(); var x := SphereMesh.new(); x.radius = 0.03; x.height = 0.06; x.radial_segments = 16; x.rings = 8; m.mesh = x; m.material_override = mat("", C[8] if i == B.size() - 1 else C[i % 8], 1, 0.08); m.position = p + B[i]; add_child(m)
-	cyl(p + Vector3(0.38, 0.86, 0.35), 0.010, 1.45, mat("bois", Color(0.85, 0.65, 0.42), 1, 0.3), Basis(Vector3.UP, 0.35) * Basis(Vector3.RIGHT, PI / 2), 0.006)
-	for s in [-0.7, 0.7]: var a := p + Vector3(0, 1.95, s); cyl(a, 0.24, 0.16, _noir() if deco == 1 else _or(), Basis.IDENTITY, 0.06); cyl(a - Vector3(0, 0.082, 0), 0.21, 0.008, lum(Color(1.0, 0.90, 0.72), 5.0)); cyl(a + Vector3(0, (H - a.y) / 2, 0), 0.008, H - a.y, _noir()); lampe(a - Vector3(0, 0.3, 0), Color(1.0, 0.88, 0.68), 1.5, 3.2)
-
+func _billard(p: Vector3) -> void: b(p + Vector3(0, 0.012, 0), Vector3(3.0, 0.02, 4.0), mat("tapis", Color(0.55, 0.55, 0.60), 0.4, 1.0)); pose("m:billard", p); boules(p + Vector3(0, 0.835, 0))
 # ───── l'entrée : la porte, et la console où l'on gère le logement
 func _entree() -> void:
 	var z := L / 2; b(Vector3(0, 1.05, z - 0.08), Vector3(0.98, 2.1, 0.06), _m("bois")); for s in [-0.54, 0.54]: b(Vector3(s, 1.08, z - 0.09), Vector3(0.09, 2.16, 0.09), mat("", Color(0.90, 0.89, 0.86), 1, 0.5))

@@ -26,7 +26,7 @@ static func scene(m: String) -> PackedScene:   # gardée en mémoire : sans ça,
 var modele := ""
 var vu := {}                   # la dernière pose : ce qu'un ami doit voir chez lui
 func _init(m: String) -> void:
-	modele = m; charger()
+	modele = m; charger(); add_to_group("marcheurs")
 	var s: Node3D = scene(modele).instantiate(); add_child(s)
 	sq = s.find_children("*", "Skeleton3D", true, false)[0]; sq.name = "S"
 	for mi: MeshInstance3D in s.find_children("*", "MeshInstance3D", true, false): mi.layers = 2
@@ -245,7 +245,7 @@ func _geste(a: String) -> void:
 		"serre": bras("R", Vector3(-0.04, 1.14 + 0.035 * sin(s * 11.0), 0.50), Vector3(-1, -0.8, -0.3))
 		"donne": bras("R", Vector3(-0.10, 1.16, 0.52), Vector3(-1, -0.9, -0.3))
 		"pouce": bras("R", Vector3(-0.22, 1.34, 0.42), Vector3(-1, -0.9, -0.2)); poings(true)
-		"croise": bras("L", Vector3(-0.17, 1.24, 0.21), Vector3(1, -0.7, 0.2)); bras("R", Vector3(0.17, 1.20, 0.25), Vector3(-1, -0.7, 0.2))
+		"croise": saisir("L", Vector3(-0.17, 1.20, 0.19), Vector3(-1, 0.25, -0.35), Vector3(-0.25, 0.1, -1), Vector3(0.7, -1, 0.05)); saisir("R", Vector3(0.15, 1.16, 0.15), Vector3(1, 0.05, -0.30), Vector3(0.2, 0.1, -1), Vector3(-0.7, -1, 0.05))
 		"assis_sol":
 			var bp: Node3D = sq.get_parent(); bp.position.y *= 0.17
 			for c in [["L", 1.0], ["R", -1.0]]: ik(c[0] + "Thigh", c[0] + "Calf", c[0] + "Foot", Vector3(c[1] * 0.17, 0.09, 0.62), Vector3(c[1] * 0.2, 1, 0.3)); bras(c[0], Vector3(c[1] * 0.21, 0.50, 0.42), Vector3(c[1], -0.3, -0.4))

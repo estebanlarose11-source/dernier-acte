@@ -80,6 +80,21 @@ func pose(n: String, p: Vector3, r := 0.0, e := 1.0, plein := true) -> MeshInsta
 	return i
 func lampe(p: Vector3, c := Color(1, 0.84, 0.64), f := 1.6, ray := 6.0, ombre := false) -> OmniLight3D:
 	var l := OmniLight3D.new(); l.position = p; l.light_color = c; l.light_energy = f; l.omni_range = ray; l.omni_attenuation = 1.1; l.shadow_enabled = ombre and Reglages.v.q > 0; l.light_specular = 0.4; l.distance_fade_enabled = true; l.distance_fade_begin = 28; l.distance_fade_length = 6; add_child(l); return l
+## les boules sur un billard : le triangle, la blanche de l'autre côté, une queue posée
+func boules(p: Vector3) -> void:
+	var C := [Color(0.90, 0.72, 0.08), Color(0.08, 0.18, 0.60), Color(0.75, 0.06, 0.05), Color(0.30, 0.10, 0.42), Color(0.90, 0.36, 0.05), Color(0.05, 0.36, 0.16), Color(0.42, 0.06, 0.07), Color(0.04, 0.04, 0.05), Color(0.92, 0.90, 0.84)]; var B := []
+	for i in 5: for j in i + 1: B.append(Vector3((j - i / 2.0) * 0.062, 0, -0.45 - i * 0.054))
+	B.append(Vector3(0.12, 0, 0.62))
+	for i in B.size():
+		var m := MeshInstance3D.new(); var x := SphereMesh.new(); x.radius = 0.03; x.height = 0.06; x.radial_segments = 16; x.rings = 8; m.mesh = x; m.material_override = mat("", C[8] if i == B.size() - 1 else C[i % 8], 1, 0.08); m.position = p + B[i]; m.visibility_range_end = 22.0; add_child(m)
+	cyl(p + Vector3(-0.28, 0.0, 0.35), 0.013, 1.42, mat("bois", Color(0.75, 0.55, 0.34), 1.0, 0.3), Basis(Vector3.UP, 0.25) * Basis(Vector3.RIGHT, PI / 2), 0.006)
+## un plafonnier : couronne de laiton, dôme de verre opale
+func plafonnier(p: Vector3, ray := 0.19) -> void:
+	var la := mat("", Color(0.62, 0.48, 0.26), 1, 0.3, 0.9); cyl(p - Vector3(0, 0.015, 0), ray, 0.03, la); cyl(p - Vector3(0, 0.055, 0), ray * 0.80, 0.05, lum(Color(1, 0.86, 0.66), 1.1), Basis.IDENTITY, ray * 0.93); cyl(p - Vector3(0, 0.095, 0), ray * 0.42, 0.03, lum(Color(1, 0.86, 0.66), 1.1), Basis.IDENTITY, ray * 0.80); cyl(p - Vector3(0, 0.118, 0), 0.008, 0.02, la)
+## une applique : platine, bras courbé et abat-jour en tissu ; d : vers la pièce
+func applique(p: Vector3, d: Vector3) -> void:
+	var la := mat("", Color(0.62, 0.48, 0.26), 1, 0.3, 0.9); var r := atan2(d.x, d.z); b(p, Vector3(0.07, 0.17, 0.02), la, false, r); cyl(p + d * 0.05 - Vector3(0, 0.03, 0), 0.007, 0.10, la, Basis(Vector3.UP, r) * Basis(Vector3.RIGHT, PI / 2)); cyl(p + d * 0.10 + Vector3(0, 0.02, 0), 0.007, 0.10, la)
+	cyl(p + d * 0.10 + Vector3(0, 0.13, 0), 0.075, 0.15, lum(Color(0.98, 0.76, 0.50), 0.85), Basis.IDENTITY, 0.052); for y in [0.053, 0.207]: cyl(p + d * 0.10 + Vector3(0, y, 0), 0.077 if y < 0.1 else 0.054, 0.007, la)
 func texte(p: Vector3, r: float, t: String, h: float, c := Color(0.1, 0.1, 0.12)) -> void:
 	var l := Label3D.new(); l.text = t; l.font = Hud.T2; l.font_size = 96; l.pixel_size = h / 96.0; l.modulate = c; l.outline_size = 0; l.position = p; l.rotation.y = r; l.double_sided = false; l.shaded = true; add_child(l)
 ## un mur droit entre deux points, percé d'ouvertures [position le long, largeur, hauteur, bas]

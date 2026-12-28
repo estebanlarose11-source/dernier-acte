@@ -857,6 +857,8 @@ func _maison() -> void:
 	jv.vie.calmer(); jv.V.heure = 14.0; jv.ville.regler_heure(14.0); var o: Dictionary = jv.ville.bats.filter(func(b): return b.genre == "villa" and b.get("lieu", "") == "")[3]; jv.poser(o.porte + o.dir, 0); v(await faire("maison"), "crocheter une villa"); v(jv.piece is Maison, "dans la maison"); if not jv.piece is Maison: return
 	var M := jv.piece as Maison; print("ville : butins ", M.butins.size()); var n := 0
 	for b in M.butins: jv.j.poser(M.o + b.p * Vector3(1, 0, 1), 0); if action("butin").is_valid(): n += 1; await faire("butin")
+	var D := get_tree().get_nodes_in_group("portes").filter(func(d): return M.is_ancestor_of(d)); v(D.size() >= 4, "%d portes dans la villa" % D.size()); jv.j.poser(M.o + M.entree, 0); await att(2.6)
+	var pd: Porte = D[0]; v(pd.a < 0.05, "une porte loin de tout le monde est fermée"); var dq := pd.position; jv.j.poser(M.o + Vector3(dq.x * 0.0, 0, dq.z), 0); await att(0.9); v(pd.a > 1.2, "elle s’ouvre devant toi : %.2f" % pd.a); jv.j.poser(M.o + M.entree, 0); await att(3.4); v(pd.a < 0.1, "et se referme derrière toi : %.2f" % pd.a)
 	v(n >= M.butins.size() * 0.8, "%d cachettes sur %d à portée" % [n, M.butins.size()]); v(jv.poids() > 0 and jv.poids() <= jv.sac_max(), "sac : %.1f kg" % jv.poids()); jv.j.poser(M.o + M.sortie, 0); v(await faire("sortie") and jv.piece == null, "ressortir"); v(jv.vide(o), "la maison reste vide une semaine")
 	var st = jv.V.butin.size(); var r = jv.ranger(); v(st > 0 and r.objets.size() == st and jv.V.butin.is_empty(), "le butin part au QG")
 	# réveil et alarme

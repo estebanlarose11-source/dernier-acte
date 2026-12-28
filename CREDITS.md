@@ -443,13 +443,23 @@ Modèles repris de Sketchfab (allégés, textures réduites) :
 | Restaurant, sport et prison | [Commercial Coffee Machine](https://sketchfab.com/3d-models/bab05bc7805d4b0dbc2cdcbb48441956) | M.Reslan | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Restaurant, sport et prison | [Commercial Fridge](https://sketchfab.com/3d-models/2174e1e4f1f24f1a95aa110ee060f473) | Sean Thomas | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Restaurant, sport et prison | [Vintage / Old punching bag](https://sketchfab.com/3d-models/487e01cd3eea41c8a49062956c79eb66) | maxsbond.work | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
-| Restaurant, sport et prison | [Metal Bunk Bed](https://sketchfab.com/3d-models/9c05091f02074a908120600e5dbbf5d8) | Grimaud | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Restaurant, sport et prison | [Filthy Prison Toilet - 4096px²](https://sketchfab.com/3d-models/b8bdb85f59a44a8ea4b0783c8d22f373) | Mark Peters | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Restaurant, sport et prison | [Less healthy food pack](https://sketchfab.com/3d-models/359d82bcbafa427daeb12371323c4212) | Pneshik | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Restaurant, sport et prison | [Burger Meal](https://sketchfab.com/3d-models/df1b228f81a442719dc961f9c36878d8) | Harry Charalambous | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Restaurant, sport et prison | [Foosball Table](https://sketchfab.com/3d-models/1303a318d4584639acef729b9fd296fc) | owestgate | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Restaurant, sport et prison | [Incline Bench](https://sketchfab.com/3d-models/bdc274649c234c188d2d4f4c732acb1c) | Sousinho | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Restaurant, sport et prison | [🏋️ Pull-Up Bar – Game-Ready Low Poly 3D Model](https://sketchfab.com/3d-models/bbfaba83f606447bbcea4f336c5bd7b1) | skrrrr | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Bureaux, hôpital et bars | [Pool Table Traditional](https://sketchfab.com/3d-models/e0b938c0c2e74eb794a49ebde2543977) | fizyman | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Bureaux, hôpital et bars | [Jukebox](https://sketchfab.com/3d-models/f93f606c43f8454fa428b6c365ac789b) | SamTheCaribbean | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Bureaux, hôpital et bars | [Office Chair Modern](https://sketchfab.com/3d-models/675f34f7304e4d92812a41e9750539aa) | thethieme | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Bureaux, hôpital et bars | [pinball machine](https://sketchfab.com/3d-models/4e14ebb2feb04cce8f47742cb77c14cd) | higan69 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Bureaux, hôpital et bars | [Water cooler](https://sketchfab.com/3d-models/4b88c4c4e94c497ca39f831f374e89fc) | tboiston | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Bureaux, hôpital et bars | [Locker](https://sketchfab.com/3d-models/41f55ae53fca41c3b861cebe5244b5dd) | neverfollow81 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Bureaux, hôpital et bars | [Ambulance Stretcher 2](https://sketchfab.com/3d-models/9fe5c15944914774a4ff1fe1193bc0d2) | Danish Shah | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Bureaux, hôpital et bars | [Hospital Bed](https://sketchfab.com/3d-models/0e974ea6eb9a4c069c56f152ae5162a4) | Ansh_Singla | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Bureaux, hôpital et bars | [Iv drip stand](https://sketchfab.com/3d-models/b503f5749e5841139f3bdd0bec20a7a6) | saba.nazir | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Bureaux, hôpital et bars | [Monitor with heart rate](https://sketchfab.com/3d-models/2ef959da5773478383bc46e3bcbc3e8a) | Sousinho | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Bureaux, hôpital et bars | [Waiting Room Chairs](https://sketchfab.com/3d-models/fd6f2c8d76ef4a1a8b932516284d50b0) | Connor Wassall | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 
 **Personnages et animations** : Microsoft Rocketbox Avatar Library, Microsoft (licence MIT), https://github.com/microsoft/Microsoft-Rocketbox
 
