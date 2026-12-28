@@ -89,7 +89,7 @@ func dedans(p: Vector3) -> Array:
 ## au volant, devant un de ses garages
 func au_volant(a: Auto, L: Array) -> void:
 	for k in Garages.miens():
-		if not jv.ville.lieux.has(k) or jv.ville.lieux[k].porte.distance_to(a.position) > 15.0 or a.modele in TROP or a == jv.gangs.van or a.coffre.get("sacs", []): continue
+		if not jv.ville.lieux.has(k) or jv.ville.lieux[k].porte.distance_to(a.position) > 15.0 or a.modele in TROP or Engins.est(a.modele) or a == jv.gangs.van or a.coffre.get("sacs", []): continue
 		if a == jv.mienne:
 			if Garages.libre(k) or jv.V.garage[jv.mienne_i].get("ou", "") == k: L.append(JeuVille._a("garer", "Rentrer au garage : %s" % Garages.nom(k), 0.2, 0.6, garer.bind(k)))
 		elif Garages.libre(k): L.append(JeuVille._a("garer", "Garder cette voiture : %s" % Garages.nom(k), 0.2, 0.9, garer.bind(k)))

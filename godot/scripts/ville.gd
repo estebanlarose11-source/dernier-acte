@@ -56,6 +56,7 @@ var places: Array = []   # places de stationnement : [x, z, cap, îlot]
 var conteneurs: Array = []   # ceux qu'on peut ouvrir : {i, p}
 var projecteurs: Array = []  # allumés la nuit
 var basket := {}             # {tir, panier, cap}
+var engins: Array = []       # tracteurs, chariot, petit avion : [modèle, décor, place, cap] (engins.gd)
 var skate := Vector3.ZERO
 var g := RandomNumberGenerator.new()
 var env: Environment

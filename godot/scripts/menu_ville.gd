@@ -283,7 +283,7 @@ func _peindre(e: InputEvent, i: int, c: String) -> void:
 	if not (e is InputEventMouseButton and e.pressed and Empire.payer(150, false, "sale")): return
 	jv.V.garage[i].c = c; jv.V.garage[i].get_or_add("tun", {}).peint = true; jv.sons.jouer("zip"); if jv.mienne_i == i: jv.mienne.tuner(jv.V.garage[i].tun, c)
 func _concession() -> void:
-	var v := _page("Prestige Automobiles", "Ici, pas de niveau ni de réputation : tu paies, tu roules. Une voiture puissante sème la police bien plus vite."); var K := Auto.CAT.keys().filter(func(k): return Auto.CAT[k][5] < 9 and not k in ["taxi", "ambulance", "helico", "voiturette"]); K.sort_custom(func(a, b): return Auto.CAT[a][1] < Auto.CAT[b][1])
+	var v := _page("Prestige Automobiles", "Ici, pas de niveau ni de réputation : tu paies, tu roules. Une voiture puissante sème la police bien plus vite."); var K := Auto.CAT.keys().filter(func(k): return Auto.CAT[k][5] < 9 and not k in ["taxi", "ambulance", "helico", "voiturette"] and not Engins.est(k)); K.sort_custom(func(a, b): return Auto.CAT[a][1] < Auto.CAT[b][1])
 	for k in K: var C: Array = Auto.CAT[k]; var b := _boite(v); var h := _ligne(b); var c := VBoxContainer.new(); _etire(c); h.add_child(c); _txt(c, C[0], 26, Hud.T2); _txt(c, "%d km/h   ·   0 à 100 en %s s" % [C[2], str(C[3]).replace(".", ",")], 20, null, Color(Hud.IVOIRE, 0.75)); _jauge(c, Auto.puissance(k)); _achat(h, "Acheter", C[1], func(): return _acheter_auto(k))
 func _acheter_auto(k: String) -> bool:
 	if not Empire.payer(Auto.CAT[k][1], true): return false

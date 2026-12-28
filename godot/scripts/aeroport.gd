@@ -187,6 +187,7 @@ func etage(p: Vector3) -> void:   # les escaliers et passerelles mènent d'un é
 		if v < e.s - 0.12 and niv == e.haut: changer(e.bas); return
 		if v > e.s + 0.12 and niv == e.bas: changer(e.haut); return
 func changer(n: String) -> void: niv = n; _t = 0.0; _tl = 0.0
+func refaire(k: Vector3i) -> void: if _corps.has(k): _corps[k].queue_free(); _corps.erase(k)
 func _solide(q: Vector3) -> void:   # les murs autour du joueur, à son étage
 	var V := {}
 	if q != Vector3.INF:

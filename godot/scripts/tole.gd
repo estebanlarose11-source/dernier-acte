@@ -52,7 +52,7 @@ static func choc(a: Auto, l: Vector3, F: float) -> Array:
 		if c.r & 1 << i == 0 and Vector2(C[i].x - p.x, C[i].z - p.z).length() < 1.15: c.r |= 1 << i; r.append("roue")
 	return r
 static func montrer(a: Auto) -> void:
-	if a.est_moto(): return
+	if a.est_moto() or Engins.est(a.modele): return
 	var c: Dictionary = a.casse; var m := a.caisse; var T := a.t()
 	for i in MAX: var b: Array = c.b[i] if i < c.b.size() else [0.0, 0.0, 0.0, 0.0]; m.set_instance_shader_parameter("b%d" % i, Vector4(b[0], b[1], b[2], b[3]))
 	m.set_instance_shader_parameter("casse", Vector4(c.v, c.f, creux(c, T, 0) / CREUX, c.p))

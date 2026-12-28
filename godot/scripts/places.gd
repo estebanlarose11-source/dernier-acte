@@ -42,7 +42,7 @@ static func port(v: Ville, C: Vector3, c: int, r: int) -> void:
 	for s in [-1.0, 1.0]: v.mur(C + Vector3(s * 18.0, 1.5, 21.2), Vector3(24.0, 3.0, 0.2))
 	if i == 2:   # les docks : l'entrepôt et le bureau
 		var o := v.batir("entrepot1", C + Vector3(-14, y, 16), 0, "lieu"); v.enseigne(o, Ville.ENS.port[0], Ville.ENS.port[1], -3.5, 7.9, 12, 1.6, -0.6); o.lieu = "port"; v.lieux.port = o; o.porte = o.p + Vector3(-7, 0, 0)
-		_rangee(v, C + Vector3(13.0, y, 6.0), 4, base, 1); _rangee(v, C + Vector3(13.0, y, 15.5), 4, base + 5, 0); pose(v, _cache.chariot, C + Vector3(24.0, y, -2.0), 0.7, 200.0); v.mur(C + Vector3(24, 1, -2), Vector3(1.6, 2, 2.6))
+		_rangee(v, C + Vector3(13.0, y, 6.0), 4, base, 1); _rangee(v, C + Vector3(13.0, y, 15.5), 4, base + 5, 0); v.engins.append(["chariot", pose(v, _cache.chariot, C + Vector3(24.0, y, -2.0), 0.7, 200.0), C + Vector3(24.0, y, -2.0), 0.7 - PI])
 	else:
 		var z0 := 12.5 if i in [0] else 13.5
 		for k in 3: _rangee(v, C + Vector3(-27.0 + (2.0 if k == 1 else 0.0), y, z0 - k * 10.5), 5, base + k * 5, 2 if k != 1 else 1); _rangee(v, C + Vector3(10.5 if k < 2 else 13.0, y, z0 - k * 10.5), 5 if k < 2 else 4, base + 100 + k * 5, 1 + (k + i) % 2) if not (i in [0] and k == 2) else null

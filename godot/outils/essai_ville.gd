@@ -81,9 +81,51 @@ func _ready() -> void:
 	else: await _essai()
 	get_tree().quit(1 if rate else 0)
 func _essai() -> void:
-	for q in [["guide", _guide_touches], ["rue", _marche], ["secours", _essai_secours], ["aeroport", _essai_aeroport], ["montagne", _essai_montagne], ["montees", _essai_montees], ["golf", _essai_golf], ["casse", _essai_casse], ["ciel", _essai_ciel], ["roue", _essai_roue], ["habits", _essai_habits], ["montres", _essai_montres], ["armurerie", _essai_armurerie], ["triche", _essai_triche], ["chocs", _essai_chocs], ["rencontres", _essai_rencontres], ["carte", _essai_carte], ["perso", _essai_perso], ["conso", _essai_conso], ["usine", _essai_usine], ["quartiers", _essai_quartiers], ["histoire", _essai_histoire], ["police", _police], ["prison", _prison], ["taule", _taule], ["combat", _combat], ["vols", _vols], ["debut", _debut], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["interieurs", _essai_interieurs], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans], ["motos", _motos], ["garages", _garages], ["casino", _essai_casino], ["nuits", _essai_nuits], ["fosse", _essai_fosse], ["dessous", _dessous]]:
+	for q in [["guide", _guide_touches], ["rue", _marche], ["secours", _essai_secours], ["aeroport", _essai_aeroport], ["montagne", _essai_montagne], ["montees", _essai_montees], ["golf", _essai_golf], ["casse", _essai_casse], ["ciel", _essai_ciel], ["engins", _essai_engins], ["roue", _essai_roue], ["habits", _essai_habits], ["montres", _essai_montres], ["armurerie", _essai_armurerie], ["triche", _essai_triche], ["chocs", _essai_chocs], ["rencontres", _essai_rencontres], ["carte", _essai_carte], ["perso", _essai_perso], ["conso", _essai_conso], ["usine", _essai_usine], ["quartiers", _essai_quartiers], ["histoire", _essai_histoire], ["police", _police], ["prison", _prison], ["taule", _taule], ["combat", _combat], ["vols", _vols], ["debut", _debut], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["interieurs", _essai_interieurs], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans], ["motos", _motos], ["garages", _garages], ["casino", _essai_casino], ["nuits", _essai_nuits], ["fosse", _essai_fosse], ["dessous", _dessous]]:
 		if part in ["", q[0]]: seed(5); await neuf({"ou": "planque", "V": {"heure": 15.0}}); await q[1].call()
 	print("BILAN ville : %d bons, %d ratés" % [bon, rate])
+## l'engin garé le plus à l'écart de sa sorte
+func _engin(k: String) -> Dictionary: return jv.engins.L[jv.engins.L.find_custom(func(q): return q.k == k and not Engins.parti(q.n))]
+func _prend(k: String) -> Auto:
+	var q := _engin(k); var f := Engins.fiche(k); var c := Vector3(cos(q.cap), 0, -sin(q.cap)); jv.poser(q.p + c * ((Avion.E[k].f.x if Avion.E.has(k) else f.t.x) / 2 + 1.0), 0.0)
+	if q.n < 1000: jv.aero.tout(true)
+	await att(1.0); var a := jv._sur(jv.j.position); v(a != null and a.modele == k, "%s : on peut monter dedans (%s)" % [k, a.modele if a else "rien"]); if a == null: return null
+	jv.touche(KEY_F); await att(0.7); if jv.auto == null: jv.monter(a)
+	v(jv.auto == a and Engins.parti(q.n), "%s : au volant" % k); return a
+func _lache() -> void: var a := jv.auto; jv._descendre(); jv.laissees.erase(a); a.queue_free(); jv.vie.calmer(); await att(0.3)
+func _essai_engins() -> void:
+	jv.vie.dens = 0.0; jv.V.heure = 11.0; v(jv.engins.L.size() > 290, "%d engins garés" % jv.engins.L.size())
+	for k in ["tracteur", "chariot", "bagagiste", "repousseur", "traiteur", "citerne", "bus", "escalier", "navette"]:
+		var a := await _prend(k); if a == null: continue
+		var g: bool = not jv.engins.eveil.values().has(a); a.poser(Vector3(4900, 1.62, -170), -PI / 2); var p := a.position; a.gaz = 1.0; await att(4.0); v(g and a.position.distance_to(p) > 9.0 and a.kmh() <= Auto.CAT[k][2] * 1.1, "%s : il roule (%.0f m, %d km/h)" % [k, a.position.distance_to(p), a.kmh()]); a.gaz = 0.0; await _lache()
+	for k in ["petit", "coucou", "turbo", "avion", "cargo", "jet"]:
+		var a := await _prend(k); if a == null: continue
+		var E: Dictionary = Avion.E[k]; v(jv.vie.etoiles >= 2, "%s : la tour prévient la police" % k); jv.vie.calmer(); a.poser(Vector3(5200, 1.6, -170), -PI / 2); a.vol.v = 0.0; a.gaz = 1.0; var t := 0.0
+		while a.vol.v < E.vs * 1.05 and t < 40.0: await att(0.25); t += 0.25
+		var l := absf(a.position.x - 5200.0); a.frein_main = true; await att(3.0); v(not a.vol.pose, "%s : il décolle après %.0f m, à %d km/h" % [k, l, a.kmh()]); await att(4.0); a.frein_main = false; v(a.vol.h > 25.0 and a.etat > 0.99, "%s : il monte (%.0f m)" % [k, a.vol.h]); a.volant = 1.0; var c := a.cap; await att(3.0); v(absf(wrapf(a.cap - c, -PI, PI)) > 0.5, "%s : il vire (%.1f)" % [k, wrapf(a.cap - c, -PI, PI)]); a.volant = 0.0; await att(2.0)
+		v(jv.auto == a and a.vol.v > E.vs, "%s : il tient l’air (%d km/h, %.0f m)" % [k, a.kmh(), a.vol.h]); jv.vie.calmer()
+		if k in ["petit", "avion"]:   # se poser
+			a.position = Vector3(5300, 32.0, -170); a.cap = -PI / 2; a.vol.v = E.vs * 1.25; a.vol.p = 0.0; a.vol.r = 0.0; a.vol.vy = 0.0; a.gaz = 0.0; t = 0.0
+			while not a.vol.pose and t < 40.0: a.vol.th = 0.35 if a.vol.v < E.vs * 1.15 else 0.0; a.vol.bas = a.vol.vy > (-3.4 if a.vol.h > 6.0 else -1.6); a.frein_main = a.vol.vy < (-4.6 if a.vol.h > 6.0 else -2.4); await att(0.05); t += 0.05
+			a.vol.bas = false; a.frein_main = false; v(a.vol.pose and a.etat > 0.95, "%s : posé (état %.2f, x %.0f)" % [k, a.etat, a.position.x]); a.frein = 1.0; t = 0.0
+			while absf(a.vol.v) > 0.5 and t < 25.0: await att(0.1); t += 0.1; if a.vol.v < 1.0: a.frein = 0.0
+			a.frein = 0.0; v(a.vol.v < 3.0 and Aeroport.dans(a.position.x, a.position.z), "%s : arrêté à x %.0f" % [k, a.position.x]); await _lache()
+		elif k == "jet":
+			a.position = Vector3(5300, 60.0, -170); a.vol.v = 60.0; a.vol.p = -0.6; a.vol.bas = true; await att(5.0); v(jv.auto == null, "jet : piqué dans le sol, il explose")
+			if jv.piece or jv.etat == "noir": await att(6.0)
+		else: await _lache()
+func _vue_engins(z: String) -> void:   # en_tout : au volant de tout
+	if jv.menu.id: jv.fermer()
+	if jv.auto: var o := jv.auto; jv._descendre(); jv.laissees.erase(o); o.queue_free()
+	jv.vie.dens = 0.6; jv.V.heure = 10.4 if z != "en_soir" else 20.2; jv.ville.regler_heure(jv.V.heure); jv.hud.affiche = true; jv.hud.carton.t = 0.0; jv.hud.infos.clear(); jv.hud.pan.t = 0.0
+	var q: Array = {"en_bus": ["bus", Vector3(-378, 0.02, 187.8), PI / 2, 9.0], "en_bagages": ["bagagiste", Vector3.ZERO, 0.0, 5.0], "en_roule": ["avion", Vector3(4990, 1.6, -170), -PI / 2, 30.0], "en_vol": ["avion", Vector3(300, 160, 250), -2.2, 80.0], "en_petit": ["petit", Vector3(-700, 85, 420), 2.3, 45.0], "en_soir": ["jet", Vector3(200, 120, 330), -2.5, 90.0]}[z]
+	if q[0] != "bus" and q[1].x >= 3000 or z == "en_bagages": jv.poser(Vector3(4990, 1.6, -160), 0.0); jv.aero.tout(true)
+	if z == "en_bagages": var e := _engin("bagagiste"); q[1] = e.p; q[2] = e.cap
+	var a := Auto.new(q[0]); jv.add_child(a); a.volee = true; a.poser(q[1], q[2]); jv.laissees.append(a); jv.monter(a); a.vit = Vector2(sin(q[2]), cos(q[2])) * q[3]
+	if a.vol: a.vol.rpm = 1.0; a.vol.v = q[3]; a.vol.th = 1.0; a.vol.pose = q[1].y < 5.0; a.gaz = 1.0; a.volant = 0.0
+	else: a.gaz = 0.6
+	await att(1.2); if z in ["en_vol", "en_petit"]: a.volant = 0.6; await att(0.9)
+	jv.vie.calmer(); jv.hud.infos.clear(); jv.hud.pan.t = 0.0
 func _essai_habits() -> void:
 	Reglages.v.moi = "Male_Adult_13|#0.0.0.0.5.5"; Reglages.v.femme = false; var V: Dictionary = jv.V; V.look = ""; V.erase("habits"); V.heure = 11.0; Campagne.C.tenue = ""; Campagne.C.argent = 5000.0; V.propre = 0.0; jv.vie.dens = 0.0
 	for F in [false, true]:
@@ -1692,9 +1734,10 @@ func _vue(n: String) -> void:
 				await _vue_aero(z); RenderingServer.render_loop_enabled = true; jv.hud.mini._fond.queue_redraw(); for q in jv.menu.find_children("*", "GrandeCarte", true, false): q.fond.queue_redraw(); pass
 				for i in 5: await RenderingServer.frame_post_draw; pass
 				get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dos, z]); print("CAPTURE ", z, " dessins ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " triangles ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)); RenderingServer.render_loop_enabled = false
-		"go_tout", "go_tout2", "mo_tout", "mo_bis", "he_tout", "he_tout2", "he_aero1", "ha_tout":
-			for z in (["ha_lui", "ha_costume", "ha_elle", "ha_chapeau", "ha_roue", "ha_doigt", "ha_danse"] if n == "ha_tout" else ["mo_bras", "mo_casse", "ca_mur"] if n == "mo_bis" else ["he_tel", "he_golf", "he_toit", "he_vol"] if n == "he_tout" else ["he_aero"] if n == "he_aero1" else ["he_nuit", "he_cour", "he_aero", "he_prison"] if n == "he_tout2" else ["mo_bout", "mo_cat", "mo_une", "mo_coll", "mo_bras", "mo_casse", "ca_mur"] if n == "mo_tout" else ["go_tee", "go_swing", "go_vol", "go_putt", "go_club", "go_voit", "go_park"] if n == "go_tout" else ["go_accueil", "go_bar", "go_salon", "go_suite", "go_cles", "go_coffres", "go_carte"]):
+		"go_tout", "go_tout2", "mo_tout", "mo_bis", "he_tout", "he_tout2", "he_aero1", "ha_tout", "en_tout", "en_tout2":
+			for z in (["en_bus", "en_vol", "en_petit"] if n == "en_tout" else ["en_bagages", "en_roule"] if n == "en_tout2" else ["ha_lui", "ha_costume", "ha_elle", "ha_chapeau", "ha_roue", "ha_doigt", "ha_danse"] if n == "ha_tout" else ["mo_bras", "mo_casse", "ca_mur"] if n == "mo_bis" else ["he_tel", "he_golf", "he_toit", "he_vol"] if n == "he_tout" else ["he_aero"] if n == "he_aero1" else ["he_nuit", "he_cour", "he_aero", "he_prison"] if n == "he_tout2" else ["mo_bout", "mo_cat", "mo_une", "mo_coll", "mo_bras", "mo_casse", "ca_mur"] if n == "mo_tout" else ["go_tee", "go_swing", "go_vol", "go_putt", "go_club", "go_voit", "go_park"] if n == "go_tout" else ["go_accueil", "go_bar", "go_salon", "go_suite", "go_cles", "go_coffres", "go_carte"]):
 				_oeil_oter(); if n == "ha_tout": await _vue_habits(z)
+				elif n.begins_with("en_"): await _vue_engins(z)
 				elif n.begins_with("he_"): await _vue_ciel(z)
 				elif n.begins_with("mo_"): await _vue_montres(z)
 				else: await _vue_golf(z)

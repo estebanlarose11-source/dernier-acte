@@ -38,6 +38,7 @@ static func batir(a: Auto) -> void:
 	var n := modele(robe(a.coul, a.repeinte)); a.caisse.add_child(n); a.vol = {"n": n, "rotor": n.find_child("rotor", true, false), "anti": n.find_child("anti", true, false), "disque": n.find_child("disque", true, false), "rpm": 0.0, "vy": 0.0, "pose": true, "bas": false, "robe": robe(a.coul, a.repeinte), "yaw": 0.0, "incl": Vector2.ZERO, "h": 0.0}
 	var l := OmniLight3D.new(); l.light_color = Color(1, 0.1, 0.05); l.omni_range = 7.0; l.light_energy = 0.0; l.position = Vector3(0, 0.2, 0); n.add_child(l); a.vol.feu = l
 static func tourner(a: Auto, dt: float) -> void:   # les pales, chez tout le monde
+	if a.vol.has("ailes"): Avion.tourner(a, dt); return
 	var v := a.vol; var lance: bool = v.get("moteur", false); v.rpm = move_toward(v.rpm, 1.0 if lance else 0.0, dt / (LANCE if lance else 7.0)); pales(v.rotor, v.anti, v.disque, v.rpm, dt)
 	v.t = float(v.get("t", 0.0)) + dt; v.feu.light_energy = 2.5 if lance and fmod(v.t, 1.2) < 0.09 else 0.0
 static func pales(r: Node3D, a: Node3D, d: MeshInstance3D, rpm: float, dt: float) -> void:
@@ -46,6 +47,7 @@ static func pales(r: Node3D, a: Node3D, d: MeshInstance3D, rpm: float, dt: float
 static func sol(p: Vector3) -> float: return Ville.sol(p.x, p.z)
 ## une image de vol ; lit gaz, frein, volant, frein_main (monter) et vol.bas (descendre)
 static func voler(a: Auto, dt: float) -> void:
+	if a.vol.has("ailes"): Avion.voler(a, dt); return
 	var v := a.vol; v.moteur = a.etat > 0.0; var f := Vector2(sin(a.cap), cos(a.cap)); var r := Vector2(f.y, -f.x); var vf := a.vit.dot(f); var vl := a.vit.dot(r); var s := sol(a.position); v.h = a.position.y - s
 	var vm := Auto.vmax("helico") * (0.65 + 0.35 * a.etat); var pret: bool = v.rpm > 0.93; var haut := (1.0 if a.frein_main else 0.0) - (1.0 if v.bas else 0.0)
 	if a.etat <= 0.0:   # touché à mort : il part en vrille
@@ -83,8 +85,10 @@ static func _heurt(a: Auto, p: Vector3, F: float) -> void:
 	if a.etat <= 0.0 and a.vol.pose: a.vol.pose = false
 ## celui d'un ami, ou de la gendarmerie : posé par le réseau ou par ciel.gd
 static func suivre(a: Auto, p: Vector3, c: float, v: float, dt: float) -> void:
+	if a.vol.has("ailes"): Avion.suivre(a, p, c, v, dt); return
 	var q := a.vol; q.h = p.y - sol(p); q.moteur = q.h > 0.4 or v > 0.6 or q.get("lance", false); q.pose = q.h < 0.3; var w := wrapf(c - a.cap, -PI, PI) / maxf(dt, 0.001); a.cap = c; a.position = p; a.y = p.y; a.rotation = Vector3(0, c, 0); a.vit = Vector2(sin(c), cos(c)) * v
 	q.incl = (q.incl as Vector2).lerp(Vector2(clampf(v / 42.0, -0.4, 1) * 0.24, clampf(-w * v * 0.008, -0.35, 0.35)) if not q.pose else Vector2.ZERO, 1 - exp(-dt * 2.5)); a.caisse.rotation = Vector3(q.incl.x, 0, q.incl.y)
 static func laisser(a: Auto, dt: float) -> void:   # sans personne : il retombe doucement et les pales s'arrêtent
+	if a.vol.has("ailes"): Avion.laisser(a, dt); return
 	a.vol.moteur = false; a.vit = Vector2.ZERO; a.elan = Vector2.ZERO; a.vol.incl = (a.vol.incl as Vector2).lerp(Vector2.ZERO, 0.1); a.caisse.rotation = Vector3(a.vol.incl.x, 0, a.vol.incl.y)
 	if not a.vol.pose: a.position.y = maxf(sol(a.position), a.position.y - 3.0 * dt); a.y = a.position.y; a.vol.pose = a.position.y <= sol(a.position) + 0.02 or _dessous(a)

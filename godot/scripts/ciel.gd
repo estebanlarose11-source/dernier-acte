@@ -63,7 +63,9 @@ func acheter() -> bool:
 	if E().mien != null or not Empire.payer(PRIX, false): return false
 	var q := ou("vente"); if is_instance_valid(A.get("vente")): A.vente.queue_free()
 	A.erase("vente"); E().mien = {"p": [q[0].x, q[0].y, q[0].z], "cap": q[1], "etat": 1.0}; _peupler(); jv.hud.carte("À toi", "L’hélicoptère noir et or", "Il t’attend où tu le poses. Le téléphone te dit où"); jv.sons.jouer("billets"); jv.garder(); return true
-func recu(_i: int, a: Array) -> void: if a.size() > 1 and a[0] == "pris" and OU.has(str(a[1])): E().pris[str(a[1])] = int(jv.V.jour) + RETOUR
+func recu(_i: int, a: Array) -> void:
+	if a.size() > 1 and a[0] == "engin": jv.engins.recu(int(a[1])); return
+	if a.size() > 1 and a[0] == "pris" and OU.has(str(a[1])): E().pris[str(a[1])] = int(jv.V.jour) + RETOUR
 
 func pas(dt: float) -> void:
 	if jv.detenu: _dedans(dt); return
@@ -75,10 +77,10 @@ func pas(dt: float) -> void:
 	var v: Auto = jv.auto if jv.auto and jv.auto.vol else null
 	if v: _pilote(v, dt)
 	elif _cour: _cour = false
-	_gendarmes(dt); _contrat(v, dt); _bruit(dt)
+	_gendarmes(dt); _contrat(v, dt); _bruit(dt); jv.engins.bruit(dt)
 func _bruit(dt: float) -> void:
 	var b: Auto = null; var m := 420.0
-	for a in [jv.auto, bleu] + autos() + jv.laissees + jv.coop.autos_amis(): if is_instance_valid(a) and a and a.vol and a.vol.rpm > 0.05: var e: float = a.position.distance_to(jv.ici()); if e < m: m = e; b = a
+	for a in [jv.auto, bleu] + autos() + jv.laissees + jv.coop.autos_amis(): if is_instance_valid(a) and a and a.vol and not a.vol.has("ailes") and a.vol.rpm > 0.05: var e: float = a.position.distance_to(jv.ici()); if e < m: m = e; b = a
 	jv.sons.boucle("helico", 0.55 * b.vol.rpm * (1.0 if b != jv.auto else 0.7) if b else 0.0, b.position if b else jv.ici(), dt); if b and jv.sons.L.has("helico"): jv.sons.L.helico[0].pitch_scale = lerpf(0.5, 1.0, b.vol.rpm)
 	if b and b.vol.rpm > 0.8 and m < 60.0:   # la poussière que soulèvent les pales
 		var h: float = b.position.y - Ville.sol(b.position.x, b.position.z)
@@ -86,8 +88,8 @@ func _bruit(dt: float) -> void:
 func _pilote(a: Auto, dt: float) -> void:
 	if not jv.robot: a.vol.bas = Touches.tient(KEY_SHIFT) or Touches.tient(KEY_CTRL) or Input.is_joy_button_pressed(0, JOY_BUTTON_B)
 	if a == mien: var p := a.position; E().mien = {"p": [p.x, p.y if a.vol.pose else Heli.sol(p), p.z], "cap": a.cap, "etat": a.etat}
-	if a.etat < 0.35 and randf() < 0.5: jv.armes.fumee.add(a.position + Vector3(0, 3.0, 0) - a.avant() * 1.2, Vector3(randf_range(-0.5, 0.5), 1.5, randf_range(-0.5, 0.5)), 1.2, randf_range(0.4, 0.9), Color(0.08, 0.08, 0.08, 0.4))
-	if a.etat <= 0.0 and a.vol.h < 1.5: _ecraser(a); return
+	if a.etat < 0.35 and (randf() < 0.5): jv.armes.fumee.add(a.position + Vector3(0, 3.0, 0) - a.avant() * 1.2, Vector3(randf_range(-0.5, 0.5), 1.5, randf_range(-0.5, 0.5)), 1.2, randf_range(0.4, 0.9), Color(0.08, 0.08, 0.08, 0.4))
+	if a.etat <= 0.0 and (a.vol.h < 1.5 or a.vol.get("fini", false)): _ecraser(a); return
 	_miradors(a, dt)
 func _ecraser(a: Auto) -> void:
 	var p := a.position + Vector3.UP; jv.fourgon.boum_vu(p); jv.coop.dit("boum", [p]); jv.sons.jouer("boum", null, 3); jv.hud.secousse = 1.0; jv._descendre(); jv.laissees.erase(a)
@@ -97,6 +99,9 @@ func _ecraser(a: Auto) -> void:
 ## posé trop haut pour descendre à pied ?
 func peut_descendre(a: Auto) -> bool:
 	if not a.vol.pose: jv.dire("Pose-toi d’abord", "aide"); return false
+	if a.vol.has("ailes"):
+		if absf(a.vol.v) > 3.0: jv.dire("Freine d’abord avec S", "aide"); return false
+		return true
 	if a.position.y - Ville.sol(a.position.x, a.position.z) > 1.2: jv.dire("Pas ici : tu es sur un toit", "aide"); return false
 	return true
 
@@ -200,5 +205,6 @@ func _prendre_toit() -> void:
 	_peupler(); var a: Auto = A.get("samu"); if a: jv.noir(func(): jv.monter(a))
 func reperes() -> Array:
 	var L := []; for k in ["samu", "golf", "aero"]: if la(k): L.append([ou(k)[0], "h", Color("7fd0ff"), "Hélicoptère, " + OU[k][0], "h_" + k])
+	var pe := Aeroport.monde(692, 0, -365); L.append([pe, "✈", Color("7fd0ff"), "Petits avions à prendre", "h_petits"]); var ta := Aeroport.monde(19, 0, -393); L.append([ta, "✈", Color("7fd0ff"), "Avions de ligne à prendre", "h_ligne"])
 	if E().mien != null: L.append([Vector3(E().mien.p[0], 0, E().mien.p[2]), "h", Color("e0b040"), "Ton hélicoptère", "h_mien"])
 	return L

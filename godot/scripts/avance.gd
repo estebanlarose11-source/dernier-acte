@@ -12,7 +12,7 @@ static func scenes() -> Array:
 static func lire(dire: Callable, image: Callable) -> void:
 	if fait: return
 	var L := scenes(); var F := L.map(func(m): return "res://assets/persos/%s.glb" % m); for f in F: ResourceLoader.load_threaded_request(f)
-	var A := Auto.CAT.keys(); var t := Time.get_ticks_msec(); var n := float(A.size() + F.size())
+	var A := Auto.CAT.keys().filter(func(k): return not Engins.est(k)); var t := Time.get_ticks_msec(); var n := float(A.size() + F.size())
 	for i in A.size():
 		Auto.modeles(A[i]); if Time.get_ticks_msec() - t > 60: dire.call(i / n); await image.call(); t = Time.get_ticks_msec()
 	for i in F.size():
@@ -25,7 +25,7 @@ static func lire(dire: Callable, image: Callable) -> void:
 static func montrer(v: Node3D, cam: Camera3D, image: Callable) -> void:
 	if montre or DisplayServer.get_name() == "headless" or cam == null: return
 	montre = true; var n := Node3D.new(); v.add_child(n); n.global_transform = cam.global_transform; var i := 0
-	for m in Auto.CAT: var a := Auto.new(m); a.collision_layer = 0; a.collision_mask = 0; n.add_child(a); a.position = Vector3(-26 + (i % 9) * 6.5, -4.0 + (i / 9) * 3.0, -34); i += 1
+	for m in Auto.CAT.keys().filter(func(k): return not Engins.est(k)): var a := Auto.new(m); a.collision_layer = 0; a.collision_mask = 0; n.add_child(a); a.position = Vector3(-26 + (i % 9) * 6.5, -4.0 + (i / 9) * 3.0, -34); i += 1
 	i = 0
 	for m in scenes(): var p := Perso.new(m); p.equiper(null); n.add_child(p); p.position = Vector3(-9 + (i % 18) * 1.05, -2.6 + (i / 18) * 2.0, -12); i += 1
 	for k in 3: await image.call()

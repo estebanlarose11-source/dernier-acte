@@ -9,6 +9,9 @@ const CAT := {
 	"r34": ["Nissan Skyline GT-R", 150000, 268, 4.7, 1.10, 3, 0.4, 1], "gtr": ["Nissan GT-R", 118000, 315, 2.9, 1.14, 3, 0.6, 1], "720s": ["McLaren 720S", 270000, 341, 2.9, 1.18, 4, 0.25, 1], "aventador": ["Lamborghini Aventador SV", 430000, 350, 2.8, 1.16, 4, 0.22, 1], "one": ["Koenigsegg One:1", 2800000, 440, 2.6, 1.25, 4, 0.05, 1],
 	"police": ["Voiture de police", 30000, 238, 6.2, 1.02, 9, 0, 0], "taxi": ["Taxi", 9000, 190, 9.5, 0.86, 1, 0, 0], "ambulance": ["Ambulance", 22000, 165, 11.0, 0.78, 2, 0, 0], "pompier": ["Camion de pompiers", 38000, 128, 19.0, 0.72, 2, 0, 0], "voiturette": ["Voiturette de golf", 4800, 38, 14.0, 0.92, 0, 0, 0], "fourgon": ["Fourgon blindé", 60000, 120, 22.0, 0.70, 9, 0, 0], "helico": ["Hélicoptère EC135", 1900000, 254, 6.0, 1.0, 3, 0, 1],
 	"scooter": ["Vespa ancienne", 1900, 92, 17.0, 0.82, 0, 4, 0], "cafe": ["Café Racer 750", 7200, 176, 5.6, 0.94, 0, 1.6, 0], "cross": ["KTM 450 Enduro", 8900, 148, 5.0, 0.96, 0, 1.6, 0], "naked": ["Yamaha MT-09", 9800, 220, 3.4, 1.02, 1, 1.8, 0],
+	"bagagiste": ["Tracteur à bagages", 9000, 42, 13.0, 0.86, 1, 0, 0], "repousseur": ["Repousseur d’avion", 46000, 34, 16.0, 0.74, 1, 0, 0], "traiteur": ["Camion traiteur", 27000, 96, 20.0, 0.70, 1, 0, 0], "citerne": ["Camion-citerne", 68000, 92, 26.0, 0.62, 1, 0, 0], "bus": ["Autobus", 52000, 104, 21.0, 0.68, 1, 0, 0],
+	"escalier": ["Passerelle mobile", 18000, 34, 15.0, 0.72, 1, 0, 0], "navette": ["Navette du terminal", 5200, 36, 12.0, 0.90, 0, 0, 0], "tracteur": ["Tracteur agricole", 14000, 48, 17.0, 0.80, 0, 0, 0], "chariot": ["Chariot élévateur", 11000, 27, 9.0, 0.88, 0, 0, 0],
+	"petit": ["Petit avion de tourisme", 160000, 230, 9.0, 1.0, 1, 0, 1], "coucou": ["Avion de brousse", 90000, 205, 9.0, 1.0, 1, 0, 0], "turbo": ["Avion à hélices", 2400000, 480, 12.0, 1.0, 2, 0, 1], "jet": ["Jet privé", 7500000, 870, 9.0, 1.0, 2, 0, 1], "avion": ["Avion de ligne", 38000000, 840, 14.0, 1.0, 2, 0, 1], "cargo": ["Avion-cargo", 52000000, 780, 17.0, 1.0, 2, 0, 1],
 	"custom": ["Harley Knucklehead", 24000, 165, 7.2, 0.84, 1, 0.7, 1], "sport": ["Ducati Panigale V4", 29000, 305, 2.9, 1.10, 2, 0.5, 1]}
 ## les motos : où l'on s'assoit, où sont les mains (à gauche ; l'écart de la droite) et les pieds, et combien le buste penche
 const POSTE := {"scooter": {"selle": Vector3(0, 0.80, -0.26), "guidon": Vector3(0.27, 0.93, 0.21), "pied": Vector3(0.12, 0.33, 0.12), "dos": 0.04}, "cafe": {"selle": Vector3(0, 0.84, -0.34), "guidon": Vector3(0.33, 1.12, 0.31), "pied": Vector3(0.21, 0.36, -0.16), "dos": 0.30},
@@ -76,6 +79,7 @@ static func puissance(m: String) -> float: return clampf((CAT[m][2] - 110.0) / 2
 static func modeles(m: String) -> Dictionary:
 	if MOD.has(m): return MOD[m]
 	if m == "helico": MOD[m] = Heli.fiche(); return MOD[m]
+	if Engins.est(m): MOD[m] = Engins.fiche(m); return MOD[m]
 	var s: Node3D = load("res://assets/ville/autos/%s.glb" % m).instantiate(); var J := infos(m); var o := {"t": Vector3(J.taille[0], J.taille[1], J.taille[2]), "c": J.centres.map(func(q): return Vector3(q[0], q[1], q[2])), "r": J.rayon}; var b := Color(J.peinture[0], J.peinture[1], J.peinture[2])
 	for n: MeshInstance3D in s.find_children("*", "MeshInstance3D", true, false):
 		var me := n.mesh
@@ -91,7 +95,7 @@ static func modeles(m: String) -> Dictionary:
 	MOD[m] = o; return o
 static var _inf := {}
 static func infos(m: String) -> Dictionary:
-	if m == "helico": return {"peinture": [0.93, 0.94, 0.95], "jantes": ""}
+	if m == "helico" or Engins.est(m): return {"peinture": [0.93, 0.94, 0.95], "jantes": ""}
 	if _inf.is_empty(): _inf = JSON.parse_string(FileAccess.get_file_as_string("res://data/ville_autos.json"))
 	return _inf[m]
 static func au_hasard(riche: bool, g: RandomNumberGenerator) -> String:
@@ -108,12 +112,14 @@ static func _L() -> String: return "ABCDEFGHJKLMNPQRSTVWXYZ"[randi() % 23]
 func rapport() -> String:   # la vitesse engagée, affichée au compteur
 	var v := vit.dot(Vector2(sin(cap), cos(cap))); return "R" if v < -0.4 else ("N" if v < 0.4 else "D%d" % clampi(1 + int(vit.length() / vmax(modele) * 6.0), 1, 6))
 func _init(m: String, c = null) -> void:
-	modele = m; collision_layer = 16; collision_mask = 17; motion_mode = MOTION_MODE_FLOATING; var M := modeles(m); repeinte = c != null and not m in LIVREE; coul = c if repeinte else Color(infos(m).peinture[0], infos(m).peinture[1], infos(m).peinture[2])
-	var s := CollisionShape3D.new(); var b := BoxShape3D.new(); b.size = Vector3(M.t.x * 0.9, minf(M.t.y, 1.6) - 0.35, M.t.z * 0.97) if m != "helico" else Vector3(2.4, 3.4, 7.4); s.shape = b; s.position.y = 0.35 + b.size.y / 2 if m != "helico" else 1.72; add_child(s); kroue = M.get("k", 1.0)
+	modele = m; collision_layer = 16; collision_mask = 17; motion_mode = MOTION_MODE_FLOATING; var M := modeles(m); repeinte = c != null and not m in LIVREE and not Engins.est(m); coul = c if repeinte else Color(infos(m).peinture[0], infos(m).peinture[1], infos(m).peinture[2])
+	var s := CollisionShape3D.new(); var b := BoxShape3D.new(); b.size = Vector3(M.t.x * 0.9, minf(M.t.y, 1.6) - 0.35, M.t.z * 0.97) if m != "helico" else Vector3(2.4, 3.4, 7.4); s.shape = b; s.position.y = 0.35 + b.size.y / 2 if m != "helico" else 1.72; if Avion.E.has(m): b.size = Avion.E[m].f; s.position.y = Avion.E[m].y + b.size.y / 2
+	add_child(s); kroue = M.get("k", 1.0)
 	caisse = MeshInstance3D.new(); caisse.mesh = M.caisse; add_child(caisse); caisse.visibility_range_end = 420.0
-	for i in 4: if M.has("r%d" % i): var r := MeshInstance3D.new(); r.mesh = M["r%d" % i]; r.position = M.c[i]; r.scale = Vector3.ONE * M.get("k", 1.0); r.visibility_range_end = 140.0; (caisse if POSTE.has(m) else self).add_child(r); roues.append(r)
+	for i in M.c.size() if Engins.est(m) else 4: if M.has("r%d" % i): var r := MeshInstance3D.new(); r.mesh = M["r%d" % i]; r.position = M.c[i]; r.scale = Vector3.ONE * M.get("k", 1.0); r.visibility_range_end = 140.0; (caisse if POSTE.has(m) else self).add_child(r); roues.append(r)
 	for k in ["porte_g", "porte_d", "butin"]: if M.has(k): var r := MeshInstance3D.new(); r.name = k; r.mesh = M[k]; r.position = M[k + "_p"]; r.visibility_range_end = 200.0; r.visible = k != "butin"; caisse.add_child(r); _ouvrants[k] = r
 	repeindre(coul, repeinte); if m == "helico": Heli.batir(self)
+	if Avion.E.has(m): caisse.visibility_range_end = 2600.0; Avion.batir(self)
 	if m in SECOURS: for x in [-0.32, 0.32] if m != "pompier" else [-0.75, 0.75]: var l := OmniLight3D.new(); l.light_color = Color(0.12, 0.3, 1.0); l.omni_range = 16; l.light_energy = 0; l.position = Vector3(x, M.t.y - 0.1, {"ambulance": 0.9, "pompier": 3.1}.get(m, 0.0)); add_child(l); _gy.append(l); var h := Signaux.halo(5.0); h.position = l.position; h.visible = false; add_child(h); _ha.append(h)
 ## une voiture du garage, telle qu'on l'a transformée
 static func de(q: Dictionary) -> Auto: var a := Auto.new(q.m, Color(q.c)); a.etat = q.get("etat", 1.0); a.connue = q.get("connue", false); a.prep = int(q.get("prep", 0)); a.tuner(q.get("tun", {}), q.c); a.abimer(q.get("casse")); return a
@@ -193,7 +199,7 @@ func _affaisser() -> void:
 	for i in C.size(): if pneus & 1 << i: _pench += Vector2(-0.012 * signf(C[i].x), 0.012 * signf(C[i].z)); _tire += 0.09 * signf(C[i].x)
 	for i in C.size(): if int(casse.r) & 1 << i: _tire += 0.035 * signf(C[i].x)
 	for i in roues.size(): roues[i].position = C[i] - Vector3(0, 0.05 if pneus & 1 << i else 0.0, 0)
-func kmh() -> float: return vit.length() / vmax(modele) * CAT[modele][2]
+func kmh() -> float: return absf(vol.v) / Avion.E[modele].vm * CAT[modele][2] if vol.has("ailes") else vit.length() / vmax(modele) * CAT[modele][2]
 func poser(p: Vector3, c: float) -> void: position = p; y = p.y; cap = c; rotation = Vector3(0, c, 0); vit = Vector2.ZERO
 func eclairer(o: bool) -> void:
 	if o == phares: return
@@ -209,7 +215,7 @@ func conduire(dt: float) -> void:
 	if vol: Heli.voler(self, dt); return
 	var f := Vector2(sin(cap), cos(cap)); var r := Vector2(f.y, -f.x); var vf := vit.dot(f); var vl := vit.dot(r); var C: Array = CAT[modele]; var vm := vmax(modele) * (0.70 + 0.30 * etat) * (1.0 + 0.06 * prep) * kv * (1.0 - 0.17 * creves()); var ac := accel(modele) * (0.65 + 0.35 * etat) * (1.0 + 0.08 * prep) * ka
 	pousse = pousse and nmax > 0.0 and nos > 0.0 and gaz > 0.0; nos = maxf(0.0, nos - dt / (1.6 + 1.1 * nmax)) if pousse else minf(1.0, nos + dt / 28.0); if pousse: vm *= 1.10 + 0.04 * nmax; ac *= 1.35 + 0.20 * nmax
-	var mou := 1.0; if not Dehors.dedans(position.x, position.z): var q := Dehors.route(position.x, position.z, 6.0); mou = 1.0 if q or Aeroport.dans(position.x, position.z) else (0.72 if modele in ["duster", "classeg", "evoque"] or haut > 0 else (0.86 if modele in ["cross", "voiturette"] else 0.5))
+	var mou := 1.0; if not Dehors.dedans(position.x, position.z): var q := Dehors.route(position.x, position.z, 6.0); mou = 1.0 if q or Aeroport.dans(position.x, position.z) else (0.95 if modele == "tracteur" else 0.72 if modele in ["duster", "classeg", "evoque"] or haut > 0 else (0.86 if modele in ["cross", "voiturette"] else 0.5))
 	essence = maxf(0, essence - vit.length() * dt / 45000.0 * (1.0 + gaz)); if etat <= 0.02 or essence <= 0 or etat < 0.16 and sin(roule * 0.7) + sin(roule * 0.31) > 1.1: gaz = 0   # à bout, il tousse
 	var a := gaz * ac * (1.0 - pow(clampf(vf / vm, 0, 1), 1.7)) * (0.55 + 0.45 * mou)
 	if frein > 0: a = -frein * 13.0 * kf if vf > 0.6 else (-frein * ac * 0.55 if vf > -7.0 else 0.0)

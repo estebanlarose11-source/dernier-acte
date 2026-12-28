@@ -24,7 +24,7 @@ static func liste(i: int) -> Array:
 		"Aller à": return ENDROITS.map(func(q): return [q[1], "aller:" + q[0]])
 		"Voitures": return [["Toutes les voitures à moi", "autos"], ["Réparer ma voiture", "reparer"], ["Faire venir un hélicoptère", "auto:helico"]] + modeles().map(func(k): return ["Faire venir : " + Auto.CAT[k][0], "auto:" + k])
 	return PAGES[i][1]
-static func modeles() -> Array: var K := Auto.CAT.keys().filter(func(k): return Auto.CAT[k][5] < 9 and not k in SANS); K.sort_custom(func(a, b): return Auto.CAT[a][1] > Auto.CAT[b][1]); return K
+static func modeles() -> Array: var K := Auto.CAT.keys().filter(func(k): return Auto.CAT[k][5] < 9 and not k in SANS and not Engins.est(k)); K.sort_custom(func(a, b): return Auto.CAT[a][1] > Auto.CAT[b][1]); return K
 static func pouvoir(k: String) -> bool: return {"invincible": invincible, "paix": paix, "balles": balles, "vite": vite}[k]
 static func basculer(k: String) -> void:
 	match k:
