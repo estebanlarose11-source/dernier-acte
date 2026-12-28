@@ -172,7 +172,8 @@ func _hopital() -> void:
 	_plaque(Vector3(-7.0, 2.45, 2.08), "SALLE DE SOINS", 0.0, Color(0.70, 0.05, 0.05)); _plaque(Vector3(9.0, 2.45, 2.08), "PERSONNEL", 0.0, Color(0.10, 0.42, 0.40)); cloison(Vector2(5.4, 2), Vector2(5.4, -10), 0, H, mu)
 	b(Vector3(-7.0, 0.012, 0.0), Vector3(0.12, 0.012, 4.0), _uni(Color(0.75, 0.05, 0.05))); b(Vector3(-4.0, 0.012, -2.0), Vector3(17.0, 0.012, 0.12), _uni(Color(0.75, 0.05, 0.05)))
 	i = 0; for x in [-11.2, -8.2, -5.2, -2.2, 0.8]: _lit(Vector3(x, 0, -8.7), 0.0, ["Male_Adult_05", "", "Female_Adult_04", "", "Business_Male_02"][i]); i += 1
-	_dit(Vector3(-5.2, 2.5, -9.95), "1          2          3          4          5", 0.30, Color(0.08, 0.40, 0.38)); pts.lit = Vector3(-8.2, 0, -8.7); pts.docteur = Vector3(-7.4, 0, -5.0)
+	for k in 5: _dit(Vector3(-11.2 + k * 3.0, 2.3, -9.95), str(k + 1), 0.34, Color(0.08, 0.40, 0.38))
+	pts.lit = Vector3(-8.2, 0, -8.7); pts.docteur = Vector3(-7.4, 0, -5.0)
 	_gens("Medical_Male_05", Vector3(-8.4, 0, -4.9), PI / 2, "idle_neutral_03", "docteur"); _gens("Medical_Female_03", Vector3(-3.9, 0, -8.4), -PI / 2, "work_mid", "vue"); _gens("Medical_Female_02", Vector3(2.0, 0, -4.0), PI, "idle_neutral_01", "ronde", [Vector3(3.6, 0, -4.4), Vector3(-10.8, 0, -4.2), Vector3(-7.0, 0, -0.6)])
 	b(Vector3(-12.6, 0.9, -1.6), Vector3(0.6, 1.8, 2.6), _uni(Color(0.88, 0.90, 0.91), 0.35), true); for y in 4: b(Vector3(-12.28, 0.4 + y * 0.38, -1.6), Vector3(0.02, 0.02, 2.4), ve); b(Vector3(3.6, 0.45, -0.8), Vector3(1.6, 0.9, 0.6), _uni(Color(0.88, 0.90, 0.91), 0.35), true); b(Vector3(3.6, 0.92, -0.8), Vector3(1.7, 0.04, 0.7), _uni(Color(0.70, 0.73, 0.75), 0.25, 0.8)); for x in 5: cyl(Vector3(3.0 + x * 0.28, 1.02, -0.8), 0.04, 0.16, _uni([Color(0.5, 0.2, 0.05), Color(0.9, 0.9, 0.9), Color(0.1, 0.4, 0.6)][x % 3], 0.2))
 	# le couloir du personnel et la réserve de médicaments
