@@ -115,11 +115,9 @@ func _personne(mod: String, p: Vector3, r: float, an: String, role := "", mv := 
 	var d := {"n": q, "p": p, "r": r, "an": an, "mv": mv, "role": role, "ph": g.randf() * 6.0}; gens.append(d); return d
 func _client() -> String: return CLIENTS[(gens.size() * 5 + g.randi() % 4) % CLIENTS.size()]
 ## une chaise du jeu, tournée vers r, et la place qui va avec
+var sorte := "tolix"
 func _chaise(p: Vector3, r: float, c: Material = null) -> void:
-	if c:   # chaise simple : assise, dossier, quatre pieds
-		var B := Basis(Vector3.UP, r); var f := mat("", Color(0.13, 0.13, 0.14), 1, 0.4, 0.7); b(p + Vector3(0, 0.45, 0), Vector3(0.42, 0.04, 0.42), c, false, r); b(p + B * Vector3(0, 0.74, -0.2), Vector3(0.40, 0.30, 0.03), c, false, r)
-		for x in [-0.18, 0.18]: for z in [-0.18, 0.18]: cyl(p + B * Vector3(x, 0.22, z), 0.012, 0.45, f)
-		for x in [-0.18, 0.18]: cyl(p + B * Vector3(x, 0.66, -0.2), 0.012, 0.44, f)
+	if c: pose("m:" + sorte, p, r, 1.0, false)   # la chaise de l’endroit : tôle rouge au kebab, bistrot au café
 	else: pose("dining_chair_02", p, r, 1.0, false)
 	places.append({"p": p, "r": r, "pris": false})
 ## assoit des clients sur une partie des chaises
@@ -147,24 +145,24 @@ func _ecrit(p: Vector3, x: String, h: float, c: Color, al: int, r := 0.0) -> voi
 func _bouteilles(c: Vector3, l: float, n: int) -> void:
 	for i in n: var h := g.randf_range(0.22, 0.30); cyl(c + Vector3(-l / 2 + l * (i + 0.5) / n, h / 2, 0), 0.036, h, mat("", [Color(0.42, 0.18, 0.05), Color(0.10, 0.30, 0.16), Color(0.80, 0.78, 0.70), Color(0.18, 0.22, 0.45), Color(0.55, 0.10, 0.08)][g.randi() % 5], 1, 0.08), Basis.IDENTITY, 0.014)
 func _frigo(p: Vector3, r := 0.0) -> void:   # la vitrine à boissons
-	var B := Basis(Vector3.UP, r); var n := mat("", Color(0.10, 0.10, 0.11), 1, 0.4); b(p + Vector3(0, 1.0, 0), Vector3(0.95, 2.0, 0.62), n, true, r); b(p + B * Vector3(0, 1.02, 0.30), Vector3(0.83, 1.62, 0.04), lum(Color(0.80, 0.92, 1.0), 0.7), false, r)
-	for y in 5:
-		b(p + B * Vector3(0, 0.30 + y * 0.32, 0.36), Vector3(0.83, 0.015, 0.12), mat("", Color(0.75, 0.75, 0.78), 1, 0.3, 0.8), false, r)
-		for x in 9: cyl(p + B * Vector3(-0.36 + x * 0.09, 0.385 + y * 0.32, 0.37), 0.030, 0.15, mat("", [Color(0.70, 0.06, 0.06), Color(0.06, 0.20, 0.55), Color(0.90, 0.48, 0.05), Color(0.10, 0.45, 0.18), Color(0.75, 0.76, 0.78)][(y + x / 3) % 5], 1, 0.25, 0.5))
+	var B := Basis(Vector3.UP, r); pose("m:frigo_boisson", p, r); b(p + B * Vector3(0, 1.86, 0.20), Vector3(0.6, 0.03, 0.04), lum(Color(0.80, 0.92, 1.0), 2.0), false, r); lampe(p + B * Vector3(0, 1.4, 0.8), Color(0.80, 0.92, 1.0), 0.5, 1.8)
+	for y in 4: for x in 7: cyl(p + B * Vector3(-0.27 + x * 0.09, 0.50 + y * 0.335, 0.10), 0.030, 0.15, mat("", [Color(0.70, 0.06, 0.06), Color(0.06, 0.20, 0.55), Color(0.90, 0.48, 0.05), Color(0.10, 0.45, 0.18), Color(0.75, 0.76, 0.78)][(y + x / 3) % 5], 1, 0.25, 0.5))
+var plat0 := "burger"
 func _assiette(p: Vector3, quoi := 0) -> void:
 	cyl(p + Vector3(0, 0.012, 0), 0.07, 0.02, mat("", Color(0.93, 0.92, 0.89), 1, 0.2), Basis.IDENTITY, 0.125)
 	match quoi:
-		0: cyl(p + Vector3(0, 0.055, 0), 0.055, 0.07, mat("", Color(0.72, 0.42, 0.16), 1, 0.7), Basis.IDENTITY, 0.045); cyl(p + Vector3(0, 0.045, 0), 0.062, 0.018, mat("", Color(0.20, 0.45, 0.12), 1, 0.8))
+		0: pose("m:" + plat0, p + Vector3(0, 0.022, 0), g.randf() * TAU, 1.0, false); pose("m:frites", p + Vector3(0.17, 0.0, 0.02), g.randf_range(-0.5, 0.5), 1.0, false)
 		1: b(p + Vector3(-0.02, 0.035, 0), Vector3(0.11, 0.03, 0.07), mat("", Color(0.32, 0.14, 0.08), 1, 0.6)); for i in 6: b(p + Vector3(0.05 + (i % 2) * 0.012, 0.03 + i * 0.004, -0.04 + i * 0.015), Vector3(0.06, 0.012, 0.012), mat("", Color(0.90, 0.68, 0.22), 1, 0.7), false, i * 0.6)
 func _verre(p: Vector3, c: Color) -> void: cyl(p + Vector3(0, 0.06, 0), 0.027, 0.12, mat("", c, 1, 0.08), Basis.IDENTITY, 0.034)
 
 # ───── le kebab
 func _kebab() -> void:
 	_murs(mat("damier", Color(0.85, 0.83, 0.80), 0.6, 0.35), mat("metro", _ton(Color(0.94, 0.93, 0.90)), 0.8, 0.25)); var inox := mat("metal", Color(0.78, 0.79, 0.81), 0.6, 0.28, 0.9); var rouge := mat("", _ton(Color(0.62, 0.08, 0.06)), 1, 0.4); var z := -L / 2 + 2.3
-	_comptoir(z, -W / 2 + 1.2, W / 2, rouge, inox); b(Vector3(0, 1.15, z), Vector3(W, 0.0, 0.0), inox); pts.comptoir = Vector3(0.6, 0, z + 0.95); _tiroir(Vector3(1.6, 1.07, z))
+	_comptoir(z, -W / 2 + 1.2, W / 2, mat("carrelage", _ton(Color(0.74, 0.12, 0.09)), 1.6, 0.25), inox); b(Vector3(0, 1.15, z), Vector3(W, 0.0, 0.0), inox); pts.comptoir = Vector3(0.6, 0, z + 0.95); _tiroir(Vector3(1.6, 1.07, z))
 	# la vitrine à crudités, sur le comptoir
 	b(Vector3(-0.9, 1.10, z), Vector3(2.0, 0.08, 0.6), inox); for i in 6: b(Vector3(-1.72 + i * 0.33, 1.15, z), Vector3(0.29, 0.05, 0.46), mat("", [Color(0.24, 0.48, 0.14), Color(0.74, 0.12, 0.08), Color(0.92, 0.90, 0.84), Color(0.52, 0.16, 0.34), Color(0.90, 0.52, 0.10), Color(0.86, 0.80, 0.42)][i], 1, 0.8))
 	b(Vector3(-0.9, 1.38, z + 0.30), Vector3(2.0, 0.5, 0.012), _verre_mat()); b(Vector3(-0.9, 1.63, z + 0.05), Vector3(2.0, 0.012, 0.5), _verre_mat())
+	plat0 = "sandwich"
 	# deux broches qui tournent devant le gril
 	for i in 2:
 		var p := Vector3(-2.0 + i * 0.95, 1.0, -L / 2 + 0.55); b(p + Vector3(0, -0.52, 0), Vector3(0.9, 0.96, 0.7), inox, true); b(p + Vector3(0, 0.45, -0.32), Vector3(0.62, 0.95, 0.10), inox); for y in 4: b(p + Vector3(0, 0.14 + y * 0.21, -0.25), Vector3(0.48, 0.13, 0.03), lum(Color(1.0, 0.30, 0.06), 3.4))
@@ -174,7 +172,8 @@ func _kebab() -> void:
 	b(Vector3(1.4, 0.46, -L / 2 + 0.4), Vector3(2.6, 0.92, 0.7), inox, true); for i in 2: b(Vector3(0.7 + i * 0.6, 0.95, -L / 2 + 0.4), Vector3(0.45, 0.06, 0.5), mat("", Color(0.65, 0.45, 0.10), 1, 0.1)); 
 	_panneau(Vector3(-1.7, 2.45, -L / 2 + 0.05), 1.9, 1.0, "NOS SANDWICHS", [["Kebab complet", "8 €"], ["Galette poulet", "9 €"], ["Assiette mixte", "14 €"], ["Falafel", "7 €"]], Color("7a1410")); _panneau(Vector3(0.5, 2.45, -L / 2 + 0.05), 1.9, 1.0, "ET AVEC ÇA ?", [["Barquette de frites", "4 €"], ["Ayran", "2 €"], ["Soda", "2 €"], ["Baklava", "3 €"]], Color("7a1410")); _panneau(Vector3(2.7, 2.45, -L / 2 + 0.05), 1.9, 1.0, "ISTANBUL GRILL", [["Salade, tomate, oignon", ""], ["Sauce au choix", ""], ["Ouvert jusqu’à 2 h", ""]], Color("1c4a2a"))
 	_frigo(Vector3(W / 2 - 0.42, 0, z + 1.35), -PI / 2); var ro := mat("", Color(0.70, 0.10, 0.08), 1, 0.45)
-	for q in [[-W / 2 + 1.0, 0.8], [-W / 2 + 1.0, 2.9], [W / 2 - 1.05, 1.5], [W / 2 - 1.05, 3.5]]: _table(Vector3(q[0], 0, q[1]), 0.8, 0.7, mat("", Color(0.86, 0.84, 0.80), 1, 0.3), ro)
+	for q in [[-W / 2 + 1.0, 0.8], [-W / 2 + 1.0, 2.9], [W / 2 - 1.05, 1.5], [W / 2 - 1.05, 3.5], [-0.9, 3.4]]: _table(Vector3(q[0], 0, q[1]), 0.8, 0.7, mat("bois", Color(0.95, 0.76, 0.55), 1.0, 0.4), ro)
+	pose("metal_trash_can", Vector3(-W / 2 + 0.45, 0, -0.6), 0.3); pose("potted_plant_04", Vector3(W / 2 - 0.5, 0, L / 2 - 0.7), 0.4)
 	_dalles(-L / 2 + 1.8, 4, Color(1.0, 0.95, 0.88), 1.5); b(Vector3(-W / 2 + 0.02, 1.9, 2.0), Vector3(0.03, 1.1, 1.8), mat("tableaux", Color.WHITE, 0.55)); _neon(Vector3(-W / 2 + 0.06, 2.55, -1.0), PI / 2, "DÖNER", 0.42, Color(1.0, 0.25, 0.15))
 	_personne("Male_Adult_11", Vector3(-1.4, 0, -L / 2 + 1.25), 0.1, "table", "cuisine"); _personne("Male_Adult_08", Vector3(0.9, 0, -L / 2 + 1.45), 0.0, "", "caisse"); _clientele(4)
 func _verre_mat() -> StandardMaterial3D:
@@ -188,7 +187,7 @@ func _table(p: Vector3, w: float, d: float, plat: Material, chaise: Material, n 
 # ───── le burger : banquettes rouges, bornes, comptoir jaune
 func _burger() -> void:
 	_murs(mat("carrelage", Color(0.80, 0.78, 0.74), 0.7, 0.3), mat("platre", _ton(Color(0.90, 0.86, 0.78)), 0.4), mat("carrelage", _ton(Color(0.66, 0.12, 0.10)), 1.2, 0.3)); var inox := mat("metal", Color(0.78, 0.79, 0.81), 0.6, 0.28, 0.9); var z := -L / 2 + 2.6; var skai := mat("cuir", _ton(Color(0.72, 0.10, 0.09)), 1.0, 0.4)
-	_comptoir(z, -W / 2 + 1.6, W / 2 - 1.6, mat("", Color(0.90, 0.62, 0.10), 1, 0.4), mat("", Color(0.92, 0.91, 0.88), 1, 0.2)); pts.comptoir = Vector3(0, 0, z + 0.95); _tiroir(Vector3(-0.7, 1.07, z)); b(Vector3(1.1, 1.13, z), Vector3(0.40, 0.06, 0.30), mat("", Color(0.50, 0.12, 0.08), 1, 0.6))
+	_comptoir(z, -W / 2 + 1.6, W / 2 - 1.6, mat("lambris", Color(1.0, 0.80, 0.52), 0.9, 0.5), mat("", Color(0.92, 0.91, 0.88), 1, 0.2)); pts.comptoir = Vector3(0, 0, z + 0.95); _tiroir(Vector3(-0.7, 1.07, z)); b(Vector3(1.1, 1.13, z), Vector3(0.40, 0.06, 0.30), mat("", Color(0.50, 0.12, 0.08), 1, 0.6))
 	# la cuisine derrière : passe-plat, sacs, lampes chaudes
 	b(Vector3(0, 0.46, -L / 2 + 0.45), Vector3(W - 3.0, 0.92, 0.8), inox, true); b(Vector3(0, 1.50, -L / 2 + 0.35), Vector3(W - 3.4, 0.05, 0.5), inox); for i in 7: b(Vector3(-3.0 + i * 1.0, 1.62, -L / 2 + 0.35), Vector3(0.20, 0.18, 0.15), mat("", [Color(0.86, 0.80, 0.66), Color(0.74, 0.12, 0.09)][i % 2], 1, 0.8)); b(Vector3(-3.0 + i * 1.0, 0.99, -L / 2 + 0.4), Vector3(0.28, 0.12, 0.28), mat("", Color(0.88, 0.66, 0.24), 1, 0.7) if i % 2 else inox)
 	for i in 3: _panneau(Vector3(-2.7 + i * 2.7, 2.42, z - 0.05), 2.4, 1.0, ["LES MENUS", "LES BURGERS", "LE RESTE"][i], [[["Menu Royal", "11 €"], ["Menu Enfant", "6 €"], ["Menu Poulet", "10 €"], ["Menu Géant", "15 €"]], [["Double fromage", "7 €"], ["Le Bacon", "8 €"], ["Le Végé", "7 €"], ["Le Piment", "8 €"]], [["Frites", "4 €"], ["Nuggets", "6 €"], ["Milkshake", "5 €"], ["Café", "2 €"]]][i], Color(0.10, 0.10, 0.11))
@@ -198,7 +197,7 @@ func _burger() -> void:
 		for i in 3:
 			var zz := 0.3 + i * 1.95; var x: float = s * (W / 2 - 0.85); b(Vector3(x, 0.74, zz), Vector3(1.3, 0.05, 0.62), mat("bois", Color(0.80, 0.66, 0.46), 0.8, 0.4)); cyl(Vector3(x, 0.36, zz), 0.045, 0.72, inox); mur(Vector3(x, 0.6, zz), Vector3(1.2, 1.2, 0.5))
 			for q in [-1.0, 1.0]:
-				b(Vector3(x, 0.23, zz + q * 0.68), Vector3(1.4, 0.46, 0.44), skai); b(Vector3(x, 0.74, zz + q * 0.90), Vector3(1.4, 0.72, 0.10), skai, true); b(Vector3(x, 1.12, zz + q * 0.90), Vector3(1.42, 0.05, 0.13), mat("", Color(0.92, 0.90, 0.86), 1, 0.4)); places.append({"p": Vector3(x + 0.30 * -s, 0, zz + q * 0.62), "r": 0.0 if q < 0 else PI, "pris": false}); _assiette(Vector3(x - 0.30 * s, 0.77, zz + q * 0.16), 1 if q > 0 else 0); _verre(Vector3(x - 0.08 * s, 0.77, zz + q * 0.18), Color(0.78, 0.10, 0.08))
+				var ba := pose("m:banquette", Vector3(x, 0, zz + q * 0.70), 0.0 if q < 0 else PI, 1.0, false); ba.scale = Vector3(1.17, 1.0, 0.70); Materiel.teindre(ba, _ton(Color(1.0, 0.30, 0.26))); mur(Vector3(x, 0.55, zz + q * 0.90), Vector3(1.4, 1.1, 0.12)); places.append({"p": Vector3(x + 0.30 * -s, 0, zz + q * 0.62), "r": 0.0 if q < 0 else PI, "pris": false}); _assiette(Vector3(x - 0.30 * s, 0.77, zz + q * 0.16), 1 if q > 0 else 0); _verre(Vector3(x - 0.08 * s, 0.77, zz + q * 0.18), Color(0.78, 0.10, 0.08))
 			_suspension(Vector3(x, 2.05, zz), Color(1.0, 0.82, 0.58), 0.9, Color(0.70, 0.09, 0.07), 3.6)
 	_dalles(-L / 2 + 1.4, 2, Color(1.0, 0.95, 0.86), 1.6); lampe(Vector3(0, 2.7, 2.5), Color(1.0, 0.9, 0.75), 1.6, 7.5); _neon(Vector3(-W / 2 + 0.05, 2.35, 2.2), PI / 2, "ROYAL" if graine == 0 else _nom_neon(), 0.55 if graine == 0 else 0.34, Color(1.0, 0.62, 0.12)); _neon(Vector3(W / 2 - 0.05, 2.35, 2.2), -PI / 2, "BURGER", 0.55, Color(1.0, 0.25, 0.15))
 	_personne("Female_Adult_13", Vector3(-0.6, 0, z - 0.75), 0.0, "", "caisse"); _personne("Male_Adult_17", Vector3(2.2, 0, -L / 2 + 1.25), PI, "table", "cuisine"); _personne(_client(), Vector3(2.55, 0, z + 2.65), PI, "ecoute"); _clientele(5)
@@ -211,16 +210,17 @@ func _cafe() -> void:
 	for y in 3: b(Vector3(-W / 2 + 0.16, 1.35 + y * 0.42, zc), Vector3(0.28, 0.03, l - 0.6), mat("bois", Color(0.40, 0.26, 0.17), 0.8)); var L0 := 16; for i in L0: var h := g.randf_range(0.22, 0.30); cyl(Vector3(-W / 2 + 0.17, 1.365 + y * 0.42 + h / 2, zc - l / 2 + 0.5 + i * (l - 1.0) / L0), 0.036, h, mat("", [Color(0.42, 0.18, 0.05), Color(0.10, 0.30, 0.16), Color(0.80, 0.78, 0.70), Color(0.55, 0.10, 0.08)][g.randi() % 4], 1, 0.08), Basis.IDENTITY, 0.014)
 	b(Vector3(-W / 2 + 0.01, 1.8, zc), Vector3(0.02, 1.3, l - 0.6), mat("", Color(0.80, 0.82, 0.84), 1, 0.06, 0.95)); b(Vector3(-W / 2 + 0.3, 0.45, zc), Vector3(0.6, 0.9, l - 0.4), mat("boiserie", Color(0.36, 0.24, 0.17), 0.7), true)
 	# la machine à café
-	var c := Vector3(-W / 2 + 0.36, 0.9, zc + 1.0); b(c + Vector3(0, 0.24, 0), Vector3(0.46, 0.46, 0.85), zinc); b(c + Vector3(0.24, 0.30, 0), Vector3(0.02, 0.18, 0.80), mat("", Color(0.55, 0.06, 0.05), 1, 0.3)); for i in 3: cyl(c + Vector3(0.27, 0.15, -0.26 + i * 0.26), 0.035, 0.05, mat("", Color(0.1, 0.1, 0.1), 1, 0.3)); cyl(c + Vector3(-0.05 + 0.1 * (i % 2), 0.52, -0.25 + i * 0.25), 0.04, 0.07, mat("", Color(0.94, 0.93, 0.90), 1, 0.2))
+	var c := Vector3(-W / 2 + 0.36, 0.9, zc + 1.0); pose("m:cafetiere", c, PI / 2, 1.0, false); for i in 6: cyl(c + Vector3(-0.08 + 0.09 * (i % 2), 0.565, -0.25 + i * 0.1), 0.035, 0.06, mat("", Color(0.94, 0.93, 0.90), 1, 0.2))
 	_tiroir(Vector3(x, 1.13, zc - 1.6)); for i in 3: cyl(Vector3(x - 0.1, 1.27, zc + 0.2 + i * 0.16), 0.022, 0.30, lait); b(Vector3(x - 0.02, 1.37, zc + 0.2 + i * 0.16), Vector3(0.05, 0.14, 0.05), mat("", [Color(0.7, 0.1, 0.08), Color(0.1, 0.3, 0.5), Color(0.8, 0.6, 0.1)][i], 1, 0.3))
 	var cu := mat("cuir", Color(0.45, 0.13, 0.10), 1.0, 0.4)
 	for i in 3: var p := Vector3(x + 0.85, 0, zc - 2.0 + i * 1.1); cyl(p + Vector3(0, 0.74, 0), 0.18, 0.07, cu); cyl(p + Vector3(0, 0.37, 0), 0.025, 0.72, lait); cyl(p + Vector3(0, 0.02, 0), 0.19, 0.03, lait)
 	# les petites tables rondes
-	var chaise := mat("bois", Color(0.52, 0.32, 0.18), 1.2, 0.5)
+	var chaise := mat("bois", Color(0.52, 0.32, 0.18), 1.2, 0.5); sorte = "bistrot"
 	for q in [[1.0, -L / 2 + 1.4], [W / 2 - 1.1, -L / 2 + 2.6], [W / 2 - 1.1, 0.2], [W / 2 - 1.1, 2.7], [-W / 2 + 1.3, 2.9]]:
 		var p := Vector3(q[0], 0, q[1]); cyl(p + Vector3(0, 0.74, 0), 0.34, 0.03, mat("marbre", Color(0.92, 0.90, 0.88), 1.0, 0.2)); cyl(p + Vector3(0, 0.74, 0), 0.352, 0.022, lait); cyl(p + Vector3(0, 0.37, 0), 0.03, 0.72, mat("", Color(0.08, 0.08, 0.08), 1, 0.5, 0.6)); cyl(p + Vector3(0, 0.02, 0), 0.22, 0.03, mat("", Color(0.08, 0.08, 0.08), 1, 0.5, 0.6)); mur(p + Vector3(0, 0.6, 0), Vector3(0.5, 1.2, 0.5))
 		for s in [-1.0, 1.0]: _chaise(p + Vector3(0, 0, s * 0.56), 0.0 if s < 0 else PI, chaise); cyl(p + Vector3(0.05, 0.785, s * 0.15), 0.032, 0.05, mat("", Color(0.94, 0.93, 0.90), 1, 0.2)); cyl(p + Vector3(0.05, 0.765, s * 0.15), 0.06, 0.01, mat("", Color(0.94, 0.93, 0.90), 1, 0.2))
 		_suspension(p + Vector3(0, 2.05, 0), Color(1.0, 0.74, 0.44), 1.3 if soir else 1.1, Color(0.12, 0.28, 0.20), 4.4)
+	pose("m:babyfoot", Vector3(0.9, 0, 2.2), 0.0)
 	for i in 3: _suspension(Vector3(x + 0.1, 2.15, zc - 1.9 + i * 1.9), Color(1.0, 0.76, 0.48), 1.2, Color(0.12, 0.28, 0.20), 4.2)
 	_ardoise(Vector3(1.6, 1.9, -L / 2 + 0.04), ["PLAT DU JOUR", "Blanquette   12 €", "Croque       8 €", "Expresso     2 €"]); b(Vector3(W / 2 - 0.02, 1.95, -0.9), Vector3(0.03, 0.9, 1.3), mat("tableaux", Color.WHITE, 0.8)); if soir: _neon(Vector3(W / 2 - 0.05, 2.45, 2.0), -PI / 2, "LE COMPTOIR", 0.34, Color(1.0, 0.55, 0.15))
 	_bureau(Vector3(3.3, 0, -L / 2 + 0.05))
@@ -254,9 +254,8 @@ func _coiffeur() -> void:
 		var z := -2.6 + i * 2.2; b(Vector3(-W / 2 + 0.03, 1.62, z), Vector3(0.05, 1.30, 1.10), noir); _glace(-W / 2 + 0.075, 1.62, z, Vector2(1.0, 1.20)); for s in [-1.0, 1.0]: b(Vector3(-W / 2 + 0.09, 1.62, z + s * 0.60), Vector3(0.05, 1.15, 0.05), lum(Color(1.0, 0.92, 0.80), 3.6))
 		lampe(Vector3(-W / 2 + 0.7, 1.9, z), Color(1.0, 0.90, 0.78), 1.5, 3.6)
 		for n in 5: cyl(Vector3(-W / 2 + 0.16 + 0.1 * (n % 2), 0.94, z - 0.35 + n * 0.15), 0.026, 0.17, mat("", [Color(0.10, 0.35, 0.55), Color(0.85, 0.82, 0.75), Color(0.55, 0.12, 0.08), Color(0.12, 0.12, 0.13), Color(0.70, 0.50, 0.15)][n], 1, 0.2))
-		var p := Vector3(-W / 2 + 1.55, 0, z); cyl(p + Vector3(0, 0.03, 0), 0.32, 0.05, chrome); cyl(p + Vector3(0, 0.22, 0), 0.06, 0.36, chrome); b(p + Vector3(0, 0.44, 0), Vector3(0.56, 0.12, 0.54), cu); b(p + Vector3(0.28, 0.80, 0), Vector3(0.12, 0.66, 0.50), cu); b(p + Vector3(0.30, 1.20, 0), Vector3(0.09, 0.16, 0.26), cu); mur(p + Vector3(0, 0.6, 0), Vector3(0.6, 1.2, 0.6))
-		for s in [-1.0, 1.0]: b(p + Vector3(0.0, 0.66, s * 0.30), Vector3(0.44, 0.05, 0.07), cu); cyl(p + Vector3(-0.15, 0.54, s * 0.30), 0.015, 0.22, chrome)
-		b(p + Vector3(-0.42, 0.20, 0), Vector3(0.16, 0.03, 0.36), chrome); pts.fauteuils.append(p); if i < 2: continue
+		var p := Vector3(-W / 2 + 1.55, 0, z); pose("m:siege_barbier", p, -PI / 2, 1.0, false); mur(p + Vector3(0, 0.6, 0), Vector3(0.6, 1.2, 0.6))
+		pts.fauteuils.append(p); if i < 2: continue
 	places.append({"p": pts.fauteuils[1], "r": -PI / 2, "pris": true}); _personne(_client(), pts.fauteuils[0], -PI / 2, "assis_bas"); _personne("Male_Adult_13", pts.fauteuils[0] + Vector3(0.62, 0, 0.12), -PI / 2, "coiffe", "caisse"); _personne("Male_Adult_04", Vector3(0.6, 0, -L / 2 + 1.4), 0.2, "", "")
 	pts.comptoir = Vector3(-W / 2 + 2.45, 0, -0.4); pts.reveil = Vector3(-W / 2 + 2.6, 0, -0.4)
 	# l'attente et l'enseigne qui tourne
@@ -266,26 +265,27 @@ func _coiffeur() -> void:
 
 # ───── la salle de sport
 func _sport() -> void:
-	H = 4.4; _murs(mat("moquette", Color(0.52, 0.52, 0.54), 1.2, 0.95), mat("beton", Color(0.78, 0.77, 0.75), 0.3), null, mat("", Color(0.20, 0.20, 0.21), 1, 0.9)); var acier := mat("", Color(0.72, 0.73, 0.76), 1, 0.25, 1.0); var noir := mat("", Color(0.05, 0.05, 0.055), 1, 0.6); var cu := mat("cuir", Color(0.12, 0.12, 0.13), 1.0, 0.45); var or_ := mat("", Color(0.92, 0.55, 0.05), 1, 0.45)
+	H = 4.4; _murs(mat("caoutchouc", Color(0.95, 0.95, 1.0), 0.6, 0.9), mat("beton", Color(0.78, 0.77, 0.75), 0.3), null, mat("", Color(0.20, 0.20, 0.21), 1, 0.9)); var acier := mat("", Color(0.72, 0.73, 0.76), 1, 0.25, 1.0); var noir := mat("", Color(0.05, 0.05, 0.055), 1, 0.6); var cu := mat("cuir", Color(0.12, 0.12, 0.13), 1.0, 0.45); var or_ := mat("", Color(0.92, 0.55, 0.05), 1, 0.45)
 	b(Vector3(-W / 2 + 0.03, 1.5, -1.0), Vector3(0.04, 2.4, 9.0), noir); _glace(-W / 2 + 0.056, 1.5, -1.0, Vector2(8.96, 2.36)); b(Vector3(-W / 2 + 0.5, 2.95, -1.0), Vector3(0.02, 0.0, 0.0), noir)
 	# les bancs de développé couché
 	pts.bancs = []
 	for i in 3:
-		var p := Vector3(-W / 2 + 2.6, 0, -5.6 + i * 2.7); b(p + Vector3(0.0, 0.42, 0), Vector3(1.25, 0.09, 0.30), cu); for x in [-0.5, 0.5]: b(p + Vector3(x, 0.19, 0), Vector3(0.06, 0.38, 0.30), noir); mur(p + Vector3(0, 0.3, 0), Vector3(1.2, 0.6, 0.35))
-		for s in [-1.0, 1.0]: b(p + Vector3(-0.62, 0.55, s * 0.52), Vector3(0.07, 1.1, 0.07), noir); b(p + Vector3(-0.55, 1.06, s * 0.52), Vector3(0.12, 0.05, 0.07), acier)
+		var p := Vector3(-W / 2 + 2.6, 0, -5.6 + i * 2.7); pose("m:banc_muscu", p + Vector3(-0.08, 0, 0), PI / 2, 1.0, false); mur(p + Vector3(0, 0.3, 0), Vector3(1.2, 0.6, 0.35))
 		var n := Node3D.new(); add_child(n); var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var cy := func(z: float, r: float, h: float): var c := CylinderMesh.new(); c.top_radius = r; c.bottom_radius = r; c.height = h; c.radial_segments = 20; c.rings = 1; st.append_from(c, 0, Transform3D(Basis(Vector3.RIGHT, PI / 2), Vector3(0, 0, z)))
 		cy.call(0.0, 0.014, 2.1); for s in [-1.0, 1.0]: cy.call(s * 0.80, 0.22, 0.05); cy.call(s * 0.86, 0.22, 0.05); cy.call(s * 0.92, 0.16, 0.04)
 		var m := MeshInstance3D.new(); m.mesh = st.commit(); m.material_override = mat("", Color(0.16, 0.16, 0.18), 1, 0.35, 0.7); n.add_child(m); n.position = p + Vector3(-0.55, 1.10, 0); barres.append({"n": n, "p": n.position}); pts.bancs.append(p)
 	# les tapis de course, face au mur du fond
 	pts.tapis = []
 	for i in 4:
-		var p := Vector3(0.8 + i * 1.5, 0, -L / 2 + 2.0); b(p + Vector3(0, 0.10, 0.1), Vector3(0.72, 0.18, 1.7), noir); b(p + Vector3(0, 0.195, 0.1), Vector3(0.52, 0.01, 1.6), mat("moquette", Color(0.10, 0.10, 0.11), 1.2)); for s in [-1.0, 1.0]: b(p + Vector3(s * 0.33, 0.75, -0.62), Vector3(0.06, 1.15, 0.08), acier); b(p + Vector3(s * 0.33, 1.05, -0.35), Vector3(0.05, 0.05, 0.55), noir)
-		b(p + Vector3(0, 1.32, -0.68), Vector3(0.72, 0.34, 0.08), noir); b(p + Vector3(0, 1.34, -0.635), Vector3(0.42, 0.22, 0.01), lum(Color(0.25, 0.85, 0.55), 1.0)); mur(p + Vector3(0, 0.7, -0.65), Vector3(0.75, 1.4, 0.15)); pts.tapis.append(p + Vector3(0, 0.2, 0.05))
+		var p := Vector3(0.8 + i * 1.5, 0, -L / 2 + 2.0); pose("m:tapis_course", p + Vector3(0, 0, 0.05), 0.0, 1.0, false)
+		mur(p + Vector3(0, 0.7, -0.65), Vector3(0.75, 1.4, 0.15)); pts.tapis.append(p + Vector3(0, 0.2, 0.05))
+	# au milieu : râteliers et bancs inclinés
+	for i in 2: pose("m:halteres", Vector3(-0.6 + i * 2.6, 0, -1.6), PI if i else 0.0); pose("m:incline", Vector3(-0.6 + i * 2.6, 0, 0.6 if i == 0 else -3.6), 0.35 if i else PI - 0.3)
 	# les sacs de frappe
 	pts.sacs = []
 	b(Vector3(3.6, 3.5, 3.0), Vector3(5.4, 0.12, 0.12), noir); for x in [1.0, 6.2]: b(Vector3(x, 1.75, 3.0), Vector3(0.12, 3.5, 0.12), noir, true)
 	for i in 3:
-		var n := Node3D.new(); n.position = Vector3(2.0 + i * 1.6, 3.45, 3.0); add_child(n); for q in [[-0.45, 0.012, 0.9, acier], [-1.55, 0.19, 1.25, mat("cuir", [Color(0.55, 0.07, 0.06), Color(0.13, 0.13, 0.14), Color(0.55, 0.07, 0.06)][i], 1.0, 0.4)], [-0.92, 0.195, 0.05, acier], [-1.55, 0.194, 0.10, or_]]: var m := MeshInstance3D.new(); var c := CylinderMesh.new(); c.top_radius = q[1]; c.bottom_radius = q[1]; c.height = q[2]; c.radial_segments = 18; m.mesh = c; m.material_override = q[3]; m.position.y = q[0]; n.add_child(m)
+		var n := Node3D.new(); n.position = Vector3(2.0 + i * 1.6, 3.45, 3.0); add_child(n); var sf := Materiel.poser(n, "sac_frappe", Vector3(0, -2.25, 0), i * 1.3, 1.36, 1); Materiel.teindre(sf, [Color(1.5, 0.5, 0.5), Color(0.5, 0.5, 0.55), Color(1.3, 1.1, 1.0)][i])
 		sacs.append({"n": n, "choc": 0.0}); pts.sacs.append(Vector3(n.position.x, 0, 3.0)); mur(Vector3(n.position.x, 1.5, 3.0), Vector3(0.36, 1.4, 0.36))
 	# le râtelier d'haltères, les disques, les tapis de sol
 	for y in 2:

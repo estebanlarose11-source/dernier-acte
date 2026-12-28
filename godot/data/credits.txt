@@ -429,6 +429,24 @@ MODÈLES 3D (allégés pour le jeu)
 •  chess set, par Poly Haven : Club et casino. CC0
 •  Poker Table, par Pieter Ferreira : Club et casino. CC BY 4.0
 •  Pokertable Round, par thethieme : Club et casino. CC BY 4.0
+•  Free 3D French Bistro Chair, par DELTAHEDRA : Restaurant, sport et prison. CC BY 4.0
+•  Tolix Style Bistro Dining Chairs Red, par allenbranch : Restaurant, sport et prison. CC BY 4.0
+•  Restaurant Booth, par Frid.blend : Restaurant, sport et prison. CC BY 4.0
+•  Old Barber Chair, par bunnypew : Restaurant, sport et prison. CC BY 4.0
+•  Treadmill Machine, par Sousinho : Restaurant, sport et prison. CC BY 4.0
+•  Simple Bench Press, par carloakuma : Restaurant, sport et prison. CC BY 4.0
+•  Dumbbell Rack, par MH : Restaurant, sport et prison. CC BY 4.0
+•  30Days3D - Day 1 - Doner Kebab, par smokefumus : Restaurant, sport et prison. CC BY 4.0
+•  Commercial Coffee Machine, par M.Reslan : Restaurant, sport et prison. CC BY 4.0
+•  Commercial Fridge, par Sean Thomas : Restaurant, sport et prison. CC BY 4.0
+•  Vintage / Old punching bag, par maxsbond.work : Restaurant, sport et prison. CC BY 4.0
+•  Metal Bunk Bed, par Grimaud : Restaurant, sport et prison. CC BY 4.0
+•  Filthy Prison Toilet - 4096px², par Mark Peters : Restaurant, sport et prison. CC BY 4.0
+•  Less healthy food pack, par Pneshik : Restaurant, sport et prison. CC BY 4.0
+•  Burger Meal, par Harry Charalambous : Restaurant, sport et prison. CC BY 4.0
+•  Foosball Table, par owestgate : Restaurant, sport et prison. CC BY 4.0
+•  Incline Bench, par Sousinho : Restaurant, sport et prison. CC BY 4.0
+•  🏋️ Pull-Up Bar – Game-Ready Low Poly 3D Model, par skrrrr : Restaurant, sport et prison. CC BY 4.0
 
 PERSONNAGES ET ANIMATIONS
 Microsoft Rocketbox Avatar Library, Microsoft (licence MIT), https://github.com/microsoft/Microsoft-Rocketbox

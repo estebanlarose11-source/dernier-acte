@@ -1089,5 +1089,151 @@
 "t": 2500,
 "px": 512
 }
+},
+"vie": {
+"bistrot": {
+"facade": 0,
+"h": 0.88,
+"t": 3500,
+"px": 512,
+"r": -45
+},
+"tolix": {
+"facade": 0,
+"h": 0.85,
+"t": 3500,
+"px": 512
+},
+"banquette": {
+"facade": 0,
+"h": 1.15,
+"t": 6000,
+"px": 512,
+"r": -90
+},
+"siege_barbier": {
+"facade": 0,
+"h": 1.15,
+"t": 6600,
+"px": 1024
+},
+"tapis_course": {
+"facade": 0,
+"h": 1.45,
+"t": 6100,
+"px": 1024,
+"r": -90
+},
+"banc_muscu": {
+"facade": 0,
+"h": 1.15,
+"t": 5200,
+"px": 1024
+},
+"halteres": {
+"facade": 0,
+"h": 0.95,
+"t": 9000,
+"px": 512,
+"sans": "Box001"
+},
+"sandwich": {
+"facade": 0,
+"de": "broche2",
+"l": 0.055,
+"t": 2600,
+"px": 512
+},
+"cafetiere": {
+"facade": 0,
+"h": 0.55,
+"t": 8000,
+"px": 1024
+},
+"frigo_boisson": {
+"facade": 0,
+"h": 2.0,
+"t": 2950,
+"px": 1024,
+"r": 180
+},
+"sac_frappe": {
+"facade": 0,
+"h": 1.5,
+"t": 5000,
+"px": 512
+},
+"wc_prison": {
+"facade": 0,
+"h": 0.95,
+"t": 3700,
+"px": 1024
+},
+"burger": {
+"facade": 0,
+"de": "fastfood",
+"garde": "Hambuge",
+"l": 0.13,
+"t": 900,
+"px": 512
+},
+"frites": {
+"facade": 0,
+"de": "fastfood",
+"garde": "Food_Fr",
+"l": 0.12,
+"t": 1200,
+"px": 512
+},
+"beignets": {
+"facade": 0,
+"de": "fastfood",
+"garde": "Donuts",
+"l": 0.14,
+"t": 900,
+"px": 512
+},
+"gateau": {
+"facade": 0,
+"de": "fastfood",
+"garde": "Cake",
+"l": 0.13,
+"t": 900,
+"px": 512
+},
+"gaufre": {
+"facade": 0,
+"de": "fastfood",
+"garde": "Waffle",
+"l": 0.15,
+"t": 900,
+"px": 512
+},
+"plateau_burger": {
+"facade": 0,
+"de": "menu_burger",
+"sans": "Cup",
+"l": 0.3,
+"t": 9000,
+"px": 512
+},
+"babyfoot": {
+"facade": 0,
+"h": 0.95,
+"t": 8000,
+"px": 1024
+},
+"incline": {
+"facade": 0,
+"h": 1.1,
+"t": 5600,
+"px": 1024
+},
+"traction": {
+"facade": 0,
+"h": 2.4,
+"t": 2356,
+"px": 512
+}
 }
 }

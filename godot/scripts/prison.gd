@@ -32,8 +32,10 @@ static func seuil(i: int) -> Vector3: var c := centre(i); return Vector3(c.x - 0
 ## où l'on se trouve : nef, cour, refec ou cachot
 static func zone(p: Vector3) -> String: return "cour" if p.z > 30 else ("nef" if p.z > -20 else ("refec" if p.z > -65 else "cachot"))
 func _init() -> void:
-	super._init(); Maison.charger(); o = Vector3(0, -400, 0); position = o; g.seed = 77; env.background_color = Color(0.55, 0.64, 0.74); env.ambient_light_energy = 0.42; env.ambient_light_color = Color(0.86, 0.90, 0.95); env.fog_enabled = true; env.fog_light_color = Color(0.55, 0.6, 0.62); env.fog_density = 0.006
-	mu = mat("platre", Color(0.80, 0.82, 0.76), 0.35); mb = mat("platre", Color(0.38, 0.52, 0.50), 0.35, 0.55); so = mat("lino", Color(0.62, 0.66, 0.66), 0.4, 0.35); fer = mat("", Color(0.30, 0.36, 0.38), 1, 0.45, 0.5); inox = mat("", Color(0.72, 0.74, 0.75), 1, 0.25, 0.9); porte_m = mat("", Color(0.20, 0.36, 0.44), 1, 0.4, 0.3); jaune = mat("", Color(0.85, 0.66, 0.12), 1, 0.5)
+	super._init(); Maison.charger(); o = Vector3(0, -400, 0); position = o; g.seed = 77; env.background_color = Color(0.55, 0.64, 0.74); env.ambient_light_energy = 0.42; env.ambient_light_color = Color(0.86, 0.90, 0.95); env.fog_enabled = true; env.fog_light_color = Color(0.55, 0.6, 0.62); env.fog_density = 0.0035; env.fog_sky_affect = 0.0
+	var ci := ShaderMaterial.new(); ci.shader = load("res://shaders/ville_ciel.gdshader"); var sk := Sky.new(); sk.sky_material = ci; sk.radiance_size = Sky.RADIANCE_SIZE_64; env.background_mode = Environment.BG_SKY; env.sky = sk; env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED   # un vrai ciel au-dessus de la cour
+	for q in [["haut", Color("2c5da4")], ["bas", Color("c9d2dc")], ["lueur", Color("ffe0b0")], ["nuage", Color("fff4e8")], ["soleil", Vector3(0.36, 0.78, 0.51)], ["couvert", 0.55]]: ci.set_shader_parameter(q[0], q[1])
+	mu = mat("peinture_usee", Color(1.0, 0.98, 0.88), 0.45, 0.9); mb = mat("peinture_usee", Color(0.42, 0.60, 0.56), 0.45, 0.6); so = mat("sol_use", Color(1.5, 1.55, 1.5), 0.35, 0.65); fer = mat("", Color(0.30, 0.36, 0.38), 1, 0.45, 0.5); inox = mat("", Color(0.66, 0.68, 0.69), 1, 0.35, 0.3); porte_m = mat("peinture_usee", Color(0.30, 0.56, 0.72), 0.8, 0.5, 0.2); jaune = mat("", Color(0.85, 0.66, 0.12), 1, 0.5)
 	for q in Taule.GARS: if not q[5] in ouvertes: ouvertes.append(q[5])
 	_nef(); for i in N * 2 * NIV: _cellule(i)
 	_cour(); _refectoire(); _cachot(); finir(); soleil.light_energy = 0.0; soleil.shadow_enabled = Reglages.v.q > 0; soleil.rotation = Vector3(-0.9, 0.6, 0); soleil.directional_shadow_max_distance = 70; soleil.light_color = Color(1, 0.93, 0.82); add_child(soleil)
@@ -103,9 +105,7 @@ func _nef() -> void:
 	var P := -16.5; b(Vector3(P, 0.76, 0), Vector3(2.74, 0.04, 1.52), mat("", Color(0.10, 0.26, 0.42), 1, 0.4)); b(Vector3(P, 0.785, 0), Vector3(2.74, 0.004, 0.03), mat("", Color(0.93, 0.93, 0.9))); b(Vector3(P, 0.86, 0), Vector3(0.02, 0.15, 1.7), mat("", Color(0.9, 0.9, 0.9))); mur(Vector3(P, 0.6, 0), Vector3(2.7, 1.2, 1.5))
 	for k in [Vector2(-1.1, -0.6), Vector2(1.1, -0.6), Vector2(-1.1, 0.6), Vector2(1.1, 0.6)]: b(Vector3(P + k.x, 0.37, k.y), Vector3(0.06, 0.74, 0.06), fer)
 	postes.nef.append([Vector3(P - 1.8, 0, 0), PI / 2, "ping"]); postes.nef.append([Vector3(P + 1.8, 0, 0), -PI / 2, "ping"])
-	var F := 2.0; b(Vector3(F, 0.80, 0), Vector3(1.4, 0.26, 0.76), mat("bois", Color(0.55, 0.38, 0.25), 0.8)); b(Vector3(F, 0.90, 0), Vector3(1.2, 0.08, 0.6), mat("", Color(0.16, 0.42, 0.22))); mur(Vector3(F, 0.6, 0), Vector3(1.4, 1.2, 0.8)); for k in [Vector2(-0.6, -0.3), Vector2(0.6, -0.3), Vector2(-0.6, 0.3), Vector2(0.6, 0.3)]: b(Vector3(F + k.x, 0.34, k.y), Vector3(0.08, 0.68, 0.08), fer)
-	for k in 8:
-		cyl(Vector3(F - 0.56 + k * 0.16, 0.98, 0), 0.012, 1.15, inox, Basis(Vector3.RIGHT, PI / 2)); for z in 3: b(Vector3(F - 0.56 + k * 0.16, 0.95, -0.2 + z * 0.2), Vector3(0.03, 0.11, 0.04), mat("", Color(0.7, 0.14, 0.12) if k % 2 else Color(0.14, 0.24, 0.6)))
+	var F := 2.0; pose("m:babyfoot", Vector3(F, 0, 0), 0.0)
 	for s in [-1.0, 1.0]: postes.nef.append([Vector3(F + s * 0.3, 0, s * 0.85), PI if s > 0 else 0.0, "ping"])
 	b(Vector3(-4.0, 2.55, 0), Vector3(0.14, 0.75, 1.25), noir); b(Vector3(-4.08, 2.55, 0), Vector3(0.01, 0.64, 1.12), lum(Color(0.42, 0.55, 0.72), 1.1)); for z in [-0.5, 0.5]: b(Vector3(-4.0, 6.2, z), Vector3(0.03, 6.6, 0.03), fer)
 	for k in 5: pose("dining_chair_02", Vector3(-6.4 - (k % 2) * 0.9, 0, -1.3 + k * 0.65), -PI / 2 + 0.2 * (k % 3 - 1), 1.0, false); postes.nef.append([Vector3(-6.4 - (k % 2) * 0.9, 0, -1.3 + k * 0.65), PI / 2, "assis_bas"])
@@ -119,6 +119,16 @@ func _nef() -> void:
 	b(Vector3(19.96, 4.75, 0), Vector3(0.05, 1.2, 2.4), mat("liege", Color.WHITE, 0.8)); for k in 6: b(Vector3(19.92, 4.6 + 0.3 * (k % 2), -0.95 + k * 0.38), Vector3(0.01, 0.4, 0.29), mat("", [Color(0.95, 0.94, 0.9), Color(0.95, 0.88, 0.6), Color(0.75, 0.86, 0.92)][k % 3]), false, 0.0)
 	for i in range(3, 40, 4): var x := X0 + 1.1 + (i % N) * LARGE; if x < 6 or x > 17: postes.nef.append([Vector3(x + 1.6, 0, -2.2 if i % 8 < 4 else 2.2), 0.0 if i % 8 < 4 else PI, ["", "talk", "ecoute"][i % 3]])
 func _camera_(p: Vector3, r: float) -> void: var B := Basis(Vector3.UP, r); var bl := mat("", Color(0.88, 0.88, 0.86)); b(p, Vector3(0.12, 0.12, 0.12), bl); b(p + B * Vector3(0, -0.10, -0.22), Vector3(0.13, 0.13, 0.34), bl, false, r); b(p + B * Vector3(0, -0.10, -0.40), Vector3(0.09, 0.09, 0.02), mat("", Color(0.03, 0.03, 0.04), 1, 0.1), false, r)
+## une affiche ou une photo scotchée au mur, à l'endroit
+static var _aff := {}
+func affiche(p: Vector3, r: float, t: Vector2, n: int) -> void:
+	n = posmod(n, 11)
+	if not _aff.has(n):
+		var a := StandardMaterial3D.new(); a.roughness = 0.75; a.cull_mode = BaseMaterial3D.CULL_DISABLED; a.normal_enabled = true; a.normal_texture = load("res://assets/tex/fin_mat_n.webp"); a.normal_scale = 0.4
+		if n < 3: a.albedo_texture = load("res://assets/tex/affiches.webp"); a.uv1_scale = Vector3(1 / 3.0, 1, 1); a.uv1_offset = Vector3(n / 3.0, 0, 0)
+		else: a.albedo_texture = load("res://assets/tex/tableaux.webp"); a.uv1_scale = Vector3(0.242, 0.492, 1); a.uv1_offset = Vector3((n - 3) % 4 / 4.0 + 0.004, (n - 3) / 4 / 2.0 + 0.004, 0)
+		_aff[n] = a
+	var q := MeshInstance3D.new(); var s := QuadMesh.new(); s.size = t; q.mesh = s; q.material_override = _aff[n]; q.transform = Transform3D(Basis(Vector3.UP, r) * Basis(Vector3.BACK, sin(n * 5.0) * 0.05), p); q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; q.visibility_range_end = 25.0; add_child(q)
 static var _grille: StandardMaterial3D
 static func grillage() -> StandardMaterial3D:   # une clôture en fil croisé, dessinée ici
 	if _grille: return _grille
@@ -152,7 +162,8 @@ func _cellule(i: int) -> void:
 	for k in 3: b(W.call(Vector3(0.3, 1.6 + k * 0.35, -2.11)), Vector3(1.14, 0.03, 0.03), fer)
 	b(W.call(Vector3(0, ET - 0.2, 0.3)), Vector3(0.16, 0.07, 1.2), lum(Color(0.94, 1.0, 0.94), 1.8)); if i == MOI or i % 3 == 0: lampe(W.call(Vector3(0, 2.4, 0.2)), Color(0.94, 1.0, 0.92), 1.3, 4.6, i == MOI)
 	_lit(W, B, i); _sanitaire(W, B); _table(W, B, i)
-	for k in 5 if i == MOI else 2: var t: float = 0.28 + 0.1 * ((k * 7 + i) % 3); b(W.call(Vector3(1.905, 1.35 + 0.28 * ((k * 5 + i) % 3), -1.6 + k * 0.42)), Vector3(0.008, t * 1.35, t), mat("tableaux", Color(1, 0.95, 0.9), 0.9 + k * 0.2) if (k + i) % 2 else mat("affiches", Color.WHITE, 0.7))
+	for k in 5 if i == MOI else 2:
+		var t: float = 0.28 + 0.1 * ((k * 7 + i) % 3); var p: Vector3 = W.call(Vector3(1.892, 1.35 + 0.28 * ((k * 5 + i) % 3), -1.6 + k * 0.42)); affiche(p, B.get_euler().y - PI / 2, Vector2(t, t * 1.35), k * 3 + i)
 	if i == MOI: _chez_moi(W, B, c); return
 	# un peu de vie : tapis, fil à linge, radio, bouteilles, rideau
 	if i % 3 == 0: b(W.call(Vector3(0.1, 0.008, 0.2)), Vector3(1.1, 0.012, 1.7), mat("tapis", [Color(0.8, 0.5, 0.45), Color(0.5, 0.6, 0.75), Color(0.7, 0.7, 0.55)][i % 4 % 3], 0.5))
@@ -169,7 +180,7 @@ func _lit(W: Callable, B: Basis, i: int) -> void:   # deux couchettes en fer, co
 	for k in 4: b(W.call(Vector3(-0.945, 0.35 + k * 0.3, -0.33)), Vector3(0.03, 0.03, 0.34), fer)
 	mur(W.call(Vector3(-1.42, 0.9, -1.15)), Vector3(0.95, 1.8, 2.0))
 func _sanitaire(W: Callable, B: Basis) -> void:   # bloc inox : toilettes et lavabo, derrière un muret
-	b(W.call(Vector3(1.55, 0.62, 0.62)), Vector3(0.8, 1.24, 0.07), mb, true); var r := PI / 2 if B.z.z > 0 else -PI / 2; b(W.call(Vector3(1.78, 0.55, 1.15)), Vector3(0.22, 1.1, 0.75), inox, true); cyl(W.call(Vector3(1.48, 0.22, 1.15)), 0.15, 0.42, inox, Basis.IDENTITY, 0.19); cyl(W.call(Vector3(1.48, 0.445, 1.15)), 0.205, 0.03, inox); cyl(W.call(Vector3(1.48, 0.455, 1.15)), 0.13, 0.02, mat("", Color(0.05, 0.07, 0.08), 1, 0.1))
+	b(W.call(Vector3(1.55, 0.62, 0.62)), Vector3(0.8, 1.24, 0.07), mb, true); var r := PI / 2 if B.z.z > 0 else -PI / 2; b(W.call(Vector3(1.78, 0.55, 1.15)), Vector3(0.22, 1.1, 0.75), inox, true); pose("m:wc_prison", W.call(Vector3(1.40, 0, 1.15)), -r, 0.86, false)
 	b(W.call(Vector3(1.66, 0.86, 1.82)), Vector3(0.42, 0.14, 0.44), inox, true); b(W.call(Vector3(1.64, 0.935, 1.82)), Vector3(0.28, 0.012, 0.30), mat("", Color(0.35, 0.37, 0.38), 1, 0.3, 0.8)); cyl(W.call(Vector3(1.80, 1.02, 1.82)), 0.013, 0.16, inox); b(W.call(Vector3(1.72, 1.09, 1.82)), Vector3(0.16, 0.02, 0.025), inox)
 	b(W.call(Vector3(1.905, 1.55, 1.82)), Vector3(0.012, 0.5, 0.38), mat("", Color(0.75, 0.8, 0.82), 1, 0.05, 1.0)); b(W.call(Vector3(1.86, 1.24, 1.82)), Vector3(0.1, 0.02, 0.4), inox); cyl(W.call(Vector3(1.86, 1.30, 1.70)), 0.03, 0.1, mat("", Color(0.85, 0.85, 0.8)))
 func _table(W: Callable, B: Basis, i: int) -> void:
@@ -250,7 +261,7 @@ func _cour() -> void:
 	for q in [[-6.0, -2.0], [-1.5, 3.2], [3.2, -3.4], [6.8, 1.8], [0.5, -0.6]]: postes.cour.append([cf + Vector3(q[0], 0, q[1]), 0.0, "foot"])
 	foot = MeshInstance3D.new(); var sb := SphereMesh.new(); sb.radius = 0.11; sb.height = 0.22; foot.mesh = sb; foot.material_override = mat("", Color(0.92, 0.91, 0.86), 1, 0.6); foot.position = cf + Vector3(0, 0.11, 0); add_child(foot)
 	# la musculation : sol en caoutchouc, barres, bancs, sac, haltères
-	var cm := Vector3(15.5, 0, 51.5); b(cm + Vector3(0, 0.01, 0), Vector3(14.0, 0.025, 12.0), mat("", Color(0.11, 0.12, 0.13), 1, 1.0)); pts.traction = []
+	var cm := Vector3(15.5, 0, 51.5); b(cm + Vector3(0, 0.01, 0), Vector3(14.0, 0.025, 12.0), mat("caoutchouc", Color(0.9, 0.9, 0.95), 0.6, 1.0)); pts.traction = []
 	for i in 3:
 		var h := 2.25; var x := -5.6 + i * 1.7; for k in [-0.75, 0.75]: cyl(cm + Vector3(x + k, h / 2, -4.6), 0.05, h, inox)
 		cyl(cm + Vector3(x, h, -4.6), 0.02, 1.6, inox, Basis(Vector3.BACK, PI / 2)); pts.traction.append(cm + Vector3(x, 0, -4.62)); if i: postes.cour.append([cm + Vector3(x, 0, -4.62), 0.0, "traction"])
@@ -263,9 +274,10 @@ func _cour() -> void:
 		mur(c + Vector3(0, 0.5, -0.7), Vector3(0.4, 1.0, 1.6)); pts.banc.append(c + Vector3(0.75, 0, -0.4)); pts["couche%d" % i] = c + Vector3(0, 0.36, 0.2)
 	var cs := cm + Vector3(4.6, 0, -1.0); for k in [-0.9, 0.9]: cyl(cs + Vector3(k, 1.35, -0.9), 0.05, 2.7, fer)
 	b(cs + Vector3(0, 2.7, -0.9), Vector3(1.9, 0.08, 0.08), fer); b(cs + Vector3(0, 2.7, -0.45), Vector3(0.08, 0.08, 1.0), fer)
-	sac_ = Node3D.new(); sac_.position = cs + Vector3(0, 2.66, 0); add_child(sac_); for q in [[0.9, 0.17, 1.1, mat("cuir", Color(0.35, 0.09, 0.08))], [0.18, 0.012, 0.36, inox]]: var m := MeshInstance3D.new(); var cy := CylinderMesh.new(); cy.top_radius = q[1]; cy.bottom_radius = q[1]; cy.height = q[2]; m.mesh = cy; m.material_override = q[3]; m.position.y = -q[0]; sac_.add_child(m)
+	sac_ = Node3D.new(); sac_.position = cs + Vector3(0, 2.66, 0); add_child(sac_); Materiel.poser(sac_, "sac_frappe", Vector3(0, -1.75, 0), 0.4, 1.15, 1)
 	mur(cs + Vector3(0, 1.4, 0), Vector3(0.3, 1.6, 0.3)); pts.sac = cs + Vector3(0, 0, 0.85)
 	b(cm + Vector3(3.6, 0.5, 4.8), Vector3(2.6, 0.06, 0.5), fer); b(cm + Vector3(3.6, 0.9, 4.95), Vector3(2.6, 0.06, 0.4), fer); mur(cm + Vector3(3.6, 0.5, 4.8), Vector3(2.6, 1.0, 0.5)); for k in 7: for s in [-0.08, 0.08]: cyl(cm + Vector3(2.5 + k * 0.36, 0.60, 4.8 + s), 0.05 + 0.006 * k, 0.09, noir, Basis(Vector3.RIGHT, PI / 2)); cyl(cm + Vector3(2.5 + k * 0.36, 1.0, 4.95 + s), 0.04 + 0.005 * k, 0.08, noir, Basis(Vector3.RIGHT, PI / 2))
+	pose("m:halteres", cm + Vector3(-4.6, 0, 5.0), PI); pose("m:incline", cm + Vector3(0.4, 0, 2.2), 2.6); pose("m:traction", cm + Vector3(-9.6, 0, -4.6), 0.0, 1.0, false); for k in 4: mur(cm + Vector3(-12.1 + k * 1.68, 1.2, -4.6), Vector3(0.12, 2.4, 0.12))
 	texte(cm + Vector3(0, 2.6, -5.95), 0.0, "", 0.2); postes.cour.append([cm + Vector3(-1.0, 0, 3.6), 2.4, "talk"]); postes.cour.append([cm + Vector3(-1.9, 0, 3.0), 0.9, "ecoute"]); postes.cour.append([cm + Vector3(5.6, 0, 0.4), -2.4, ""])
 	# le préau : tables, bancs, cartes, téléphones
 	var tole := mat("metal", Color(0.55, 0.60, 0.60), 0.6, 0.5, 0.4); b(Vector3(-14.0, 3.05, z0 + 2.7), Vector3(18.0, 0.08, 5.4), tole); b(Vector3(-14.0, 2.92, z0 + 5.35), Vector3(18.0, 0.22, 0.08), fer)
