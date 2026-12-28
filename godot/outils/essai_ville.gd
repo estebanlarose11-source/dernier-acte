@@ -454,7 +454,7 @@ func _combat() -> void:
 	var devant := func(): q.n.position = jv.j.position + jv.j.avant() * 1.2; q.yaw = jv.j.lacet + PI
 	B.enrager(q); q.cd = 30.0; q.pv = 1000.0; var L := []
 	for i in 4: devant.call(); q.pare_t = 0.0; jv.j.souffle = 1.0; B.frapper(); L.append(jv.j.geste); await att(0.62)
-	v(L == [Coups.DIRECT, Coups.DIRECT, Coups.CROCHET, Coups.UPPERCUT], "un enchaînement : direct, direct, crochet, uppercut"); v(q.pv < 940.0, "les coups portent : %d" % int(1000 - q.pv))
+	v(L == [Coups.DIRECT, Coups.DIRECT, Coups.CROCHET, Coups.UPPERCUT], "un enchaînement : direct, direct, crochet, uppercut"); v(q.pv < 965.0, "les coups portent (il peut en parer un ou deux) : %d" % int(1000 - q.pv))
 	q.secoue = 95.0; q.pare_t = 0.0; Coups.recoit(q, Coups.CROCHET, 0, Vector3.FORWARD); v(q.etourdi > 1.0, "trop de coups : il est sonné"); devant.call(); await att(0.3); devant.call(); B.pied_ = true; B._cd = 0.0; B.frapper(); await att(0.45); B.pied_ = false; v(q.get("tombe", 0.0) > 0, "coup de pied sur un homme sonné : il tombe"); await att(2.8); v(q.get("tombe", 0.0) <= 0 and q.rage > 0, "il se relève et revient")
 	q.pare_t = 0.4; v(Coups.recoit(q, Coups.DIRECT, 0, Vector3.FORWARD) < 0.5 and Coups.recoit(q, Coups.PIED, 0, Vector3.FORWARD) >= 1.0, "sa garde arrête le poing, pas le pied")
 	q.choc = 0.0; q.etourdi = 0.0; q.geste = 0; remet.call(); jv.j.pare_t = 0.1; jv.pare_ = true; Coups.toi(jv, q, 10.0); v(jv.V.sante >= 99.9 and q.etourdi > 1.0, "garde au dernier moment : contre"); q.etourdi = 0.0; jv.j.pare_t = 1.0; Coups.toi(jv, q, 10.0); v(jv.V.sante > 96 and jv.V.sante < 100, "garde tenue : presque rien"); jv.pare_ = false

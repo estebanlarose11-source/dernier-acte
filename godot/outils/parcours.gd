@@ -38,6 +38,7 @@ func _ready() -> void:
 	verif("bouton pour commencer", await bouton("Nouvelle"))
 	# le début : la sortie de prison, le studio ; puis, planque achetée, le reste de la boucle
 	verif("commencer", await bouton("Sortir de prison")); var jv: JeuVille = null
+	verif("choisir son personnage", await bouton("Une femme") and await bouton("Au hasard")); var cr := jeu().menus.find_children("*", "Createur", true, false); verif("c’est parti", cr.size() == 1 and await bouton(cr[0].suite))
 	for i in 400:
 		await att(0.1); jv = null; if is_instance_valid(main.boite): for q in main.boite.get_children(): if q is JeuVille: jv = q
 		if jv and jv.film and not main.occupe: break
