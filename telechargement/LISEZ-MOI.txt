@@ -41,6 +41,7 @@ Garages : ranger, repeindre et modifier voitures et motos. Maj au volant : nitro
 Montagne, au nord : deux montées chronométrées partent de la route du Nord (le chrono est dessiné sur la carte).
 Vêtements : Chez Lison et quatre boutiques. Entre, puis va à la cabine pour essayer et payer. Chez toi : ta garde-robe.
 Armureries : quatre en ville (lettre A sur la carte). Parle à l’armurier : armes, accessoires, balles, gilet. La nuit, on peut les cambrioler.
+Rencontres de la nuit : de 21 h à 5 h, sur les trottoirs du quartier de la nuit. E pour parler, ou F10 pour s'y rendre.
 Montres : les horlogers et la bijouterie. Celles que tu achètes s'exposent chez toi.
 Golf de Montrevel : joue le jour, vole le clubhouse la nuit ; les clés des voitures du parking sont à l'accueil.
 Hélicoptère : à l'aéroport, au golf et sur le toit de l'hôpital. À plusieurs, pose-toi dans la cour de la prison pendant la promenade : ton ami monte.
