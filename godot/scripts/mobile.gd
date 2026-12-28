@@ -4,7 +4,7 @@ const LG := 486.0; const HT := 968.0; const W := 418.0        # coque, et largeu
 const APPS := [   # nom, titre, dessin, deux couleurs
 	["messages", "Messages", "bulle", "35c759", "1f9a45"], ["carte", "Plan", "plan", "4aa3f0", "2f6fd0"], ["butin", "Revendre", "sac", "f0a53a", "d06a1c"], ["banque", "Argent", "billets", "3fb0a0", "1f7f78"],
 	["taxi", "Taxi", "auto", "f5c83a", "d89a12"], ["immo", "Immobilier", "maison", "e2604f", "a82f3a"], ["gang", "Le gang", "groupe", "8a6cf0", "5a3fc0"], ["roles", "Missions", "etoile", "e0913a", "a8561a"], ["quartiers", "La ville", "drapeau", "e8b93a", "a87a12"], ["histoire", "Histoire", "feu", "c0463a", "7a1f1c"], ["cartel", "Cartel", "club", "c0466a", "7a1f48"],
-	["acces", "Accès", "cle", "5f7488", "35465a"], ["fourgon", "Valgarde", "gilet", "5a6f3a", "36481f"], ["amis", "Amis", "coeur", "f0568a", "b82a62"], ["reglages", "Réglages", "roue", "8a8f98", "565b64"]]
+	["acces", "Accès", "cle", "5f7488", "35465a"], ["fourgon", "Valgarde", "gilet", "5a6f3a", "36481f"], ["amis", "Amis", "coeur", "f0568a", "b82a62"], ["nadia", "Nadia", "coeur", "b8436a", "6e1f3e"], ["reglages", "Réglages", "roue", "8a8f98", "565b64"]]
 var m: MenuVille; var jv: JeuVille; var app := ""
 var ecran := Panel.new()
 static func st(c: Color, r := 18, mx := 0.0, my := 0.0) -> StyleBoxFlat: var s := StyleBoxFlat.new(); s.bg_color = c; s.set_corner_radius_all(r); s.corner_detail = 10; s.content_margin_left = mx; s.content_margin_right = mx; s.content_margin_top = my; s.content_margin_bottom = my; return s
@@ -55,6 +55,16 @@ func _appli() -> void:
 	if m.mot: _t(_carte(v, Color(Hud.OR, 0.16)), m.mot, 21, Hud.T4, Hud.OR)
 	call("_" + app, v); _barre()
 func _barre() -> void: var b := Panel.new(); b.add_theme_stylebox_override("panel", st(Color(1, 1, 1, 0.75), 3)); b.position = Vector2(ecran.size.x / 2 - 72, ecran.size.y - 15); b.size = Vector2(144, 5); b.mouse_filter = MOUSE_FILTER_IGNORE; ecran.add_child(b)
+
+## Nadia : elle présente des femmes qui cherchent une maison ; chacune décide, d'après ta réputation
+func _nadia(v: Node) -> void:
+	var K := Nuits.L.keys().filter(func(k): return Nuits.a_moi(k)); _bulle(v, "Je connais des femmes qui cherchent une bonne maison. Je te les présente, elles choisissent. Celles qui ont le choix regardent comment tu traites les autres.", true)
+	if K.is_empty(): _bulle(v, "Mais il te faut un endroit d’abord : l’étage du casino, ou Le Rubis.", true); return
+	for k in K:
+		var plein := Nuits.gens(k).size() >= Nuits.places(k); _t(v, "%s · %d sur %d" % [Nuits.L[k].n, Nuits.gens(k).size(), Nuits.places(k)], 24, Hud.T2, Hud.OR); _t(v, "Ta réputation : %d sur 100%s" % [Nuits.reputation(k), ". Plus de place" if plein else ""], 19, Hud.T3, Color(1, 1, 1, 0.75))
+		for q in Nuits.presentees(k):
+			var non: bool = q.id in Nuits.N(k).refus; var c := _carte(v); _t(c, "%s, %d ans  %s" % [q.n, q.age, "★".repeat(q.tal)], 23, Hud.T2, Color.WHITE); _t(c, "%s. Demande une réputation de %d." % [q.mot, Nuits.exige(q)], 18, Hud.T3, Color(1, 1, 1, 0.75))
+			_bouton(c, "A dit non" if non else "Proposer · " + Campagne.eur(Nuits.commission(q)), func(): m.mot = Nuits.proposer(k, q); m.refaire(), not non and not plein)
 
 func _messages(_v = null) -> Array:
 	var D := Empire.briefing(); var L: Array = D.ce_soir + D.chaud + D.manque; if _v == null: return L

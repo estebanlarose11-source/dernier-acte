@@ -19,8 +19,12 @@ func _facade() -> void: pass
 func _casino() -> void:
 	H = 5.6; or_m = mat("", Color(0.80, 0.64, 0.45), 1, 0.26, 0.85); bois_m = mat("", Color(0.030, 0.034, 0.042), 1, 0.16, 0.25); cuir_m = mat("cuir", Color(0.13, 0.16, 0.22), 1.4, 0.45)   # champagne, laque noire, cuir bleu nuit
 	env.ambient_light_energy = 0.92; env.ambient_light_color = Color(0.82, 0.88, 1.0); env.background_color = Color(0.008, 0.010, 0.016); env.glow_intensity = 0.55
-	pts = {"entree": Vector3(0, 0, L / 2 - 2.2), "sortie": Vector3(0, 0, L / 2 - 0.9), "caisse": Vector3(-12.6, 0, 16.0), "bar": Vector3(-9.5, 0, -17.6), "roue": Vector3(12.6, 0, 18.6), "voiture": Vector3(11.0, 0, 13.6)}
-	_coque(); _entree(); _bornes(); _tables(); _bar(); _gens()
+	pts = {"entree": Vector3(0, 0, L / 2 - 2.2), "sortie": Vector3(0, 0, L / 2 - 0.9), "caisse": Vector3(-12.6, 0, 16.0), "bar": Vector3(-9.5, 0, -17.6), "roue": Vector3(12.6, 0, 18.6), "voiture": Vector3(11.0, 0, 13.6), "ascenseur": Vector3(0, 0, -L / 2 + 1.2)}
+	_coque(); _ascenseur(); _entree(); _bornes(); _tables(); _bar(); _gens()
+
+func _ascenseur() -> void:   # au bout de l'allée : l'étage de l'hôtel
+	var z := -L / 2; var ac := mat("", Color(0.42, 0.40, 0.38), 1, 0.22, 0.95); b(Vector3(0, 1.75, z + 0.16), Vector3(3.6, 3.5, 0.16), _mn()); b(Vector3(0, 1.30, z + 0.26), Vector3(2.1, 2.6, 0.06), or_m); for s in [-1.0, 1.0]: b(Vector3(s * 0.46, 1.22, z + 0.30), Vector3(0.90, 2.40, 0.04), ac); b(Vector3(s * 1.76, 1.75, z + 0.25), Vector3(0.04, 3.4, 0.04), lum(CHAUD, 3.0))
+	b(Vector3(1.36, 1.2, z + 0.26), Vector3(0.12, 0.22, 0.04), or_m); texte(Vector3(0, 2.92, z + 0.26), 0.0, "HÔTEL  ▴  8", 0.30, Color(1.0, 0.88, 0.68)); lampe(Vector3(0, 3.0, z + 2.0), Color(1.0, 0.86, 0.68), 2.0, 5.0)
 
 # ───── une salle d'aujourd'hui : laque noire, lattes de noyer, marbre noir, lignes et anneaux de lumière
 const CHAUD := Color(1.0, 0.80, 0.56)

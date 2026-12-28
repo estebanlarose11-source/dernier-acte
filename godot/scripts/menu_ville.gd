@@ -8,9 +8,16 @@ var id := ""
 var arg = null
 var mot := ""
 var fermable := true
-func _init(v: JeuVille) -> void: jv = v; layer = 5; process_mode = PROCESS_MODE_ALWAYS; pg = PagesGarage.new(self); pc = PagesCasino.new(self)
+func _init(v: JeuVille) -> void: jv = v; layer = 5; process_mode = PROCESS_MODE_ALWAYS; pg = PagesGarage.new(self); pc = PagesCasino.new(self); pn = PagesNuits.new(self)
 var pg: PagesGarage
 var pc: PagesCasino
+var pn: PagesNuits
+func _nuit_vente() -> void: pn.vente()
+func _nuits() -> void: pn.gestion()
+func _nuit_amen() -> void: pn.amenager()
+func _nuit_venue() -> void: pn.venue()
+func _nuit_gens() -> void: pn.parler()
+func _nuit_client() -> void: pn.client()
 func _caisse_casino() -> void: pc.caisse()
 func _bar_casino() -> void: pc.bar()
 func _casino_jeu() -> void: pc.jeu()

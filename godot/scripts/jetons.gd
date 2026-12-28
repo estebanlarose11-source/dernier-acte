@@ -66,6 +66,7 @@ func interdit() -> bool: return jv.V.jour < float(jv.V.vides.get("caisse_casino"
 func porte(e: float) -> Dictionary:
 	if interdit(): return JeuVille._a("casino", "Les vigiles du casino te cherchent encore", e, 0.3, func(): jv.dire("« C’est lui ! » Reviens dans quelques jours", "bad"))
 	if Sorties.ouvert("casino", jv.V.heure): return JeuVille._a("casino", "Entrer au Casino du Lac", e, 0.35, entrer)
+	if Nuits.a_moi("hotel"): return JeuVille._a("casino", "Le casino est fermé : monter à l’étage par derrière", e, 0.35, jv.soir.entrer.bind("hotel"))
 	return JeuVille._a("casino", "Le Casino du Lac ouvre à 10 h, jusqu’à 4 h du matin", e, 0.3, func(): pass)
 func entrer() -> void:
 	if jv.vie.etoiles: jv.dire("« Pas de police chez nous. » Sème-la d’abord", "bad"); return
@@ -82,6 +83,7 @@ func actions(p: Vector3) -> Array:
 	if vol >= 0 or roue_t >= 0 or D: return L
 	var e: float = q.distance_to(S.pts.sortie); if e < 1.8: A.call("sortie", "Sortir", e, 0.35, quitter)
 	if S.peur: return L
+	if S is Casino: e = Vector2(q.x - S.pts.ascenseur.x, q.z - S.pts.ascenseur.z).length(); if e < 1.9: L.append(jv.soir.ascenseur(e))
 	e = Vector2(q.x - S.pts.caisse.x, clampf(absf(q.z - S.pts.caisse.z) - 3.0, 0, 99)).length(); if e < 1.3: A.call("caisse", "La caisse : jetons, %s en poche" % Campagne.eur(C().jetons), e, 0.3, func(): jv.ouvrir("caisse_casino"))
 	e = Vector2(clampf(absf(q.x - S.pts.bar.x) - 5.6, 0, 99), q.z - S.pts.bar.z).length(); if e < 1.5: A.call("bar", "Commander un verre", e + 0.5, 0.3, func(): jv.ouvrir("bar_casino"))
 	e = Vector2(q.x - S.pts.roue.x, q.z - S.pts.roue.z).length(); if e < 2.0: A.call("roue", "Tourner la roue du jour (gratuit)" if int(C().roue) != int(jv.V.jour) else "La roue du jour : reviens demain", e, 0.4, tourner_roue)

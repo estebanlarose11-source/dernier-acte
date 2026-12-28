@@ -1,7 +1,7 @@
 extends Node
 ## Le quartier test joué tout seul : --essaiville (contrôles, sans image) ou --jeuville=rue,volant,… --sortie=dossier (captures).
 var main: Node
-const INT := ["cas_neuf", "int_tout", "mont_tout", "mont_tout2", "cas_tout", "cas_tout2", "rixe", "courmuscu", "table", "couloir", "villa", "maison", "appart", "club", "techno", "velvet", "docks", "epaves", "vip", "descente", "danser", "bar", "cellule", "cour", "nef", "vente", "chezmoi", "stock", "repas", "coupe", "banc", "sac", "bureau", "bureaujour", "plateau", "relais", "acces", "zinc", "billard", "flech", "vol", "soin", "chemist", "geole", "geolenuit", "geolemur", "geolehaut"]
+const INT := ["nu_tout", "cas_neuf", "int_tout", "mont_tout", "mont_tout2", "cas_tout", "cas_tout2", "rixe", "courmuscu", "table", "couloir", "villa", "maison", "appart", "club", "techno", "velvet", "docks", "epaves", "vip", "descente", "danser", "bar", "cellule", "cour", "nef", "vente", "chezmoi", "stock", "repas", "coupe", "banc", "sac", "bureau", "bureaujour", "plateau", "relais", "acces", "zinc", "billard", "flech", "vol", "soin", "chemist", "geole", "geolenuit", "geolemur", "geolehaut"]
 var jv: JeuVille
 var bon := 0
 var rate := 0
@@ -38,7 +38,7 @@ func _ready() -> void:
 	else: await _essai()
 	get_tree().quit(1 if rate else 0)
 func _essai() -> void:
-	for q in [["rue", _marche], ["montagne", _essai_montagne], ["montees", _essai_montees], ["carte", _essai_carte], ["perso", _essai_perso], ["conso", _essai_conso], ["usine", _essai_usine], ["quartiers", _essai_quartiers], ["histoire", _essai_histoire], ["police", _police], ["prison", _prison], ["taule", _taule], ["combat", _combat], ["vols", _vols], ["debut", _debut], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["interieurs", _essai_interieurs], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans], ["motos", _motos], ["garages", _garages], ["casino", _essai_casino], ["dessous", _dessous]]:
+	for q in [["rue", _marche], ["montagne", _essai_montagne], ["montees", _essai_montees], ["carte", _essai_carte], ["perso", _essai_perso], ["conso", _essai_conso], ["usine", _essai_usine], ["quartiers", _essai_quartiers], ["histoire", _essai_histoire], ["police", _police], ["prison", _prison], ["taule", _taule], ["combat", _combat], ["vols", _vols], ["debut", _debut], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["interieurs", _essai_interieurs], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans], ["motos", _motos], ["garages", _garages], ["casino", _essai_casino], ["nuits", _essai_nuits], ["dessous", _dessous]]:
 		if part in ["", q[0]]: seed(5); await neuf({"ou": "planque", "V": {"heure": 15.0}}); await q[1].call()
 	print("BILAN ville : %d bons, %d ratés" % [bon, rate])
 func _essai_casino() -> void:
@@ -114,6 +114,45 @@ func _essai_casino() -> void:
 	v(N.boire(1) and jv.sorties.ivre >= 1.0, "un verre au bar"); jv.j.poser(S.o + S.pts.roue, PI); await att(0.3); v(await faire("roue"), "la roue du jour"); await att(2.2); v(N.roue_t < 0 and int(N.C().roue) == int(jv.V.jour) and not jv.j.cloue, "elle s’est arrêtée sur : %s" % str(Jetons.ROUE[N._lot][0])); N._lot = 12; var ga: int = jv.V.garage.size(); N._donner_lot(); v(jv.V.garage.size() == ga + 1 and Auto.CAT.has(jv.V.garage[-1].m), "et la voiture, un jour")
 	# braquer
 	Campagne.C.argent = 0.0; jv.V.sante = 100.0; jv.j.poser(S.o + S.pts.caisse, PI / 2); jv.ouvrir("caisse_casino"); N.braquer(); v(await fin(func(): return N.vol < 0, 900) and Campagne.C.argent > 5000.0 and jv.vie.etoiles == 4, "le coffre du casino : %s, quatre étoiles" % Campagne.eur(Campagne.C.argent)); N.quitter(); await att(0.4); v(jv.piece == null and N.interdit(), "dehors, et interdit trois jours")
+func _essai_nuits() -> void:
+	var V: Dictionary = jv.V; jv.vie.dens = 0.0; V.heure = 21.5; Campagne.C.argent = 400000.0; jv.jetons._entree(); await att(0.4); var C: Casino = jv.piece; jv.j.poser(C.o + C.pts.ascenseur, PI); await att(0.2)
+	v(await faire("etage") and jv.menu.id == "nuit_vente", "l’ascenseur du casino : l’étage est à vendre"); v(jv.menu.pn._achete("hotel") and Nuits.a_moi("hotel"), "acheté"); await att(0.3); v(await faire("etage"), "monter"); await att(0.8); v(jv.piece is Nocturne and jv.piece.k == "hotel", "en haut")
+	var S: Nocturne = jv.piece; jv.j.poser(S.o + S.pts.gerant + Vector3(0.6, 0, 0), 0); await att(0.2); v(await faire("gerant") and jv.menu.id == "nuits", "madame Irène"); jv.ouvrir("nuit_venue", "hotel"); await att(0.1); var ok := true
+	for q in Nuits.candidats("hotel"): ok = ok and q.age >= 21 and Nuits.accueillir("hotel", q)
+	v(ok and Nuits.gens("hotel").size() == 3, "trois personnes, toutes majeures"); v(Nuits.candidats("hotel").is_empty() and not Nuits.accueillir("hotel", {"id": "x", "tal": 1}), "plus de place"); jv.fermer(); await att(0.4); v(S.equipe.size() == 3, "elles sont là ce soir")
+	v(Nuits.ameliorer("hotel", "deco") and Nuits.ameliorer("hotel", "secu") and Nuits.ameliorer("hotel", "discr") and Nuits.places("hotel") == 5, "améliorer la maison")
+	seed(4); for i in 8: V.heure = fposmod(21.0 + i, 24.0); Nuits.N("hotel").affaire = null; Nuits.heure()
+	var x: float = Nuits.N("hotel").caisse; v(x > 1500 and x < 12000, "une nuit : %d € pour le gang" % int(x)); var g0: float = Nuits.gens("hotel").values().reduce(func(m, q): return m + q.gagne, 0.0); v(g0 > x * 1.3, "et %d € pour l’équipe" % int(g0)); v(Nuits.N("hotel").regard > 3, "la police le remarque : %.0f" % Nuits.N("hotel").regard)
+	V.heure = 23.0; Campagne.C.argent = 2000.0; var a0 := 2000.0; jv.j.poser(S.o + S.pts.coffre, 0); await att(0.2); v(await faire("coffre") and Campagne.C.argent > a0 + 1000, "vider le coffre"); Campagne.C.argent = 400000.0
+	var id: String = Nuits.gens("hotel").keys()[0]; Nuits.N("hotel").affaire = {"id": id, "jour": int(V.jour)}; await att(0.3); v(S.client != null, "un client fait des histoires"); jv.j.poser(S.o + S.client.p + Vector3(-0.5, 0, 0.9), 0); await att(0.2); var m0: float = Nuits.gens("hotel")[id].moral
+	v(await faire("client") and jv.menu._touches.size() == 3, "trois réponses"); jv.menu._repondre(0); await att(0.4); v(Nuits.N("hotel").affaire == null and Nuits.gens("hotel")[id].moral > m0 and S.client == null, "raccompagné"); jv.ouvrir("nuit_gens", ["hotel", id]); await att(0.1); v(jv.menu._touches.size() == 4, "parler à " + Nuits.gens("hotel")[id].n)
+	Nuits.reposer("hotel", id); jv.fermer(); await att(0.3); v(not S.equipe.has(id) and S.equipe.size() == 2, "sa soirée de repos"); for e in S.equipe.values(): e.t = 0.0
+	Nuits.regler("hotel", 0.5); for i in 40: V.jour += 1; Nuits.N("hotel").ferme = 0; Nuits.matin()
+	v(Nuits.gens("hotel").is_empty(), "part trop grosse : tout le monde est parti"); Nuits.N("hotel").caisse = 900.0; Nuits.descente("hotel"); v(Nuits.N("hotel").caisse == 0 and not Nuits.ouvert("hotel"), "descente : fermé deux jours"); await att(0.2)
+	jv.j.poser(S.o + S.pts.sortie, 0); await att(0.2); v(await faire("sortie"), "reprendre l’ascenseur"); await att(0.8); v(jv.piece is Casino, "de retour au casino"); jv.jetons.quitter(); await att(0.8)
+	v(jv.ville.lieux.has("rubis"), "Le Rubis est dans la ville"); var p := jv.place_de("rubis"); jv.poser(p[0], p[1]); await att(0.3); v(await faire("rubis") and jv.menu.id == "nuit_vente", "à vendre"); v(jv.menu.pn._achete("rubis"), "acheté"); await att(0.3); v(await faire("rubis"), "entrer"); await att(0.8); v(jv.piece is Nocturne and jv.piece.k == "rubis", "dedans")
+	S = jv.piece; Nuits.N("rubis").deco = 2; for z in 3: for q in Nuits.candidats("rubis"): Nuits.accueillir("rubis", q)
+	V.jour += 1; for q in Nuits.candidats("rubis"): Nuits.accueillir("rubis", q)
+	await att(0.4); Campagne.C.argent = 90000.0; var na := Nuits.gens("rubis").size(); for z in Nuits.gens("rubis").keys().slice(0, 3): Nuits.partir("rubis", z)
+	var N0: Array = Nuits.presentees("rubis"); v(N0.size() == 4 and N0.all(func(q): return q.age >= 24 and "Female" in q.mod), "Nadia présente quatre femmes majeures"); Nuits.N("rubis").part = 0.5; Nuits.N("rubis").secu = 0; for q in Nuits.gens("rubis").values(): q.moral = 15.0
+	var dur: Array = N0.filter(func(q): return q.tal > 1); if dur: Nuits.N("rubis").deco = 0; Nuits.N("rubis").deco = 2; Nuits.N("rubis").regard = 60.0; Nuits.proposer("rubis", dur[0]); v(not Nuits.gens("rubis").has(dur[0].id) and dur[0].id in Nuits.N("rubis").refus, "mauvaise réputation : elle dit non")
+	Nuits.N("rubis").part = 0.3; Nuits.N("rubis").secu = 2; Nuits.N("rubis").regard = 0.0; for q in Nuits.gens("rubis").values(): q.moral = 95.0
+	var oui: Dictionary = N0.filter(func(q): return not q.id in Nuits.N("rubis").refus)[0]; Nuits.proposer("rubis", oui); v(Nuits.gens("rubis").has(oui.id), "bonne réputation : elle dit oui"); jv.ouvrir("telephone", "nadia"); await att(0.2); v(jv.menu.id == "telephone", "Nadia au téléphone"); jv.fermer()
+	jv.ouvrir("nuit_amen", "rubis"); await att(0.1); for q in [["amb", 1], ["plaf", 2], ["sol", 2], ["plus", 0], ["plus", 1], ["plus", 2], ["plus", 3]]: jv.menu.pn._poser(q[0], q[1])
+	await att(0.4); S = jv.piece; v(Nuits.choix("plaf") == 2 and Nuits.en_plus(3) and S.lasers.size() == 12 and jv.menu.id == "nuit_amen", "aménager le club, sans fermer la page"); var arg0: float = Campagne.C.argent; Nuits.amenager("amb", 0); Nuits.amenager("amb", 1); v(Campagne.C.argent == arg0 and Nuits.charme("rubis") > 1.2, "déjà payé : on change librement"); jv.fermer(); await att(0.3); V.heure = 23.0
+	v(S.equipe.size() >= 3, "la revue : %d sur scène" % S.equipe.size()); jv.j.poser(S.o + S.pts.sortie, 0); await att(0.2); v(await faire("sortie"), "sortir"); await att(0.8); v(jv.piece == null, "dehors"); var r := {"ce_soir": [], "manque": [], "chaud": []}; Nuits.resume(r); v(r.manque.size() == 1, "le résumé du soir")
+func _vue_nuits(n: String) -> void:
+	var k := "rubis" if n.begins_with("nu_r") else "hotel"; Campagne.C.argent = 90000.0; jv.V.heure = 23.4; var X := Nuits.N(k); if not X.a_moi: X.merge({"a_moi": true, "deco": 2, "secu": 1, "discr": 1, "caisse": 7450.0, "hier": 6210.0, "total": 48300.0, "regard": 34.0}, true); for z in 3: jv.V.jour += 1; for q in Nuits.candidats(k): if X.gens.size() < 7: X.gens[q.id] = q
+	X.affaire = {"id": X.gens.keys()[0], "jour": 1} if n == "nu_client" else null; if jv.menu.id: jv.fermer()
+	if jv.piece == null or not jv.piece is Nocturne or jv.piece.k != k: jv.soir._entree(k); await att(0.8)
+	await att(0.5); var S: Nocturne = jv.piece; var P: Array = {"nu_salon": [Vector3(-1.6, 0, 11.6), PI - 0.45], "nu_couloir": [Vector3(0, 0, 3.4), PI], "nu_irene": [Vector3(-4.6, 0, 9.0), -PI / 2], "nu_client": [Vector3(0.2, 0, 3.6), PI + 0.15], "nu_rentree": [Vector3(0, 0, 10.6), PI], "nu_rscene": [Vector3(-3.3, 0, 4.6), PI - 0.55], "nu_rbar": [Vector3(2.4, 0, 7.6), PI + 0.95], "nu_rgens": [Vector3(5.0, 0, 9.6), 0.8], "nu_rnadia": [Vector3(-3.3, 0, 4.6), PI - 0.55], "nu_ramen": [Vector3(2.0, 0, 8.4), PI + 0.2], "nu_rose": [Vector3(-1.2, 0, 10.2), PI - 0.1], "nu_rpres": [Vector3(0.6, 0, 4.0), PI]}[n]; jv.j.poser(S.o + P[0], P[1]); jv.j.lacet = P[1]
+	if n in ["nu_ramen", "nu_rose"]: X.amen = {"amb": 1 if n == "nu_ramen" else 2, "plaf": 1 if n == "nu_ramen" else 3, "sol": 2, "plus": [0, 1, 3] if n == "nu_ramen" else [0, 1, 2, 3], "eu": ["amb1", "plaf1", "sol2", "plus0"]}; jv.soir.rebatir()
+	if n == "nu_ramen": jv.ouvrir("nuit_amen", k)
+	elif n == "nu_rnadia": jv.ouvrir("telephone", "nadia")
+	elif n == "nu_irene": jv.ouvrir("nuits", k)
+	elif n == "nu_client": jv.ouvrir("nuit_client", k)
+	elif n == "nu_rgens": jv.ouvrir("nuit_gens", [k, X.gens.keys()[1]])
+	await att(0.6)
 func _vue_casino(n: String) -> void:
 	var N := jv.jetons; Campagne.C.argent = 38400.0; if not jv.piece is Casino: N._entree()
 	if jv.menu.id: jv.fermer()
@@ -1141,9 +1180,11 @@ func _vue(n: String) -> void:
 				await _vue_mont(z); RenderingServer.render_loop_enabled = true; jv.hud.mini._fond.queue_redraw(); for q in jv.menu.find_children("*", "GrandeCarte", true, false): q.fond.queue_redraw(); pass
 				for i in 5: await RenderingServer.frame_post_draw; pass
 				get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dos, z]); print("CAPTURE ", z, " dessins ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " triangles ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)); RenderingServer.render_loop_enabled = false
-		"cas_tout", "cas_tout2", "cas_neuf":   # plusieurs vues d'un seul lancement
-			for z in (["cas_entree", "cas_barv", "cas_pk", "cas_salle"] if n == "cas_neuf" else ["cas_zeus", "cas_gains", "cas_grand", "cas_bj", "cas_rl"] if n == "cas_tout" else ["cas_slot", "cas_bille", "cas_pk", "cas_caisse", "cas_zinc", "cas_jour"]):
-				await _vue_casino(z); print("CAPTURE t ", Time.get_ticks_msec(), " ", int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576), " Mo, textures ", int(Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576)); await att(0.5); RenderingServer.render_loop_enabled = true; for i in 4: await RenderingServer.frame_post_draw; pass
+		"cas_tout", "cas_tout2", "cas_neuf", "nu_tout":   # plusieurs vues d'un seul lancement
+			for z in (["nu_salon", "nu_couloir", "nu_rentree", "nu_rpres", "nu_rnadia", "nu_ramen", "nu_rose"] if n == "nu_tout" else ["cas_entree", "cas_barv", "cas_pk", "cas_salle"] if n == "cas_neuf" else ["cas_zeus", "cas_gains", "cas_grand", "cas_bj", "cas_rl"] if n == "cas_tout" else ["cas_slot", "cas_bille", "cas_pk", "cas_caisse", "cas_zinc", "cas_jour"]):
+				if n == "nu_tout": await _vue_nuits(z)
+				else: await _vue_casino(z)
+				print("CAPTURE t ", Time.get_ticks_msec(), " ", int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576), " Mo, textures ", int(Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576)); await att(0.5); RenderingServer.render_loop_enabled = true; for i in 4: await RenderingServer.frame_post_draw; pass
 				get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dos, z]); print("CAPTURE ", z, " dessins ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)); RenderingServer.render_loop_enabled = false
 		"createur", "createur2": Reglages.v.moi = "Male_Adult_10|#12.1.3.4.7.6" if n == "createur" else "Female_Adult_04|#8.11.0.6.4.4"; jv.ouvrir("miroir"); await att(0.4); if n == "createur2": (jv.menu.racine.get_child(0) as Createur)._vers = 1.0; await att(1.2)
 		"allures":

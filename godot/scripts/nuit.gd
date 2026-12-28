@@ -116,7 +116,7 @@ func _regard() -> float:
 		m = maxf(m, clampf(1.25 - l / 9.0, 0, 1) * smoothstep(0.45, 0.75, vu) * (1.0 - masque))
 	return m * (0.4 if c.fete > 0 else 1.0)
 func pas(dt: float) -> void:
-	if not jv.piece is Club: return
+	if not jv.piece is Club or jv.piece is Nocturne: return
 	var c := C(); _vip -= dt; _dj -= dt; _arrive -= dt; regard = lerpf(regard, _regard(), 1 - exp(-dt * 6)); mefiance = maxf(0.0, mefiance - CALME * dt * (3.0 if danse else 1.0))
 	if danse and jv.j.bouge.length() > 0.3: danser(false)
 	if danse and jv.V.has("clubs") and not c.tech: _rep += dt; if _rep > 10.0: _rep = 0.0; jv.V.clubs[c.genre].rep = clampf(jv.V.clubs[c.genre].rep + 0.3, 0, 100)

@@ -92,6 +92,7 @@ func aller(p: Vector3, n: String) -> void: jv.guide.aller(p, n); jv.sons.jouer("
 func infos(k: String) -> Array:
 	var L := []; var V: Dictionary = jv.V
 	if Campagne.LIEUX.has(k): var f := int(Campagne.C.faits.get(k, 0)); L.append("À voler : " + str(Campagne.LIEUX[k].but)); L.append("Jamais braqué" if f == 0 else "Déjà braqué %d fois" % f)
+	elif k == "rubis": L.append("À toi : %s dans le coffre" % Campagne.eur(Nuits.N(k).caisse) if Nuits.a_moi(k) else "Club à vendre : " + Campagne.eur(Nuits.L.rubis.prix))
 	elif k == "usine": L.append("À toi : herbe, cocaïne, ecstasy" if Usine.a_moi() else "À vendre : " + Campagne.eur(Usine.PRIX))
 	elif Garages.G.has(k): L.append("À toi : %d voitures sur %d places" % [Garages.dedans(k).size(), Garages.places(k)] if Garages.a_moi(k) else "Garage à vendre : %s, %d places" % [Campagne.eur(Garages.G[k].prix), Garages.G[k].places])
 	elif Immo.BIENS.has(k): L.append("À toi : " + Immo.ROLES[Immo.B(k).role][0].to_lower() if Immo.B(k).a_moi else "À vendre : " + Campagne.eur(Immo.BIENS[k].prix))

@@ -173,6 +173,7 @@ func ville(hote_: bool) -> void:
 	if arg("suite") == "4": await bureaux_v(jv, hote_); return
 	if arg("suite") == "5": await complices_v(jv, hote_, o); return
 	if arg("suite") == "6": await autos_v(jv, hote_, o); return
+	if arg("suite") == "8": await nuits_v(jv, hote_); return
 	if arg("suite") == "7": await equipe_v(jv, hote_); return
 	if arg("suite"): await ville2(jv, hote_, o); return
 	# les comptes du gang : les deux y touchent en même temps
@@ -211,6 +212,19 @@ func ville(hote_: bool) -> void:
 	else:
 		await jusqua("je le vois à terre", func(): return B.call().f & 32 > 0, 8); await photo("terre"); if Reseau.moi_i == 1: var L := jv.actions().filter(func(x): return x.id == "relever0"); ok("je peux le relever", L.size() == 1); if L: L[0].f.call()
 	await etape(5); await att(1.0)
+## l'étage du casino à plusieurs : --suite=8 ; un ami accueille, tout le monde le voit, et le coffre ne se vide qu'une fois
+func nuits_v(jv: JeuVille, hote_: bool) -> void:
+	jv.vie.dens = 0.0; if hote_: var X := Nuits.N("hotel"); X.a_moi = true; X.caisse = 3000.0; Empire.V().heure = 22.0
+	await jusqua("l’étage est au gang", func(): return Nuits.a_moi("hotel") and Nuits.ouvert("hotel"), 10); await etape(1); jv.vie.calmer(); jv.soir._entree("hotel"); var S := jv.piece as Nocturne
+	await jusqua("ensemble en haut", func(): return jv.coop.A.values().all(func(a): return a.dans == 900041), 10); await etape(2); Campagne.C.argent = 3000.0
+	if Reseau.moi_i == 1: ok("un ami accueille quelqu’un", Nuits.accueillir("hotel", Nuits.candidats("hotel")[0]))
+	await jusqua("tout le monde le voit", func(): return Nuits.gens("hotel").size() == 1 and S.equipe.size() == 1, 10); await etape(3)
+	if Reseau.moi_i == 1: ok("il vide le coffre", Nuits.vider("hotel") >= 3000)
+	await jusqua("le coffre est vide pour tous", func(): return Nuits.N("hotel").caisse < 1, 10); await etape(4)
+	if hote_: Nuits.N("hotel").affaire = {"id": Nuits.gens("hotel").keys()[0], "jour": int(Empire.V().jour)}
+	await jusqua("le client pénible est là pour tous", func(): return S.client != null, 10); await etape(5)
+	if Reseau.moi_i == 1: Nuits.regler_client("hotel", "dehors")
+	await jusqua("un ami l’a raccompagné", func(): return S.client == null, 10); await etape(6)
 ## le même étage de bureaux à plusieurs : --suite=4
 func bureaux_v(jv: JeuVille, hote_: bool) -> void:
 	var C := jv.coop; if hote_: Empire.V().heure = 2.0

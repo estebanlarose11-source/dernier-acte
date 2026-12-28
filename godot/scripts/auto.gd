@@ -7,7 +7,7 @@ const CAT := {
 	"208": ["Peugeot 208", 17500, 208, 8.3, 0.92, 1, 9, 0], "206": ["Peugeot 206 Rallye", 24000, 212, 6.6, 1.04, 1, 2, 0], "model3": ["Tesla Model 3", 38000, 225, 5.3, 0.95, 2, 4, 1], "evoque": ["Range Rover Evoque", 41000, 217, 7.6, 0.90, 2, 3, 1], "gta": ["Alpine GTA Turbo", 48000, 250, 6.3, 0.98, 2, 1, 1],
 	"e30": ["BMW M3 E30", 64000, 241, 6.5, 1.02, 2, 1, 1], "classeg": ["Mercedes Classe G", 92000, 210, 5.8, 0.82, 3, 2, 1], "a110": ["Alpine A110 Berlinette", 98000, 215, 6.4, 1.04, 2, 0.6, 1], "mustang": ["Ford Mustang GT500", 105000, 290, 3.6, 0.95, 3, 1, 1], "911": ["Porsche 911 S", 125000, 230, 6.0, 1.05, 3, 0.8, 1],
 	"r34": ["Nissan Skyline GT-R", 150000, 268, 4.7, 1.10, 3, 0.4, 1], "gtr": ["Nissan GT-R", 118000, 315, 2.9, 1.14, 3, 0.6, 1], "720s": ["McLaren 720S", 270000, 341, 2.9, 1.18, 4, 0.25, 1], "aventador": ["Lamborghini Aventador SV", 430000, 350, 2.8, 1.16, 4, 0.22, 1], "one": ["Koenigsegg One:1", 2800000, 440, 2.6, 1.25, 4, 0.05, 1],
-	"police": ["Voiture de police", 30000, 238, 6.2, 1.02, 9, 0, 0], "taxi": ["Taxi", 9000, 190, 9.5, 0.86, 1, 0, 0], "ambulance": ["Ambulance", 22000, 165, 11.0, 0.78, 2, 0, 0], "fourgon": ["Fourgon blindé", 60000, 120, 22.0, 0.70, 9, 0, 0],
+	"police": ["Voiture de police", 30000, 238, 6.2, 1.02, 9, 0, 0], "taxi": ["Taxi", 9000, 190, 9.5, 0.86, 1, 0, 0], "ambulance": ["Ambulance", 22000, 165, 11.0, 0.78, 2, 0, 0], "pompier": ["Camion de pompiers", 38000, 128, 19.0, 0.72, 2, 0, 0], "fourgon": ["Fourgon blindé", 60000, 120, 22.0, 0.70, 9, 0, 0],
 	"scooter": ["Vespa ancienne", 1900, 92, 17.0, 0.82, 0, 4, 0], "cafe": ["Café Racer 750", 7200, 176, 5.6, 0.94, 0, 1.6, 0], "cross": ["KTM 450 Enduro", 8900, 148, 5.0, 0.96, 0, 1.6, 0], "naked": ["Yamaha MT-09", 9800, 220, 3.4, 1.02, 1, 1.8, 0],
 	"custom": ["Harley Knucklehead", 24000, 165, 7.2, 0.84, 1, 0.7, 1], "sport": ["Ducati Panigale V4", 29000, 305, 2.9, 1.10, 2, 0.5, 1]}
 ## les motos : où l'on s'assoit, où sont les mains (à gauche ; l'écart de la droite) et les pieds, et combien le buste penche
@@ -15,7 +15,8 @@ const POSTE := {"scooter": {"selle": Vector3(0, 0.80, -0.26), "guidon": Vector3(
 	"naked": {"selle": Vector3(0, 0.84, -0.27), "guidon": Vector3(0.31, 1.11, 0.29), "pied": Vector3(0.18, 0.40, -0.28), "dos": 0.26}, "cross": {"selle": Vector3(0, 0.98, -0.22), "guidon": Vector3(0.36, 1.18, 0.14), "pied": Vector3(0.20, 0.40, -0.16), "dos": 0.10, "dx": 0.02},
 	"custom": {"selle": Vector3(0.04, 0.82, -0.27), "guidon": Vector3(0.41, 1.01, 0.20), "pied": Vector3(0.24, 0.30, 0.22), "dos": 0.0, "dx": 0.05}, "sport": {"selle": Vector3(0, 0.80, -0.26), "guidon": Vector3(0.30, 0.91, 0.42), "pied": Vector3(0.16, 0.47, -0.32), "dos": 0.62}}
 const TEINTES := ["d8d8d6", "1a1b1e", "8b8f94", "3c4046", "7d1414", "14315e", "20456b", "3f4a3a", "a89c84", "5b1f28", "c9c4b6", "0f3b32", "b5541c", "c79a1c"]
-const LIVREE := ["police", "taxi", "ambulance", "fourgon", "206", "a110"]   # celles-là gardent leurs couleurs
+const SECOURS := ["police", "ambulance", "pompier"]
+const LIVREE := ["police", "taxi", "ambulance", "pompier", "fourgon", "206", "a110"]   # celles-là gardent leurs couleurs
 static var MOD := {}     # modèle -> {caisse, r0…r3, c: centres, t: taille, r: rayon}
 var modele := ""
 var num := 0                 # son numéro pour tous les joueurs d'une partie
@@ -107,7 +108,7 @@ func _init(m: String, c = null) -> void:
 	for i in 4: if M.has("r%d" % i): var r := MeshInstance3D.new(); r.mesh = M["r%d" % i]; r.position = M.c[i]; r.scale = Vector3.ONE * M.get("k", 1.0); r.visibility_range_end = 140.0; (caisse if POSTE.has(m) else self).add_child(r); roues.append(r)
 	for k in ["porte_g", "porte_d", "butin"]: if M.has(k): var r := MeshInstance3D.new(); r.name = k; r.mesh = M[k]; r.position = M[k + "_p"]; r.visibility_range_end = 200.0; r.visible = k != "butin"; caisse.add_child(r); _ouvrants[k] = r
 	repeindre(coul, repeinte)
-	if m == "police": for x in [-0.32, 0.32]: var l := OmniLight3D.new(); l.light_color = Color(0.12, 0.3, 1.0); l.omni_range = 16; l.light_energy = 0; l.position = Vector3(x, M.t.y - 0.1, 0.0); add_child(l); _gy.append(l); var h := Signaux.halo(5.0); h.position = l.position; h.visible = false; add_child(h); _ha.append(h)
+	if m in SECOURS: for x in [-0.32, 0.32] if m != "pompier" else [-0.75, 0.75]: var l := OmniLight3D.new(); l.light_color = Color(0.12, 0.3, 1.0); l.omni_range = 16; l.light_energy = 0; l.position = Vector3(x, M.t.y - 0.1, {"ambulance": 0.9, "pompier": 3.1}.get(m, 0.0)); add_child(l); _gy.append(l); var h := Signaux.halo(5.0); h.position = l.position; h.visible = false; add_child(h); _ha.append(h)
 ## une voiture du garage, telle qu'on l'a transformée
 static func de(q: Dictionary) -> Auto: var a := Auto.new(q.m, Color(q.c)); a.etat = q.get("etat", 1.0); a.connue = q.get("connue", false); a.prep = int(q.get("prep", 0)); a.tuner(q.get("tun", {}), q.c); return a
 func tuner(q: Dictionary, c = null) -> void:

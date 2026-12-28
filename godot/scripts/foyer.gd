@@ -14,6 +14,7 @@ func _ready() -> void:
 	Immo.placer(jv.ville); Usine.placer(jv.ville)
 	for k in Immo.BIENS: if jv.ville.lieux.has(k): _panneaux[k] = _pancarte(jv.ville.lieux[k])
 	if jv.ville.lieux.has("usine"): _panneaux.usine = _pancarte(jv.ville.lieux.usine)
+	if jv.ville.lieux.has("rubis"): _panneaux.rubis = _pancarte(jv.ville.lieux.rubis)
 	_panneaux.planque = _pancarte(jv.ville.lieux.planque); _afficher()
 func logis() -> Logis: return jv.piece as Logis
 static func est(k: String) -> bool: return Immo.BIENS.has(k)
@@ -25,7 +26,7 @@ func _pancarte(o: Dictionary) -> Node3D:
 	for q in [["À VENDRE", 0.21, 1.86, Color.WHITE], ["VALMÈRE IMMOBILIER", 0.085, 1.53, Color(0.15, 0.15, 0.17)]]:
 		var l := Label3D.new(); l.text = q[0]; l.font = Hud.T2; l.font_size = 72; l.pixel_size = q[1] / 72.0; l.outline_size = 0; l.modulate = q[3]; l.position = Vector3(0, q[2], 0.08); l.double_sided = false; l.visibility_range_end = 60.0; n.add_child(l)
 	return n
-func _afficher() -> void: for k in _panneaux: _panneaux[k].visible = not (Empire.abri() if k == "planque" else Usine.a_moi() if k == "usine" else Immo.B(k).a_moi)
+func _afficher() -> void: for k in _panneaux: _panneaux[k].visible = not (Empire.abri() if k == "planque" else Usine.a_moi() if k == "usine" else Nuits.a_moi(k) if k == "rubis" else Immo.B(k).a_moi)
 
 # ───── la porte
 func porte(k: String, e: float) -> Dictionary:
