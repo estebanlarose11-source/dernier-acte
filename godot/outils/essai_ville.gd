@@ -485,7 +485,7 @@ func _vue_ciel(z: String) -> void:   # l'hélicoptère : he_tout, he_tout2
 	match z:
 		"he_toit": c._peupler(); var p: Vector3 = Ciel.ou("samu")[0]; jv.poser(c.porte_toit() + Vector3(4, 0, 6), PI); await att(1.0); _oeil(p + Vector3(11, 5.5, 13), p + Vector3(0, 1.5, 0), 48.0)
 		"he_golf": var q := Ciel.ou("golf"); jv.poser(q[0] + Vector3(9, 0, 4), 0.0); await att(1.2); _oeil(q[0] + Basis(Vector3.UP, q[1]) * Vector3(7.5, 2.0, 9.5), q[0] + Vector3(0, 1.7, 0), 45.0)
-		"he_aero": var q := Ciel.ou("aero"); jv.poser(q[0] + Vector3(9, 0, 4), 0.0); await att(1.2); _oeil(q[0] + Basis(Vector3.UP, q[1]) * Vector3(-8.0, 2.6, 9.5), q[0] + Vector3(0, 1.7, 0), 50.0)
+		"he_aero": var q := Ciel.ou("aero"); jv.poser(q[0] + Vector3(9, 0, 4), 0.0); await att(3.0); print("AERO ", q, " moi ", jv.ici(), " haut ", Aeroport.hauteur(q[0].x, q[0].z)); _oeil(q[0] + Basis(Vector3.UP, q[1]) * Vector3(-8.0, 2.6, 9.5), q[0] + Vector3(0, 1.7, 0), 50.0)
 		"he_vol": a.position = Vector3(0, 95, 60); a.cap = PI; a.vol.pose = false; a.gaz = 1.0; await att(2.5)
 		"he_nuit":
 			a.position = Vector3(0, 70, 40); a.cap = PI; a.vol.pose = false; a.gaz = 0.6; jv.vie.chercher(4); c._attente = 7.0; await att(0.6)
@@ -1593,8 +1593,8 @@ func _vue(n: String) -> void:
 				await _vue_aero(z); RenderingServer.render_loop_enabled = true; jv.hud.mini._fond.queue_redraw(); for q in jv.menu.find_children("*", "GrandeCarte", true, false): q.fond.queue_redraw(); pass
 				for i in 5: await RenderingServer.frame_post_draw; pass
 				get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dos, z]); print("CAPTURE ", z, " dessins ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " triangles ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)); RenderingServer.render_loop_enabled = false
-		"go_tout", "go_tout2", "mo_tout", "mo_bis", "he_tout", "he_tout2", "ha_tout":
-			for z in (["ha_lui", "ha_costume", "ha_elle", "ha_chapeau", "ha_roue", "ha_doigt", "ha_danse"] if n == "ha_tout" else ["mo_bras", "mo_casse", "ca_mur"] if n == "mo_bis" else ["he_tel", "he_golf", "he_toit", "he_vol"] if n == "he_tout" else ["he_nuit", "he_cour", "he_aero", "he_prison"] if n == "he_tout2" else ["mo_bout", "mo_cat", "mo_une", "mo_coll", "mo_bras", "mo_casse", "ca_mur"] if n == "mo_tout" else ["go_tee", "go_swing", "go_vol", "go_putt", "go_club", "go_voit", "go_park"] if n == "go_tout" else ["go_accueil", "go_bar", "go_salon", "go_suite", "go_cles", "go_coffres", "go_carte"]):
+		"go_tout", "go_tout2", "mo_tout", "mo_bis", "he_tout", "he_tout2", "he_aero1", "ha_tout":
+			for z in (["ha_lui", "ha_costume", "ha_elle", "ha_chapeau", "ha_roue", "ha_doigt", "ha_danse"] if n == "ha_tout" else ["mo_bras", "mo_casse", "ca_mur"] if n == "mo_bis" else ["he_tel", "he_golf", "he_toit", "he_vol"] if n == "he_tout" else ["he_aero"] if n == "he_aero1" else ["he_nuit", "he_cour", "he_aero", "he_prison"] if n == "he_tout2" else ["mo_bout", "mo_cat", "mo_une", "mo_coll", "mo_bras", "mo_casse", "ca_mur"] if n == "mo_tout" else ["go_tee", "go_swing", "go_vol", "go_putt", "go_club", "go_voit", "go_park"] if n == "go_tout" else ["go_accueil", "go_bar", "go_salon", "go_suite", "go_cles", "go_coffres", "go_carte"]):
 				_oeil_oter(); if n == "ha_tout": await _vue_habits(z)
 				elif n.begins_with("he_"): await _vue_ciel(z)
 				elif n.begins_with("mo_"): await _vue_montres(z)
