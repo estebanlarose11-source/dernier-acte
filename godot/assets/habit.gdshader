@@ -14,7 +14,7 @@ uniform int motif = 0; uniform float epaule = 0.0; uniform float coupe = 0.0;
 uniform bool suite = false;   // le raccord sous la chemise continue son tissu
 uniform bool sans_peau = false; uniform float droit = 0.0; uniform float ceinture = 0.0; uniform float ourlet = 9.0; uniform bool long = false;
 void vertex() {   // ce qui passe dessous rentre un peu, pour ne pas percer le tissu du dessus
-	float d = 0.0; if (COLOR.r > 0.1 && (COLOR.r < 0.4 || COLOR.r > 0.6)) d = 0.012 + 0.022 * smoothstep(ceinture + 0.05, ceinture, UV2.y) * step(COLOR.r, 0.4); else if (piece == 2) d = 0.020 * smoothstep(ourlet - 0.05, ourlet - 0.005, UV2.y); else if (piece == 0) d = 0.007 * smoothstep(1.50, 1.47, UV2.y); else if (piece == 3) d = 0.006 * smoothstep(0.09, 0.13, UV2.y);
+	float d = 0.0; if (COLOR.r > 0.1 && (COLOR.r < 0.4 || COLOR.r > 0.6)) d = (droit > 0.0 ? 0.003 : 0.012) + 0.022 * smoothstep(ceinture + 0.05, ceinture, UV2.y) * step(COLOR.r, 0.4); else if (piece == 2) d = 0.020 * smoothstep(ourlet - 0.05, ourlet - 0.005, UV2.y); else if (piece == 0) d = 0.007 * smoothstep(1.50, 1.47, UV2.y); else if (piece == 3) d = 0.006 * smoothstep(0.09, 0.13, UV2.y);
 	if (d > 0.0) VERTEX -= normalize(NORMAL) * d / length(MODEL_MATRIX[0].xyz);
 }
 float lum(vec3 c) { return dot(c, vec3(0.3, 0.59, 0.11)); }
@@ -22,14 +22,15 @@ float ha(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
 float br(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(ha(i), ha(i + vec2(1, 0)), f.x), mix(ha(i + vec2(0, 1)), ha(i + vec2(1, 1)), f.x), f.y); }
 void fragment() {
 	vec4 t = texture(tex, UV); vec4 z = texture(zones, UV); vec3 c = t.rgb; vec3 n = texture(nor, UV).rgb; vec2 p = UV2; float r = 0.78;
-	bool mixte = COLOR.r > 0.4 && COLOR.r < 0.6; if (mixte && (piece == 1 ? z.g > z.r : z.r > z.g)) discard; if (!mixte && COLOR.r > 0.1 && COLOR.r < 0.4 && UV2.y < ceinture) discard;
+	bool mixte = COLOR.r > 0.4 && COLOR.r < 0.6; bool pan = mixte && piece == 1 && droit > 0.0 && z.g > z.r;   // chemise rentrée : la ceinture d’origine devient du tissu, sinon on voit le jour
+	if (mixte && !pan && (piece == 1 ? z.g > z.r : z.r > z.g)) discard; if (!mixte && COLOR.r > 0.1 && COLOR.r < 0.4 && UV2.y < ceinture) discard;
 	if (sans_peau && z.b > 0.5) discard;
-	if (piece == 1 && COLOR.r < 0.1 && UV2.y < droit && abs(UV2.x) < 0.24) discard;
+	if (piece == 1 && COLOR.r < 0.1 && droit > 0.0 && UV2.y < ceinture && abs(UV2.x) < 0.24) discard;
 	float s = clamp(pow(lum(c) / max(lum(moyenne), 0.004), 0.8), 0.0, 2.0); float v = piece == 3 ? 1.0 - smoothstep(0.3, 0.7, z.b) : smoothstep(0.3, 0.7, piece == 1 ? z.r : z.g); if (piece == 0) v = 0.0;
 	if (long && UV2.y < 0.35) v = 1.0 - smoothstep(0.3, 0.7, z.b);
 	float sk = smoothstep(0.3, 0.7, z.b); vec3 q = mix(c, teinte.rgb * s, teinte.a);
-	if (COLOR.r > 0.1 && !mixte) { v = 1.0; sk = 0.0; q = COLOR.r > 0.65 ? vec3(0.03) : mix(moyenne, teinte.rgb, teinte.a); s = 1.0; n = vec3(0.5, 0.5, 1.0);
-		if (suite && COLOR.r < 0.4) { vec3 b = texture(tex, vec2(0.25 + p.x * 0.33, 0.74 + (0.95 - p.y) * 0.33)).rgb; q = mix(b, teinte.rgb * clamp(pow(lum(b) / max(lum(moyenne), 0.004), 0.8), 0.0, 2.0), teinte.a); } }
+	if (COLOR.r > 0.1 && !mixte || pan) { v = 1.0; sk = 0.0; q = COLOR.r > 0.65 ? vec3(0.03) : mix(moyenne, teinte.rgb, teinte.a); s = 1.0; n = vec3(0.5, 0.5, 1.0);
+		if (suite && COLOR.r < 0.65) { vec3 b = texture(tex, vec2(0.25 + p.x * 0.33, 0.74 + (0.95 - p.y) * 0.33)).rgb; q = mix(b, teinte.rgb * clamp(pow(lum(b) / max(lum(moyenne), 0.004), 0.8), 0.0, 2.0), teinte.a); } }
 	if (motif > 0 && COLOR.r < 0.65) {
 		float m = 0.0; float w = fwidth(p.y) * 1.2 + 0.0005;
 		if (motif == 1) m = smoothstep(-w, w, abs(fract(p.y / 0.046) - 0.5) * 0.046 - 0.0125);

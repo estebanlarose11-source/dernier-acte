@@ -177,7 +177,7 @@ static func _moy(L: PackedFloat32Array) -> float:
 static func matiere(piece: int, mod: String, peau: Vector4, t: int, motif: int, chez := true) -> ShaderMaterial:
 	if _sh == null: _sh = load("res://assets/habit.gdshader")
 	var D := de(mod); var nu := mod.trim_prefix("f:"); var m := ShaderMaterial.new(); m.shader = _sh; m.set_shader_parameter("tex", D.tex); m.set_shader_parameter("nor", D.nor); m.set_shader_parameter("zones", load("res://assets/persos/zones/%s.png" % nu)); m.set_shader_parameter("piece", piece); m.set_shader_parameter("coupe", D.coupe); m.set_shader_parameter("peau", peau); m.set_shader_parameter("m_peau", _zone(mod, "peau") if chez else _main(mod)); m.set_shader_parameter("moyenne", _zone(mod, "bas" if piece == BAS else "haut") if piece != PIEDS else Vector3(0.09, 0.09, 0.09))
-	m.set_shader_parameter("suite", piece == HAUT and not "Female" in mod)
+	m.set_shader_parameter("suite", piece == HAUT and mod.trim_prefix("f:") == H.bucheron[2].trim_prefix("f:"))
 	if t: m.set_shader_parameter("teinte", _lin(Allure.TISSUS[t][1]))
 	if motif:
 		m.set_shader_parameter("motif", motif); var c := Color(Allure.TISSUS[t][1]) if t else Color(0.5, 0.5, 0.5); m.set_shader_parameter("c2", Vector3(0.80, 0.80, 0.78) if c.get_luminance() < 0.55 else Vector3(0.015, 0.018, 0.03)) if motif != 4 else Vector3(0.30, 0.26, 0.16); if motif >= 10: m.set_shader_parameter("dessin", load("res://assets/ui/logo.webp") if motif == 10 else HudVille.icone(DESSINS[clampi(motif - 10, 1, DESSINS.size() - 1)]))
