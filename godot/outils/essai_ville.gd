@@ -1,7 +1,7 @@
 extends Node
 ## Le quartier test joué tout seul : --essaiville (contrôles, sans image) ou --jeuville=rue,volant,… --sortie=dossier (captures).
 var main: Node
-const INT := ["mo_tout", "ar_tout", "go_tout", "go_tout2", "ae_tout4", "ae_tout3", "ae_tout", "ae_tout2", "se_tout", "se_tout2", "se_feu2", "fo_tout", "nu_tout", "cas_neuf", "int_tout", "mont_tout", "mont_tout2", "cas_tout", "cas_tout2", "rixe", "courmuscu", "table", "couloir", "villa", "maison", "appart", "club", "techno", "velvet", "docks", "epaves", "vip", "descente", "danser", "bar", "cellule", "cour", "nef", "vente", "chezmoi", "stock", "repas", "coupe", "banc", "sac", "bureau", "bureaujour", "plateau", "relais", "acces", "zinc", "billard", "flech", "vol", "soin", "chemist", "geole", "geolenuit", "geolemur", "geolehaut"]
+const INT := ["mo_tout", "ar_tout", "nu_prive", "go_tout", "go_tout2", "ae_tout4", "ae_tout3", "ae_tout", "ae_tout2", "se_tout", "se_tout2", "se_feu2", "fo_tout", "nu_tout", "cas_neuf", "int_tout", "mont_tout", "mont_tout2", "cas_tout", "cas_tout2", "rixe", "courmuscu", "table", "couloir", "villa", "maison", "appart", "club", "techno", "velvet", "docks", "epaves", "vip", "descente", "danser", "bar", "cellule", "cour", "nef", "vente", "chezmoi", "stock", "repas", "coupe", "banc", "sac", "bureau", "bureaujour", "plateau", "relais", "acces", "zinc", "billard", "flech", "vol", "soin", "chemist", "geole", "geolenuit", "geolemur", "geolehaut"]
 var jv: JeuVille
 var bon := 0
 var rate := 0
@@ -349,7 +349,9 @@ func _essai_nuits() -> void:
 	Nuits.N("rubis").part = 0.3; Nuits.N("rubis").secu = 2; Nuits.N("rubis").regard = 0.0; for q in Nuits.gens("rubis").values(): q.moral = 95.0
 	var oui: Dictionary = N0.filter(func(q): return not q.id in Nuits.N("rubis").refus)[0]; Nuits.proposer("rubis", oui); v(not Nuits.gens("rubis").has(oui.id) and not Vols.de(oui.id).is_empty(), "bonne réputation : elle dit oui et prend l’avion"); Vols.pres_du_club(Vols.de(oui.id), 90.0); v(Nuits.gens("rubis").has(oui.id) and Vols.L().is_empty(), "arrivée au club, elle fait partie de la troupe"); jv.ouvrir("telephone", "nadia"); await att(0.2); v(jv.menu.id == "telephone", "Nadia au téléphone"); jv.fermer()
 	jv.ouvrir("nuit_amen", "rubis"); await att(0.1); for q in [["amb", 1], ["plaf", 2], ["sol", 2], ["plus", 0], ["plus", 1], ["plus", 2], ["plus", 3]]: jv.menu.pn._poser(q[0], q[1])
-	await att(0.4); S = jv.piece; v(Nuits.choix("plaf") == 2 and Nuits.en_plus(3) and S.lasers.size() == 12 and jv.menu.id == "nuit_amen", "aménager le club, sans fermer la page"); var arg0: float = Campagne.C.argent; Nuits.amenager("amb", 0); Nuits.amenager("amb", 1); v(Campagne.C.argent == arg0 and Nuits.charme("rubis") > 1.2, "déjà payé : on change librement"); jv.fermer(); await att(0.3); V.heure = 23.0
+	await att(0.4); S = jv.piece; v(Nuits.choix("plaf") == 2 and Nuits.en_plus(3) and S.lasers.size() == 12 and jv.menu.id == "nuit_amen", "aménager le club, sans fermer la page"); var arg0: float = Campagne.C.argent; Nuits.amenager("amb", 0); Nuits.amenager("amb", 1); v(Campagne.C.argent == arg0 and Nuits.charme("rubis") > 1.2, "déjà payé : on change librement"); jv.fermer(); await att(0.3); V.heure = 23.0; await att(0.3); S = jv.piece
+	var pa0: float = Campagne.C.argent; jv.j.poser(S.o + Nocturne.PRIVEE[0], 0); await att(0.2); v(await faire("salon_0") and S.salon_prive == 0 and Campagne.C.argent == pa0 - 250.0 and S.invite.n.visible, "un salon privé : 250 €, une danseuse vient"); var qi: Dictionary = S.invite; await att(0.3); jv.j.poser(S.o + Nocturne.CENTRES[0] + Vector3(0, 0, 3.4), 0); await att(0.2)
+	v(await faire("retour_rubis") and S.salon_prive == -1 and qi.libre and qi.p.distance_to(S.retour) < 0.1, "elle retourne sur scène, et moi en salle"); V.heure = 23.0
 	v(S.equipe.size() >= 3, "la revue : %d sur scène" % S.equipe.size()); jv.j.poser(S.o + S.pts.sortie, 0); await att(0.2); v(await faire("sortie"), "sortir"); await att(0.8); v(jv.piece == null, "dehors"); var r := {"ce_soir": [], "manque": [], "chaud": []}; Nuits.resume(r); v(r.manque.size() == 1, "le résumé du soir")
 func _vue_nuits(n: String) -> void:
 	var k := "rubis" if n.begins_with("nu_r") else "hotel"; Campagne.C.argent = 90000.0; jv.V.heure = 23.4; var X := Nuits.N(k); if not X.a_moi: X.merge({"a_moi": true, "deco": 2, "secu": 1, "discr": 1, "caisse": 7450.0, "hier": 6210.0, "total": 48300.0, "regard": 34.0}, true); for z in 3: jv.V.jour += 1; for q in Nuits.candidats(k): if X.gens.size() < 7: X.gens[q.id] = q
@@ -362,6 +364,7 @@ func _vue_nuits(n: String) -> void:
 	elif n == "nu_irene": jv.ouvrir("nuits", k)
 	elif n == "nu_client": jv.ouvrir("nuit_client", k)
 	elif n == "nu_rgens": jv.ouvrir("nuit_gens", [k, X.gens.keys()[1]])
+	elif n == "nu_rprive": jv.j.poser(S.o + Nocturne.PRIVEE[1], 0); jv.soir._reserver(1, S)
 	await att(0.6)
 func _vue_casino(n: String) -> void:
 	var N := jv.jetons; Campagne.C.argent = 38400.0; if not jv.piece is Casino: N._entree()
@@ -1649,12 +1652,12 @@ func _vue(n: String) -> void:
 				await _vue_mont(z); RenderingServer.render_loop_enabled = true; jv.hud.mini._fond.queue_redraw(); for q in jv.menu.find_children("*", "GrandeCarte", true, false): q.fond.queue_redraw(); pass
 				for i in 5: await RenderingServer.frame_post_draw; pass
 				get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dos, z]); print("CAPTURE ", z, " dessins ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " triangles ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)); RenderingServer.render_loop_enabled = false
-		"cas_tout", "cas_tout2", "cas_neuf", "nu_tout", "ar_tout", "fo_tout", "se_tout", "se_tout2", "se_feu2":   # plusieurs vues d'un seul lancement
-			for z in (["ar_face", "ar_sac", "ar_une", "tr_menu"] if n == "ar_tout" else ["se_police", "se_bureaux", "se_cellules", "se_scelles", "se_costa", "se_hopital", "se_soins", "se_reserve", "se_caserne", "se_remise", "se_vestiaire"] if n == "se_tout" else ["se_feu", "se_ambu"] if n == "se_feu2" else ["se_rpolice", "se_rhopital", "se_rcaserne", "se_nuit", "se_feu", "se_ambu"] if n == "se_tout2" else ["fo_porte", "fo_entree", "fo_book", "fo_combat", "fo_pres", "fo_sol", "fo_fin", "fo_soin"] if n == "fo_tout" else ["nu_salon", "nu_couloir", "nu_rentree", "nu_rpres", "nu_rnadia", "nu_ramen", "nu_rose"] if n == "nu_tout" else ["cas_entree", "cas_barv", "cas_pk", "cas_salle"] if n == "cas_neuf" else ["cas_zeus", "cas_gains", "cas_grand", "cas_bj", "cas_rl"] if n == "cas_tout" else ["cas_slot", "cas_bille", "cas_pk", "cas_caisse", "cas_zinc", "cas_jour"]):
+		"cas_tout", "cas_tout2", "cas_neuf", "nu_tout", "nu_prive", "ar_tout", "fo_tout", "se_tout", "se_tout2", "se_feu2":   # plusieurs vues d'un seul lancement
+			for z in (["nu_rscene", "nu_rprive"] if n == "nu_prive" else ["ar_face", "ar_sac", "ar_une", "tr_menu"] if n == "ar_tout" else ["se_police", "se_bureaux", "se_cellules", "se_scelles", "se_costa", "se_hopital", "se_soins", "se_reserve", "se_caserne", "se_remise", "se_vestiaire"] if n == "se_tout" else ["se_feu", "se_ambu"] if n == "se_feu2" else ["se_rpolice", "se_rhopital", "se_rcaserne", "se_nuit", "se_feu", "se_ambu"] if n == "se_tout2" else ["fo_porte", "fo_entree", "fo_book", "fo_combat", "fo_pres", "fo_sol", "fo_fin", "fo_soin"] if n == "fo_tout" else ["nu_salon", "nu_couloir", "nu_rentree", "nu_rpres", "nu_rnadia", "nu_ramen", "nu_rose"] if n == "nu_tout" else ["cas_entree", "cas_barv", "cas_pk", "cas_salle"] if n == "cas_neuf" else ["cas_zeus", "cas_gains", "cas_grand", "cas_bj", "cas_rl"] if n == "cas_tout" else ["cas_slot", "cas_bille", "cas_pk", "cas_caisse", "cas_zinc", "cas_jour"]):
 				if n.begins_with("se_"): await _vue_secours(z)
 				elif n == "fo_tout": await _vue_fosse(z)
 				elif n == "ar_tout": await _vue_armes(z)
-				elif n == "nu_tout": await _vue_nuits(z)
+				elif n in ["nu_tout", "nu_prive"]: await _vue_nuits(z)
 				else: await _vue_casino(z)
 				print("CAPTURE t ", Time.get_ticks_msec(), " ", int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576), " Mo, textures ", int(Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576)); await att(0.5); RenderingServer.render_loop_enabled = true; for i in 4: await RenderingServer.frame_post_draw; pass
 				get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dos, z]); print("CAPTURE ", z, " dessins ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)); RenderingServer.render_loop_enabled = false
