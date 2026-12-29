@@ -239,6 +239,19 @@ func _caserne() -> void:
 		_dit(Vector3(x, 0.52, -9.33), ["MOREAU", "DIALLO", "PETIT", "KOVACS", "", "ROCHE", "BENALI", "GARNIER", "LOPEZ"][j], 0.09, Color(0.95, 0.9, 0.75))
 	mur(Vector3(-7.2, 1.0, -9.65), Vector3(12.2, 2.0, 0.6)); pts.vestiaire = Vector3(-10.0, 0, -8.7); b(Vector3(-7.2, 0.44, -7.6), Vector3(5.0, 0.07, 0.42), mat("bois_clair", Color(0.8, 0.7, 0.55), 0.7), true); for s in [-1.0, 1.0]: b(Vector3(-7.2 + s * 2.1, 0.21, -7.6), Vector3(0.08, 0.42, 0.36), _uni(Color(0.2, 0.2, 0.22)))
 	_dit(Vector3(-7.2, 3.6, -9.95), "COURAGE ET DÉVOUEMENT", 0.55, Color(0.62, 0.05, 0.04))
+	# le mur du fond et le long mur : poteaux d'acier, bandeau rouge, hautes fenêtres, photos de la caserne, plan de la ville et horloge
+	var acier := _uni(Color(0.22, 0.25, 0.30), 0.45, 0.7); var laiton := _uni(Color(0.75, 0.58, 0.25), 0.3, 0.8)
+	for x in [-13.86, -9.3, -4.75, -0.2, 4.8]:
+		b(Vector3(x, H / 2, -9.90), Vector3(0.10, H, 0.20), acier)
+		for s in [-1.0, 1.0]: b(Vector3(x + s * 0.09, H / 2, -9.90), Vector3(0.02, H, 0.26), acier)
+	b(Vector3(-4.5, 2.36, -9.96), Vector3(18.8, 0.36, 0.05), ro); b(Vector3(-4.5, 2.56, -9.95), Vector3(18.8, 0.04, 0.07), laiton); b(Vector3(-4.5, 2.16, -9.95), Vector3(18.8, 0.04, 0.07), laiton); b(Vector3(-4.5, H - 0.25, -9.86), Vector3(18.8, 0.22, 0.24), acier)
+	for x in [-11.6, -2.5, 2.3]:
+		b(Vector3(x, 4.35, -9.96), Vector3(2.7, 1.0, 0.04), lum(Color(0.75, 0.85, 1.0) if nuit < 0.5 else Color(0.08, 0.11, 0.20), 1.1)); for u in 4: b(Vector3(x - 1.35 + u * 0.9, 4.35, -9.93), Vector3(0.06, 1.06, 0.08), acier)
+		for y in [3.84, 4.86]: b(Vector3(x, y, -9.93), Vector3(2.76, 0.06, 0.10), acier)
+	for i in 4:
+		var x: float = [-3.7, -2.6, -1.5, 1.3][i]; b(Vector3(x, 3.15, -9.96), Vector3(0.86, 0.62, 0.05), mat("bois_fonce", Color(0.5, 0.35, 0.22), 0.8)); b(Vector3(x, 3.15, -9.93), Vector3(0.74, 0.50, 0.01), _uni([Color(0.42, 0.36, 0.28), Color(0.30, 0.27, 0.23), Color(0.38, 0.40, 0.42), Color(0.45, 0.33, 0.26)][i], 0.35)); b(Vector3(x, 2.79, -9.94), Vector3(0.30, 0.06, 0.02), laiton)
+		for u in 5: cyl(Vector3(x - 0.26 + u * 0.13, 3.10, -9.92), 0.032, 0.005, _uni(Color(0.75, 0.62, 0.5), 0.6), Basis(Vector3.RIGHT, PI / 2)); b(Vector3(x - 0.26 + u * 0.13, 3.0, -9.92), Vector3(0.09, 0.14, 0.005), _uni(Color(0.10, 0.11, 0.16), 0.6))
+	cyl(Vector3(0.45, 3.2, -9.92), 0.34, 0.06, _uni(Color(0.08, 0.08, 0.09), 0.3), Basis(Vector3.RIGHT, PI / 2)); cyl(Vector3(0.45, 3.2, -9.88), 0.30, 0.02, _uni(Color(0.94, 0.94, 0.90), 0.5), Basis(Vector3.RIGHT, PI / 2)); b(Vector3(0.45, 3.29, -9.865), Vector3(0.02, 0.18, 0.01), _uni(Color(0.05, 0.05, 0.05))); b(Vector3(0.54, 3.2, -9.865), Vector3(0.20, 0.015, 0.01), _uni(Color(0.05, 0.05, 0.05)))
 	# le bureau de garde
 	cloison(Vector2(5.0, 10), Vector2(5.0, -10), 0, H, bl, [[6.6, 1.5, 2.3]]); huis(Vector2(5.0, 10), Vector2(5.0, -10), 6.6, 1.5, 2.3, Color(0.55, 0.06, 0.05), "", true); _plaque(Vector3(5.08, 2.55, 3.4), "REMISE", PI / 2, Color(0.55, 0.04, 0.04)); b(Vector3(9.5, H / 2, -3.0), Vector3(9.0, H, 0.12), bl, true)
 	_guichet(8.4, 12.4, 3.4, ro, _uni(Color(0.12, 0.13, 0.16), 0.25)); _ecran(Vector3(11.2, 1.12, 3.3), PI, Color(0.85, 0.40, 0.20)); _gens("Fire_Male_01", Vector3(9.8, 0, 2.5), 0.0, "idle_neutral_01", "chef"); pts.accueil = Vector3(9.8, 0, 4.3); b(Vector3(9.5, 2.75, -2.90), Vector3(5.0, 0.7, 0.06), ro); _dit(Vector3(9.5, 2.76, -2.86), "SALLE DE GARDE", 0.34, Color.WHITE)

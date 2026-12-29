@@ -239,16 +239,28 @@ func _ready() -> void:
 		_personne("Security_Male_01", Vector3(2.2, 0, L / 2 - 1.6), PI, "videur", ""); _personne("Male_Adult_18", Vector3(-8.0, 0, 12.0), PI, "ronde", ""); _personne("Male_Adult_04", Vector3(-W / 2 + 1.5, 0, 2.6), PI / 2, "barman", "")
 		ronde = [Vector3(-7.8, 0, 11.5), Vector3(-7.8, 0, 1.2), Vector3(-1.0, 0, 2.6), Vector3(7.4, 0, 1.4), Vector3(7.6, 0, 11.0), Vector3(0, 0, 12.6)]
 	for k in (4 if dense > 0.9 else 2): _personne(_mod(), Vector3(-1.2 + k * 0.8, 0, 4.2 + k * 1.2) if not tech else Vector3(-2.0 + k * 1.4, 0, 9.0 + k), g.randf() * TAU, "va", "")
-	_personne("Male_Adult_11" if tech else ("Female_Adult_02" if genre == "neon" else "Male_Adult_13"), Vector3(0, 0.9 if not tech else 1.2, -L / 2 + (2.45 if not tech else 3.2)), 0.0, "dj", "dj")
+	_personne("Meshy_Male_Dj" if tech else ("Female_Adult_02" if genre == "neon" else "Male_Adult_13"), Vector3(0, 0.9 if not tech else 1.2, -L / 2 + (2.45 if not tech else 3.2)), 0.0, "dj", "dj")
 	for q in foule: if q.role in ["danse", "table", "bar"] and g.randf() < 0.38: q.veut = true
 var ronde: Array = []
-func _mod() -> String: _qui += 1; return (CHIC if genre == "velvet" and _qui % 3 else GENS)[(_qui * 7 + g.randi() % 3) % (CHIC.size() if genre == "velvet" and _qui % 3 else GENS.size())]
+## le public des soirées techno, et leurs couleurs qui changent d'une personne à l'autre
+const TECHNO := ["Meshy_Female_Raveuse", "Meshy_Male_Raveur", "Meshy_Female_Awa", "Meshy_Male_Puffer", "Meshy_Female_Teddy", "Meshy_Male_Fennec", "Meshy_Female_Chloe", "Meshy_Male_Malik", "Meshy_Female_Jade", "Meshy_Male_Leo", "Meshy_Female_Raveuse", "Meshy_Male_Hugo"]
+const MIEN := [["hawai", "zippe", "techno", "jeanv", "bombc", "doudoune"], ["fluo", "perf", "bombk", "teddy", "frange", "capb"], ["large", "cargob", "jogn", "jogg", "jeanb"], ["para", "jeang", "cargon", "jeanj", "para"]]   # ce qu’on porte à la techno : hauts et bas, lui puis elle
+func _mod() -> String:
+	_qui += 1; if tech: return TECHNO[_qui % TECHNO.size()]
+	return (CHIC if genre == "velvet" and _qui % 3 else GENS)[(_qui * 7 + g.randi() % 3) % (CHIC.size() if genre == "velvet" and _qui % 3 else GENS.size())]
 func _personne(mod: String, p: Vector3, r: float, role: String, clip: String) -> void:
 	var q: Perso = INVITEE.new(mod) if mod in _invites_meshy else Perso.new(mod)
 	add_child(q); q.position = p; q.rotation.y = r; q.set_meta("mod", mod)
+	if tech and mod.begins_with("Meshy_") and role != "dj":
+		var fe := "Female" in mod; var cd := Allure.ecrire([g.randi() % Allure.TISSUS.size(), [0, 0, 1, 2, 9, 11][g.randi() % 6], 0, g.randi() % Allure.CHEVEUX.size(), g.randi_range(3, 7), g.randi_range(3, 7)])
+		if role in ["table", "bar", "va", "assis"]: var hh: Array = MIEN[int(fe)]; var bb: Array = MIEN[2 + int(fe)]; cd = Allure.ecrire([0, 0, 0, g.randi() % Allure.CHEVEUX.size(), 5, 5]) + "~%s.0.0~%s.0.0~%s.0.0~-~-~0" % [hh[_qui % hh.size()], bb[_qui % bb.size()], ["lacets", "hautes", "ranger" if fe else "lacets"][_qui % 3]]      # ceux qu’on croise de près : une vraie tenue, pièce par pièce
+		if role != "danse" or foule.size() > TECHNO.size(): Tenues.teindre(q, mod, cd)
 	for m: GeometryInstance3D in q.find_children("*", "GeometryInstance3D", true, false): m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.visibility_range_end = 40.0
 	var e := {"n": q, "p": p, "r": r, "yaw": r, "role": role, "clip": clip, "veut": false, "a": p, "t": g.randf_range(0.5, 6.0), "i": 0, "dec": float(g.randi() % 2) * 4.0, "mod": mod, "regard": 0.0}; foule.append(e); _geste(e, clip)
 	if clip == "verre": Danse.verre(q, C[g.randi() % 2].lerp(Color(1.0, 0.7, 0.3), 0.5))
+func tempo(b: float) -> void:   # un autre morceau : tout le monde change de rythme
+	bpm = b
+	for e in foule: if e.clip and is_instance_valid(e.n): _geste(e, e.clip)
 func _geste(e: Dictionary, clip: String) -> void:   # calé sur la musique : tout le monde tape sur le même temps
 	var q: Perso = e.n; if clip: Danse.jouer(q, clip, bpm); q.ap.seek(fposmod(temps + e.dec, 8.0), true)
 	else: q.jouer("work_table" if e.role == "barman" else ["idle_neutral_01", "idle_look_around_01", "idle_neutral_03"][g.randi() % 3]); q.ap.seek(g.randf() * 4.0, true)

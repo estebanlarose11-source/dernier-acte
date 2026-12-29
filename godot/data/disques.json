@@ -1,0 +1,209 @@
+{
+"frenchcore1": {
+"lieu": "techno",
+"t": "Dans l’antre du roi",
+"a": "d’après Grieg",
+"l": "",
+"bpm": 200,
+"dec": 0.0,
+"u": ""
+},
+"frenchcore2": {
+"lieu": "techno",
+"t": "La lettre à Élise",
+"a": "d’après Beethoven",
+"l": "",
+"bpm": 195,
+"dec": 0.0,
+"u": ""
+},
+"hardtechno": {
+"lieu": "techno",
+"t": "Tôle froissée",
+"a": "Breakout",
+"l": "",
+"bpm": 155,
+"dec": 0.0,
+"u": ""
+},
+"tekno": {
+"lieu": "techno",
+"t": "Hangar 172",
+"a": "Breakout",
+"l": "",
+"bpm": 172,
+"dec": 0.0,
+"u": ""
+},
+"d_acid": {
+"lieu": "techno",
+"t": "Acid",
+"a": "Remain",
+"l": "CC BY 4.0",
+"bpm": 139.96,
+"dec": 0.002,
+"u": "http://freemusicarchive.org/music/Remain/Acid__Alert_Remixes/01-remain_-_acid-ms"
+},
+"d_alert": {
+"lieu": "techno",
+"t": "Alert",
+"a": "Remain",
+"l": "CC BY 4.0",
+"bpm": 140.0,
+"dec": 0.049,
+"u": "http://freemusicarchive.org/music/Remain/Acid__Alert_Remixes/02-remain_-_alert-ms"
+},
+"d_timeup": {
+"lieu": "techno",
+"t": "Time Up",
+"a": "ENDRUDARK",
+"l": "CC BY 3.0",
+"bpm": 149.94,
+"dec": 0.269,
+"u": "http://freemusicarchive.org/music/ENDRUDARK/Dreams/03_-_Time_Up"
+},
+"d_armageddon": {
+"lieu": "techno",
+"t": "Armageddon",
+"a": "Synapsis",
+"l": "CC BY 4.0",
+"bpm": 133.99,
+"dec": 0.2,
+"u": "http://freemusicarchive.org/music/Synapsis/Armageddon/Armageddon"
+},
+"d_nightrave": {
+"lieu": "techno",
+"t": "Night Rave",
+"a": "Jason Shaw",
+"l": "CC BY 3.0",
+"bpm": 137.85,
+"dec": 0.385,
+"u": "http://freemusicarchive.org/music/Jason_Shaw/Audionautix_Tech_Urban_Dance/TU-NightRave"
+},
+"d_mercedes": {
+"lieu": "rap",
+"t": "New Mercedes",
+"a": "Luce Lutu",
+"l": "CC BY 4.0",
+"bpm": 130.0,
+"dec": 0.455,
+"u": "http://freemusicarchive.org/music/Luce/MUZM_SZN/New_Mercedes"
+},
+"d_wave": {
+"lieu": "rap",
+"t": "The Wave",
+"a": "Luce Lutu",
+"l": "CC BY 4.0",
+"bpm": 111.0,
+"dec": 0.063,
+"u": "http://freemusicarchive.org/music/Luce/MUZM_SZN/The_Wave"
+},
+"d_diamonds": {
+"lieu": "rap",
+"t": "Them Diamonds",
+"a": "Luce Lutu",
+"l": "CC BY 4.0",
+"bpm": 114.03,
+"dec": 0.304,
+"u": "http://freemusicarchive.org/music/Luce/MUZM_SZN/Them_Diamonds"
+},
+"d_landing": {
+"lieu": "rap",
+"t": "Landing Gear",
+"a": "CuzOH",
+"l": "CC BY 4.0",
+"bpm": 77.09,
+"dec": 0.469,
+"u": "http://freemusicarchive.org/music/20160924170706370/Cuz_I_Can_EP/CuzOH_-_08_Landing_Gear"
+},
+"d_good": {
+"lieu": "rap",
+"t": "Good Enough",
+"a": "CuzOH",
+"l": "CC BY 4.0",
+"bpm": 88.0,
+"dec": 0.384,
+"u": "http://freemusicarchive.org/music/20160924170706370/Cuz_I_Can_EP/CuzOH_-_07_Good_Enough"
+},
+"d_relax": {
+"lieu": "rap",
+"t": "Relax",
+"a": "Hi-Rez",
+"l": "CC BY 4.0",
+"bpm": 91.99,
+"dec": 0.118,
+"u": "http://freemusicarchive.org/music/Hi-Rez/Lost_Time/11_Hi_Rez_Relax_Lost_Time_2013_FROSTWIRECOM_FROSTCLICKCOM_CREATIVE_COMMONS"
+},
+"d_plans": {
+"lieu": "rap",
+"t": "Big Plans (J. Glaze Remix)",
+"a": "Kellee Maize",
+"l": "CC BY 4.0",
+"bpm": 128.04,
+"dec": 0.446,
+"u": "http://freemusicarchive.org/music/Kellee_Maize__J_Glaze_Productions/The_Remixes/Big_Plans_J_Glaze_Remix"
+},
+"canon": {
+"lieu": "club",
+"t": "Canon",
+"a": "d’après Pachelbel",
+"l": "",
+"bpm": 124,
+"dec": 0.0,
+"u": ""
+},
+"habanera": {
+"lieu": "club",
+"t": "Habanera",
+"a": "d’après Bizet, Carmen",
+"l": "",
+"bpm": 126,
+"dec": 0.0,
+"u": ""
+},
+"d_disco": {
+"lieu": "club",
+"t": "Disco High",
+"a": "UltraCat",
+"l": "CC BY 3.0",
+"bpm": 128.98,
+"dec": 0.463,
+"u": "http://freemusicarchive.org/music/UltraCat/Disco_High/ultracat_-_01_-_disco_high"
+},
+"d_yearbear": {
+"lieu": "club",
+"t": "YearBear",
+"a": "UncleBibby",
+"l": "CC BY 4.0",
+"bpm": 122.75,
+"dec": 0.426,
+"u": "http://freemusicarchive.org/music/UncleBibby/Free_Music_Project_Vol_2/YearBear"
+},
+"d_heavin": {
+"lieu": "club",
+"t": "Heavin’ On Earth",
+"a": "UncleBibby",
+"l": "CC BY 4.0",
+"bpm": 120.0,
+"dec": 0.03,
+"u": "http://freemusicarchive.org/music/UncleBibby/Free_Music_Project_Vol_2/Heavin_On_Earth"
+},
+"d_sprite": {
+"lieu": "club",
+"t": "Sprite",
+"a": "Michett",
+"l": "CC BY 3.0",
+"bpm": 129.99,
+"dec": 0.086,
+"u": "https://freemusicarchive.org"
+},
+"d_summer": {
+"lieu": "club",
+"t": "The Summer Is Gone",
+"a": "Mike B. Fort",
+"l": "CC BY 4.0",
+"bpm": 128.2,
+"dec": 0.376,
+"u": "http://freemusicarchive.org/music/Mike_BFort/The_Single/The_Summer_Is_Gone"
+}
+}

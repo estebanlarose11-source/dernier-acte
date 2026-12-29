@@ -80,7 +80,7 @@ func barman() -> void:
 	else: jv.ouvrir("club", C().genre)
 func payer_dj() -> void:
 	if not Empire.payer(DJ, false, "sale"): jv.dire("Tu n’as pas de quoi payer", "bad"); return
-	_dj = 150.0; C().monter(DUREE_DJ); jv.sons.jouer("sting"); jv.dire("Le DJ lâche tout. Pendant quarante secondes, personne ne te regarde", "or"); for f in C().foule: if f.role == "danse" and randf() < 0.35: f.veut = true
+	_dj = 150.0; C().monter(DUREE_DJ); jv.disques.suivant(jv.titre_); jv.sons.jouer("sting"); jv.dire("Le DJ lâche tout. Pendant quarante secondes, personne ne te regarde", "or"); for f in C().foule: if f.role == "danse" and randf() < 0.35: f.veut = true
 func bouteille() -> void:
 	if not Progression.acces("club"): jv.dire(Progression.manque("club"), "bad"); return
 	if not Empire.payer(BOUTEILLE[C().genre], false, "sale"): jv.dire("Tu n’as pas de quoi payer", "bad"); return
@@ -116,18 +116,19 @@ func _regard() -> float:
 		m = maxf(m, clampf(1.25 - l / 9.0, 0, 1) * smoothstep(0.45, 0.75, vu) * (1.0 - masque))
 	return m * (0.4 if c.fete > 0 else 1.0)
 func pas(dt: float) -> void:
+	if jv.piece is Nocturne and jv.piece.k == "rubis": jv.disques.caler(jv.piece, jv.sons, dt)
 	if not jv.piece is Club or jv.piece is Nocturne or jv.piece is Cage: return
 	var c := C(); _vip -= dt; _dj -= dt; _arrive -= dt; regard = lerpf(regard, _regard(), 1 - exp(-dt * 6)); mefiance = maxf(0.0, mefiance - CALME * dt * (3.0 if danse else 1.0))
 	if danse and jv.j.bouge.length() > 0.3: danser(false)
 	if danse and jv.V.has("clubs") and not c.tech: _rep += dt; if _rep > 10.0: _rep = 0.0; jv.V.clubs[c.genre].rep = clampf(jv.V.clubs[c.genre].rep + 0.3, 0, 100)
-	var m: AudioStreamPlayer = jv.sons.M[jv.sons.mi]; if m.playing and jv.sons.mus in ["club", "techno"]: var b := (m.get_playback_position() + AudioServer.get_time_since_last_mix()) * c.bpm / 60.0; var ec := fposmod(b - c.temps + 64.0, 128.0) - 64.0; c.temps += ec if absf(ec) > 1.0 else ec * minf(1.0, dt * 3.0)
+	jv.disques.caler(c, jv.sons, dt)
 	if _arrive <= 0: _arrive = randf_range(8.0, 15.0) / (2.0 if c.fete > 0 else 1.0); var L := c.foule.filter(func(f): return f.role in ["danse", "table", "bar"] and not f.veut); if L and c.foule.filter(func(f): return f.veut).size() < 12: L.pick_random().veut = true
 	if file < 0 and c.tech and not Empire.techno().ouvert or not c.tech and not Empire.club_ouvert(): jv.dire("La salle se vide. On ferme", "aide"); sortir(); return
 	if descente > 0: descente -= dt; if descente <= 0: lancer_descente()
 	if file >= 0:
 		file -= dt; if file < 0: danser(false); jv.dire("La police bloque les sorties", "bad"); jv._arrete(2)
 func lancer_descente() -> void: descente = -1.0; file = SORTIE; danser(false); C().evacuer(); jv.sons.jouer("sting"); jv.hud.carte("Descente !", "La police arrive : sors avec la foule", "")
-func musique() -> String: return "" if file >= 0 else ("techno" if C().tech else "club")
+func musique() -> String: return "" if file >= 0 else ("techno" if C().tech else "club")      # le lieu : ses morceaux sont dans disques.gd
 func objectif() -> Array:
 	var c := C(); var T: String = Empire.techno().T.n if c.tech else Empire.CLUBS[c.genre].n
 	if file >= 0: return [T, "La police ! Cours vers une sortie : %d s" % ceili(file)]

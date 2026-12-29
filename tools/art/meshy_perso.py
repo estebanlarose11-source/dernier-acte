@@ -69,6 +69,15 @@ N=np.einsum('vk,vkb->vb',w,W[K]); N/=N.sum(1,keepdims=True)
 # coudre les sommets au même endroit, puis lisser un peu le long de la surface
 _,un=np.unique(np.round(xv,5),axis=0,return_inverse=True); un=un.ravel(); nu=un.max()+1; from scipy.sparse import coo_matrix,diags
 A=np.concatenate([un[xf[:,[0,1]]],un[xf[:,[1,2]]],un[xf[:,[2,0]]]]); A=coo_matrix((np.ones(len(A)*2),(np.r_[A[:,0],A[:,1]],np.r_[A[:,1],A[:,0]])),shape=(nu,nu)).tocsr(); A.data[:]=1; A=diags(1/np.maximum(A.sum(1).A1,1))@A
+# un pan de manteau tout près de la main ne la suit pas : pour l'avant-bras et la main, seuls comptent les points où l'on arrive par la peau, sans faire le tour par l'épaule
+from scipy.sparse.csgraph import dijkstra
+Vu=np.zeros((nu,3)); Vu[un]=xv; Lo=A.tocoo(); Lo=coo_matrix((np.maximum(np.linalg.norm(Vu[Lo.row]-Vu[Lo.col],axis=1),1e-6),(Lo.row,Lo.col)),shape=A.shape).tocsr()
+for c in 'LR':
+    B_=[i for i,n in enumerate(os_) if ' '+c+' ' in n and any(k in n for k in('Forearm','Hand','Finger'))]; wa=N[:,B_].sum(1); co=P[b(c+' Forearm')]; m_=wa>.6
+    if not m_.any(): continue
+    bout=ar.query(np.mean([P[i] for i in B_ if 'Finger' in os_[i] or os_[i].endswith(c+' Hand')],0))[1]; g=dijkstra(Lo,indices=un[bout])[un]; faux=(wa>.02)&(g>1.3*np.linalg.norm(xv-xv[bout],axis=1)+.12)&(g<1e9)
+    if faux.any():
+        ok=np.nonzero(W[:,B_].sum(1)<.05)[0]; D2,K2=cKDTree(v[ok]).query(xv[faux],k=8); w2=1/(D2+.01)**2; n2=np.einsum('vk,vkb->vb',w2,W[ok][K2]); N[faux]=n2/n2.sum(1,keepdims=True); print('pans détachés de la main',c,int(faux.sum()),'sur',int((wa>.02).sum()))
 U=np.zeros((nu,len(os_))); np.add.at(U,un,N); U/=U.sum(1,keepdims=True)
 for _ in range(4): U=.5*U+.5*(A@U)
 o4=np.argsort(-U,1)[:,:4]; Z=np.zeros_like(U); np.put_along_axis(Z,o4,np.take_along_axis(U,o4,1),1); Z[Z<.01]=0; Z/=Z.sum(1,keepdims=True); N=Z[un]

@@ -79,7 +79,7 @@ func musique(n: String) -> void:
 	if n == mus: return
 	mus = n; mi = 1 - mi; if n == "": return
 	var f = flux(n, "musique"); if not f: return
-	f.loop = n != "rideau"; M[mi].stream = f; M[mi].volume_db = -40; M[mi].play()
+	f.loop = n != "rideau" and not Disques.est(n); M[mi].stream = f; M[mi].volume_db = -40; M[mi].play()
 
 func brancher(b: Braquage, c: Camera3D) -> void: s = b; S = b.S; cam = c; petit = b is Casse; chez = b is Repaire; b.evt.connect(_evt)
 func debrancher() -> void:

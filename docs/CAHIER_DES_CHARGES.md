@@ -156,3 +156,6 @@ Messages coupés à l'envoi : fin de « Braquages », branche « Business, Auto 
 - (Fait, 29 décembre) **Passants et policiers variés** : 1 024 personnes différentes (visage, peau, cheveux, habits, taille), policiers de plusieurs sortes ; tous parlent, avec de vraies voix.
 - (Fait, 29 décembre) **Trois nouveaux gros coups** : le musée (Galerie Montclar), le yacht (Belle de Mai) et le train postal, placés dans la ville, jouables seul ou à plusieurs.
 - (Fait, 29 décembre) **Équilibre de l'argent** : commerces, Rubis, étage du casino et coins de vente rapportent vraiment (une affaire se rembourse en une à deux semaines du jeu). Mesure : `--balance`.
+- (Fait, 29 décembre) **Musique des boîtes** : frenchcore, hardtechno et tekno composés pour le jeu (dont Grieg et Beethoven version frenchcore) et techno d'artistes libres au techno ; rap américain (Luce Lutu, CuzOH, Hi-Rez, Kellee Maize) au Rubis, dans les bars et à la radio ; tubes de club et classiques en version house dans les autres boîtes. Les danseurs suivent le rythme du morceau.
+- (Fait, 29 décembre) **Personnages et vêtements Meshy** : six têtes de départ, nouvelles pièces au début du jeu et en magasin, public du techno, artistes du Rubis (toutes habillées).
+- (Fait, 29 décembre) **Ville pliée** : collines, rues qui tournent, ronds-points décorés.

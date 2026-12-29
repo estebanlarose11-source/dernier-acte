@@ -89,3 +89,12 @@ Les règles (`empire.gd`, `progression.gd`, `taule.gd`, `casse.gd`, `braquage.gd
 - `Locaux` hérite de `Maison` : l'alarme, le butin et la visite à plusieurs sont les mêmes. Il ajoute les portes à badge (`portes`, `ouvrir`) et une grille (`preparer`, `chemin`) pour que le gardien contourne les tables.
 - `Bureaux` : le tour du gardien se calcule d'après l'heure (`_etape`), donc il est au même endroit chez tous. `force_soupcon` : ce que vaut un regard, selon le lieu, le geste et la tenue. Messages à plusieurs : « bureau » (porte, hs, silence) et « reveil ».
 - `Empire.V().acces` et `.chantages` sont communs au gang. `Acces.matin` : les paiements, puis les représailles (police ou bande).
+
+## La ville pliée (`pli.gd`)
+
+Les rues tournent et montent, mais les règles continuent de compter sur un plan carré : 26 × 20 pâtés de maisons de 84 × 62 m. `tools/art/pli.py` calcule une fois un décalage (jusqu'à 44 m) et une hauteur (jusqu'à 18 m, pente de 11 % au plus) pour chaque point, et leur inverse. `Pli.monde` et `Pli.plat` passent d'un plan à l'autre.
+
+- Rien ne bouge aux bords de la ville, sur les quais ni au port : les routes de campagne se raccordent toutes seules.
+- Les grands lieux d'un seul tenant (gare, hôpital, casino, usines, parcs) sont posés d'un bloc et à plat (`Ville.rigide`).
+- La circulation raisonne à plat (carrefour, direction, distance restante) et se place dans le monde ; les 11 ronds-points se prennent dans le sens contraire des aiguilles (`Vie._anneau`), sans feux. La police et les gangs les contournent (`Pli.contourner`).
+- À plusieurs, rien ne passe sur le réseau pour ça : chacun a le même fichier `data/pli.bin`.

@@ -172,7 +172,7 @@ func _essai_voix() -> void:   # la rue : tous différents, et ils parlent
 	for x in P: for w in P[x]: n += 1; if not ResourceLoader.exists("res://assets/voix/%s.ogg" % Sons.cle(w, x)): ab += 1
 	v(n > 600 and ab == 0, "%d phrases enregistrées, %d absentes" % [n, ab]); for k in Bagarre.PHRASES: for x in Bagarre.PHRASES[k]: for f in [true, false]: if Paroles.voix(Paroles.phrase(x), "", f, 3).left(1) != ("f" if f else "h"): v(false, "pas de voix : " + x)
 	for k in Histoire.SCENES: var S: Array = Histoire.SCENES[k]; if Paroles.voix(Paroles.phrase(S[1]), Histoire.GENS[S[0]][0]) != Histoire.GENS[S[0]][0]: v(false, "sans voix : " + k)
-	v(await fin(func(): return jv.vie.gens.size() > 4, 20), "%d passants" % jv.vie.gens.size()); v(jv.vie.gens.all(func(q): return q.n.has_meta("mine") or q.has("clan")), "chacun sa mine")
+	v(await fin(func(): return jv.vie.gens.size() > 4, 20), "%d passants" % jv.vie.gens.size()); var sans: Array = jv.vie.gens.filter(func(q): return not q.n.has_meta("mine") and not q.has("clan") and not q.has("poste")); v(sans.is_empty(), "chacun sa mine %s" % [sans.map(func(q): return [q.mod, q.keys()])])
 	var q: Dictionary = jv.vie.gens[0]; jv.bagarre.bulle(q, Bagarre.PHRASES.bonjour[0]); v(q.bulle > 0 and jv.sons.cri.playing, "il parle"); jv.sons.cri.stop()
 	q.pose = "phone"; q.pose_yaw = 0.0; q.n.position = jv.j.position + Vector3(2, 0, 0); jv.causeur._t = 0.0; jv.vie.gens = [q]; jv.causeur._rue(0.1); v(q.n.get_node("bulle").visible and Paroles.phrase(q.n.get_node("bulle").text) in Paroles.RUE.seul, "au téléphone : " + q.n.get_node("bulle").text); jv.sons.cri.stop()
 	jv.vie.chercher(2); await att(4.0); v(jv.vie.flics.size() > 0, "la police arrive"); if jv.vie.flics: jv.vie._descendre(jv.vie.flics[0]); var a: Dictionary = jv.vie.agents[-1]; v(a.n.get_meta("flic", false) and a.n.find_children("piece*", "MeshInstance3D", true, false).size() == 3, "un agent en tenue"); jv.causeur.dire(a, Paroles.POLICE.cours[0], "agent"); v(jv.sons.cri.playing, "« Arrêtez-vous ! »")
@@ -434,6 +434,7 @@ func _essai_nuits() -> void:
 	v(Nuits.gens("hotel").is_empty(), "part trop grosse : tout le monde est parti"); Nuits.N("hotel").caisse = 900.0; Nuits.descente("hotel"); v(Nuits.N("hotel").caisse == 0 and not Nuits.ouvert("hotel"), "descente : fermé deux jours"); await att(0.2)
 	jv.j.poser(S.o + S.pts.sortie, 0); await att(0.2); v(await faire("sortie"), "reprendre l’ascenseur"); await att(0.8); v(jv.piece is Casino, "de retour au casino"); jv.jetons.quitter(); await att(0.8)
 	v(jv.ville.lieux.has("rubis"), "Le Rubis est dans la ville"); var p := jv.place_de("rubis"); jv.poser(p[0], p[1]); await att(0.3); v(await faire("rubis") and jv.menu.id == "nuit_vente", "à vendre"); v(jv.menu.pn._achete("rubis"), "acheté"); await att(0.3); v(await faire("rubis"), "entrer"); await att(0.8); v(jv.piece is Nocturne and jv.piece.k == "rubis", "dedans")
+	await att(0.5); v(Disques.liste("rap").has(jv.sons.mus) and absf(jv.piece.bpm - Disques.pas_(jv.sons.mus)) < 0.1, "au Rubis, du rap : %s" % Disques.nom(jv.sons.mus))
 	S = jv.piece; Nuits.N("rubis").deco = 2; for z in 3: for q in Nuits.candidats("rubis"): Nuits.accueillir("rubis", q)
 	V.jour += 1; for q in Nuits.candidats("rubis"): Nuits.accueillir("rubis", q)
 	await att(0.4); Campagne.C.argent = 90000.0; var na := Nuits.gens("rubis").size(); for z in Nuits.gens("rubis").keys().slice(0, 3): Nuits.partir("rubis", z)
@@ -499,11 +500,15 @@ func _pilote(k: String, m: String, lim := 420.0) -> Array:
 	while M.en_cours() and n < int(lim * 60):
 		n += 1; await get_tree().process_frame; if jv.auto == null: break
 		var p := a.position; while i < P.size() - 2 and Vector2(P[i + 1].x - p.x, P[i + 1].z - p.z).length() < Vector2(P[i].x - p.x, P[i].z - p.z).length(): i += 1
-		ec = maxf(ec, Vector2(P[i].x - p.x, P[i].z - p.z).length()); haut = maxf(haut, absf(p.y - P[i].y)); var s := a.vit.length(); var c := P[mini(P.size() - 1, i + 1 + int(s * 0.10) + 1)]; var an := wrapf(atan2(c.x - p.x, c.z - p.z) - a.cap, -PI, PI); a.volant = clampf(an * 3.2, -1, 1)
+		var p2 := Vector2(p.x, p.z); var lat := 1e9      # l'écart au trait de la route, pas à son point le plus proche
+		for z in [i - 1, i]:
+			if z >= 0 and z + 1 < P.size(): lat = minf(lat, Geometry2D.get_closest_point_to_segment(p2, Vector2(P[z].x, P[z].z), Vector2(P[z + 1].x, P[z + 1].z)).distance_to(p2))
+		ec = maxf(ec, lat); haut = maxf(haut, absf(p.y - P[i].y)); var s := a.vit.length(); var c := P[mini(P.size() - 1, i + 1 + int(s * 0.10) + 1)]; var an := wrapf(atan2(c.x - p.x, c.z - p.z) - a.cap, -PI, PI); a.volant = clampf(an * 3.2, -1, 1)
 		var cible := 60.0
-		for q in range(2, 16, 2):
+		for q in range(-2, 16, 2):
 			if i + q + 3 >= P.size(): break
-			var d1 := P[i + q] - P[i + q - 2]; var d2 := P[i + q + 3] - P[i + q + 1]; var w := absf(Vector2(d1.x, d1.z).angle_to(Vector2(d2.x, d2.z))) / 16.5; var v1 := sqrt(9.0 / maxf(w, 0.002)); cible = minf(cible, sqrt(v1 * v1 + 2.0 * 7.0 * q * 5.5))
+			if i + q < 2: continue
+			var d1 := P[i + q] - P[i + q - 2]; var d2 := P[i + q + 3] - P[i + q + 1]; var w := absf(Vector2(d1.x, d1.z).angle_to(Vector2(d2.x, d2.z))) / 16.5; var v1 := sqrt(6.0 / maxf(w, 0.002)); cible = minf(cible, sqrt(v1 * v1 + 2.0 * 7.0 * maxi(q, 0) * 5.5))
 		if absf(a.volant) > 0.6 and Vector2(P[i].x - p.x, P[i].z - p.z).length() > 2.0: cible = minf(cible, s - 2.0)      # il élargit : il lève le pied
 		a.gaz = 1.0 if s < cible else 0.0; a.frein = 1.0 if s > cible + 1.5 else 0.0
 	a.gaz = 0.0; a.frein = 0.0; var t := M.t; return [t, Montee.longueur(k) / maxf(t, 0.1) * 3.6, ec, haut]
@@ -1123,6 +1128,7 @@ func _combat() -> void:
 	# les policiers
 	q.rage = 0.0; jv.vie._ranger(q); jv.V.sante = 100.0; jv.j.poser(jv.j.position, jv.j.lacet); jv.vie.chercher(2); var t := 0.0
 	while jv.vie.agents.is_empty() and t < 40.0: remet.call(); await att(0.25); t += 0.25
+	if jv.vie.agents.is_empty(): print("        police : ", jv.vie.flics.map(func(f): return [snappedf(jv.vie.dist(f.a.position), 0.1), f.a.position, f.bloc, f.agents, f.perdu, snappedf(f.a.vit.length(), 0.1)]), " moi ", jv.j.position, " ", jv.vie.etoiles)
 	v(jv.vie.agents.size() > 0, "un policier descend"); if jv.vie.agents.is_empty(): return
 	for z in jv.vie.agents.slice(1): z.n.queue_free(); jv.vie.agents.erase(z)
 	var a: Dictionary = jv.vie.agents[0]; a.f.agents = 2; a.n.position = jv.j.position + jv.j.avant() * 1.2; jv.vie.prise = 0.6; B._cd = 0.0; a.pare_t = 0.0; jv.vie.vus = true; B.frapper(); await att(0.3); v(a.corps > 0 and jv.vie.prise < 0.4, "se débattre : sa prise lâche (%.2f), il sort la matraque" % jv.vie.prise)
@@ -1551,6 +1557,7 @@ func _soiree(n: String) -> void:
 func _nuit() -> void:
 	var N := jv.nuit; var V: Dictionary = jv.V; var C0: Dictionary = Campagne.C; C0.xp = 1600.0; C0.argent = 20000.0; C0.niv.coffre = 4; V.heure = 23.9; V.jour = 3; Empire.melanger(V.sac, "cocaine", 120, 0.8); V.clubs.neon.contact = true
 	v(N.soirees() == ["neon", "velvet"], "en semaine : deux boîtes, pas de fête"); var o := N.porte("neon"); jv.poser(o.porte + o.dir * 1.2, 0); await att(0.3); v(await faire("neon"), "la porte du Néon"); await att(1.2); v(jv.piece is Club, "entrer au Néon"); var c: Club = jv.piece
+	v(Disques.liste("club").has(jv.sons.mus) and absf(c.bpm - Disques.pas_(jv.sons.mus)) < 0.1, "musique de la boîte : %s, à %d battements" % [Disques.nom(jv.sons.mus), c.bpm]); var mu0: String = jv.sons.mus; jv.disques.suivant(jv.titre_); await att(0.4); v(jv.sons.mus != mu0 and Disques.liste("club").has(jv.sons.mus) and absf(c.bpm - Disques.pas_(jv.sons.mus)) < 0.1, "morceau suivant, tout le monde change de rythme"); v(Disques.liste("techno").size() >= 9 and Disques.liste("rap").size() >= 7 and Disques.T.keys().all(func(k): return jv.sons.flux(k, "musique") != null), "techno, rap et club : tous les disques sont là")
 	v(c.foule.size() >= 30 and Perso.biblio.has_animation("nuit_saut"), "%d personnes dans la salle" % c.foule.size()); var p0: Vector3 = c.foule.filter(func(f): return f.role == "ronde")[0].p; await att(14.0); v(c.foule.filter(func(f): return f.role == "ronde")[0].p.distance_to(p0) > 0.8, "un videur fait sa ronde"); v(absf(fposmod(c.temps, 128.0)) > 0.0, "la musique donne le rythme")
 	var t0 := Time.get_ticks_usec(); for i in 60: c._process(0.016); N.pas(0.016)
 	print("ESSAI durée d’une image de boîte : %.2f ms" % ((Time.get_ticks_usec() - t0) / 60000.0)); var bon_: Array = c.foule.filter(func(f): return f.veut); v(bon_.size() >= 3, "%d clients intéressés" % bon_.size()); var f: Dictionary = bon_[0]; N.regard = 0.0; var a0: float = C0.argent; jv.j.poser(c.o + f.p + Vector3(0.7, 0, 0.7), 0); await att(0.2); v(action("fete").is_valid(), "on peut lui proposer"); N.regard = 0.0; N.mefiance = 0.0; N.vendre(f); v(C0.argent > a0 and N.mefiance < 0.15, "vendu à l’abri : + %d €" % int(C0.argent - a0))

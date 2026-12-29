@@ -43,7 +43,7 @@ static func de(mod: String) -> Dictionary:   # la découpe d'un modèle, faite u
 	for t in I.size() / 3:
 		var ra := _racine(il, I[t * 3]); il[_racine(il, I[t * 3 + 1])] = ra; il[_racine(il, I[t * 3 + 2])] = ra
 	var bas := {}; var haut := {}; for i in V.size(): var ra := _racine(il, i); bas[ra] = minf(bas.get(ra, 9.0), V[i].y); haut[ra] = maxf(haut.get(ra, 0.0), V[i].y)
-	var n := I.size() / 3; var C := PackedByteArray(); C.resize(n); var Y := PackedFloat32Array(); Y.resize(n)
+	var maille := mod.begins_with("Meshy_"); var n := I.size() / 3; var C := PackedByteArray(); C.resize(n); var Y := PackedFloat32Array(); Y.resize(n)
 	for t in n:
 		var a := I[t * 3]; var b := I[t * 3 + 1]; var c := I[t * 3 + 2]; var u := (U[a] + U[b] + U[c]) / 3.0; var p := (V[a] + V[b] + V[c]) / 3.0; var z := im.get_pixel(clampi(int(fposmod(u.x, 1.0) * w), 0, w - 1), clampi(int(fposmod(u.y, 1.0) * h), 0, h - 1)); Y[t] = p.y
 		var g := gv[a] if gv[a] == gv[b] or gv[a] == gv[c] else gv[b]; var ha := z.r > 0.5; var ba := z.g > 0.5; var pe := z.b > 0.5
@@ -52,6 +52,7 @@ static func de(mod: String) -> Dictionary:   # la découpe d'un modèle, faite u
 		elif (g == 2 or g == 4) and p.y > 0.6 and p.y < 1.3 and _mixte(im, u, U[a], U[b], U[c], w, h): C[t] = MIXTE
 		elif g == 1: C[t] = COU if pe else HAUT
 		elif g == 3: C[t] = HAUT
+		elif maille and g >= 4 and p.y < 0.6 and not ha: C[t] = BAS if ba or pe and p.y > 0.13 else PIEDS      # la carte des zones dit où est la chaussure
 		elif g >= 4 and p.y < 0.6 and not ha: C[t] = PIEDS if bas[_racine(il, a)] < 0.05 and haut[_racine(il, a)] < 0.5 or bas[_racine(il, a)] < 0.13 and haut[_racine(il, a)] < 0.32 else BAS
 		elif g == 5: C[t] = PIEDS
 		elif ha: C[t] = HAUT
@@ -89,18 +90,23 @@ static func _assembler(mod: String, garder: Callable) -> ArrayMesh:   # garder(t
 	for t in D.C.size():
 		var a := I[t * 3]; var b := I[t * 3 + 1]; var c := I[t * 3 + 2]; var q: int = garder.call(D.C[t], (V[a] + V[b] + V[c]) / 3.0); if q >= 0: J[q].append_array([a, b, c])
 	var uv2 := PackedVector2Array(); uv2.resize(V.size()); for i in V.size(): uv2[i] = Vector2(V[i].x, V[i].y)
+	var menton := {}      # ce qui touche la tête garde sa place ; le reste du cou peut rentrer dans un col
+	for t in D.C.size():
+		if D.C[t] == TETE or D.C[t] == POIL: for j in 3: menton[V[I[t * 3 + j]]] = true
 	var m := ArrayMesh.new()
 	for q in 4:
 		if J[q].is_empty(): continue
-		var K := PackedColorArray(); K.resize(V.size()); for i in V.size(): K[i] = Color(q * 0.25, N[i].z * 0.5 + 0.5, 0)
+		var K := PackedColorArray(); K.resize(V.size()); for i in V.size(): K[i] = Color(q * 0.25, N[i].z * 0.5 + 0.5, 0.0 if menton.has(V[i]) else 1.0)
 		var B := []; B.resize(Mesh.ARRAY_MAX); for x in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_TANGENT, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_BONES, Mesh.ARRAY_WEIGHTS]: B[x] = A[x]
 		B[Mesh.ARRAY_TEX_UV2] = uv2; B[Mesh.ARRAY_COLOR] = K; B[Mesh.ARRAY_INDEX] = J[q]; m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, B)
 	return m
 const NUQUE := 1.475
+const OUVERTS := ["Meshy_Male_Camel"]   # manteau long, ouvert : le pantalon se voit devant
 static func mailles(tete: String, haut: String, bas: String, pieds: String, coiffe := false, rentre := false) -> Array:   # les quatre maillages qui vont ensemble
 	var cle := "|".join([tete, haut, bas, pieds, str(coiffe), str(rentre)]); if _m.has(cle): return _m[cle]
 	if _m.size() > 60: _m.clear()
 	var ourlet := bord(haut, [HAUT], -1, 0.45, 1.3); var taille := bord(bas, [BAS], 1, 0.7, 1.25); var cou := bord(tete, [COU, TETE], -1, 1.36, 1.62); var bout := bord(bas, [BAS], -1, 0.0, 0.7, true); var tige := bord(pieds, [PIEDS], 1, 0.0, 0.6, true)
+	var neuf := "Meshy_" in haut and haut != bas; var ouvert: bool = haut.trim_prefix("f:") in OUVERTS and haut != bas
 	var R := []
 	var front := 1.735 if not "Female" in tete else 1.665
 	R.append(_assembler(tete, func(c, p): return 0 if c == TETE or c == POIL and not (coiffe and p.y > front) or c == COU and p.y > 1.38 else -1))
@@ -109,12 +115,14 @@ static func mailles(tete: String, haut: String, bas: String, pieds: String, coif
 		if c == HAUT: return 0
 		if c == MIXTE: return 2
 		if c == COU: return 0 if p.y < maxf(NUQUE, cou[s]) + 0.012 else -1
+		if ouvert and c == BAS: return 1 if p.y > taille[s] - 0.06 else -1
 		if c == BAS and (rentre or ourlet[s] > taille[s] - 0.015) and p.y > taille[s] - 0.06 and p.y < 1.25 and absf(p.x) < 0.27: return 1
 		return -1))
 	R.append(_assembler(bas, func(c, p):
 		var s := _sec(p, false)
+		if ouvert and (c == BAS or c == MIXTE): return 0 if c == BAS else 2
 		if c == BAS: return 0 if p.y < 0.7 or p.y < ourlet[s] + 0.05 else -1
-		if c == MIXTE: return 2
+		if c == MIXTE: return 2 if not neuf or p.y < ourlet[s] + 0.03 else -1
 		if c == PIEDS and p.y > tige[_sec(p, true)] - 0.012: return 3
 		return -1))
 	R.append(_assembler(pieds, func(c, p): return 0 if c == PIEDS and p.y < maxf(bout[_sec(p, true)], 0.05) + 0.035 else -1))
@@ -124,6 +132,7 @@ static func mailles(tete: String, haut: String, bas: String, pieds: String, coif
 ## réglages : r (rentré dans le pantalon, coupé droit : 1 lui, 2 elle, 3 les deux), e (épaule nue à partir de cette largeur), m (motifs et imprimés possibles), t (se teint), c (cravate à reteindre)
 const RAYONS := {"tshirts": "T-shirts et débardeurs", "chemises": "Chemises", "pulls": "Pulls et sweats", "vestes": "Vestes et blousons", "costumes": "Costumes et tailleurs", "jeans": "Jeans", "pantalons": "Pantalons", "joggings": "Joggings et shorts", "jupes": "Jupes", "chaussures": "Chaussures", "chapeaux": "Casquettes et chapeaux", "lunettes": "Lunettes"}
 const H := {
+	"zippe": ["Sweat zippé gris", 75, "Meshy_Male_Hugo", "f:Meshy_Male_Hugo", "pulls", {}], "jeanv": ["Veste en jean", 160, "Meshy_Male_Malik", "f:Meshy_Male_Malik", "vestes", {}], "surch": ["Surchemise à carreaux", 90, "Meshy_Male_Leo", "f:Meshy_Male_Leo", "chemises", {}], "bombc": ["Bombers camel", 190, "Meshy_Male_Fennec", "f:Meshy_Male_Fennec", "vestes", {}], "fourr": ["Blouson à col fourré", 480, "Meshy_Male_Sacha", "f:Meshy_Male_Sacha", "vestes", {}], "manteau": ["Manteau en laine camel", 890, "Meshy_Male_Camel", "f:Meshy_Male_Camel", "vestes", {}], "doudoune": ["Doudoune bleue", 240, "Meshy_Male_Puffer", "f:Meshy_Male_Puffer", "vestes", {}], "smok": ["Veste de smoking ivoire", 1200, "Meshy_Male_Smoking", "f:Meshy_Male_Smoking", "costumes", {}], "pail": ["Chemise à paillettes", 260, "Meshy_Male_Danseur", "f:Meshy_Male_Danseur", "chemises", {}], "hawai": ["Chemise imprimée ouverte", 95, "Meshy_Male_Raveur", "f:Meshy_Male_Raveur", "chemises", {}], "techno": ["T-shirt large imprimé", 55, "Meshy_Male_Dj", "f:Meshy_Male_Dj", "tshirts", {}], "capb": ["Sweat à capuche bordeaux", 70, "", "Meshy_Female_Jade", "pulls", {}], "bombk": ["Bombers kaki", 185, "", "Meshy_Female_Awa", "vestes", {}], "perf": ["Perfecto en cuir", 420, "", "Meshy_Female_Chloe", "vestes", {}], "tailb": ["Veste de tailleur bleu ciel", 760, "", "Meshy_Female_Tailleur", "costumes", {}], "teddy": ["Blouson teddy", 210, "", "Meshy_Female_Teddy", "vestes", {}], "frange": ["Veste à franges argentées", 650, "", "Meshy_Female_Etoile", "costumes", {}], "fluo": ["Coupe-vent fluo", 120, "", "Meshy_Female_Raveuse", "vestes", {}], "tailr": ["Veste de tailleur bordeaux", 540, "", "Meshy_Female_Irene", "costumes", {}],      # Meshy
 	"tee": ["T-shirt", 25, "Medical_Male_04", "f:Medical_Male_04", "tshirts", {"m": 1}], "teef": ["T-shirt ajusté", 29, "", "Medical_Female_01", "tshirts", {"m": 1}], "teep": ["T-shirt imprimé usé", 35, "", "Female_Adult_08", "tshirts", {}],
 	"deb": ["Débardeur", 19, "Medical_Male_04", "Sports_Female_02", "tshirts", {"m": 1, "e": 0.152, "r": 2}], "debl": ["Débardeur large", 22, "Sports_Male_02", "f:Medical_Male_04", "tshirts", {"m": 1, "e": 0.165, "u": 1, "r": 3}], "polo": ["Polo rayé", 45, "Male_Adult_01", "f:Male_Adult_01", "tshirts", {}], "foot": ["Maillot de foot", 75, "Sports_Male_02", "f:Sports_Male_02", "tshirts", {"r": 3}],
 	"blanche": ["Chemise de ville", 60, "Business_Male_06", "Pilot_Female_01", "chemises", {"m": 1, "r": 3}], "lin": ["Chemise en lin", 70, "Male_Adult_14", "Female_Adult_15", "chemises", {"m": 1, "r": 3}], "ciel": ["Chemise manches retroussées", 65, "Male_Adult_08", "Female_Adult_01", "chemises", {"m": 1}], "courte": ["Chemisette", 40, "Male_Adult_11", "f:Male_Adult_11", "chemises", {"m": 1}], "bucheron": ["Chemise de bûcheron", 55, "Delivery_Male_01", "f:Delivery_Male_01", "chemises", {"r": 3}], "cravate": ["Chemise et cravate", 95, "Business_Male_07", "f:Business_Male_07", "chemises", {"c": 1}],
@@ -133,11 +142,13 @@ const H := {
 	"noir": ["Veste de costume noire", 390, "Business_Male_01", "Business_Female_01", "costumes", {"c": 1}], "marine": ["Veste de costume marine", 420, "Business_Male_02", "f:Business_Male_02", "costumes", {"c": 1}], "anthracite": ["Veste de costume anthracite", 460, "Business_Male_03", "f:Business_Male_03", "costumes", {"c": 1}], "prune": ["Veste à carreaux, chemise prune", 520, "Business_Male_05", "Business_Female_04", "costumes", {"c": 1}], "tweed": ["Veste en tweed", 480, "", "Business_Female_02", "costumes", {}], "beige": ["Veste de tailleur beige", 440, "", "Business_Female_03", "costumes", {}], "pastel": ["Blazer pastel", 260, "", "Female_Adult_05", "costumes", {}],
 	"police": ["Gilet de police", 0, "Police_Male_07", "f:Police_Male_07", "service", {"c": 1, "r": 3}]}   # « service » : jamais en magasin
 const B := {
+	"cargob": ["Cargo beige", 95, "Meshy_Male_Malik", "f:Meshy_Male_Malik", "pantalons", {}], "jeanb": ["Jean bleu foncé", 85, "Meshy_Male_Leo", "f:Meshy_Male_Leo", "jeans", {}], "jogn": ["Jogging noir ajusté", 60, "Meshy_Male_Hugo", "f:Meshy_Male_Hugo", "joggings", {}], "jogg": ["Jogging gris clair", 60, "Meshy_Male_Puffer", "f:Meshy_Male_Puffer", "joggings", {}], "smokp": ["Pantalon de smoking", 320, "Meshy_Male_Smoking", "f:Meshy_Male_Smoking", "pantalons", {}], "large": ["Jean large clair", 90, "Meshy_Male_Raveur", "f:Meshy_Male_Raveur", "jeans", {}], "jeanj": ["Jean droit bleu", 80, "", "Meshy_Female_Jade", "jeans", {}], "cargon": ["Cargo noir", 95, "", "Meshy_Female_Awa", "pantalons", {}], "jeang": ["Jean gris ajusté", 85, "", "Meshy_Female_Chloe", "jeans", {}], "tailp": ["Pantalon de tailleur bleu ciel", 380, "", "Meshy_Female_Tailleur", "pantalons", {}], "para": ["Pantalon parachute", 110, "", "Meshy_Female_Raveuse", "pantalons", {}], "jupet": ["Jupe de tailleur bordeaux", 260, "", "Meshy_Female_Irene", "jupes", {}],      # Meshy
 	"clair": ["Jean délavé", 60, "Male_Adult_11", "Female_Adult_01", "jeans", {}], "brut": ["Jean brut", 70, "Male_Adult_17", "Female_Adult_13", "jeans", {}], "gris": ["Jean droit", 65, "Male_Adult_20", "f:Male_Adult_20", "jeans", {}], "troue": ["Jean troué", 85, "Delivery_Male_01", "Female_Adult_08", "jeans", {}], "evase": ["Jean évasé", 75, "Male_Adult_13", "Female_Adult_05", "jeans", {}],
 	"chino": ["Chino", 70, "Male_Adult_14", "f:Male_Adult_14", "pantalons", {}], "ville": ["Pantalon noir", 90, "Business_Male_06", "Pilot_Female_01", "pantalons", {}], "cargo": ["Pantalon cargo", 80, "Male_Adult_04", "Female_Adult_04", "pantalons", {}], "costume": ["Pantalon de costume", 180, "Business_Male_01", "Business_Female_01", "pantalons", {}], "costumem": ["Pantalon de costume marine", 190, "Business_Male_02", "f:Business_Male_02", "pantalons", {}], "costumec": ["Pantalon à fines rayures", 220, "Business_Male_05", "Business_Female_04", "pantalons", {}], "treillis": ["Treillis", 110, "Military_Male_01", "Military_Female_01", "pantalons", {}],
 	"jog": ["Jogging à bandes", 45, "Male_Adult_10", "f:Male_Adult_10", "joggings", {}], "jogl": ["Jogging large", 50, "Medical_Male_04", "Sports_Female_02", "joggings", {"m": 1}],
 	"bermuda": ["Bermuda", 40, "Male_Adult_01", "f:Male_Adult_01", "joggings", {"m": 1}], "sport": ["Short de sport", 30, "Sports_Male_02", "f:Sports_Male_02", "joggings", {}], "jupej": ["Jupe en jean", 50, "", "Female_Adult_02", "jupes", {}], "crayon": ["Jupe crayon", 75, "", "Female_Adult_15", "jupes", {}], "tailleur": ["Jupe de tailleur", 120, "", "Business_Female_03", "jupes", {}], "police": ["Pantalon de police", 0, "Police_Male_07", "f:Police_Male_07", "service", {}]}
 const C := {
+	"lacets": ["Bottines à lacets", 170, "Meshy_Male_Malik", "f:Meshy_Male_Malik", "chaussures", {}], "chelsea": ["Chelsea en cuir", 280, "Meshy_Male_Camel", "f:Meshy_Male_Camel", "chaussures", {}], "hautes": ["Baskets hautes rouge et noir", 190, "Meshy_Male_Puffer", "f:Meshy_Male_Puffer", "chaussures", {}], "vernies": ["Souliers vernis", 340, "Meshy_Male_Smoking", "f:Meshy_Male_Smoking", "chaussures", {}], "basj": ["Baskets blanches fines", 95, "", "Meshy_Female_Jade", "chaussures", {}], "ranger": ["Rangers noires", 160, "", "Meshy_Female_Awa", "chaussures", {}], "bottine": ["Bottines à talon", 230, "", "Meshy_Female_Chloe", "chaussures", {}], "escb": ["Escarpins blancs", 290, "", "Meshy_Female_Tailleur", "chaussures", {}],      # Meshy
 	"blanches": ["Baskets blanches", 90, "Male_Adult_17", "f:Male_Adult_17", "chaussures", {}], "colorees": ["Baskets montantes", 130, "Male_Adult_04", "f:Male_Adult_04", "chaussures", {}], "course": ["Chaussures de course", 110, "Male_Adult_10", "Sports_Female_02", "chaussures", {}], "toile": ["Chaussures en toile", 55, "Male_Adult_18", "Female_Adult_13", "chaussures", {}], "derby": ["Chaussures de ville noires", 160, "Business_Male_01", "Business_Female_01", "chaussures", {}], "cuir": ["Chaussures en cuir", 150, "Male_Adult_14", "Female_Adult_08", "chaussures", {}], "daim": ["Chaussures en daim", 120, "Male_Adult_05", "f:Male_Adult_05", "chaussures", {}], "chantier": ["Bottines de chantier", 140, "Construction_Male_08", "f:Construction_Male_08", "chaussures", {}], "rangers": ["Rangers", 170, "Delivery_Male_01", "Female_Adult_04", "chaussures", {}], "sable": ["Bottes militaires", 180, "Military_Male_01", "Military_Female_01", "chaussures", {}], "bottes": ["Bottes en cuir", 240, "", "Female_Adult_11", "chaussures", {}], "escarpins": ["Escarpins", 190, "", "Business_Female_03", "chaussures", {}], "police": ["Chaussures de police", 0, "Police_Male_07", "f:Police_Male_07", "service", {}]}
 const T := {"casquette": ["Casquette", 25, "chapeaux"], "envers": ["Casquette à l’envers", 25, "chapeaux"], "bonnet": ["Bonnet", 20, "chapeaux"], "bob": ["Bob", 22, "chapeaux"], "bandana": ["Bandana", 15, "chapeaux"], "beret": ["Béret", 35, "chapeaux"], "feutre": ["Chapeau de feutre", 120, "chapeaux"]}
 const L := {"soleil": ["Lunettes de soleil", 60, "lunettes"], "aviateur": ["Lunettes d’aviateur", 180, "lunettes"], "rondes": ["Lunettes rondes dorées", 90, "lunettes"], "vue": ["Lunettes de vue", 70, "lunettes"]}
@@ -199,6 +210,12 @@ static func vetir(p: Node, mod: String, coul: String) -> void:
 		elif i == 0 and a[3]: m.set_shader_parameter("cheveux", _lin(Allure.CHEVEUX[a[3]][1])); m.set_shader_parameter("m_cheveux", _zone(mod, "cheveux"))
 		if i == 1 and ren: var hem := Array(bord(M[1], [HAUT], -1, 0.45, 1.3)); hem.sort(); m.set_shader_parameter("droit", minf(hem[7], 1.12))
 		if i == 1: m.set_shader_parameter("ceinture", _moy(bord(M[2], [BAS], 1, 0.7, 1.25)) - 0.02)
+		if i == 0 and M[1] != mod and "Meshy_" in M[1]: m.set_shader_parameter("col", _moy(bord(M[1], [HAUT], 1, 1.36, 1.60)))      # le cou passe dans le col au lieu de le percer
+		if i == 1 and not de_moi and "Meshy_" in M[1] and M[1] != M[2]:      # entre l’ourlet et la taille : le haut du pantalon qu’on porte, pas un bout de veste
+			var hb := _zone(M[2], "bas"); m.set_shader_parameter("culotte", _lin(Allure.TISSUS[q[1][1]][1]) if q[1][1] and q[1][0] else Vector4(hb.x, hb.y, hb.z, 1.0)); m.set_shader_parameter("m_culotte", _zone(M[1], "bas")); m.set_shader_parameter("sans_cou", true)
+		if i > 0 and "Meshy_" in M[i]: m.set_shader_parameter("net_bord", M[i] != M[2 if i != 2 else 1] or i == 2 and M[2] != M[3])
+		if i == 2 and M[1].trim_prefix("f:") in OUVERTS and M[1] != M[2]: m.set_shader_parameter("cache", true)
+		if i == 2 and M[2] != M[3] and "Meshy_" in M[2]: m.set_shader_parameter("fin", 0.030); if M[3].trim_prefix("f:") in ["Meshy_Female_Tailleur", "Business_Female_03"]: m.set_shader_parameter("bas_peau", pa); m.set_shader_parameter("fin", 0.045)
 		if i == 1 and not de_moi:
 			m.set_shader_parameter("net", H[q[0][0]][4] in ["tshirts", "chemises", "pulls"]); if q[0][0] == "foot": m.set_shader_parameter("sous", Vector4(0.62, 0.62, 0.62, 1))
 			m.set_shader_parameter("epaule", opt(0, q[0][0], "e", 0.0)); if q[5] and int(opt(0, q[0][0], "c")): m.set_shader_parameter("cravate", _lin(Allure.TISSUS[q[5]][1]))

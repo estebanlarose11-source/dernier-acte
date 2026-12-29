@@ -192,7 +192,7 @@ func _salons(cuir: Material, bois: Material, metal: Material, velours: Material,
 
 func disponible() -> Dictionary:
 	for e in equipe.values():
-		if e.role == "danse" and e.libre and str(e.mod).begins_with("Rubis"):
+		if e.role == "danse" and e.libre:
 			return e
 	return {}
 
@@ -235,9 +235,9 @@ const W0 := 8.2
 const NUANCES := ["da244d", "13a699", "af6aff", "ed9039", "2e73ce", "edbad8", "7ec75d", "dad5ed"]
 
 func _artiste(mod: String, rang: int) -> String:
-	if not "Female" in mod: return mod
-	var choix := ["RubisBeach", "Rubis2", "Rubis7"]
-	var place := 1
+	if not "Female" in mod: return "Meshy_Male_Danseur"
+	var choix := ["Meshy_Female_Diva", "Meshy_Female_Etoile", "Meshy_Female_Cabaret", "Meshy_Female_Etoile", "Meshy_Female_Diva", "RubisBeach", "Rubis2", "Rubis7"]
+	var place := 6
 	for extra in ["RubisJeny", "RubisEster", "RubisCity", "RubisBlack"]:
 		if ResourceLoader.exists("res://assets/persos/%s.glb" % extra):
 			choix.insert(place, extra)
@@ -251,6 +251,7 @@ func _artiste(mod: String, rang: int) -> String:
 	return choix[rang % choix.size()]
 
 func _costume(n: Node3D, mod: String, i: int) -> void:
+	if mod.begins_with("Meshy_Female") and i >= 3: Tenues.teindre(n, mod, Allure.ecrire([[14, 7, 12, 4][i % 4] % Allure.TISSUS.size(), [14, 7, 12, 4][i % 4] % Allure.TISSUS.size(), 0, 1 + (i * 3) % (Allure.CHEVEUX.size() - 1), 5, 5])); return      # la même coupe, une autre couleur et d’autres cheveux
 	if mod not in ["RubisBeach", "Rubis2", "Rubis7", "RubisJeny"]: return
 	for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
 		for q in m.mesh.get_surface_count():
@@ -278,7 +279,7 @@ func montrer() -> void:
 			var modele := _artiste(q.mod, rang)
 			_personne(modele, SCENE[i % 8], 0.0 if i != 0 else 0.4, "danse", ["hanches", "bras", "pas", "tranquille"][i % 4])
 			_costume(foule[-1].n, modele, rang)
-			if modele.begins_with("Rubis"): rang += 1
+			if "Female" in modele or modele.begins_with("Rubis"): rang += 1
 		var e: Dictionary = foule[-1]; e.id = T[i]; e.porte = i % 8; e.libre = true; e.t = g.randf_range(12.0, 50.0); equipe[T[i]] = e
 		if k == "hotel" and A == null and i % 2 == 1: _absent(e, true)   # déjà en rendez-vous quand on arrive
 	if A != null and equipe.has(A.id):
