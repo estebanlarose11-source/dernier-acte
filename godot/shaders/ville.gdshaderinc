@@ -9,3 +9,21 @@ vec3 reverberes(vec3 p, vec3 n) {
 		if (d < 380.0) { float k = 1.0 - d / 380.0; l += SODIUM * k * k * (0.22 + 0.78 * max(0.0, dot(vec3(m.x, n.y, m.y), v) / sqrt(d))) / (0.35 + d * 0.055); } }
 	return l * 1.5 * nuit;
 }
+float _hv(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+// Ce qu'on devine derrière une vitre : une pièce par travée, avec sa profondeur (murs, sol, plafond et sa lampe, meubles au fond, rideaux). r : du regard vers la vitre ; n : vers la rue.
+vec3 piece(vec3 p, vec3 r, vec3 n, float id, out float lampe) {
+	const vec3 T = vec3(3.6, 3.5, 4.2);
+	vec3 tg = normalize(vec3(n.z, 0.0, -n.x)); vec2 u = vec2(dot(p, tg), p.y - 0.1) / T.xy; vec2 k = floor(u); vec3 q = vec3(fract(u) * T.xy, 0.0); vec3 d = vec3(dot(r, tg), r.y, max(-dot(r, n), 0.02)); d.xy += vec2(lessThan(abs(d.xy), vec2(1e-3))) * 2e-3;
+	vec3 m = vec3(((d.x > 0.0 ? T.x : 0.0) - q.x) / d.x, ((d.y > 0.0 ? T.y : 0.0) - q.y) / d.y, T.z / d.z); float t = min(m.x, min(m.y, m.z)); vec3 h = q + d * t;
+	float a = _hv(k + floor(id * 97.0)); vec3 mur = mix(vec3(0.42, 0.37, 0.30), mix(vec3(0.30, 0.34, 0.36), vec3(0.44, 0.27, 0.20), step(0.5, fract(a * 7.0))), step(0.4, a)); vec3 c = mur; lampe = 0.35;
+	if (m.y <= t) { if (d.y > 0.0) { c = vec3(0.55); vec2 z = abs(h.xz - vec2(1.8, 2.0)); lampe = 0.5 + 2.6 * smoothstep(0.55, 0.45, z.x) * smoothstep(0.22, 0.16, z.y); } else { c = vec3(0.26, 0.17, 0.10) * (0.8 + 0.3 * step(0.5, fract(h.x * 3.0))); lampe = 0.45; } }
+	else if (m.z <= t) {   // le mur du fond : des rayonnages ou un tableau
+		vec2 g = h.xy; lampe = 0.75; if (a < 0.62) { vec2 e = fract(vec2(g.x * 6.0, g.y * 2.4)); float b = _hv(floor(vec2(g.x * 6.0, g.y * 2.4)) + a); if (g.y < 2.3 && abs(g.x - 1.8) < 1.55) c = e.y < 0.10 ? vec3(0.20, 0.13, 0.08) : (e.y < 0.35 + 0.5 * b && e.x > 0.10 ? mix(vec3(0.55, 0.40, 0.24), mix(vec3(0.16, 0.26, 0.38), vec3(0.50, 0.14, 0.10), step(0.6, b)), step(0.35, b)) : vec3(0.10, 0.08, 0.07)); }
+		else if (abs(g.x - 1.8) < 0.7 && abs(g.y - 1.7) < 0.45) c = abs(g.x - 1.8) > 0.63 || abs(g.y - 1.7) > 0.38 ? vec3(0.35, 0.24, 0.10) : mix(vec3(0.20, 0.32, 0.38), vec3(0.55, 0.45, 0.28), smoothstep(1.5, 1.9, g.y + 0.2 * sin(g.x * 5.0)));
+	} else lampe = 0.55;
+	float zt = 1.5 / d.z; vec3 w = q + d * zt;   // un comptoir ou un bureau à mi-chemin
+	if (zt < t && w.y < 0.95 && abs(w.x - 1.8) < 1.0 + 0.4 * a) { c = w.y > 0.88 ? vec3(0.40, 0.28, 0.17) : vec3(0.17, 0.11, 0.07); lampe = 0.6; h.z = 1.5; }
+	c *= mix(1.0, 0.42, clamp(h.z / T.z, 0.0, 1.0));
+	float ri = abs(q.x - 1.8); if (p.y > 3.9 && a > 0.35 && ri > 1.15) { c = mix(vec3(0.52, 0.49, 0.43), vec3(0.42, 0.30, 0.26), step(0.75, a)) * (0.75 + 0.25 * sin(q.x * 42.0)); lampe = 0.5; }
+	return c;
+}
