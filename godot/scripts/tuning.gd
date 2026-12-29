@@ -87,7 +87,7 @@ static func poser(a: Auto) -> void:
 	a.caisse.set_instance_shader_parameter("style", Vector4(n.call("fin"), n.call("deco"), n.call("vit"), 0)); a.caisse.set_instance_shader_parameter("deux", Vector4(c2.r, c2.g, c2.b, 1))
 	var j := Color(CJAN[cj]).srgb_to_linear() if cj else Color.BLACK; for r in a.roues: r.set_instance_shader_parameter("style", Vector4(0, 0, 0, 1.0 if cj else 0.0)); r.set_instance_shader_parameter("deux", Vector4(j.r, j.g, j.b, 1))
 	if is_instance_valid(a.extra) and a.extra: a.extra.queue_free()
-	a.extra = null; a.sorties = []; _roues(a, mini(n.call("jan"), JANTES.size() - 1)); a.haut = [0.0, -0.035, -0.07, -0.105, 0.075][mini(ba, 4)] if not moto(a.modele) else 0.0; a.caisse.position.y = a.haut
+	a.extra = null; a.sorties = []; _roues(a, mini(n.call("jan"), JANTES.size() - 1)); a.haut = [0.0, -0.035, -0.07, -0.105, 0.075][mini(ba, 4)] if not moto(a.modele) else 0.0; a.caisse.position.y = a.haut; a.assise = a.haut
 	if not T.keys().any(func(k): return k in ["ail", "kit", "capot", "echap", "neon"] and int(T[k]) > 0): return
 	a.extra = Node3D.new(); a.caisse.add_child(a.extra); var F := Forge.new(a)
 	if moto(a.modele): F.moto(ail, n.call("kit"), n.call("echap"))

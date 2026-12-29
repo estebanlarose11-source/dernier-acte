@@ -19,7 +19,7 @@ static func prevu(h: float) -> String:   # h : heures depuis le premier jour
 func _h() -> float: return float(jv.V.jour) * 24.0 + float(jv.V.heure)
 func genre() -> String: return force if force else prevu(_h())
 func _ready() -> void:
-	var q := Vector2(0.018, 0.62); var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.albedo_color = Color(0.74, 0.80, 0.88, 0.20); m.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y; m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.vertex_color_use_as_albedo = true
+	var q := Vector2(0.018, 0.62); var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.albedo_color = Color(0.74, 0.80, 0.88, 0.20); m.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y; m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.vertex_color_use_as_albedo = true; m.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA; m.distance_fade_min_distance = 1.6; m.distance_fade_max_distance = 5.0
 	var me := QuadMesh.new(); me.size = q; me.material = m; _g = GPUParticles3D.new(); _g.amount = [500, 900, 1500][clampi(int(Reglages.v.get("qualite", 1)), 0, 2)]; _g.lifetime = 0.75; _g.local_coords = false; _g.draw_pass_1 = me; _g.visibility_aabb = AABB(Vector3(-16, -16, -16), Vector3(32, 32, 32))
 	var p := ParticleProcessMaterial.new(); p.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX; p.emission_box_extents = Vector3(13, 1.5, 13); p.direction = Vector3(0.06, -1, 0.03); p.spread = 1.5; p.initial_velocity_min = 15.0; p.initial_velocity_max = 19.0; p.gravity = Vector3.ZERO; _g.process_material = p; _g.emitting = false; add_child(_g)
 	# les gouttes qui éclatent au sol

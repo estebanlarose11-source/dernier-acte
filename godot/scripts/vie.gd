@@ -89,6 +89,11 @@ func feu(n: Vector2i, d: Vector2i) -> bool: var k := fposmod(t + (n.x * 5 + n.y 
 func _rouler(c: Dictionary, dt: float) -> void:
 	var a: Auto = c.a; var e := dist(a.position); if e > 250 or a.volee: circ.erase(c); if not a.volee: a.queue_free()
 	if not circ.has(c): return
+	if a.culbute() or a.renversee: a.laisser(dt); c.v = 0.0; c.arret += dt; if c.arret > 40.0 and e > 45.0 or e > 160.0: _oter(c)
+	if a.culbute() or a.renversee: return
+	if a.elan.length() > 1.4: c.derape = true; c.peur = 8.0
+	if c.get("derape", false): a.laisser(dt); c.v = 0.0; if a.vit.length() < 0.5: c.erase("derape"); a.vit = Vector2.ZERO
+	if c.get("derape", false): return
 	var but := carref(c.n); var d := Vector3(c.d.x, 0, c.d.y); var reste: float = (but - a.position).dot(d); var vv: float = c.vm * (1.35 if c.peur > 0 else 1.0); c.peur = maxf(0, c.peur - dt)
 	if c.suite == Vector2i.ZERO and c.has("plan"): c.suite = c.plan.tourner()
 	if c.suite == Vector2i.ZERO:
@@ -362,6 +367,9 @@ func _chemin(a: Auto, but: Vector3) -> Vector3:
 		var q := carref(n + d); var e := absf(q.x - but.x) + absf(q.z - but.z) - a.avant().dot((q - p).normalized()) * 14.0; if e < m: m = e; r = q
 	return r if c.distance_to(but) > 30 else but
 func _conduire_flic(f: Dictionary, dt: float, but: Vector3, vm: float) -> void:
+	if f.a.culbute() or f.a.renversee:
+		f.a.conduire(dt); if f.a.renversee: panne(f.a)
+		return
 	var a: Auto = f.a; var d := but - a.position; d.y = 0; var ec := wrapf(atan2(d.x, d.z) - a.cap, -PI, PI); var s := a.vit.length(); var vir := absf(ec); a.frein_main = false
 	if f.rec > 0: f.rec -= dt; a.gaz = 0; a.frein = 1.0; a.volant = -signf(ec); a.conduire(dt); return
 	var veut := minf(vm, lerpf(vm, 7.5, clampf(vir / 0.9, 0, 1))); if d.length() < 30 and vm > 12 and dist(but) > 20: veut = minf(veut, maxf(9.0, d.length() * 0.85))

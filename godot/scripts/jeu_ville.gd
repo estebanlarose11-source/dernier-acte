@@ -230,7 +230,7 @@ func _process(dt: float) -> void:
 	elif passe >= 0: var a := coop.auto_de(passe); if a: _camera(dt, a)
 	armes.pas(dt); portiere.pas(dt)
 	if not fige:
-		fourgon.pas(dt); gangs.pas(dt); causeur.pas(dt); rues.pas(dt); nuit.pas(dt); arene.pas(dt); sorties.pas(dt); conso.pas(dt); complice.pas(dt); ciel.pas(dt); traque.pas(dt); aventure.pas(dt); meteo.pas(dt); antenne.pas(dt); engins.pas(dt); geole.pas(dt); aero.nuit = ville.nuit; aero.pas(dt, ici() if piece == null else Vector3(-9999, 0, 0)); gare.pas(dt); signaux.pas(dt); secours.pas(dt); if piece == null: bagarre.pas(dt)
+		fourgon.pas(dt); gangs.pas(dt); causeur.pas(dt); rues.pas(dt); nuit.pas(dt); arene.pas(dt); sorties.pas(dt); conso.pas(dt); complice.pas(dt); ciel.pas(dt); traque.pas(dt); _pousses(dt); aventure.pas(dt); meteo.pas(dt); antenne.pas(dt); engins.pas(dt); geole.pas(dt); aero.nuit = ville.nuit; aero.pas(dt, ici() if piece == null else Vector3(-9999, 0, 0)); gare.pas(dt); signaux.pas(dt); secours.pas(dt); if piece == null: bagarre.pas(dt)
 	_ambiance(dt); _tg += dt; if _tg > 45.0: _tg = 0.0; garder()
 func _temps(dt: float) -> void:
 	var dh := dt * 24.0 / JOUR * vite; var dp := dt * (0.012 if detenu and detenu.en_cour() else 0.021) * vite
@@ -287,8 +287,9 @@ func _au_volant(dt: float) -> void:
 		auto.gaz = maxf(k.call(KEY_W, KEY_UP), Input.get_joy_axis(0, JOY_AXIS_TRIGGER_RIGHT)); auto.frein = maxf(k.call(KEY_S, KEY_DOWN), Input.get_joy_axis(0, JOY_AXIS_TRIGGER_LEFT)); auto.pousse = auto.nmax > 0.0 and (Touches.tient(KEY_SHIFT) or Input.is_joy_button_pressed(0, JOY_BUTTON_RIGHT_SHOULDER)); auto.frein_main = Touches.tient(KEY_SPACE) or Input.is_joy_button_pressed(0, JOY_BUTTON_A); var m := _manche(JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y).x
 		auto.volant = move_toward(auto.volant, clampf(k.call(KEY_A, KEY_LEFT) - k.call(KEY_D, KEY_RIGHT) - m, -1, 1), dt * 4.5); var r := _manche(JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y); if r: _tourner(Vector2(r.x, -r.y) * dt * 1100)
 	_plaques(dt); if auto.sirene: auto.gyro(vie.t)
-	auto.conduire(dt)
+	var debout := not auto.renversee; auto.conduire(dt)
 	if auto == null: return   # jeté de la moto
+	if auto.renversee and debout: dire("Sur le toit ! %s : sortir, puis encore %s : la remettre sur ses roues" % [Touches.nom(KEY_F), Touches.nom(KEY_F)], "bad")
 	auto.eclairer(ville.nuit > 0.4); auto.grands_phares(ville.nuit > 0.4); _agir(dt); var q := auto.position; j.position = q
 	if Dehors.mouille(q.x, q.z) and (not auto.vol or auto.vol.pose): dire("À l’eau ! Tu rentres à la nage.", "bad"); var a := auto; _descendre(); a.queue_free(); var L := Dehors.route(q.x, q.z, 200.0); j.poser(Vector3(q.x, 0, q.z) if L.is_empty() else L[3] if L[3] is Vector3 else Vector3(0, 0, 0), 0)
 ## les plaques : une voiture volée est signalée au bout d'une minute, la tienne dès qu'on l'a vue fuir. Une patrouille qui la croise te reconnaît.
@@ -334,7 +335,18 @@ var laissees: Array = []        # voitures volées puis quittées
 func a_soi(a: Auto) -> bool: return a.volee or a == mienne
 ## toutes les voitures se volent vite, même les plus chères (demande du propriétaire)
 func duree_serrure(a: Auto) -> float: return 0.15 if a.has_meta("golf") and int(Membres.G().cles) == membres.nuit_n() else ([0.25, 0.35, 0.45, 0.6, 0.75][clampi(Auto.CAT[a.modele][5], 0, 4)] if a.modele != "police" else 0.4) * Progression.duree_vol()
+## les voitures vides qu'un choc fait encore glisser
+func _pousses(dt: float) -> void:
+	for a in Auto.pousses.duplicate():
+		if not is_instance_valid(a) or a == auto or not a.is_inside_tree(): Auto.pousses.erase(a); continue
+		if a.vol or Engine.get_process_frames() - a._guide < 3 or vie.circ.any(func(c): return c.a == a) or vie.flics.any(func(q): return q.a == a) or a == fourgon.a:
+			a.elan *= exp(-dt * 3)
+			if a.elan.length() < 0.1: Auto.pousses.erase(a)
+		else:
+			a.laisser(dt); if a.vit.length() < 0.25 and a.elan.length() < 0.3 and not a.culbute() and not a.en_l_air(): a.vit = Vector2.ZERO; Auto.pousses.erase(a)
 func monter(a: Auto) -> void:
+	if a.renversee:   # à l'épaule : elle retombe sur ses roues
+		a.chassis().remettre(); a.pousser(Vector2.ZERO); a.vit = Vector2(0.3, 0.0).rotated(a.cap); sons.jouer("tole", a.position, -6.0); j.boxer(0, 1); hud.secousse = maxf(hud.secousse, 0.25); dire("Remise sur ses roues", "or"); return
 	a.relever()
 	if not a_soi(a):
 		var roulait := vie.circ.any(func(c): return c.a == a); a.volee = true; if a.modele == "police": _voiture_de_police(a)
@@ -590,6 +602,7 @@ func _agir(dt: float) -> void:
 		if not f: vole = 0; relF = true
 		elif bord >= 0 and relF: relF = false; vole = 0; embarquer(bord)
 		elif a and relF and a != fourgon.a:
+			if a.culbute(): return
 			vole = 0; relF = false; monter(a)   # un seul appui, pour toutes (demande du propriétaire)
 var appui := false              # essais : la touche E tenue par le robot
 var appuiF := false
