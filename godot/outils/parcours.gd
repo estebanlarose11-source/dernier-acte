@@ -17,7 +17,7 @@ func tape(k: int, t := 0.12) -> void: touche(k, true); await att(t); touche(k, f
 func bouton(txt: String) -> bool:
 	if jeu() == null or jeu().menus == null: return false
 	for b: Button in jeu().menus.find_children("*", "Button", true, false):
-		if b.is_visible_in_tree() and not b.disabled and (txt in b.text or b.find_children("*", "Label", true, false).any(func(l): return txt in l.text)): b.pressed.emit(); await att(0.15); return true
+		if b.is_visible_in_tree() and not b.disabled and (txt.to_upper() in b.text.to_upper() or b.find_children("*", "Label", true, false).any(func(l): return txt in l.text)): b.pressed.emit(); await att(0.15); return true
 	return false
 func dans(lieu: String, etat: String) -> bool:   # attend d'être arrivé
 	for i in 200:

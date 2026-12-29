@@ -33,7 +33,7 @@ func jeu() -> void:
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 10); p.add_child(v); var h := m._ligne(v); var D := N.D; var c := N.C()
 	m._txt(h, Machines.M[D.k].n if D.t == "sous" else Jetons.TITRES[D.t], 34, Hud.T1, Hud.IVOIRE); _sous = m._etire(m._txt(h, N.mot, 25, Hud.T4, Hud.OR)); _sous.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; _sous.size_flags_vertical = Control.SIZE_SHRINK_CENTER; _sous.clip_text = true
 	m._txt(h, "Jetons  " + _somme(c.get("montre", c.jetons)), 34, Hud.T1, Hud.OR); h = m._ligne(v); h.alignment = BoxContainer.ALIGNMENT_CENTER
-	call({"sous": "_sl"}.get(D.t, "_" + D.t), h, v); var q := Control.new(); m._etire(q); h.add_child(q); _bt(h, "Se lever  (Échap)", jv.fermer)
+	call({"sous": "_sl"}.get(D.t, "_" + D.t), h, v); var q := Control.new(); m._etire(q); h.add_child(q); Images.avec_touche(_bt(h, "Se lever", jv.fermer), "Échap")
 func _bt(h: Node, t: String, f: Callable, ok := true, fort := false) -> Button:
 	var b := m._b(h, t, f, ok, 25); b.custom_minimum_size.y = 58; b.focus_mode = Control.FOCUS_NONE; b.alignment = HORIZONTAL_ALIGNMENT_CENTER; if fort: b.add_theme_stylebox_override("normal", Menus.carte(Color(0.50, 0.34, 0.08, 0.85), Hud.OR)); b.add_theme_stylebox_override("hover", Menus.carte(Color(0.64, 0.44, 0.12, 0.95), Hud.OR)); b.custom_minimum_size.x = 210
 	return b

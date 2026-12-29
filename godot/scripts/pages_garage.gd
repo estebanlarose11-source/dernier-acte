@@ -14,7 +14,7 @@ func escalier() -> void:
 func domaine() -> void:
 	var v := m._page("Les dessous", "Ce que tu construis ici sert à tout le gang. Aucun niveau demandé : tu paies, on installe."); var K := Domaine.S.keys(); K.erase(m.arg); K.push_front(m.arg)
 	for k in K:
-		var S: Dictionary = Domaine.S[k]; var n := Domaine.niv(k); var b := m._boite(v, Color(Hud.OR, 0.12) if k == m.arg else Color(0.10, 0.17, 0.25, 0.62)); var h := m._ligne(b); m._etire(m._txt(h, S.n, 27, Hud.T2, Hud.OR)); m._txt(h, "%d sur 3" % n, 23, Hud.T2)
+		var S: Dictionary = Domaine.S[k]; var n := Domaine.niv(k); var b := m._boite(v, Color(Hud.OR, 0.12) if k == m.arg else Color(1, 1, 1, 0.05)); var h := m._ligne(b); m._etire(m._txt(h, S.n, 27, Hud.T2, Hud.OR)); m._txt(h, "%d sur 3" % n, 23, Hud.T2)
 		_petit(b, S.d); m._jauge(b, n / 3.0); m._couple(b, "Aujourd’hui", S.niv[n]); if k == "dortoir": m._couple(b, "Tes hommes logés", "%d sur %d" % [Domaine.loges(), Domaine.hommes()])
 		if n < 3: h = m._ligne(b); m._etire(m._txt(h, "Ensuite : " + S.niv[n + 1].to_lower(), 22)); m._achat(h, "Aménager" if n == 0 else "Agrandir", Domaine.prix(k), Domaine.ameliorer.bind(k))
 func homme() -> void:
@@ -48,7 +48,7 @@ func voiture() -> void:
 	var q: Dictionary = jv.V.garage[i]; var ici := A.parc() != null; var f := Garages.nom(q.get("ou", "")); var sur: bool = m._sur == "v%d" % i
 	m._face(Auto.CAT[q.m][0], ("Plaques signalées" if q.get("connue", false) else f), "%d km/h, 0 à 100 en %s s. État : %d %%." % [Auto.CAT[q.m][2], str(Auto.CAT[q.m][3]).replace(".", ","), roundi(q.get("etat", 1.0) * 100)], [
 		["Prendre le volant", "Sortir du garage avec", func(): A.partir(i)], ["Mettre sur le pont", "La transformer : moteur, peinture, ailerons…", func(): A.sur_pont(i), ici],
-		["Le registre", "Ranger ailleurs, réparer, changer les plaques", func(): m.ouvrir("registre", q.get("ou", ""))], ["Vendre : %s" % Campagne.eur(A.prix_vente(i)), "Clique encore pour confirmer" if sur else "Avec ce que tu as mis dessus", _vendre.bind(i), true, sur]])
+		["Le registre", "Ranger ailleurs, réparer, changer les plaques", func(): m.ouvrir("registre", q.get("ou", ""))], ["Vendre : %s" % Campagne.eur(A.prix_vente(i)), "Clique encore pour confirmer" if sur else "Avec ce que tu as mis dessus", _vendre.bind(i), true, sur]]); if ici: m.causerie.observer(A.auto_de(i))
 func _vendre(i: int) -> void:
 	if m._sur == "v%d" % i: A.vendre(i); jv.fermer()
 	else: m._sur = "v%d" % i; m.refaire()

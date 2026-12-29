@@ -3,6 +3,7 @@ class_name Causerie extends Node
 ## Lancée par MenuVille._face dès qu'une personne est devant toi. L'affichage est dans `montrer` ; le personnage dans Perso.cause.
 const LOIN := 3.6              # au-delà, personne n'est « en face »
 var jv: JeuVille
+var chose: Node3D               # pas une personne mais un objet (une voiture) : la caméra vient en tourner autour
 var n: Perso                   # celui à qui on parle
 var t := 0.0
 var _yaw := 0.0
@@ -17,7 +18,8 @@ var _seul := false
 var _rot := 0.0
 var _clip := ""
 func _init(v: JeuVille) -> void: jv = v; name = "Causerie"; lum.top_level = true; lum.omni_range = 3.2; lum.light_energy = 0.0; lum.shadow_enabled = false; add_child(lum)
-func active() -> bool: return n != null and is_instance_valid(n) and n.is_inside_tree()
+func active() -> bool: return regarde() or n != null and is_instance_valid(n) and n.is_inside_tree()
+func regarde() -> bool: return chose != null and is_instance_valid(chose) and chose.is_inside_tree()
 static func devant(jv_: JeuVille) -> Perso:   # la personne la plus en face
 	var b: Perso = null; var bd := 1e9; var o: Vector3 = jv_.j.position; var f: Vector3 = jv_.j.avant()
 	for p: Perso in jv_.get_tree().get_nodes_in_group("perso"):
@@ -32,7 +34,15 @@ func commencer() -> void:
 	_seul = n.ap.callback_mode_process != AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL; _rot = n.rotation.y; _clip = n.ap.current_animation; if _seul: n.ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL   # il vivait sa vie tout seul
 	t = 0.0; _plan = 0; _tp = 0.0; _yaw = n.rotation.y; _k0 = jv.j.cam.global_transform; _fov0 = jv.j.cam.fov; _corps = jv.j.corps.visible if jv.j.corps else false; var d: Vector3 = n.global_position - jv.j.position; jv.j.lacet = atan2(d.x, d.z); jv.j.cap = jv.j.lacet
 	var r := Vector3(-d.z, 0, d.x).normalized(); _cote = 1.0; var q := PhysicsRayQueryParameters3D.create(tete(), tete() - d.normalized() * 1.5 + r * 1.0, 1 | 64); if n.get_world_3d().direct_space_state.intersect_ray(q): _cote = -1.0
+func observer(o: Node3D) -> void:
+	if active() or jv.passe >= 0 or o == null: return
+	chose = o; t = 0.0; _k0 = jv.j.cam.global_transform; _fov0 = jv.j.cam.fov; _corps = jv.j.corps.visible if jv.j.corps else false; var d: Vector3 = jv.j.position - o.global_position; var f := o.global_basis.z; if f.dot(d) < 0: f = -f
+	_yaw = atan2(f.x, f.z)   # du côté de l'allée, devant ou derrière la voiture
 func finir() -> void:
+	if chose:
+		if regarde(): jv.j.revenir(_k0, _fov0)
+		if jv.j.corps: jv.j.corps.visible = _corps
+		chose = null; return
 	if n == null: return
 	if active() and _seul:
 		n.ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE; n.rotation.y = _rot; n.etat = ""; n._fondu = 0.0; if _clip: n.ap.play(_clip); n.ap.speed_scale = 1.0
@@ -41,7 +51,13 @@ func finir() -> void:
 	n = null; lum.light_energy = 0.0
 func suite() -> void: _tp = 0.0; _plan += 1   # une nouvelle réplique : la caméra change un peu de place
 func tete() -> Vector3: return (n.sq.global_transform * n.sq.get_bone_global_pose(n.os.Head)).origin + Vector3.UP * 0.06
+func _tourner(dt: float) -> void:
+	t += dt; var o := chose.global_position + Vector3.UP * 0.62; var a := _yaw + sin(t * 0.16) * 0.55; var c := o + Vector3(sin(a), 0.30, cos(a)) * 4.7; var h := chose.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(o + Vector3.UP * 1.2, c + Vector3.UP * 0.4, 1)); if h: c = (o + Vector3.UP * 1.2).lerp(h.position, 0.9)
+	var K := Transform3D(Basis.IDENTITY, c).looking_at(o); K.basis = Basis(Vector3.UP, 0.10) * K.basis; var w := smoothstep(0.0, 1.0, clampf(t / 0.7, 0, 1)); jv.j.cam.global_transform = _k0.interpolate_with(K, w) if w < 1.0 else K; jv.j.cam.fov = lerpf(_fov0, 46.0, w)
+	if jv.j.corps: jv.j.corps.visible = false
 func pas(dt: float, fige: bool) -> void:
+	if chose: if regarde(): _tourner(dt); return
+	if chose: chose = null; return
 	if not active(): n = null; return
 	t += dt; _tp += dt; var moi: Vector3 = jv.j.position; var d: Vector3 = moi - n.global_position; d.y = 0; _yaw = lerp_angle(_yaw, atan2(d.x, d.z), 1 - exp(-dt * 5.0)); var parle: bool = jv.sons.parle > 0.05 or _tp < _lit
 	n.cause = {"yaw": _yaw, "an": "parle" if parle else "ecoute"}; if fige or _seul: n.vivre(n.vu.duplicate() if n.vu else {"x": n.position.x, "y": n.position.y, "z": n.position.z, "yaw": _yaw, "an": "idle", "mv": 0.0}, dt, false)

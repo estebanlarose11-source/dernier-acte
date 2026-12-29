@@ -50,7 +50,8 @@ func _vider() -> void:
 	for c in racine.get_children(): racine.remove_child(c); c.queue_free()
 func ouvrir(k: String, a = null) -> void:
 	if k != id: mot = ""; _sur = ""; _qui = ""
-	neuve = not _refait; id = k; arg = a; fermable = not k in ["arrete", "caid"]; _vider(); call("_" + k); if causerie and _touches.is_empty() and not _refait: causerie.finir()
+	neuve = not _refait; id = k; arg = a; fermable = not k in ["arrete", "caid"]; _vider(); call("_" + k); if neuve and k != "carte": Images.entrer(racine)
+	if causerie and _touches.is_empty() and not _refait: causerie.finir()
 var _refait := false
 func refaire() -> void:
 	if id: _refait = true; ouvrir(id, arg); _refait = false
@@ -70,13 +71,13 @@ func _achat(p: Node, t: String, x: float, f: Callable, ok := true) -> void:
 	var b := _b(p, "%s   %s" % [t, Campagne.gros(x)], _acheter.bind(f), ok and Empire.peut(x)); if not b.disabled: b.add_theme_color_override("font_color", Hud.OR)
 func _acheter(f: Callable) -> void: jv.sons.jouer("billets" if f.call() else "non"); refaire()
 func _page(titre: String, sous := "", pied := []) -> VBoxContainer:
-	var P := Images.panneau(racine, L, titre, Images.page(id, arg)); var ar := VBoxContainer.new(); ar.add_theme_constant_override("separation", -4); ar.size_flags_vertical = Control.SIZE_SHRINK_END; P[1].add_child(ar); _txt(ar, Campagne.gros(Campagne.C.argent), 36, Hud.T1, Hud.OR).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; if jv.V.propre > 0: _txt(ar, "propre : " + Campagne.gros(jv.V.propre), 19, Hud.T3, Color("a8d8a0"))
+	var P := Images.panneau(racine, L, titre, Images.page(id, arg)); var ar := VBoxContainer.new(); ar.add_theme_constant_override("separation", -4); ar.size_flags_vertical = Control.SIZE_SHRINK_END; P[1].add_child(ar); _txt(ar, Campagne.gros(Campagne.C.argent), 44, Hud.T1, Hud.IVOIRE).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; if jv.V.propre > 0: _txt(ar, "propre  " + Campagne.gros(jv.V.propre), 19, Hud.T3, Color("a8d8a0"))
 	var sc := ScrollContainer.new(); racine.add_child(sc); sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; sc.anchor_left = 1; sc.anchor_right = 1; sc.anchor_bottom = 1; sc.offset_left = -L - 48; sc.offset_right = -40; sc.offset_top = P[0]; sc.offset_bottom = -104
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 9); v.custom_minimum_size.x = L - 20; sc.add_child(v); if sous: _txt(v, sous, 22, Hud.T3, Color(Hud.IVOIRE, 0.85), L - 20)
 	if mot: _txt(v, mot, 25, Hud.T4, Hud.OR, L - 20)
 	var f := HBoxContainer.new(); f.add_theme_constant_override("separation", 12); racine.add_child(f); f.anchor_left = 1; f.anchor_right = 1; f.anchor_top = 1; f.anchor_bottom = 1; f.offset_left = -L - 48; f.offset_right = -50; f.offset_top = -84; f.offset_bottom = -28
 	for q in pied: _b(f, q[0], q[1], q[2] if q.size() > 2 else true, 26)
-	if fermable: var b := _b(f, "Fermer  (Échap)", jv.fermer, true, 26); if Input.get_connected_joypads(): b.grab_focus()
+	if fermable: var b := _b(f, "Fermer", jv.fermer, true, 26); Images.avec_touche(b, "Échap"); if Input.get_connected_joypads(): b.grab_focus()
 	return v
 ## quelqu'un en face : son nom, ce qu'il dit, et tes réponses, numérotées. L = [[réponse, détail, geste, possible, danger], …]
 var _touches: Array = []
@@ -95,7 +96,7 @@ func _input(e: InputEvent) -> void:
 func _repondre(n: int) -> void:
 	get_viewport().set_input_as_handled(); if not _touches[n].disabled: _touches[n].pressed.emit()
 func _etire(l: Control) -> Control: l.size_flags_horizontal = Control.SIZE_EXPAND_FILL; return l
-func _boite(p: Node, c := Color(0.10, 0.17, 0.25, 0.62)) -> VBoxContainer: var a := PanelContainer.new(); a.add_theme_stylebox_override("panel", Menus.carte(c)); p.add_child(a); var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 6); a.add_child(v); return v
+func _boite(p: Node, c := Color(1, 1, 1, 0.05)) -> VBoxContainer: var a := PanelContainer.new(); a.add_theme_stylebox_override("panel", Menus.carte(c)); p.add_child(a); var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 6); a.add_child(v); return v
 func _ligne(p: Node) -> HBoxContainer: var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 12); p.add_child(h); return h
 func _couple(p: Node, a: String, z: String, c := Hud.IVOIRE) -> void: var h := _ligne(p); _etire(_txt(h, a, 22, null, Color(Hud.IVOIRE, 0.8))); _txt(h, z, 23, Hud.T2, c)
 func _jauge(p: Node, a: float, c := Hud.OR) -> void:
@@ -202,7 +203,7 @@ func _prendre_planque() -> bool:
 	if not Empire.acheter_planque(): return false
 	jv.sons.jouer("sting"); jv.fermer(); jv.entrer_planque.call_deferred(); return true
 func _bilan() -> void:
-	var B: Dictionary = arg; var ok: bool = B.ok; var v := _page("Le bilan", Campagne.LIEUX[B.lieu].n, [["Revendre le butin", func(): ouvrir("telephone", "butin"), not Campagne.C.stock.is_empty()]]); _txt(v, B.why, 25, Hud.T2, Hud.IVOIRE, L - 30); var b := _boite(v, Color(0.10, 0.17, 0.25, 0.62) if ok else Color(0.5, 0.08, 0.05, 0.25))
+	var B: Dictionary = arg; var ok: bool = B.ok; var v := _page("Le bilan", Campagne.LIEUX[B.lieu].n, [["Revendre le butin", func(): ouvrir("telephone", "butin"), not Campagne.C.stock.is_empty()]]); _txt(v, B.why, 25, Hud.T2, Hud.IVOIRE, L - 30); var b := _boite(v, Color(1, 1, 1, 0.05) if ok else Color(0.5, 0.08, 0.05, 0.25))
 	if ok:
 		_txt(b, Campagne.eur(B.brut), 62, Hud.T1, Hud.OR); _couple(b, "Billets rapportés au studio", Campagne.eur(B.cash)); if B.brade > 0: _couple(b, "Plus de place : perdu", "− " + Campagne.eur(B.brade), Hud.ROUGE.lightened(0.2))
 		if B.objets: _txt(b, "À revendre : " + ", ".join(B.objets.keys().map(func(k): return "%s × %d" % [Campagne.OBJ[k].n, B.objets[k]])), 21, null, Color(Hud.IVOIRE, 0.85), L - 70)
@@ -626,7 +627,7 @@ func _blason() -> void:
 	var B := Blason.B(); var v := _page("Les couleurs du gang", "Sur la carte, sur les drapeaux des quartiers pris, et sur vous."); var h := _ligne(v); h.add_theme_constant_override("separation", 26); h.add_child(Blason.Ecusson.new(B.logo, Blason.coul(), 150.0)); var d := VBoxContainer.new(); d.add_theme_constant_override("separation", 10); _etire(d); h.add_child(d)
 	_txt(d, "Votre nom", 21, null, Color(Hud.IVOIRE, 0.7)); var e := LineEdit.new(); e.text = B.nom; e.placeholder_text = "Le gang"; e.max_length = 22; e.add_theme_font_override("font", Hud.T1); e.add_theme_font_size_override("font_size", 36); e.custom_minimum_size = Vector2(520, 60); d.add_child(e); e.text_changed.connect(func(t): Blason.changer(t, B.logo, B.coul)); e.text_submitted.connect(func(_t_): e.release_focus())
 	_txt(v, "L’emblème", 21, null, Color(Hud.IVOIRE, 0.7)); var g := HFlowContainer.new(); g.add_theme_constant_override("h_separation", 10); g.add_theme_constant_override("v_separation", 10); v.add_child(g)
-	for l in Blason.LOGOS: var b := Button.new(); b.custom_minimum_size = Vector2(76, 76); b.icon = HudVille.icone(l); b.expand_icon = true; b.add_theme_stylebox_override("normal", Menus.carte(Color(Blason.coul(), 0.9) if B.logo == l else Color(0.10, 0.17, 0.25, 0.62))); g.add_child(b); b.pressed.connect(func(): jv.sons.jouer("clic"); Blason.changer(B.nom, l, B.coul); refaire())
+	for l in Blason.LOGOS: var b := Button.new(); b.custom_minimum_size = Vector2(76, 76); b.icon = HudVille.icone(l); b.expand_icon = true; b.add_theme_stylebox_override("normal", Menus.carte(Color(Blason.coul(), 0.9) if B.logo == l else Color(1, 1, 1, 0.05))); g.add_child(b); b.pressed.connect(func(): jv.sons.jouer("clic"); Blason.changer(B.nom, l, B.coul); refaire())
 	_txt(v, "La couleur", 21, null, Color(Hud.IVOIRE, 0.7)); g = HFlowContainer.new(); g.add_theme_constant_override("h_separation", 10); v.add_child(g)
 	for c in Blason.COULS:
 		var b := Button.new(); b.custom_minimum_size = Vector2(64, 50); var s := Mobile.st(Blason.coul(c), 10); s.set_border_width_all(4 if B.coul == c else 1); s.border_color = Hud.OR if B.coul == c else Color(1, 1, 1, 0.25)

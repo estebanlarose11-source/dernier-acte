@@ -17,7 +17,7 @@ func tape(k: int, x := 0.0) -> void:
 	touche(k, false); await img(2)
 func bouton(t: String) -> bool:
 	for b: Button in jeu.menus.find_children("*", "Button", true, false):
-		if b.text.begins_with(t) and not b.disabled: b.pressed.emit(); await img(2); return true
+		if b.text.to_upper().begins_with(t.to_upper()) and not b.disabled: b.pressed.emit(); await img(2); return true
 	verif("bouton « %s »" % t, false); return false
 func va(x: float, y: float, z: float, vers: Vector3) -> void:
 	var j := jeu.j; j.position = Vector3(x, y, z); j.y = y; jeu.S.pl.x = x; jeu.S.pl.y = y; jeu.S.pl.z = z; var d := vers - Vector3(x, y + 1.62, z); j.lacet = atan2(d.x, d.z); j.pitch = atan2(d.y, Vector2(d.x, d.z).length()); await img(6)

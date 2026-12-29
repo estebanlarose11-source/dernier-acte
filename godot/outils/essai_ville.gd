@@ -1270,7 +1270,7 @@ func _guide_touches() -> void:
 	jv.gps = null; jv.touche(KEY_G); v(jv.gps != null or Conseils.E[Conseils.maintenant()][2] == "", "G : le GPS mène à l’étape"); jv.gps = null
 	jv.ouvrir("telephone", "conseils"); await att(0.05); v(jv.menu.id == "telephone", "le guide au téléphone"); jv.fermer()
 	# la pause : la carte directement
-	await _ap(KEY_ESCAPE); v(jv.menu.id == "pause", "Échap : pause"); var P := func(x: String) -> Button: return jv.menu.racine.find_children("*", "Button", true, false).filter(func(b): return b.text == x)[0]
+	await _ap(KEY_ESCAPE); v(jv.menu.id == "pause", "Échap : pause"); var P := func(x: String) -> Button: return jv.menu.racine.find_children("*", "Button", true, false).filter(func(b): return b.text.to_upper() == x.to_upper())[0]
 	P.call("Carte").pressed.emit(); await att(0.05); v(jv.menu.id == "carte", "pause vers la carte"); await _ap(KEY_ESCAPE); await _ap(KEY_ESCAPE); P.call("Changer les touches").pressed.emit(); await att(0.05); v(jv.menu.id == "reglages", "pause vers les touches")
 	# changer une touche : la carte passe sur P, puis échange avec T
 	var E: EcranReglages = jv.menu.racine.find_children("*", "EcranReglages", true, false)[0]; var bt := func(k: int) -> Button: return E.find_children("*", "Button", true, false).filter(func(b): return b.has_meta("k") and b.get_meta("k") == k)[0]

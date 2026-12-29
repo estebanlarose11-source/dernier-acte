@@ -18,6 +18,10 @@ func _ready() -> void:
 	_afficher()
 func _afficher() -> void: for k in _panneaux: _panneaux[k].visible = not Garages.a_moi(k)
 func bas() -> Dessous: return jv.piece as Dessous
+func auto_de(i: int) -> Node3D:   # la voiture i telle qu'on la voit garée ici
+	var P := parc(); var n := rangs.find(i); if P == null or n < 0 or n >= P.places.size(): return null
+	var o: Vector3 = P.places[n][0]; for c: Node3D in P.autos.get_children(): if c.position.distance_to(o) < 1.0: return c
+	return null
 func parc() -> Parking: return jv.piece as Parking
 func ids() -> int: return 900029 if jv.piece is Dessous else 900030 + (["planque"] + Garages.G.keys()).find(parc().k)
 

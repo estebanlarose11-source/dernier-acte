@@ -12,15 +12,15 @@ func ouvrir(k: String, x = null) -> void:
 		var mots := "Monsieur Anselme, bijoutier. J’aurais bien racheté ces bijoux… Qu’est-ce que tu me proposes ?" if Campagne.pieces() else "Monsieur Anselme, bijoutier. Rappelle-moi quand tu auras quelque chose qui brille."
 		m.jeu.sons.jouer("sonnerie"); m.get_tree().create_timer(1.2).timeout.connect(func(): if id == "telephone" and m.jeu.ouvre == "telephone": m.jeu.sons.dire("Monsieur Anselme", mots))
 	if ":" in k: x = k.get_slice(":", 1); k = k.get_slice(":", 0)
-	id = k; if x != null: arg = x
-	call("_" + k)
+	var neuve := id != k or m.ou != "bureau"; id = k; if x != null: arg = x
+	call("_" + k); if neuve: Images.entrer(m.racine)
 func refaire() -> void: ouvrir(id)
 
 # ───── pièces communes
 func _page(titre: String, sous := "") -> VBoxContainer:
 	m.fermer(); m.ou = "bureau"; var P := Images.panneau(m.racine, L, titre, Images.lieu(Campagne.C.cible) if id == "plan" and Images.lieu(Campagne.C.cible) else (Images.de("lieux/" + Images.QG[id]) if Images.QG.has(id) else null)); var tete: HBoxContainer = P[1]
 	var b := m._txt(tete, Campagne.gros(Campagne.C.argent), 40, Hud.T1, Hud.OR); b.size_flags_vertical = Control.SIZE_SHRINK_END
-	if Campagne.C.points > 0 and id != "talents": var pt := m._bouton(tete, "%d point%s à placer" % [Campagne.C.points, "s" if Campagne.C.points > 1 else ""], func(): m.jeu.bureau("talents"), 20); pt.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	if Campagne.C.points > 0 and id != "talents": var pt := m._bouton(tete, "%d point%s à placer" % [Campagne.C.points, "s" if Campagne.C.points > 1 else ""], func(): m.jeu.bureau("talents"), 20); pt.size_flags_vertical = Control.SIZE_SHRINK_END
 	var sc := ScrollContainer.new(); m.racine.add_child(sc); sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; sc.anchor_left = 1; sc.anchor_right = 1; sc.anchor_bottom = 1; sc.offset_left = -L - 48; sc.offset_right = -40; sc.offset_top = P[0]; sc.offset_bottom = -104
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 9); v.custom_minimum_size.x = L - 20; sc.add_child(v)
 	if sous: m._txt(v, sous, 22, Hud.T3, Color(Hud.IVOIRE, 0.82), L - 20)
@@ -28,16 +28,18 @@ func _page(titre: String, sous := "") -> VBoxContainer:
 func _pied(L2: Array) -> void:
 	# boutons du bas : [texte, action, actif]
 	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 12); m.racine.add_child(h); h.anchor_left = 1; h.anchor_right = 1; h.anchor_top = 1; h.anchor_bottom = 1; h.offset_left = -L - 48; h.offset_right = -50; h.offset_top = -84; h.offset_bottom = -28; var un: Button = null
-	for q in L2 + [["Fermer  (Échap)", m.jeu.fermer_bureau, true]]: var b := m._bouton(h, q[0], q[1], 26); b.disabled = not q[2]; if not un and q[2]: un = b
+	for q in L2 + [["Fermer", m.jeu.fermer_bureau, true]]: var b := m._bouton(h, q[0], q[1], 26); b.disabled = not q[2]; if q[0] == "Fermer": Images.avec_touche(b, "Échap")
+	un = null
+	for b in h.get_children(): if not un and not b.disabled: un = b
 	if un: m._premier(un)
-func _boite(p: Node, c := Color(0.10, 0.17, 0.25, 0.62)) -> VBoxContainer:
+func _boite(p: Node, c := Color(1, 1, 1, 0.05)) -> VBoxContainer:
 	var a := PanelContainer.new(); a.add_theme_stylebox_override("panel", Menus.carte(c)); p.add_child(a); a.size_flags_horizontal = Control.SIZE_EXPAND_FILL; var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 5); a.add_child(v); return v
 func _ligne(p: Node) -> HBoxContainer: var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 14); p.add_child(h); return h
 func _etire(l: Control) -> void: l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 func _achat(p: Node, t: String, prix: float, f: Callable) -> Button:
 	# bouton doré : le prix, ou ce qui manque
 	var ok: bool = Campagne.C.argent >= prix; var b := Button.new(); b.text = "%s   %s" % [t, Campagne.gros(prix)]; b.add_theme_font_override("font", Hud.T2); b.add_theme_font_size_override("font_size", 23); b.disabled = not ok; b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	if ok: for q in [["normal", 0.88], ["hover", 1.0], ["pressed", 0.7]]: var s := StyleBoxFlat.new(); s.bg_color = Color(Hud.OR, 1).darkened(1 - q[1]); s.content_margin_left = 20; s.content_margin_right = 20; s.content_margin_top = 9; s.content_margin_bottom = 9; b.add_theme_stylebox_override(q[0], s)
+	if ok: for q in [["normal", 0.88], ["hover", 1.0], ["pressed", 0.7]]: var s := StyleBoxFlat.new(); s.bg_color = Color(Hud.OR, 1).darkened(1 - q[1]); s.set_corner_radius_all(6); s.content_margin_left = 20; s.content_margin_right = 20; s.content_margin_top = 9; s.content_margin_bottom = 9; b.add_theme_stylebox_override(q[0], s)
 	if ok: for q in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]: b.add_theme_color_override(q, Color("10131f"))
 	p.add_child(b); b.pressed.connect(func(): f.call()); return b
 func _pastilles(p: Node, n: int, t: int) -> void:
@@ -85,7 +87,7 @@ func _ville() -> void:
 		var Q: Dictionary = Campagne.LIEUX[k]; var fut: bool = Q.get("bientot", false); var pr: bool = fut or Campagne.rang() < Q.rang; var b := Button.new(); b.disabled = pr; r.add_child(b); b.anchor_left = Q.x; b.anchor_right = Q.x; b.anchor_top = Q.y; b.anchor_bottom = Q.y; b.custom_minimum_size = Vector2(278, 90); b.offset_left = -139; b.offset_top = -45
 		for z in [["normal", Color(0.045, 0.046, 0.05, 0.9)], ["hover", Color(0.13, 0.13, 0.14, 0.97)], ["disabled", Color(0.045, 0.046, 0.05, 0.62)], ["pressed", Color(0.2, 0.17, 0.1, 1)]]: var s := StyleBoxFlat.new(); s.bg_color = z[1]; s.border_width_left = 5; s.border_color = Hud.OR if Campagne.C.cible == k else (Color(Hud.IVOIRE, 0.15) if pr else Color(Hud.IVOIRE, 0.6)); b.add_theme_stylebox_override(z[0], s)
 		var v := VBoxContainer.new(); v.mouse_filter = Control.MOUSE_FILTER_IGNORE; v.add_theme_constant_override("separation", -2); b.add_child(v); v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); v.offset_left = 18; v.offset_top = 7; var c := Color(Hud.IVOIRE, 0.5 if pr else 1.0); var no := m._txt(v, Q.n, 22 if Q.n.length() < 22 else 18, Hud.T2, c); no.clip_text = true; m._txt(v, etoiles(Q.et), 18, Hud.T3, Color(Hud.OR, c.a)); var fa: int = int(Campagne.C.faits.get(k, 0)); m._txt(v, "Bientôt" if fut else (_rang(Q.rang) if pr else ("Nouveau   ·   " if fa == 0 else "%d sur 3 défis   ·   " % int(Campagne.C.etoiles.get(k, 0))) + Q.but), 16, Hud.T3, Color(c, c.a * 0.8)); b.pressed.connect(func(): Campagne.C.cible = k; Campagne.garder(); m.jeu.sons.jouer("clic"); ouvrir("plan"))
-	var f := m._bouton(m.racine, "Retour au plan  (Échap)", func(): ouvrir("plan"), 26); f.anchor_top = 1; f.anchor_bottom = 1; f.offset_left = 60; f.offset_top = -88; f.offset_bottom = -34; m._premier(f)
+	var f := m._bouton(m.racine, "Retour au plan", func(): ouvrir("plan"), 26); Images.avec_touche(f, "Échap"); f.anchor_top = 1; f.anchor_bottom = 1; f.offset_left = 60; f.offset_top = -88; f.offset_bottom = -34; m._premier(f)
 
 # ───── l'équipe
 func _equipe() -> void:
@@ -122,7 +124,7 @@ func _telephone() -> void:
 			if not C.nego: m._bouton(h, "Négocier", func(): var ok := Campagne.negocier(q[2]); mot = "« Bon… Tu as l’œil. Je monte un peu. »" if ok else "« Tu exagères. Pour la peine, je baisse. »"; m.jeu.sons.jouer("ok" if ok else "non"); m.jeu.sons.dire("Monsieur Anselme" if q[2] == "anselme" else "Odette", mot.trim_prefix("« ").trim_suffix(" »")); refaire(), 21)
 			_achat2(h, "Tout vendre", tot, func(): var t := 0.0; for f in q[1]: t += Campagne.vendre(f).t; _vendu(t, q[2] == "anselme"))
 		for f in q[1]:
-			var n := Campagne.combien(f); var co: float = C.cours[f]; var l := _ligne(b); var a := m._txt(l, "%s" % Campagne.FAM[f], 22, Hud.T3, Color(Hud.IVOIRE, 1.0 if n else 0.45)); a.custom_minimum_size.x = 190; var e := m._txt(l, "× %d" % n if n else "", 22, Hud.T2); e.custom_minimum_size.x = 70; var c2 := m._txt(l, "%s %+d %%" % ["▲" if co >= 1.0 else "▼", roundi((co - 1) * 100)], 21, Hud.T2, Color("9fd8a4") if co >= 1.0 else Hud.ROUGE.lightened(0.2)); c2.custom_minimum_size.x = 120; var w := m._txt(l, Campagne.eur(Campagne.valeur(f)) if n else "", 22, Hud.T2); _etire(w); if n: m._bouton(l, "Vendre", func(): _vendu(Campagne.vendre(f).t, q[2] == "anselme"), 19)
+			var n := Campagne.combien(f); var co: float = C.cours[f]; var l := _ligne(b); var a := m._txt(l, "%s" % Campagne.FAM[f], 22, Hud.T3, Color(Hud.IVOIRE, 1.0 if n else 0.45)); a.custom_minimum_size.x = 190; var e := m._txt(l, "× %d" % n if n else "", 22, Hud.T2); e.custom_minimum_size.x = 70; var c2 := m._txt(l, "" if absf(co - 1.0) < 0.005 else "%s %+d %%" % ["▲" if co >= 1.0 else "▼", roundi((co - 1) * 100)], 21, Hud.T2, Color("9fd8a4") if co >= 1.0 else Hud.ROUGE.lightened(0.2)); c2.custom_minimum_size.x = 120; var w := m._txt(l, Campagne.eur(Campagne.valeur(f)) if n else "", 22, Hud.T2); _etire(w); if n: m._bouton(l, "Vendre", func(): _vendu(Campagne.vendre(f).t, q[2] == "anselme"), 19)
 	m._txt(v, "Les prix changent après chaque casse. Place dans le coffre-fort : %s." % Campagne.eur(Campagne.place()), 21, Hud.T3, Color(Hud.IVOIRE, 0.75)); _am(v, "contacts"); _pied([])
 func _achat2(p: Node, t: String, x: float, f: Callable) -> void:
 	var a := Campagne.C.argent as float; Campagne.C.argent = 1e12; _achat(p, t, x, f); Campagne.C.argent = a

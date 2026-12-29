@@ -27,6 +27,13 @@ static func styles(th: Theme) -> void:
 	var ra := Mobile.st(Color(1, 1, 1, 0.16), 2); ra.content_margin_top = 5; ra.content_margin_bottom = 5; th.set_stylebox("slider", "HSlider", ra); var rp := Mobile.st(Hud.OR, 2); rp.content_margin_top = 5; rp.content_margin_bottom = 5; th.set_stylebox("grabber_area", "HSlider", rp); th.set_stylebox("grabber_area_highlight", "HSlider", rp)
 	for k in ["VScrollBar"]: th.set_stylebox("scroll", k, Mobile.st(Color(1, 1, 1, 0.05), 4, 4)); th.set_stylebox("grabber", k, Mobile.st(Color(1, 1, 1, 0.28), 4, 4)); th.set_stylebox("grabber_highlight", k, Mobile.st(Hud.OR, 4, 4)); th.set_stylebox("grabber_pressed", k, Mobile.st(Hud.OR, 4, 4))
 	th.set_color("font_color", "Label", Hud.IVOIRE); var pm := carte(Color("17181b"), Color(1, 1, 1, 0.15), 10, 10); th.set_stylebox("panel", "PopupMenu", pm); th.set_font_size("font_size", "PopupMenu", 22)
+## un choix de menu sans cadre : un mot en capitales ; quand on passe dessus il s'avance, avec un trait ambre
+static func libre(b: Button, z := 34) -> void:
+	b.text = b.text.to_upper(); b.add_theme_font_override("font", Hud.T1); b.add_theme_font_size_override("font_size", z); b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var S := func(fond: Color, x: float, tr: bool) -> StyleBoxFlat: var s := StyleBoxFlat.new(); s.bg_color = fond; s.border_color = Hud.OR; s.border_width_left = 5 if tr else 0; s.content_margin_left = x; s.content_margin_right = 20; s.content_margin_top = 3; s.content_margin_bottom = 3; return s
+	b.add_theme_stylebox_override("normal", S.call(Color(1, 1, 1, 0), 6, false)); b.add_theme_stylebox_override("disabled", S.call(Color(1, 1, 1, 0), 6, false)); for k in ["hover", "pressed", "hover_pressed", "focus"]: b.add_theme_stylebox_override(k, S.call(Color(1, 1, 1, 0.10), 20, true))
+	for k in ["font_color", "font_focus_color"]: b.add_theme_color_override(k, Color(Hud.IVOIRE, 0.82) if k == "font_color" else Color.WHITE)
+	for k in ["font_hover_color", "font_pressed_color", "font_hover_pressed_color"]: b.add_theme_color_override(k, Color.WHITE)
 func fenetre() -> void: if not jeu.robot: Reglages.fenetre()
 func fermer() -> void:
 	ou = ""
@@ -64,6 +71,8 @@ func titre() -> void:
 	else:
 		if g: b = _bouton(d, "Reprendre   (acte %s, %s)" % [Hud.ACT[g.S.act], Hud.mmss(g.S.t)], func(): jeu.partie(g), 31)
 		var n := _bouton(d, "Préparer le braquage", prepare, 31); _bouton(d, "Réglages", func(): reglages(titre)); _bouton(d, "Commandes", func(): reglages(titre, "touches")); _bouton(d, "Quitter", func(): get_tree().quit()); _premier(b if b else n)
+	for x in d.get_children(): if x is Button: libre(x, 40 if x == b or b == null and x.get_index() == 0 else 31)
+	d.add_theme_constant_override("separation", 2)
 	if jeu.petit(): _journal()
 	var c := ConfigFile.new()
 	if c.load(Jeu.FR) == OK: var f: Array = c.get_value("r", "fins", []).filter(func(k): return Donnees.FINS.has(k)); if f: _vide(v, 20); _txt(v, "Fins vues : %d / 7   %s" % [f.size(), "  ·  ".join(f.map(func(k): return Donnees.FINS[k].n))], 21, Hud.T3, Color(Hud.IVOIRE, 0.7), 640)

@@ -21,14 +21,29 @@ static func cadre(p: Node, t: Texture2D, w: float, h: float) -> TextureRect:
 	var i := TextureRect.new(); i.texture = t; i.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; i.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; i.custom_minimum_size = Vector2(w, h); i.mouse_filter = Control.MOUSE_FILTER_IGNORE; i.clip_contents = true; p.add_child(i); return i
 static func fondu(p: Node, bas: Color, haut := 0.0) -> TextureRect:   # un dégradé vertical par-dessus la photo
 	var g := Gradient.new(); g.set_color(0, Color(bas, haut)); g.set_color(1, bas); g.add_point(0.45, Color(bas, maxf(haut, 0.12))); var t := GradientTexture2D.new(); t.gradient = g; t.fill_from = Vector2(0, 0); t.fill_to = Vector2(0, 1); var r := TextureRect.new(); r.texture = t; r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; r.stretch_mode = TextureRect.STRETCH_SCALE; r.mouse_filter = Control.MOUSE_FILTER_IGNORE; p.add_child(r); return r
+const NUIT := Color(0.022, 0.025, 0.031)
+static var _vo: ShaderMaterial
+static func _voile() -> ShaderMaterial:   # la photo se fond dans le panneau, en bas et vers la scène
+	if _vo == null: var c := Shader.new(); c.code = "shader_type canvas_item; void fragment() { COLOR.a *= smoothstep(1.0, 0.35, UV.y) * smoothstep(0.0, 0.34, UV.x) * 0.92; }"; _vo = ShaderMaterial.new(); _vo.shader = c
+	return _vo
+## la page qu'on ouvre glisse depuis la droite ; une page refaite sur place ne bouge pas
+static func entrer(ou: Control) -> void:
+	if not ou.is_inside_tree(): return
+	ou.modulate.a = 0.0; ou.position.x = 46.0; var t := ou.create_tween().set_parallel().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC); t.tween_property(ou, "modulate:a", 1.0, 0.16); t.tween_property(ou, "position:x", 0.0, 0.24)
+## un bouton du bas, avec sa touche dessinée à droite
+static func avec_touche(b: Button, k: String) -> Button:
+	var p := PanelContainer.new(); var s := StyleBoxFlat.new(); s.bg_color = Color(0.95, 0.955, 0.965, 0.94); s.set_corner_radius_all(5); s.content_margin_left = 9; s.content_margin_right = 9; p.add_theme_stylebox_override("panel", s); p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var l := Label.new(); l.text = k; l.add_theme_font_override("font", Hud.T2); l.add_theme_font_size_override("font_size", 19); l.add_theme_color_override("font_color", Cadre.ENCRE); p.add_child(l); b.add_child(p); var w := Hud.T2.get_string_size(k, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x + 18
+	p.anchor_left = 1; p.anchor_right = 1; p.anchor_top = 0.5; p.anchor_bottom = 0.5; p.offset_left = -w - 16; p.offset_right = -16; p.offset_top = -14; p.offset_bottom = 14; b.custom_minimum_size.x = Hud.T2.get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, b.get_theme_font_size("font_size")).x + 22 + 14 + w + 16; return b
 ## le panneau de droite, commun à la ville et au QG : la photo du lieu, le titre dessus, l'argent. Rend [le haut du contenu, la ligne du titre]
 static func panneau(ou: Control, l: float, titre: String, ph: Texture2D) -> Array:
-	var f := ColorRect.new(); f.color = Menus.NOIR; f.mouse_filter = Control.MOUSE_FILTER_STOP; ou.add_child(f); f.anchor_left = 1; f.anchor_right = 1; f.anchor_bottom = 1; f.offset_left = -l - 90
-	var g := Gradient.new(); g.set_color(0, Color(0, 0, 0, 0)); g.set_color(1, Color(0, 0, 0, 0.55)); var t := GradientTexture2D.new(); t.gradient = g; var o := TextureRect.new(); o.texture = t; o.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; o.stretch_mode = TextureRect.STRETCH_SCALE; o.mouse_filter = Control.MOUSE_FILTER_IGNORE; ou.add_child(o); o.anchor_left = 1; o.anchor_right = 1; o.anchor_bottom = 1; o.offset_left = -l - 290; o.offset_right = -l - 90
-	var li := ColorRect.new(); li.color = Hud.OR; ou.add_child(li); li.anchor_left = 1; li.anchor_right = 1; li.anchor_bottom = 1; li.offset_left = -l - 93; li.offset_right = -l - 90
-	var h := 262.0 if ph else 118.0
+	var f := ColorRect.new(); f.color = Color(0, 0, 0, 0); f.mouse_filter = Control.MOUSE_FILTER_STOP; ou.add_child(f); f.anchor_left = 1; f.anchor_right = 1; f.anchor_bottom = 1; f.offset_left = -l - 90
+	# le fond : du verre fumé qui s'efface vers la scène, sans bord
+	var g := Gradient.new(); g.set_color(0, Color(NUIT, 0.0)); g.set_color(1, Color(NUIT, 0.95)); g.add_point(0.26, Color(NUIT, 0.90)); var t := GradientTexture2D.new(); t.gradient = g; var o := TextureRect.new(); o.texture = t; o.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; o.stretch_mode = TextureRect.STRETCH_SCALE; o.mouse_filter = Control.MOUSE_FILTER_IGNORE; ou.add_child(o); o.anchor_left = 1; o.anchor_right = 1; o.anchor_bottom = 1; o.offset_left = -l - 330
+	var h := 270.0 if ph else 132.0
 	if ph:
-		var i := cadre(ou, ph, 0, 0); i.anchor_left = 1; i.anchor_right = 1; i.offset_left = -l - 90; i.offset_bottom = h - 8; var d := fondu(ou, Menus.NOIR); d.anchor_left = 1; d.anchor_right = 1; d.offset_left = -l - 90; d.offset_bottom = h - 7
-	var tl := HBoxContainer.new(); tl.add_theme_constant_override("separation", 18); ou.add_child(tl); tl.anchor_left = 1; tl.anchor_right = 1; tl.offset_left = -l - 48; tl.offset_right = -46; tl.offset_top = h - 98; tl.offset_bottom = h - 20
-	var a := Label.new(); a.text = titre; a.add_theme_font_size_override("font_size", 56); a.add_theme_font_override("font", Hud.T1); a.add_theme_color_override("font_color", Color.WHITE); a.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.7)); a.add_theme_constant_override("shadow_offset_y", 2); a.size_flags_horizontal = Control.SIZE_EXPAND_FILL; a.size_flags_vertical = Control.SIZE_SHRINK_END; a.clip_text = true; a.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS; tl.add_child(a)
+		var i := cadre(ou, ph, 0, 0); i.anchor_left = 1; i.anchor_right = 1; i.offset_left = -l - 330; i.offset_bottom = h + 30; i.material = _voile()
+	var tl := HBoxContainer.new(); tl.add_theme_constant_override("separation", 18); ou.add_child(tl); tl.anchor_left = 1; tl.anchor_right = 1; tl.offset_left = -l - 48; tl.offset_right = -46; tl.offset_top = h - 108; tl.offset_bottom = h - 22
+	var tr := ColorRect.new(); tr.color = Hud.OR; tr.mouse_filter = Control.MOUSE_FILTER_IGNORE; ou.add_child(tr); tr.anchor_left = 1; tr.anchor_right = 1; tr.offset_left = -l - 48; tr.offset_right = -l + 6; tr.offset_top = h - 18; tr.offset_bottom = h - 15
+	var a := Label.new(); a.text = titre.to_upper(); a.add_theme_font_size_override("font_size", 66); a.add_theme_font_override("font", Hud.T1); a.add_theme_color_override("font_color", Color.WHITE); a.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.55)); a.add_theme_constant_override("shadow_offset_y", 2); a.size_flags_horizontal = Control.SIZE_EXPAND_FILL; a.size_flags_vertical = Control.SIZE_SHRINK_END; a.clip_text = true; a.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS; tl.add_child(a)
 	return [h, tl]

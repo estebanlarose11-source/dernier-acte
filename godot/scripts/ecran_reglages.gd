@@ -19,9 +19,9 @@ func _t(p: Node, x: String, z := 23, f: Font = null, c := Hud.IVOIRE, w := 0.0) 
 func _b(p: Node, x: String, f: Callable, z := 23) -> Button: var b := Button.new(); b.text = x; b.add_theme_font_override("font", Hud.T2); b.add_theme_font_size_override("font_size", z); p.add_child(b); b.pressed.connect(func(): if sons: sons.jouer("clic"); f.call()); return b
 func _page() -> void:
 	for c in get_children(): if c is not ColorRect: remove_child(c); c.queue_free()
-	_attend = 0; var g := VBoxContainer.new(); add_child(g); g.add_theme_constant_override("separation", 10); g.position = Vector2(90, 70); g.custom_minimum_size.x = 330; _t(g, "Réglages", 66, Hud.T1); var ec := Control.new(); ec.custom_minimum_size.y = 24; g.add_child(ec)
-	for q in ON: var b := _b(g, q[1], func(): onglet = q[0]; _page(), 28); b.alignment = HORIZONTAL_ALIGNMENT_LEFT; b.toggle_mode = true; b.set_pressed_no_signal(onglet == q[0]); if onglet == q[0]: b.grab_focus.call_deferred()
-	var e2 := Control.new(); e2.custom_minimum_size.y = 40; g.add_child(e2); _b(g, "Revenir  (Échap)", fermer, 25).alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_attend = 0; var g := VBoxContainer.new(); add_child(g); g.add_theme_constant_override("separation", 10); g.position = Vector2(90, 70); g.custom_minimum_size.x = 330; _t(g, "RÉGLAGES", 78, Hud.T1); var ec := Control.new(); ec.custom_minimum_size.y = 24; g.add_child(ec)
+	for q in ON: var b := _b(g, q[1], func(): onglet = q[0]; _page(), 28); Menus.libre(b, 36); b.toggle_mode = true; b.set_pressed_no_signal(onglet == q[0]); if onglet == q[0]: b.grab_focus.call_deferred()
+	var e2 := Control.new(); e2.custom_minimum_size.y = 40; g.add_child(e2); var re := _b(g, "Revenir", fermer, 25); re.alignment = HORIZONTAL_ALIGNMENT_LEFT; Images.avec_touche(re, "Échap")
 	_dit = _t(g, "", 20, Hud.T4, Hud.OR, 320)
 	var sc := ScrollContainer.new(); add_child(sc); sc.set_anchors_and_offsets_preset(PRESET_FULL_RECT); sc.offset_left = 480; sc.offset_top = 80; sc.offset_right = -70; sc.offset_bottom = -50; sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; sc.follow_focus = true
 	_v = VBoxContainer.new(); _v.size_flags_horizontal = SIZE_EXPAND_FILL; _v.add_theme_constant_override("separation", 8); sc.add_child(_v); call("_" + onglet)
