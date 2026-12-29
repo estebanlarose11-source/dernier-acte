@@ -13,6 +13,7 @@ static var _d := {}            # modèle -> découpe
 static var _m := {}            # pièce assemblée -> maillage
 static var _z := {}
 static var _sh: Shader
+static var trous := false        # essai : l'envers du tissu en rose (outils/essayages.gd)
 static func groupe(n: String) -> int:   # 0 tête, 1 cou, 2 buste, 3 bras, 4 jambes, 5 pieds
 	if "Head" in n or "Eye" in n or "Jaw" in n or "Lip" in n or "Nose" in n or "Cheek" in n or "Tongue" in n or "Pony" in n: return 0
 	if "Neck" in n: return 1
@@ -188,7 +189,8 @@ static func _moy(L: PackedFloat32Array) -> float:
 	return s / L.size()
 static func matiere(piece: int, mod: String, peau: Vector4, t: int, motif: int, chez := true) -> ShaderMaterial:
 	if _sh == null: _sh = load("res://assets/habit.gdshader")
-	var D := de(mod); var nu := mod.trim_prefix("f:"); var m := ShaderMaterial.new(); m.shader = _sh; m.set_shader_parameter("tex", D.tex); m.set_shader_parameter("nor", D.nor); m.set_shader_parameter("zones", load("res://assets/persos/zones/%s.png" % nu)); m.set_shader_parameter("piece", piece); m.set_shader_parameter("coupe", D.coupe); m.set_shader_parameter("peau", peau); m.set_shader_parameter("m_peau", _zone(mod, "peau") if chez else _main(mod)); m.set_shader_parameter("moyenne", _zone(mod, "bas" if piece == BAS else "haut") if piece != PIEDS else Vector3(0.09, 0.09, 0.09))
+	var D := de(mod); var nu := mod.trim_prefix("f:"); var m := ShaderMaterial.new(); m.shader = _sh; m.set_shader_parameter("tex", D.tex); m.set_shader_parameter("nor", D.nor); m.set_shader_parameter("zones", load("res://assets/persos/zones/%s.png" % nu)); m.set_shader_parameter("piece", piece); if trous: m.set_shader_parameter("essai", true)
+	m.set_shader_parameter("coupe", D.coupe); m.set_shader_parameter("peau", peau); m.set_shader_parameter("m_peau", _zone(mod, "peau") if chez else _main(mod)); m.set_shader_parameter("moyenne", _zone(mod, "bas" if piece == BAS else "haut") if piece != PIEDS else Vector3(0.09, 0.09, 0.09))
 	m.set_shader_parameter("suite", piece == HAUT and mod.trim_prefix("f:") == H.bucheron[2].trim_prefix("f:"))
 	if t: m.set_shader_parameter("teinte", _lin(Allure.TISSUS[t][1]))
 	if motif:

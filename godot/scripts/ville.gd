@@ -349,14 +349,17 @@ func semer(k: String, p: Vector3, r := 0.0, e := 1.0) -> void:
 func _ranger(k: String, x: Transform3D) -> void:
 	var q := [k, col(x.origin.x) / 2, rang(x.origin.z) / 2]; if not _series.has(q): _series[q] = []
 	_series[q].append(x)
+static var trace = null      # essai --debords : tout ce qui est posé
 func _semer(q: Array) -> void:
-	var L: Array = _series[q]; var m := MultiMesh.new(); m.transform_format = MultiMesh.TRANSFORM_3D; m.mesh = RUE[q[0]] if RUE.has(q[0]) else Materiel.mesh(q[0]) if q[0] in PETITS and q[0] != "cardboard_box_01" else Maison.mesh(q[0]); m.instance_count = L.size()
+	var L: Array = _series[q]; if trace != null: trace.append([q[0], L])
+	var m := MultiMesh.new(); m.transform_format = MultiMesh.TRANSFORM_3D; m.mesh = RUE[q[0]] if RUE.has(q[0]) else Materiel.mesh(q[0]) if q[0] in PETITS and q[0] != "cardboard_box_01" else Maison.mesh(q[0]); m.instance_count = L.size()
 	for i in L.size(): m.set_instance_transform(i, L[i])
 	if Bouscule.POIDS.has(q[0]): for i in L.size(): bouscule.ajouter(q[0], m, i, L[i])
-	var i := MultiMeshInstance3D.new(); i.multimesh = m; i.layers = 1; var arbre: bool = "arbre" in q[0]; i.visibility_range_end = 520.0 if arbre else (330.0 if q[0] == "lampadaire" else 90.0 if q[0] == "buisson" else 70.0 if q[0] in PETITS else 150.0); i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if arbre else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; _aj(i)
+	var i := MultiMeshInstance3D.new(); i.multimesh = m; i.layers = 1; var arbre: bool = "arbre" in q[0]; i.visibility_range_end = 520.0 if arbre else (330.0 if q[0] == "lampadaire" else 260.0 if q[0] == "haie" else 90.0 if q[0] == "buisson" else 70.0 if q[0] in PETITS else 150.0); i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if arbre else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; _aj(i)
 func arbre(p: Vector3, e := 1.0) -> void:
 	if _nu: return
-	semer("arbre%d" % (g.randi() % 2), p, g.randf() * TAU, e * g.randf_range(0.85, 1.15)); mur(p + Vector3.UP, Vector3(0.4, 2.4, 0.4))
+	var k := g.randi() % 2; var r := g.randf() * TAU; e *= g.randf_range(0.85, 1.15); if _bloc != null: var d := _sort(_bloc * p); if maxf(absf(d.x), absf(d.y)) > 2.6: return   # la rue passe là
+	semer("arbre%d" % k, p, r, e); mur(p + Vector3.UP, Vector3(0.4, 2.4, 0.4))
 
 const PETITS := ["plastic_monobloc_chair_01", "side_table_tall_01", "trashbag", "cardboard_box_01", "bistrot"]
 var _mfeux: ShaderMaterial; var mmfeux: MultiMesh
@@ -480,8 +483,9 @@ func _haie(p: Vector3, t: Vector3, r: float) -> void:
 		var n := ceili(maxf(t.x, t.z) / 5.5); var ax := t.x >= t.z
 		for i in n: var u := ((i + 0.5) / n - 0.5); _haie(p + Basis(Vector3.UP, r) * (Vector3(u * t.x, 0, 0) if ax else Vector3(0, 0, u * t.z)), Vector3(t.x / n + 0.15, t.y, t.z) if ax else Vector3(t.x, t.y, t.z / n + 0.15), r)
 		return
-	if not _buis: _buis = _feuillu(false); RUE["buisson"] = _touffe()
-	var m := _boite(p + Vector3(0, t.y * 0.43, 0), t * Vector3(0.99, 0.86, 0.6) if t.x >= t.z else t * Vector3(0.6, 0.86, 0.99), _buis); m.rotation.y = r; m.visibility_range_end = 260.0; mur(p + Vector3(0, 1.2, 0), Vector3(t.x, 2.4, t.z), r)
+	if not _buis: _buis = _feuillu(false); RUE["buisson"] = _touffe(); var bo := BoxMesh.new(); bo.material = _buis; RUE["haie"] = bo
+	_ranger("haie", fr(p) * Transform3D(Basis(Vector3.UP, r) * Basis.from_scale(t * Vector3(0.99, 0.86, 0.6) if t.x >= t.z else t * Vector3(0.6, 0.86, 0.99)), p + Vector3(0, t.y * 0.43, 0)))      # toutes les haies d'un quartier en un seul dessin
+	mur(p + Vector3(0, 1.2, 0), Vector3(t.x, 2.4, t.z), r)
 	# les touffes : en rangs, sans toucher au hasard commun de la ville (à plusieurs, elle doit rester la même)
 	var h := RandomNumberGenerator.new(); h.seed = hash(p); var long := maxf(t.x, t.z); var ep := minf(t.x, t.z); var nx := maxi(1, roundi(long / 0.36)); var ny := maxi(1, roundi(t.y / 0.62)); var B := Basis(Vector3.UP, r)
 	for i in nx:

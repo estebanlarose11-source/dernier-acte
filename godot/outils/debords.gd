@@ -10,7 +10,7 @@ func tour(T: Transform3D, a: Rect2) -> float:
 	for i in 9: for q in [Vector2(i / 8.0, 0), Vector2(i / 8.0, 1), Vector2(0, i / 8.0), Vector2(1, i / 8.0)]: var u: Vector2 = a.position + a.size * q; m = maxf(m, hors(T * Vector3(u.x, 0, u.y)))
 	return m
 func _ready() -> void:
-	var v := Ville.new(); add_child(v); await get_tree().process_frame; var L := []; var bon := true
+	Ville.trace = []; var v := Ville.new(); add_child(v); await get_tree().process_frame; var L := []; var bon := true
 	for o in v.bats:
 		if o.id >= 60000: continue
 		var i: MeshInstance3D = o.noeud; var a: AABB = i.mesh.get_aabb(); var f := tour(i.global_transform, Rect2(a.position.x, a.position.z, a.size.x, a.size.z)); var c := Ville.case(o.p); L.append([f, o.m, o.genre, c, Ville.PLAN[clampi(c.y, 0, 19)][clampi(c.x, 0, 25)], o.p])
@@ -26,4 +26,12 @@ func _ready() -> void:
 		if not c: L.append([tour(s.transform, Rect2(-t.x / 2, -t.z / 2, t.x, t.z)), t, s.position])
 	L.sort_custom(func(x, y): return x[0] > y[0]); ch = L.filter(func(q): return q[0] > Ville.TR).size()
 	print("DÉBORDS murs : %d, dont %d sur la chaussée" % [L.size(), ch]); for q in L.slice(0, 30): print("  %.1f m  %s  %s" % [q[0], q[1].snappedf(0.1), q[2].round()])
-	get_tree().quit(0 if bon and ch == 0 else 1)
+	bon = bon and ch == 0; var N := {}; L.clear()      # les objets : lampadaires, arbres, bancs, feux…
+	for n in Ville.trace:
+		var k: String = n[0]; if k in ["buisson", "pied"]: continue
+		for x: Transform3D in n[1]:
+			var p: Vector3 = x.origin; var f := hors(p); var c := false
+			for r in Pli.ronds.values(): if Vector2(r.x - p.x, r.z - p.z).length() < Pli.ILE: c = true
+			if f > Ville.TR and not c: L.append([f, k, p]); N[L[-1][1]] = N.get(L[-1][1], 0) + 1
+	L.sort_custom(func(x, y): return x[0] > y[0]); print("DÉBORDS objets sur la chaussée : %d %s" % [L.size(), N]); for q in L.slice(0, 40): print("  %.1f m  %s  %s" % [q[0], q[1], q[2].round()])
+	get_tree().quit(0 if bon and L.is_empty() else 1)

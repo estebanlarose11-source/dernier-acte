@@ -40,6 +40,12 @@ func _ready() -> void:
 func _regle(p: AudioStreamPlayer3D) -> void: p.bus = "Sons"; p.attenuation_model = AudioStreamPlayer3D.ATTENUATION_INVERSE_DISTANCE; p.unit_size = 7; p.max_distance = 40; p.panning_strength = 0.8; p.attenuation_filter_cutoff_hz = 9000; p.attenuation_filter_db = -14
 func regler() -> void:
 	for q in [["Musique", Reglages.v.musique * 0.75 * Reglages.v.general], ["Sons", Reglages.v.sons * Reglages.v.general], ["Voix", minf(1, Reglages.v.sons * 1.15) * Reglages.v.voix_v * Reglages.v.general]]: AudioServer.set_bus_volume_db(AudioServer.get_bus_index(q[0]), linear_to_db(maxf(0.0001, q[1])))
+## les voix et les bruits sont lus d'avance, en arrière-plan (35 Mo) : une phrase ne doit jamais arrêter l'image le temps de lire le disque
+static var chauds: Array = []
+static var _chauffe := false
+static func chauffer() -> void:
+	if _chauffe or DisplayServer.get_name() == "headless": return
+	_chauffe = true; WorkerThreadPool.add_task(func(): for d in ["sons", "voix"]: for f in ResourceLoader.list_directory(D + d): if f.ends_with(".ogg"): chauds.append(load(D + d + "/" + f)), false, "voix lues d'avance")
 func flux(n: String, dos := "sons") -> AudioStream:
 	var k := dos + "/" + n
 	if not cache.has(k): var f := D + k + ".ogg"; cache[k] = load(f) if ResourceLoader.exists(f) else null

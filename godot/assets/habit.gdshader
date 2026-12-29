@@ -5,7 +5,7 @@ uniform sampler2D tex : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D nor : hint_normal, filter_linear_mipmap_anisotropic;
 uniform sampler2D zones : filter_linear_mipmap;
 uniform sampler2D dessin : filter_linear_mipmap, repeat_disable;
-uniform int piece = 0;         // 0 tête, 1 haut, 2 bas, 3 chaussures
+uniform bool essai = false; uniform int piece = 0;         // 0 tête, 1 haut, 2 bas, 3 chaussures
 uniform vec4 teinte = vec4(0.0); uniform vec3 moyenne = vec3(0.2);
 uniform vec4 peau = vec4(0.0); uniform vec3 m_peau = vec3(0.4); uniform vec4 cheveux = vec4(0.0); uniform vec3 m_cheveux = vec3(0.1);
 uniform vec4 cravate = vec4(0.0);
@@ -67,5 +67,6 @@ void fragment() {
 	if (piece == 0) { float h = smoothstep(0.3, 0.7, 1.0 - z.a); c = mix(c, cheveux.rgb * clamp(pow(lum(t.rgb) / max(lum(m_cheveux), 0.004), 0.8), 0.0, 2.2), h * cheveux.a); }
 	if (piece == 3) r = 0.45;
 	ALBEDO = clamp(c, 0.0, 1.0); ROUGHNESS = r; NORMAL_MAP = n;
+	if (essai && !FRONT_FACING) { ALBEDO = vec3(0.0); EMISSION = vec3(1.0, 0.0, 1.0); SPECULAR = 0.0; }
 	if (coupe > 0.0 && COLOR.r < 0.1) { ALPHA = t.a; ALPHA_SCISSOR_THRESHOLD = coupe; }
 }

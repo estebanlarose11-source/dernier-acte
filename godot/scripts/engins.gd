@@ -5,6 +5,7 @@ class_name Engins extends Node
 const RETOUR := 2
 const AVIONS := ["petit", "coucou", "turbo", "jet", "avion", "cargo"]
 const TOUS := ["bagagiste", "repousseur", "traiteur", "citerne", "bus", "escalier", "navette", "tracteur", "chariot", "petit", "coucou", "turbo", "jet", "avion", "cargo"]
+const DROIT := {"jet": PI / 2, "bus": 0.0175}      # modèles rangés de travers : de combien les tourner pour que le nez soit devant (mesuré par --axes)
 static var D := {}
 static var _fi := {}
 static var _orig := {}
@@ -22,6 +23,7 @@ static func fiche(m: String) -> Dictionary:
 	if D.m.has(m):
 		var q: Dictionary = D.m[m]; o = {"t": Vector3(q.t[0], q.t[1], q.t[2]), "c": q.c.map(func(c): return Vector3(c[0], c[1], c[2])), "r": q.r, "caisse": load("res://assets/aeroport/v_%s.res" % m)}
 		for i in q.c.size(): o["r%d" % i] = load("res://assets/aeroport/v_%s_r%d.res" % [m, i])
+		if DROIT.has(m): o.caisse = _tour(o.caisse, DROIT[m]); var B := Basis(Vector3.UP, DROIT[m]); o.c = o.c.map(func(c): return B * c); if m == "jet": o.t = Vector3(o.t.z, o.t.y, o.t.x)
 		if m == "navette": o.caisse = _tour(o.caisse); o.c = o.c.map(func(c): return Vector3(-c.x, c.y, -c.z))   # ce modèle est rangé l'avant derrière
 	else:
 		var me: Mesh = _tour(Places._chariot()) if m == "chariot" else _tour(Dehors.MES.tracteur, -PI / 2) if m == "tracteur" else Dehors.MES["avion" if m == "coucou" else m]; var b := me.get_aabb(); o = {"t": b.size, "c": [], "r": 0.4, "caisse": me}
@@ -32,7 +34,7 @@ static func _tour(m: Mesh, an := PI) -> ArrayMesh:   # les fourches devant
 	return r
 func _ready() -> void:
 	lire(); var i := 0
-	for g in D.g: var p := Aeroport.monde(g[1], 0, g[2]); p.y = Aeroport.hauteur(p.x, p.z); L.append({"k": g[0], "p": p, "cap": wrapf(g[3] + (0.0 if g[0] == "navette" else PI), -PI, PI), "n": i, "d": g[4], "noeud": null}); i += 1
+	for g in D.g: var p := Aeroport.monde(g[1], 0, g[2]); p.y = Aeroport.hauteur(p.x, p.z); L.append({"k": g[0], "p": p, "cap": wrapf(g[3] + (0.0 if g[0] == "navette" else PI) - (PI / 2 if g[0] == "jet" else 0.0), -PI, PI), "n": i, "d": g[4], "noeud": null}); i += 1
 	i = 1000; for g in jv.ville.engins: L.append({"k": g[0], "p": g[2], "cap": g[3] + (PI / 2 if g[0] == "tracteur" else 0.0), "n": i, "d": null, "noeud": g[1]}); i += 1
 static func pris() -> Dictionary:
 	var V: Dictionary = Empire.V(); if not V.get("engins") is Dictionary: V.engins = {}
