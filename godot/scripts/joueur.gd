@@ -55,8 +55,10 @@ var vy := 0.0
 var pas_ := 0.0
 signal pied(court: bool)
 # ───── le geste en cours (gestes.gd) : l'arme descend, on voit ses mains faire, puis l'arme remonte
+signal bruit(n: String)
+var _bt := -1.0
 var fg := {}   # {k, t, w, d, ce, but, tenu}
-func fait(k: String, ce := "", but = null, depuis := 0.0) -> void: fg = {"k": k, "t": depuis, "w": fg.get("w", 0.0), "d": Gestes.duree(k), "ce": ce, "but": but, "tenu": 0.0}
+func fait(k: String, ce := "", but = null, depuis := 0.0, fin := Callable()) -> void: fg = {"k": k, "t": depuis, "w": fg.get("w", 0.0), "d": Gestes.duree(k), "ce": ce, "but": but, "tenu": 0.0, "fin": fin}; _bt = -1.0
 func tient(k: String, but = null) -> void:
 	if fg.is_empty() or fg.k != k: fait(k, "", but); fg.d = 1e9
 	fg.tenu = 0.12
@@ -67,7 +69,9 @@ func _gestes(dt: float) -> void:
 	if fg.d > 1e8: fg.tenu -= dt; c = 1.0 if fg.tenu > 0 else 0.0
 	else: c = 1.0 if fg.t < fg.d - 0.22 else 0.0
 	fg.w = move_toward(fg.w, c, dt * 5.5)
-	if fg.w <= 0.0 and c <= 0.0: fg = {}
+	var u := fmod(fg.t, Gestes.duree(fg.k)); if u < _bt: _bt = -1.0
+	for z in Gestes.G[fg.k].get("sons", []): if z[0] > _bt and z[0] <= u: bruit.emit(z[1])
+	_bt = u; if fg.w <= 0.0 and c <= 0.0: var f: Callable = fg.fin; fg = {}; if f.is_valid(): f.call()
 ## la tête suit les mains : [décalage, rotation, ouverture]
 func _suivre() -> Array:
 	var G: Array = Gestes.camera(fg.k, fmod(fg.t, Gestes.duree(fg.k))); var w := smoothstep(0.0, 1.0, float(fg.w)); var so: bool = Gestes.G[fg.k].get("souple", false)

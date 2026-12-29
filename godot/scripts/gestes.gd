@@ -210,7 +210,8 @@ static func pour(id: String, mot: String, dur: float) -> Array:
 
 ## pendant un casse (jeu.gd) : le geste d'après l'identifiant de l'action [pendant qu'on tient, une fois fait, objet]
 static func casse(id: String, mot: String, dur: float) -> Array:
-	var k := id.get_slice(":", 0); var m := mot.to_lower()
+	var k := "at" if id.begins_with("at_") else id.get_slice(":", 0); var m := mot.to_lower()
+	if Carte.lieu == "planque" and k != "at": return ["", "pousse", ""] if k in ["ville", "sortie"] else ["", "", ""]   # au QG, on ouvre un tableau ou un menu
 	match k:
 		"prendre": return ["", "prend", "liasse" if m.begins_with("billets") else "paquet"]
 		"vider": return ["", "prend", "liasse"]
@@ -227,6 +228,7 @@ static func casse(id: String, mot: String, dur: float) -> Array:
 		"rea", "rel": return ["bande", "", ""]
 		"lier", "att", "soin": return ["fouille", "", ""]
 		"porte": return ["crochete", "", ""] if dur > 1.2 else ["", "pousse", ""]
+		"at": return {"at_couper": ["crochete", "prend", "paquet"], "at_arroser": ["arrose", "", ""], "at_planter": ["fouille", "pose", "paquet"], "at_ranger": ["fouille", "prend", "paquet"], "at_lancer": ["tape", "appuie", ""]}.get("_".join(id.split("_").slice(0, 2)), ["", "", ""])
 		"caisse", "code", "plein", "non", "partir", "emmener", "lacher": return ["", "", ""]   # on parle, l'arme reste levée
 	return ["fouille" if dur > 1.0 else "", "" if dur > 1.0 else "pousse", ""]
 

@@ -42,5 +42,8 @@ static func rentrer() -> float:
 	for p in V.points.values(): var t := minf(p.caisse, (place - pris) / net); p.caisse -= t; pris += t * net; if t > 0: p.passe = Empire.temps()
 	for k in Nuits.L: if Nuits.a_moi(k): var t := minf(Nuits.N(k).caisse, (place - pris) / net); Nuits.N(k).caisse -= t; pris += t * net
 	Empire.sale(pris); Campagne.garder(); return pris
-static func photo(k: String) -> Texture2D: var f := "res://assets/ui/aff/%s.webp" % k; return load(f) if ResourceLoader.exists(f) else null
+static var _ph := {}   # gardées : dessinée puis oubliée, une photo sort toute blanche
+static func photo(k: String) -> Texture2D:
+	if not _ph.has(k): var f := "res://assets/ui/aff/%s.webp" % k; _ph[k] = load(f) if ResourceLoader.exists(f) else null
+	return _ph[k]
 static func signe() -> int: return str(colonnes().map(func(c): return [c.gros, c.L, c.mot])).hash()

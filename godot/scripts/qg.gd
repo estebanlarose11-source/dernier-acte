@@ -33,7 +33,15 @@ func _ready() -> void:
 	for i in 6: var n: String = ["verre_w", "verre_m", "verre_h"][i % 3]; S[n] = S.get(n, []) + [Transform3D(Basis.IDENTITY, Vector3(-2.62 - 0.12 * (i % 2), 1.10, 9.2 + i * 0.11))]
 	S["bout3"] = S.get("bout3", []) + [Transform3D(Basis(Vector3.UP, 0.6), Vector3(-6.3, 0.42, 9.0))]; for n in S: Materiel.semer(self, n, S[n])
 	Piece.carpette(self, Vector3(-5.8, 0.016, 9.4), Vector2(4.3, 3.4))
-	_labo(); montrer(); for pl in Plateau.AU_QG: Plateau.servir(self, pl[0], pl[1], pl[2], 2)
+	_rideau(); _labo(); montrer(); for pl in Plateau.AU_QG: Plateau.servir(self, pl[0], pl[1], pl[2], 2)
+## le rideau de fer du garage, lame par lame, avec sa barre, sa poignée et son verrou
+func _rideau() -> void:
+	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; var b := BoxMesh.new(); b.size = Vector3(3.92, 0.098, 0.018); b.material = _m(Color(0.40, 0.42, 0.44), 0.42, 0.55); mm.mesh = b; mm.instance_count = 31
+	for i in 31: mm.set_instance_transform(i, Transform3D(Basis(Vector3.RIGHT, 0.20), Vector3(9.6, 0.16 + i * 0.094, 6.03)))
+	var n := MultiMeshInstance3D.new(); n.multimesh = mm; n.layers = 2; add_child(n); var no := _m(Color(0.05, 0.05, 0.055), 0.5, 0.4); var fe := _m(Color(0.72, 0.74, 0.76), 0.3, 0.9); var ja := _m(Color(0.86, 0.62, 0.05), 0.5)
+	_b(Vector3(3.94, 0.11, 0.05), Vector3(9.6, 0.056, 6.02), no); for i in 13: _b(Vector3(0.15, 0.085, 0.004), Vector3(7.80 + i * 0.30, 0.056, 5.993), ja)
+	for x in [8.7, 10.5]: _b(Vector3(0.22, 0.03, 0.05), Vector3(x, 0.52, 5.985), fe)
+	_b(Vector3(0.16, 0.09, 0.03), Vector3(9.6, 0.98, 6.0), fe); _b(Vector3(1.1, 0.02, 0.02), Vector3(9.6, 0.98, 6.0), fe)
 ## le matériel qui ne bouge pas : verrerie, presses, bidons, balances
 func _labo() -> void:
 	Materiel.poser(self, "labo_kit", Vector3(-18.1, 0.915, -3.30), 0.0); Materiel.poser(self, "labo_kit", Vector3(-10.3, 0.915, -3.32), PI, 0.72)

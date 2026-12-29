@@ -89,7 +89,7 @@ func entrer_ami(e: Dictionary, id: String) -> void:
 	if S.masque: S.pl.arme = true; j.prendre(j.sorties[0])
 func _entrer(armes: Array) -> void:
 	if not s.miroir: Reseau.brancher(s)
-	j = Joueur.new(S.pl); j.sorties = armes; j.forme = Campagne.tal("force"); add_child(j); j.process_mode = Node.PROCESS_MODE_PAUSABLE; j.tiers = Reglages.v.get("tiers", false); hud.j = j; hud.affiche = true; hud.brancher(s); monde.brancher(s); s.evt.connect(_evt); j.pied.connect(_pied); etat = "jeu"; finT = 0; aide_vue = {}; menus.fermer(); capturer(true); j.cam.make_current()
+	j = Joueur.new(S.pl); j.sorties = armes; j.forme = Campagne.tal("force"); add_child(j); j.process_mode = Node.PROCESS_MODE_PAUSABLE; j.tiers = Reglages.v.get("tiers", false); hud.j = j; hud.affiche = true; hud.brancher(s); monde.brancher(s); s.evt.connect(_evt); j.bruit.connect(func(n): sons.jouer(n, null, -4.0)); j.pied.connect(_pied); etat = "jeu"; finT = 0; aide_vue = {}; menus.fermer(); capturer(true); j.cam.make_current()
 ## partir de la planque : le lieu, le plan et l'équipe choisis
 func partir() -> void:
 	if Reseau.role == "invite": hud._evt("info", {"txt": "C’est l’hôte de la partie qui choisit le coup et donne le départ", "cl": "aide"}); return
@@ -126,8 +126,9 @@ const VUES := {"affaires": [0.00, 2.00, -0.90, 0.00, 0.00], "blanchir": [0.00, 2
 ## ce qui traîne sur les tables du QG (plateau.gd)
 func _consommer(i: int) -> void:
 	var q: Array = Plateau.AU_QG[i]; var N: Array = get_tree().get_nodes_in_group("plateau").filter(func(n): return n.k == q[0] and n.position.is_equal_approx(q[1])); if N and N[0].reste() == 0: s.info("Il n’y en a plus, reviens plus tard", "aide"); return
+	if j.fg and (j.fg.fin as Callable).is_valid(): return   # une chose à la fois
 	if N: N[0].prendre()
-	sons.jouer("sac" if q[0] == "cocaine" else "zip"); s.info(Conso.sur_place(q[0]), "ok")
+	j.fait(Conso.P[q[0]][1], "", null, 0.0, func(): s.info(Conso.sur_place(q[0]), "ok"))
 func bureau(k: String, x = null) -> void:
 	if ":" in k: x = k.get_slice(":", 1); k = k.get_slice(":", 0)
 	if k.begins_with("conso_"): _consommer(int(k.get_slice("_", 1))); return
@@ -162,7 +163,7 @@ func partie(garde := {}) -> void:
 	_chiffres(opt.get("camp", false)); s = Braquage.new(opt, get_world_3d().direct_space_state, garde.S if garde else {}); S = s.S; j = Joueur.new(S.pl)
 	j.sorties = garde.sorties if garde else (_armes_moi() if opt.get("camp", false) else [Reglages.v.arme1, Reglages.v.arme2, "xd"]); j.forme = Campagne.tal("force") if opt.get("camp", false) else 0; add_child(j); j.process_mode = Node.PROCESS_MODE_PAUSABLE
 	if garde: j.mun = garde.mun; j.prendre(garde.arme)
-	hud.j = j; hud.affiche = true; hud.brancher(s); monde.brancher(s); sons.brancher(s, j.cam); Reseau.brancher(s); s.evt.connect(_evt); j.pied.connect(_pied); etat = "jeu"; gardT = 25; finT = 0; aide_vue = {}
+	hud.j = j; hud.affiche = true; hud.brancher(s); monde.brancher(s); sons.brancher(s, j.cam); Reseau.brancher(s); s.evt.connect(_evt); j.bruit.connect(func(n): sons.jouer(n, null, -4.0)); j.pied.connect(_pied); etat = "jeu"; gardT = 25; finT = 0; aide_vue = {}
 	menus.fermer(); capturer(true); j.cam.make_current()
 	if garde: return
 	if Campagne.essai or robot or Reseau.a_plusieurs(): _lever(); return
@@ -427,9 +428,10 @@ func _process(dt: float) -> void:
 	if S.pl.get("pris", false) and S.fin == null: _regarde(dt)
 	elif j.tiers:
 		moi = {"x": S.pl.x, "y": S.pl.y, "z": S.pl.z, "yaw": S.pl.yaw, "mv": S.pl.mv, "an": "lie" if S.pl.down > 0 else ("work" if j.bloc > 0.3 else ("crouch" if S.pl.crouch and S.pl.mv < 0.3 else ("aim" if j.vise or tirT > 0 else "idle"))), "arme": j.arme if S.pl.arme and S.pl.sac <= 0 else "", "k": j.arme, "masque": S.masque, "port": 1 if S.pl.sac > 0 else 0, "pit": j.pitch}
-	elif j.fg and S.pl.sac <= 0 or _mains > 0:
+	elif not camT.current and (j.fg and S.pl.sac <= 0 or _mains > 0):
 		_mains = maxi(0, _mains - 1)
 		moi = {"x": S.pl.x - sin(j.lacet) * 0.10, "y": S.pl.y + 0.02, "z": S.pl.z - cos(j.lacet) * 0.10, "yaw": j.lacet, "mv": S.pl.mv, "an": "crouch" if S.pl.crouch and S.pl.mv < 0.3 else "idle", "arme": "", "k": j.arme, "masque": false, "port": 0, "pit": 0.0, "yeux": true}
+	if j.fg and j.fg.k == "fume" and Gestes.souffle("fume", j.fg.t) and randf() < dt * 14.0: monde.bouffee(j.cam.global_position + Vector3(sin(j.lacet), -0.12, cos(j.lacet)) * 0.25, 1, 0.05, 0.4, 0.3)
 	if moi and j.fg: moi.fait = {"k": j.fg.k, "t": j.fg.t, "w": j.fg.w, "ce": j.fg.ce, "but": j.fg.but}
 	monde.pas(dt, camT if camT.current else j.cam, moi); gardT -= dt; guideT -= dt; if not petit() and guideT <= 0: guideT = 0.5; _guide()
 	if gardT <= 0: gardT = 25; garder()

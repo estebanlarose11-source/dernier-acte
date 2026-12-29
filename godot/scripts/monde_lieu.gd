@@ -74,7 +74,14 @@ func _batir() -> void:
 func _voiture(k: String) -> Node3D:   # recentrée, roues au sol
 	var o: Node3D = decor.objet(k); var bb := AABB(); var un := true
 	for m: MeshInstance3D in o.get_children(): var a := m.transform * m.mesh.get_aabb(); bb = a if un else bb.merge(a); un = false
-	var w := Node3D.new(); o.position = -Vector3(bb.get_center().x, bb.position.y, bb.get_center().z); w.add_child(o); w.set_meta("t", bb.size); add_child(w); return w
+	var w := Node3D.new(); o.position = -Vector3(bb.get_center().x, bb.position.y, bb.get_center().z); w.add_child(o); w.set_meta("t", bb.size); add_child(w); w.add_child(sous(bb.size)); return w
+static var _om: StandardMaterial3D
+## le noir sous une voiture : sans lui, elle a l'air de flotter
+static func sous(t: Vector3) -> MeshInstance3D:
+	if not _om:
+		var g := Gradient.new(); g.offsets = [0.0, 0.62, 1.0]; g.colors = [Color(0, 0, 0, 0.90), Color(0, 0, 0, 0.74), Color(0, 0, 0, 0)]; var x := GradientTexture2D.new(); x.gradient = g; x.fill = GradientTexture2D.FILL_RADIAL; x.fill_from = Vector2(0.5, 0.5); x.fill_to = Vector2(1.0, 0.5); x.width = 128; x.height = 128
+		_om = StandardMaterial3D.new(); _om.albedo_texture = x; _om.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; _om.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var q := MeshInstance3D.new(); var f := PlaneMesh.new(); f.size = Vector2(t.x * 1.16, t.z * 1.16); q.mesh = f; q.material_override = _om; q.layers = 2; q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; q.position.y = 0.012; return q
 func _corps(t: Vector3) -> StaticBody3D:   # une voiture ne se traverse pas
 	var c := StaticBody3D.new(); c.collision_layer = 1; var f := CollisionShape3D.new(); var b := BoxShape3D.new(); b.size = t; f.shape = b; f.position.y = t.y / 2; c.add_child(f); return c
 func _coffre(k: int, t: Transform3D, i: int, par: Node = null) -> void:
@@ -245,13 +252,28 @@ func _planque(dt: float) -> void:
 	if nm: _obstacle(Vector3(5.36, 0, 1.33), Vector3(6.85, 0.5 * ceilf(nm / 6.0), 1.33 + 0.74 * ceilf(mini(nm, 6) / 2.0)))
 	if nb2: _obstacle(Vector3(11.85, 0, 2.2), Vector3(12.85, 0.9, 4.85))
 	_tableaux(C)
-func _papier(x: float, y: float, w: float, h: float, titre: String, txt: String, c: Color, rot := 0.0) -> void:
-	var g := Node3D.new(); g.position = Vector3(x, y, -5.915); g.rotation.z = rot; amen.add_child(g); planche.append(g); var m := _mat(c, 0.9); m.emission_enabled = true; m.emission = c; m.emission_energy_multiplier = 0.10; _cube(Vector3(w, h, 0.004), Vector3.ZERO, m, g); _cube(Vector3(0.022, 0.022, 0.022), Vector3(0, h / 2 - 0.03, 0.01), _mat(Color(0.75, 0.08, 0.06), 0.3), g)
-	for q in [[titre, h * 0.12, 54, Hud.T2], [txt, -h * 0.2, 36, Hud.T3]]: var l := Label3D.new(); l.text = q[0]; l.font = q[3]; l.font_size = q[2]; l.pixel_size = 0.0011; l.modulate = Color(0.08, 0.08, 0.13); l.outline_size = 0; l.width = w / 0.0011 * 0.92; l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.position = Vector3(0, q[1], 0.006); l.shaded = true; l.layers = 2; l.alpha_cut = Label3D.ALPHA_CUT_DISCARD; g.add_child(l)
+## une fiche ou une photo épinglée ; p est au mur, lacet = où il regarde
+func _papier(p: Vector3, lacet: float, w: float, h: float, titre: String, txt: String, c: Color, rot := 0.0, ph: Texture2D = null) -> void:
+	var g := Node3D.new(); g.transform = Transform3D(Basis(Vector3.UP, lacet) * Basis(Vector3.BACK, rot), p); amen.add_child(g); planche.append(g)
+	var m := _mat(c, 0.9); m.emission_enabled = true; m.emission = c; m.emission_energy_multiplier = 0.10; _cube(Vector3(w, h, 0.004), Vector3.ZERO, m, g)
+	_cube(Vector3(0.022, 0.022, 0.022), Vector3(0, h / 2 - 0.018, 0.012), _mat(Color(0.75, 0.08, 0.06), 0.3), g); var bas := 0.13 if titre else 0.03
+	if ph:   # la photo remplit le haut, le nom écrit dessous
+		var lw := w - 0.05; var lh := h - bas - 0.03; var q := MeshInstance3D.new(); var f := QuadMesh.new(); f.size = Vector2(lw, lh); q.mesh = f; q.layers = 2; q.position = Vector3(0, h / 2 - 0.025 - lh / 2, 0.004); var t := StandardMaterial3D.new(); t.albedo_texture = ph; t.roughness = 0.45
+		var s := ph.get_size(); var k := (lw / lh) / (s.x / s.y); t.uv1_scale = Vector3(minf(k, 1.0), minf(1.0 / k, 1.0), 1); t.uv1_offset = Vector3((1 - t.uv1_scale.x) / 2, (1 - t.uv1_scale.y) / 2, 0); t.emission_enabled = true; t.emission_texture = ph; t.emission_energy_multiplier = 0.16; q.material_override = t; g.add_child(q)
+	var y0 := (-h / 2 + 0.088) if ph else h * 0.12; var y1 := (-h / 2 + 0.036) if ph else -h * 0.2
+	for q in [[titre, y0, 54, Hud.T2], [txt, y1, 42, Hud.T2]]:
+		if q[0] == "": continue
+		var l := Label3D.new(); l.text = q[0]; l.font = q[3]; l.font_size = q[2]; l.pixel_size = 0.0011; l.modulate = Color(0.08, 0.08, 0.13); l.outline_size = 0; l.width = w / 0.0011 * 0.92; l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.position = Vector3(0, q[1], 0.006); l.shaded = true; l.layers = 2; l.alpha_cut = Label3D.ALPHA_CUT_DISCARD; g.add_child(l)
 func _tableaux(C: Dictionary) -> void:
 	var p: Dictionary = C.plan[Campagne.genre()]; var Q: Dictionary = Campagne.PLAN[Campagne.genre()]; var i := 0
-	for k in ["arr", "man", "sor"]: _papier(-1.7 - 0.62 + i * 0.62, 1.30, 0.52, 0.26, Q[k][p[k]][0], ["On arrive", "On procède", "On repart"][i], [Color(0.93, 0.88, 0.72), Color(0.78, 0.86, 0.92), Color(0.93, 0.78, 0.74)][i], [0.03, -0.02, 0.025][i]); i += 1
+	# le tableau du plan, mur de droite : les photos du lieu visé et les trois choix, posés sur les fiches vides de l'image
+	var ou := func(px: float, py: float) -> Vector3: return Vector3(4.775, 1.95 + (0.5 - py / 1024.0) * 1.8, -2.95 + (px / 2048.0 - 0.5) * 3.6)
+	for k in ["arr", "man", "sor"]: _papier(ou.call([260, 760, 1250][i], [800, 880, 880][i]), -PI / 2, 0.60, 0.42, Q[k][p[k]][0], ["On arrive", "On procède", "On repart"][i], [Color(0.93, 0.88, 0.72), Color(0.78, 0.86, 0.92), Color(0.93, 0.78, 0.74)][i], [-0.03, 0.03, -0.025][i]); i += 1
+	var but: Texture2D = Images.lieu(C.cible); if but == null: but = Affaires.photo("coups")
+	var F := [[200, 170, but, Campagne.LIEUX[C.cible].n], [215, 420, Affaires.photo("rue"), "La rue"], [1700, 180, but, "Entrée"], [1820, 430, Affaires.photo("auto"), "Le départ"], [1640, 660, Affaires.photo("coups"), "Le butin"]]
+	for q in F: if q[2]: _papier(ou.call(q[0], q[1]), -PI / 2, 0.47, 0.40, q[3], "", Color(0.95, 0.93, 0.88), [0.07, -0.08, -0.05, 0.09, -0.03][F.find(q)], q[2])
 	i = 0
-	for m in ["perceur", "conducteur", "tireur"]:
-		var id: String = C.equipe[m]; _papier(2.75 - 0.68 + i * 0.68, 1.98, 0.52, 0.42, Campagne.GENS[id].n if id else "?", "%d %% du butin" % Campagne.GENS[id].part if id else "Personne", Color(0.93, 0.90, 0.82) if id else Color(0.55, 0.50, 0.42), [0.02, -0.03, 0.02][i]); i += 1
-	var gu: String = C.equipe.get("guetteur", ""); _papier(2.75 - 0.68, 1.60, 0.44, 0.28, Campagne.GENS[gu].n if gu else "?", "Guetteur" if gu else "Pas de guetteur", Color(0.80, 0.88, 0.80) if gu else Color(0.55, 0.50, 0.42), -0.04)
+	for m in ["perceur", "conducteur", "tireur"]:   # une photo sous chaque métier
+		var id: String = C.equipe[m]; var x := 3.05 + (i - 1) * 0.704
+		_papier(Vector3(x, 2.20, -5.945), 0.0, 0.62, 0.62, Campagne.GENS[id].n if id else "Place libre", "%d %% du butin" % Campagne.GENS[id].part if id else "", Color(0.93, 0.90, 0.82) if id else Color(0.62, 0.57, 0.48), [0.02, -0.03, 0.02][i], Images.de("gens/" + id) if id else null); i += 1
+	var gu: String = C.equipe.get("guetteur", ""); _papier(Vector3(3.05, 1.66, -5.945), 0.0, 0.92, 0.24, ("Guetteur : " + Campagne.GENS[gu].n) if gu else "Pas de guetteur", "%d %% du butin" % Campagne.GENS[gu].part if gu else "", Color(0.80, 0.88, 0.80) if gu else Color(0.62, 0.57, 0.48), -0.02)
