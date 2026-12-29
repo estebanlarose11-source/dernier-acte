@@ -60,6 +60,7 @@ func dist(p: Vector3) -> float: return Vector2(p.x - moi.x, p.z - moi.z).length(
 
 func pas(dt: float) -> void:
 	t += dt; _t -= dt; if _t <= 0: _t = 0.35; _peupler(); _garer()
+	circ = circ.filter(func(c): return is_instance_valid(c.a)); gens = gens.filter(func(q): return is_instance_valid(q.n))   # ce qu’un autre a déjà retiré de la rue
 	for c in circ.duplicate(): _rouler(c, dt)
 	v.temps_feux(t); if auto: _faucher(); v.bouscule.heurter(auto)
 	for q in gens.duplicate(): _marcher(q, dt)

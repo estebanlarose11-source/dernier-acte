@@ -122,7 +122,7 @@ func _taxi(v: Node) -> void:
 		_bouton(h, Campagne.eur(x), func(): jv.taxi(q[0], q[1]), jv.vie.etoiles == 0 and Empire.peut(x), Color(0.55, 0.42, 0.08))
 func _helico(v: Node) -> void:
 	var E := Ciel.E(); var b: Node; _t(v, "Prends-en un, ou achète le tien. À deux, on se pose dans la cour de la prison pendant la promenade et on repart avec son ami.", 20, Hud.T3, Color(1, 1, 1, 0.75))
-	if E.mien != null: b = _carte(v, Color(Hud.OR, 0.14)); _t(b, "Le tien", 24, Hud.T2, Hud.OR); _t(b, "À %d m d’ici, en %s." % [int(jv.ici().distance_to(Vector3(E.mien.p[0], E.mien.p[1], E.mien.p[2]))), "bon état" if E.mien.etat > 0.7 else "mauvais état"], 19, Hud.T3, Color.WHITE); _bouton(b, "M’y guider", func(): jv.guide.aller(Vector3(E.mien.p[0], 0, E.mien.p[2]), "Ton hélicoptère"); jv.fermer()); if E.mien.etat < 0.95: _or(b, "Le faire réparer", 40000.0, func(): m._acheter(func(): if not Empire.payer(40000.0, false): return false; E.mien.etat = 1.0; if is_instance_valid(jv.ciel.mien): jv.ciel.mien.etat = 1.0; return true), true)
+	if E.mien != null: b = _carte(v, Color(Hud.OR, 0.14)); _t(b, "Le tien", 24, Hud.T2, Hud.OR); _t(b, "À %d m d’ici, en %s." % [int(jv.ici().distance_to(Vector3(E.mien.p[0], E.mien.p[1], E.mien.p[2]))), "bon état" if E.mien.etat > 0.7 else "mauvais état"], 19, Hud.T3, Color.WHITE); _bouton(b, "M’y guider", func(): jv.guide.aller(Vector3(E.mien.p[0], 0, E.mien.p[2]), "Ton hélicoptère"); jv.fermer()); if E.mien.etat < 0.95: _or(b, "Le faire réparer", 40000.0, func(): m._acheter(_reparer_helico), true)
 	for k in Ciel.OU:
 		if k == "vente" and E.mien != null: continue
 		var q: Array = Ciel.OU[k]; var la := Ciel.la(k); b = _carte(v); _t(b, q[0] + ("  ·  à vendre" if k == "vente" else ""), 23, Hud.T2, Color.WHITE if la else Color(1, 1, 1, 0.5)); _t(b, q[1] if la else "Pris. Un autre arrive dans %d j." % maxi(1, int(E.pris[k]) - int(jv.V.jour)), 19, Hud.T3, Color(1, 1, 1, 0.65)); if k == "vente": _paire(b, "Prix", Campagne.eur(Ciel.PRIX), Hud.OR)
@@ -266,3 +266,8 @@ class _Dessin extends Control:
 				draw_set_transform(Vector2.ZERO); draw_circle(c, 20, B, true, -1, true); draw_circle(c, 8, Color("565b64"), true, -1, true)
 			_: draw_texture_rect(HudVille.icone(n), Rect2(17, 17, 50, 50), false, B)
 	func _rond(r: Rect2, z: int, k: Color) -> void: draw_style_box(Mobile.st(k, z), r)
+func _reparer_helico() -> bool:
+	if not Empire.payer(40000.0, false): return false
+	Ciel.E().mien.etat = 1.0
+	if is_instance_valid(jv.ciel.mien): jv.ciel.mien.etat = 1.0
+	return true

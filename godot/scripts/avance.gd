@@ -24,8 +24,10 @@ static func lire(dire: Callable, image: Callable) -> void:
 	for q in [Habits.H, Habits.B, Habits.C]: for k in q: if q[k][3].begins_with("f:") and q[k][3].trim_prefix("f:") in Vie.GENS and not q[k][3] in D: D.append(q[k][3])
 	for m in D:
 		Habits.de(m); if Time.get_ticks_msec() - t > 60: dire.call(1.0); await image.call(); t = Time.get_ticks_msec()
+	var gens: Array = []
 	for i in Mines.PRETS + Mines.AGENTS:   # les gens de la ville, habillés une première fois
-		var ag := i >= Mines.PRETS; var p := Mines.perso(i - Mines.PRETS if ag else i, ag); Mines.habiller(p); p.free(); if Time.get_ticks_msec() - t > 60: dire.call(1.0); await image.call(); t = Time.get_ticks_msec()
+		var ag := i >= Mines.PRETS; var p := Mines.perso(i - Mines.PRETS if ag else i, ag); Mines.habiller(p); gens.append(p); if Time.get_ticks_msec() - t > 60: dire.call(1.0); await image.call(); t = Time.get_ticks_msec()
+	await image.call(); for p in gens: p.free()
 	fait = true
 ## une rangée de tout, devant la caméra, le temps de deux images : la carte graphique prépare textures et matières
 static func montrer(v: Node3D, cam: Camera3D, image: Callable) -> void:

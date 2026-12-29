@@ -236,6 +236,7 @@ func envoyer(q: Dictionary) -> bool:
 func _soigner(dt: float) -> void:
 	var I := inter; var a: Auto = I.a; var V := jv.vie; I.t += dt; a.gyro(_t); var q: Dictionary = I.q; var ici: Vector3 = q.n.position if is_instance_valid(q.n) else I.der
 	if a.volee or a == jv.auto: _lacher(false); return
+	if I.etape in ["route", "arret", "soin"] and not (V.gens + V.tombes + V.agents).any(func(z): return is_same(z, q)): _lacher(false); return   # parti, ou rangé : son corps sert déjà à quelqu’un d’autre
 	match I.etape:
 		"route":
 			if q.has("terre"): q.terre = maxf(q.terre, 30.0)

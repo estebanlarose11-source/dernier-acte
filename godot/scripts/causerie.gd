@@ -37,7 +37,9 @@ func commencer() -> void:
 func observer(o: Node3D) -> void:
 	if active() or jv.passe >= 0 or o == null: return
 	chose = o; t = 0.0; _k0 = jv.j.cam.global_transform; _fov0 = jv.j.cam.fov; _corps = jv.j.corps.visible if jv.j.corps else false; var d: Vector3 = jv.j.position - o.global_position; var f := o.global_basis.z; if f.dot(d) < 0: f = -f
-	_yaw = atan2(f.x, f.z)   # du côté de l'allée, devant ou derrière la voiture
+	_yaw = atan2(f.x, f.z); _haut = 0.30; var mieux := -9.0   # du côté de l'allée, devant ou derrière ; ailleurs si une voiture voisine la cache
+	for ht in [0.30, 0.52, 0.80]:
+		for i in 24: var a := atan2(f.x, f.z) + i * TAU / 24; var no := 9.0; for e in [-0.5, -0.25, 0.0, 0.25, 0.5]: no = minf(no, _degage(a + e, ht)); no -= absf(wrapf(a - atan2(f.x, f.z), -PI, PI)) * 0.10 + (ht - 0.30) * 0.7; if no > mieux: mieux = no; _yaw = a; _haut = ht
 func finir() -> void:
 	if chose:
 		if regarde(): jv.j.revenir(_k0, _fov0)
@@ -51,8 +53,15 @@ func finir() -> void:
 	n = null; lum.light_energy = 0.0
 func suite() -> void: _tp = 0.0; _plan += 1   # une nouvelle réplique : la caméra change un peu de place
 func tete() -> Vector3: return (n.sq.global_transform * n.sq.get_bone_global_pose(n.os.Head)).origin + Vector3.UP * 0.06
+var _haut := 0.30
+func _place(a: float) -> Vector3: return Vector3(sin(a), _haut, cos(a)) * 4.7
+## de 0 (caché) à 1 (bien dégagé) : ce qu'on voit de la voiture depuis cet angle
+func _degage(a: float, ht: float) -> float:
+	var o := chose.global_position + Vector3.UP * 0.62; var c := o + Vector3(sin(a), ht, cos(a)) * 4.7; var e := chose.get_world_3d().direct_space_state; var non: Array[RID] = []; if chose is CollisionObject3D: non.append(chose.get_rid())
+	var h := e.intersect_ray(PhysicsRayQueryParameters3D.create(o + Vector3.UP * 0.4, c, 17, non)); var s := PhysicsShapeQueryParameters3D.new(); var b := SphereShape3D.new(); b.radius = 0.55; s.shape = b; s.transform.origin = c; s.collision_mask = 16; s.exclude = non
+	return (1.0 if h.is_empty() else (h.position as Vector3).distance_to(o) / 5.6) - (0.4 if e.intersect_shape(s, 1).size() else 0.0)
 func _tourner(dt: float) -> void:
-	t += dt; var o := chose.global_position + Vector3.UP * 0.62; var a := _yaw + sin(t * 0.16) * 0.55; var c := o + Vector3(sin(a), 0.30, cos(a)) * 4.7; var h := chose.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(o + Vector3.UP * 1.2, c + Vector3.UP * 0.4, 1)); if h: c = (o + Vector3.UP * 1.2).lerp(h.position, 0.9)
+	t += dt; var o := chose.global_position + Vector3.UP * 0.62; var a := _yaw + sin(t * 0.16) * 0.55; var c := o + _place(a); var h := chose.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(o + Vector3.UP * 1.2, c + Vector3.UP * 0.4, 1)); if h: c = (o + Vector3.UP * 1.2).lerp(h.position, 0.9)
 	var K := Transform3D(Basis.IDENTITY, c).looking_at(o); K.basis = Basis(Vector3.UP, 0.10) * K.basis; var w := smoothstep(0.0, 1.0, clampf(t / 0.7, 0, 1)); jv.j.cam.global_transform = _k0.interpolate_with(K, w) if w < 1.0 else K; jv.j.cam.fov = lerpf(_fov0, 46.0, w)
 	if jv.j.corps: jv.j.corps.visible = false
 func pas(dt: float, fige: bool) -> void:

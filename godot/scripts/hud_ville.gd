@@ -217,6 +217,7 @@ func _duel(W: float, q: Dictionary, nm: String, tot: float) -> void:
 	if et > 0 or q.get("tombe", 0.0) > 0: _tx(Hud.T2, W / 2, 116, "Sonné : coup de pied, il tombe" if et > 0 else "À terre", 21, Hud.OR, 1)
 	_tx(Hud.T3, W / 2 - 170, 140, "Souffle", 18, Color(Hud.IVOIRE, 0.7)); _barre(W / 2 - 104, 130, 274, 6, jv.j.souffle, Color("8fd0ff"))
 func _prison(W: float, H: float) -> void:
+	if jv.detenu == null or jv.detenu.T == null: return   # la cellule n'est pas encore prête
 	var P: Dictionary = jv.V.prison; var T = jv.detenu.T; Cadre.fondu(self, Rect2(0, 24, 480, 86), -1, 0.6); _tx(Hud.T1, 44, 66, "%d jour%s à faire" % [P.reste, "s" if P.reste > 1 else ""], 36, Hud.IVOIRE); _tx(Hud.T3, 44, 92, "Au cachot encore %d h" % ceili(P.cachot) if P.cachot > 0 else Taule.MOMENTS[T.moment()], 21)
 	var ad: Dictionary = jv.detenu.rixe.adversaire(); if ad: _duel(W, ad, ad.get("nom", "Surveillant"), T.coriace(ad.nom) if ad.has("nom") else 190.0)
 	if jv.detenu.rixe.alerte: _tx(Hud.T1, W / 2, 128, "Les surveillants arrivent", 40, Hud.ROUGE.lightened(0.2), 1)
