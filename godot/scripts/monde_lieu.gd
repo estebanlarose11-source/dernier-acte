@@ -190,10 +190,17 @@ func _gilet(p: Vector3, m: Material, A: Node3D) -> void:
 var _sig2 := ""
 var _tas: StaticBody3D
 func _obstacle(a: Vector3, b: Vector3) -> void: var c := CollisionShape3D.new(); var f := BoxShape3D.new(); f.size = b - a; c.shape = f; c.position = (a + b) / 2; _tas.add_child(c)
+## un vrai objet, ramené à la taille voulue, posé sur sa base
+func _vrai(m: Mesh, p: Vector3, r: float, t: Vector3) -> void:
+	var a := m.get_aabb(); var tourne := (a.size.x > a.size.z) != (t.x > t.z) and absf(t.x - t.z) > 0.05; var l := Vector3(a.size.z, a.size.y, a.size.x) if tourne else a.size
+	var i := MeshInstance3D.new(); i.mesh = m; var b := Basis(Vector3.UP, r) * Basis.from_scale(Vector3(t.x / l.x, t.y / l.y, t.z / l.z)) * Basis(Vector3.UP, PI / 2 if tourne else 0.0)
+	i.transform = Transform3D(b, p - b * Vector3(a.get_center().x, a.position.y, a.get_center().z)); i.layers = 2; amen.add_child(i); planche.append(i)
+func _colis(p: Vector3, r: float, i: int) -> void:   # la marchandise : cartons, caisses en bois, bacs
+	var k: String = ["cardboard_box_01", "wooden_crate_02", "cardboard_box_01", "old_military_crate", "cardboard_box_01", "wooden_crate_01"][(i * 5 + i / 6) % 6]
+	_vrai(Maison.mesh(k) if k.begins_with("card") else Materiel.mesh(k), p, r + (PI if i % 2 else 0.0), Vector3(0.70, 0.497, 0.66))
 func _ballot(p: Vector3, c: Color) -> void:
-	var g := Node3D.new(); g.position = p; g.rotation.y = 0.04 * (int(p.z * 13) % 3 - 1); amen.add_child(g); planche.append(g); var m := _mat(Color(0.30, 0.22, 0.13), 0.35); m.clearcoat_enabled = true; m.clearcoat = 0.7; _cube(Vector3(0.42, 0.22, 0.56), Vector3.ZERO, m, g)
-	for z: float in [-0.14, 0.14]: _cube(Vector3(0.426, 0.226, 0.05), Vector3(0, 0, z), _mat(Color(0.55, 0.42, 0.25), 0.4), g)
-	_cube(Vector3(0.18, 0.004, 0.12), Vector3(0, 0.113, 0), _mat(c, 0.7), g); _cube(Vector3(0.004, 0.10, 0.16), Vector3(-0.213, 0, 0), _mat(c, 0.7), g)
+	var d := "colis"; for k in Empire.DROGUES: if Color(Empire.DROGUES[k].coul) == c: d = {"herbe": "beuh_pain", "cocaine": "coke_pain"}.get(k, "colis")
+	for x in 2: for z in 2: _vrai(Materiel.mesh(d), p + Vector3(x * 0.21 - 0.105, -0.11, z * 0.28 - 0.14), 0.05 * ((int(p.z * 13) + x + z) % 3 - 1), Vector3(0.20, 0.215, 0.27))
 var qg: QG
 func _planque(dt: float) -> void:
 	if not qg: qg = QG.new(decor); add_child(qg)
@@ -219,7 +226,7 @@ func _planque(dt: float) -> void:
 	for i in mini(12, int(C.stock.get("lingot", 0))): planche.append(pose("lingot", b.x - 0.28 + (i % 3) * 0.28, b.y + 0.02 + (i / 3) * 0.07, b.z - 0.45, PI / 2, amen))
 	# la marchandise s'entasse : la pile grimpe, puis déborde vers la porte du garage
 	var nm := mini(24, ceili(Campagne.marchandises() / 4.0))
-	for i in nm: planche.append(pose("caisse", 5.75 + (i % 2) * 0.74, (i / 6) * 0.5, 1.7 + (i / 2 % 3) * 0.72, 0.13 * ((i * 7) % 3 - 1), amen))
+	for i in nm: _colis(Vector3(5.75 + (i % 2) * 0.74, (i / 6) * 0.5, 1.7 + (i / 2 % 3) * 0.72), 0.07 * ((i * 7) % 3 - 1), i)
 	# la drogue : des ballots filmés, une couleur par produit, sur une palette
 	var V := Empire.V(); var nb2 := 0
 	for d in Empire.DROGUES:

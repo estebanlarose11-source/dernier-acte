@@ -153,3 +153,6 @@ Messages coupés à l'envoi : fin de « Braquages », branche « Business, Auto 
 - (Fait, 29 décembre) **Personnages principaux créés avec Meshy** : Pixel, Fennec, Falco, Vasseur, Keller, Mme Sorel, Sacha, Le Borgne, Lina, Tarek, Nadia, Mme Irène, Sandro, Sélim, Rosa, la capitaine Morel.
 - (Fait, 29 décembre) **Physique Jolt** : corps qui tombent vraiment, mobilier de rue qui vole, pare-chocs.
 - (Fait, 29 décembre) **Effekseer** : explosions, étincelles, impacts, fumée, feu, nitro, geyser, confettis ; chargés dès le lancement.
+- (Fait, 29 décembre) **Passants et policiers variés** : 1 024 personnes différentes (visage, peau, cheveux, habits, taille), policiers de plusieurs sortes ; tous parlent, avec de vraies voix.
+- (Fait, 29 décembre) **Trois nouveaux gros coups** : le musée (Galerie Montclar), le yacht (Belle de Mai) et le train postal, placés dans la ville, jouables seul ou à plusieurs.
+- (Fait, 29 décembre) **Équilibre de l'argent** : commerces, Rubis, étage du casino et coins de vente rapportent vraiment (une affaire se rembourse en une à deux semaines du jeu). Mesure : `--balance`.
