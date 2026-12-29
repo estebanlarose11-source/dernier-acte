@@ -903,7 +903,8 @@ func _armes() -> void:
 	var A = jv.armes; await att(1.5); jv.touche(KEY_1); await att(1.0); v(A.sortie and A.jr.cam.current, "sortir son arme"); v(jv.vie.arme, "la rue la voit")
 	# un passant devant soi : il lève les mains, on prend son portefeuille
 	jv.vie.calmer(); if jv.vie.gens.is_empty(): jv.vie._passant()
-	var q: Dictionary = jv.vie.gens[0]; q.n.position = jv.j.position + jv.j.avant() * 3.0; jv.j.tiers = false; jv.j.pitch = -0.08; A.vise_ = true; await att(0.6); v(q.get("mains", 0.0) > 0, "le passant lève les mains"); var m: float = Campagne.C.argent + jv.V.get("sale", 0.0); v(await faire("passant") and q.vide, "prendre son portefeuille"); v(Campagne.C.argent + jv.V.get("sale", 0.0) > m, "ça rapporte")
+	for o in jv.vie.gens.slice(1): o.n.position.y -= 60.0   # un seul passant dans la rue : pas de témoin entre nous
+	var q: Dictionary = jv.vie.gens[0]; q.cran = 0.1; q.fuit = 0.0; q.n.position = jv.j.position + jv.j.avant() * 3.0; jv.j.tiers = false; jv.j.pitch = -0.08; A.vise_ = true; await att(0.6); v(q.get("mains", 0.0) > 0, "le passant lève les mains"); var m: float = Campagne.C.argent + jv.V.get("sale", 0.0); v(await faire("passant") and q.get("vide", false), "prendre son portefeuille"); v(Campagne.C.argent + jv.V.get("sale", 0.0) > m, "ça rapporte")
 	# la police : ils tirent, on riposte
 	jv.vie.chercher(3); var f := {"a": Auto.new("police"), "bloc": 0.0, "rec": 0.0, "perdu": 0.0, "agents": 0}; jv.vie.add_child(f.a); f.a.poser(jv.j.position + jv.j.avant() * 14.0 + Vector3(0, 0.02, 0), 0); jv.vie.flics.append(f); jv.vie._descendre(f); var s0: float = jv.V.sante + jv.V.gilet
 	v(await fin(func(): return jv.V.sante + jv.V.gilet < s0, 1500), "un agent te touche"); v(jv.vie.prise == 0.0, "arme en main, on ne se fait pas menotter")
