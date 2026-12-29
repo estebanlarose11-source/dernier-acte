@@ -224,6 +224,7 @@ func _suite(i: int) -> void:
 	b(pt.call(7.0 - bw / 2, bd / 2, 0.006), Vector3(bw, 0.012, bd), ca); var za: float = z0; var zb: float = z0 + s * bd
 	if s > 0: cloison(Vector2(x1 - bw, za), Vector2(x1 - bw, zb), 0, HC, mt, [[2.2, 0.95, 2.15]])
 	else: cloison(Vector2(x1 - bw, za), Vector2(x1 - bw, zb), 0, HC, mt, [[2.2, 0.95, 2.15]])
+	huis(Vector2(x1 - bw, za), Vector2(x1 - bw, zb), 2.2, 0.95, 2.15, Color(0.50, 0.33, 0.21), "bois", true)
 	cloison(Vector2(x1 - bw, zb), Vector2(x1, zb), 0, HC, mt); _lavabo(pt.call(5.35, 0.10), rc, mat("", Color(0.95, 0.95, 0.94), 1, 0.12)); pose("ornate_mirror_01", pt.call(5.35, 0.10, 1.65), rc, 1.2, false); _wc(pt.call(6.88, 1.0), -PI / 2, mat("", Color(0.95, 0.95, 0.94), 1, 0.12)); b(pt.call(6.35, 2.35, 0.30), Vector3(1.2, 0.56, 1.15), mt, true); b(pt.call(6.35, 2.35, 0.585), Vector3(1.0, 0.01, 0.95), mat("", Color(0.75, 0.88, 0.92), 1, 0.05)); lampe(pt.call(5.8, 1.5, 2.6), Color(0.96, 0.97, 1.0), 0.6, 3.2)
 	prendre_a(pt.call(5.35, 0.7, 1.0), "Fouiller la trousse de toilette", {"parfum": 1, "bague": 1} if i % 2 else {"parfum": 2}, 0.0, 1.4, 4)
 	# le lit, contre le mur de gauche
