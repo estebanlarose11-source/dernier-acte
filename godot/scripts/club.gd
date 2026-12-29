@@ -97,6 +97,15 @@ func _rave() -> void:
 			for q in [[0, -L / 2, W, 0.2], [0, L / 2, W, 0.2], [-W / 2, 0, 0.2, L], [W / 2, 0, 0.2, L]]: b(Vector3(q[0], H / 2, q[1]), Vector3(q[2], H, q[3]), beton)
 			b(Vector3(0, H + 0.05, 0), Vector3(W, 0.1, L), mat("metal", Color(0.22, 0.22, 0.24), 0.3, 0.6)); for i in 6: var z := -L / 2 + 3.0 + i * 6.0; b(Vector3(0, H - 0.4, z), Vector3(W, 0.4, 0.2), noir); for s in [-1.0, 1.0]: b(Vector3(s * (W / 2 - 0.25), H / 2, z), Vector3(0.35, H, 0.35), mat("metal", Color(0.45, 0.35, 0.25), 0.5, 0.6))
 			for q in [[1, 6.0, -15.0], [-1, 6.0, -15.0]]: pose("conteneur%d" % (1 if q[0] > 0 else 2), Vector3(q[0] * (W / 2 - 1.5), 0, q[2] + 7.0))
+			# les murs : un trait de lumière sur chaque poteau, une ligne tout du long, des lampes d'usine au-dessus de l'entrée
+			for i in 6: for s in [-1.0, 1.0]: b(Vector3(s * (W / 2 - 0.44), 3.3, -L / 2 + 3.0 + i * 6.0), Vector3(0.03, 5.4, 0.06), lum(C[0 if s < 0 else 1], 3.0))
+			for s in [-1.0, 1.0]: b(Vector3(s * (W / 2 - 0.12), 5.9, 0), Vector3(0.05, 0.05, L - 1.0), lum(C[1 if s < 0 else 0], 2.4))
+			for q in [Vector3(-7.6, 3.0, 14.2), Vector3(7.8, 3.0, 14.4), Vector3(0, 3.6, 11.6)]: pose("m:hanging_industrial_lamp", q, 0, 1, false); cyl(q + Vector3(0, (H - q.y) / 2 + 0.2, 0), 0.008, H - q.y, noir); lampe(q - Vector3.UP * 0.35, Color(1.0, 0.72, 0.44), 3.4, 7.0)
+			var tg := StandardMaterial3D.new(); tg.albedo_texture = load("res://assets/ville/tex/tags.webp"); tg.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; tg.roughness = 0.75; tg.cull_mode = BaseMaterial3D.CULL_BACK      # tags à la bombe : tools/art/tags.py
+			for q in [[Vector3(-6.4, 3.1, L / 2 - 0.115), PI, 8.4], [Vector3(W / 2 - 0.115, 3.0, 6.0), -PI / 2, 5.4], [Vector3(-W / 2 + 0.115, 3.1, 12.0), PI / 2, 5.4]]: var qd := QuadMesh.new(); qd.size = Vector2(q[2], q[2] / 2.0); var im := MeshInstance3D.new(); im.mesh = qd; im.material_override = tg; im.position = q[0]; im.rotation.y = q[1]; im.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(im)
+			# à gauche en entrant : de vieux canapés récupérés, une caisse pour table, le baby-foot ; à droite : fûts, caisses, sacs
+			pose("m:chester", Vector3(-W / 2 + 1.1, 0, 14.4), PI / 2); pose("m:chester", Vector3(-8.6, 0, 16.6), PI); pose("m:old_military_crate", Vector3(-9.4, 0, 14.4), PI / 2); pose("m:babyfoot", Vector3(-5.6, 0, 14.6), 0.2)
+			for q in [["Barrel_01", 11.9, 13.2, 0.3], ["barrel_03", 11.9, 14.1, 1.1], ["Barrel_01", 11.2, 13.7, 2.0], ["wooden_crate_01", 11.7, 15.6, 0.2], ["wooden_crate_02", 10.7, 16.5, 0.9], ["trashbag", 9.7, 16.9, 0.4], ["trashbag", 9.1, 17.0, 1.9], ["plastic_crate_01", 8.2, 14.0, 0.5], ["plastic_crate_01", 7.3, 14.9, 1.4], ["metal_trash_can", 3.2, 17.1, 0.0]]: pose("m:" + q[0], Vector3(q[1], 0, q[2]), q[3])
 		"port":   # une cour entre les conteneurs empilés, sous les étoiles
 			for i in 3: for y in 2: for s in [-1.0, 1.0]: pose("conteneur%d" % ((i + y * 2 + int(s > 0)) % 4), Vector3(s * (W / 2 + 0.6), y * 2.6, -14.0 + i * 12.4 + y * 0.6), 0, 1, false)
 			for i in 3: for y in 2: pose("conteneur%d" % ((i * 3 + y) % 4), Vector3(-10.5 + i * 10.6, y * 2.6, -L / 2 - 1.4), PI / 2, 1, false); if i != 1: pose("conteneur%d" % ((i + y + 1) % 4), Vector3(-9.6 + i * 9.6, y * 2.6, L / 2 + 1.4), PI / 2, 1, false)
@@ -236,6 +245,9 @@ func _ready() -> void:
 		ronde = [Vector3(-5.9, 0, 3.5), Vector3(5.2, 0, 3.6), Vector3(0.2, 0, 3.3), Vector3(-6.1, 0, 3.4), Vector3(-6.2, 0, -5.4), Vector3(-6.2, 0, -8.9), Vector3(0, 0, -8.5), Vector3(-6.2, 0, -8.9)]
 	else:
 		for i in 3: _personne(_mod(), Vector3(W / 2 - 1.35, 0.10, 4.2 + i * 2.7), -PI / 2, "assis", "canape" if i % 2 else "canape2")
+		if site == "hangar" and dense > 0.9:
+			for q in [[-6.45, 14.3, PI / 2], [-4.75, 14.9, -PI / 2], [7.0, 12.9, 0.6], [8.3, 12.7, -0.7]]: _personne(_mod(), Vector3(q[0], 0, q[1]), q[2], "table", "verre")
+			_personne(_mod(), Vector3(-W / 2 + 1.15, 0.0, 14.0), PI / 2, "assis", "canape")
 		_personne("Security_Male_01", Vector3(2.2, 0, L / 2 - 1.6), PI, "videur", ""); _personne("Male_Adult_18", Vector3(-8.0, 0, 12.0), PI, "ronde", ""); _personne("Male_Adult_04", Vector3(-W / 2 + 1.5, 0, 2.6), PI / 2, "barman", "")
 		ronde = [Vector3(-7.8, 0, 11.5), Vector3(-7.8, 0, 1.2), Vector3(-1.0, 0, 2.6), Vector3(7.4, 0, 1.4), Vector3(7.6, 0, 11.0), Vector3(0, 0, 12.6)]
 	for k in (4 if dense > 0.9 else 2): _personne(_mod(), Vector3(-1.2 + k * 0.8, 0, 4.2 + k * 1.2) if not tech else Vector3(-2.0 + k * 1.4, 0, 9.0 + k), g.randf() * TAU, "va", "")
@@ -253,7 +265,7 @@ func _personne(mod: String, p: Vector3, r: float, role: String, clip: String) ->
 	add_child(q); q.position = p; q.rotation.y = r; q.set_meta("mod", mod)
 	if tech and mod.begins_with("Meshy_") and role != "dj":
 		var fe := "Female" in mod; var cd := Allure.ecrire([g.randi() % Allure.TISSUS.size(), [0, 0, 1, 2, 9, 11][g.randi() % 6], 0, g.randi() % Allure.CHEVEUX.size(), g.randi_range(3, 7), g.randi_range(3, 7)])
-		if role in ["table", "bar", "va", "assis"]: var hh: Array = MIEN[int(fe)]; var bb: Array = MIEN[2 + int(fe)]; cd = Allure.ecrire([0, 0, 0, g.randi() % Allure.CHEVEUX.size(), 5, 5]) + "~%s.0.0~%s.0.0~%s.0.0~-~-~0" % [hh[_qui % hh.size()], bb[_qui % bb.size()], ["lacets", "hautes", "ranger" if fe else "lacets"][_qui % 3]]      # ceux qu’on croise de près : une vraie tenue, pièce par pièce
+		if role in ["table", "bar", "va", "assis"]: var hh: Array = MIEN[int(fe)]; var bb: Array = MIEN[2 + int(fe)]; cd = Allure.ecrire([0, 0, 0, g.randi() % Allure.CHEVEUX.size(), 5, 5]) + "~%s.0.0~%s.0.0~%s.0~-~-~0" % [hh[_qui % hh.size()], bb[_qui % bb.size()], ["lacets.1", "hautes.0", "ranger.0" if fe else "lacets.2"][_qui % 3]]      # ceux qu’on croise de près : une vraie tenue, pièce par pièce
 		if role != "danse" or foule.size() > TECHNO.size(): Tenues.teindre(q, mod, cd)
 	for m: GeometryInstance3D in q.find_children("*", "GeometryInstance3D", true, false): m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.visibility_range_end = 40.0
 	var e := {"n": q, "p": p, "r": r, "yaw": r, "role": role, "clip": clip, "veut": false, "a": p, "t": g.randf_range(0.5, 6.0), "i": 0, "dec": float(g.randi() % 2) * 4.0, "mod": mod, "regard": 0.0}; foule.append(e); _geste(e, clip)

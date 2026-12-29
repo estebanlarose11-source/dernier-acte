@@ -6,8 +6,8 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
 R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../godot/'); P=R+'assets/persos/'; T=1024
-# ce que la couleur ne dit pas : manches (longues : pas de peau avant le poignet), jambes (nues), cheveux (couleur de peau), mains (teint pris sur les mains : lunettes), pied (hauteur de la chaussure), l = bas du haut (mètres) quand haut et bas se ressemblent, long = manteau long
-AIDE={'Falco':{'l':.99},'Irene':{'l':.93,'jambes':1},'Vasseur':{'l':.86},'Keller':{'l':.90},'Sorel':{'long':1,'l':.55},'Lina':{'long':1,'l':.55},'Camel':{'long':1,'l':.50,'manches':1},'Selim':{'long':1,'l':.5},
+# ce que la couleur ne dit pas : manches (longues : pas de peau avant le poignet), jambes (nues), cheveux (couleur de peau), mains (teint pris sur les mains : lunettes), pied (hauteur de la chaussure), l = bas du haut (mètres) quand haut et bas se ressemblent, long = manteau long, botte = hauteur sûre de la chaussure (pantalon de la même couleur)
+AIDE={'Awa':{'botte':.13},'Falco':{'l':.99},'Irene':{'l':.93,'jambes':1},'Vasseur':{'l':.86},'Keller':{'l':.90},'Sorel':{'long':1,'l':.55},'Lina':{'long':1,'l':.55},'Camel':{'long':1,'l':.50,'manches':1},'Selim':{'long':1,'l':.5},
  'Tailleur':{'l':.86,'jambes':1},'Diva':{'l':1.05,'manches':1},'Etoile':{'l':1.0},'Cabaret':{'l':.9},'Hugo':{'l':.95},'Dj':{'l':.85,'mains':1},'Danseur':{'l':1.03},'Teddy':{'l':1.0},'Raveuse':{'l':.95,'cheveux':1,'manches':1},'Raveur':{'l':.9,'mains':1,'pied':.09},'Nadia':{'l':.93,'jambes':1}}
 def lin(c): return np.where(c<=.04045,c/12.92,((c+.055)/1.055)**2.4)
 def groupe(n):
@@ -68,6 +68,7 @@ def un(nom,voir):
     tige=(gr==5)&(z>.03)&(y<.11); Sp=palette(q[tige&plein],3) if (tige&plein).sum()>50 else S
     if Sp is not None and jam[plein].sum()>50:
         D=dist(q,np.r_[Sp,S] if S is not None else Sp)-dist(q,palette(q[jam&plein])); lab[pied&(D<0)]=5; lab[pied&(D>=0)]=2; lab[pied&(y<.05)]=5; lab[pied&(z>.06)&(y<.10)]=5
+    if A.get('botte'): lab[pied]=2; lab[(gr>=4)&(y<A['botte'])]=5
     lab[peau]=3; lab[(gr==0)&~peau]=4; face=(gr==0)&(z>np.nanpercentile(z[plein&(gr==0)],62))&(y<haut_t-.075)&(abs(x)<.062); lab[face]=3
     # taches retirées : le même avis que les voisins, sur le corps (et pas seulement sur l'image)
     from scipy.spatial import cKDTree
