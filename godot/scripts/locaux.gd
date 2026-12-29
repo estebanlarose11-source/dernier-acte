@@ -173,7 +173,8 @@ func _fermee() -> void:   # ce que la société cache : baies, archives, mur d'�
 	objet("chaise", c + Vector3(-0.95, 0, 0.2), PI / 2 - 0.4, 0.95, false); lampe(c + Vector3(-0.6, 1.6, 0), Color(0.45, 0.72, 1.0), 0.9, 4.5)
 	butins.append({"p": c + Vector3(-0.35, 0.95, 0), "n": {"codes": "Copier les codes d’alarme", "comptes": "Copier les accès aux comptes", "freq": "Copier les fréquences de la police", "plans": "Copier les plans des agences"}[S.vol], "obj": {"acces": 2}, "cash": 0.0, "dur": 9.0, "bruit": 2, "type": "vol", "vol": S.vol, "nb": S.nb})
 func _lumieres() -> void:
-	var jo := nuit < 0.5; var pan := lum(Color(1.0, 0.97, 0.92), 2.2) if jo else mat("", Color(0.55, 0.57, 0.6), 1, 0.6)
+	var jo := nuit < 0.5; var pan := lum(Color(1.0, 0.97, 0.92), 2.2) if jo else lum(Color(0.62, 0.70, 0.82), 0.10)
+	_faux_plafond()
 	for x in [-9.0, -6.05, -3.1, 0.6]: for z in [-7.4, -3.9, -0.4, 2.8]: b(Vector3(x, HB - 0.01, z), Vector3(0.62, 0.03, 1.24), pan)
 	for q in [[-7.6, 6.7], [0, 5.6], [0, 7.6], [7.4, 6.4], [7.6, -4.6], [7.6, -7.4], [7.6, 0.6]]: b(Vector3(q[0], HB - 0.01, q[1]), Vector3(1.24, 0.03, 0.62), pan)
 	if jo:
@@ -182,6 +183,18 @@ func _lumieres() -> void:
 		lampe(Vector3(0, HB - 0.6, 6.4), Color(1.0, 0.82, 0.62), 1.0, 7.0); lampe(Vector3(0, 2.2, B - 0.6), Color(0.2, 1.0, 0.45), 0.7, 3.5); lampe(Vector3(6.4, 1.6, 7.6), Color(0.7, 0.85, 1.0), 0.7, 4.5); lampe(Vector3(7.6, 2.2, -6.0), Color(1.0, 0.72, 0.45), 0.9, 5.5)
 		for q in [Vector3(-8.7, 0, -6.3), Vector3(-3.4, 0, -2.8)]: pose("desk_lamp_arm_01", q + Vector3(1.45, 0.76, 0.3), PI, 0.55, false); lampe(q + Vector3(1.2, 1.35, 0.4), Color(1.0, 0.74, 0.46), 1.3, 4.6)
 		for q in [Vector3(-9.6, 1.9, -7.4), Vector3(-9.6, 1.9, 0.6), Vector3(-1.0, 1.9, -8.0), Vector3(2.6, 1.9, -5.0)]: lampe(q, Color(0.50, 0.66, 1.0), 0.8, 7.0)
+
+## les rails des dalles, le cadre des luminaires, les grilles d'air et les détecteurs
+func _faux_plafond() -> void:
+	var ra := mat("", Color(0.80, 0.81, 0.82), 1, 0.5); var y := HB - 0.003; var i := -A + 0.62
+	while i < A: b(Vector3(i, y, 0), Vector3(0.024, 0.010, P), ra); i += 0.62
+	i = -B + 1.24
+	while i < B: b(Vector3(0, y, i), Vector3(W, 0.010, 0.024), ra); i += 1.24
+	for x in [-9.0, -6.05, -3.1, 0.6]: for z in [-7.4, -3.9, -0.4, 2.8]:
+		for s in [-1.0, 1.0]: b(Vector3(x + s * 0.325, HB - 0.014, z), Vector3(0.035, 0.04, 1.30), ra); b(Vector3(x, HB - 0.014, z + s * 0.635), Vector3(0.68, 0.04, 0.035), ra)
+	for q in [[-7.6, -5.6], [-4.6, 1.2], [-0.9, -5.6], [2.2, 1.2], [1.6, 5.6], [7.4, 4.9], [7.4, -2.0]]:
+		b(Vector3(q[0], HB - 0.012, q[1]), Vector3(0.58, 0.03, 0.58), ra); for k in 6: b(Vector3(q[0], HB - 0.030, q[1] - 0.21 + k * 0.084), Vector3(0.48, 0.012, 0.030), mat("", Color(0.10, 0.11, 0.12), 1, 0.8))
+		cyl(Vector3(q[0] + 0.95, HB - 0.022, q[1] + 0.3), 0.055, 0.045, _blanc()); cyl(Vector3(q[0] + 0.95, HB - 0.048, q[1] + 0.3), 0.008, 0.008, lum(Color(1.0, 0.15, 0.10), 2.5))
 
 # ───── marcher : une grille pour que le gardien contourne les tables
 func _zone(p: Vector3, t: Vector3, r: float) -> Rect2i:

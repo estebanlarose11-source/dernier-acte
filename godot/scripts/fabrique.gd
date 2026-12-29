@@ -36,7 +36,24 @@ func _halle() -> void:
 	b(Vector3(0.6, 2.42, L / 2 - 0.1), Vector3(0.7, 0.22, 0.06), lum(Color(0.25, 0.9, 0.45), 1.6)); texte(Vector3(0.6, 2.42, L / 2 - 0.14), PI, "SORTIE", 0.13, Color(0.02, 0.12, 0.05))
 	b(Vector3(5.6, 1.8, L / 2 - 0.09), Vector3(3.8, 3.6, 0.06), mat("rideau_fer", Color(0.72, 0.73, 0.74), 0.8, 0.5, 0.3))
 	for i in 4: pose("m:wooden_crate_0%d" % (1 + i % 2), Vector3(8.9, 0.0 if i < 3 else Maison.mesh("wooden_crate_01").get_aabb().size.y * 1.2, 10.9 - (i % 3) * 1.05), 0.1 + i * 0.3, 1.2, i < 3)
-	pose("hand_truck", Vector3(3.4, 0, 10.9), 0.5); for i in 4: pose("cardboard_box_01", Vector3(7.4 + (i % 2) * 0.5, 0.42 * (i / 2), 11.4), i * 0.25, 1.15, i < 2)
+	_passage(); pose("hand_truck", Vector3(3.4, 0, 10.9), 0.5); for i in 4: pose("cardboard_box_01", Vector3(7.4 + (i % 2) * 0.5, 0.42 * (i / 2), 11.4), i * 0.25, 1.15, i < 2)
+
+## le long de l'allée : palettes chargées, fûts, extincteurs, chasse-roues, vestiaires, affiches
+func _palette(p: Vector3, r: float) -> void:
+	var B := Basis(Vector3.UP, r); var bo := mat("bois", Color(0.92, 0.78, 0.58), 0.8, 0.95); for k in 3: b(p + B * Vector3(0, 0.06, -0.44 + k * 0.44), Vector3(1.2, 0.10, 0.09), bo, false, r)
+	for k in 7: b(p + B * Vector3(-0.54 + k * 0.18, 0.122, 0), Vector3(0.12, 0.022, 1.0), bo, false, r)
+func _passage() -> void:
+	var ja := mat("peinture_usee", Color(1.0, 0.74, 0.10), 1.0); var ro := mat("", Color(0.70, 0.04, 0.03), 1, 0.3)
+	for q in [[Vector3(3.55, 0, 0.95), 0.04], [Vector3(3.55, 0, 8.1), -0.05], [Vector3(5.05, 0, 8.15), 0.03]]:
+		var p: Vector3 = q[0]; var B := Basis(Vector3.UP, q[1]); _palette(p, q[1]); mur(p + Vector3(0, 0.55, 0), Vector3(1.2, 1.1, 1.0), q[1])
+		if p.x > 4.5: for k in 4: pose("m:Barrel_01", p + B * Vector3(-0.29 + 0.58 * (k % 2), 0.133, -0.24 + 0.50 * (k / 2)), k * 1.3, 0.86, false)
+		else:
+			for y in 3: for k in 6: if y < 2 or k in [0, 1, 4]: pose("cardboard_box_01", p + B * Vector3(-0.39 + 0.39 * (k % 3), 0.133 + y * 0.335, -0.25 + 0.51 * (k / 3)), q[1] + (PI if (k + y) % 2 else 0.0), 0.97, false)
+	for z in [-10.4, -0.2, 8.9]:   # chasse-roues et poteaux peints
+		for x in [-1.75, 2.75]: if x > 0 or z < 5: cyl(Vector3(x, 0.45, z), 0.055, 0.90, ja); cyl(Vector3(x, 0.72, z), 0.057, 0.12, _noir()); cyl(Vector3(x, 0.02, z), 0.11, 0.03, _noir()); mur(Vector3(x, 0.45, z), Vector3(0.14, 0.9, 0.14))
+	for p in [Vector3(-1.6, 0, 11.9), Vector3(W / 2 - 0.45, 0, 7.4)]: pose("m:korean_fire_extinguisher_01", p, 0.4, 1.0, false); b(p + Vector3(0, 1.75, 0.0) + (Vector3(0, 0, 0.40) if p.z > 11 else Vector3(0.27, 0, 0)), Vector3(0.28, 0.28, 0.03) if p.z > 11 else Vector3(0.03, 0.28, 0.28), ro)
+	pose("m:casier", Vector3(-4.0, 0, L / 2 - 0.38), PI, 1.0); pose("m:power_box_01", Vector3(3.15, 1.35, L / 2 - 0.30), PI, 1.2, false); for k in 3: cyl(Vector3(3.05 + k * 0.09, 3.2, L / 2 - 0.16), 0.022, 3.0, _gris())
+	pose("m:tool_cart" if Materiel.a("tool_cart") else "tool_cart", Vector3(4.1, 0, 10.7), -0.5); pose("ladder_sectioned_01", Vector3(W / 2 - 0.35, 0, 9.3), -PI / 2, 1.0, false)
 
 # ───── à l'ouest : les bacs, derrière une bâche, sous des lampes roses
 func place_bac(i: int) -> Vector3: return Vector3(-9.35 + (i % 4) * 1.62, 0, -8.6 + (i / 4) * 2.55)
