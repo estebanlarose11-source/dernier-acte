@@ -94,7 +94,7 @@ func _init(x := {}) -> void: _x = x
 var _x := {}
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE; V = Empire.V(); add_child(sons); Maison.charger()
-	add_child(contact)
+	add_child(contact); add_child(bazar)
 	ville = Ville.new(); ville.heure = V.heure; ville.jour = int(V.jour); add_child(ville); dehors = Dehors.new(ville); ville.add_child(dehors); geole = Geole.new(); geole.jv = self; ville.add_child(geole); aero = Aeroport.new(ville); aero.jv = self; ville.add_child(aero); gare = Aerogare.new(self, aero); add_child(gare); signaux = Signaux.new(self); add_child(signaux); secours = Secours.new(self); add_child(secours); vie = Vie.new(ville); add_child(vie); vie.contact = contact; vie.evt.connect(_evt); armes = ArmesVille.new(self); add_child(armes); add_child(bureaux); j.decor = armes; vie.decor = armes; fourgon = Fourgon.new(self); add_child(fourgon); causeur = Causeur.new(self); add_child(causeur); bagarre = Bagarre.new(self); add_child(bagarre); vie.bagarre = bagarre; vie.gare = gare; gangs = Gangs.new(self); add_child(gangs); vie.gangs = gangs; nuit = Nuit.new(self); add_child(nuit); emb = Embarque.new(self); add_child(emb); portiere = Portiere.new(self); add_child(portiere); sorties = Sorties.new(self); conso = Conso.new(self); add_child(conso); add_child(sorties); vie.sorties = sorties; soir = Soir.new(self); add_child(soir); arene = Arene.new(self); add_child(arene); foyer = Foyer.new(self); add_child(foyer); ouvrage = Ouvrage.new(self); add_child(ouvrage); recit = Recit.new(self); add_child(recit); rues = Trottoir.new(self); add_child(rues); complice = Complice.new(self); add_child(complice); ciel = Ciel.new(self); add_child(ciel); meteo = Meteo.new(self); add_child(meteo); ville.bouscule.choc.connect(_mobilier); defis = Defis.new(self); add_child(defis); antenne = Antenne.new(self); add_child(antenne); aventure = Aventure.new(self); add_child(aventure); traque = Traque.new(self); add_child(traque); engins = Engins.new(self); add_child(engins); vie.oeil_ciel = ciel.voit; coop = VilleReseau.new(self); add_child(coop); antre = Antre.new(self); add_child(antre); jetons = Jetons.new(self); add_child(jetons); Reseau.rue = coop
 	for w in ville.find_children("*", "WorldEnvironment", true, false): monde = w
 	for o in ville.bats + ville.services: var k := Vector2i(int(floor(o.porte.x / 40.0)), int(floor(o.porte.z / 40.0))); _grille.get_or_add(k, []).append(o)
@@ -233,6 +233,7 @@ func _process(dt: float) -> void:
 	montee.pas(dt); parcours.pas(dt); j.pare = parade()
 	emb.pas(dt); _geste_suivant(dt)
 	if not fige: contact.pas(dt)
+	bazar.pas(dt)
 	if emb.occupe(): pass
 	elif etat == "pied": j.image(dt)
 	elif etat == "auto": _camera(dt, auto)
@@ -463,7 +464,7 @@ func _tole(a: Auto, r: Array, p: Vector3, F: float) -> void:
 		if a.modele != "police" and F > 5.0: vie.effrayer(p, 9.0)
 func _choc(f: float, quoi: Object) -> void:
 	sons.jouer("tole", null, clampf(f * 0.6 - 4, -8, 6)); hud.secousse = minf(1.0, f / 14.0); Empire.stat("choc", auto.kmh() + f * 3.6 if auto else f * 3.6)
-	gare.choc(f); defis.cogne(f, quoi)
+	gare.choc(f); defis.cogne(f, quoi); bazar.folies.cogne(f)
 	if f > 9.0: V.sante = maxf(12, V.sante - (f - 8.0) * 1.6 * Progression.resiste())
 	if f > 8.0: _casser()
 	if f > 8.0 and auto and auto.est_moto(): _chute(f)
@@ -690,6 +691,7 @@ func touche(k: int) -> void:
 			elif portiere.sortie: portiere.recharger()
 			elif auto: radio = (radio + 1) % RADIOS.size(); dire(RADIOS[radio][0], "aide")
 		KEY_X: bagarre.frapper()
+		KEY_SPACE when bazar.sauter(): pass
 		KEY_SPACE: if etat == "pied" and j.esquiver(): sons.jouer("sac", null, -12.0)
 		KEY_B: if auto == null and passe < 0 and sorties.mode == "": ouvrir("gestes")
 		KEY_G: y_aller()
@@ -700,6 +702,7 @@ func touche(k: int) -> void:
 			elif auto: sons.jouer("klaxon", auto.position); vie.effrayer(auto.position, 12.0)
 ## un geste à faire dès que les mains sont libres (après un menu, par exemple) : boire, manger, payer…
 var _file: Array = []
+var bazar := Bazar.new(self)           # les effets du mode menu
 var contact := Contact.new(self)       # se toucher, se bousculer
 func geste(k: String, ce := "") -> void: if not robot: _file = [k, ce, 1.5]
 func _geste_suivant(dt: float) -> void:

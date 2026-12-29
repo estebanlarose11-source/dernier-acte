@@ -174,7 +174,7 @@ func autos() -> Array: return garees.values().filter(func(a): return is_instance
 func _quelqu_un() -> Perso:
 	var n: Perso = _pool.pop_at(g.randi() % _pool.size()) if _pool.size() > 24 else null
 	if not n: n = Mines.perso(g.randi() % Mines.NB); add_child(n); Mines.habiller(n)
-	return n
+	n.scale = Vector3.ONE; return n
 ## certains ne marchent pas : ils téléphonent, attendent, ou discutent à deux ou trois
 func _pose(q: Dictionary) -> void:
 	var p: Vector3 = q.n.position; var x := g.randf(); var c := g.randf() * TAU; q.pose_yaw = c; q.yaw = c
@@ -298,6 +298,7 @@ func _marcher(q: Dictionary, dt: float) -> void:
 	var n: Perso = q.n; var e := dist(n.position); if e > 105: n.rotation.x = 0.0; _ranger(q); return
 	if q.has("jet"): _retomber(q, dt); return
 	var p := n.position
+	if Bazar.a("danse") and q.fuit <= 0 and q.terre <= 0 and q.get("rage", 0.0) <= 0: n.vivre({"x": p.x, "y": p.y, "z": p.z, "yaw": q.yaw, "an": Bazar.danse(q), "mv": 0.0, "geste_t": t + float(q.get("id", 0) % 7) * 0.4}, dt, e > 45); return
 	if q.has("ronde"):
 		if etoiles: _renfort(q); return
 		if _surveiller(q, dt): return

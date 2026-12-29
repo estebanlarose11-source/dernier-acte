@@ -3,7 +3,7 @@ class_name VilleReseau extends Node3D
 ## ils passent chez lui (« donne ») : on n'agit donc jamais que sur des gens qui sont à soi, et toutes les règles de la rue marchent à plusieurs.
 ## Chacun a sa propre police ; en voiture ensemble, c'est celle du conducteur. Les messages passent par GangReseau (toujours là).
 const MODS := Vie.GENS + ["Meshy_Male_Borgne", "Meshy_Male_Sacha", "Meshy_Female_Sorel", "Meshy_Male_Falco", "Police_Male_02", "Police_Female_01", "Police_Male_07", "Security_Male_01", "Security_Female_01", "Construction_Male_02", "Construction_Male_04", "Construction_Female_01", "Construction_Male_07"]
-const AN := ["", "lie", "panic", "phone", "idle", "talk", "ecoute", "boxe", "aim", "crouch", "assis", "assis_bas", "developpe", "tapis", "dribble", "tir", "skate", "filme", "saisie", "curls", "epaules", "parle", "fume"]
+const AN := ["", "lie", "panic", "phone", "idle", "talk", "ecoute", "boxe", "aim", "crouch", "assis", "assis_bas", "developpe", "tapis", "dribble", "tir", "skate", "filme", "saisie", "curls", "epaules", "parle", "fume", "floss", "poule", "robot", "twist", "cosaque", "papi", "guitare"]
 const VU := 165.0              # jusqu'où on montre ses voitures à un ami
 const VUG := 80.0              # et ses passants
 const OUBLI := 1.4             # secondes sans nouvelles avant d'effacer quelqu'un
@@ -268,6 +268,8 @@ func recu(i: int, n: String, a: Array) -> void:
 		"circ": if not _a_moi(int(a[0])): var c: Dictionary = a[2]; c.a = _auto_recue(int(a[0]), a[1]); if c.a: vie.circ.append(c)
 		"laissee": if not _a_moi(int(a[0])): var z := _auto_recue(int(a[0]), a[1]); if z: jv.laissees.append(z)
 		"defi": jv.defis.recu(i, a)
+		"bazar": jv.bazar.recu(i, a)
+		"folie": jv.bazar.folies.score_de(i, a)
 		"depart": jv.montee.invite(str(a[0]), nom(i))
 		"golf":
 			var t := clampi(int(a[0]), 0, Golf.n_trous() - 1); var c := clampi(int(a[1]), 0, 30); jv.dire("%s joue au golf, trou %d" % [nom(i), t + 1] if c == 0 else "%s, trou %d : %s (%d)" % [nom(i), t + 1, Parcours.nom_score(c, Golf.par(t)), c], "aide" if c == 0 else "or")

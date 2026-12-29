@@ -253,6 +253,7 @@ func conduire(dt: float) -> void:
 	if renversee: vit = Vector2.ZERO; return
 	var CH: Chassis = null if est_moto() else chassis()
 	var f := Vector2(sin(cap), cos(cap)); var r := Vector2(f.y, -f.x); var vf := vit.dot(f); var vl := vit.dot(r); var C: Array = CAT[modele]; var vm := vmax(modele) * (0.70 + 0.30 * etat) * (1.0 + 0.06 * prep) * kv * (1.0 - 0.17 * creves()); var ac := accel(modele) * (0.65 + 0.35 * etat) * (1.0 + 0.08 * prep) * ka
+	if self == Bazar.auto: vm *= Bazar.turbo(); ac *= Bazar.turbo()
 	pousse = pousse and nmax > 0.0 and nos > 0.0 and gaz > 0.0; nos = maxf(0.0, nos - dt / (1.6 + 1.1 * nmax)) if pousse else minf(1.0, nos + dt / 28.0); if pousse: vm *= 1.10 + 0.04 * nmax; ac *= 1.35 + 0.20 * nmax
 	var mou := 1.0; if not Dehors.dedans(position.x, position.z): var q := Dehors.route(position.x, position.z, 6.0); mou = 1.0 if q or Aeroport.dans(position.x, position.z) else (0.95 if modele == "tracteur" else 0.72 if modele in ["duster", "classeg", "evoque"] or haut > 0 else (0.86 if modele in ["cross", "voiturette"] else 0.5))
 	essence = maxf(0, essence - vit.length() * dt / 45000.0 * (1.0 + gaz)); if etat <= 0.02 or essence <= 0 or etat < 0.16 and sin(roule * 0.7) + sin(roule * 0.31) > 1.1: gaz = 0   # à bout, il tousse
@@ -291,7 +292,7 @@ func conduire(dt: float) -> void:
 	_assiette(dt)
 ## un choc de F m/s à l'endroit p : la tôle d'abord, le moteur ensuite
 func cogner(p: Vector3, F: float) -> void:
-	if vol: return
+	if vol or self == Bazar.auto and Bazar.a("solide"): return
 	if F <= 2.5: return
 	var bas := 0.0 if etat <= Tole.PLANCHER and F > 12.0 else minf(etat, Tole.PLANCHER); etat = maxf(bas, etat - maxf(0.0, F - 6.0) * Tole.PERTE * kd); if est_moto(): return
 	var r := Tole.choc(self, (Transform3D(Basis(Vector3.UP, cap), position).affine_inverse() * p) if not is_inside_tree() else to_local(p), F); toit.y += clampf(F * 0.004, 0.0, 0.07); Tole.montrer(self); if "roue" in r: _affaisser()

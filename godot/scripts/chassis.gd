@@ -2,6 +2,7 @@ class_name Chassis extends RefCounted
 ## La physique d'une voiture : son poids, quatre ressorts, l'adhérence de chaque essieu, les sauts, les chocs entre deux masses. Auto.conduire s'en sert à chaque image.
 ## Quand elle décolle de travers ou se retourne, le moteur Jolt prend le relais : un vrai corps qui roule (tonneau), jusqu'à ce qu'elle s'arrête, sur ses roues ou sur le toit.
 const G := 9.81
+static var g := 9.81              # la lune du mode menu
 const RESSORT := 95.0            # raideur, par kilo : une caisse qui oscille un peu plus d'une fois et demie par seconde
 const AMORTI := 7.5
 const COURSE := 0.13             # ce qu'une roue descend avant de quitter le sol
@@ -61,9 +62,9 @@ func porter(dt: float) -> void:
 		for i in 4:
 			var sz := 1.0 if i < 2 else -1.0; var sx := 1.0 if i % 2 else -1.0; var c: float = S[i] - (y + sz * hz * sin(ta) + sx * hx * sin(ro))
 			if c < -COURSE: continue
-			sur += 1; var vr: float = vh[i] - (vy + sz * hz * vta + sx * hx * vro); var q := G + K * c + AMORTI * vr; if c > 0.10: q += K * 5.0 * (c - 0.10)
+			sur += 1; var vr: float = vh[i] - (vy + sz * hz * vta + sx * hx * vro); var q := g + K * c + AMORTI * vr; if c > 0.10: q += K * 5.0 * (c - 0.10)
 			q = clampf(q, 0.0, 140.0) / 4.0; F += q; Ft += q * sz; Fr += q * sx; choc = maxf(choc, c)
-		vy += (F - G) * d; y += vy * d; var tient := sur / 4.0
+		vy += (F - g) * d; y += vy * d; var tient := sur / 4.0
 		vta += (Ft / hz * 1.05 + ax * 0.30 * tient - vta * 1.2) * d; vro += (Fr / hx * 0.95 + ay * 0.40 * tient - vro * 1.6) * d; ta += vta * d; ro += vro * d
 	if y < m - 0.14: y = m - 0.14; vy = maxf(vy, dm)      # jamais le châssis dans la route
 	if sur == 0: air += dt
@@ -87,7 +88,7 @@ static func heurt(m: Auto, o: Auto, n: Vector2, ou: Vector3, F: float) -> void: 
 # ───── le tonneau : un vrai corps de Jolt
 func basculer(v: Vector3, f: float) -> void:
 	if corps or a.est_moto() or a.vol or not a.is_inside_tree() or Engins.est(a.modele) and a.t().z > 8.0: return
-	var t := a.t(); corps = RigidBody3D.new(); corps.mass = masse(a.modele); corps.collision_layer = 0; corps.collision_mask = 1 | SOL; corps.continuous_cd = true; corps.angular_damp = 0.35; corps.linear_damp = 0.04; corps.can_sleep = false
+	var t := a.t(); corps = RigidBody3D.new(); corps.mass = masse(a.modele); corps.collision_layer = 0; corps.collision_mask = 1 | SOL; corps.continuous_cd = true; corps.angular_damp = 0.35; corps.linear_damp = 0.04; corps.can_sleep = false; corps.gravity_scale = g / G
 	var pm := PhysicsMaterial.new(); pm.friction = 0.55; pm.bounce = 0.12; corps.physics_material_override = pm; corps.center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM; corps.center_of_mass = Vector3(0, -0.18, 0)
 	# le bas large, le toit plus étroit : elle roule comme une voiture, pas comme une brique
 	var x := ConvexPolygonShape3D.new(); var P := PackedVector3Array(); var w := t.x * 0.47; var l := t.z * 0.48; var b := -t.y / 2; for s in [-1, 1]: for z in [-1, 1]: P.append_array([Vector3(s * w * 0.9, b, z * l * 0.86), Vector3(s * w, b + t.y * 0.24, z * l), Vector3(s * w * 0.98, b + t.y * 0.58, z * l * 0.96), Vector3(s * w * 0.68, t.y / 2, z * l * 0.42 - l * 0.08)])

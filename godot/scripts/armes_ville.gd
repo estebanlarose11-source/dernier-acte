@@ -117,6 +117,7 @@ func _feu() -> void:
 	for i in int(a.pel):
 		var an := randf() * TAU; var r := sqrt(randf()) * e; var d := (-b.z + b.x * cos(an) * r + b.y * sin(an) * r).normalized(); var q = jv.vie.tirer(o, d, a.dmg); var p: Vector3 = o + d * float(q.t)
 		if i < 4: trace(bo, p); vus.append(p)
+		if i == 0: jv.bazar.balle(bo, d, p)
 		if q.qui: touche_ = 1.0; tete = tete and touche_ > 0 or q.tete; _bouffee(p, 3, 0.16, 0.4)
 		elif q.n != Vector3.ZERO: _impact(p, q.n, q.tole); if i < 2: jv.sons.jouer("impact", p)
 	jv.coop.dit("tir", [jr.arme, bo, vus])

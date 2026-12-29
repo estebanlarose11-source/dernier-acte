@@ -23,7 +23,9 @@ static func vers(p: int) -> int:
 	var T := M(); if p == 0 or T.is_empty(): return 0 if p >= SOURIS else p
 	for k in T: if int(T[k]) == p: return int(k)
 	return 0 if T.has(p) or p >= SOURIS else p
-static func tient(k: int) -> bool: var p := choisie(k); return Input.is_mouse_button_pressed((p - SOURIS) as MouseButton) if p >= SOURIS else Input.is_physical_key_pressed(p as Key)
+static func tient(k: int) -> bool:
+	if k in [KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT] and PanneauHote.visible: return false      # les flèches servent au mode menu
+	var p := choisie(k); return Input.is_mouse_button_pressed((p - SOURIS) as MouseButton) if p >= SOURIS else Input.is_physical_key_pressed(p as Key)
 ## donner une touche à une action ; si elle servait déjà, les deux s'échangent. Rend l'action qui a dû bouger, ou 0
 static func donner(k: int, p: int) -> int:
 	var T := M(); var avant := choisie(k); var autre := 0

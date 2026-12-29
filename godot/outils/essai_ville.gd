@@ -1,7 +1,7 @@
 extends Node
 ## Le quartier test joué tout seul : --essaiville (contrôles, sans image) ou --jeuville=rue,volant,… --sortie=dossier (captures).
 var main: Node
-const INT := ["sa_tout", "ci_tout", "te_tout", "mo_tout", "re_tout", "ar_tout", "nu_prive", "go_tout", "go_tout2", "ae_tout4", "ae_tout3", "ae_tout", "ae_tout2", "se_tout", "se_tout2", "se_feu2", "fo_tout", "nu_tout", "cas_neuf", "int_tout", "mont_tout", "mont_tout2", "cas_tout", "cas_tout2", "rixe", "courmuscu", "table", "couloir", "villa", "maison", "appart", "club", "techno", "velvet", "docks", "epaves", "vip", "descente", "danser", "bar", "cellule", "cour", "nef", "vente", "chezmoi", "stock", "repas", "coupe", "banc", "sac", "bureau", "bureaujour", "plateau", "relais", "acces", "zinc", "billard", "flech", "vol", "soin", "chemist", "geole", "geolenuit", "geolemur", "geolehaut"]
+const INT := ["sa_tout", "tr_tout", "ci_tout", "te_tout", "mo_tout", "re_tout", "ar_tout", "nu_prive", "go_tout", "go_tout2", "ae_tout4", "ae_tout3", "ae_tout", "ae_tout2", "se_tout", "se_tout2", "se_feu2", "fo_tout", "nu_tout", "cas_neuf", "int_tout", "mont_tout", "mont_tout2", "cas_tout", "cas_tout2", "rixe", "courmuscu", "table", "couloir", "villa", "maison", "appart", "club", "techno", "velvet", "docks", "epaves", "vip", "descente", "danser", "bar", "cellule", "cour", "nef", "vente", "chezmoi", "stock", "repas", "coupe", "banc", "sac", "bureau", "bureaujour", "plateau", "relais", "acces", "zinc", "billard", "flech", "vol", "soin", "chemist", "geole", "geolenuit", "geolemur", "geolehaut"]
 var jv: JeuVille
 var bon := 0
 var rate := 0
@@ -81,7 +81,7 @@ func _ready() -> void:
 	else: await _essai()
 	get_tree().quit(1 if rate else 0)
 func _essai() -> void:
-	for q in [["portieres", _essai_portieres], ["contact", _essai_contact], ["guide", _guide_touches], ["aventure", _essai_aventure], ["antenne", _essai_antenne], ["physique", _essai_physique], ["defis", _essai_defis], ["ronds", _essai_ronds], ["fuite", _essai_fuite], ["rue", _marche], ["secours", _essai_secours], ["aeroport", _essai_aeroport], ["montagne", _essai_montagne], ["montees", _essai_montees], ["golf", _essai_golf], ["casse", _essai_casse], ["ciel", _essai_ciel], ["engins", _essai_engins], ["roue", _essai_roue], ["habits", _essai_habits], ["voix", _essai_voix], ["montres", _essai_montres], ["armurerie", _essai_armurerie], ["triche", _essai_triche], ["chocs", _essai_chocs], ["rencontres", _essai_rencontres], ["carte", _essai_carte], ["perso", _essai_perso], ["conso", _essai_conso], ["plateaux", _essai_plateaux], ["usine", _essai_usine], ["quartiers", _essai_quartiers], ["histoire", _essai_histoire], ["police", _police], ["prison", _prison], ["taule", _taule], ["combat", _combat], ["vols", _vols], ["debut", _debut], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["interieurs", _essai_interieurs], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans], ["motos", _motos], ["garages", _garages], ["casino", _essai_casino], ["nuits", _essai_nuits], ["fosse", _essai_fosse], ["dessous", _dessous]]:
+	for q in [["portieres", _essai_portieres], ["contact", _essai_contact], ["menu", _essai_menu], ["guide", _guide_touches], ["aventure", _essai_aventure], ["antenne", _essai_antenne], ["physique", _essai_physique], ["defis", _essai_defis], ["ronds", _essai_ronds], ["fuite", _essai_fuite], ["rue", _marche], ["secours", _essai_secours], ["aeroport", _essai_aeroport], ["montagne", _essai_montagne], ["montees", _essai_montees], ["golf", _essai_golf], ["casse", _essai_casse], ["ciel", _essai_ciel], ["engins", _essai_engins], ["roue", _essai_roue], ["habits", _essai_habits], ["voix", _essai_voix], ["montres", _essai_montres], ["armurerie", _essai_armurerie], ["triche", _essai_triche], ["chocs", _essai_chocs], ["rencontres", _essai_rencontres], ["carte", _essai_carte], ["perso", _essai_perso], ["conso", _essai_conso], ["plateaux", _essai_plateaux], ["usine", _essai_usine], ["quartiers", _essai_quartiers], ["histoire", _essai_histoire], ["police", _police], ["prison", _prison], ["taule", _taule], ["combat", _combat], ["vols", _vols], ["debut", _debut], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["interieurs", _essai_interieurs], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans], ["motos", _motos], ["garages", _garages], ["casino", _essai_casino], ["nuits", _essai_nuits], ["fosse", _essai_fosse], ["dessous", _dessous]]:
 		if part in ["", q[0]]: seed(5); await neuf({"ou": "planque", "V": {"heure": 15.0}}); await q[1].call()
 	print("BILAN ville : %d bons, %d ratés" % [bon, rate])
 ## l'engin garé le plus à l'écart de sa sorte
@@ -793,7 +793,7 @@ func _essai_chocs() -> void:
 func _essai_triche() -> void:
 	print("  — le mode menu"); var V: Dictionary = jv.V; var C: Dictionary = Campagne.C; if jv.piece: jv.sortir(); await att(0.3)
 	jv.vie.calmer(); jv.vie.dens = 0.0; C.argent = 100.0; var P := PanneauHote; P.montrer(true); await att(0.1); v(P.visible, "il s’ouvre"); var n := 0
-	for i in Triche.PAGES.size(): P.montrer_page(i); n += P._corps.get_child_count(); await att(0.02)
+	for i in Triche.P: P.montrer_page(i); n += P.L.size(); await att(0.02)
 	v(n > 70, "%d boutons" % n); P.montrer(false)
 	for o in ["argent:1000000", "propre:1000000", "armes", "mods", "balles_", "conso", "soin", "tenues", "autos", "reparer", "materiel", "logements", "garages", "commerces", "nuits", "usine", "montres", "habits", "stock", "xp:99999", "special", "talents", "chapitre", "chaleur", "heure:12", "avance", "heure:12"]: var t := Triche.faire(o, jv); if t == "?" or t == "": v(false, "bouton " + o)
 	v(C.argent >= 1000000.0 and V.propre >= 1000000.0, "l’argent"); v(C.armes.size() == 10 and C.mods.size() >= 10, "les armes"); v(V.garage.size() >= Triche.modeles().size(), "%d véhicules" % V.garage.size()); v(Immo.a_moi().size() == 6 and Garages.miens().size() == 5 and Usine.a_moi() and Nuits.a_moi("rubis"), "les biens"); v(Progression.palier() == 4 and Progression.niveau("trafic") == 5, "le gang au dernier palier"); v(Montres.nb() >= 25 and Habits.possede(0, Habits.H.keys()[0]), "montres et vêtements")
@@ -807,15 +807,20 @@ func _essai_triche() -> void:
 	V.sante = 80.0; jv.blesser(50.0); jv.vie.chercher(3); v(V.sante >= 80.0 and jv.vie.etoiles == 0, "invincible et jamais recherché"); jv.armes.prendre(0); await att(0.6); var b0: int = jv.armes.reste()[0]; jv.armes.tir_ = 0.4; await att(0.6); v(jv.armes.reste()[0] == b0 and b0 > 0, "balles sans fin"); jv.armes.ranger()
 	for k in Triche.POUVOIRS: Triche.basculer(k[0])
 	v(not Triche.invincible and not Triche.paix, "et on peut tout couper"); Triche.faire("prison", jv); await att(0.6); v(jv.detenu != null, "en prison"); Triche.faire("libre", jv); await att(0.6); v(jv.detenu == null and V.prison == null, "et dehors")
-func _vue_armes(z: String) -> void:
+func _vue_armes(z: String) -> void:   # ar_… : armurerie ; tr_… : mode menu
 	var V: Dictionary = jv.V; if jv.menu.id: jv.fermer()
 	jv.vie.dens = 0.4; V.heure = 14.0; jv.ville.regler_heure(14.0); Campagne.C.argent = 96000.0; jv.hud.affiche = true; jv.hud.carton.t = 0.0; jv.hud.infos.clear(); Campagne.C.armes = ["p38", "xd", "kdw"]
-	if z != "tr_menu" and not jv.piece is Armurerie: jv.sorties._entree_magasin(jv.ville.magasins.filter(func(b): return b.salle == "s_arme")[1], false); await att(0.5); jv.hud.carton.t = 0.0
+	if not z.begins_with("tr_") and not jv.piece is Armurerie: jv.sorties._entree_magasin(jv.ville.magasins.filter(func(b): return b.salle == "s_arme")[1], false); await att(0.5); jv.hud.carton.t = 0.0
 	match z:
 		"ar_face": jv.j.poser(jv.piece.o + jv.piece.pts.comptoir, PI); jv.ouvrir("armurier"); await att(0.4)
 		"ar_sac": jv.ouvrir("rayon_armes", "sac"); await att(0.4)
 		"ar_une": jv.ouvrir("arme_v", "ak74"); await att(0.4)
-		"tr_menu": PanneauHote.montrer(true); PanneauHote.montrer_page(4); await att(0.3)
+		"tr_menu", "tr_moi", "tr_modes", "tr_autos": PanneauHote.montrer(true); PanneauHote.montrer_page({"tr_menu": "Mode menu", "tr_moi": "Moi", "tr_modes": "Modes de jeu", "tr_autos": "Voitures"}[z]); PanneauHote.sur[PanneauHote.page()] = 2; Bazar.oui.saut = true; await att(1.0)
+		"tr_danse": PanneauHote.montrer(false); jv.bazar.mettre("danse", true); jv.bazar.mettre("fric", true); await att(1.5)
+		"tr_geants": jv.bazar.normal(); jv.bazar.tourner("gens", 4); await att(1.2)
+		"tr_grele": jv.bazar.normal(); jv.bazar.folies.lancer("grele"); await att(8.5)
+		"tr_sacs": jv.bazar.folies.finir(false); jv.bazar.folies.lancer("sacs"); await att(7.5)
+		"tr_fin": jv.bazar.folies.score = 14; jv.bazar.folies.finir(true); await att(0.8)
 func _essai_casse() -> void:
 	print("  — les voitures qui se cassent"); jv.vie.dens = 0.0; jv.V.heure = 12.0; jv.vie.calmer(); await att(0.3)
 	var q := {"m": "golf", "c": "c0161a", "etat": 1.0}; var a := Auto.de(q); jv.add_child(a); v(Tole.intacte(a.casse) and not Tole.abime(q), "une voiture neuve est intacte")
@@ -1899,12 +1904,12 @@ func _vue(n: String) -> void:
 				if z.begins_with("ph_"): await _vue_phys(z)
 				else: await _vue_temps(z)
 			get_tree().quit(); return
-		"sa_tout", "cas_tout", "cas_tout2", "cas_neuf", "nu_tout", "nu_prive", "ar_tout", "re_tout", "fo_tout", "se_tout", "se_tout2", "se_feu2":   # plusieurs vues d'un seul lancement
-			for z in (["nu_irene", "nu_rsandro", "nu_rpart", "em_"] if n == "sa_tout" else ["nu_rscene", "nu_rprive"] if n == "nu_prive" else ["re_rue", "re_parler", "re_prix"] if n == "re_tout" else ["ar_face", "ar_sac", "ar_une", "tr_menu"] if n == "ar_tout" else ["se_police", "se_bureaux", "se_cellules", "se_scelles", "se_costa", "se_hopital", "se_soins", "se_reserve", "se_caserne", "se_remise", "se_vestiaire"] if n == "se_tout" else ["se_feu", "se_ambu"] if n == "se_feu2" else ["se_rpolice", "se_rhopital", "se_rcaserne", "se_nuit", "se_feu", "se_ambu"] if n == "se_tout2" else ["fo_porte", "fo_entree", "fo_book", "fo_combat", "fo_pres", "fo_sol", "fo_fin", "fo_soin"] if n == "fo_tout" else ["nu_salon", "nu_couloir", "nu_rentree", "nu_rpres", "nu_rnadia", "nu_ramen", "nu_rose"] if n == "nu_tout" else ["cas_entree", "cas_barv", "cas_pk", "cas_salle"] if n == "cas_neuf" else ["cas_zeus", "cas_gains", "cas_grand", "cas_bj", "cas_rl"] if n == "cas_tout" else ["cas_slot", "cas_bille", "cas_pk", "cas_caisse", "cas_zinc", "cas_jour"]):
+		"sa_tout", "tr_tout", "cas_tout", "cas_tout2", "cas_neuf", "nu_tout", "nu_prive", "ar_tout", "re_tout", "fo_tout", "se_tout", "se_tout2", "se_feu2":   # plusieurs vues d'un seul lancement
+			for z in (["nu_irene", "nu_rsandro", "nu_rpart", "em_"] if n == "sa_tout" else ["tr_menu", "tr_moi", "tr_modes", "tr_autos", "tr_danse", "tr_geants", "tr_grele", "tr_sacs", "tr_fin"] if n == "tr_tout" else ["nu_rscene", "nu_rprive"] if n == "nu_prive" else ["re_rue", "re_parler", "re_prix"] if n == "re_tout" else ["ar_face", "ar_sac", "ar_une", "tr_menu"] if n == "ar_tout" else ["se_police", "se_bureaux", "se_cellules", "se_scelles", "se_costa", "se_hopital", "se_soins", "se_reserve", "se_caserne", "se_remise", "se_vestiaire"] if n == "se_tout" else ["se_feu", "se_ambu"] if n == "se_feu2" else ["se_rpolice", "se_rhopital", "se_rcaserne", "se_nuit", "se_feu", "se_ambu"] if n == "se_tout2" else ["fo_porte", "fo_entree", "fo_book", "fo_combat", "fo_pres", "fo_sol", "fo_fin", "fo_soin"] if n == "fo_tout" else ["nu_salon", "nu_couloir", "nu_rentree", "nu_rpres", "nu_rnadia", "nu_ramen", "nu_rose"] if n == "nu_tout" else ["cas_entree", "cas_barv", "cas_pk", "cas_salle"] if n == "cas_neuf" else ["cas_zeus", "cas_gains", "cas_grand", "cas_bj", "cas_rl"] if n == "cas_tout" else ["cas_slot", "cas_bille", "cas_pk", "cas_caisse", "cas_zinc", "cas_jour"]):
 				if z == "em_": await _vue_portes(dos); continue
 				if n.begins_with("se_"): await _vue_secours(z)
 				elif n == "fo_tout": await _vue_fosse(z)
-				elif n == "ar_tout": await _vue_armes(z)
+				elif n in ["ar_tout", "tr_tout"]: await _vue_armes(z)
 				elif n == "re_tout": await _vue_rencontres(z)
 				elif n in ["sa_tout", "nu_tout", "nu_prive"]: await _vue_nuits(z)
 				else: await _vue_casino(z)
@@ -1943,12 +1948,40 @@ func _vue_portes(dos: String) -> void:
 			RenderingServer.render_loop_enabled = true; Engine.time_scale = 0.0001; for z in 3: await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_png("%s/em_%02d.png" % [dos, i]); print("CAPTURE em_%02d" % i, " ", jv.emb.sens, " ", snappedf(jv.emb.t, 0.01), " ", jv.etat); RenderingServer.render_loop_enabled = false; Engine.time_scale = 1.0; i += 1
 ## on se touche, on se bouscule ; la rue vit par petits groupes
+func _essai_menu() -> void:      # le mode menu : les effets et les modes de jeu
+	var B := jv.bazar; var P := PanneauHote; jv.vie.calmer(); jv.poser(jv.place_de("planque")[0], 0); await att(1.0)
+	P.montrer(true); for k in [KEY_DOWN, KEY_DOWN, KEY_ENTER, KEY_DOWN, KEY_RIGHT, KEY_BACKSPACE]: var e := InputEventKey.new(); e.physical_keycode = k; e.pressed = true; P._input(e); await att(0.05)
+	v(P.page() == "Mode menu" and P.ici() == 2 and Bazar.c("turbo") == 1, "au clavier : page, ligne, réglage"); P.montrer(false); var vide := 0
+	for p in Triche.P: for l in Triche.liste(p, jv): if l[1].begins_with("page:") and Triche.liste(l[1].trim_prefix("page:"), jv).is_empty(): vide += 1
+	v(vide == 0, "aucune page vide"); B.normal()
+	B.mettre("saut", true); jv.touche(KEY_SPACE); var h := 0.0; var y0: float = jv.j.y; for i in 70: await get_tree().process_frame; h = maxf(h, jv.j.y - y0)
+	v(h > 2.0, "super saut : %.1f m" % h); await att(1.5); v(absf(jv.j.y - y0) < 0.3, "il retombe")
+	B.mettre("lune", true); jv.touche(KEY_SPACE); h = 0.0; for i in 160: await get_tree().process_frame; h = maxf(h, jv.j.y - y0)
+	v(h > 8.0, "sur la lune : %.1f m" % h); B.normal(); await att(2.0)
+	B.mettre("vole", true); jv.j.pitch = 0.9; jv.j.bouge = Vector2(0, 1); await att(1.5); h = jv.j.y - y0; jv.j.bouge = Vector2.ZERO; v(h > 6.0, "voler : %.1f m" % h); B.mettre("vole", false); await att(3.0); v(jv.j.y - Ville.sol(jv.j.position.x, jv.j.position.z) < 1.0, "de retour au sol"); jv.j.pitch = 0.0
+	B.mettre("danse", true); await att(0.6); v(jv.vie.gens.any(func(q): return q.n.vu.get("an", "") in Bazar.DANSES), "la ville danse"); B.tourner("gens", 4); await att(0.8); v(jv.vie.gens[0].n.scale.x > 2.0, "des géants"); B.normal(); await att(0.8); v(jv.vie.gens[0].n.scale.x == 1.0, "tout redevient normal")
+	var loin := Vector3.BACK; var lm := 0.0; for i in 12: var dd := Vector3(sin(i * TAU / 12), 0, cos(i * TAU / 12)); var oo: Vector3 = jv.j.position + Vector3.UP * 1.0; var rr := jv.j.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(oo, oo + dd * 40.0, 17, [jv.j.get_rid()])); var ll: float = 40.0 if rr.is_empty() else oo.distance_to(rr.position); if ll > lm: lm = ll; loin = dd
+	var n: int = jv.laissees.size(); B.mettre("canon", true); B.balle(jv.j.position + Vector3.UP * 1.5, loin, jv.j.position + loin * 20.0); await att(0.05); v(jv.laissees.size() == n + 1 and jv.laissees[-1].culbute(), "une voiture sort du fusil"); v(jv.laissees[-1]._ch.corps.linear_velocity.length() > 9.0, "elle file à %d km/h" % int(jv.laissees[-1]._ch.corps.linear_velocity.length() * 3.6)); await att(1.5); B.normal()
+	Triche.paix = true; B.boum(jv.j.position + jv.j.avant() * 9.0); await att(0.2); v(V_ok(), "explosion"); await att(2.0)
+	Campagne.C.argent = 0.0; B.mettre("fric", true); await att(3.2); v(Campagne.C.argent >= 300.0, "la pluie de billets rapporte"); B.normal(); Triche.paix = false
+	for k in ["sacs", "grele", "cinq", "chaos", "casse"]:
+		jv.V.sante = 100.0; var r := B.folies.lancer(k); await att(4.2); v(B.folies.k == k and B.folies.t > 0.0, "%s : ça tourne (%s)" % [Folies.T[k][0], r])
+		if k == "sacs": await att(3.0); v(B.folies.L.size() > 2, "des sacs tombent"); jv.j.position = B.folies.L[0].n.position; jv.j.y = jv.j.position.y; await att(0.1); v(B.folies.score >= 1, "un sac attrapé"); jv.poser(jv.place_de("planque")[0], 0)
+		if k == "grele": await att(5.0); v(B.folies.k == "" or B.folies.score > 3.0, "la grêle tombe")
+		if k == "cinq": v(jv.vie.etoiles == 5, "cinq étoiles")
+		if k == "chaos": v(not Bazar.oui.is_empty() or not Bazar.cran.is_empty() or B.folies._mot != "", "surprise : " + B.folies._mot)
+		if k == "casse": v(jv.auto != null, "au volant"); B.folies.cogne(8.0); v(B.folies.score > 50, "un choc compte")
+		if B.folies.k: B.folies.finir(true)
+		v(not Triche.invincible and not Triche.paix and Bazar.oui.is_empty(), "tout est rendu comme avant"); jv.vie.calmer(); await att(0.4)
+	if jv.auto: jv._descendre()
+	v(Folies.records().size() >= 4, "les records restent"); v(B.folies.lancer("loup") != "" and B.folies.k == "", "le loup demande un ami")
+func V_ok() -> bool: return jv.V.sante > 0
 func _essai_contact() -> void:
 	var vie: Vie = jv.vie; await att(1.0); jv.j.lacet += PI / 2; var q: Dictionary = vie.gens[0]
 	for z in vie.gens: if not is_same(z, q): z.n.position += Vector3(0, 0, 60)
 	for c in ["avec", "gr", "pose", "vit", "air", "ronde", "clan"]: q.erase(c)
 	q.env = 99.0; q.stop = 9.0; var p: Vector3 = jv.j.position; var d := Vector3(sin(jv.j.cap), 0, cos(jv.j.cap)); jv.j.bouge = Vector2(0, 1); await att(0.4); d = (jv.j.position - p); d.y = 0; d = d.normalized(); jv.j.bouge = Vector2.ZERO; await att(0.3)
-	q.n.position = jv.j.position + d * 1.6; var p0: Vector3 = q.n.position; var m := 9.0; var nb := jv.contact.nb; jv.j.bouge = Vector2(0, 1); jv.j.court = true
+	q.n.position = jv.j.position + d * 1.6; var p0: Vector3 = q.n.position; var m := 9.0; var nb := jv.contact.nb; jv.j.bouge = Vector2(0, 1)
 	for i in 90: await get_tree().process_frame; if is_instance_valid(q.n): var e: Vector3 = q.n.position - jv.j.position; e.y = 0; m = minf(m, e.length())
 	jv.j.bouge = Vector2.ZERO; jv.j.court = false; v(m > 0.32, "on ne passe pas à travers quelqu’un (au plus près : %.2f m)" % m); v(q.n.position.distance_to(p0) > 0.15, "il est poussé : %.2f m" % q.n.position.distance_to(p0)); v(jv.contact.nb > nb, "le choc est senti")
 	vie.gens[1].n.position = q.n.position + Vector3(0.1, 0, 0); q.stop = 5.0; vie.gens[1].stop = 5.0; await att(1.0); var f: float = vie.gens[1].n.position.distance_to(q.n.position); v(f > 0.4, "deux passants ne se marchent pas dessus : %.2f m" % f)
