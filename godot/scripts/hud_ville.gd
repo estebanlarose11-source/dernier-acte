@@ -99,6 +99,7 @@ func _draw() -> void:
 	if jv.piece == null: for k in Empire.POINTS: if jv.point(k).distance_to(jv.ici()) < 70: _repere(jv.point(k) + Vector3.UP * 2.3, Empire.POINTS[k].n, SALE.lightened(0.2))
 	if jv.piece == null:
 		for q in jv.secours.reperes(): _repere(q[0], q[1], q[2])
+		for q in jv.traque.marques(): _repere(q[0], q[1], q[2])
 		for q in jv.gangs.reperes(): _repere(q[0] + Vector3.UP * (2.9 if q[3] == "!" else 0.0), q[1], q[2])
 		var ad: Dictionary = jv.bagarre.adversaire() if jv.piece == null and jv.auto == null and not jv.armes.sortie else {}; if ad: _duel(size.x, ad, "Policier" if jv.vie.agents.has(ad) else (Bandes.GANGS[ad.clan.g].n if ad.has("clan") else "Passant énervé"), 100.0)
 		for q in jv.vie.gens: if q.has("clan") and not q.clan.hs and jv.vie.dist(q.n.position) < 40.0: _repere(q.n.position + Vector3.UP * 2.12, "", Color("ff3a2a") if q.get("rage", 0.0) > 0 else Color(Bandes.GANGS[q.clan.g].coul))

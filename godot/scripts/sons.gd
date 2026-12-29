@@ -105,6 +105,9 @@ func _evt(n: String, d: Variant) -> void:
 		"coffre_l": var q: Dictionary = Carte.d.surs[d]; jouer("coffre", Vector3(q.x, q.y + 0.7, q.z), 2)
 		"verre_l": var q: Dictionary = Carte.d.vitrines[d]; jouer("verre", Vector3(q.x, 1.0, q.z), 2)
 		"prend": jouer("billets" if d == "liasse" else ("sac" if d in ["produit", "toile", "terminal", "enregistreur"] else "clic"), null, -2); if randf() < 0.35: jouer("zip", null, -8)
+		"clochette": jouer("cles", null, -2); jouer("battant", null, 2)
+		"coupure": jouer("panne", null, 0); jouer("vide", null, -2)
+		"courant": jouer("meca", null, -2)
 		"alarme": if petit: jouer("panne", null, -2)
 		"coffre": var c: Dictionary = Carte.coffres[d]; jouer("coffre", Vector3(c.x, c.y + 1, c.z), 2)
 		"panne": jouer("panne", d, 2)
@@ -141,7 +144,7 @@ func _process(dt: float) -> void:
 	boucle("alarme", (0.10 if sous else 0.22) if S.get("alarme", false) and not S.siege and not S.get("lignes", false) else 0.0, null, dt)
 	if petit:
 		boucle("salle", 0.14, null, dt); boucle("rue", 0.22 if p.z > -1 or p.z < Carte.d.points.arriere[2] else 0.07, null, dt); boucle("coeur", 0.9 if p.down > 0 else (0.5 if p.hp < 35 else 0.0), null, dt)
-		var ca: Array = Carte.d.points.get("caissier", [0, 0, 0]); boucle("telephone", 0.8 if S.get("sonneOn", 0.0) > 0 and S.dlg == null else 0.0, Vector3(ca[0], 1.1, ca[2]), dt)
+		var ca: Array = Carte.d.points.get("caissier", [0, 0, 0]); boucle("telephone", 0.8 if S.get("sonneOn", 0.0) > 0 and S.dlg == null or S.get("imp", []).any(func(e): return e.k == "tel" and e.st == 1) else 0.0, Vector3(ca[0], 1.1, ca[2]), dt)
 		if S.fin != null: musique("rideau")
 		else: musique("infiltration" if not S.masque else ("percee" if S.get("talk", false) else "assaut" if S.siege else ("percee" if S.tSiege < 1e8 or S.sonore else "infiltration")))
 		return

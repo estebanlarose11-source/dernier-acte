@@ -94,6 +94,7 @@ func _rue() -> void:
 	for f in vie.flics: C.append([f.a.position, _ligne_auto(f.a, 0)])
 	for a in jv.gangs.voitures(): C.append([a.position, _ligne_auto(a, 0)])
 	for a in jv.ciel.a_envoyer(): C.append([a.position, _ligne_auto(a, int(a != jv.ciel.bleu))])
+	for a in jv.traque.autos(): C.append([a.position, _ligne_auto(a, 0)])
 	for a in jv.secours.autos(): C.append([a.position, _ligne_auto(a, 0)])
 	for a in jv.laissees + [jv.mienne]: if is_instance_valid(a) and a and a != jv.auto: C.append([a.position, _ligne_auto(a, 1)])
 	for q in vie.gens + vie.agents + vie.tombes + jv.clients + jv.gare.avec:   # avec : l'artiste qui me suit depuis l'aéroport

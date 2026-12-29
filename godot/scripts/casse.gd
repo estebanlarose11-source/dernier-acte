@@ -61,7 +61,7 @@ func _nouveau(o: Dictionary) -> void:
 	S.crew = []; S.ot = []; S.drills = []; S.pieces = 0; vite = rapide(); S.brou = 0.0; S.charges = []; S.secours = int(niv("trousse"))
 	var dep: Array = P[{"client": "entree", "derriere": "arriere", "force": "entree"}[o.arr]]; S.pl.x = float(dep[0]); S.pl.y = 0.0; S.pl.z = float(dep[2]) + (0.0 if o.arr == "derriere" else 2.4); S.pl.yaw = float(dep[3]); S.pl.arm = niv("gilet")
 	S.merge({"but": [], "ver": 0, "vit": [], "surs": [], "lots": [], "cams": [], "caisse": 0, "code": -1, "chP": 0, "chC": 0.0, "chO": {}, "camT": 0.0, "camN": 0, "camR": 0.0, "vuT": 0.0, "hacks": [], "sonore": false, "video": false, "blesses_civ": 0, "demande": false, "cri": false, "patrouille": 0, "nV": 0, "porteT": 0.0, "sorT": 0.0, "bruitT": -99.0, "verre": false, "cles": {},
-		"retenu": 0.0, "talk": false, "tens": 0, "parole": 0, "route": 0, "routeT": 0.0, "gage": 0.0, "gageN": 0, "lib": 0, "malT": 1e9, "nAp": 0, "negT": 0.0, "sonne": 1e9, "sonneOn": 0.0}, true); tens = 0.0; _attente = []
+		"retenu": 0.0, "talk": false, "tens": 0, "parole": 0, "route": 0, "imp": [], "routeT": 0.0, "gage": 0.0, "gageN": 0, "lib": 0, "malT": 1e9, "nAp": 0, "negT": 0.0, "sonne": 1e9, "sonneOn": 0.0}, true); tens = 0.0; _attente = []
 	for b in Carte.d.butin: S.but.append({"k": b.k, "x": float(b.x), "y": float(b.y), "z": float(b.z), "r": float(b.r), "i": int(b.get("i", 0)), "vit": int(b.get("vit", -1)), "v": 0.0, "s": -1, "p": false})
 	for i in Carte.d.vitrines.size(): S.vit.append(0)
 	for i in Carte.d.lots.size(): S.lots.append(0)
@@ -83,6 +83,7 @@ func _nouveau(o: Dictionary) -> void:
 		var g: Dictionary = Campagne.GENS[id]; var a: Array = P.arriere
 		S.crew.append({"id": id, "n": g.n, "mod": "f" if "Female" in g.mod else "h", "arme": g.arme, "job": m, "q": Campagne.qualite(id), "x": float(a[0]) + 0.9 - k * 1.8, "y": 0.0, "z": float(a[2]) - 0.3, "yaw": 0.0, "hp": 100.0, "moral": 70.0, "fat": 0.0, "st": "ok", "nd": 0, "an": "idle", "w": 0.0, "cart": null, "tir": 0.0, "mv": 0.0, "port": 0, "hit": 0.0, "sw": 0.0, "but": null, "pt": 0, "wt": 0.0, "bleed": 0.0, "eng": 0, "bb": "", "cof": -1}); k += 1
 	if o.arr == "force": S.arrive = 0.4
+	Imprevus.disposer(self); Imprevus.tirer(self)
 
 ## les coffres qui n’apparaissent qu’à plusieurs (data/coop.json) : le premier s’ouvre avec deux clés tournées en même temps, le second se perce
 const PLUS := [{1: [0.8, 1.2, [["montre", 1]]], 2: [0.8, 1.2, [["montre", 1], ["bague", 2]]], 3: [0.8, 1.2, [["montre_or", 1], ["diamants", 1]]], 4: [0.8, 1.2, [["lingot", 1], ["diamants", 4]]]},
@@ -195,9 +196,9 @@ func pas(dt: float) -> void:
 	if not S.masque: _discret(dt)
 	else: _cameras(dt)
 	if S.porteT > 0: S.porteT -= dt; if S.porteT <= 0 and S.portes.get("arriere", false): ouvrir_porte("arriere"); E("porte_l", "arriere"); info("Ton équipe est entrée par la ruelle", "ok")
-	for q in S.hacks: q.t -= dt; if q.t <= 0: _pirate(q.k)
+	if S.courant >= 1: for q in S.hacks: q.t -= dt; if q.t <= 0: _pirate(q.k)
 	S.hacks = S.hacks.filter(func(q): return q.t > 0)
-	_perce(dt)
+	Imprevus.pas(self, dt); _perce(dt)
 	if S.t > S.tSiege and not S.siege: siege()
 	if S.talk: Pourparlers.pas(self, dt)
 	if _attente.size() and S.t > _attente[0][0]: var a: Array = _attente.pop_front(); dit(a[1], a[2], a[3])
@@ -297,7 +298,7 @@ func _membre(c: Dictionary, dt: float) -> void:
 	if c.st == "down":
 		c.an = "lie"; c.bleed -= dt; if c.bleed <= 0: c.st = "capture"; info(c.n + " a été arrêté.", "bad"); E("perdu", c)
 		return
-	if c.st != "ok": return
+	if c.st != "ok" or Imprevus.fige(c, dt): return
 	c.hp = minf(100, c.hp + dt * 1.5)
 	if not S.masque or S.portes.get("arriere", false): c.an = "idle"; return
 	var bas = a_terre(c)
@@ -477,6 +478,7 @@ func actions() -> Array:
 	if S.masque: for i in S.lots.size():
 		if S.lots[i]: continue
 		var l: Dictionary = Carte.d.lots[i]; var pp: float = Campagne.OBJ[lotk()].p; _a("lot:%d" % i if pp <= rl else "plein", [l.x, 0, l.z], "Rafler le rayon   %s" % Campagne.eur(Campagne.cote(lotk()) * 2) if pp <= rl else "Le sac est plein : va le charger à la sortie", 0.8 / vite, 1.35)
+	Imprevus.actions(self)
 	for q in S.crew: if q.st == "down": _a("rea:" + q.id, [q.x, 0, q.z], "Relever " + q.n, 3.0, 2.2)
 	_relevables()
 	var so := sortie(); var pl_ := nplaces()
@@ -528,6 +530,7 @@ func faire(id: String) -> void:
 		"rel": var am := joueur(b); if am and am.down > 0 and not am.pris: relever(am)
 		"cle": _cle(b.to_int(), b.right(1))
 		"partir": _filer()
+		"repondre", "calmer": Imprevus.faire(self, a, b)
 const CLE_T := 3.0   # les deux clés à moins de 3 secondes d’écart, par deux personnes
 func _cle(i: int, c: String) -> void:
 	var q: Dictionary = S.cles.get(i, {}); q[c] = [S.t, pl.id]; S.cles[i] = q; var o = q.get("b" if c == "a" else "a"); E("repare", {"x": pl.x, "y": 1.0, "z": pl.z})
@@ -554,7 +557,13 @@ func _filer() -> void:
 		cash += p.sacC; for k in p.sacO: ob[k] = int(ob.get(k, 0)) + p.sacO[k]
 	if cash <= 0 and ob.is_empty(): finir("rate", "Tu es reparti les mains vides."); return
 	var notes := []
-	if S.siege:   # la fuite : le conducteur et la voiture comptent
+	if S.siege and opt.get("fuite", false) and S.route != 1:   # la fuite se joue dans la ville (traque.gd)
+		var bo2: bool = S.pls.filter(func(p): return Pourparlers.bouclier(self, p)).size() > 0; S.bouclier = bo2; if bo2: notes.append("L’otage est descendu deux rues plus loin, sans une égratignure.")
+		if S.route == 2: notes.append("La ruelle libre était un piège.")
+		if S.lib: notes.append("%d otage%s relâché%s pendant les pourparlers." % [S.lib, "s" if S.lib > 1 else "", "s" if S.lib > 1 else ""])
+		var ne: int = [2, 2, 2, 3, 3, 4][clampi(int(Campagne.LIEUX[S.lieu].et), 0, 5)] + int(S.route == 2) + int(S.blesses_civ > 0) - int(bo2) - int(S.lib > 1)
+		S.fuite = {"n": clampi(ne, 1, 5), "sor": opt.sor, "m": ["logan", "e46", "mustang"][int(N.garage)], "aide": Campagne.qualite(opt.equipe.conducteur) - 1.0 if opt.sor == "chauffeur" and opt.equipe.conducteur else 0.0}
+	elif S.siege:   # sans la ville : le conducteur et la voiture comptent : le conducteur et la voiture comptent
 		var r: float = {"pied": 0.22, "voiture": 0.34 - 0.13 * N.garage, "chauffeur": 0.26 / Campagne.qualite(opt.equipe.conducteur) - 0.08 * N.garage if opt.equipe.conducteur else 0.3}[opt.sor]
 		if S.pol.any(func(q): return q.st == "va" and ecart(q, pl) < 12): r += 0.12
 		var bo: bool = S.pls.filter(func(p): return Pourparlers.bouclier(self, p)).size() > 0
@@ -579,7 +588,7 @@ func resultat() -> Dictionary:
 	var okk: bool = S.fin.f == "reussi"; var b: Dictionary = S.get("butin_final", {"cash": 0.0, "objets": {}}); var v: float = b.cash + _cote(b.objets); var tous: bool = S.surs.all(func(q): return q.s == 2 or q.t == "annexe"); var propre: bool = S.stat.tirs == 0 and S.blesses_civ == 0
 	var e := 0; if okk: e = int(v >= Campagne.LIEUX[S.lieu].seuils) + int(propre) + int(tous)
 	return {"lieu": S.lieu, "ok": okk, "arrete": S.fin.f == "arrete", "why": S.fin.why, "cash": b.cash, "objets": b.objets, "etoiles": e, "defis": [[v >= Campagne.LIEUX[S.lieu].seuils, "Sortir avec plus de " + Campagne.eur(Campagne.LIEUX[S.lieu].seuils)], [propre, "Sans un coup de feu, sans un blessé"], [tous, "Tous les coffres ouverts (hors annexe)"]],
-		"pris": S.crew.filter(func(c): return c.st in ["down", "capture"]).map(func(c): return c.id), "bruit": S.stat.tirs > 0 or S.blesses_civ > 0 or S.get("bouclier", false), "propre": okk and propre and S.video and not S.siege, "notes": S.get("notes", []) + (["L’enregistreur est avec toi : aucune image de vous."] if okk and S.video else []), "t": S.t}
+		"pris": S.crew.filter(func(c): return c.st in ["down", "capture"]).map(func(c): return c.id), "bruit": S.stat.tirs > 0 or S.blesses_civ > 0 or S.get("bouclier", false), "propre": okk and propre and S.video and not S.siege, "notes": S.get("notes", []) + (["L’enregistreur est avec toi : aucune image de vous."] if okk and S.video else []), "t": S.t}.merged({"fuite": S.fuite} if S.has("fuite") and okk else {})
 
 func objectifs() -> Array:
 	var r := []; var a := func(t: String, o, sec := false): r.append({"t": t, "ok": bool(o), "sec": sec})
@@ -593,7 +602,7 @@ func objectifs() -> Array:
 		var n := Pourparlers.tenus(self).size(); a.call("Tenir les otages : %d   (sans eux, la police entre)" % n, false)
 		if S.gage > 0: a.call("Promesse : encore %d otage%s à relâcher, %d s" % [S.gageN - S.lib, "s" if S.gageN - S.lib > 1 else "", maxi(0, ceili(S.gage - S.t))], false)
 	var no: int = S.surs.filter(func(q): return q.s == 2).size(); var nt: int = S.surs.filter(func(q): return q.t != "annexe" or N.decodeur >= 3).size(); a.call("Coffres ouverts : %d / %d" % [no, nt], no >= nt)
-	a.call("Prendre l’enregistreur des caméras", S.video, true)
+	a.call("Prendre l’enregistreur des caméras", S.video, true); var im: Array = Imprevus.objectif(self); if im: r.push_front({"t": im[0], "ok": im[1], "sec": false})
 	a.call({"pied": "Filer par la ruelle, derrière", "voiture": "Charger la voiture, derrière, et partir", "chauffeur": "Rejoindre %s, derrière" % (Campagne.GENS[opt.equipe.conducteur].n if opt.equipe.conducteur else "la voiture")}[opt.sor], false); return r
 func reperes() -> Array:   # [point, nom, "or" | "rouge" | "clair", hauteur]
 	var r := []
@@ -601,6 +610,7 @@ func reperes() -> Array:   # [point, nom, "or" | "rouge" | "clair", hauteur]
 		if S.portes.get("arriere", false) and opt.arr == "derriere": r.append([P.porte, "Porte", "or", 1.4])
 		return r
 	for o in S.ot: if o.st in ["bouton", "fuite", "arme"]: r.append([[o.x, 0, o.z], {"bouton": "Il va donner l’alerte !", "fuite": "Il s’enfuit", "arme": "Armé"}[o.st], "rouge", 2.0])
+	r.append_array(Imprevus.reperes(self))
 	for i in S.surs.size(): var q: Dictionary = S.surs[i]; if q.s < 2 and (q.t != "annexe" or N.decodeur >= 3): r.append([[q.x, q.y, q.z], T1C[q.t] + (" %d %%" % int(q.p * 100) if q.s == 1 else (" : code connu" if S.code == i else "")), "clair", DIM[q.k][1] + 0.25])
 	for i in S.surs.size(): if S.surs[i].t == "jumele" and S.surs[i].s < 2 and joueurs().size() > 1: r.append([Carte.d.surs[i].cle, "Deuxième clé", "clair", 1.5])
 	for d in S.drills: if d.st == "panne": r.append([[d.x, 0, d.z], "Bloquée", "rouge", 1.4])

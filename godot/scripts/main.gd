@@ -64,6 +64,7 @@ func aller(lieu: String, mode: String, x: Dictionary) -> void:
 		x = y; _dit("ville"); await _image()
 	if mode in ["casse", "banque"] and Reseau.role != "invite": (x if mode == "casse" else x.get("opt", {})).nj = Reseau.nb()
 	if lieu == "ville":
+		Reseau.partir("planque", "planque", {})   # qui arrive maintenant passe par le QG
 		if boite: boite.queue_free(); boite = null; for i in 2: await get_tree().process_frame
 		await Avance.lire(func(a): l3.text = "La ville se réveille…  %d %%" % int(a * 100), _image); boite = Node3D.new(); add_child(boite); decor = null; var v = JeuVille.new(x); v.voyage.connect(aller); boite.add_child(v); await _image(); await Avance.montrer(v, get_viewport().get_camera_3d(), _image); for i in 3: await _image()
 		f.mouse_filter = Control.MOUSE_FILTER_IGNORE; var w := create_tween(); w.tween_property(f, "modulate:a", 0.0, 0.9); occupe = false; return

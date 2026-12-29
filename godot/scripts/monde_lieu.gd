@@ -135,6 +135,10 @@ func _butin(dt: float) -> void:
 	for k in gates: gates[k].rotation.y = move_toward(gates[k].rotation.y, 0.0 if S.portes[k] else (1.6 if k == "arriere" else -1.6), dt * 2.4)
 	for i in ledc.size(): ledc[i].visible = S.cams[i] == 1 and (S.camT <= 0 or fmod(temps, 0.7) < 0.35); (ledc[i].mesh as SphereMesh).material.emission = Color(1, 0.1, 0.05) if S.camT <= 0 else Color(0.15, 0.6, 1)
 func _rue(dt: float, _c: Vector3) -> void:
+	var ro := {}; for e in S.get("imp", []): if e.k == "ronde" and e.st == 1: ro = e
+	if not S.siege and pol:   # la patrouille passe au pas devant la vitrine
+		var w0: Node3D = pol[0][0]; w0.visible = not ro.is_empty()
+		if ro: var u: float = clampf(1.0 - (ro.f - S.t) / 18.0, 0, 1) * 2.0 - 1.0; w0.position = pol[0][1] + Vector3(26.0 * (u * 0.45 + 0.55 * u * u * u), 0, 0.6); w0.rotation.y = PI / 2; return
 	for i in pol.size():
 		var q: Array = pol[i]; var w: Node3D = q[0]; if S.siege and not w.visible: w.visible = true; w.position = q[1] + Vector3(q[3], 0, 0); w.rotation.y = q[2]
 		if w.visible: w.position = w.position.lerp(q[1], 1 - exp(-dt * 1.7))

@@ -94,6 +94,7 @@ func partir() -> void:
 	if Reseau.role == "invite": hud._evt("info", {"txt": "C’est l’hôte de la partie qui choisit le coup et donne le départ", "cl": "aide"}); return
 	if Campagne.manque() != "": hud._evt("info", {"txt": Campagne.manque(), "cl": "bad"}); sons.jouer("non"); return
 	Campagne.partir(); var o := Campagne.options(); if o.badge: Empire.V().badges -= 1
+	o.fuite = not robot and not Campagne.essai
 	if o.lieu == "banque": o.court = Reglages.v.court; o.camp = true; oublier(); voyage.emit("banque", "banque", {"opt": o})
 	else: voyage.emit(o.lieu, "casse", o)
 ## à plusieurs : l’hôte partage le butin, chacun rentre avec sa part
@@ -113,7 +114,9 @@ func _regarde(dt: float) -> void:   # arrêté : on regarde la suite par-dessus 
 	var p: Dictionary = L[0]; suivi = lerp_angle(suivi, p.yaw, minf(1, dt * 4)); var f := Vector3(sin(suivi), 0, cos(suivi)); var o := Vector3(p.x, p.y + 1.65, p.z); var c := o - f * 2.4 + Vector3(-f.z, 0, f.x) * 0.5 + Vector3.UP * 0.25; var m: Dictionary = s.mur(o, (c - o).normalized(), o.distance_to(c), 3); if not m.is_empty(): c = o.lerp(m.position, 0.85)
 	if not camT.current: camT.make_current(); camT.fov = 70; camT.global_position = c
 	camT.look_at_from_position(camT.global_position.lerp(c, minf(1, dt * 9)), o + f * 3.0)
-func rentrer(res: Dictionary) -> void: var b := Campagne.encaisser(res); b.defis = res.get("defis", []); b.t = res.get("t", 0.0); voyage.emit("planque", "planque", {"ou": "voiture", "bilan": b})
+func rentrer(res: Dictionary) -> void:
+	if res.has("fuite") and res.ok: voyage.emit("ville", "ville", {"ou": res.lieu, "fuite": res}); return   # la police est là : la fuite se joue
+	var b := Campagne.encaisser(res); b.defis = res.get("defis", []); b.t = res.get("t", 0.0); voyage.emit("planque", "planque", {"ou": "voiture", "bilan": b})
 
 # ───── les postes de la planque : la caméra se pose devant, le menu s'ouvre à droite
 const VUES := {"affaires": [0.00, 2.00, -0.90, 0.00, 0.00], "blanchir": [0.00, 2.00, -0.90, 0.00, 0.00], "rue": [0.00, 2.00, -0.90, 0.00, 0.00], "atelier": [-12.20, 1.70, 1.90, 115.00, -6.00], "rdv": [-5.90, 1.60, 10.20, -90.00, -3.00], "reserve": [-17.20, 1.60, -0.50, 90.00, -4.00], "briefing": [0.00, 2.00, -0.90, 0.00, 0.00], "debrief": [0.00, 2.00, -0.90, 0.00, 0.00], "canape": [-5.20, 1.55, 8.90, 78.00, -14.00], "plan": [1.40, 1.78, -1.70, -90.00, 0.00], "equipe": [4.05, 1.78, -2.95, 0.00, 0.00], "pixel": [-5.75, 1.62, -3.85, 90.00, -6.00], "telephone": [-1.05, 1.42, 3.75, 180.00, -12.00], "argent": [0.75, 1.45, 9.35, 180.00, -5.00], "bijoux": [2.70, 1.45, 9.35, 180.00, -5.00], "etabli": [9.90, 1.62, -0.55, -90.00, -9.00], "armes": [12.00, 1.72, -2.75, 0.00, 0.00], "voiture": [10.90, 1.45, 4.60, 8.00, -7.00], "penderie": [-5.00, 1.62, 3.35, 180.00, -6.00], "bilan": [4.60, 1.80, 2.60, 62.00, -5.00]}

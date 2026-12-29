@@ -2,8 +2,8 @@ extends Node
 ## Robot des petits lieux : joue des casses entiers en accéléré.
 ## godot --headless --path . -- --braqueur=epicerie --n=20 [--niv=0..5] [--equipe] [--diff=dur] [--style=prudent|bete] [--arr=client] [--man=discret] [--sor=voiture] [--journal]
 const DT := 1.0 / 12
-var s: Casse; var S: Dictionary; var p: Dictionary; var way := PackedVector2Array(); var wi := 0; var cle := ""; var hold := 0.0; var cur := ""; var bad := 0; var journal := false; var rate := {}; var vise := ""; var visT := 0.0
-var A := {"n": "10", "niv": "0", "diff": "normal", "style": "prudent", "arr": "", "man": "", "sor": "", "braqueur": "epicerie", "equipe": "", "graine": "0"}
+var s: Casse; var S: Dictionary; var p: Dictionary; var way := PackedVector2Array(); var wi := 0; var cle := ""; var hold := 0.0; var cur := ""; var bad := 0; var journal := false; var rate := {}; var pause := 0.0; var vise := ""; var visT := 0.0
+var A := {"n": "10", "niv": "0", "diff": "normal", "style": "prudent", "arr": "", "man": "", "sor": "", "braqueur": "epicerie", "equipe": "", "graine": "0", "force": ""}
 func _ready() -> void:
 	Campagne.essai = true
 	for a in OS.get_cmdline_user_args(): var k := a.trim_prefix("--").get_slice("=", 0); if A.has(k): A[k] = a.get_slice("=", 1) if "=" in a else "oui"
@@ -12,7 +12,8 @@ func _ready() -> void:
 	Campagne.C = Campagne.neuve(); Campagne.C.cible = A.braqueur; var v := []; var ok := 0; var t := 0.0; var nv := int(A.niv); Campagne.C.xp = 9999.0; for k in Campagne.C.niv: Campagne.C.niv[k] = mini(nv, Campagne.AM[k].lv.size() - 1)
 	if A.equipe: Campagne.C.equipe = [{"perceur": "ferraille", "conducteur": "bitume", "tireur": "meche"}, {"perceur": "enclume", "conducteur": "machiniste", "tireur": "rempart"}, {"perceur": "marteau", "conducteur": "mistral", "tireur": "balcon"}][clampi(int(A.equipe) - 1, 0, 2)]
 	for i in int(A.n):
-		var ty: Array = ["client", "derriere", "force"]; var o := Campagne.options(); o.diff = A.diff; o.graine = 31 * i + 5; o.arr = A.arr if A.arr else ty[i % 3]; o.man = A.man if A.man else ["menace", "discret", "eclair"][(i / 3) % 3]; o.sor = A.sor if A.sor else ("chauffeur" if A.equipe else ["voiture", "pied"][i % 2])
+		var ty: Array = ["client", "derriere", "force"]; var o := Campagne.options(); o.diff = A.diff; o.imp = true; if A.force: o.force = A.force
+		o.graine = 31 * i + 5; o.arr = A.arr if A.arr else ty[i % 3]; o.man = A.man if A.man else ["menace", "discret", "eclair"][(i / 3) % 3]; o.sor = A.sor if A.sor else ("chauffeur" if A.equipe else ["voiture", "pied"][i % 2])
 		var r := jouer(o); var val: float = r.cash + Casse._cote(r.objets); if r.ok: ok += 1; v.append(val); t += S.t
 		print("%-9s %-8s %-9s | %-7s %9s  t %5.1f s  police %s  étoiles %d  tirs %d  coffres %d  sacs %d  arrêtés %d  nav! %d | %s" % [o.arr, o.man, o.sor, S.fin.f, Campagne.eur(val), S.t, "sur place" if S.siege else ("alerte" if S.tSiege < 1e8 else "non"), r.etoiles, S.stat.tirs, S.surs.filter(func(q): return q.s == 2).size(), S.chP, r.pris.size(), bad, S.fin.why])
 	v.sort(); print("BILAN %s niv %d %s : %d/%d réussis, médiane %s, moyenne %s, durée %.0f s" % [A.braqueur, nv, A.diff, ok, int(A.n), Campagne.eur(v[v.size() / 2] if v else 0.0), Campagne.eur(v.reduce(func(a, b): return a + b, 0.0) / maxf(1, v.size())), t / maxi(1, ok)]); get_tree().quit()
@@ -68,6 +69,8 @@ func _quoi() -> Array:
 		if s.opt.arr == "derriere" and S.portes.get("arriere", false): return ["porte:arriere", P.arriere[0], P.arriere[2] + 0.75, P.porte[0], P.porte[2]]
 		if S.t < 3 and s.opt.arr == "client": return ["x", P.devant[0], P.devant[2]]
 		return ["mask"]
+	if S.t > pause: for a in s.actions(): if a.id == "repondre" or a.id.begins_with("calmer"): return [a.id]
+	for e in S.imp: if e.st == 1 and (e.k == "tel" or e.k == "panique") and not rate.has(e.k + "x"): var q: Array = P.caissier if e.k == "tel" else [S.crew[e.o].x, 0, S.crew[e.o].z]; return ["repondre" if e.k == "tel" else "calmer:%d" % e.o, q[0], q[2]]
 	var rl := s.reste(); var fini: bool = S.siege and S.t - S.fait.sg > 4 or S.t > 600; var so := s.sortie(); var peut: bool = S.chP < s.nplaces() and s.opt.sor != "pied"
 	for q in S.crew: if q.st == "down": return ["rea:" + q.id, q.x, q.z]
 	if (fini or rl < 0.5) and S.portes.get("arriere", false): return ["porte:arriere", P.porte[0], P.porte[2] + 0.85, P.porte[0], P.porte[2] - 1]

@@ -358,7 +358,7 @@ func partir() -> void:
 ## tout ce que le casse doit savoir de la planque
 func options() -> Dictionary:
 	var p: Dictionary = C.plan[genre()]
-	return {"lieu": C.cible, "arr": p.arr, "man": p.man, "sor": p.sor, "equipe": C.equipe.duplicate(), "niv": C.niv.duplicate(), "tal": C.talents.duplicate(), "vigi": vigi(C.cible), "fait": int(C.faits.get(C.cible, 0)), "diff": Reglages.v.diff, "court": false, "hack": Progression.acces("hacker"), "badge": Empire.V().badges > 0, "chaud": Empire.chaleur(Ville.quartier_de(C.cible)) / 100.0, "look": Tenues.tirer(C)}
+	return {"lieu": C.cible, "arr": p.arr, "man": p.man, "sor": p.sor, "equipe": C.equipe.duplicate(), "niv": C.niv.duplicate(), "tal": C.talents.duplicate(), "vigi": vigi(C.cible), "fait": int(C.faits.get(C.cible, 0)), "diff": Reglages.v.diff, "court": false, "hack": Progression.acces("hacker"), "badge": Empire.V().badges > 0, "chaud": Empire.chaleur(Ville.quartier_de(C.cible)) / 100.0, "look": Tenues.tirer(C), "imp": int(C.casses) > 0}
 
 # ───── retour de braquage
 ## res = {lieu, ok, cash, objets:{k:n}, etoiles, pris:[ids], bruit, video, reste}

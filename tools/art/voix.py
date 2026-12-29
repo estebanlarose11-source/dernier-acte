@@ -35,7 +35,7 @@ def textes():
     v=d[d.index('const VARGA'):]; v=v[:v.index(']')]; L|={('Commissaire Varga',x) for x in re.findall(r'"([^"]+)"',v)}
     v=d[d.index('const RIPOSTE'):]; v=v[:v.index(']')]; L|={('Commissaire Varga',x) for x in re.findall(r'"([^"]+)"',v)}
     v=open('godot/scripts/ouverture.gd').read(); v=v[v.index('const TEXTES'):]; v=v[:v.index('\n')]; L|={('recit',x) for x in re.findall(r'"([^"]+)"',v)}
-    for f in ('casse','repaire','jeu','bureau'):   # la planque et les petits lieux : toutes les phrases entre les parenthèses
+    for f in ('casse','repaire','jeu','bureau','imprevus'):   # la planque et les petits lieux : toutes les phrases entre les parenthèses
         t=open(f'godot/scripts/{f}.gd').read()
         for m in re.finditer(r'\b(?:dit|dire)\((L\.patron|"[^"]+"), ',t):
             i=m.end(); n=1; j=i; g=False

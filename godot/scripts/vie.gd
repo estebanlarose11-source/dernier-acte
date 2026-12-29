@@ -373,7 +373,7 @@ func _descendre(f: Dictionary) -> void:
 	var a: Auto = f.a; var p := a.position + Basis(Vector3.UP, a.cap) * Vector3(1.5 * (1 if f.agents == 1 else -1), 0, 0.4); n.position = p; n.armer(decor, "xd"); agents.append({"n": n, "yaw": a.cap, "f": f, "bloc": 0.0, "der": p, "sens": 1.0})
 func _courir(q: Dictionary, dt: float) -> void:
 	var n: Perso = q.n; var p := n.position; var e := dist(p)
-	if e > 75 or auto and auto.vit.length() > 6.0 and e > 9: q.f.agents = maxi(0, q.f.agents - 1); n.queue_free(); agents.erase(q); return
+	if e > 75 or auto and not q.f.has("fixe") and auto.vit.length() > 6.0 and e > 9: q.f.agents = maxi(0, q.f.agents - 1); n.queue_free(); agents.erase(q); return
 	q.choc = maxf(0.0, q.get("choc", 0.0) - dt * 3.2); q.corps = maxf(0.0, q.get("corps", 0.0) - dt); var pres_ := vus and not arme and not auto and e < 9.0 and bagarre
 	if not pres_ or bagarre.jv.piece: q.corps = 0.0
 	elif allure > 2.6 and e < 3.4 and etoiles >= 2 and bagarre.jv.j.terre <= 0: q.corps = maxf(q.corps, 2.5)   # tu cours sous son nez : un coup de matraque pour t'arrêter

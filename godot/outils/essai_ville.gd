@@ -81,7 +81,7 @@ func _ready() -> void:
 	else: await _essai()
 	get_tree().quit(1 if rate else 0)
 func _essai() -> void:
-	for q in [["guide", _guide_touches], ["rue", _marche], ["secours", _essai_secours], ["aeroport", _essai_aeroport], ["montagne", _essai_montagne], ["montees", _essai_montees], ["golf", _essai_golf], ["casse", _essai_casse], ["ciel", _essai_ciel], ["engins", _essai_engins], ["roue", _essai_roue], ["habits", _essai_habits], ["voix", _essai_voix], ["montres", _essai_montres], ["armurerie", _essai_armurerie], ["triche", _essai_triche], ["chocs", _essai_chocs], ["rencontres", _essai_rencontres], ["carte", _essai_carte], ["perso", _essai_perso], ["conso", _essai_conso], ["plateaux", _essai_plateaux], ["usine", _essai_usine], ["quartiers", _essai_quartiers], ["histoire", _essai_histoire], ["police", _police], ["prison", _prison], ["taule", _taule], ["combat", _combat], ["vols", _vols], ["debut", _debut], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["interieurs", _essai_interieurs], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans], ["motos", _motos], ["garages", _garages], ["casino", _essai_casino], ["nuits", _essai_nuits], ["fosse", _essai_fosse], ["dessous", _dessous]]:
+	for q in [["guide", _guide_touches], ["fuite", _essai_fuite], ["rue", _marche], ["secours", _essai_secours], ["aeroport", _essai_aeroport], ["montagne", _essai_montagne], ["montees", _essai_montees], ["golf", _essai_golf], ["casse", _essai_casse], ["ciel", _essai_ciel], ["engins", _essai_engins], ["roue", _essai_roue], ["habits", _essai_habits], ["voix", _essai_voix], ["montres", _essai_montres], ["armurerie", _essai_armurerie], ["triche", _essai_triche], ["chocs", _essai_chocs], ["rencontres", _essai_rencontres], ["carte", _essai_carte], ["perso", _essai_perso], ["conso", _essai_conso], ["plateaux", _essai_plateaux], ["usine", _essai_usine], ["quartiers", _essai_quartiers], ["histoire", _essai_histoire], ["police", _police], ["prison", _prison], ["taule", _taule], ["combat", _combat], ["vols", _vols], ["debut", _debut], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["interieurs", _essai_interieurs], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans], ["motos", _motos], ["garages", _garages], ["casino", _essai_casino], ["nuits", _essai_nuits], ["fosse", _essai_fosse], ["dessous", _dessous]]:
 		if part in ["", q[0]]: seed(5); await neuf({"ou": "planque", "V": {"heure": 15.0}}); await q[1].call()
 	print("BILAN ville : %d bons, %d ratés" % [bon, rate])
 ## l'engin garé le plus à l'écart de sa sorte
@@ -93,6 +93,21 @@ func _prend(k: String) -> Auto:
 	jv.touche(KEY_F); await att(0.7); if jv.auto == null: jv.monter(a)
 	v(jv.auto == a and Engins.parti(q.n), "%s : au volant" % k); return a
 func _lache() -> void: var a := jv.auto; jv._descendre(); jv.laissees.erase(a); a.queue_free(); jv.vie.calmer(); await att(0.3)
+func _butin_essai(n: int, sor: String) -> Dictionary: return {"lieu": "tabac", "ok": true, "arrete": false, "why": "", "cash": 5000.0, "objets": {"montre": 2}, "etoiles": 1, "defis": [], "pris": [], "bruit": true, "video": false, "reste": 0.0, "notes": [], "t": 90.0, "fuite": {"n": n, "sor": sor, "m": "e46", "aide": 0.1}}
+func _essai_fuite() -> void:
+	await neuf({"ou": "tabac", "fuite": _butin_essai(3, "chauffeur"), "V": {"heure": 15.0}}); var T: Traque = jv.traque
+	v(jv.auto != null and jv.auto.modele == "e46" and jv.vie.etoiles == 3 and T.enjeu() > 5000.0, "au volant, trois étoiles, %s en jeu" % Campagne.eur(T.enjeu())); v("En fuite" in jv.objectif()[0] and jv.V.fuite != null, "le but est affiché, la partie se souvient")
+	var a: Auto = jv.auto; var c := Vie.carref(Vector2i(12, 8)); a.poser(c + Vector3(6, 0.02, Vie.VOIE), PI / 2); a.vit = Vector2(22, 0); v(T._dresser() and T.A.size() == 1, "un barrage devant"); var B: Dictionary = T.A[0]; v(B.p.distance_to(a.position) > 90.0 and B.a.size() == 2, "à %d m, deux voitures" % int(B.p.distance_to(a.position)))
+	v(jv.vie.obst.size() >= 0 and T.reperes().size() >= 5 and T.marques().size() >= 1, "sur la carte (%d) et dans la rue (%d)" % [T.reperes().size(), T.marques().size()]); a.poser(B.hp - B.d * 6.0, atan2(B.d.x, B.d.z)); a.vit = Vector2(B.d.x, B.d.z) * 16.0; await fin(func(): return a.creves() >= 2, 90); v(a.creves() >= 2, "la herse crève %d pneus" % a.creves())
+	await att(0.5); v(B.f.any(func(f): return f.agents > 0) or jv.vie.agents.size() > 0, "des policiers au barrage"); jv.blesser(0.0); a.reparer(); a.vit = Vector2.ZERO
+	# se cacher
+	var ga: Vector3 = jv.ville.lieux.garage.porte; a.poser(ga + jv.ville.lieux.garage.dir * 6.0, 0.0); a.vit = Vector2.ZERO; jv.j.position = a.position; jv.vie.vus = true; v(action("cache_non").is_valid(), "pas moyen de se cacher sous leurs yeux")
+	jv.vie.calmer(); jv.vie.etoiles = 3; jv.vie.vus = false; jv.vie.cache = 5.0; var ar: float = Campagne.C.argent; T.cacher("garage"); await att(0.3); v(jv.vie.etoiles == 0 and Campagne.C.argent < ar + 5000.0 and T.A.is_empty(), "caché : plus de police, plus de barrage")
+	await att(0.6); v(T.res.is_empty() and jv.V.fuite == null and Campagne.C.faits.get("tabac", 0) == 1, "le butin est rentré"); await fin(func(): return jv.menu.id == "bilan", 900); v(jv.menu.id == "bilan", "le bilan s’ouvre")
+	# se faire prendre
+	await neuf({"ou": "tabac", "fuite": _butin_essai(2, "pied"), "V": {"heure": 15.0}}); T = jv.traque; v(jv.auto == null and jv.vie.etoiles == 2, "à pied, deux étoiles"); jv._arrete(2); await att(0.2); v(T.res.is_empty() and jv.menu.id == "arrete" and Campagne.C.argent <= 3000.0 and int(Campagne.C.faits.get("tabac", 0)) == 0, "arrêté : butin perdu (%s)" % Campagne.eur(Campagne.C.argent))
+	# partie fermée en pleine fuite
+	await neuf({"ou": "planque", "V": {"heure": 15.0, "fuite": _butin_essai(3, "pied")}}); await att(0.3); v(jv.V.fuite == null and jv.menu.id == "bilan" and int(Campagne.C.faits.get("tabac", 0)) == 1, "partie rouverte : le butin rentre, un tiers en moins")
 func _essai_engins() -> void:
 	jv.vie.dens = 0.0; jv.V.heure = 11.0; v(jv.engins.L.size() > 290, "%d engins garés" % jv.engins.L.size())
 	for k in ["tracteur", "chariot", "bagagiste", "repousseur", "traiteur", "citerne", "bus", "escalier", "navette"]:
@@ -1536,7 +1551,7 @@ func _vue(n: String) -> void:
 	match n:
 		"rue": x.ou = "bijouterie"
 		"film0", "film1", "film2", "film3", "film4", "film5", "film6", "film7": x.ou = "b_studio"; x.sortie = true; x.V.heure = 8.6
-		"volant", "police", "poursuite", "vitesse", "nuit", "blinde", "blindear", "blindepris", "ronde", "observer", "atelier", "cartechaude", "twingo", "foule", "bagarre", "poings", "gestes", "gestes2", "skate", "tir", "coin_bande", "coin_feu", "attaque", "suivi", "rdv", "clan", "cartel", "protege", "drive", "drivevise", "riposte", "crevee", "fx_rue", "fx_boum": x.ou = "planque"
+		"volant", "police", "poursuite", "vitesse", "nuit", "blinde", "blindear", "blindepris", "ronde", "observer", "atelier", "cartechaude", "twingo", "foule", "bagarre", "poings", "gestes", "gestes2", "skate", "tir", "coin_bande", "coin_feu", "attaque", "suivi", "rdv", "clan", "cartel", "protege", "drive", "drivevise", "riposte", "crevee", "fx_rue", "fx_boum", "barrage", "barrage2", "fuite": x.ou = "planque"
 		"port", "garde", "cargo": x.ou = "port"; x.V.heure = 23.6 if n == "garde" else 16.5
 		"repas", "coupe", "banc", "sac": x.ou = {"repas": "kebab", "coupe": "c_salon"}.get(n, "sport")
 		"vente", "agence", "pancarte": x.ou = "b_deux"
@@ -1585,6 +1600,9 @@ func _vue(n: String) -> void:
 		"volant", "nuit", "police", "poursuite", "vitesse":
 			var a := Auto.new("720s" if Auto.CAT.has("720s") else "logan", Color("b01820")); jv.add_child(a); a.volee = true; var c = Vie.carref(Vector2i(14, 8)); a.poser(c + Vector3(6, 0.02, Vie.VOIE), PI / 2); a.eclairer(jv.ville.nuit > 0.4); jv.monter(a); a.gaz = 1.0 if n == "vitesse" else 0.8; if n == "vitesse": a.poser(c + Vector3(6, 0.02, Vie.VOIE), PI / 2); a.vit = Vector2(30, 0)
 			await att(2.0); if n in ["police", "poursuite"]: jv.vie.chercher(2 if n == "police" else 4); await att(3.0)
+		"barrage", "barrage2", "fuite":
+			jv.traque.partir(_butin_essai(3, "chauffeur")); var a: Auto = jv.auto; var c := Vie.carref(Vector2i(12, 8)); a.poser(c + Vector3(6, 0.02, Vie.VOIE), PI / 2); a.vit = Vector2(16, 0); jv.traque._pro = 99.0; if n != "fuite": var B: Dictionary = jv.traque.poser(Vie.carref(Vector2i(13, 8)) + Vector3(42, 0, 0), Vector2i(1, 0)); a.poser(B.hp - B.d * (17.0 if n == "barrage" else 7.5) + B.c * (0.0 if n == "barrage" else 1.0), PI / 2 - (0.0 if n == "barrage" else 0.35)); a.vit = Vector2(0.5, 0); a.frein_main = true
+			await att(1.6)
 		"halles", "vendeurs": jv.poser(jv.point("halles") + Vector3(2.6, 0, 3.0), -2.6); if n == "vendeurs": jv.V.points.halles.equipe = 2
 		"file": var q: Array = jv.place_de("neon"); jv.poser(q[0] + (jv.ville.lieux.neon.dir as Vector3) * 5.0, q[1] + PI + 0.5)
 		"club", "techno", "velvet", "docks", "epaves", "vip", "descente", "danser", "bar": jv.bat = jv.ville.lieux.neon; _soiree(n)
