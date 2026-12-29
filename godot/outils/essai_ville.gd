@@ -481,6 +481,7 @@ func _pilote(k: String, m: String, lim := 420.0) -> Array:
 		for q in range(2, 16, 2):
 			if i + q + 3 >= P.size(): break
 			var d1 := P[i + q] - P[i + q - 2]; var d2 := P[i + q + 3] - P[i + q + 1]; var w := absf(Vector2(d1.x, d1.z).angle_to(Vector2(d2.x, d2.z))) / 16.5; var v1 := sqrt(9.0 / maxf(w, 0.002)); cible = minf(cible, sqrt(v1 * v1 + 2.0 * 7.0 * q * 5.5))
+		if absf(a.volant) > 0.6 and Vector2(P[i].x - p.x, P[i].z - p.z).length() > 2.0: cible = minf(cible, s - 2.0)      # il élargit : il lève le pied
 		a.gaz = 1.0 if s < cible else 0.0; a.frein = 1.0 if s > cible + 1.5 else 0.0
 	a.gaz = 0.0; a.frein = 0.0; var t := M.t; return [t, Montee.longueur(k) / maxf(t, 0.1) * 3.6, ec, haut]
 func _essai_montagne() -> void:

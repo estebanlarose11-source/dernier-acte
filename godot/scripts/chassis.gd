@@ -33,19 +33,21 @@ static func _pneu(s: float) -> float: return sin(1.45 * atan(9.0 * s))      # mo
 ## avance d'une image dans le plan : rend [vitesse vers l'avant, vitesse de travers, lacet, ce que glissent les pneus]
 func rouler(vf: float, vl: float, acc: float, braq: float, adh: float, propulsion: float, main: bool, dt: float) -> Array:
 	if en_l_air(): return [vf, vl - lac * vf * 0.0, lac, 0.0]
-	var L: float = a.t().z * 0.6; var b := L / 2; var n := clampi(ceili(dt / PAS), 1, 6); var d := dt / n; var mu := 15.5 * adh; var gl := 0.0
-	var tr := clampf(acc * HAUTEUR / (L * G), -0.28, 0.22); var pa := 0.5 - tr; var pr := 0.5 + tr      # freiner charge l'avant, accélérer charge l'arrière
-	var tir := clampf(maxf(0.0, acc) / maxf(4.0, mu) * propulsion, 0.0, 0.85); var kr := sqrt(1.0 - tir * tir) * (0.34 if main else 1.0)
+	var L: float = a.t().z * 0.6; var b := L / 2; var n := clampi(ceili(dt / PAS), 1, 6); var d := dt / n; var mu := 16.5 * adh; var gl := 0.0
+	var tr := clampf(acc * HAUTEUR / (L * G), -0.28, 0.13); var pa := 0.5 - tr; var pr := 0.5 + tr      # freiner charge l'avant, accélérer charge l'arrière
+	var tir := clampf(maxf(0.0, acc) / maxf(4.0, mu) * propulsion, 0.0, 0.85); var kr := sqrt(1.0 - tir * tir) * (0.46 if main else 1.0)
 	for i in n:
 		var v := absf(vf); var s := signf(vf) if v > 0.3 else 1.0; var k := smoothstep(2.0, 6.0, v)
 		var wk := vf / L * tan(braq)                                 # au pas : elle suit ses roues
 		var be := atan2(vl + lac * b, maxf(v, 2.0)); var sa := be - lerpf(braq * s, clampf(braq * s, be - 0.23, be + 0.23), k);   # les roues avant ne braquent pas plus que ce que la route tient
 		var sr := atan2(vl - lac * b, maxf(v, 2.0))
-		var Fa := -_pneu(sa) * mu * pa * 0.96; var Fr := -_pneu(sr) * mu * pr * kr * 1.10; gl = maxf(gl, maxf(absf(sr), absf(sa) * 0.7))
-		var w2 := lac + (2.0 * (Fa * cos(braq) - Fr) / L * 1.15 - lac * 0.9) * d; lac = lerpf(lerpf(lac, wk, 1.0 - exp(-d * 14.0)), w2, k)
+		var Fa := -_pneu(sa) * mu * pa * 1.04; var Fr := -_pneu(sr) * mu * pr * kr * 1.10; gl = maxf(gl, maxf(absf(sr), absf(sa) * 0.7))
+		var w2 := lac + (2.0 * (Fa * cos(braq) - Fr) / L * 1.15 - lac * 0.9) * d; if not main and absf(sr) > 0.16: w2 -= (lac - clampf(lac, -mu / maxf(v, 6.0), mu / maxf(v, 6.0)) + signf(-sr) * (absf(sr) - 0.16) * 2.2) * minf(1.0, d * 9.0)      # l'aide à la conduite rattrape l'arrière, sauf au frein à main
+		lac = lerpf(lerpf(lac, wk, 1.0 - exp(-d * 14.0)), w2, k)
+		vf += lac * vl * d * k      # la caisse tourne, sa vitesse non
 		vl = lerpf(vl * exp(-d * 9.0 * (0.3 if main else 1.0)), vl + (Fa + Fr) * d, k) - lac * vf * d * k; ay = Fa + Fr
 		if v > 9.0: vf -= s * absf(sin(clampf(sr, -1.2, 1.2))) * mu * 0.32 * d      # de travers, les pneus freinent
-	lac = clampf(lac, -3.6, 3.6); ax = acc; return [vf, vl, lac, clampf((gl - 0.11) * 3.4, 0.0, 1.0) * smoothstep(4.0, 9.0, absf(vf))]
+	lac = clampf(lac, -3.6, 3.6); ax = acc; return [vf, vl, lac, clampf((gl - 0.11) * 3.4, 0.0, 1.0) * smoothstep(4.0, 9.0, Vector2(vf, vl).length())]
 # ───── les ressorts : le sol sous chaque roue, la caisse qui suit, qui penche, qui décolle
 func porter(dt: float) -> void:
 	var t := a.t(); var f := a.avant(); var r := Vector3(f.z, 0, -f.x); var hz := t.z * 0.30; var hx := t.x * 0.40; var p := a.position; var S := [0, 0, 0, 0]
