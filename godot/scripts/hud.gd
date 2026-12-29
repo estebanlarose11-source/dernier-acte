@@ -95,7 +95,8 @@ func _draw() -> void:
 	if S.sniper > 0.3: _tx(T2, W / 2, H * 0.36, "SNIPER : quitte la fenêtre", 30, ROUGE.lerp(Color.WHITE, 0.5 + 0.5 * sin(t * 20)), 1)
 	for r in reperes:
 		var v := Vector3(r.x, r.y, r.z); if j.cam.is_position_behind(v): continue
-		var q := j.cam.unproject_position(v); q = q.clamp(Vector2(40, 120), Vector2(W - 40, H - 200)); var cc: Color = r.c; draw_colored_polygon([q + Vector2(0, -8), q + Vector2(7, 0), q + Vector2(0, 8), q + Vector2(-7, 0)], cc); _tx(T2, q.x, q.y - 16, r.t, 18, cc, 1); _tx(T3, q.x, q.y + 26, "%d m" % roundi(r.d), 16, Color(cc, 0.8), 1)
+		var q := j.cam.unproject_position(v); q = q.clamp(Vector2(40, 120), Vector2(W - 40, H - 200)); if q.y < 235 and (absf(q.x - W / 2) < 290 or q.x < 460): q.y = 235   # jamais par-dessus les panneaux du haut
+		var cc: Color = r.c; draw_colored_polygon([q + Vector2(0, -8), q + Vector2(7, 0), q + Vector2(0, 8), q + Vector2(-7, 0)], cc); _tx(T2, q.x, q.y - 16, r.t, 18, cc, 1); _tx(T3, q.x, q.y + 26, "%d m" % roundi(r.d), 16, Color(cc, 0.8), 1)
 	# messages, paroles
 	y = H * 0.30
 	for i in infos: var o: float = minf(1, i.l); _tx(T2, M, y, i.txt, 21, Color({"ok": Color("bfe3c0"), "bad": ROUGE, "aide": OR}.get(i.cl, IVOIRE), o)); y += 30

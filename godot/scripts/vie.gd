@@ -212,6 +212,7 @@ func _converse(q: Dictionary, dt: float) -> Array:      # [pose, regard]
 	var o: Dictionary = C.m[int(C.dit) % n]; var moi_ := is_same(o, q); if moi_: o = C.m[(int(C.dit) + 1) % n]
 	if not is_instance_valid(o.n): return ["", null]
 	return ["parle" if moi_ else "", o.n.position + Vector3.UP * 1.58]
+var _portes_mag := {}
 ## une course à faire : s'arrêter devant une vitrine, ou entrer dans un magasin
 func _course(q: Dictionary, dt: float) -> bool:
 	if q.has("vit"):
@@ -223,8 +224,12 @@ func _course(q: Dictionary, dt: float) -> bool:
 		q.yaw = lerp_angle(q.yaw, atan2(-z.d.x, -z.d.z), 1 - exp(-dt * 5)); q.n.vivre({"x": p.x, "y": p.y, "z": p.z, "yaw": q.yaw, "an": "", "mv": 0.0, "vers": z.p - z.d * 2.0 + Vector3.UP * (1.2 + 0.4 * sin(z.t * 0.7))}, dt, dist(p) > 45); return true
 	q.env = q.get("env", g.randf_range(6, 40)) - dt; if q.env > 0 or q.has("gr"): return false
 	q.env = g.randf_range(20, 60); if v.heure < 7.5 or v.heure > 22.0: return false
-	for k in v.lieux:
-		var o: Dictionary = v.lieux[k]; if not o.has("porte") or not o.has("dir") or Vector2(o.porte.x - q.n.position.x, o.porte.z - q.n.position.z).length() > 14.0 or Ville.case(o.porte) != q.b: continue
+	if _portes_mag.is_empty():   # toutes les portes de magasin, rangées par pâté de maisons
+		for o in v.lieux.values() + v.bats.filter(func(b): return b.genre == "boutique"): if o.has("porte") and o.has("dir"): var c0 := Ville.case(o.porte); if not _portes_mag.has(c0): _portes_mag[c0] = []
+		for o in v.lieux.values() + v.bats.filter(func(b): return b.genre == "boutique"): if o.has("porte") and o.has("dir"): _portes_mag[Ville.case(o.porte)].append(o)
+	var ici: Array = _portes_mag.get(q.b, []); var d0 := g.randi() % maxi(ici.size(), 1)
+	for i in ici.size():
+		var o: Dictionary = ici[(i + d0) % ici.size()]; if Vector2(o.porte.x - q.n.position.x, o.porte.z - q.n.position.z).length() > 14.0 or Ville.case(o.porte) != q.b: continue
 		var en: bool = g.randf() < 0.5 and dist(q.n.position) > 6.0; var c := Vector3(-o.dir.z, 0, o.dir.x) * (0.0 if en else g.randf_range(1.2, 2.2) * (1 if g.randf() < 0.5 else -1)); q.vit = {"p": o.porte + o.dir * (0.3 if en else 1.1) + c, "d": o.dir, "t": 30.0, "entre": en, "la": false}; return true
 	return false
 ## deux agents à pied, dans un quartier chaud

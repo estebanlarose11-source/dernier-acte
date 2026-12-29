@@ -54,6 +54,24 @@ var fov := 78.0
 var vy := 0.0
 var pas_ := 0.0
 signal pied(court: bool)
+# ───── le geste en cours (gestes.gd) : l'arme descend, on voit ses mains faire, puis l'arme remonte
+var fg := {}   # {k, t, w, d, ce, but, tenu}
+func fait(k: String, ce := "", but = null, depuis := 0.0) -> void: fg = {"k": k, "t": depuis, "w": fg.get("w", 0.0), "d": Gestes.duree(k), "ce": ce, "but": but, "tenu": 0.0}
+func tient(k: String, but = null) -> void:
+	if fg.is_empty() or fg.k != k: fait(k, "", but); fg.d = 1e9
+	fg.tenu = 0.12
+func _gestes(dt: float) -> void:
+	if fg.is_empty(): return
+	if vise or pl.down > 0 or kick > 0.5 or recharge > 0: fg = {}; return   # on tire ou on vise : les mains reviennent tout de suite à l'arme
+	fg.t += dt; var c := 1.0
+	if fg.d > 1e8: fg.tenu -= dt; c = 1.0 if fg.tenu > 0 else 0.0
+	else: c = 1.0 if fg.t < fg.d - 0.22 else 0.0
+	fg.w = move_toward(fg.w, c, dt * 5.5)
+	if fg.w <= 0.0 and c <= 0.0: fg = {}
+## la tête suit les mains : [décalage, rotation, ouverture]
+func _suivre() -> Array:
+	var G: Array = Gestes.camera(fg.k, fmod(fg.t, Gestes.duree(fg.k))); var w := smoothstep(0.0, 1.0, float(fg.w)); var so: bool = Gestes.G[fg.k].get("souple", false)
+	return [Basis(Vector3.UP, lacet) * (G[0] as Vector3) * w, Basis(Vector3.UP, G[2] * w), clampf(lerpf(pitch, pitch + G[1] if so else G[1] + pitch * 0.25, w), -1.35, 1.3), G[3] * w, G[4] * w]
 
 func _init(p: Dictionary) -> void: pl = p
 func _ready() -> void:
@@ -168,17 +186,18 @@ func _atterrir(v: float) -> void:
 
 func image(dt: float, secousse: float) -> void:
 	var cible := 0.35 if pl.down > 0 else (1.12 if pl.crouch else 1.64); haut += (cible - haut) * minf(1, dt * 10); recharge = maxf(0, recharge - dt); pret = maxf(0, pret - dt)
-	_porter(dt); kick *= exp(-dt * 9); ads += ((1.0 if vise and not tiers and recharge <= 0 and pret <= 0.12 else 0.0) - ads) * minf(1, dt * 13); var e := ads * ads * (3 - 2 * ads); bob += dt * pl.mv * 2.1; sway *= exp(-dt * 8); sway = sway.clamp(Vector2(-0.035, -0.035), Vector2(0.035, 0.035))
-	var b := Basis(Vector3.UP, lacet + PI) * Basis(Vector3.RIGHT, pitch + kick * 0.012); b = b * Basis(Vector3.BACK, pench)
+	_gestes(dt); _porter(dt); kick *= exp(-dt * 9); ads += ((1.0 if vise and not tiers and recharge <= 0 and pret <= 0.12 else 0.0) - ads) * minf(1, dt * 13); var e := ads * ads * (3 - 2 * ads); bob += dt * pl.mv * 2.1; sway *= exp(-dt * 8); sway = sway.clamp(Vector2(-0.035, -0.035), Vector2(0.035, 0.035))
+	var ge := _suivre() if fg and not tiers else [Vector3.ZERO, Basis.IDENTITY, pitch, 0.0, 0.0]
+	var b := Basis(Vector3.UP, lacet + PI) * (ge[1] as Basis) * Basis(Vector3.RIGHT, ge[2] + kick * 0.012); b = b * Basis(Vector3.BACK, pench + ge[3])
 	if pl.down > 0: b = b * Basis(Vector3.BACK, 0.5)
 	secousse *= Reglages.v.secousses
 	if secousse > 0: b = b * Basis(Vector3.RIGHT, randf_range(-1, 1) * secousse * 0.012) * Basis(Vector3.BACK, randf_range(-1, 1) * secousse * 0.01)
-	var o := Vector3(position.x, y + haut + sin(bob * 2) * 0.012 * minf(1, pl.mv / 3), position.z)
+	var o := Vector3(position.x, y + haut + sin(bob * 2) * 0.012 * minf(1, pl.mv / 3), position.z) + (ge[0] as Vector3)
 	if tiers:
 		var a := o + b * Vector3(0.55, 0.12, 0); var rec := 1.35 if vise else 2.3; var q := PhysicsRayQueryParameters3D.create(o, a + b * Vector3(0, 0, rec), 3); var m := get_world_3d().direct_space_state.intersect_ray(q); o = a + b * Vector3(0, 0, rec) if m.is_empty() else o.lerp(m.position, 0.88)
-	cam.global_transform = Transform3D(b, o); var vf: float = (17.0 if arme == "sniper" and not tiers else 52.0) if vise else fov + (6.0 if pl.mv > 4.4 else 0.0); cam.fov += (vf - cam.fov) * minf(1, dt * 11)
+	cam.global_transform = Transform3D(b, o); var vf: float = (17.0 if arme == "sniper" and not tiers else 52.0) if vise else fov + ge[4] + (6.0 if pl.mv > 4.4 else 0.0); cam.fov += (vf - cam.fov) * minf(1, dt * 11)
 	if cur.is_empty(): return
-	cur.h.visible = not tiers and not lunette() and pl.down <= 0 and dehors() and pl.sac <= 0; if not cur.h.visible: return
+	cur.h.visible = not tiers and not lunette() and pl.down <= 0 and dehors() and pl.sac <= 0 and float(fg.get("w", 0.0)) < 0.55; if not cur.h.visible: return
 	if recharge <= 0 and pret <= 0 and not (cur.nom == "fire" and cur.ap.is_playing()): jouer("run" if pl.mv > 4.4 else ("walk" if pl.mv > 0.6 and not vise and cur.A.has("walk") else "idle"))
 	var qa: Quaternion = cur.qa; var pa: Vector3 = cur.pa
 	if e > 0 and cur.has("g"):   # la ligne cran → guidon passe par le centre de l'écran, l'arme bien droite
@@ -186,6 +205,7 @@ func image(dt: float, secousse: float) -> void:
 		qa = Quaternion(Basis(Vector3.LEFT, Vector3.UP, Vector3.FORWARD) * B.transposed()); pa = -(qa * r) * float(cur.k) + Vector3(0, 0, -float(cur.oeil) * float(cur.k))
 	var amp: float = pl.mv * 0.0016 * (1 - e * 0.94); var lib := 1 - e * 0.93; var q: Quaternion = cur.qh.slerp(qa, e); var rq := Basis.from_euler(Vector3(kick * 0.05 * (1 - e * 0.75) + sway.y * lib - bloc * 0.5, sway.x * lib, sway.x * 1.5 * lib)); var p: Vector3 = cur.ph.lerp(pa, e); p += Vector3(sin(bob) * amp + sway.x * 0.4 * lib, -absf(cos(bob)) * amp * 1.2 + sway.y * 0.3 * lib - bloc * 0.12, kick * 0.02)
 	rq = rq * Basis.from_euler(Vector3(ra.x, ra.y, ra.z) * (1 - e * 0.985)); p += Vector3(rp.x * (1 - e * 0.985), rp.y * (1 - e * 0.985), rp.z * (1 - e * 0.85))
+	if fg: var des := smoothstep(0.0, 0.55, float(fg.w)); p.y -= des * 0.42; rq = rq * Basis.from_euler(Vector3(-0.7 * des, 0, 0))   # l'arme descend, une main se libère
 	cur.h.transform = Transform3D((rq * Basis(q)).scaled_local(Vector3.ONE * cur.k), p)
 
 func bout() -> Vector3:

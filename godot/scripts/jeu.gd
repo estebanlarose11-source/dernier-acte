@@ -16,6 +16,7 @@ var t := 0.0
 var tirT := 0.0
 var act = null
 var tenu := 0.0
+var _mains := 3   # le corps vu par ses propres yeux est fabriqué pendant le chargement, pas au premier geste
 var relache := false
 var scan := 0.0
 var masqT := 0.0
@@ -341,9 +342,12 @@ func _interagir(dt: float) -> void:
 	masqT = 0
 	if act != null and e and not relache and _libre() and S.pl.down <= 0:
 		if tenu == 0 and act.dur > 1: sons.jouer("meca", null, -4)
-		tenu += dt / maxf(0.05, act.dur); j.bloc = minf(1, j.bloc + dt * 7)
+		var ge := Gestes.casse(act.id, act.txt, act.dur); var but = Vector3(act.x, act.y + (1.0 if act.id == "vider" else 0.0), act.z) if ge[1] in ["prend", "ramasse"] and act.id.get_slice(":", 0) in ["prendre", "vider", "sac", "ram"] else null
+		if ge[0]: j.tient(ge[0])
+		elif ge[1] and (j.fg.is_empty() or j.fg.k != ge[1] or j.fg.t > float(Gestes.QUAND.get(ge[1], 0.4)) + 0.22): j.fait(ge[1], ge[2], but, 0.14)   # la main part dès qu'on appuie
+		tenu += dt / maxf(0.05, act.dur); if not ge[0] and not ge[1]: j.bloc = minf(1, j.bloc + dt * 7)
 		if tenu >= 1:
-			tenu = 0; relache = true
+			tenu = 0; relache = true; if ge[0] and ge[1]: j.fait(ge[1], ge[2], but, 0.14)
 			if act.id == "mun": for a in j.sorties: j.mun[a][1] = Donnees.arme(a).res; sons.jouer("meca")
 			else: Reseau.agir(s, "faire", [act.id])
 			if act != null and act.get("raf", false): relache = false   # ramassage en continu
@@ -421,7 +425,12 @@ func _process(dt: float) -> void:
 	else: hud.act = null
 	var moi := {}
 	if S.pl.get("pris", false) and S.fin == null: _regarde(dt)
-	elif j.tiers: moi = {"x": S.pl.x, "y": S.pl.y, "z": S.pl.z, "yaw": S.pl.yaw, "mv": S.pl.mv, "an": "lie" if S.pl.down > 0 else ("work" if j.bloc > 0.3 else ("crouch" if S.pl.crouch and S.pl.mv < 0.3 else ("aim" if j.vise or tirT > 0 else "idle"))), "arme": j.arme if S.pl.arme and S.pl.sac <= 0 else "", "k": j.arme, "masque": S.masque, "port": 1 if S.pl.sac > 0 else 0, "pit": j.pitch}
+	elif j.tiers:
+		moi = {"x": S.pl.x, "y": S.pl.y, "z": S.pl.z, "yaw": S.pl.yaw, "mv": S.pl.mv, "an": "lie" if S.pl.down > 0 else ("work" if j.bloc > 0.3 else ("crouch" if S.pl.crouch and S.pl.mv < 0.3 else ("aim" if j.vise or tirT > 0 else "idle"))), "arme": j.arme if S.pl.arme and S.pl.sac <= 0 else "", "k": j.arme, "masque": S.masque, "port": 1 if S.pl.sac > 0 else 0, "pit": j.pitch}
+	elif j.fg and S.pl.sac <= 0 or _mains > 0:
+		_mains = maxi(0, _mains - 1)
+		moi = {"x": S.pl.x - sin(j.lacet) * 0.10, "y": S.pl.y + 0.02, "z": S.pl.z - cos(j.lacet) * 0.10, "yaw": j.lacet, "mv": S.pl.mv, "an": "crouch" if S.pl.crouch and S.pl.mv < 0.3 else "idle", "arme": "", "k": j.arme, "masque": false, "port": 0, "pit": 0.0, "yeux": true}
+	if moi and j.fg: moi.fait = {"k": j.fg.k, "t": j.fg.t, "w": j.fg.w, "ce": j.fg.ce, "but": j.fg.but}
 	monde.pas(dt, camT if camT.current else j.cam, moi); gardT -= dt; guideT -= dt; if not petit() and guideT <= 0: guideT = 0.5; _guide()
 	if gardT <= 0: gardT = 25; garder()
 	if S.fin != null:

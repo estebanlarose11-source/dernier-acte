@@ -48,6 +48,7 @@ func _ready() -> void:
 			for z in OS.get_cmdline_user_args(): if z.begins_with("--arme="): C.poche = z.get_slice("=", 1); C.prises = []
 			if "coop" in v: o.nj = 3; Reseau.role = "hote"; Reseau.amis = {2: {"i": 1, "n": "Milo", "f": false, "pret": false, "q": []}, 3: {"i": 2, "n": "Zoé", "f": true, "pret": false, "q": []}}
 			if lieu != "epicerie": o.sor = "chauffeur" if riche else "voiture"
+			Engine.time_scale = 1.0
 			if not ("coop" in v and ici == lieu and Reseau.role != ""): j = await main._monter(lieu, "casse", o, true)   # mêmes lieux : on déplace seulement la caméra
 			ici = lieu; await _casse(j, v); n = 6 if "coop" in v else 10; if v.ends_with("_pause"): j.menus.pause()
 		if v.ends_with("_mains"):   # chaque arme en main, à la hanche puis en visée : --armes=p38,deagle…
@@ -116,6 +117,12 @@ func _casse(j: Jeu, v: String) -> void:
 	s.masquer(false); j.j.prendre(j.j.sorties[-1]); for i in 40: s.pas(0.05)
 	s.crier()
 	for o in S.ot: if o.st != "parti": o.st = "sol"; o.w = 99.0; if o.id % 2: o.att = true
+	if k.begins_with("g-"):   # les mains pendant un geste : --scenes=tabac_g-prend-0.42,tabac_g-perce-1.0
+		var u := k.split("-"); S.caisse = 1; s.ouvrir_porte("arriere"); if S.portes.has("chambre"): s.ouvrir_porte("chambre")
+		if u[1] in ["perce", "tape", "crochete", "clef"]: var q0: Dictionary = S.surs[0]; var w0 := s.devant(q0, 0.95); _va(j, w0.x, w0.z, q0.r + PI, -0.1)
+		else: _va(j, P.devant[0], P.devant[2] + 0.3, atan2(Carte.d.caisses[0].x - P.devant[0], Carte.d.caisses[0].z - P.devant[2]), -0.15)
+		S.pl.arme = true; for i in 3: await get_tree().process_frame
+		var ca: Dictionary = Carte.d.caisses[0]; Engine.time_scale = 0.002; j.j.fait(u[1], {"prend": "liasse", "ramasse": "sac"}.get(u[1], ""), Vector3(ca.x, ca.y, ca.z) if u[1] == "prend" else null, float(u[2])); j.j.fg.d = 90.0; j.j.fg.w = float(u[3]) if u.size() > 3 else 1.0
 	if k == "caisse": S.caisse = 1; _va(j, P.devant[0], P.devant[2] + 0.3, atan2(Carte.d.caisses[0].x - P.devant[0], Carte.d.caisses[0].z - P.devant[2]), -0.15)
 	if k == "vitrine": S.vit[1] = 1; S.ver += 1; s.alerte(true, "Vitrine brisée"); var q: Dictionary = Carte.d.vitrines[1]; _va(j, q.x + 1.35, q.z, -PI / 2, -0.35)
 	if k == "coffre": s.ouvrir_porte("arriere"); if S.portes.has("chambre"): s.ouvrir_porte("chambre")

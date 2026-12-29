@@ -185,6 +185,53 @@ func relever(doux := true) -> void:
 	mou.queue_free(); mou = null; elan = Vector3.ZERO; chute = 0.0
 var cause := {}                        # on lui parle : {yaw, an} (causerie.gd)
 func _enter_tree() -> void: add_to_group("perso")
+# ───── la marche : le bas du corps va où l'on va, le buste reste où l'on regarde, et un pied posé ne glisse pas
+const ALLURES := ["walk_neutral_01", "walk_fast_01", "run_neutral_01"]
+const PLANTE := 0.032       # à moins de ça du sol, le pied porte
+var _al := {}               # {p, lac, v, dir, rec, acc, lac_v} : ce que fait le corps d'une image à l'autre
+var _pi := {}               # par pied : {n, o, lev, bas}
+var _pres := false          # assez près de la caméra pour qu'on voie ses pieds
+func _allure(e: Dictionary, dt: float) -> void:
+	var p := Vector3(e.x, e.y, e.z); var c := get_viewport().get_camera_3d() if is_inside_tree() else null; _pres = c != null and c.global_position.distance_squared_to(global_position) < 200.0
+	if _al.is_empty() or dt <= 0.0 or (p - _al.p).length() > 0.9: _al = {"p": p, "lac": float(e.yaw), "v": Vector3.ZERO, "dir": 0.0, "rec": false, "acc": 0.0, "tour": 0.0, "vit": 0.0}; _pi = {}; return
+	var v: Vector3 = (p - _al.p) / dt; v.y = 0.0; _al.p = p; var k := 1.0 - exp(-dt * 9.0); _al.v = (_al.v as Vector3).lerp(v, k); var l: Vector3 = Basis(Vector3.UP, float(e.yaw)).inverse() * (_al.v as Vector3); var vit := l.length()
+	var t := clampf(wrapf(float(e.yaw) - _al.lac, -PI, PI) / dt, -7, 7); _al.lac = float(e.yaw); _al.tour = lerpf(_al.tour, t, k); _al.acc = lerpf(_al.acc, clampf((vit - _al.vit) / dt, -9, 9), 1.0 - exp(-dt * 6.0)); _al.vit = vit
+	var d := 0.0
+	if vit > 0.35 and e.mv > 0.2:
+		d = atan2(l.x, l.z); _al.rec = absf(d) > (1.75 if _al.rec else 2.05)
+		if _al.rec: d = wrapf(d + PI, -PI, PI)
+		d = clampf(d, -1.35, 1.35)
+	else: _al.rec = false
+	_al.dir = lerpf(_al.dir, d, 1.0 - exp(-dt * 8.0))
+## après l'animation : les hanches tournent, le buste compense, on se penche dans le virage et en partant
+func _demarche(e: Dictionary, dt: float) -> void:
+	if _al.is_empty(): return
+	var m: Node3D = get_child(0); var d: float = _al.dir if absf(_al.dir) > 0.02 else 0.0; m.rotation.y = d
+	if d != 0.0: plier("Bip01 Spine1", Vector3.UP, -d * 0.55); plier("Bip01 Spine2", Vector3.UP, -d * 0.40)   # les cuisses tiennent à « Spine » : ne jamais le tourner ici
+	var x := clampf(float(e.mv) / 3.0, 0.0, 1.2); m.rotation.z = clampf(-_al.tour * x * 0.030, -0.13, 0.13); plier("Bip01 Spine1", Vector3.RIGHT, clampf(_al.acc * 0.018, -0.10, 0.12) + (0.05 if e.mv > 2.8 else 0.0))
+	if _pres and not e.get("yeux", false): _pieds(e, dt)
+	elif _pi: _pi = {}
+func _pieds(e: Dictionary, dt: float) -> void:
+	var T := sq.global_transform; var bouge: bool = e.mv > 0.2; var inv := global_transform.affine_inverse(); var autre := {"L": "R", "R": "L"}
+	for c in ["L", "R"]:
+		var g := T * sq.get_bone_global_pose(os[c + "Foot"]); var n := g.origin; var h := (inv * n).y
+		if not _pi.has(c): _pi[c] = {"n": n, "o": Vector3.ZERO, "lev": 1.0, "bas": h}; continue
+		var q: Dictionary = _pi[c]; q.bas = minf(lerpf(q.bas, 0.12, dt * 0.05), h); var de: Vector3 = n - q.n; de.y = 0.0; q.n = n
+		if de.length() > 0.5: q.o = Vector3.ZERO; continue
+		var leve := 0.0
+		if bouge:
+			q.lev = 1.0
+			if h < q.bas + PLANTE: q.o = ((q.o as Vector3) - de).limit_length(0.20)
+			else: q.o = (q.o as Vector3) * exp(-dt * 13.0)
+		elif q.lev < 1.0:   # un petit pas sur place pour se remettre d'aplomb
+			var a: float = q.lev; q.lev = minf(1.0, a + dt / 0.30); q.o = ((q.o as Vector3) - de * (1.0 - q.lev)) * ((1.0 - smoothstep(0, 1, q.lev)) / maxf(1.0 - smoothstep(0, 1, a), 0.001)); leve = sin(q.lev * PI) * 0.065
+		else:
+			q.o = ((q.o as Vector3) - de).limit_length(0.34)
+			if (q.o as Vector3).length() > 0.15 and _pi.has(autre[c]) and _pi[autre[c]].lev >= 1.0: q.lev = 0.0
+		if (q.o as Vector3).length_squared() < 0.00006 and leve < 0.004: continue
+		var ge := (T * sq.get_bone_global_pose(os[c + "Calf"])).origin; var ha := (T * sq.get_bone_global_pose(os[c + "Thigh"])).origin; var pole := inv.basis * (ge - (ha + n) / 2.0); if pole.length() < 0.02: pole = Vector3(0, 0, 1)
+		ik(c + "Thigh", c + "Calf", c + "Foot", inv * (n + (q.o as Vector3) + Vector3(0, leve, 0)), pole + Vector3(0, 0, 0.05))
+		var i: int = os[c + "Foot"]; var pr := sq.get_bone_global_pose(sq.get_bone_parent(i)).basis.get_rotation_quaternion(); sq.set_bone_pose_rotation(i, (pr.inverse() * (T.basis.orthonormalized().inverse() * g.basis.orthonormalized()).get_rotation_quaternion()).normalized())
 var _av := {}
 var _fondu := 0.0
 var _fd := 0.24
@@ -197,7 +244,7 @@ func bousculer(d: Vector3, x: float) -> void: if x > _cg: _cg = x; _cd = d
 func _chanceler(dt: float) -> void:
 	if _cg <= 0.01 or etat in ["lie", "boxe"]: _cg = 0.0; return
 	var l := (global_transform.basis.orthonormalized().inverse() * _cd).normalized(); var x := _cg; _cg = maxf(0.0, _cg - dt * (0.6 + _cg * 1.6))
-	plier("Bip01 Spine", Vector3(l.z, 0, -l.x), 0.55 * x); plier("Bip01 Neck", Vector3(l.z, 0, -l.x), -0.25 * x); plier("Bip01 Spine", Vector3.UP, 0.35 * x * signf(l.x + 0.01))
+	plier("Bip01 Spine1", Vector3(l.z, 0, -l.x), 0.55 * x); plier("Bip01 Neck", Vector3(l.z, 0, -l.x), -0.25 * x); plier("Bip01 Spine1", Vector3.UP, 0.35 * x * signf(l.x + 0.01))
 	if x > 0.35: var w := smoothstep(0.35, 0.8, x); plier("Bip01 L UpperArm", Vector3.BACK, 0.7 * w); plier("Bip01 R UpperArm", Vector3.BACK, -0.7 * w)
 ## où il regarde (e.vers : un point du monde) : la tête d'abord, un peu la nuque, jamais plus loin que l'épaule
 var _rx := 0.0
@@ -257,15 +304,21 @@ func _vivre(e: Dictionary, dt: float, loin: bool) -> void:
 	fige += 1; var mv: float = e.mv; var c := "idle_neutral_01"; var k := cadence
 	for q in _objets: _objets[q].visible = false
 	if matraque: matraque.visible = a == "boxe" and int(e.get("geste", 0)) == Coups.MATRAQUE
-	if a == "run" or (mv > 2.8 and a != "push"): c = "run_neutral_01"; k = maxf(mv, 2.2) / 2.89
+	if a == "run" or (mv > 2.8 and a != "push"): c = "run_neutral_01"; k = maxf(mv, 2.2) / 3.1
 	elif mv > 0.2: c = "walk_fast_01" if mv > 1.7 else "walk_neutral_01"; k = mv / (1.5 if mv > 1.7 else 1.01)
 	else: c = ["idle_neutral_01", "idle_neutral_03", "idle_look_around_01"][variante] if a == "idle" else CLIPS.get(a, "idle_neutral_01")
+	var marche: bool = not loin and a in ["idle", "run", "walk", "aim", "aimwalk", "talk", "phone", "ecoute", "crouch"]; if marche: _allure(e, dt)
+	elif _al: _al = {}; _pi = {}; m.rotation.y = 0.0; m.rotation.z = 0.0
 	if ap.current_animation != c:
-		ap.play(c)
+		var ph := ap.current_animation_position / maxf(ap.current_animation_length, 0.01) if ap.current_animation in ALLURES else -1.0; ap.play(c)
 		if mv <= 0.2: ap.seek(randf() * ap.current_animation_length)
+		elif ph >= 0.0: ap.seek(ph * ap.current_animation_length)   # de la marche à la course : le même pied continue
+		else: ap.seek(0.42 * ap.current_animation_length)   # il part d'un pas, pas du milieu d'un écart
 	if a == "danse": k = 2.1
+	if marche and mv > 0.2 and _al.get("rec", false): k = -k
 	ap.speed_scale = k; ap.advance(dt)
 	if loin: return
+	if marche: _demarche(e, dt)
 	if a == "kneel":
 		var bp: Node3D = sq.get_parent(); bp.position.y *= 0.47 / 0.96
 		for s in [["L", 1.0], ["R", -1.0]]: ik(s[0] + "Thigh", s[0] + "Calf", s[0] + "Foot", Vector3(s[1] * 0.10, 0.10, -0.36), Vector3(s[1] * 0.1, -0.4, 1)); bras(s[0], Vector3(s[1] * 0.10, 1.17, -0.07), Vector3(s[1], 0.2, 0.15))

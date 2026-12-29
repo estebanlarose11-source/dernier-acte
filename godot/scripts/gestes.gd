@@ -76,7 +76,7 @@ const G := {
 		"obj": [["crochet", "r", -1, 99, Vector3(0.030, 0.0, 0.0), Vector3(0, 0, -PI / 2), [[0, 1.0]]], ["tendeur", "l", -1, 99, Vector3(0.030, 0.0, 0.0), Vector3(0, 0, -PI / 2), [[0, 1.0]]]], "sons": [[0.25, "crochet"], [0.85, "crochet"], [1.3, "crochet"]], "dos": [[0, 0.14, 0.25], [1.6, 0.14, 0.25]]},
 	"perce": {"d": 0.5, "boucle": 0.0, "stop": true, "orbite": 1.25, "tremble": 0.006, "plie": [[0.0, 0.12], [0.5, 0.12]],
 		"R": [[0.0, Vector3(-0.085, 1.12, 0.34), Vector3(0.35, 0.25, 0.9), Vector3(-0.1, 0.95, 0.05), POING], [0.25, Vector3(-0.085, 1.122, 0.345), Vector3(0.35, 0.25, 0.9), Vector3(-0.1, 0.95, 0.05), POING], [0.5, Vector3(-0.085, 1.12, 0.34), Vector3(0.35, 0.25, 0.9), Vector3(-0.1, 0.95, 0.05), POING]],
-		"L": [[0.0, Vector3(0.02, 1.2, 0.46), Vector3(-0.9, 0.35, 0.2), Vector3(0, -0.2, 1), VERRE], [0.5, Vector3(0.02, 1.2, 0.46), Vector3(-0.9, 0.35, 0.2), Vector3(0, -0.2, 1), VERRE]],
+		"L": [[0.0, Vector3(-0.005, 1.10, 0.47), Vector3(-0.6, 0.1, 0.8), Vector3(0.75, 0.35, 0.55), VERRE], [0.5, Vector3(-0.005, 1.10, 0.47), Vector3(-0.6, 0.1, 0.8), Vector3(0.75, 0.35, 0.55), VERRE]],
 		"cam": [[0.0, Vector3(0, -0.10, 0.02), -0.56, 0.0, 0.0, -5.0], [0.25, Vector3(0.004, -0.103, 0.02), -0.555, 0.0, 0.004, -5.0], [0.5, Vector3(0, -0.10, 0.02), -0.56, 0.0, 0.0, -5.0]],
 		"obj": [["perceuse", "R", -1, 99, Vector3(0.0, 0.0, 0.0), Vector3.ZERO, [[0, 1.0]]]], "son": "perceuse", "dos": [[0, 0.20, 0.15], [0.5, 0.20, 0.15]]},
 	"fouille": {"d": 1.4, "boucle": 0.0, "stop": true, "orbite": 1.1,
@@ -207,6 +207,28 @@ static func pour(id: String, mot: String, dur: float) -> Array:
 	if a.call(["payer"]): return ["", "paie", ""]
 	if a.call(["entrer", "sortir", "ouvrir", "rentrer", "descendre", "monter", "retourner", "passer", "braquer"]) and dur < 3.0: return ["", "pousse", ""]
 	return ["", "", ""]
+
+## pendant un casse (jeu.gd) : le geste d'après l'identifiant de l'action [pendant qu'on tient, une fois fait, objet]
+static func casse(id: String, mot: String, dur: float) -> Array:
+	var k := id.get_slice(":", 0); var m := mot.to_lower()
+	match k:
+		"prendre": return ["", "prend", "liasse" if m.begins_with("billets") else "paquet"]
+		"vider": return ["", "prend", "liasse"]
+		"lot": return ["fouille", "prend", "paquet"]
+		"video", "badge", "mun": return ["fouille", "prend", "paquet"]
+		"sac", "ram": return ["", "ramasse", "sac"]
+		"casser": return ["", "casse", ""]
+		"cle": return ["", "clef", ""]
+		"ouvrir", "hack", "brouil", "poste": return ["tape", "appuie", ""]
+		"percer", "charge", "pose", "couper": return ["perce", "", ""]
+		"forcer", "rep", "sirene", "lignes", "cool", "eau", "rails": return ["crochete", "", ""]
+		"mode": return ["", "appuie", ""]
+		"tel": return ["", "telephone", ""]
+		"rea", "rel": return ["bande", "", ""]
+		"lier", "att", "soin": return ["fouille", "", ""]
+		"porte": return ["crochete", "", ""] if dur > 1.2 else ["", "pousse", ""]
+		"caisse", "code", "plein", "non", "partir", "emmener", "lacher": return ["", "", ""]   # on parle, l'arme reste levée
+	return ["fouille" if dur > 1.0 else "", "" if dur > 1.0 else "pousse", ""]
 
 # ───── les objets tenus
 static func _m(c: Color, r := 0.6, m := 0.0, a := 1.0) -> StandardMaterial3D: return Plateau._m(c, r, m, a)

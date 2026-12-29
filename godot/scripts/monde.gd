@@ -208,7 +208,12 @@ func pas(dt: float, cam: Camera3D, moi: Dictionary) -> void:
 		var e := corps(q); var p: Perso = montre.call("=%d" % q.i, e, func(): return _ami(q, e.k))
 		if p:
 			p.armer(decor, e.k); var l: Label3D = p.get_meta("nom"); l.position.y = 1.0 if q.down > 0 else (1.75 if q.crouch else 2.12); l.text = q.n + ("\nà terre" if q.down > 0 else ""); l.modulate = Color(1, 0.3, 0.2) if q.down > 0 else Reseau.COUL[q.i]
-	if not moi.is_empty(): var p: Perso = montre.call("moi", moi, func(): return habille(8, Reglages.v.femme, moi.k, 0, Allure.moi())); if p: p.visible = true; p.armer(decor, moi.k)
+	if not moi.is_empty():
+		if moi.get("fait", {}) and moi.fait.but != null: var fa: Dictionary = moi.fait.duplicate(); fa.but = T(moi.x, moi.y, moi.z, moi.yaw).affine_inverse() * (fa.but as Vector3); fa.yeux = moi.get("yeux", false); moi.fait = fa
+		var p: Perso = montre.call("moi", moi, func(): return habille(8, Reglages.v.femme, moi.k, 0, Allure.moi()))
+		if p:
+			p.visible = true; p.armer(decor, moi.k); var sans: bool = moi.get("yeux", false)
+			if sans or p.get_meta("sans", false): p.set_meta("sans", sans); p.sq.set_bone_pose_scale(p.os.Head, Vector3.ONE * (0.01 if sans or p.masque and p.masque.visible else 1.0))
 	for k in P.keys(): if not vus.has(k): if (k[0] == "p" or k[0] == "d") and k != "pixel": P[k].queue_free(); P.erase(k)
 	elif k == "moi": P[k].visible = false
 	elif k[0] == "=": P[k].queue_free(); P.erase(k)
