@@ -12,6 +12,7 @@ var armes: ArmesVille
 var hud: HudVille
 var fourgon: Fourgon
 var bagarre: Bagarre
+var causeur: Causeur
 var sorties: Sorties
 var conso: Conso
 var nuit: Nuit                  # boîtes et fêtes
@@ -85,7 +86,7 @@ func _init(x := {}) -> void: _x = x
 var _x := {}
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE; V = Empire.V(); add_child(sons); Maison.charger()
-	ville = Ville.new(); ville.heure = V.heure; ville.jour = int(V.jour); add_child(ville); dehors = Dehors.new(ville); ville.add_child(dehors); geole = Geole.new(); geole.jv = self; ville.add_child(geole); aero = Aeroport.new(ville); aero.jv = self; ville.add_child(aero); gare = Aerogare.new(self, aero); add_child(gare); signaux = Signaux.new(self); add_child(signaux); secours = Secours.new(self); add_child(secours); vie = Vie.new(ville); add_child(vie); vie.evt.connect(_evt); armes = ArmesVille.new(self); add_child(armes); add_child(bureaux); j.decor = armes; vie.decor = armes; fourgon = Fourgon.new(self); add_child(fourgon); bagarre = Bagarre.new(self); add_child(bagarre); vie.bagarre = bagarre; vie.gare = gare; gangs = Gangs.new(self); add_child(gangs); vie.gangs = gangs; nuit = Nuit.new(self); add_child(nuit); portiere = Portiere.new(self); add_child(portiere); sorties = Sorties.new(self); conso = Conso.new(self); add_child(conso); add_child(sorties); vie.sorties = sorties; soir = Soir.new(self); add_child(soir); arene = Arene.new(self); add_child(arene); foyer = Foyer.new(self); add_child(foyer); ouvrage = Ouvrage.new(self); add_child(ouvrage); recit = Recit.new(self); add_child(recit); rues = Trottoir.new(self); add_child(rues); complice = Complice.new(self); add_child(complice); ciel = Ciel.new(self); add_child(ciel); engins = Engins.new(self); add_child(engins); vie.oeil_ciel = ciel.voit; coop = VilleReseau.new(self); add_child(coop); antre = Antre.new(self); add_child(antre); jetons = Jetons.new(self); add_child(jetons); Reseau.rue = coop
+	ville = Ville.new(); ville.heure = V.heure; ville.jour = int(V.jour); add_child(ville); dehors = Dehors.new(ville); ville.add_child(dehors); geole = Geole.new(); geole.jv = self; ville.add_child(geole); aero = Aeroport.new(ville); aero.jv = self; ville.add_child(aero); gare = Aerogare.new(self, aero); add_child(gare); signaux = Signaux.new(self); add_child(signaux); secours = Secours.new(self); add_child(secours); vie = Vie.new(ville); add_child(vie); vie.evt.connect(_evt); armes = ArmesVille.new(self); add_child(armes); add_child(bureaux); j.decor = armes; vie.decor = armes; fourgon = Fourgon.new(self); add_child(fourgon); causeur = Causeur.new(self); add_child(causeur); bagarre = Bagarre.new(self); add_child(bagarre); vie.bagarre = bagarre; vie.gare = gare; gangs = Gangs.new(self); add_child(gangs); vie.gangs = gangs; nuit = Nuit.new(self); add_child(nuit); portiere = Portiere.new(self); add_child(portiere); sorties = Sorties.new(self); conso = Conso.new(self); add_child(conso); add_child(sorties); vie.sorties = sorties; soir = Soir.new(self); add_child(soir); arene = Arene.new(self); add_child(arene); foyer = Foyer.new(self); add_child(foyer); ouvrage = Ouvrage.new(self); add_child(ouvrage); recit = Recit.new(self); add_child(recit); rues = Trottoir.new(self); add_child(rues); complice = Complice.new(self); add_child(complice); ciel = Ciel.new(self); add_child(ciel); engins = Engins.new(self); add_child(engins); vie.oeil_ciel = ciel.voit; coop = VilleReseau.new(self); add_child(coop); antre = Antre.new(self); add_child(antre); jetons = Jetons.new(self); add_child(jetons); Reseau.rue = coop
 	for w in ville.find_children("*", "WorldEnvironment", true, false): monde = w
 	for o in ville.bats + ville.services: var k := Vector2i(int(floor(o.porte.x / 40.0)), int(floor(o.porte.z / 40.0))); _grille.get_or_add(k, []).append(o)
 	add_child(j); j.sol = _sol; j.tiers = Reglages.v.get("tiers_ville", true); habit(); j.pied.connect(func(c): sons.jouer("pas_beton" if piece == null or piece is Prison else "pas_marbre", null, 3 if c else -4))
@@ -195,7 +196,8 @@ func _conseils() -> void:   # une étape vient d'être faite : on le dit, et on 
 ## en sortant de prison, chacun choisit par où il commence
 func _depart() -> void: if not robot and Conseils.voie() == "" and Campagne.C.gagne < 6000.0 and not V.prison and etat != "menu" and piece is Logis or not robot and Reseau.a_plusieurs() and Conseils.voie() == "" and etat != "menu" and not V.prison: ouvrir("depart")
 func ici() -> Vector3: return auto.position if auto else j.position
-func dire(t: String, c := "") -> void: hud.info(_chez(t), c)
+func dire(t: String, c := "") -> void:
+	hud.info(_chez(t), c); if "«" in t: sons.parler(t, t.get_slice(" : «", 0) if " : «" in t else "")
 static func _chez(t: String) -> String: return t if Empire.abri() else t.replace("au QG", "chez toi")
 func _nouvelle(t: String, x: String, g: String) -> void: hud.info(_chez(t + " : " + x), {"or": "or", "bad": "bad"}.get(g, "aide"))
 
@@ -219,7 +221,7 @@ func _process(dt: float) -> void:
 	elif passe >= 0: var a := coop.auto_de(passe); if a: _camera(dt, a)
 	armes.pas(dt); portiere.pas(dt)
 	if not fige:
-		fourgon.pas(dt); gangs.pas(dt); rues.pas(dt); nuit.pas(dt); arene.pas(dt); sorties.pas(dt); conso.pas(dt); complice.pas(dt); ciel.pas(dt); engins.pas(dt); geole.pas(dt); aero.nuit = ville.nuit; aero.pas(dt, ici() if piece == null else Vector3(-9999, 0, 0)); gare.pas(dt); signaux.pas(dt); secours.pas(dt); if piece == null: bagarre.pas(dt)
+		fourgon.pas(dt); gangs.pas(dt); causeur.pas(dt); rues.pas(dt); nuit.pas(dt); arene.pas(dt); sorties.pas(dt); conso.pas(dt); complice.pas(dt); ciel.pas(dt); engins.pas(dt); geole.pas(dt); aero.nuit = ville.nuit; aero.pas(dt, ici() if piece == null else Vector3(-9999, 0, 0)); gare.pas(dt); signaux.pas(dt); secours.pas(dt); if piece == null: bagarre.pas(dt)
 	_ambiance(dt); _tg += dt; if _tg > 45.0: _tg = 0.0; garder()
 func _temps(dt: float) -> void:
 	var dh := dt * 24.0 / JOUR * vite; var dp := dt * (0.012 if detenu and detenu.en_cour() else 0.021) * vite
@@ -331,7 +333,7 @@ func monter(a: Auto) -> void:
 		Progression.gain("vol_voiture"); chauffe(2.0); Empire.stat("volees", 1)
 		if not laissees.has(a): laissees.append(a)
 		if roulait:
-			_chasser(a); if vie.patrouille(a.position, 40.0): vie.chercher(1)
+			causeur.crier("vol", a.position, 25.0); _chasser(a); if vie.patrouille(a.position, 40.0): vie.chercher(1)
 		elif vie.patrouille(a.position, 40.0) or vie.temoin(a.position, 11.0) and randf() < 0.35: vie.chercher(1); dire("Quelqu’un t’a vu forcer la portière", "bad")
 		if a.get_parent() != self: a.reparent(self)
 		if a.has_meta("engin"): engins.prendre(a)
@@ -420,13 +422,13 @@ func _evt(n: String, d: Variant) -> void:
 	match n:
 		"couchee": if not laissees.has(d): laissees.append(d); d.volee = false; if d.get_parent() != self: d.reparent(self)
 		"roule_dessus": sons.jouer("coup", d, -8.0); hud.secousse = maxf(hud.secousse, 0.12)
-		"renverse": sons.jouer("coup"); sons.jouer("aie", d.p); vie.effrayer(d.p, 25.0); vie.chercher(2 if d.v > 9 else 1)
+		"renverse": sons.jouer("coup"); sons.jouer("aie", d.p); vie.effrayer(d.p, 25.0); causeur.crier("auto", d.p, 20.0); vie.chercher(2 if d.v > 9 else 1)
 		"controle": sons.jouer("radio"); dire("« Police ! Contrôle d’identité, on ne bouge plus. » Reste là, ou cours.", "bad")
 		"fuit": vie.chercher(2); dire("Tu t’es enfui pendant un contrôle", "bad")
 		"fouille": _fouille()
 		"repere": chauffe(3.0 + 2.0 * d); hud.etoile = 1.0; sons.jouer("radio"); dire("La police te recherche", "bad")
-		"perdu": Progression.gain("semer" if d < 3 else "fuite", "", clampf(d / 5.0, 0, 1)); Empire.stat("semees", 1); dire("Tu les as semés", "or"); sons.jouer("ok")
-		"arrete": _arrete(d)
+		"perdu": sons.parler(Paroles.POLICE.perdu.pick_random(), "agent"); Progression.gain("semer" if d < 3 else "fuite", "", clampf(d / 5.0, 0, 1)); Empire.stat("semees", 1); dire("Tu les as semés", "or"); sons.jouer("ok")
+		"arrete": sons.parler(Paroles.POLICE.pris.pick_random(), "agent"); _arrete(d)
 		"klaxon": sons.jouer("klaxon", d)
 		"blinde": fourgon.touche(d)
 		"fant": coop.toucher(d[0], d[1])
@@ -441,7 +443,7 @@ func _evt(n: String, d: Variant) -> void:
 		"tir":
 			if auto: portiere.encaisser(d.n.position + Vector3.UP * 1.42 + Vector3(sin(d.n.rotation.y), 0, cos(d.n.rotation.y)) * 0.8, d.ok); return
 			armes.riposte(d.n, j.position + Vector3.UP * 1.2, d.ok); if d.ok and etat == "pied" and j.terre <= 0: blesser(7.0)
-		"atterre": sons.jouer("aie", d.p); vie.effrayer(d.p, 45.0); Empire.stat("fusillades", 1); chauffe(5.0)
+		"atterre": sons.jouer("aie", d.p); vie.effrayer(d.p, 45.0); causeur.crier("tir", d.p, 30.0); Empire.stat("fusillades", 1); chauffe(5.0)
 
 ## pris avec quelque chose sur soi : ils gardent tout, et une amende. Pas de prison tant qu'on ne court pas.
 func _fouille() -> void:

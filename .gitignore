@@ -5,3 +5,4 @@ tools/lib
 tools/voix/modeles
 # modèles à licence Standard : dans le jeu fabriqué, jamais publiés seuls
 godot/assets/persos/RubisEster*
+__pycache__/

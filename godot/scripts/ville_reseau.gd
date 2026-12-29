@@ -63,7 +63,7 @@ func _partir(i: int) -> void:
 	if ami(i).has("lieu") and ami(i).lieu == "ville": ami(i).lieu = "planque"
 func _oter(id: int) -> void:
 	var e: Dictionary = F[id]; F.erase(id); if not is_instance_valid(e.n): return
-	if e.auto or not str(e.mod) in Vie.GENS or e.n.has_meta("clan"): e.n.queue_free()
+	if e.auto or not str(e.mod) in Vie.GENS or e.n.get_meta("flic", false) or e.n.has_meta("clan"): e.n.queue_free()
 	else: e.n.visible = false; e.n.chute = 0.0; vie._pool.append(e.n)
 
 # ───── envoyer : où je suis, 20 fois par seconde
@@ -76,13 +76,16 @@ func _moi() -> void:
 	var te: String = j._mod + "|" + str(j.corps.get_meta("coul", "")) + "|" + Montres.portee(); if _tenue != te: _tenue = te; dit("tenue", [j.corps.modele, j.corps.get_meta("coul", ""), Montres.portee()]); _parc = 0
 	var h := [jv.V.garage, jv.mienne_i].hash(); if h != _parc: _parc = h; dit("parc", [jv.V.garage.slice(0, 40).map(func(q): return {"m": q.m, "c": q.c, "ou": q.get("ou", ""), "tun": q.get("tun", {}), "prep": q.get("prep", 0)}), jv.mienne_i])
 var _parc := 0
+func _celui(a: Array) -> Perso:   # celui qu'un ami me confie : la même tête, les mêmes habits
+	var m := int(a[4]) if a.size() > 5 else -1; if m >= 0 and m < Mines.NB: var x := Mines.perso(m, bool(a[5])); vie.add_child(x); Mines.habiller(x); return x
+	var p := Perso.new(a[1]); p.set_meta("mod", a[1]); p.equiper(null); vie.add_child(p); return p
 static func _teinte(c: Color) -> int: return c.to_rgba32() >> 8
 func _ligne_auto(a: Auto, garee: int) -> PackedFloat32Array:
 	if a.num == 0: a.num = vie.neuf()
 	return PackedFloat32Array([1, a.num, Auto.CAT.keys().find(a.modele), _teinte(a.coul) if a.repeinte else -1, a.position.x, a.position.y, a.position.z, a.cap, a.vit.x, a.vit.y, a.pneus << 5 | int(a.etat < 0.35) << 9 | Tole.court(a) << 10 | int(a.phares) | int(a.sirene) << 1 | int(a.volee) << 2 | garee << 3 | int(a == jv.mienne) << 4])
 func _ligne_gens(q: Dictionary, id: int) -> PackedFloat32Array:
 	var n: Perso = q.n; var e: Dictionary = n.vu; var y: float = q.get("yaw", n.rotation.y)
-	return PackedFloat32Array([2, id, MODS.find(n.modele), n.variante | int(n.gk != "") << 2 | int(e.get("main", 0)) << 3 | int(e.get("geste", 0)) << 4, n.position.x, n.position.y, n.position.z, y, e.get("mv", 0.0), maxi(0, AN.find(str(e.get("an", "")))), e.get("coup", 0.0)])
+	return PackedFloat32Array([2, id, MODS.find(n.modele), n.variante | int(n.gk != "") << 2 | int(e.get("main", 0)) << 3 | int(e.get("geste", 0)) << 4 | (int(n.get_meta("mine", -1)) + 1) << 7 | int(n.get_meta("flic", false)) << 18, n.position.x, n.position.y, n.position.z, y, e.get("mv", 0.0), maxi(0, AN.find(str(e.get("an", "")))), e.get("coup", 0.0)])
 ## et ce qui vit autour de moi, 10 fois par seconde, à ceux qui peuvent le voir
 func _rue() -> void:
 	var D := A.keys().filter(func(i): return A[i].dans == -1 and vie.dist(A[i].p) < 420.0); if D.is_empty(): return
@@ -93,7 +96,7 @@ func _rue() -> void:
 	for a in jv.ciel.a_envoyer(): C.append([a.position, _ligne_auto(a, int(a != jv.ciel.bleu))])
 	for a in jv.secours.autos(): C.append([a.position, _ligne_auto(a, 0)])
 	for a in jv.laissees + [jv.mienne]: if is_instance_valid(a) and a and a != jv.auto: C.append([a.position, _ligne_auto(a, 1)])
-	for q in vie.gens + vie.agents + vie.tombes + jv.clients:
+	for q in vie.gens + vie.agents + vie.tombes + jv.clients + jv.gare.avec:   # avec : l'artiste qui me suit depuis l'aéroport
 		if not q.has("id"): q.id = vie.neuf()
 		if q.n.visible and q.n.modele in MODS: P.append([q.n.position, _ligne_gens(q, q.id)])
 	for i in D:
@@ -127,11 +130,12 @@ func _recevoir(i: int, r: PackedFloat32Array, k: int) -> void:
 	else:
 		if e.is_empty():
 			var m := int(r[k + 2]); if m < 0 or m >= MODS.size(): return
-			var n: Perso = null; for z in vie._pool: if z.modele == MODS[m] and n == null: n = z
+			var mi := (int(r[k + 3]) >> 7 & 2047) - 1; var fl := int(r[k + 3]) >> 18 & 1 > 0; var n: Perso = null; for z in vie._pool: if z.modele == MODS[m] and z.get_meta("mine", -1) == mi and n == null and not fl: n = z
 			if n: vie._pool.erase(n)
+			elif mi >= 0 and mi < Mines.NB: n = Mines.perso(mi, fl); vie.add_child(n); Mines.habiller(n)
 			else: n = Perso.new(MODS[m]); n.set_meta("mod", MODS[m]); n.equiper(null); vie.add_child(n)
 			n.variante = int(r[k + 3]) & 3; if int(r[k + 3]) & 4: n.armer(vie.decor, "xd")
-			Gangs.brassard(n, Gangs.de_id(id)); n.visible = true; n.position = p; e = {"n": n, "id": id, "auto": false, "mod": MODS[m], "yaw": r[k + 7], "fant": true, "terre": 0.0, "flic": "Police" in MODS[m]}; F[id] = e
+			Gangs.brassard(n, Gangs.de_id(id)); n.visible = true; n.position = p; e = {"n": n, "id": id, "auto": false, "mod": MODS[m], "yaw": r[k + 7], "fant": true, "terre": 0.0, "flic": fl or "Police" in MODS[m]}; F[id] = e
 		var an: String = AN[clampi(int(r[k + 9]), 0, AN.size() - 1)]; e.merge({"i": i, "p": p, "cap": r[k + 7], "mv": r[k + 8], "an": an, "coup": r[k + 10], "main": int(r[k + 3]) >> 3 & 1, "geste": int(r[k + 3]) >> 4 & 7, "age": 0.0, "terre": 1.0 if an == "lie" else 0.0}, true)
 func _a_moi(id: int) -> bool:   # un message en retard sur ce qui vient de passer chez moi
 	if jv.auto and jv.auto.num == id: return true
@@ -222,7 +226,7 @@ func _donner() -> void:
 		if q.get("rage", 0.0) > 0 or q.get("mains", 0.0) > 0 or q.has("appel") or vie.controle.get("q") == q or not q.n.modele in MODS: continue
 		var i: int = mieux.call(q.n.position, 24.0, 4.0); if i < 0: continue
 		vie.gens.erase(q); var d := {}; for k in q: if not (q[k] is Object or q[k] is Callable): d[k] = q[k]
-		envoyer(i, "gens", [q.id, q.n.modele, q.n.position, d]); F[q.id] = {"n": q.n, "id": q.id, "auto": false, "mod": q.n.modele, "yaw": q.yaw, "cap": q.yaw, "p": q.n.position, "mv": q.n.vu.get("mv", 0.0), "an": str(q.n.vu.get("an", "")), "coup": 0.0, "main": 0, "i": i, "age": 0.0, "fant": true, "terre": q.terre, "flic": q.has("ronde")}
+		envoyer(i, "gens", [q.id, q.n.modele, q.n.position, d, q.n.get_meta("mine", -1), q.n.get_meta("flic", false)]); F[q.id] = {"n": q.n, "id": q.id, "auto": false, "mod": q.n.modele, "yaw": q.yaw, "cap": q.yaw, "p": q.n.position, "mv": q.n.vu.get("mv", 0.0), "an": str(q.n.vu.get("an", "")), "coup": 0.0, "main": 0, "i": i, "age": 0.0, "fant": true, "terre": q.terre, "flic": q.has("ronde")}
 	for c in vie.circ.duplicate():
 		if c.has("plan") or c.a.volee: continue
 		var i: int = mieux.call(c.a.position, 34.0, 5.0); if i < 0: continue
@@ -254,7 +258,7 @@ func recu(i: int, n: String, a: Array) -> void:
 			if _a_moi(int(a[0])): return
 			var q: Dictionary = a[3]; var id := int(a[0]); if not a[1] in MODS: return
 			var p: Perso = null; if F.has(id): p = F[id].n; F.erase(id)
-			if not is_instance_valid(p) or p == null: p = Perso.new(a[1]); p.set_meta("mod", a[1]); p.equiper(null); vie.add_child(p); p.position = a[2]
+			if not is_instance_valid(p) or p == null: p = _celui(a); p.position = a[2]
 			q.n = p; q.id = id; p.visible = true; vie.gens.append(q); if q.has("clan"): jv.gangs.habiller(q)
 		"circ": if not _a_moi(int(a[0])): var c: Dictionary = a[2]; c.a = _auto_recue(int(a[0]), a[1]); if c.a: vie.circ.append(c)
 		"laissee": if not _a_moi(int(a[0])): var z := _auto_recue(int(a[0]), a[1]); if z: jv.laissees.append(z)

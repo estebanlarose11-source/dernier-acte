@@ -52,8 +52,7 @@ func coupe(p: Vector3, h := 0.34, vole := true) -> void:   # un trophée à deux
 	for s in [-1.0, 1.0]: for i in 5: var a := -PI / 2 + i * PI / 4; L.b(Vector3(s * (h * 0.26 + h * 0.13 * cos(a)), h * (0.80 + 0.14 * sin(a)), 0), Vector3(h * 0.05, h * 0.12, h * 0.05), ar, Basis(Vector3.BACK, s * a))
 	var i := MeshInstance3D.new(); i.mesh = L.mesh(); n.add_child(i); if vole: butins.append({"p": p + Vector3(0, 0.1, 0), "n": "Prendre : trophée en argent", "obj": {"trophee": 1}, "cash": 0.0, "dur": 0.6, "bruit": 5, "type": "objet", "noeud": n})
 func bouteilles(p: Vector3, r: float, n: int, long: float) -> void:
-	var B := Basis(Vector3.UP, r); var C := [Color(0.30, 0.13, 0.04), Color(0.05, 0.16, 0.07), Color(0.66, 0.42, 0.12), Color(0.78, 0.80, 0.80), Color(0.10, 0.10, 0.16)]
-	for i in n: var q := p + B * Vector3(-long / 2 + long * (i + 0.5) / n, 0, 0.02 * (i % 2)); var c := mat("", C[(i * 7 + n) % 5], 1, 0.08, 0.1); cyl(q + Vector3(0, 0.10, 0), 0.037, 0.20, c); cyl(q + Vector3(0, 0.235, 0), 0.036, 0.07, c, Basis.IDENTITY, 0.013); cyl(q + Vector3(0, 0.29, 0), 0.013, 0.05, _or()); b(q + B * Vector3(0, 0.10, 0.030), Vector3(0.05, 0.08, 0.018), mat("", Color(0.90, 0.86, 0.74)), false, r)
+	var d := Basis(Vector3.UP, r) * Vector3(long / n, 0, 0); flacons(p - d * (n - 1) / 2.0, d, n)
 func porte_ouverte(x: float, z: float, s: float) -> void:   # une porte du couloir : cadre et battant ouvert vers la pièce, du côté s
 	var c := _plein(Color(0.50, 0.33, 0.21)); for k in [-1.0, 1.0]: b(Vector3(x + k * 0.56, 1.10, z), Vector3(0.10, 2.2, 0.20), c)
 	b(Vector3(x, 2.24, z), Vector3(1.24, 0.10, 0.20), c); Porte.poser(self, Vector3(x, 0, z), 0.0 if s > 0 else PI, 1.02, 2.18, Color(0.50, 0.33, 0.21), "bois", s < 0)
@@ -99,7 +98,7 @@ func _hall() -> void:
 	for i in 10: var q := k + Vector3(0.06, 0.24 - 0.42 * (i / 5), -0.66 + (i % 5) * 0.33); cyl(q, 0.012, 0.05, _or(), Basis(Vector3.BACK, PI / 2)); b(q + Vector3(0.01, -0.11, 0), Vector3(0.018, 0.10, 0.045), mat("", [Color(0.05, 0.05, 0.05), Color(0.5, 0.05, 0.05), Color(0.7, 0.7, 0.72)][i % 3], 1, 0.3)); b(q + Vector3(0.01, -0.20, 0), Vector3(0.012, 0.07, 0.02), mat("", Color(0.75, 0.76, 0.78), 1, 0.2, 0.9))
 	pts.cles = Vector3(-10.3, 0, 6.6)
 	# les salons d'attente et la vitrine
-	b(Vector3(5.6, 0.012, 8.4), Vector3(4.4, 0.02, 3.4), mat("tapis", Color.WHITE, 0.35, 1.0)); var so := _dos("sofa_03", Vector3(8.85, 0, 8.4), -PI / 2); fauteuil(Vector3(4.0, 0, 7.6), PI / 2 + 0.2); fauteuil(Vector3(4.0, 0, 9.3), PI / 2 - 0.2); pose("CoffeeTable_01", Vector3(5.9, 0, 8.4), PI / 2); pose("ceramic_vase_01", Vector3(5.9, 0.52, 8.4), 0, 1, false)
+	carpette(self, Vector3(5.6, 0.004, 8.4), Vector2(4.8, 3.4)); var so := _dos("sofa_03", Vector3(8.85, 0, 8.4), -PI / 2); fauteuil(Vector3(4.0, 0, 7.6), PI / 2 + 0.2); fauteuil(Vector3(4.0, 0, 9.3), PI / 2 - 0.2); pose("CoffeeTable_01", Vector3(5.9, 0, 8.4), PI / 2); pose("ceramic_vase_01", Vector3(5.9, 0.52, 8.4), 0, 1, false)
 	_dos("vintage_grandfather_clock_01", Vector3(8.9, 0, 11.0), -PI / 2); plante(Vector3(8.3, 0, 3.0), 2.3, 0); plante(Vector3(-10.3, 0, 11.2), 2.3, 0); plante(Vector3(2.2, 0, 11.2), 1.7, 2); plante(Vector3(-2.2, 0, 11.2), 1.7, 2)
 	b(Vector3(8.55, 0.45, 5.0), Vector3(0.7, 0.9, 2.6), _plein(), true); for y in [0.92, 1.46, 2.0]: b(Vector3(8.55, y, 5.0), Vector3(0.64, 0.02, 2.5), mat("", Color(0.7, 0.78, 0.8), 1, 0.05, 0.2) if y > 1 else _plein())
 	for z in [3.72, 6.28]: b(Vector3(8.55, 1.5, z), Vector3(0.70, 1.2, 0.04), _or())
@@ -114,7 +113,7 @@ func _hall() -> void:
 func _salon() -> void:
 	b(Vector3(-1, -0.05, -6), Vector3(20, 0.1, 12), mat("parquet", Color(1.02, 0.77, 0.56), 0.45, 0.35)); for i in 5: _fenetre(Vector3(-8.4 + i * 3.7, 1.6, -P / 2 + 0.09), 0.0, 2.3, 2.5)
 	for q in [[-11.0, PI / 2], [9.0, -PI / 2]]: var B := Basis(Vector3.UP, q[1]); b(Vector3(q[0], HC / 2, -6) + B * Vector3(0, 0, 0.08), Vector3(11.8, HC, 0.03), _bois(), false, q[1])
-	b(Vector3(-1.4, 0.012, -7.0), Vector3(7.6, 0.02, 5.4), mat("tapis", Color.WHITE, 0.30, 1.0))
+	carpette(self, Vector3(-1.4, 0.004, -7.0), Vector2(7.6, 5.2))
 	# la cheminée, contre le mur de gauche
 	var c := Vector3(-10.5, 0, -7.0); var pi := mat("pierre", Color(0.86, 0.82, 0.74), 0.5, 0.8); for s in [-1.0, 1.0]: b(c + Vector3(0, 0.65, s * 1.05), Vector3(0.9, 1.3, 0.5), pi, true)
 	b(c + Vector3(0, 1.45, 0), Vector3(1.0, 0.34, 2.8), pi); b(c + Vector3(0.05, 1.66, 0), Vector3(1.15, 0.09, 3.0), _plein()); b(c + Vector3(-0.15, 2.6, 0), Vector3(0.6, 1.8, 1.9), pi); b(c + Vector3(-0.30, 0.65, 0), Vector3(0.1, 1.3, 1.7), mat("", Color(0.03, 0.025, 0.02), 1, 1.0)); b(c + Vector3(0.5, 0.03, 0), Vector3(1.2, 0.06, 2.6), mat("granit", Color(0.3, 0.3, 0.3), 0.6, 0.6)); mur(c + Vector3(0, 0.6, 0), Vector3(0.7, 1.2, 1.8))
@@ -228,7 +227,7 @@ func _suite(i: int) -> void:
 	cloison(Vector2(x1 - bw, zb), Vector2(x1, zb), 0, HC, mt); _lavabo(pt.call(5.35, 0.10), rc, mat("", Color(0.95, 0.95, 0.94), 1, 0.12)); pose("ornate_mirror_01", pt.call(5.35, 0.10, 1.65), rc, 1.2, false); _wc(pt.call(6.88, 1.0), -PI / 2, mat("", Color(0.95, 0.95, 0.94), 1, 0.12)); b(pt.call(6.35, 2.35, 0.30), Vector3(1.2, 0.56, 1.15), mt, true); b(pt.call(6.35, 2.35, 0.585), Vector3(1.0, 0.01, 0.95), mat("", Color(0.75, 0.88, 0.92), 1, 0.05)); lampe(pt.call(5.8, 1.5, 2.6), Color(0.96, 0.97, 1.0), 0.6, 3.2)
 	prendre_a(pt.call(5.35, 0.7, 1.0), "Fouiller la trousse de toilette", {"parfum": 1, "bague": 1} if i % 2 else {"parfum": 2}, 0.0, 1.4, 4)
 	# le lit, contre le mur de gauche
-	var zl: float = z0 + s * (L - 3.6); var fr := PI / 2; _dos("GothicBed_01", Vector3(x0 + 0.12, 0, zl), fr); lits.append([Vector3(x0 + 1.17, 0.62, zl), fr]); b(Vector3(x0 + 1.4, 0.012, zl), Vector3(3.2, 0.02, 3.0), mat("tapis", Color.WHITE, 0.4, 1.0))
+	var zl: float = z0 + s * (L - 3.6); var fr := PI / 2; _dos("GothicBed_01", Vector3(x0 + 0.12, 0, zl), fr); lits.append([Vector3(x0 + 1.17, 0.62, zl), fr]); carpette(self, Vector3(x0 + 1.4, 0.004, zl), Vector2(2.3, 3.4))
 	for k in [-1.0, 1.0]: var nu := _dos("ClassicNightstand_01", Vector3(x0 + 0.12, 0, zl + k * 1.15), fr); _tiroir(nu, "Fouiller la table de nuit", "nuit") if k > 0 else prendre_a(nu.f, "Prendre ce qui est sur la table de nuit", {Montres.hasard(g, 2): 1} if i % 2 == 0 else {"bague_emeraude": 1, "mobile": 1}, 300.0 + 150 * i, 1.0, 4, "objet"); cyl(nu.p + Vector3(0, 0.82, 0), 0.02, 0.24, _or()); cyl(nu.p + Vector3(0, 1.0, 0), 0.13, 0.18, lum(Color(1, 0.84, 0.62), 1.4), Basis.IDENTITY, 0.09)
 	lampe(Vector3(x0 + 0.7, 1.3, zl + 1.15), Color(1, 0.76, 0.48), lerpf(0.5, 0.7, nuit), 4.2); _tableau(Vector3(x0 + 0.10, 2.15, zl), fr, 2 if i in [0, 4] else -1)
 	# en face : commode et bijoux, coffre-fort, télévision ; un coin salon à la fenêtre

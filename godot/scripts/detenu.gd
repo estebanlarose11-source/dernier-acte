@@ -41,7 +41,7 @@ static func _teinter(n: Perso, i: int) -> void:
 func bulle(q: Dictionary, x: String) -> void:
 	var l: Label3D = q.n.get_node_or_null("bulle")
 	if l == null: l = Label3D.new(); l.name = "bulle"; l.billboard = BaseMaterial3D.BILLBOARD_ENABLED; l.font = Hud.T2; l.font_size = 40; l.pixel_size = 0.0036; l.outline_size = 12; l.outline_modulate = Color(0, 0, 0, 0.8); l.position.y = 2.02; l.no_depth_test = true; l.visibility_range_end = 14.0; q.n.add_child(l)
-	l.text = x; l.visible = true; q.bulle = 3.0
+	l.text = x; l.visible = true; q.bulle = maxf(3.0, jv.sons.parler(x, "agent" if q.has("garde") else "", q.n.global_position + Vector3.UP * 1.6, null, hash(q.get("nom", ""))) + 0.3)
 ## avancer sans traverser les murs ; s'il y a quelque chose, on le contourne
 func glisser(q: Dictionary, v: Vector3) -> Vector3:
 	var p := lieu(q); var l := v.length(); if l < 1e-4: return p

@@ -20,6 +20,10 @@ static func lire(dire: Callable, image: Callable) -> void:
 		Perso.scene(L[i]); if Time.get_ticks_msec() - t > 60: dire.call((A.size() + i) / n); await image.call(); t = Time.get_ticks_msec()
 	var K := Boutique.pieces(); for i in K.size():   # les vêtements découpés : sinon trois secondes d'arrêt en entrant dans la première boutique
 		Boutique.figee(K[i][0], K[i][1]); if Time.get_ticks_msec() - t > 60: dire.call(1.0); await image.call(); t = Time.get_ticks_msec()
+	var D := Vie.GENS + ["Police_Male_07", "f:Police_Male_07"]   # les passants et les policiers s'habillent de pièces découpées dans ces modèles
+	for q in [Habits.H, Habits.B, Habits.C]: for k in q: if q[k][3].begins_with("f:") and q[k][3].trim_prefix("f:") in Vie.GENS and not q[k][3] in D: D.append(q[k][3])
+	for m in D:
+		Habits.de(m); if Time.get_ticks_msec() - t > 60: dire.call(1.0); await image.call(); t = Time.get_ticks_msec()
 	fait = true
 ## une rangée de tout, devant la caméra, le temps de deux images : la carte graphique prépare textures et matières
 static func montrer(v: Node3D, cam: Camera3D, image: Callable) -> void:

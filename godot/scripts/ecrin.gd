@@ -37,8 +37,7 @@ static func _statue(l: Logis, p: Vector3) -> void:
 	var s := l.pose("horse_statue_01", p + Vector3(0, 0.93, 0), 0.5, 5.2, false); s.material_override = l.mat("", Color(1.0, 0.70, 0.27), 1.4, 0.26, 0.72)
 	for i in 3: var a := i * TAU / 3 + 0.4; _spot(l, p + Vector3(cos(a) * 1.6, l.H - 0.25, sin(a) * 1.6), p + Vector3(0, 1.5, 0), Color(1.0, 0.88, 0.66), 5.0, 26.0, i == 0)
 static func _bouteilles(l: Logis, p: Vector3, n: int, long: float) -> void:   # une rangée de bouteilles le long de z
-	var C := [Color(0.45, 0.20, 0.05), Color(0.06, 0.22, 0.09), Color(0.72, 0.62, 0.38), Color(0.30, 0.05, 0.06), Color(0.55, 0.70, 0.78), Color(0.10, 0.10, 0.12)]
-	for i in n: var q := p + Vector3(0, 0, -long / 2 + long * (i + 0.5) / n); var m := l.mat("", C[(i * 7 + int(p.y * 10)) % 6], 1, 0.08); var h := 0.20 + 0.04 * (i % 3); l.cyl(q + Vector3(0, h / 2, 0), 0.036, h, m); l.cyl(q + Vector3(0, h + 0.05, 0), 0.034, 0.05, m, Basis.IDENTITY, 0.013); l.cyl(q + Vector3(0, h + 0.10, 0), 0.013, 0.08, m); l.cyl(q + Vector3(0, h * 0.48, 0), 0.0368, h * 0.4, l.mat("", Color(0.90, 0.86, 0.74) if i % 2 else Color(0.12, 0.12, 0.13), 1, 0.7))
+	l.flacons(p + Vector3(0, 0, -long / 2 + long * 0.5 / n), Vector3(0, 0, long / n), n)
 static func _tabouret(l: Logis, p: Vector3) -> void: l.cyl(p + Vector3(0, 0.76, 0), 0.19, 0.08, l._m("cuir")); l.cyl(p + Vector3(0, 0.70, 0), 0.195, 0.02, l._or()); l.cyl(p + Vector3(0, 0.36, 0), 0.028, 0.70, l._acier()); l.cyl(p + Vector3(0, 0.015, 0), 0.21, 0.03, l._acier())
 static func _bar(l: Logis, p: Vector3) -> void:   # le comptoir le long de z, les tabourets à l'ouest, les bouteilles derrière
 	l.b(p + Vector3(0, 0.52, 0), Vector3(0.55, 1.04, 2.6), l._m("facade"), true); l.b(p + Vector3(-0.05, 1.07, 0), Vector3(0.75, 0.05, 2.75), l._m("plan")); for i in 7: l.b(p + Vector3(-0.285, 0.55, -1.14 + i * 0.38), Vector3(0.02, 0.86, 0.03), l._or())
@@ -173,7 +172,7 @@ static func animer(l: Logis, t: float) -> void:
 
 # ───── le petit casino et la voiture
 static func _casino(l: Logis, p: Vector3) -> void:
-	var K := ["zeus", "hydre"] if Machines.M.has("zeus") and Machines.M.has("hydre") else [Machines.M.keys()[0], Machines.M.keys()[3]]; l.b(p + Vector3(0, 0.012, 0.2), Vector3(3.3, 0.02, 3.8), l.mat("tapis", Color(1.0, 0.9, 0.9), 0.4, 1.0))
+	var K := ["zeus", "hydre"] if Machines.M.has("zeus") and Machines.M.has("hydre") else [Machines.M.keys()[0], Machines.M.keys()[3]]; Piece.carpette(l, p + Vector3(0, 0.004, 0.2), Vector2(3.0, 4.2))
 	for i in 2: borne(l, K[i], p + Vector3(-0.62 + i * 1.24, 0, -1.35), 0.0)
 	var q := p + Vector3(0, 0, 1.15); var ve := l.mat("", Color(0.04, 0.30, 0.16), 1, 1.0); rond(l, q + Vector3(0, 0.74, 0), 0.80, 0.06, l._m("bois")); rond(l, q + Vector3(0, 0.775, 0), 0.70, 0.02, ve); l.cyl(q + Vector3(0, 0.36, 0), 0.10, 0.70, l._or()); l.cyl(q + Vector3(0, 0.03, 0), 0.42, 0.06, l._m("bois")); l.mur(q + Vector3(0, 0.4, 0), Vector3(1.2, 0.8, 1.2))
 	for i in 4:

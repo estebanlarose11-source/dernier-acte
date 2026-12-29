@@ -85,7 +85,23 @@ func cyl(c: Vector3, ray: float, h: float, m: Material, bas := Basis.IDENTITY, h
 	if not lots.has(m): var s := SurfaceTool.new(); s.begin(Mesh.PRIMITIVE_TRIANGLES); lots[m] = s
 	var x := rond(ray, ray if haut < 0 else haut, h); (lots[m] as SurfaceTool).append_from(x, 0, Transform3D(bas, c))
 func mur(c: Vector3, t: Vector3, r := 0.0) -> CollisionShape3D: var s := CollisionShape3D.new(); var x := BoxShape3D.new(); x.size = t; s.shape = x; s.transform = Transform3D(Basis(Vector3.UP, r), c); corps.add_child(s); return s
+## un vrai tapis posé au sol : k = 0 persan, 1 moderne
+static func carpette(ou: Node3D, p: Vector3, t: Vector2, k := 0, c := Color.WHITE) -> void:
+	var long := t.x < t.y; var g := t if not long else Vector2(t.y, t.x); var m := StandardMaterial3D.new(); m.albedo_texture = load("res://assets/tex/carpette%d.webp" % k); m.albedo_color = c; m.roughness = 1.0; m.metallic_specular = 0.1; m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	var x := minf(1.0, g.x / g.y / 1.5); var y := minf(1.0, 1.5 / (g.x / g.y)); if k == 0: x = 1.0; y = 1.0   # le moderne se recoupe, le persan garde ses bordures
+	m.uv1_scale = Vector3(x, y, 1); var q := BoxMesh.new(); q.size = Vector3(g.x + 0.02, 0.014, g.y + 0.02); var bd := StandardMaterial3D.new(); bd.albedo_color = Color(0.20, 0.13, 0.10) if k == 0 else Color(0.62, 0.59, 0.54) * c; bd.roughness = 1.0; q.material = bd
+	var f := QuadMesh.new(); f.size = g; f.orientation = PlaneMesh.FACE_Y; f.material = m; for i in 2: var n := MeshInstance3D.new(); n.mesh = [q, f][i]; n.position = p + Vector3(0, 0.007 + i * 0.0085, 0); n.rotation.y = PI / 2 if long else 0.0; n.layers = 2; n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; ou.add_child(n)
+var semis := {}                 # petits objets en nombre : nom -> [places], dessinés d'un coup
+func semer_tout() -> void:
+	for n in semis: Materiel.semer(self, n, semis[n], 1)
+	semis.clear()
+## une rangée de vraies bouteilles, toutes différentes
+func flacons(a: Vector3, d: Vector3, n: int) -> void:
+	for i in n:
+		var j := (i * 7 + int(absf(a.y) * 31.0)) % 12; var k0 := "bout%d" % j if j < 10 else ("champagne" if j == 10 else "verre_v")
+		semis[k0] = semis.get(k0, []) + [Transform3D(Basis(Vector3.UP, atan2(d.z, -d.x) + 0.12 * ((i * 5) % 3 - 1)), a + d * i)]
 func finir() -> void:
+	semer_tout()
 	for m in lots: var i := MeshInstance3D.new(); i.mesh = lots[m].commit(); i.material_override = m; add_child(i)
 	lots.clear()
 static var _toiles := {}

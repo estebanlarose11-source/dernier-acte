@@ -149,7 +149,7 @@ func _pause() -> void:
 	for q in [Vector3(6.2, 0, 6.6), Vector3(8.4, 0, 6.3)]:
 		cyl(q + Vector3(0, 0.74, 0), 0.42, 0.03, _blanc()); cyl(q + Vector3(0, 0.37, 0), 0.04, 0.74, _acier()); cyl(q + Vector3(0, 0.01, 0), 0.26, 0.02, _acier()); mur(q + Vector3(0, 0.4, 0), Vector3(0.7, 0.8, 0.7)); for i in 3: var a := i * TAU / 3 + 0.5; pose("dining_chair_02", q + Vector3(sin(a), 0, cos(a)) * 0.75, a + PI, 0.95, false)
 func _direction() -> void:
-	var p := Vector3(8.6, 0, -6.4); b(Vector3(7.6, 0.012, -5.9), Vector3(4.0, 0.02, 3.4), mat("tapis", Color.WHITE if S.riche > 1 else Color(0.6, 0.62, 0.66), 0.4, 1.0)); var bn := mat("bois", Color(0.42, 0.28, 0.19), 0.6, 0.3)
+	var p := Vector3(8.6, 0, -6.4); carpette(self, Vector3(7.6, 0.004, -5.9), Vector2(4.4, 3.2), int(S.riche < 2)); var bn := mat("bois", Color(0.42, 0.28, 0.19), 0.6, 0.3)
 	b(p + Vector3(0, 0.74, 0), Vector3(0.95, 0.06, 2.2), bn); for s in [-1.0, 1.0]: b(p + Vector3(0, 0.36, s * 0.95), Vector3(0.85, 0.71, 0.24), bn)
 	b(p + Vector3(-0.36, 0.42, 0), Vector3(0.03, 0.55, 1.7), bn); mur(p + Vector3(0, 0.4, 0), Vector3(0.95, 0.8, 2.2)); ecran(p + Vector3(-0.1, 0.77, 0.45), PI / 2, 0.7, 4); objet("chaise", p + Vector3(1.0, 0, 0), -PI / 2 + PI, 1.05, false); pose("horse_statue_01", p + Vector3(-0.1, 0.77, -0.85), 0.5, 1.4, false)
 	_objet("classic_laptop", p + Vector3(0.05, 0.77, -0.3), PI / 2, "Ordinateur du patron", {"ordinateur": 1, "acces": 1}, 0, 0.6); butins.append({"p": p + Vector3(0.4, 0.7, 0.9), "n": "Fouiller le bureau du patron", "obj": _tirage("bureau"), "cash": _sous(80, 400), "dur": 2.6, "bruit": 8, "type": "tiroir"})

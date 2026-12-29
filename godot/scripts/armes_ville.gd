@@ -96,7 +96,7 @@ func pas(dt: float) -> void:
 	# une arme à la main se remarque
 	_regard += dt; _alarme -= dt
 	if _alarme <= 0:
-		_alarme = 0.5; jv.vie.effrayer(jv.j.position, 16.0 if jr.vise else 8.0)
+		_alarme = 0.5; jv.vie.effrayer(jv.j.position, 16.0 if jr.vise else 8.0); if randf() < 0.12: jv.causeur.crier("arme", jv.j.position)
 		if _regard > 1.5 and jv.vie.etoiles == 0:
 			if jv.vie.patrouille(jv.j.position, 32.0): jv.vie.chercher(1); jv.dire("Une patrouille a vu ton arme", "bad")
 			elif _regard > 6.0 and jv.vie.temoin(jv.j.position, 14.0): _regard = 0.0; jv.vie.chercher(1); jv.dire("Quelqu’un a vu ton arme et a appelé la police", "bad")

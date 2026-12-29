@@ -31,7 +31,8 @@ void fragment() {
 	if (piece == 1 && COLOR.r < 0.1 && droit > 0.0 && UV2.y < ceinture && abs(UV2.x) < 0.24) discard;
 	float s = clamp(pow(lum(c) / max(lum(moyenne), 0.004), 0.8), 0.0, 2.0); float v = piece == 3 ? 1.0 - smoothstep(0.3, 0.7, z.b) : smoothstep(0.3, 0.7, piece == 1 ? z.r : z.g); if (piece == 0) v = 0.0;
 	if (long && UV2.y < 0.35) v = 1.0 - smoothstep(0.3, 0.7, z.b);
-	float sk = smoothstep(0.3, 0.7, z.b); vec3 q = mix(c, teinte.rgb * s, teinte.a);
+	if (teinte.a > 0.5 && (piece == 1 || piece == 2)) { vec4 zf = vec4(0.0); vec2 px = 7.0 / vec2(textureSize(zones, 0)); for (int i = 0; i < 8; i++) { float an = float(i) * 0.7854; zf = max(zf, texture(zones, UV + vec2(cos(an), sin(an)) * px * (i % 2 == 0 ? 1.0 : 0.6))); } v = max(v, smoothstep(0.4, 0.6, piece == 1 ? zf.r : zf.g) * (1.0 - smoothstep(0.45, 0.75, z.b)) * (1.0 - smoothstep(0.3, 0.6, piece == 1 ? z.g : z.r))); }   // les ourlets et les coutures, au bord de la zone, prennent aussi la couleur
+	float sk = smoothstep(0.3, 0.7, z.b); if (teinte.a > 0.5 && piece == 1) { float mx = max(t.r, max(t.g, t.b)); float gr = (1.0 - smoothstep(0.18, 0.32, (mx - min(t.r, min(t.g, t.b))) / max(mx, 0.01))) * smoothstep(0.12, 0.25, mx); sk *= 1.0 - gr; v = max(v, gr * smoothstep(0.3, 0.7, z.b)); } vec3 q = mix(c, teinte.rgb * s, teinte.a);
 	if (COLOR.r > 0.1 && !mixte || pan) { v = 1.0; sk = 0.0; q = COLOR.r > 0.65 ? vec3(0.03) : mix(moyenne, teinte.rgb, teinte.a); s = 1.0; n = vec3(0.5, 0.5, 1.0);
 		if (suite && COLOR.r < 0.65) { vec3 b = texture(tex, vec2(0.25 + p.x * 0.33, 0.74 + (0.95 - p.y) * 0.33)).rgb; q = mix(b, teinte.rgb * clamp(pow(lum(b) / max(lum(moyenne), 0.004), 0.8), 0.0, 2.0), teinte.a); } }
 	if (net && piece == 1 && (COLOR.r < 0.1 || mixte) && !pan && teinte.a > 0.5) { float k = smoothstep(ceinture + 0.13, ceinture + 0.11, p.y) * step(abs(p.x), 0.24) * (1.0 - smoothstep(0.3, 0.7, z.r)) * (1.0 - sk); q = mix(q, teinte.rgb * 0.9, k); v = max(v, k); s = mix(s, 0.9, k); }

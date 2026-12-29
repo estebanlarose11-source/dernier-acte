@@ -38,7 +38,7 @@ func _init(g0: String, s0 := "hangar") -> void:
 	noir = mat("", Color(0.045, 0.045, 0.052), 1, 0.45); chrome = mat("", Color(0.75, 0.76, 0.80), 1, 0.22, 0.9)
 	if tech: W = 26.0; L = 36.0; H = 8.0; pj = Vector3(0, 0, -7.0); rp = 6.5; _rave()
 	else: _boite()
-	if not (get_script() as Script).get_global_name() == "Nocturne": for n in semis: Materiel.semer(self, n, semis[n], 1)
+	if not (get_script() as Script).get_global_name() == "Nocturne": semer_tout()
 	finir(); _lumieres()
 const BPM := {"club": 122.0, "techno": 138.0}
 
@@ -138,12 +138,7 @@ func _canape(p: Vector3, r: float, l: float, m: Material) -> void:   # dossier c
 func _anneau(c: Vector3, r: float, e: float, m: Material) -> void:
 	b(c, Vector3.ONE * 0.0001, m); var t0 := TorusMesh.new(); t0.inner_radius = r - e; t0.outer_radius = r + e; t0.rings = 40; t0.ring_segments = 6; (lots[m] as SurfaceTool).append_from(t0, 0, Transform3D(Basis.IDENTITY, c))
 func _objet(n: String, p: Vector3, r := 0.0, c := Color.WHITE, plein := true, e := 1.0) -> MeshInstance3D: var i := pose(n, p, r, e, plein); Materiel.teindre(i, c); return i
-## une rangée de vraies bouteilles, toutes différentes
-func _bouteilles(a: Vector3, d: Vector3, n: int) -> void:
-	for i in n:
-		var j := (i * 7 + int(absf(a.y) * 31.0)) % 12; var k0 := "bout%d" % j if j < 10 else ("champagne" if j == 10 else "verre_v")
-		semis[k0] = semis.get(k0, []) + [Transform3D(Basis(Vector3.UP, atan2(d.z, -d.x) + 0.12 * ((i * 5) % 3 - 1)), a + d * i)]
-var semis := {}
+func _bouteilles(a: Vector3, d: Vector3, n: int) -> void: flacons(a, d, n)
 func _verres(p: Vector3, i: int) -> void:   # ce qui traîne sur une table
 	var V := ["verre_w", "verre_m", "verre_c", "verre_h"]; for v in 2: var n: String = V[(i + v) % 4]; var a := i * 1.7 + v * 2.6; semis[n] = semis.get(n, []) + [Transform3D(Basis.IDENTITY, p + Vector3(cos(a) * 0.24, 0, sin(a) * 0.24))]
 ## un seau à champagne plein de glace

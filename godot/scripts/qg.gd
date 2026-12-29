@@ -28,6 +28,11 @@ func _ready() -> void:
 	_b(Vector3(6.4, 0.03, 0.03), Vector3(-5.7, 2.66, 11.90), _m(Color(0.62, 0.30, 1.0), 0.5, 0, 5.0)); _lum(Vector3(-6.0, 2.4, 10.6), Color(0.66, 0.36, 1.0), 1.3, 4.6); _lum(Vector3(-3.1, 2.0, 10.2), Color(1.0, 0.72, 0.42), 0.9, 2.6)
 	for q2 in [["CULTURE", Vector3(-12.3, 2.62, 1.0 - 0.06), PI, Color(1.0, 0.62, 0.90)], ["LABO", Vector3(-12.3, 2.62, -1.0 + 0.06), 0.0, Color(0.72, 0.90, 1.0)], ["CHAMBRE FORTE", Vector3(2.4, 2.66, 5.82), PI, Color(0.95, 0.80, 0.52)], ["PRIVÉ", Vector3(-6.6, 2.72, 5.82), PI, Color(0.80, 0.60, 1.0)]]:
 		var l := Label3D.new(); l.text = q2[0]; l.font = Hud.T2; l.font_size = 72; l.pixel_size = 0.0026; l.position = q2[1]; l.rotation.y = q2[2]; l.modulate = q2[3] * 1.4; l.outline_size = 0; add_child(l)
+	# le bar du salon : de vraies bouteilles, toutes différentes, des verres, et le tapis
+	var S := {}; for y in 3: for i in 17: var j := (i * 7 + y * 5) % 12; var n: String = "bout%d" % j if j < 10 else ("champagne" if j == 10 else "verre_v"); S[n] = S.get(n, []) + [Transform3D(Basis(Vector3.UP, -PI / 2 + 0.12 * ((i * 5) % 3 - 1)), Vector3(-2.54, 1.582 + y * 0.40, 9.10 + i * 0.137))]
+	for i in 6: var n: String = ["verre_w", "verre_m", "verre_h"][i % 3]; S[n] = S.get(n, []) + [Transform3D(Basis.IDENTITY, Vector3(-2.62 - 0.12 * (i % 2), 1.10, 9.2 + i * 0.11))]
+	S["bout3"] = S.get("bout3", []) + [Transform3D(Basis(Vector3.UP, 0.6), Vector3(-6.3, 0.42, 9.0))]; for n in S: Materiel.semer(self, n, S[n])
+	Piece.carpette(self, Vector3(-5.8, 0.016, 9.4), Vector2(4.3, 3.4))
 	_labo(); montrer(); for pl in Plateau.AU_QG: Plateau.servir(self, pl[0], pl[1], pl[2], 2)
 ## le matériel qui ne bouge pas : verrerie, presses, bidons, balances
 func _labo() -> void:

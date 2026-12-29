@@ -73,7 +73,7 @@ func pas(dt: float) -> void:
 	if c.visible: c.armer(jv.armes, arme); percher(c, a, cote, 0, yaw, pitch, dt, arme)
 	jv.vie.arme = true; _alarme -= dt; _regard += dt
 	if _alarme <= 0:
-		_alarme = 0.5; jv.vie.effrayer(a.position, 14.0)
+		_alarme = 0.5; jv.vie.effrayer(a.position, 14.0); if randf() < 0.12: jv.causeur.crier("arme", a.position)
 		if jv.vie.etoiles == 0 and _regard > 1.5 and jv.vie.patrouille(a.position, 32.0): jv.vie.chercher(1); jv.dire("Une patrouille a vu ton arme", "bad")
 	var g: bool = libre and (gachette or souris and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or not jv.robot and Input.is_joy_button_pressed(0, JOY_BUTTON_RIGHT_SHOULDER))
 	if g and (chiffres().auto or not _appui): _feu(a)
@@ -142,7 +142,9 @@ func _voitures(dt: float) -> void:
 		f.penche -= dt; var n = f.get("tireur"); var a: Auto = f.a
 		if f.penche <= 0 or jv.auto == null or f.get("hs", 0) + f.agents >= 2 or f.get("panne", false): f.penche = 0.0; f.erase("tireur"); if is_instance_valid(n): n.queue_free()
 		if f.penche <= 0: continue
-		if not is_instance_valid(n): n = Perso.new("Police_Male_07" if a.modele == "police" else Bandes.GANGS[f.g].mods[1]); n.equiper(null); n.top_level = true; a.add_child(n); n.armer(jv.armes, "xd"); f.tireur = n
+		if not is_instance_valid(n): var po: bool = a.modele == "police"; n = Mines.perso(a.get_instance_id() % Mines.NB, true) if po else Perso.new(Bandes.GANGS[f.g].mods[1]); n.top_level = true; a.add_child(n); if po: Mines.habiller(n)
+		if n.gk == "" and n.get_meta("mine", -1) < 0: n.equiper(null)
+		if n.gk == "": n.armer(jv.armes, "xd"); f.tireur = n
 		var d := jv.auto.position - a.position; percher(n, a, f.vers, 0, atan2(d.x, d.z), 0.0, dt, "xd")
 	_moteurs()
 	_fum -= dt; if _fum > 0: return

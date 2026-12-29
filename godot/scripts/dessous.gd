@@ -63,7 +63,7 @@ func _dortoir(n: int) -> void:   # x de -12 à -2, z de 0 à 9
 		pose("cardboard_box_01", Vector3(-9.0, 0, 1.0), 0.6); pose("barrel_03", Vector3(-11.3, 0, 0.8), 0.3); pose("ladder_sectioned_01", Vector3(-7.0, 0, 0.5), 0.0); pose("wooden_crate_01", Vector3(-6.6, 0, 6.2), PI / 2); Plateau.servir(self, "herbe", Vector3(-6.6, 0.352, 6.2), PI / 2); mou(Vector3(-5.5, 0.11, 6.2), Vector3(1.3, 0.22, 1.9), mat("rideau", Color(0.66, 0.62, 0.54), 1.0, 1.0), 0.3, 0.010); mur(Vector3(-5.5, 0.10, 6.2), Vector3(1.3, 0.2, 1.9), 0.3); pts.canape = Vector3(-5.5, 0, 5.0); lampe(Vector3(-7, 2.8, 4.5), Color(1.0, 0.82, 0.6), 1.3, 7.0); return
 	if n == 1: for i in 4: _lit_(Vector3(-11.2 + i * 1.75, 0, 1.25), 0.0, 1, C[0])
 	else: for i in li / 2: _lit_(Vector3(-11.35 + i * 1.32, 0, 1.18), 0.0, n, C[n - 1])
-	var sol := Vector3(-8.4, 0, 6.0); b(sol + Vector3(0, 0.012, 0), Vector3(4.4, 0.02, 3.2), mat("tapis", [Color(0.70, 0.66, 0.60), Color(0.60, 0.62, 0.70), Color(0.78, 0.34, 0.28)][n - 1], 0.4, 1.0))
+	var sol := Vector3(-8.4, 0, 6.0); carpette(self, sol + Vector3(0, 0.004, 0), Vector2(4.4, 3.0), int(n < 3), Color(0.8, 0.78, 0.74) if n < 2 else Color.WHITE)
 	if n < 3: pose("WoodenTable_01", sol, 0.0); for q in [[-0.7, 0.9, PI], [0.7, 0.9, PI], [-0.6, -0.9, 0.0], [0.7, -0.9, 0.0]]: pose("dining_chair_02", sol + Vector3(q[0], 0, q[1]), q[2])
 	if n < 3: for q in [["herbe", -0.55, 0.12], ["cocaine", 0.62, 0.05]]: Plateau.servir(self, q[0], sol + Vector3(q[1], Maison.mesh("WoodenTable_01").get_aabb().end.y, q[2]))
 	if n < 3: for i in 3: poser("lieux", "bouteille", sol + Vector3(-0.4 + i * 0.35, 0.78, 0.1 * (i % 2)), i, 1.0); poser("lieux", "gobelet", sol + Vector3(-0.2 + i * 0.3, 0.78, -0.2), i)
@@ -122,7 +122,7 @@ func _bureau(n: int) -> void:
 	if n == 0:
 		pose("wooden_crate_01", Vector3(-5.9, 0, -22.6), 0.2); pose("covered_car" if false else "barrel_03", Vector3(5.9, 0, -22.4), 0.5); pose("dining_chair_02", Vector3(0.4, 0, -20.6), 0.4); pose("cardboard_box_01", Vector3(-4.6, 0, -22.6), 0.7); lampe(Vector3(0, 3.0, -18.4), Color(1.0, 0.82, 0.6), 1.5, 8.0); return
 	b(Vector3(0, 0.01, -18.3), Vector3(13.8, 0.02, 10.4), mat("parquet", [Color(0.80, 0.68, 0.56), Color(0.70, 0.52, 0.40), Color(0.50, 0.34, 0.25)][n - 1], 0.5, 0.3)); var c := Vector3(0, 0, -20.4)
-	b(c + Vector3(0, 0.025, 1.0), Vector3(5.6, 0.02, 5.0), mat("tapis", [Color(0.72, 0.70, 0.66), Color(0.72, 0.30, 0.26), Color(0.90, 0.42, 0.34)][n - 1], 0.35, 1.0))
+	carpette(self, c + Vector3(0, 0.02, 1.0), Vector2(6.0, 4.4), int(n < 2))
 	if n == 1: pose("WoodenTable_03", c, 0.0); pose("dining_chair_02", c + Vector3(0, 0, -1.0), 0.0); pts.fauteuil = c + Vector3(0, 0, -0.95)
 	else:   # un bureau massif
 		var bo := _bois(1); var L := 2.6 if n == 2 else 3.4; b(c + Vector3(0, 0.76, 0), Vector3(L, 0.07, 1.15), bo); b(c + Vector3(0, 0.798, 0), Vector3(L - 0.5, 0.008, 0.8), mat("cuir", Color(0.10, 0.22, 0.16), 1.0, 0.5)); mur(c + Vector3(0, 0.4, 0), Vector3(L, 0.8, 1.15)); b(c + Vector3(0, 0.42, 0.48), Vector3(L - 0.2, 0.62, 0.05), bo)

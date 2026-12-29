@@ -142,8 +142,7 @@ func _panneau(p: Vector3, w: float, h: float, titre: String, lignes: Array, fond
 	for i in lignes.size(): var y := h / 2 - 0.32 - i * 0.135; _ecrit(p + Vector3(-w / 2 + 0.08, y, 0.05), lignes[i][0], 0.095, encre, 0); _ecrit(p + Vector3(w / 2 - 0.08, y, 0.05), lignes[i][1], 0.095, Color("ffcf5a"), 2)
 func _ecrit(p: Vector3, x: String, h: float, c: Color, al: int, r := 0.0) -> void:
 	Hud.polices(); var l := Label3D.new(); l.text = x; l.font = Hud.T2; l.font_size = 72; l.pixel_size = h / 72.0; l.modulate = c; l.outline_size = 0; l.position = p; l.rotation.y = r; l.double_sided = false; l.horizontal_alignment = [HORIZONTAL_ALIGNMENT_LEFT, HORIZONTAL_ALIGNMENT_CENTER, HORIZONTAL_ALIGNMENT_RIGHT][al]; l.shaded = false; add_child(l)
-func _bouteilles(c: Vector3, l: float, n: int) -> void:
-	for i in n: var h := g.randf_range(0.22, 0.30); cyl(c + Vector3(-l / 2 + l * (i + 0.5) / n, h / 2, 0), 0.036, h, mat("", [Color(0.42, 0.18, 0.05), Color(0.10, 0.30, 0.16), Color(0.80, 0.78, 0.70), Color(0.18, 0.22, 0.45), Color(0.55, 0.10, 0.08)][g.randi() % 5], 1, 0.08), Basis.IDENTITY, 0.014)
+func _bouteilles(c: Vector3, l: float, n: int) -> void: flacons(c + Vector3(-l / 2 + l * 0.5 / n, 0, 0), Vector3(l / n, 0, 0), n)
 func _frigo(p: Vector3, r := 0.0) -> void:   # la vitrine à boissons
 	var B := Basis(Vector3.UP, r); pose("m:frigo_boisson", p, r); b(p + B * Vector3(0, 1.86, 0.20), Vector3(0.6, 0.03, 0.04), lum(Color(0.80, 0.92, 1.0), 2.0), false, r); lampe(p + B * Vector3(0, 1.4, 0.8), Color(0.80, 0.92, 1.0), 0.5, 1.8)
 	for y in 4: for x in 7: cyl(p + B * Vector3(-0.27 + x * 0.09, 0.50 + y * 0.335, 0.10), 0.030, 0.15, mat("", [Color(0.70, 0.06, 0.06), Color(0.06, 0.20, 0.55), Color(0.90, 0.48, 0.05), Color(0.10, 0.45, 0.18), Color(0.75, 0.76, 0.78)][(y + x / 3) % 5], 1, 0.25, 0.5))

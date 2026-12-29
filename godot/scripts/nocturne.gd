@@ -139,7 +139,7 @@ func _rubis() -> void:
 	if Nuits.en_plus(3): for q in [Vector3(-8.9, 0, -3.0), Vector3(-8.9, 0, 8.6), Vector3(8.9, 0, -7.4), Vector3(3.4, 0, 12.9), Vector3(-3.4, 0, 12.9)]: cyl(q + Vector3(0, 0.15, 0), 0.30, 0.3, laque); cyl(q + Vector3(0, H - 0.15, 0), 0.30, 0.3, laque); _tube(q + Vector3(0, 0.3, 0), 0.20, H - 0.6, lum(C[0].lerp(C[1], 0.4), 0.55)); for i in 40: var a := i * 2.4; b(q + Vector3(cos(a) * 0.2, 0.4 + i * 0.105, sin(a) * 0.2), Vector3.ONE * (0.03 + 0.02 * (i % 3)), bl)
 	_salons(capi, noyer, ch, velours, tap)
 	if Nuits.a_moi("rubis"): for q in [["cocaine", 6.15, 10.95], ["herbe", 6.65, 11.05]]: Plateau.servir(self, q[0], Vector3(q[1], 0.866, q[2]), PI)   # chez nous : sur le bureau du fond
-	for n in semis: Materiel.semer(self, n, semis[n], 1)
+	semer_tout()
 	sonde(Vector3(0, 2.4, 0), Vector3(W, H, L), env.ambient_light_color, 0.5)
 ## la place d'un client à une table : fauteuil et sens (il regarde la scène)
 func _place(i: int, s: float) -> Array: var p: Vector3 = _tables()[i] + Vector3(s * 0.92, 0, 0.55); var d := Vector3(0, 0, -0.6) - p; return [p, atan2(d.x, d.z)]

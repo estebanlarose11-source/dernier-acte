@@ -81,7 +81,7 @@ func _ready() -> void:
 	else: await _essai()
 	get_tree().quit(1 if rate else 0)
 func _essai() -> void:
-	for q in [["guide", _guide_touches], ["rue", _marche], ["secours", _essai_secours], ["aeroport", _essai_aeroport], ["montagne", _essai_montagne], ["montees", _essai_montees], ["golf", _essai_golf], ["casse", _essai_casse], ["ciel", _essai_ciel], ["engins", _essai_engins], ["roue", _essai_roue], ["habits", _essai_habits], ["montres", _essai_montres], ["armurerie", _essai_armurerie], ["triche", _essai_triche], ["chocs", _essai_chocs], ["rencontres", _essai_rencontres], ["carte", _essai_carte], ["perso", _essai_perso], ["conso", _essai_conso], ["plateaux", _essai_plateaux], ["usine", _essai_usine], ["quartiers", _essai_quartiers], ["histoire", _essai_histoire], ["police", _police], ["prison", _prison], ["taule", _taule], ["combat", _combat], ["vols", _vols], ["debut", _debut], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["interieurs", _essai_interieurs], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans], ["motos", _motos], ["garages", _garages], ["casino", _essai_casino], ["nuits", _essai_nuits], ["fosse", _essai_fosse], ["dessous", _dessous]]:
+	for q in [["guide", _guide_touches], ["rue", _marche], ["secours", _essai_secours], ["aeroport", _essai_aeroport], ["montagne", _essai_montagne], ["montees", _essai_montees], ["golf", _essai_golf], ["casse", _essai_casse], ["ciel", _essai_ciel], ["engins", _essai_engins], ["roue", _essai_roue], ["habits", _essai_habits], ["voix", _essai_voix], ["montres", _essai_montres], ["armurerie", _essai_armurerie], ["triche", _essai_triche], ["chocs", _essai_chocs], ["rencontres", _essai_rencontres], ["carte", _essai_carte], ["perso", _essai_perso], ["conso", _essai_conso], ["plateaux", _essai_plateaux], ["usine", _essai_usine], ["quartiers", _essai_quartiers], ["histoire", _essai_histoire], ["police", _police], ["prison", _prison], ["taule", _taule], ["combat", _combat], ["vols", _vols], ["debut", _debut], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["interieurs", _essai_interieurs], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans], ["motos", _motos], ["garages", _garages], ["casino", _essai_casino], ["nuits", _essai_nuits], ["fosse", _essai_fosse], ["dessous", _dessous]]:
 		if part in ["", q[0]]: seed(5); await neuf({"ou": "planque", "V": {"heure": 15.0}}); await q[1].call()
 	print("BILAN ville : %d bons, %d ratés" % [bon, rate])
 ## l'engin garé le plus à l'écart de sa sorte
@@ -126,6 +126,19 @@ func _vue_engins(z: String) -> void:   # en_tout : au volant de tout
 	else: a.gaz = 0.6
 	await att(1.2); if z in ["en_vol", "en_petit"]: a.volant = 0.6; await att(0.9)
 	jv.vie.calmer(); jv.hud.infos.clear(); jv.hud.pan.t = 0.0
+func _essai_voix() -> void:   # la rue : tous différents, et ils parlent
+	neuf({}); await att(0.5); var M := {}; var T := {}; for i in Mines.NB: var h := Mines.passant(i); M[h[0]] = 1; T[h[0] + h[1]] = 1
+	v(M.size() == Vie.GENS.size() and T.size() > 1000, "%d têtes, %d allures" % [M.size(), T.size()]); T = {}; for i in Mines.NB: T["|".join(Mines.agent(i))] = 1
+	v(T.size() > 700 and Mines.passant(12) == Mines.passant(12), "%d policiers différents" % T.size()); v(Vie.GENS.size() > 0 and Habits.rayon(0, "police") == "service" and not Boutique.pieces().any(func(z): return "Police" in str(z[0])), "la tenue de police n’est pas en magasin")
+	var P := Paroles.liste(); var n := 0; var ab := 0
+	for x in P: for w in P[x]: n += 1; if not ResourceLoader.exists("res://assets/voix/%s.ogg" % Sons.cle(w, x)): ab += 1
+	v(n > 600 and ab == 0, "%d phrases enregistrées, %d absentes" % [n, ab]); for k in Bagarre.PHRASES: for x in Bagarre.PHRASES[k]: for f in [true, false]: if Paroles.voix(Paroles.phrase(x), "", f, 3).left(1) != ("f" if f else "h"): v(false, "pas de voix : " + x)
+	for k in Histoire.SCENES: var S: Array = Histoire.SCENES[k]; if Paroles.voix(Paroles.phrase(S[1]), Histoire.GENS[S[0]][0]) != Histoire.GENS[S[0]][0]: v(false, "sans voix : " + k)
+	v(await fin(func(): return jv.vie.gens.size() > 4, 20), "%d passants" % jv.vie.gens.size()); v(jv.vie.gens.all(func(q): return q.n.has_meta("mine") or q.has("clan")), "chacun sa mine")
+	var q: Dictionary = jv.vie.gens[0]; jv.bagarre.bulle(q, Bagarre.PHRASES.bonjour[0]); v(q.bulle > 0 and jv.sons.cri.playing, "il parle"); jv.sons.cri.stop()
+	q.pose = "phone"; q.pose_yaw = 0.0; q.n.position = jv.j.position + Vector3(2, 0, 0); jv.causeur._t = 0.0; jv.vie.gens = [q]; jv.causeur._rue(0.1); v(q.n.get_node("bulle").visible and Paroles.phrase(q.n.get_node("bulle").text) in Paroles.RUE.seul, "au téléphone : " + q.n.get_node("bulle").text); jv.sons.cri.stop()
+	jv.vie.chercher(2); await att(4.0); v(jv.vie.flics.size() > 0, "la police arrive"); if jv.vie.flics: jv.vie._descendre(jv.vie.flics[0]); var a: Dictionary = jv.vie.agents[-1]; v(a.n.get_meta("flic", false) and a.n.find_children("piece*", "MeshInstance3D", true, false).size() == 3, "un agent en tenue"); jv.causeur.dire(a, Paroles.POLICE.cours[0], "agent"); v(jv.sons.cri.playing, "« Arrêtez-vous ! »")
+	jv.vie.calmer(); await att(0.3)
 func _essai_habits() -> void:
 	Reglages.v.moi = "Male_Adult_13|#0.0.0.0.5.5"; Reglages.v.femme = false; var V: Dictionary = jv.V; V.look = ""; V.erase("habits"); V.heure = 11.0; Campagne.C.tenue = ""; Campagne.C.argent = 5000.0; V.propre = 0.0; jv.vie.dens = 0.0
 	for F in [false, true]:
@@ -823,7 +836,9 @@ func _taule() -> void:
 	# se battre
 	var q: Dictionary = L.filter(func(z): return T.gars(z.nom)[4] == "calme")[0]; T.P.fautes = 0; T.P.soupcon = 0.0; var rep: float = T.P.rep; var c := 0; for g in D.gardes: g.y = 0.0; g.x = 21.0; g.z = 45.0; g.but = Vector3(21, 0, 45); g.t = 60.0
 	jv.j.poser(P.o + D.lieu(q) + Vector3(0, 0, -1.2), 0.0); D.rixe._duelT = 900.0; jv.V.sante = 100.0
-	while q.get("sol", 0.0) <= 0 and c < 30: var d := D.lieu(q) - D.moi(); jv.j.lacet = atan2(d.x, d.z); jv.j.terre = 0.0; D.rixe.frapper(); c += 1; await att(0.42)
+	while q.get("sol", 0.0) <= 0 and c < 30:
+		var d := D.lieu(q) - D.moi(); if Vector2(d.x, d.z).length() > 1.4: jv.j.position += Vector3(d.x, 0, d.z) * (1.0 - 1.1 / Vector2(d.x, d.z).length())   # il recule ou il s’enfuit : on le suit
+		jv.j.lacet = atan2(d.x, d.z); jv.j.terre = 0.0; D.rixe.frapper(); c += 1; await att(0.42)
 	v(q.get("sol", 0.0) > 0 and T.P.gars[q.nom].ko > 0, "%s assommé en %d coups, santé %d" % [q.nom, c, int(jv.V.sante)]); v(T.P.rep > rep, "la réputation monte")
 	jv.j.poser(P.o + D.lieu(q) + Vector3(0, 0, -0.8), 0.0); D.rixe.alerte = false; D.rixe.bruit = 0.0; var a0: float = T.P.argent; v(await faire("v_"), "vider ses poches : %d €" % int(T.P.argent - a0))
 	jv.V.sante = 100.0; jv.j.terre = 0.0; q = L.filter(func(z): return T.gars(z.nom)[4] == "caïd" and D.libre(z))[0]; D.rixe.provoquer(q.nom); jv.pare_ = true; await att(6.0); var s1: float = jv.V.sante; v(s1 < 100 and s1 > 70, "protégé, les coups font peu de mal (santé %d)" % int(s1)); jv.pare_ = false

@@ -71,6 +71,9 @@ func dire(w: String, x: String, p = null) -> float:
 		if cri.playing: return 0.0
 		cri.stream = f; cri.max_distance = 45; cri.global_position = p if p is Vector3 else Vector3(p.x, p.y + 1.6, p.z); cri.volume_db = -2; cri.play(); return f.get_length()
 	voix.stream = f; voix.play(); parle = f.get_length(); return parle
+## une phrase de la ville, avec la voix de la personne ; p : d'où elle vient (null : tout près, dans un menu). Rend sa durée, 0 si elle n'est pas enregistrée
+func parler(t: String, qui := "", p = null, femme = null, graine := 0) -> float:
+	var x := Paroles.phrase(t); var w := Paroles.voix(x, qui, femme, graine); return dire(w, x, p) if w else 0.0
 func crier(w: String, x: Array, p = null) -> void: dire(w, x[randi() % x.size()], p)
 func musique(n: String) -> void:
 	if n == mus: return

@@ -43,19 +43,25 @@ func _bar_casino() -> void: pc.bar()
 func _casino_jeu() -> void: pc.jeu()
 func _ready() -> void: Hud.polices(); add_child(racine); racine.mouse_filter = Control.MOUSE_FILTER_IGNORE; racine.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); racine.theme = th; Menus.styles(th)
 func fermer() -> void:
-	id = ""; mot = ""; _mob = "-"; fermable = true; _vider()
+	if id and _dite: jv.sons.voix.stop()
+	id = ""; mot = ""; _mob = "-"; fermable = true; _qui = ""; _dite = ""; _vider()
 func _vider() -> void:
 	_touches = []
 	for c in racine.get_children(): racine.remove_child(c); c.queue_free()
 func ouvrir(k: String, a = null) -> void:
-	if k != id: mot = ""; _sur = ""
+	if k != id: mot = ""; _sur = ""; _qui = ""
 	id = k; arg = a; fermable = not k in ["arrete", "caid"]; _vider(); call("_" + k)
 func refaire() -> void: if id: ouvrir(id, arg)
 
 # ───── pièces
 func _txt(p: Node, t: String, z := 23, f: Font = null, c := Hud.IVOIRE, w := 0.0) -> Label:
 	var l := Label.new(); l.text = t; l.add_theme_font_size_override("font_size", z); l.add_theme_font_override("font", f if f else Hud.T3); l.add_theme_color_override("font_color", c); if w > 0: l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = w
-	p.add_child(l); return l
+	p.add_child(l); if "«" in t: _entendre(t)
+	return l
+## ce que dit la personne d'en face s'entend, une seule fois
+var _qui := ""
+var _dite := ""
+func _entendre(t: String) -> void: var x := Paroles.phrase(t); if x != _dite and jv.sons.parler(x, _qui, null, Paroles.femme(_qui), hash(_qui)) > 0: _dite = x
 func _b(p: Node, t: String, f: Callable, ok := true, z := 24) -> Button:
 	var b := Button.new(); b.text = t; b.alignment = HORIZONTAL_ALIGNMENT_LEFT; b.add_theme_font_size_override("font_size", z); b.add_theme_font_override("font", Hud.T2); b.disabled = not ok; b.size_flags_vertical = Control.SIZE_SHRINK_CENTER; p.add_child(b); b.pressed.connect(func(): jv.sons.jouer("clic"); f.call()); return b
 func _achat(p: Node, t: String, x: float, f: Callable, ok := true) -> void:
@@ -73,6 +79,7 @@ func _page(titre: String, sous := "", pied := []) -> VBoxContainer:
 ## quelqu'un en face : son nom, ce qu'il dit, et tes réponses, numérotées. L = [[réponse, détail, geste, possible, danger], …]
 var _touches: Array = []
 func _face(qui: String, sous: String, dit: String, L: Array, barre := -1.0, c := Hud.OR) -> void:
+	_qui = qui
 	var p := PanelContainer.new(); var s := Menus.carte(Menus.NOIR, Color(1, 1, 1, 0.09), 34, 26); s.border_width_top = 3; s.border_color = c; s.border_width_left = 0; s.border_width_right = 0; s.border_width_bottom = 0; s.shadow_color = Color(0, 0, 0, 0.5); s.shadow_size = 26; p.add_theme_stylebox_override("panel", s); racine.add_child(p); p.anchor_left = 0.5; p.anchor_right = 0.5; p.anchor_top = 1; p.anchor_bottom = 1; p.offset_left = -560; p.offset_right = 560; p.offset_bottom = -48; p.offset_top = -48; p.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 10); p.add_child(v); var h := _ligne(v); _txt(h, qui, 40, Hud.T1, c); var ss := _etire(_txt(h, sous, 20, null, Color(Hud.IVOIRE, 0.7))); ss.size_flags_vertical = Control.SIZE_SHRINK_CENTER; _txt(h, Campagne.gros(Campagne.C.argent if not jv.detenu else jv.detenu.T.P.argent), 30, Hud.T1, Hud.OR)
 	if barre >= 0: _jauge(v, barre, c)

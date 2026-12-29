@@ -1,0 +1,1443 @@
+{
+"Local technique.": [
+"vigile"
+],
+"Y a rien à voir ici. Avant 22 heures, en tout cas.": [
+"vigile"
+],
+"C’est fini pour ce soir. Dehors, et vous n’avez rien vu.": [
+"vigile"
+],
+"Finis-le !": [
+"h3",
+"h1"
+],
+"Debout ! Debout !": [
+"h3",
+"f1"
+],
+"J’ai misé sur toi, relève-toi !": [
+"h2"
+],
+"Au foie ! Au foie !": [
+"h3"
+],
+"Trop tard, mon grand. Au prochain.": [
+"h4"
+],
+"Bonjour.": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Vous cherchez votre chemin ?": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Belle journée, non ?": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"J’ai pas une minute, désolé.": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Il paraît que ça cambriole dans le coin…": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Vous êtes d’ici ?": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Le Néon ouvre à 23 h, si vous cherchez à sortir.": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Y a encore eu du grabuge cette nuit.": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Bonsoir.": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Faut pas traîner ici à cette heure.": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"T’as du feu ?": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Rentrez bien.": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Eh ! Ça va pas ?": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Tu me parles comme ça, toi ?": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Dégage, sérieux.": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"C’est quoi ton problème ?": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Viens là, toi !": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Tu l’as cherché !": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Je vais t’en coller une !": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Allez, on règle ça !": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Laissez-moi tranquille !": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Au secours !": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"J’appelle la police !": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Ne me frappez pas !": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Eh ! Mon portefeuille !": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Au voleur !": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Ta main, là, elle fait quoi ?": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Regarde où tu vas !": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Aïe ! Doucement !": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Lâche-le !": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Eh, toi ! Laisse-le !": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"C’est bon, c’est bon…": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Stop, j’arrête !": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"T’es malade !": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Les voisins d’à côté sont partis, je crois…": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"T’as rien à faire ici.": [
+"h3",
+"h4"
+],
+"Avance.": [
+"h3",
+"h4"
+],
+"C’est chez nous, ici.": [
+"h3",
+"h4"
+],
+"Qu’est-ce que tu regardes ?": [
+"h3",
+"h4"
+],
+"Dégagez, c’est à nous !": [
+"h3",
+"h4"
+],
+"Fini de vendre ici !": [
+"h3",
+"h4"
+],
+"Il est là !": [
+"h3",
+"h4"
+],
+"C’est lui !": [
+"h3",
+"h4",
+"vigile"
+],
+"Tu croyais qu’on t’oublierait ?": [
+"h3",
+"h4"
+],
+"Cette fois, tu vas payer !": [
+"h3",
+"h4"
+],
+"Le magasin est sous protection.": [
+"h3",
+"h4"
+],
+"Il ne te doit plus rien.": [
+"h3",
+"h4"
+],
+"Tu vends chez nous, là ?": [
+"h3",
+"h4"
+],
+"Encore un client et on te sort.": [
+"h3",
+"h4"
+],
+"Tu nous amènes du monde ? Débarrasse-t’en d’abord.": [
+"h3",
+"h4"
+],
+"Viens, viens !": [
+"h3",
+"h4"
+],
+"Tu vas regretter.": [
+"h3",
+"h4"
+],
+"Ici, c’est chez moi.": [
+"h3",
+"h4"
+],
+"Allez, montre !": [
+"h3",
+"h4"
+],
+"Ça va, ça va !": [
+"h3",
+"h4"
+],
+"Surveillant !": [
+"h3",
+"h4"
+],
+"J’ai rien fait, moi !": [
+"h3",
+"h4"
+],
+"C’est bon… t’as gagné.": [
+"h3",
+"h4"
+],
+"Arrête, arrête !": [
+"h3",
+"h4"
+],
+"Allez ! Allez !": [
+"h3",
+"h4"
+],
+"Dans les côtes !": [
+"h3",
+"h4"
+],
+"Oh oh oh !": [
+"h3",
+"h4"
+],
+"Reste debout !": [
+"h3",
+"h4"
+],
+"Ils arrivent, faites vite !": [
+"h3",
+"h4"
+],
+"On se sépare !": [
+"agent"
+],
+"Contre le mur, tout de suite !": [
+"agent"
+],
+"Ça suffit !": [
+"agent"
+],
+"La prochaine fois, c’est le cachot.": [
+"agent"
+],
+"Pas de police chez nous.": [
+"vigile"
+],
+"Faites vos jeux.": [
+"croupier"
+],
+"Rien ne va plus.": [
+"croupier"
+],
+"Police ! Contrôle d’identité, on ne bouge plus.": [
+"agent"
+],
+"C’est bon, circulez.": [
+"agent"
+],
+"Et ça vient d’où, tout ça ?": [
+"agent"
+],
+"Pas avec les flics aux fesses !": [
+"Mirko"
+],
+"Je t’ai trouvé une Twingo 2. Elle est garée devant, les clés sont dedans. Elle est à toi.": [
+"Pixel"
+],
+"Vole une voiture ou une maison, et rapporte tout ici. Je m’occupe des acheteurs : touche T.": [
+"Pixel"
+],
+"On n’aime pas attendre pour rien.": [
+"Mirko"
+],
+"On ne se connaît pas. Dis vite ce que tu veux.": [
+"h3"
+],
+"Tu as du culot de venir ici.": [
+"h3"
+],
+"Donne-moi une raison de ne pas te sortir d’ici.": [
+"h3"
+],
+"C’est bon… On s’en va.": [
+"h3"
+],
+"T’es sérieux, là ?": [
+"h3"
+],
+"D’accord. Mais que ça reste entre nous.": [
+"horloger"
+],
+"Tu n’as plus de place pour ranger l’argent.": [
+"Monsieur Anselme"
+],
+"Amène-moi ce que tu trouves. Je ne demande jamais d’où ça vient.": [
+"Mirko"
+],
+"Excellent choix. Elle est garée devant.": [
+"Hugo"
+],
+"Change de tête, change de vie.": [
+"Lison"
+],
+"Qu’est-ce que je te sers ?": [
+"Le barman"
+],
+"Bonjour. Mon Dieu, qu’est-ce qui vous est arrivé ?": [
+"La pharmacienne"
+],
+"Bonjour. C’est pour vous ?": [
+"La pharmacienne"
+],
+"Bonjour. Vous avez la carte de fidélité ?": [
+"La vendeuse"
+],
+"Je n’ai pas de nom, tu n’as pas de nom. Je paie moins qu’Odette, mais je paie tout de suite.": [
+"Le type du fond"
+],
+"Assieds-toi. Quand tu te lèves, même ta mère hésite.": [
+"Malik"
+],
+"Moi, je ne vois rien. Mais je sais lire un bordereau.": [
+"Basile"
+],
+"Carte grise, pièce d’identité, et le sourire.": [
+"La conseillère"
+],
+"Je connais bien le juge. Un mot de moi, et vous dormez chez vous ce soir.": [
+"Ferrand"
+],
+"Moins vous me voyez, mieux vous vous portez.": [
+"Ferrand"
+],
+"C’est noté. Sois là.": [
+"h4"
+],
+"J’avais bu. Je n’aurais pas dû parler de toi.": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Tout est en ordre. Tu peux compter dessus.": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Tu connais la dernière ? Bon, on m’a dit de rien dire, mais…": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Dis, tu ne pourrais pas m’avancer un peu ? Pour ce soir.": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"La petite rentre à l’école. Ça coûte, tout ça.": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Ici au moins, la porte s’ouvre de l’intérieur.": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Un jour, j’aurai la mienne, d’usine.": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Merci. Vraiment.": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Toi, tu ne rentres plus ce soir.": [
+"vigile"
+],
+"Pas toi. Pas ce soir.": [
+"vigile"
+],
+"Tiens. Et bouge un peu, on dirait un flic.": [
+"f3",
+"h1"
+],
+"Assieds-toi. On parle affaires ?": [
+"h4",
+"f3"
+],
+"T’as rien de festif ? Alors laisse-moi danser.": [
+"f1",
+"h1"
+],
+"Entre. Ici on ne demande pas de papiers, on demande si tu sais t’en servir.": [
+"armurier"
+],
+"Ah, te revoilà. Il me reste deux ou trois choses que tu n’as pas.": [
+"armurier"
+],
+"Tu as tout pris. Il me reste le chien, et il n’est pas à vendre.": [
+"armurier"
+],
+"Regarde autant que tu veux. Clique sur celle qui te plaît.": [
+"armurier"
+],
+"Une arme vide, c’est un presse-papier.": [
+"armurier"
+],
+"Tu n’as rien vu, je n’ai rien vendu.": [
+"armurier"
+],
+"Bonsoir. On ne pose pas de questions, on compte.": [
+"croupier"
+],
+"À la tienne.": [
+"Le barman"
+],
+"Santé. On dit que la machine du fond est chaude ce soir.": [
+"Le barman"
+],
+"Doucement, il est encore tôt.": [
+"Le barman"
+],
+"Pas de quoi payer ?": [
+"Le barman"
+],
+"Les machines rendent à peu près quatre-vingt-quinze euros sur cent. À la longue, c’est toujours nous qui gagnons.": [
+"Le barman"
+],
+"Au blackjack, reste à 17, et ne prends jamais de carte quand le croupier montre un 6.": [
+"Le barman"
+],
+"Au poker, Tony bluffe tout le temps. Le Docteur, jamais.": [
+"Le barman"
+],
+"Joue deux mille euros dans la soirée, et tes verres sont pour la maison.": [
+"Le barman"
+],
+"Toi, tu as assez bu.": [
+"Le barman"
+],
+"Rouge ou bleu. Un seul remonte. Je paie comptant, je ne discute pas.": [
+"h4"
+],
+"Tu m’as assez coûté pour cette nuit. Reviens demain.": [
+"h4"
+],
+"Montre ton liquide d’abord.": [
+"h4"
+],
+"Rien sans rien.": [
+"Doc"
+],
+"Voilà. T’évites la pluie deux jours.": [
+"Doc"
+],
+"Je recouds ceux qui remontent. Les autres…": [
+"Doc"
+],
+"Pas maintenant. Regarde.": [
+"Doc"
+],
+"Le premier départ est derrière le clubhouse. Les voiturettes sont au bout du parking.": [
+"Apolline"
+],
+"Six suites, au bout du couloir. Ils ferment rarement leur porte, on est entre gens bien.": [
+"Apolline"
+],
+"Le voiturier garde toutes les clés ici, au tableau derrière moi.": [
+"Apolline"
+],
+"Bienvenue au golf de Montrevel. Vous êtes attendu ?": [
+"Apolline"
+],
+"Ravie de vous revoir ! Le parcours est superbe ce matin.": [
+"Apolline"
+],
+"Le directeur garde la clé des coffres dans son bureau. À la place du mort, elle serait mieux gardée.": [
+"Le barman"
+],
+"Les membres laissent tout là-bas : les montres, les lingots… Moi, je sers les glaçons.": [
+"Le barman"
+],
+"La nuit, il n’y a qu’un gardien. Et il passe surtout devant le bar.": [
+"Le barman"
+],
+"Il joue tous les jours et il parie toujours. Attends-le à un départ, il ne refuse jamais.": [
+"Le barman"
+],
+"Qu’est-ce que je vous sers ?": [
+"Le barman"
+],
+"Félicitations, et bienvenue parmi nous.": [
+"Apolline"
+],
+"Excellent choix.": [
+"Hugo"
+],
+"À votre santé.": [
+"Le barman"
+],
+"Bienvenue. Prenez votre temps, nous en vendons.": [
+"horloger"
+],
+"Quel plaisir de revoir un vrai collectionneur.": [
+"horloger"
+],
+"Excellent choix. Je vous la mets dans son écrin.": [
+"horloger"
+],
+"Bonsoir, patron. Voilà où on en est.": [
+"Nadia"
+],
+"Merci, patron. Ça compte.": [
+"f1",
+"f2",
+"f3",
+"h1"
+],
+"Je les ai lues trois fois. Ma part, mes horaires, ma loge fermée à clé, un billet de retour quand je veux. Et mes papiers restent dans mon sac.": [
+"f1",
+"f2",
+"f3",
+"h1"
+],
+"Alors, on y va ?": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Moi je paie, moi. Je reste tant que je veux.": [
+"h3"
+],
+"Rien à votre nom. Bonne journée.": [
+"agente"
+],
+"On a votre nom dans une affaire. Restez joignable.": [
+"agente"
+],
+"L’inspecteur parle beaucoup de vous.": [
+"agente"
+],
+"… Ne bougez pas, je vais chercher un collègue.": [
+"agente"
+],
+"Costa ? Au fond à gauche, le bureau vitré. Allez-y.": [
+"agente"
+],
+"Prenez un ticket. Il y a trois heures d’attente.": [
+"agente"
+],
+"Bonjour. C’est pour une plainte ?": [
+"agente"
+],
+"Voilà. Et évitez les coups, à l’avenir.": [
+"La pharmacienne"
+],
+"Il faut régler avant.": [
+"Inès"
+],
+"Tenez. Ça se garde au sec.": [
+"La pharmacienne"
+],
+"Non, il manque de l’argent.": [
+"La pharmacienne"
+],
+"Asseyez-vous, je m’occupe de vous. Qu’est-ce qui vous arrive ?": [
+"Inès"
+],
+"Vous avez l’air en forme. Vous venez voir quelqu’un ?": [
+"Inès"
+],
+"C’est recousu. Pas de sport pendant une semaine.": [
+"Docteur Amrani"
+],
+"Voyez ça avec l’accueil.": [
+"Docteur Amrani"
+],
+"Une balle ? Quelle balle ? Vous êtes tombé dans l’escalier.": [
+"Docteur Amrani"
+],
+"Encore vous. La ville ne dort jamais, hein.": [
+"Docteur Amrani"
+],
+"On manque de bras. Tu sais conduire un camion ?": [
+"Chef"
+],
+"Tout est calme. Touche du bois.": [
+"Chef"
+],
+"Quel dossier ?": [
+"Costa"
+],
+"Reviens avec la somme. En liquide.": [
+"Costa"
+],
+"De l’argent, de la came et des dossiers. Et un collègue qui fait sa ronde. Moi, je n’ai rien dit.": [
+"Costa"
+],
+"Ferme la porte. Tu as cinq minutes.": [
+"Costa"
+],
+"J’ai rien dit sur toi. Mais Costa, au fond, il aime les enveloppes.": [
+"h2"
+],
+"Ils gardent tout dans la salle du bout : l’argent, la came, les dossiers.": [
+"h2"
+],
+"Sors-moi de là et je te… non ? Bon.": [
+"h2"
+],
+"Hé ! Qu’est-ce que tu fais là, toi ?": [
+"agent"
+],
+"Vous n’avez rien à faire ici ! J’appelle la police !": [
+"Inès"
+],
+"Toi ? Dehors, ou j’appelle la police !": [
+"h2",
+"f2"
+],
+"Le fourgon blindé s’arrête là, tous les matins": [
+"h2"
+],
+"Une belle maison, et le propriétaire parle trop.": [
+"Malik"
+],
+"Prenez tout !": [
+"f1",
+"h1"
+],
+"Demain, champion": [
+"h3"
+],
+"J’ai mal au dos. Demain": [
+"h4"
+],
+"Prenez tout, ne me faites pas de mal !": [
+"f1",
+"h1"
+],
+"Banc et sac pour la force, tapis pour le souffle. Au travail !": [
+"h3"
+],
+"Reviens demain": [
+"Malik"
+],
+"Pas avec la police derrière toi !": [
+"Basile"
+],
+"Il y a quelqu’un ?": [
+"vigile"
+],
+"Arrêtez ! J’appelle la police !": [
+"vigile"
+],
+"Une femme de la police pose des questions sur toi. Keller, elle s’appelle.": [
+"h3"
+],
+"Rien à signaler. C’est calme, et le calme, moi, j’aime pas ça.": [
+"h3"
+],
+"Tout roule, patron.": [
+"h3"
+],
+"Je ne monte pas avec des fous.": [
+"f1",
+"f2",
+"h1"
+],
+"Sur une moto, avec ma valise ? Trouve une voiture.": [
+"f1",
+"f2",
+"h1"
+],
+"Pas assez d’argent pour ce cachet.": [
+"Nadia"
+],
+"Je ne reprends rien à des inconnus.": [
+"Odette"
+],
+"Reviens avec de quoi payer.": [
+"Nadia"
+],
+"Santé, patron !": [
+"h3"
+],
+"Alors c’est toi qui fais parler. La Fratrie tient la Rive sud depuis dix ans. On peut s’entendre… ou pas.": [
+"Sacha"
+],
+"J’ai fermé les yeux longtemps. Maintenant tu es gros, et mes yeux coûtent plus cher.": [
+"Vasseur"
+],
+"Vous avez du talent, et aucun goût. Je vous propose le mien : nous deux, les beaux quartiers, les nuits.": [
+"Madame Sorel"
+],
+"J’ai tout. Les noms, les dates, l’usine. Donne-moi une raison de ne pas m’en servir.": [
+"Keller"
+],
+"Tu te rappelles la cellule ? Tu disais : un dernier coup, et on disparaît. Le bateau est au port. Alors ?": [
+"Fennec"
+],
+"Tu m’as pris ma rue. J’ai plus rien. Alors je viens te voir en face.": [
+"Le Borgne"
+],
+"Je suis sorti hier. J’ai nulle part où dormir. Toi, tu t’es débrouillé…": [
+"Fennec"
+],
+"T’as pas oublié les gars de dedans. Moi non plus. Tiens, c’est ta part.": [
+"Fennec"
+],
+"J’ai parlé, oui. T’avais qu’à m’ouvrir ta porte.": [
+"Fennec"
+],
+"La caisse… J’ai pris dedans. Ma mère est à l’hôpital. J’allais le remettre.": [
+"Tarek"
+],
+"J’écris sur la ville. Sur toi, surtout. Mon rédacteur veut des photos. Moi, je préfère une histoire.": [
+"Lina"
+],
+"Ma fille se marie. Tu vois où je veux en venir.": [
+"Vasseur"
+],
+"Je passais. Belle voiture. Beau quartier. On se reverra.": [
+"Keller"
+],
+"Parole donnée. Ne me fais pas regretter.": [
+"Sacha"
+],
+"Tu viens de choisir ton enterrement.": [
+"Sacha"
+],
+"Tu vois, on est entre gens raisonnables.": [
+"Vasseur"
+],
+"… Tu me le paieras. Un jour, tu me le paieras.": [
+"Vasseur"
+],
+"Alors à ce soir. Et changez de chemise.": [
+"Madame Sorel"
+],
+"Un commissaire contre un voyou. Bon échange. Pour l’instant.": [
+"Keller"
+],
+"Alors viens. Et ne regarde pas en arrière.": [
+"Fennec"
+],
+"Je savais que tu dirais ça. Bonne chance, patron.": [
+"Fennec"
+],
+"Travailler pour toi… On aura tout vu.": [
+"Le Borgne"
+],
+"Je l’ai bien regardée. Je reviens la chercher.": [
+"Le Borgne"
+],
+"D’accord. Je m’en souviendrai.": [
+"Fennec"
+],
+"C’est toi qui vas regretter.": [
+"Fennec"
+],
+"Demain. Promis.": [
+"Tarek"
+],
+"Un commissaire ? Voilà qui se vend.": [
+"Lina"
+],
+"Vous savez que ça me donne juste envie d’écrire ?": [
+"Lina"
+],
+"Bien. Très bien.": [
+"Vasseur"
+],
+"Sans sucre. Et je vous surveille.": [
+"Keller"
+],
+"Pas encore.": [
+"Keller"
+],
+"Lâche-moi.": [
+"h3",
+"h4"
+],
+"J’achète plus rien chez toi.": [
+"h3",
+"h4"
+],
+"J’ai ce qu’il me faut pour l’instant.": [
+"h3",
+"h4"
+],
+"Je suis à sec. Reviens demain.": [
+"h3",
+"h4"
+],
+"Tu me prends pour un pigeon ? Garde ta camelote.": [
+"h3",
+"h4"
+],
+"C’est trop cher.": [
+"h3",
+"h4"
+],
+"Bien pesé, ça. On se reverra.": [
+"h3",
+"h4"
+],
+"Ça passe.": [
+"h3",
+"h4"
+],
+"Il manque la moitié du poids, là. Je m’en souviendrai.": [
+"h3",
+"h4"
+],
+"Six gardes, trois serres. La nuit, ils dorment à moitié.": [
+"h2"
+],
+"Un avion se pose, le chargement ne reste jamais longtemps.": [
+"h2"
+],
+"Ils fabriquent jour et nuit derrière les grillages.": [
+"h2"
+],
+"Tu n’as pas ça sur toi.": [
+"h2"
+],
+"Toujours aussi bon chez toi.": [
+"h2"
+],
+"Pas deux fois le même jour. Il est déjà blanc comme un linge.": [
+"h2"
+],
+"Sortez de chez moi !": [
+"h2"
+],
+"Personne ne t’attend.": [
+"h2"
+],
+"Ce n’est pas assez pur pour lui.": [
+"h2"
+],
+"On m’avait dit que tu étais sérieux.": [
+"h2"
+],
+"Vieille comme moi, mais elle part à chaque fois.": [
+"armurier"
+],
+"Simple, solide. C’est ce que je conseille pour commencer.": [
+"armurier"
+],
+"Un canon dans la main. Tiens-la à deux mains.": [
+"armurier"
+],
+"Petite, moche, efficace.": [
+"armurier"
+],
+"Elle ne fait pas plus de bruit qu’un livre qu’on ferme.": [
+"armurier"
+],
+"Ça vide un chargeur avant que tu aies fini ta phrase.": [
+"armurier"
+],
+"On n’a pas besoin de viser. On a besoin d’être sûr.": [
+"armurier"
+],
+"Tu peux la laisser dans la boue un an.": [
+"armurier"
+],
+"Le haut du panier. Précise, douce, chère.": [
+"armurier"
+],
+"Pour ceux qui n’aiment pas la foule.": [
+"armurier"
+],
+"Un chrono de course, solide et honnête.": [
+"horloger"
+],
+"Fine, dorée, discrète. La montre d’un notaire.": [
+"horloger"
+],
+"Une pièce refaite sur bracelet cuir. On ne pose pas de questions.": [
+"horloger"
+],
+"Petite seconde, aiguilles d’or rose.": [
+"horloger"
+],
+"Née pour les pilotes, portée par les avocats.": [
+"horloger"
+],
+"Le cadran imite la neige des montagnes de Shinshu.": [
+"horloger"
+],
+"Trois cents mètres sous l’eau, et toujours à l’heure.": [
+"horloger"
+],
+"La même neige, mais à minuit.": [
+"horloger"
+],
+"Dessinée en 1917. Personne n’a fait mieux depuis.": [
+"horloger"
+],
+"Un tableau de bord d’avion au poignet.": [
+"horloger"
+],
+"Faite pour descendre là où personne ne remonte.": [
+"horloger"
+],
+"Deux fuseaux horaires, une lunette bleue et noire, et la boîte verte.": [
+"horloger"
+],
+"On ne la possède jamais vraiment : on la garde pour la suivante.": [
+"horloger"
+],
+"Elle s’entend avant d’être vue.": [
+"horloger"
+],
+"La même, en or massif. Le vrai chic ne crie pas.": [
+"horloger"
+],
+"Huit vis, un gros boîtier, aucune excuse.": [
+"horloger"
+],
+"Le jour écrit en toutes lettres. La montre des présidents.": [
+"horloger"
+],
+"La reine de l’acier. Trois ans d’attente, sauf pour toi.": [
+"horloger"
+],
+"Chaque maillon est serti. Même la lune en est jalouse.": [
+"horloger"
+],
+"La reine de l’acier, dans sa boîte de laque verte.": [
+"horloger"
+],
+"Tout en or. Même les caïds la rangent avant de dormir.": [
+"horloger"
+],
+"La plus demandée de Genève. Il n’y en a que deux en ville.": [
+"horloger"
+],
+"Le chrono en or rose, lourd comme un secret.": [
+"horloger"
+],
+"La pièce qui fait taire une table entière.": [
+"horloger"
+],
+"Bien. Tant que la paie tombe le matin.": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Ça va. On fait aller.": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Franchement ? J’ai connu mieux.": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Ne me demande pas ça.": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Je ne partirais pour rien au monde.": [
+"f1",
+"f2",
+"f3",
+"h1"
+],
+"Ça va bien. Les clients sont corrects, la maison aussi.": [
+"f1",
+"f2",
+"f3",
+"h1"
+],
+"On fait aller. Tu pourrais passer plus souvent.": [
+"f1",
+"f2",
+"f3",
+"h1"
+],
+"On m’a proposé une place ailleurs. J’y réfléchis.": [
+"f1",
+"f2",
+"f3",
+"h1"
+],
+"C’est ma dernière semaine, je crois.": [
+"f1",
+"f2",
+"f3",
+"h1"
+],
+"Bonsoir toi. Tu cherches ton chemin, ou de la compagnie ?": [
+"f3"
+],
+"Je te préviens, je n’ai pas toute la nuit. Dis-moi.": [
+"f3"
+],
+"Salut. T’as pas l’air d’ici. Qu’est-ce que je peux faire pour toi ?": [
+"h1"
+],
+"Vingt ans que je connais cette rue. On ne me la fait pas, à moi.": [
+"f3"
+],
+"Fais doucement, il y a du monde qui regarde.": [
+"f3"
+],
+"Bonne soirée ? Moi, elle commence.": [
+"h1"
+],
+"Non. Pas toi. Tu t’es mal conduit, et ici tout se sait.": [
+"f3",
+"h1"
+],
+"Avec la police derrière toi ? Va-t’en.": [
+"f3",
+"h1"
+],
+"Tu saignes ! Va à l’hôpital, pas ici.": [
+"f3",
+"h1"
+],
+"Pas deux fois le même soir. Repasse demain.": [
+"f3",
+"h1"
+],
+"Reviens avec de quoi.": [
+"f3",
+"h1"
+],
+"Ne te retourne pas : il y a une patrouille juste là.": [
+"f3",
+"h1"
+],
+"Ça tourne beaucoup ce soir. Ils cherchent quelqu’un, et je crois que c’est toi.": [
+"f3",
+"h1"
+],
+"Deux passages depuis minuit. Reste discret.": [
+"f3",
+"h1"
+],
+"Rien à signaler. La police n’est pas venue de la nuit.": [
+"f3",
+"h1"
+],
+"Mon prix, c’est mon prix.": [
+"f3",
+"h1"
+],
+"Dégage. Et ne reviens pas.": [
+"f3",
+"h1"
+],
+"Prends soin de toi.": [
+"f3",
+"h1"
+],
+"Fais attention dehors.": [
+"f3",
+"h1"
+],
+"Bonne route.": [
+"f3",
+"h1"
+],
+"Allô ? Oui, je suis dans la rue, là. Je te rappelle.": [
+"f1",
+"h1"
+],
+"Non mais attends, il a dit quoi exactement ?": [
+"f1",
+"h1"
+],
+"J’arrive dans dix minutes. Un quart d’heure, max.": [
+"f1",
+"h1"
+],
+"Oui maman. Oui, j’ai mangé.": [
+"f1",
+"h1"
+],
+"Tu l’as vu le match hier soir ?": [
+"f1",
+"h1"
+],
+"Je te jure, il m’a regardé, et il est parti avec ma voiture !": [
+"f1",
+"h1"
+],
+"Le loyer a encore augmenté. Je ne sais plus comment faire.": [
+"f1",
+"h1"
+],
+"On se retrouve au casino ? D’accord, mais je ne joue pas.": [
+"f1",
+"h1"
+],
+"T’as entendu ? Ils ont encore braqué une bijouterie.": [
+"f1",
+"h1"
+],
+"Dans ce quartier ? Je n’y crois pas.": [
+"f1",
+"h1"
+],
+"Mon voisin s’est acheté une montre à trente mille euros.": [
+"f1",
+"h1"
+],
+"Avec son salaire de livreur ? Bien sûr.": [
+"f1",
+"h1"
+],
+"Tu viens samedi ? Il y a un combat, il paraît.": [
+"f1",
+"h1"
+],
+"Quel combat ? Je n’ai rien entendu, moi.": [
+"f1",
+"h1"
+],
+"La police est partout en ce moment.": [
+"f1",
+"h1"
+],
+"Il serait temps. Ils ont volé trois voitures dans ma rue.": [
+"f1",
+"h1"
+],
+"J’ai tout perdu au casino. Tout.": [
+"f1",
+"h1"
+],
+"Je te l’avais dit. C’est toujours la maison qui gagne.": [
+"f1",
+"h1"
+],
+"Tu connais quelqu’un qui vend un appartement ?": [
+"f1",
+"h1"
+],
+"Avec vue sur le lac ? Faut braquer une banque.": [
+"f1",
+"h1"
+],
+"Le club a changé de patron, non ?": [
+"f1",
+"h1"
+],
+"Oui. Et maintenant, tout le monde paie.": [
+"f1",
+"h1"
+],
+"Ils disent que la banque est imprenable.": [
+"f1",
+"h1"
+],
+"Ils disent toujours ça, avant.": [
+"f1",
+"h1"
+],
+"Il a une arme !": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Oh mon Dieu, il est armé !": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Couchez-vous !": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Courez ! Courez !": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Appelez la police, vite !": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Ça tire ! Ça tire !": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Ne me tirez pas dessus !": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Mettez-vous à l’abri !": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Tu ne peux pas faire attention ?": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Espèce de chauffard !": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Hé ! Il y a des gens, ici !": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"J’ai noté ta plaque !": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Hé ! C’est ma voiture !": [
+"f1",
+"h1"
+],
+"Arrêtez-le, il vole une voiture !": [
+"f1",
+"h1"
+],
+"Arrêtez-vous ! Police !": [
+"agent",
+"agente"
+],
+"Il s’enfuit, il s’enfuit !": [
+"agent",
+"agente"
+],
+"Pas un geste ! À terre !": [
+"agent",
+"agente"
+],
+"Je le vois ! Il est là !": [
+"agent",
+"agente"
+],
+"Coupez-lui la route !": [
+"agent",
+"agente"
+],
+"Ici la police. Arrêtez votre véhicule.": [
+"haut"
+],
+"Garez-vous sur le côté, immédiatement !": [
+"haut"
+],
+"Dernier avertissement : arrêtez-vous !": [
+"haut"
+],
+"Il est armé ! Mettez-vous à couvert !": [
+"agent",
+"agente"
+],
+"Lâchez votre arme !": [
+"agent",
+"agente"
+],
+"On nous tire dessus, demandons des renforts !": [
+"agent",
+"agente"
+],
+"C’est fini pour vous. Les mains dans le dos.": [
+"agent",
+"agente"
+],
+"Vous avez le droit de garder le silence. Profitez-en.": [
+"agent",
+"agente"
+],
+"On l’a perdu. Restez dans le secteur.": [
+"agent",
+"agente"
+],
+"Il ne peut pas être loin. Cherchez partout.": [
+"agent",
+"agente"
+]
+}
