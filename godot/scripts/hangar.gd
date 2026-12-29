@@ -81,6 +81,12 @@ static func _atelier(M: Maison, W: float, P: float) -> void:
 	M.b(Vector3(W / 2 - 0.10, 1.75, P * 0.05), Vector3(0.03, 1.2, 3.4), M.mat("", Color(0.36, 0.38, 0.4), 1, 0.7))
 	for i in 11: var z := P * 0.05 - 1.5 + i * 0.3; var h := 0.18 + 0.05 * (i % 4); M.b(Vector3(W / 2 - 0.13, 1.95 - (i % 3) * 0.12, z), Vector3(0.02, h, 0.035), a); M.b(Vector3(W / 2 - 0.13, 1.95 - (i % 3) * 0.12 - h / 2 - 0.05, z), Vector3(0.03, 0.1, 0.045), [ro, no, M.mat("", Color(0.85, 0.65, 0.1), 1, 0.5)][i % 3])
 	_ob(M, Vector3(W / 2 - 0.9, 1.0, P * 0.05), "Fouiller l’établi", {"outillage": 1, "mobile": 1}, g.randi_range(2, 12) * 10); M.pose("tool_cart", Vector3(-W * 0.24 + 2.4, 0, -P * 0.25), 0.4)
+	# l'établi habité : étau, caisse à outils, bidons, lampe ; le long des murs : armoires, échelle, extincteur, compteur, diable
+	M.pose("boombox", Vector3(W / 2 - 0.4, 0.925, P * 0.05 + 1.35), -PI / 2 + 0.2, 0.8, false); M.pose("metal_tool_chest", Vector3(W / 2 - 0.42, 0.925, P * 0.05 - 1.3), -PI / 2, 0.6, false); M.pose("desk_lamp_arm_01", Vector3(W / 2 - 0.35, 0.925, P * 0.05 - 0.4), -PI / 2, 1.0, false); for i in 2: M.pose("m:plastic_crate_01", Vector3(W / 2 - 0.4, 0.05, P * 0.05 - 0.8 + i * 1.6), i * 0.9, 0.8, false)
+	for i in 3: M.pose("drawer_cabinet", Vector3(-W / 2 + 0.42, 0, -P * 0.08 + i * 1.25), PI / 2)
+	M.pose("ladder_sectioned_01", Vector3(-W / 2 + 0.3, 0, P * 0.24), PI / 2, 1.25); M.pose("m:korean_fire_extinguisher_01", Vector3(W / 2 - 0.3, 0, P * 0.19), -PI / 2, 1.0, false); M.pose("m:power_box_01", Vector3(-W / 2 + 0.22, 1.4, P * 0.18), PI / 2, 1.2, false); M.pose("hand_truck", Vector3(3.2, 0, -P / 2 + 0.6), 0.3); M.pose("wooden_display_shelves_01", Vector3(4.6, 0, -P / 2 + 0.45), PI / 2, 1.2)
+	for i in 3: M.pose("m:plastic_crate_01", Vector3(-W / 2 + 1.3 + i * 0.05, i * 0.26, -P * 0.17), 0.1 * i, 1.0, i == 0)
+	for i in 3: M.pose("old_tyre", Vector3(-W * 0.24 + 2.1 + i * 0.16, 0.0, P * 0.13 + 1.2), PI / 2 + 0.05 * i, 1.0, i == 0)
 	for i in 4: for k in 4: M.pose("old_tyre", Vector3(-W / 2 + 0.6 + (i % 2) * 0.72, k * 0.19, P / 2 - 3.4 + (i / 2) * 0.75), k * 0.7 + i, 1.0, k == 0)
 	for i in 3: M.pose("barrel_03", Vector3(W / 2 - 0.6, 0, P * 0.24 + i * 0.75), i * 1.1)
 	for q in [[-W * 0.24, -P * 0.18, 0.9], [-W * 0.2, P * 0.13, 0.6], [1.2, 1.0, 0.4]]: for i in 4: var an := i * 1.7; M.cyl(Vector3(q[0] + cos(an) * q[2] * 0.3, 0.003 + i * 0.0006, q[1] + sin(an) * q[2] * 0.3), q[2] * (0.75 - i * 0.12), 0.002, M.mat("", Color(0.07, 0.065, 0.06), 1, 0.12))

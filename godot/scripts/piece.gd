@@ -96,6 +96,12 @@ func semer_tout() -> void:
 	for n in semis: Materiel.semer(self, n, semis[n], 1)
 	semis.clear()
 ## une rangée de vraies bouteilles, toutes différentes
+func boule(c: Vector3, ray: float, m: Material) -> void: var s := SphereMesh.new(); s.radius = ray; s.height = ray * 2; s.radial_segments = 24; s.rings = 12; _forme(s, Transform3D(Basis.IDENTITY, c), m)
+## un anneau debout (penche = PI / 2), couché sinon
+func anneau(c: Vector3, dedans: float, dehors: float, m: Material, penche := 0.0) -> void: var t := TorusMesh.new(); t.inner_radius = dedans; t.outer_radius = dehors; t.rings = 20; t.ring_segments = 8; _forme(t, Transform3D(Basis(Vector3.RIGHT, penche), c), m)
+func _forme(q: Mesh, t: Transform3D, m: Material) -> void:
+	if not lots.has(m): var s := SurfaceTool.new(); s.begin(Mesh.PRIMITIVE_TRIANGLES); lots[m] = s
+	(lots[m] as SurfaceTool).append_from(q, 0, t)
 func flacons(a: Vector3, d: Vector3, n: int) -> void:
 	for i in n:
 		var j := (i * 7 + int(absf(a.y) * 31.0)) % 12; var k0 := "bout%d" % j if j < 10 else ("champagne" if j == 10 else "verre_v")
