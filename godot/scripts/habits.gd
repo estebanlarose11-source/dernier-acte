@@ -199,8 +199,10 @@ static func vetir(p: Node, mod: String, coul: String) -> void:
 		if i == 1 and ren: var hem := Array(bord(M[1], [HAUT], -1, 0.45, 1.3)); hem.sort(); m.set_shader_parameter("droit", minf(hem[7], 1.12))
 		if i == 1: m.set_shader_parameter("ceinture", _moy(bord(M[2], [BAS], 1, 0.7, 1.25)) - 0.02)
 		if i == 1 and not de_moi:
+			m.set_shader_parameter("net", H[q[0][0]][4] in ["tshirts", "chemises", "pulls"]); if q[0][0] == "foot": m.set_shader_parameter("sous", Vector4(0.62, 0.62, 0.62, 1))
 			m.set_shader_parameter("epaule", opt(0, q[0][0], "e", 0.0)); if q[5] and int(opt(0, q[0][0], "c")): m.set_shader_parameter("cravate", _lin(Allure.TISSUS[q[5]][1]))
 			if opt(0, q[0][0], "u") and t == 0: m.set_shader_parameter("teinte", Vector4(0.6, 0.6, 0.6, 1))
+		if i == 2 and q[0][0]: m.set_shader_parameter("net", H[q[0][0]][4] in ["tshirts", "chemises", "pulls"])
 		if i == 2: m.set_shader_parameter("ourlet", _moy(bord(M[1], [HAUT], -1, 0.45, 1.3)) if not ren else 9.0); m.set_shader_parameter("long", _moy(bord(M[2], [BAS], -1, 0.0, 0.7, true)) < 0.2 and not opt(1, q[1][0], "court", 0) if q[1][0] else false)
 		for s in n.mesh.get_surface_count(): n.set_surface_override_material(s, m)
 	if q[3][0] or q[4][0]: _coiffer(p, q, fe)

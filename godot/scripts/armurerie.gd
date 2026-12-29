@@ -14,6 +14,8 @@ static func modele(k: String) -> Mesh: var m := Piece.bibelot("armes", "arme_" +
 func _arme(k: String, c: Vector3, base: Basis, ou: Vector3, verre := false) -> void:
 	var m := MeshInstance3D.new(); m.mesh = modele(k); if m.mesh == null: m.free(); return
 	var a := m.mesh.get_aabb(); m.transform = Transform3D(base, c - base * a.get_center()); m.visibility_range_end = 30.0; add_child(m); expo.append({"k": k, "c": c, "p": ou, "n": m, "verre": verre})
+## où les crochets touchent le dessous de chaque arme (mesuré sur les modèles, à l'échelle du mur)
+const CROCHETS := {"sniper": [[-0.61, -0.139], [0.51, 0.173]], "m4a1": [[-0.47, -0.008], [0.30, 0.055]], "ak74": [[-0.51, 0.032], [0.25, 0.084]], "spas12": [[-0.31, -0.014], [0.37, -0.116]], "scorpion": [[0.08, -0.092], [0.26, -0.001]], "saiga": [[-0.36, 0.025], [0.30, 0.069]], "kdw": [[-0.27, 0.164], [0.23, 0.15]]}
 func _armurerie() -> void:
 	H = 3.3; var bois := mat("bois", Color(0.62, 0.50, 0.38), 0.55, 0.55); var sombre := mat("", Color(0.075, 0.08, 0.085), 1, 0.55, 0.3); var acier := mat("", Color(0.42, 0.43, 0.45), 1, 0.35, 0.85); var vert := mat("", Color(0.36, 0.41, 0.34), 1, 0.9); var chaud := lum(Color(1.0, 0.88, 0.68), 3.2)
 	_murs(mat("beton", Color(0.60, 0.58, 0.55), 0.4, 0.45), vert, bois, mat("", Color(0.62, 0.61, 0.58), 1, 0.9)); env.ambient_light_energy = 0.95; b(Vector3(0, 0.012, 1.2), Vector3(2.6, 0.02, 5.6), mat("moquette", Color(0.17, 0.19, 0.17), 0.8, 1.0))
@@ -24,14 +26,14 @@ func _armurerie() -> void:
 	var z := -L / 2 + 2.1; var L0 := [["sniper", -2.62, 2.60], ["m4a1", 2.62, 2.60], ["ak74", -2.62, 1.94], ["spas12", 2.62, 1.94], ["scorpion", -2.62, 1.26], ["saiga", 2.62, 1.26], ["kdw", 0.0, 1.92]]
 	for q in L0:
 		_arme(q[0], Vector3(q[1], q[2], f + 0.17), Basis(Vector3.UP, PI / 2).scaled(Vector3.ONE * (1.5 if q[0] != "kdw" else 1.8)), Vector3(q[1] * 0.75, 0, z - 0.75))
-		for s in [-0.24, 0.24]: b(Vector3(q[1] + s, q[2] - 0.06, f + 0.09), Vector3(0.025, 0.025, 0.12), acier)
+		for s in CROCHETS[q[0]]: b(Vector3(q[1] + s[0], q[2] + s[1] - 0.008, f + 0.12), Vector3(0.022, 0.016, 0.17), acier); b(Vector3(q[1] + s[0], q[2] + s[1] + 0.006, f + 0.205), Vector3(0.022, 0.044, 0.012), acier); b(Vector3(q[1] + s[0], q[2] + s[1] - 0.012, f + 0.046), Vector3(0.05, 0.07, 0.010), acier)
 		b(Vector3(q[1], q[2] - 0.36, f + 0.055), Vector3(1.7, 0.10, 0.012), sombre); texte(Vector3(q[1], q[2] - 0.345, f + 0.066), 0.0, "%s   ·   %s" % [Donnees.ARMES[q[0]].n, Campagne.eur(Campagne.ARSENAL[q[0]][0])], 0.085, Color(1.0, 0.92, 0.76))
 	for x in [-2.6, 0.0, 2.6]: lampe(Vector3(x, 2.75, f + 1.25), Color(1.0, 0.93, 0.82), 2.6, 3.6)
 	# le comptoir : trois pistolets sous verre, la caisse
 	b(Vector3(0, 0.42, z), Vector3(5.0, 0.84, 0.70), bois, true); b(Vector3(0, 0.05, z + 0.36), Vector3(5.0, 0.10, 0.02), sombre); mur(Vector3(0, 1.3, z), Vector3(5.0, 2.6, 0.7)); b(Vector3(-0.8, 0.85, z), Vector3(3.2, 0.02, 0.66), mat("moquette", Color(0.12, 0.05, 0.05), 1.0, 1.0)); b(Vector3(1.65, 0.93, z), Vector3(1.7, 0.18, 0.74), bois); b(Vector3(1.65, 1.03, z), Vector3(1.74, 0.03, 0.78), sombre)
 	b(Vector3(-0.8, 0.95, z), Vector3(3.2, 0.18, 0.66), Logis.verre()); for s in [-1.0, 1.0]: b(Vector3(-0.8, 1.035, z + s * 0.33), Vector3(3.22, 0.016, 0.016), acier); b(Vector3(-0.8, 0.985, z - s * 0.31), Vector3(3.1, 0.006, 0.012), lum(Color(1.0, 0.94, 0.82), 4.0))
 	for i in 3:
-		var k: String = Campagne.POCHE[i]; var x := -1.9 + i * 1.1; _arme(k, Vector3(x, 0.885, z), Basis(Vector3.UP, PI / 2 + 0.25) * Basis(Vector3.BACK, PI / 2) * Basis.IDENTITY.scaled(Vector3.ONE * 1.25), Vector3(x, 0, z + 1.0), true); b(Vector3(x, 0.862, z + 0.24), Vector3(0.30, 0.006, 0.07), mat("", Color(0.92, 0.90, 0.84), 1, 0.8))
+		var k: String = Campagne.POCHE[i]; var x := -1.9 + i * 1.1; _arme(k, Vector3(x, 0.885, z), Basis(Vector3.UP, PI / 2 + 0.25) * Basis(Vector3.BACK, PI / 2) * Basis.IDENTITY.scaled(Vector3.ONE * 1.25), Vector3(x, 0, z + 1.0), true); b(Vector3(x, 0.895, z + 0.285), Vector3(0.40, 0.07, 0.006), mat("", Color(0.92, 0.90, 0.84), 1, 0.8)); texte(Vector3(x, 0.905, z + 0.290), 0.0, Donnees.ARMES[k].n, 0.034, Color(0.08, 0.07, 0.06)); texte(Vector3(x, 0.876, z + 0.290), 0.0, Campagne.eur(Campagne.ARSENAL[k][0]) if Campagne.ARSENAL[k][0] else "déjà à toi", 0.028, Color(0.45, 0.10, 0.06))
 	_tiroir(Vector3(2.05, 1.045, z - 0.05)); b(Vector3(1.35, 1.055, z + 0.1), Vector3(0.5, 0.012, 0.32), mat("", Color(0.10, 0.22, 0.15), 1, 0.95))
 	# à droite : boîtes de munitions ; à gauche : le râtelier fermé, les cibles
 	var T := [Color(0.42, 0.14, 0.11), Color(0.17, 0.25, 0.18), Color(0.52, 0.42, 0.22), Color(0.15, 0.18, 0.25), Color(0.46, 0.38, 0.28)]; var X := W / 2 - 0.22
