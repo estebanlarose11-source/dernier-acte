@@ -79,7 +79,11 @@ func _ready() -> void:
 	C.xp = 8000.0
 	for l in ["laverie", "boulangerie", "tabac", "friperie", "station", "pharmacie", "bar", "caviste", "telephonie", "preteur", "change", "agence", "faubourg", "boreale", "delorme", "galerie", "yacht", "train"]:
 		C.cible = l; for m in C.equipe: C.equipe[m] = ""
-		C.equipe.perceur = "ferraille"; C.argent = 90000.0; C.plan.petit.sor = "voiture"; jeu().partir(); verif("arrivé : " + l, await dans(l, "jeu") and Campagne.manque() == "", Campagne.manque()); jeu().s.masquer(false); await att(1.5); jeu().s.finir("rate", "Essai.")
+		C.equipe.perceur = "ferraille"; C.argent = 90000.0; C.plan.petit.sor = "voiture"
+		if l in ["galerie", "yacht", "train"]:
+			C.argent = 900000.0
+			for id in Campagne.GENS: if C.equipe[Campagne.GENS[id].m] == "" and Campagne.GENS[id].get("lv", 0) <= 2: Campagne.engager(id)
+		jeu().partir(); verif("arrivé : " + l, await dans(l, "jeu") and Campagne.manque() == "", Campagne.manque()); jeu().s.masquer(false); await att(1.5); jeu().s.finir("rate", "Essai.")
 		for i in 100:
 			if Carte.lieu == "planque" or await bouton("Rentrer"): break
 			await att(0.1)
@@ -100,6 +104,14 @@ func _ready() -> void:
 	await tape(KEY_TAB); await att(0.4); verif("plan de la banque", jeu().etat == "plan", jeu().etat); await tape(KEY_TAB)
 	var c0: float = C.argent; var B: Braquage = jeu().s; B.masquer(true); await att(1.0); var res := B.resultat() if B.S.fin else {"lieu": "banque", "ok": true, "arrete": false, "why": "Essai.", "cash": 2000000.0, "objets": {}, "part": 40, "etoiles": 1, "defis": [], "pris": [], "t": 10.0}
 	jeu().rentrer(res); verif("retour de la banque", await dans("planque", "bureau"), jeu().etat); verif("la part est payée", C.argent > c0, C.argent - c0)
+	# abandonner la banque depuis le menu pause : on rentre quand même
+	await tape(KEY_ESCAPE); C.cible = "banque"; C.argent = 900000.0
+	for id in Campagne.GENS: if C.equipe[Campagne.GENS[id].m] == "" and Campagne.GENS[id].get("lv", 0) <= 2: Campagne.engager(id)
+	jeu().partir(); await dans("banque", "jeu"); jeu().s.masquer(true); await att(1.0); jeu().s.finir("arrete", "Essai.")
+	for i in 120:
+		if Carte.lieu == "planque" or await bouton("Rentrer") or await bouton("Retour"): break
+		await att(0.1)
+	verif("banque abandonnée : retour au QG", await dans("planque", "bureau"), jeu().etat)
 	# la banque pour la première fois : les conseils
 	await tape(KEY_ESCAPE); jeu().voyage.emit("banque", "banque", {"opt": {"diff": "facile", "court": true, "guide": true}}); verif("la banque, avec conseils", await dans("banque", "jeu"))
 	var b2: Braquage = jeu().s; b2.masquer(true); b2.S.act = 5; b2.S.porte = 1; b2.S.t = 30.0; for i in 5: jeu().guideT = 0.0; await att(0.5)

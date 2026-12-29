@@ -189,7 +189,7 @@ func oublier() -> void: if FileAccess.file_exists(F): DirAccess.remove_absolute(
 func record() -> Dictionary:
 	var c := ConfigFile.new(); c.load(FR); var k: String = S.opt.get("diff", "normal") + ("_court" if S.opt.get("court", false) else ""); var b: float = c.get_value("r", k, 0.0); var n: bool = S.fin.m > b
 	if n and not robot: c.set_value("r", k, S.fin.m)
-	var fins: Array = c.get_value("r", "fins", []); if not S.fin.f in fins: fins.append(S.fin.f)
+	var fins: Array = c.get_value("r", "fins", []); fins = fins.filter(func(x): return Donnees.FINS.has(x)); if Donnees.FINS.has(S.fin.f) and not S.fin.f in fins: fins.append(S.fin.f)
 	if not robot: c.set_value("r", "fins", fins); c.save(FR)
 	return {"bat": n and b > 0, "avant": b, "fins": fins.size()}
 

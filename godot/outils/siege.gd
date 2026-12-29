@@ -8,8 +8,9 @@ func _ready() -> void:
 	for i in 3: await get_tree().physics_frame
 	S.vT = 1e9; S.sonne = 1e9; S.pl.x = 0.0; S.pl.y = 0.0; S.pl.z = 16.0; var tirs := [0]; var cris := [0]; s.evt.connect(func(n, d): if n == "tir" and d.a.z > 25: tirs[0] += 1
 	elif n == "dehors": cris[0] += 1)
-	var va := func(t: float): for i in int(t * 20): if S.dlg == null: s._dehors(0.05); S.t += 0.05
-	v("8 policiers postés", S.deh.size() == 8); va.call(20.0); v("ils ne tirent pas les premiers", tirs[0] == 0, tirs[0]); v("ils se relaient à l’abri", S.deh.any(func(q): return q.st == "abri") and S.deh.any(func(q): return q.st == "vise"))
+	var va := func(t: float): for i in int(t * 20): S.dlg = null; s._dehors(0.05); S.t += 0.05
+	v("8 policiers postés", S.deh.size() == 8); va.call(20.0); v("ils ne tirent pas les premiers", tirs[0] == 0, tirs[0]); for i in 40: if not S.deh.any(func(q): return q.st == "abri"): va.call(0.3)   # on attend que l’un d’eux se baisse
+	v("ils se relaient à l’abri", S.deh.any(func(q): return q.st == "abri") and S.deh.any(func(q): return q.st == "vise"))
 	var p0: float = S.press; var o: Vector3 = s.oeil(S.pl); s.tirer(o, (Vector3(0.6, 1.2, 40) - o).normalized(), 20.0); v("une balle dehors les fait réagir", S.rip > 0 and cris[0] == 1 and S.press > p0, [S.rip, cris[0], p0, S.press])
 	S.dlg = null; va.call(9.0); v("ils ripostent", tirs[0] > 4, tirs[0]); v("le joueur est touché ou à terre", S.pl.hp + S.pl.arm < 200, [S.pl.hp, S.pl.arm])
 	S.pl.x = -12.0; S.pl.z = -10.0; S.pl.hp = 100; S.pl.down = 0; tirs[0] = 0; for q in S.crew: q.x = -12.0; q.z = -9.0

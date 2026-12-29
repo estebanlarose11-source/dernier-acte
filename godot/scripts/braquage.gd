@@ -155,14 +155,15 @@ func _attendre(l: Array, ou: String) -> bool:   # on ne part pas sans prévenir 
 	if l.is_empty() or S.t - S.fait.get("quitte", -99.0) < 12: return false
 	S.fait.quitte = S.t; info("%s n’est pas %s. Appuie encore pour partir sans attendre." % [" et ".join(l.map(func(p): return p.n)), ou], "warn"); return true
 
+const PERDUES := ["echec", "carnage", "arrete", "rate"]   # arrete, rate : abandonné depuis le menu pause, masqué ou non
 func resultat() -> Dictionary:   # ce que la planque reçoit au retour de la banque
-	var f: Dictionary = S.fin; var bon: bool = not f.f in ["echec", "carnage"]; var m: float = f.m * 1e6 if bon else 0.0; var ob := {}; var pr := Campagne.cote("lingot")
+	var f: Dictionary = S.fin; var bon: bool = not f.f in PERDUES; var m: float = f.m * 1e6 if bon else 0.0; var ob := {}; var pr := Campagne.cote("lingot")
 	var or_: float = S.ch.filter(func(x): return x >= 1.9).size() * 2e6; var n := mini(int(minf(or_, m) / pr), maxi(0, int((Campagne.val("ecrins") - Campagne.pieces()) / 0.45)))
 	if n > 0: ob.lingot = n; m -= n * pr
 	var morts: int = S.morts.otages + S.morts.police + S.morts.equipe; var pris: Array = S.crew.filter(func(c): return c.st in ["capture", "mort", "down"]).map(func(c): return c.id); var seuil: float = Campagne.LIEUX.banque.seuils; var riche: bool = bon and f.m * 1e6 >= seuil
 	var part := Campagne.part()
-	return {"lieu": "banque", "ok": bon, "arrete": not bon, "why": f.why, "cash": m, "objets": ob, "part": part, "etoiles": (int(riche) + int(morts == 0) + int(pris.is_empty())) if bon else 0, "defis": [[riche, "Sortir avec plus de " + Campagne.gros(seuil)], [bon and morts == 0, "Aucun mort, d’aucun côté"], [bon and pris.is_empty(), "Toute la Troupe rentre"]],
-		"pris": pris.filter(func(i): return Campagne.GENS.has(i) and S.opt.equipe.values().has(i)), "bruit": morts > 0, "propre": f.f == "jackpot", "notes": ["%s : %s" % [Donnees.FINS[f.f].n, f.why]], "t": S.t}
+	return {"lieu": "banque", "ok": bon, "arrete": not bon and f.f != "rate", "why": f.why, "cash": m, "objets": ob, "part": part, "etoiles": (int(riche) + int(morts == 0) + int(pris.is_empty())) if bon else 0, "defis": [[riche, "Sortir avec plus de " + Campagne.gros(seuil)], [bon and morts == 0, "Aucun mort, d’aucun côté"], [bon and pris.is_empty(), "Toute la Troupe rentre"]],
+		"pris": pris.filter(func(i): return Campagne.GENS.has(i) and S.opt.equipe.values().has(i)), "bruit": morts > 0, "propre": f.f == "jackpot", "notes": ["%s : %s" % [Donnees.FINS[f.f].n, f.why] if Donnees.FINS.has(f.f) else f.why], "t": S.t}
 
 # ───── ce que les petits lieux redéfinissent (casse.gd, repaire.gd)
 func masquable() -> bool: return S.act == 1 and not S.masque
@@ -928,7 +929,7 @@ func appeler() -> bool:
 # ───── fins
 func finir(f: String, pourquoi: String) -> void:
 	if S.fin != null: return
-	var perdu := f in ["echec", "carnage"]; S.fin = {"f": f, "why": pourquoi, "m": 0.0 if perdu else somme(S.ch), "libres": 0 if perdu else 1 + ok().size(), "t": S.t}; E("fin", S.fin)
+	var perdu := f in PERDUES; S.fin = {"f": f, "why": pourquoi, "m": 0.0 if perdu else somme(S.ch), "libres": 0 if perdu else 1 + ok().size(), "t": S.t}; E("fin", S.fin)
 func bilan() -> void:
 	var m := somme(S.ch); var cap: int = S.crew.filter(func(c): return c.st == "capture").size(); var mort: int = S.morts.otages + S.morts.police + S.morts.equipe
 	if m < 5: finir("echec", "Moins de 5 millions dehors : la Troupe est retrouvée en trois jours.")
