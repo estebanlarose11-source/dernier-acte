@@ -4,7 +4,7 @@ const PAGES := {   # la photo en haut de chaque page
 	"concession": "concession", "garage": "garage", "avocat": "avocat", "effacer": "avocat", "docks": "port", "colis": "port", "fourriere": "fourriere", "commerce": "commerce", "gerant": "commerce", "lieu": "commerce", "pression": "commerce",
 	"tailleur": "mode", "penderie": "mode", "salon": "coiffeur", "manger": "resto", "comptoir": "resto", "agence": "ville", "reserve_u": "usine", "stock_u": "usine", "usine": "usine", "usine_vente": "usine", "fournir": "usine", "embauche": "usine", "employe": "usine",
 	"rayon_armes": "armurerie", "arme_v": "armurerie", "munitions": "armurerie", "arriere": "armurerie", "horloger": "montres", "montre": "montres", "collection": "montres", "ma_montre": "montres",
-	"domaine": "dessous", "patron": "dessous", "trophees": "dessous", "coupe_labo": "qg_labo", "garage_vente": "parking", "registre": "parking", "nuit_amen": "rubis", "nuits": "rubis", "nuit_venue": "rubis", "nuit_vente": "rubis", "fosse_book": "fosse", "golf": "golf", "defi": "sport", "point": "ville", "cartel": "port", "acces": "ville", "bilan": "qg", "planque": "qg", "receleur": "qg_coffre", "cache": "qg_coffre", "labo": "qg_labo", "atelier_v": "qg_garage"}
+	"domaine": "dessous", "patron": "dessous", "trophees": "dessous", "coupe_labo": "qg_labo", "garage_vente": "parking", "registre": "parking", "nuit_amen": "rubis", "nuits": "rubis", "nuit_venue": "rubis", "nuit_vente": "rubis", "fosse_book": "fosse", "golf": "golf", "defi": "sport", "point": "ville", "cartel": "port", "bar_casino": "casino", "caisse_casino": "casino", "casino_jeu": "casino", "secours_costa": "police", "artiste": "rubis", "acces": "ville", "bilan": "qg", "planque": "qg", "receleur": "qg_coffre", "cache": "qg_coffre", "labo": "qg_labo", "atelier_v": "qg_garage"}
 const QG := {"plan": "qg", "equipe": "qg_affaires", "pixel": "qg", "telephone": "qg", "argent": "qg_coffre", "bijoux": "qg_coffre", "etabli": "qg_garage", "armes": "qg_garage", "voiture": "qg_garage", "penderie": "mode", "talents": "qg_affaires", "briefing": "ville", "debrief": "ville", "reserve": "qg_labo", "canape": "qg_salon", "bilan": "ville", "atelier": "qg_culture", "rdv": "qg_salon", "blanchir": "commerce", "rue": "ville", "ville": "ville"}
 static func de(f: String) -> Texture2D: var p := "res://assets/ui/%s.webp" % f; return load(p) if ResourceLoader.exists(p) else null
 static func lieu(k: String) -> Texture2D: return de("lieux/x_" + k)
@@ -14,6 +14,7 @@ static func page(id: String, arg) -> Texture2D:
 	if id in ["bien", "interieur"] and arg is String: return logement(arg)
 	if id == "tuning" or id == "voiture": return de("lieux/parking")
 	if id in ["nuits", "nuit_vente", "nuit_venue"] and str(arg) == "hotel": return de("aff/hotel")
+	if id == "secours_accueil": return de("lieux/" + (str(arg) if str(arg) in ["police", "caserne"] else "hopital"))
 	return de("lieux/" + PAGES[id]) if PAGES.has(id) else null
 ## une photo aux coins nets, recadrée, qui ne bloque pas la souris
 static func cadre(p: Node, t: Texture2D, w: float, h: float) -> TextureRect:
