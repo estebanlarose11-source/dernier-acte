@@ -236,6 +236,11 @@ func _vivre(e: Dictionary, dt: float, loin: bool) -> void:
 		var y: float = lerpf(0.50, 0.20, float(e.get("lev", 0.0))); m.rotation.x = PI / 2 - y * 0.42; m.position.y = y - 0.02; m.position.z = -0.7; for s in [["L", 1.0], ["R", -1.0]]: bras(s[0], Vector3(s[1] * 0.27, 0.05, 0.68), Vector3(s[1], 1.0, -0.6))
 	elif a == "saisie": for s in [["L", 1.0], ["R", -1.0]]: bras(s[0], Vector3(s[1] * 0.17, 1.34, 0.58), Vector3(s[1], -0.7, 0))
 	elif a == "filme": bras("R", Vector3(-0.05, 1.48, 0.40), Vector3(-1, -0.6, 0)); bras("L", Vector3(0.10, 1.40, 0.36), Vector3(1, -0.6, 0))
+	elif a == "parle":   # il parle calmement : une main accompagne les mots, la tête suit
+		var s := Time.get_ticks_msec() * 0.001 + variante * 1.7; var w := smoothstep(0.0, 0.45, (Time.get_ticks_msec() - _m0) * 0.001); var oo := 0.5 + 0.5 * sin(s * 1.9) * sin(s * 0.83 + 1.0)
+		plier("Bip01 Neck", Vector3.RIGHT, w * (0.05 * sin(s * 3.1) + 0.03)); plier("Bip01 Neck", Vector3.UP, w * 0.07 * sin(s * 0.9)); plier("Bip01 Spine", Vector3.RIGHT, 0.04 * w)
+		bras("R", Vector3(-0.25, 0.90, 0.10).lerp(Vector3(-0.21 - 0.09 * oo, 1.12 + 0.07 * sin(s * 2.6) + 0.05 * oo, 0.33 + 0.05 * sin(s * 1.7)), w), Vector3(-1, -0.8, -0.3))
+		if sin(s * 0.6) > 0.1: bras("L", Vector3(0.25, 0.90, 0.10).lerp(Vector3(0.23 + 0.05 * oo, 1.08 + 0.06 * sin(s * 2.1 + 1.2), 0.31), w * smoothstep(0.1, 0.45, sin(s * 0.6))), Vector3(1, -0.8, -0.3))
 	elif a == "tir": bras("R", Vector3(-0.10, 1.95, 0.26), Vector3(-1, 0.2, 0)); bras("L", Vector3(0.12, 1.88, 0.24), Vector3(1, 0.2, 0))
 	elif a == "skate":   # de profil sur la planche, genoux pliés, bras écartés
 		var bp: Node3D = sq.get_parent(); bp.position.y *= 0.86; var x := sin(Time.get_ticks_msec() * 0.003 + variante) * 0.06

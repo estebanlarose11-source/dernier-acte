@@ -1,6 +1,7 @@
 shader_type spatial;
 // Chaussées et trottoirs : marquages et passages piétons calculés d'après la position dans la ville.
 #include "ville.gdshaderinc"
+global uniform float mouille;   // 0 sec, 1 sous la pluie
 uniform sampler2D goudron : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D goudron_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D dalles : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -46,5 +47,9 @@ void fragment() {
 			if (sorte > 3.5) { vec2 o = q; float al = min(min(abs(length(o) - 11.0), abs(o.x / 33.0 - o.y / 22.0) * 18.0 + step(length(o), 11.0) * 9.0), 9.0); al = min(al, max(o.x, 0.0) * 1.0 + step(length(o), 11.0) * 9.0); float k = 1.0 - smoothstep(1.3, 1.7, al + bruit(p * 2.0) * 0.4); c = mix(c, texture(gravier, p / 2.0).rgb * 0.8, k); } }
 		else { c = texture(goudron, p / 4.0).rgb * mix(0.8, 1.3, g); nm = texture(goudron_n, p / 4.0).rgb; }
 	}
-	ALBEDO = c; NORMAL_MAP = nm; NORMAL_MAP_DEPTH = dn; ROUGHNESS = r; SPECULAR = 0.35; EMISSION = c * reverberes(mp, normalize(mn));
+	if (mouille > 0.01 && mn.y > 0.5) {   // le sol foncé et brillant, les flaques dans les creux
+		float fl = smoothstep(0.62, 0.72, bruit(p * 0.23 + 5.0) * 0.72 + bruit(p * 1.1) * 0.28 + mouille * 0.10) * mouille; if (sorte > 1.5 && sorte < 4.5 && r > 0.95) fl *= 0.25;
+		c *= mix(1.0, 0.56, mouille * 0.85); r = mix(r, mix(0.30, 0.04, fl), mouille * 0.9); nm = mix(nm, vec3(0.5, 0.5, 1.0), fl * 0.95); c *= 1.0 - 0.45 * fl;
+	}
+	ALBEDO = c; NORMAL_MAP = nm; NORMAL_MAP_DEPTH = dn; ROUGHNESS = r; SPECULAR = mix(0.35, 0.6, mouille); EMISSION = c * reverberes(mp, normalize(mn)) * (1.0 + 0.5 * mouille);
 }

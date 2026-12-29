@@ -9,7 +9,7 @@ const CH := [   # titre, où l'on en est, objectifs [texte, règle, combien], la
 	{"n": "Le dernier acte", "d": "Toute la ville, et le coffre que personne n’a jamais ouvert.", "but": [["Prends les 9 quartiers", "quartiers", 9], ["Braque la Banque Centrale", "centrale", 1]], "scene": "ch4"}]
 const GENS := {   # nom, métier, tête
 	"sacha": ["Sacha", "Chef de la Fratrie", "Meshy_Male_Sacha"], "vasseur": ["Vasseur", "Commissaire", "Meshy_Male_Vasseur"], "sorel": ["Madame Sorel", "Le Cercle", "Meshy_Female_Sorel"], "keller": ["Keller", "Enquêtrice", "Meshy_Female_Keller"],
-	"borgne": ["Le Borgne", "Chef des Loups", "Meshy_Male_Borgne"], "fennec": ["Fennec", "Ton ancien codétenu", "Meshy_Male_Fennec"], "lina": ["Lina", "Journaliste", "Meshy_Female_Lina"], "tarek": ["Tarek", "Vendeur au coin", "Meshy_Male_Tarek"]}
+	"borgne": ["Le Borgne", "Chef des Loups", "Meshy_Male_Borgne"], "fennec": ["Fennec", "Ton ancien codétenu", "Meshy_Male_Fennec"], "lina": ["Lina", "Journaliste", "Meshy_Female_Lina"], "tarek": ["Tarek", "Vendeur au coin", "Meshy_Male_Tarek"], "falco": ["Falco", "Ton chauffeur", "Meshy_Male_Falco"], "pixel": ["Pixel", "Informaticienne", "Meshy_Female_Pixel"]}
 ## [qui, ce qu'il dit, réponses [texte, dessous, clé]]
 const SCENES := {
 	"ch0": ["sacha", "« Alors c’est toi qui fais parler. La Fratrie tient la Rive sud depuis dix ans. On peut s’entendre… ou pas. »", [["On s’entend. Chacun sa rue", "Trêve durable, un peu d’argent chaque matin", "a"], ["Dix ans, ça suffit", "Il ne l’oubliera pas. La Rive sud s’ouvre", "b"]]],
@@ -26,7 +26,7 @@ const SCENES := {
 	"vasseur2": ["vasseur", "« Ma fille se marie. Tu vois où je veux en venir. »", [["Mes félicitations", "Un beau cadeau", "a"], ["Ça ne me regarde pas", "Il va se venger", "b"]]],
 	"keller2": ["keller", "« Je passais. Belle voiture. Beau quartier. On se reverra. »", [["Vous prendrez un café ?", "Elle déteste qu’on soit poli", "a"], ["Vous n’avez rien", "Elle note", "b"]]]}
 
-static func neuf() -> Dictionary: return {"ch": 0, "choix": {}, "fini": false, "coups": 0}
+static func neuf() -> Dictionary: return {"ch": 0, "choix": {}, "fini": false, "coups": 0, "mis": {}, "dit": {}, "fin": "", "encours": {}}
 static func H() -> Dictionary: return Empire.V().histoire
 static func a(ch: int, c: String) -> bool: return H().choix.get(str(ch), "") == c
 static func chapitre() -> Dictionary: return CH[mini(int(H().ch), CH.size() - 1)]

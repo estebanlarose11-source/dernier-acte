@@ -31,6 +31,7 @@ func pas(dt: float) -> void:
 	_pro -= dt * (1.0 + 0.3 * (E - 3))
 	if _pro <= 0.0: _pro = randf_range(TOUS[0], TOUS[1]) if _dresser() else 3.0
 func gagner() -> void:
+	Antenne.fait("semee")
 	var B := Campagne.encaisser(res); B.defis = res.get("defis", []); B.t = res.get("t", 0.0); bilan = B; res = {}; jv.V.fuite = null; fini = 12.0; jv.vie.fuite = Progression.fuite(); jv.hud.carte("Tu les as semés", "Le butin est à toi", ""); jv.sons.jouer("sting"); jv.garder()
 ## arrêté, ou tombé en route
 func perdre(why: String) -> void:
@@ -48,7 +49,7 @@ func _dresser() -> bool:   # deux carrefours plus loin, dans le sens où il va
 	var f := a.avant(); var d := Vector2i(int(signf(f.x)), 0) if absf(f.x) > absf(f.z) else Vector2i(0, int(signf(f.z))); if maxf(absf(f.x), absf(f.z)) < 0.85: return false
 	var n := Vie.pres(a.position + f * 40.0) + d; if not Vie.libre(n, d) or n.y == Ville.RIV and d.y != 0: return false
 	var c := (Vie.carref(n) + Vie.carref(n + d)) * 0.5; if c.distance_to(a.position) < 95.0 or A.any(func(q): return q.p.distance_to(c) < 60.0): return false
-	poser(c, d); jv.sons.jouer("radio"); jv.dire("Barrage devant ! Tourne avant, ou passe par le trottoir", "bad"); return true
+	poser(c, d); Antenne.fait("barrage"); jv.sons.jouer("radio"); jv.dire("Barrage devant ! Tourne avant, ou passe par le trottoir", "bad"); return true
 func poser(c: Vector3, d: Vector2i) -> Dictionary:
 	var dir := Vector3(d.x, 0, d.y); var cote := Vie.droite(d); var cap := atan2(cote.x, cote.z); var q := {"p": c, "d": dir, "a": [], "t": 0.0, "f": [], "s": 1.0 if randf() < 0.5 else -1.0}
 	for e in [-1.0, 1.0]:

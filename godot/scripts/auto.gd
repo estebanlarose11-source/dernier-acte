@@ -74,6 +74,7 @@ var _ouvrants := {}          # fourgon : portes arrière et argent
 var _gy: Array = []
 var _ha: Array = []            # l’éclat bleu, visible de loin
 var _ph: SpotLight3D
+static var mouille := 0.0      # la route sous la pluie : 0 sèche, 1 trempée
 var lisse := 1.0             # bonus de tenue (police)
 signal choc(force: float, quoi: Object)
 var casse := Tole.neuf()     # tôle, vitres, feux, pare-chocs (tole.gd)
@@ -243,7 +244,7 @@ func conduire(dt: float) -> void:
 	a -= signf(vf) * (0.35 + 0.0016 * vf * vf + (1.0 - mou) * absf(vf) * 0.16); if frein_main: a -= signf(vf) * 5.0
 	if gaz <= 0 and frein <= 0 and absf(vf) < 0.5: a = -vf / dt * 0.2
 	if gaz > 0 or absf(vf) > 0.6: a += 4.6 * sin(rotation.x)   # la pente freine en montée, pousse en descente
-	vf += a * dt; var adh: float = C[4] * mou ** 0.5 * lisse * kh * (1.0 - 0.12 * creves()); var bm := lerpf(0.62, 0.075, clampf(absf(vf) / 38.0, 0, 1) ** 0.6) * (1.25 if frein_main else 1.0); braq = lerpf(braq, clampf(volant + _tire, -1.2, 1.2) * bm, 1 - exp(-dt * 9.0))
+	vf += a * dt; var adh: float = C[4] * mou ** 0.5 * lisse * kh * (1.0 - 0.24 * mouille) * (1.0 - 0.12 * creves()); var bm := lerpf(0.62, 0.075, clampf(absf(vf) / 38.0, 0, 1) ** 0.6) * (1.25 if frein_main else 1.0); braq = lerpf(braq, clampf(volant + _tire, -1.2, 1.2) * bm, 1 - exp(-dt * 9.0))
 	var emp: float = t().z * 0.6; var w := vf / emp * tan(braq); var wmax := 15.5 * adh / maxf(3.0, absf(vf)); var trop := maxf(0.0, absf(w) - wmax); w = clampf(w, -wmax * (1.45 if frein_main else 1.0), wmax * (1.45 if frein_main else 1.0)); cap += (w + _vrille) * dt; _vrille *= exp(-dt * 5.0)
 	vl *= exp(-dt * (1.5 if frein_main else 7.5 * adh)); glisse = clampf(absf(vl) / 6.0 + (trop * 0.25 if absf(vf) > 9 else 0.0), 0, 1)
 	vit = f * vf + r * vl; roule += vf * dt; regime = clampf(absf(vf) / vm, 0, 1)

@@ -7,7 +7,9 @@ R={'f1':({0:.6,3:.4},1.08,0),'f2':({1:.7,2:.3},1.04,0),'f3':({4:.5,3:.5},1.02,0)
  'Sacha':({6:.7,8:.3},.96,0),'Vasseur':({9:.6,6:.4},.94,0),'Madame Sorel':({4:.7,2:.3},.93,0),'Keller':({2:.8,3:.2},1.0,0),'Le Borgne':({9:.8,6:.2},.92,0),'Fennec':({7:.7,5:.3},1.08,0),'Lina':({3:.7,1:.3},1.08,0),'Tarek':({8:.7,5:.3},1.06,0),
  'Mirko':({9:.5,8:.5},1.0,0),'Basile':({6:.9,5:.1},.92,0),'Malik':({8:.8,7:.2},1.04,0),'Lison':({1:.6,4:.4},1.04,0),'Ferrand':({5:.5,6:.5},.98,0),'Le type du fond':({9:.9,5:.1},.90,0),'agent':({7:.5,9:.5},1.08,0),'agente':({2:.6,0:.4},1.08,0),'haut':({7:.5,9:.5},1.02,.9),
  'croupier':({5:.8,7:.2},.98,0),'vigile':({9:.7,6:.3},.96,0),'Doc':({6:.5,5:.5},.95,0),'Apolline':({0:.8,4:.2},1.04,0),'Hugo':({5:.6,8:.4},1.06,0),'horloger':({5:.6,6:.4},.94,0),'armurier':({6:.6,9:.4},.94,0),'Inès':({3:.5,0:.5},1.06,0),'Docteur Amrani':({5:.4,9:.6},.98,0),
- 'Chef':({9:.4,7:.6},1.0,0),'Costa':({8:.6,6:.4},.95,0),'Nadia':({4:.6,3:.4},1.02,0)}
+ 'Chef':({9:.4,7:.6},1.0,0),'Costa':({8:.6,6:.4},.95,0),'Nadia':({4:.6,3:.4},1.02,0),
+ 'Antenne':({0:.5,3:.5},1.12,.25),'Central':({7:.6,9:.4},1.14,.95),
+ 'Falco':({9:.6,8:.4},.98,0),'Pixel_la':({3:.8,0:.2},1.06,0),'Lina_tel':({3:.7,1:.3},1.08,.6),'Une voix':({9:.6,8:.4},.92,1),'Toi':({8:.6,5:.4},.98,0),'Toi_f':({2:.6,4:.4},.98,0)}
 GENS={'sacha':'Sacha','vasseur':'Vasseur','sorel':'Madame Sorel','keller':'Keller','borgne':'Le Borgne','fennec':'Fennec','lina':'Lina','tarek':'Tarek'}
 # fichier -> voix par défaut, puis exceptions (début de phrase -> voix) ; [] : personne ne la dit
 FIC={'arene':(['vigile'],{'Finis':['h3','h1'],'Debout':['h3','f1'],'J’ai misé':['h2'],'Au foie':['h3'],'Trop tard':['h4']}),
@@ -53,6 +55,7 @@ def paroles():
     for m,x in re.findall(r'"((?:Business_)?(?:Female|Male)[^"]*)", \[\d+, \d+\], [-\d.]+, "« ([^"]+) »"',t): a(x,['f3' if 'Female' in m else 'h1'])
     for x in re.findall(r'« ([^"«»%]+) »',t):
         if net(x) not in L: a(x,['f3','h1'])
+    t=lire('antenne'); t=t[t.index('const GENS'):]; t=t[:t.index('\nconst ')]; [a(x,['f1','f2','h1','h2']) for x in re.findall(r'"([^"\n]{8,})"',t)]
     t=lire('paroles'); r=t[t.index('const RUE'):t.index('const POLICE')]; p=t[t.index('const POLICE'):t.index('static var')]
     for l in r.split('\n'):
         k=re.match(r'\s*"(\w+)": ',l)

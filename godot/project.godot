@@ -86,6 +86,10 @@ gyro={
 "type": "vec4",
 "value": Vector4(0, 0, 32, 7)
 }
+mouille={
+"type": "float",
+"value": 0.0
+}
 nuit={
 "type": "float",
 "value": 0.0

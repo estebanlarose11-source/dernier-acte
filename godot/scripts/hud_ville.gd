@@ -11,6 +11,7 @@ const R := 150.0
 var jv: JeuVille
 var infos: Array = []
 var carton := {"t": 0.0}
+var antenne: Array = ["", "", 0.0]      # ce que dit la radio : [quelle radio, la phrase, encore combien de temps]
 var pan := {"t": 0.0, "d": 1.0}        # le panneau du bas : titre, sous-titre, lignes, touches
 var secousse := 0.0
 var etoile := 0.0
@@ -45,7 +46,7 @@ func activite(d := 9.0) -> void:
 	if not jv.parcours.etat in ["", "fini"]: return
 	var o = jv.objectif(); pan = {"titre": "ACTIVITÉ", "mode": o[0], "x": o[1], "t": d, "d": d, "touches": true}; _obj = o[1]; _calme = 0.0
 func _process(dt: float) -> void:
-	t += dt; secousse = maxf(0, secousse - dt * 2); etoile = maxf(0, etoile - dt); carton.t = maxf(0, carton.t - dt); pan.t = maxf(0, pan.t - dt); for i in infos: i.l -= dt
+	t += dt; antenne[2] = maxf(0.0, antenne[2] - dt); secousse = maxf(0, secousse - dt * 2); etoile = maxf(0, etoile - dt); carton.t = maxf(0, carton.t - dt); pan.t = maxf(0, pan.t - dt); for i in infos: i.l -= dt
 	infos = infos.filter(func(i): return i.l > 0); var m = jv.etat != "menu" and affiche; visible = m; mini.visible = m and jv.piece == null; queue_redraw(); if not m or jv.etat == "noir": return
 	# un nouvel objectif, ou une minute et demie de silence : le panneau revient
 	if jv.portiere.sortie: pan.t = 0.0   # rien devant le viseur
@@ -91,6 +92,8 @@ func _draw() -> void:
 	if jv.auto == null and jv.piece == null and jv.passe < 0 and jv.bord >= 0: _touche(W / 2, yy, "F", "Monter avec " + jv.coop.nom(jv.bord), 0.0)
 	elif jv.auto == null and jv.piece == null and jv.passe < 0 and is_instance_valid(jv.cible) and jv.cible and jv.cible != jv.fourgon.a: _touche(W / 2, yy, "F", ("Monter : " if jv.a_soi(jv.cible) else "Prendre : ") + Auto.CAT[jv.cible.modele][0], jv.vole / jv.duree_serrure(jv.cible) if jv.vole > 0 else 0.0)
 	y = maxf(150.0, _guide() + 44.0); for i in infos: _tx(T2, 44, y, i.x, 25, Color({"or": Hud.OR, "bad": Hud.ROUGE.lightened(0.3), "aide": Color("a9d2ff")}.get(i.c, Hud.IVOIRE), clampf(i.l, 0, 1)), 0, W * 0.55); y += 34
+	if antenne[2] > 0.0:
+		var al := clampf(antenne[2] * 2.0, 0, 1); _tx(Hud.T4, W / 2, 46, antenne[0], 21, Color(Color("8fc4ff") if "police" in antenne[0] else Hud.OR, al), 1); _tx(T3, W / 2, 74, antenne[1], 22, Color(Hud.IVOIRE, al), 1, W * 0.56)
 	if carton.t > 0: var a := clampf(minf(carton.t, 5.0 - carton.t) * 2, 0, 1); _tx(Hud.T4, W / 2, H * 0.24, carton.h, 32, Color(Hud.OR, a), 1); _tx(T1, W / 2, H * 0.24 + 66, carton.n, 70, Color(Hud.IVOIRE, a), 1, W * 0.8); _tx(T3, W / 2, H * 0.24 + 104, carton.s, 25, Color(Hud.IVOIRE, a * 0.9), 1, W * 0.8)
 	if pan.t > 0: _panneau(W, H)
 	if jv.gps != null and jv.piece == null: _repere(jv.gps, Guide.dist(jv.guide.reste), Hud.OR); _gps(W)
@@ -99,6 +102,7 @@ func _draw() -> void:
 	if jv.piece == null: for k in Empire.POINTS: if jv.point(k).distance_to(jv.ici()) < 70: _repere(jv.point(k) + Vector3.UP * 2.3, Empire.POINTS[k].n, SALE.lightened(0.2))
 	if jv.piece == null:
 		for q in jv.secours.reperes(): _repere(q[0], q[1], q[2])
+		for q in jv.aventure.marques(): _repere(q[0], q[1], q[2])
 		for q in jv.traque.marques(): _repere(q[0], q[1], q[2])
 		for q in jv.gangs.reperes(): _repere(q[0] + Vector3.UP * (2.9 if q[3] == "!" else 0.0), q[1], q[2])
 		var ad: Dictionary = jv.bagarre.adversaire() if jv.piece == null and jv.auto == null and not jv.armes.sortie else {}; if ad: _duel(size.x, ad, "Policier" if jv.vie.agents.has(ad) else (Bandes.GANGS[ad.clan.g].n if ad.has("clan") else "Passant énervé"), 100.0)

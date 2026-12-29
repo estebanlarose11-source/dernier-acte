@@ -20,6 +20,9 @@ var portiere: Portiere          # tirer depuis une voiture
 var gangs: Gangs                # les bandes rivales et le cartel
 var engins: Engins               # avions, bus, tracteurs… (engins.gd)
 var traque: Traque               # la fuite après un casse, les barrages
+var antenne: Antenne           # la radio, la télé, la radio de la police, ta réputation
+var meteo: Meteo               # le temps qu'il fait
+var aventure: Aventure         # les missions du mode histoire
 var ciel: Ciel                   # les hélicoptères
 var complice: Complice           # les gestes, donner, l’évasion
 var rues: Trottoir              # les rencontres de la nuit
@@ -87,7 +90,7 @@ func _init(x := {}) -> void: _x = x
 var _x := {}
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE; V = Empire.V(); add_child(sons); Maison.charger()
-	ville = Ville.new(); ville.heure = V.heure; ville.jour = int(V.jour); add_child(ville); dehors = Dehors.new(ville); ville.add_child(dehors); geole = Geole.new(); geole.jv = self; ville.add_child(geole); aero = Aeroport.new(ville); aero.jv = self; ville.add_child(aero); gare = Aerogare.new(self, aero); add_child(gare); signaux = Signaux.new(self); add_child(signaux); secours = Secours.new(self); add_child(secours); vie = Vie.new(ville); add_child(vie); vie.evt.connect(_evt); armes = ArmesVille.new(self); add_child(armes); add_child(bureaux); j.decor = armes; vie.decor = armes; fourgon = Fourgon.new(self); add_child(fourgon); causeur = Causeur.new(self); add_child(causeur); bagarre = Bagarre.new(self); add_child(bagarre); vie.bagarre = bagarre; vie.gare = gare; gangs = Gangs.new(self); add_child(gangs); vie.gangs = gangs; nuit = Nuit.new(self); add_child(nuit); portiere = Portiere.new(self); add_child(portiere); sorties = Sorties.new(self); conso = Conso.new(self); add_child(conso); add_child(sorties); vie.sorties = sorties; soir = Soir.new(self); add_child(soir); arene = Arene.new(self); add_child(arene); foyer = Foyer.new(self); add_child(foyer); ouvrage = Ouvrage.new(self); add_child(ouvrage); recit = Recit.new(self); add_child(recit); rues = Trottoir.new(self); add_child(rues); complice = Complice.new(self); add_child(complice); ciel = Ciel.new(self); add_child(ciel); traque = Traque.new(self); add_child(traque); engins = Engins.new(self); add_child(engins); vie.oeil_ciel = ciel.voit; coop = VilleReseau.new(self); add_child(coop); antre = Antre.new(self); add_child(antre); jetons = Jetons.new(self); add_child(jetons); Reseau.rue = coop
+	ville = Ville.new(); ville.heure = V.heure; ville.jour = int(V.jour); add_child(ville); dehors = Dehors.new(ville); ville.add_child(dehors); geole = Geole.new(); geole.jv = self; ville.add_child(geole); aero = Aeroport.new(ville); aero.jv = self; ville.add_child(aero); gare = Aerogare.new(self, aero); add_child(gare); signaux = Signaux.new(self); add_child(signaux); secours = Secours.new(self); add_child(secours); vie = Vie.new(ville); add_child(vie); vie.evt.connect(_evt); armes = ArmesVille.new(self); add_child(armes); add_child(bureaux); j.decor = armes; vie.decor = armes; fourgon = Fourgon.new(self); add_child(fourgon); causeur = Causeur.new(self); add_child(causeur); bagarre = Bagarre.new(self); add_child(bagarre); vie.bagarre = bagarre; vie.gare = gare; gangs = Gangs.new(self); add_child(gangs); vie.gangs = gangs; nuit = Nuit.new(self); add_child(nuit); portiere = Portiere.new(self); add_child(portiere); sorties = Sorties.new(self); conso = Conso.new(self); add_child(conso); add_child(sorties); vie.sorties = sorties; soir = Soir.new(self); add_child(soir); arene = Arene.new(self); add_child(arene); foyer = Foyer.new(self); add_child(foyer); ouvrage = Ouvrage.new(self); add_child(ouvrage); recit = Recit.new(self); add_child(recit); rues = Trottoir.new(self); add_child(rues); complice = Complice.new(self); add_child(complice); ciel = Ciel.new(self); add_child(ciel); meteo = Meteo.new(self); add_child(meteo); antenne = Antenne.new(self); add_child(antenne); aventure = Aventure.new(self); add_child(aventure); traque = Traque.new(self); add_child(traque); engins = Engins.new(self); add_child(engins); vie.oeil_ciel = ciel.voit; coop = VilleReseau.new(self); add_child(coop); antre = Antre.new(self); add_child(antre); jetons = Jetons.new(self); add_child(jetons); Reseau.rue = coop
 	for w in ville.find_children("*", "WorldEnvironment", true, false): monde = w
 	for o in ville.bats + ville.services: var k := Vector2i(int(floor(o.porte.x / 40.0)), int(floor(o.porte.z / 40.0))); _grille.get_or_add(k, []).append(o)
 	add_child(j); j.sol = _sol; j.tiers = Reglages.v.get("tiers_ville", true); habit(); j.pied.connect(func(c): sons.jouer("pas_beton" if piece == null or piece is Prison else "pas_marbre", null, 3 if c else -4))
@@ -104,6 +107,7 @@ func _ready() -> void:
 	if V.prison: _entrer_taule()
 	elif not robot: hud.carte(Empire.jour_nom().capitalize() + ", " + heure_txt(), ville.quartier(j.position.x, j.position.z), "")
 	if _x.get("mot", "") != "": hud.info(_x.mot, "bad")
+	aventure.reprendre()
 	if _x.has("bilan"): ouvrir("bilan", _x.bilan)
 	elif _x.has("fuite"): traque.partir(_x.fuite); capturer(true); return
 	elif V.get("fuite") != null and not Reseau.a_plusieurs(): var bf: Dictionary = Traque.reprendre(V); if bf: ouvrir("bilan", bf)
@@ -116,6 +120,7 @@ func _ready() -> void:
 func objectif() -> Array: var o := _objectif(); o[1] = _chez(o[1]); return o
 func _objectif() -> Array:
 	if traque and traque.res: return traque.objectif()
+	if aventure and aventure.objectif() and detenu == null: return aventure.objectif()
 	var ou := "Dans la rue" if auto == null else ("À moto" if auto.est_moto() else "Au volant")
 	if detenu == null and auto and auto.vol:
 		if vie.etoiles: return ["En vol", "Sème-les : vole bas, passe derrière les immeubles ou la montagne"]
@@ -225,7 +230,7 @@ func _process(dt: float) -> void:
 	elif passe >= 0: var a := coop.auto_de(passe); if a: _camera(dt, a)
 	armes.pas(dt); portiere.pas(dt)
 	if not fige:
-		fourgon.pas(dt); gangs.pas(dt); causeur.pas(dt); rues.pas(dt); nuit.pas(dt); arene.pas(dt); sorties.pas(dt); conso.pas(dt); complice.pas(dt); ciel.pas(dt); traque.pas(dt); engins.pas(dt); geole.pas(dt); aero.nuit = ville.nuit; aero.pas(dt, ici() if piece == null else Vector3(-9999, 0, 0)); gare.pas(dt); signaux.pas(dt); secours.pas(dt); if piece == null: bagarre.pas(dt)
+		fourgon.pas(dt); gangs.pas(dt); causeur.pas(dt); rues.pas(dt); nuit.pas(dt); arene.pas(dt); sorties.pas(dt); conso.pas(dt); complice.pas(dt); ciel.pas(dt); traque.pas(dt); aventure.pas(dt); meteo.pas(dt); antenne.pas(dt); engins.pas(dt); geole.pas(dt); aero.nuit = ville.nuit; aero.pas(dt, ici() if piece == null else Vector3(-9999, 0, 0)); gare.pas(dt); signaux.pas(dt); secours.pas(dt); if piece == null: bagarre.pas(dt)
 	_ambiance(dt); _tg += dt; if _tg > 45.0: _tg = 0.0; garder()
 func _temps(dt: float) -> void:
 	var dh := dt * 24.0 / JOUR * vite; var dp := dt * (0.012 if detenu and detenu.en_cour() else 0.021) * vite
@@ -264,7 +269,7 @@ func blesser(x: float) -> void:
 func relever(qui: String) -> void:
 	if a_terre: a_terre = false; j.terre = 0.0; V.sante = 45.0; dire("%s t’a relevé" % qui, "or"); sons.jouer("ok")
 func _reveil() -> void:
-	a_terre = false; traque.perdre("Tombé pendant la fuite")
+	a_terre = false; traque.perdre("Tombé pendant la fuite"); aventure.rater("Tu es tombé")
 	var x := roundf(minf(Campagne.C.argent * 0.08, 2500)); Campagne.C.argent -= x; Empire.saisir(); V.butin = {}; V.sante = 60.0; vie.calmer()
 	gangs.saisie(ici())
 	secours.finir(false); noir(func(): Empire.avancer(6.0); secours.reveil(x), 0.8)
@@ -491,7 +496,7 @@ func _gestes() -> Array:
 		var q := vie.vise_par(armes.jr.cam.global_position, -armes.jr.cam.global_basis.z); if q.has("garde"): L.append_array(fourgon.menace(q))
 		elif q and q.has("clan"): pass   # on ne braque pas une bande
 		elif q: q.mains = 2.5; if not q.get("vide", false): L.append(_a("passant", "Prendre son portefeuille", 0.1, 0.7, depouiller.bind(q)))
-	else: bagarre.actions(L); gangs.actions(p, L); gangs.au_coup(p, null, L); recit.actions(p, L); rues.actions(p, L); complice.actions(p, L); ciel.actions(p, L); traque.actions(p, L, 6.0)
+	else: bagarre.actions(L); gangs.actions(p, L); gangs.au_coup(p, null, L); recit.actions(p, L); rues.actions(p, L); complice.actions(p, L); ciel.actions(p, L); traque.actions(p, L, 6.0); aventure.actions(p, L)
 	parcours.actions(p, L); L.append_array(fourgon.actions(p)); sorties.dehors(p, L); geole.actions(p, L); aero.actions(p, L); gare.actions(p, L); nuit.action_porte(p, L); secours.actions_dehors(p, null, L)
 	for i in dehors.caisses.size(): var c: Array = dehors.caisses[i]; if c[1].distance_to(p) < 2.2 and not V.vides.has("caisse%d" % i): L.append(_a("caisse", "Charger la caisse : %s" % Empire.DROGUES[c[2]].n.to_lower(), c[1].distance_to(p), 2.2, prendre_caisse.bind(i)))
 	return L
@@ -906,7 +911,7 @@ func _figurant(m: String, p: Vector3, r: float, a: String) -> Perso: var n := Pe
 func _arrete(n: int) -> void:
 	if detenu or etat == "menu" and (not Reseau.a_plusieurs() or menu.id == "arrete"): return
 	a_terre = false; j.terre = 0.0; if passe >= 0: debarquer()
-	traque.perdre("Arrêté pendant la fuite")
+	traque.perdre("Arrêté pendant la fuite"); aventure.rater("La police t’a eu")
 	if auto: _descendre()
 	j.bouge = Vector2.ZERO; sons.jouer("sting"); if piece: _dehors(bat)
 	ouvrir("arrete", n)
@@ -914,6 +919,7 @@ func payer_amende(n: int) -> void:
 	_fourriere(ici())
 	var x := Empire.amende(n); Campagne.C.argent = maxf(0, Campagne.C.argent - x); var s := Empire.saisir(); V.butin = {}; vie.calmer(); noir(func(): poser(place_de("avocat")[0], place_de("avocat")[1]); Empire.avancer(1.5); hud.carte("Relâché", "Amende : %s" % Campagne.eur(x), ("Saisi : %d doses et %s" % [int(s.doses), Campagne.eur(s.argent)]) if s.doses or s.argent else "")); garder()
 func aller_en_prison(n: int) -> void:
+	Antenne.fait("arrete")
 	_fourriere(ici())
 	Empire.saisir(); V.butin = {}; vie.calmer(); V.prison = Taule.neuve(Empire.peine(n)); Empire.stat("prison", V.prison.reste); noir(_entrer_taule, 0.8)
 func _entrer_taule() -> void:

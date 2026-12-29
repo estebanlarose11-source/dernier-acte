@@ -155,6 +155,13 @@ func _roles(v: Node) -> void:
 		var C := Roles.proposer(); _t(b, C[0], 22, Hud.T2, Color.WHITE); _t(b, C[1], 19, Hud.T3, Color(1, 1, 1, 0.75)); _t(b, "Trois parts à faire dans le même temps : une voiture volée, %d %s de %s, et les gardes à dégager. Gain : %s." % [int(C[5]), Empire.DROGUES[C[4]].u, Empire.DROGUES[C[4]].n.to_lower(), Campagne.eur(Roles.prix_coup())], 19, Hud.T3, Color(1, 1, 1, 0.75)); _bouton(b, "Lancer le coup" if Roles.attendre() == 0 else "Pas avant %d jour%s" % [Roles.attendre(), "s" if Roles.attendre() > 1 else ""], func(): Roles.monter(); m.refaire(), Roles.attendre() == 0)
 ## le chapitre en cours, l'enquête de Keller, et ceux qui se souviennent
 func _histoire(v: Node) -> void:
+	var A: Aventure = jv.aventure; var bm := _carte(v, Color(Hud.OR, 0.20)); _t(bm, "Qui m’a donné ?", 32, Hud.T1, Color.WHITE); _t(bm, "Mode histoire  ·  %d missions sur %d" % [Missions.nb(), Missions.L().size()], 19, Hud.T4, Hud.OR); m._jauge(bm, float(Missions.nb()) / Missions.L().size(), Hud.OR)
+	if A.en_cours(): _t(bm, "En cours : %s" % A.M.n, 22, Hud.T2, Color.WHITE); _t(bm, A.objectif()[1] if A.objectif() else A.M.d, 19, Hud.T3, Color(1, 1, 1, 0.8)); _bouton(bm, "Abandonner la mission", func(): A.abandonner(); m.refaire(), true, Color(0.5, 0.16, 0.13))
+	else:
+		var s := Missions.suivante(); var non := A.empeche()
+		if s: _t(bm, s.n, 25, Hud.T2, Color.WHITE); _t(bm, "%s : « %s »" % [Histoire.GENS[s.qui][0], s.d], 19, Hud.T3, Color(1, 1, 1, 0.8)); _bouton(bm, "Lancer la mission" if non == "" else non, func(): jv.fermer(); A.lancer(s.id), non == "")
+		elif H_fin() != "": _t(bm, "Ta fin : « %s ». Rejoue la dernière mission pour en voir une autre." % H_fin(), 19, Hud.T3, Color(1, 1, 1, 0.8))
+		for q in Missions.L(): if Missions.faite(q.id): _bouton(bm, "✓  %s  ·  revoir" % q.n, func(): jv.fermer(); A.lancer(q.id), non == "", Color(1, 1, 1, 0.09))
 	var H := Histoire.H(); var c := Histoire.chapitre(); var b := _carte(v, Color(Hud.OR, 0.16)); _t(b, "Chapitre %d" % (int(H.ch) + 1) if not H.fini else "Terminé", 19, Hud.T4, Hud.OR); _t(b, c.n, 32, Hud.T1, Color.WHITE); _t(b, c.d, 19, Hud.T3, Color(1, 1, 1, 0.75))
 	if not H.fini:
 		for q in Histoire.buts():
@@ -167,6 +174,10 @@ func _histoire(v: Node) -> void:
 	_t(b, "Il baisse un peu chaque matin. Tous les trois jours, sa voiture est garée en ville : on peut la fouiller.", 17, Hud.T3, Color(1, 1, 1, 0.55)); var fait: bool = int(jv.V.temoin_j) == int(jv.V.jour); _or(b, "Un faux témoin" if not fait else "Déjà fait aujourd’hui", Histoire.temoin(), func(): m._acheter(Histoire.faux_temoin), not fait and e.x > 1)
 	if jv.V.memoire: _t(v, "Ils se souviennent", 24, Hud.T1, Hud.OR)
 	for k in jv.V.memoire: var s := Histoire.souvenir(k); b = _carte(v); _t(b, "%s  ·  %s" % [Histoire.GENS[k][0], Histoire.avis(k).to_lower()], 21, Hud.T2, Color("7fd08a") if s.x > 12 else (Color("f0705a") if s.x < -12 else Color.WHITE)); _t(b, "« %s »" % s.souv[0][1], 18, Hud.T4, Color(1, 1, 1, 0.75))
+func H_fin() -> String:
+	var k: String = Histoire.H().get("fin", "")
+	for f in Cinema.J().fins: if f[0] == k: return f[4]
+	return ""
 ## les neuf quartiers : à qui, ce qu'ils donnent, et les prendre
 func _quartiers(v: Node) -> void:
 	_t(v, "%d quartier%s sur %d à toi" % [Territoire.nb(), "s" if Territoire.nb() > 1 else "", Territoire.Q.size()], 24, Hud.T1, Hud.OR); var L := Territoire.Q.keys(); L.sort_custom(func(a, b): return Territoire.influence(a) > Territoire.influence(b))

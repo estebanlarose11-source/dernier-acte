@@ -447,6 +447,7 @@ func _ciel() -> void:
 	var w := WorldEnvironment.new(); w.environment = env; add_child(w); Reglages.flouter(w); soleil.shadow_enabled = true; soleil.directional_shadow_max_distance = 170.0; soleil.directional_shadow_blend_splits = true; soleil.shadow_normal_bias = 1.2; soleil.shadow_bias = 0.05; add_child(soleil)
 	Reglages.appliquer(env, soleil, get_viewport()); env.volumetric_fog_enabled = false; env.ssil_enabled = false
 var nuit := 0.0
+var meteo = null                # le temps qu'il fait (meteo.gd)
 func regler_heure(h: float) -> void:
 	heure = fposmod(h, 24.0); var i := 0; while HEURES[i + 1][0] < heure: i += 1
 	var a: Array = HEURES[i]; var b: Array = HEURES[i + 1]; var k: float = (heure - a[0]) / (b[0] - a[0]); var m := func(j: int) -> Color: return Color(a[j]).lerp(Color(b[j]), k)
@@ -456,6 +457,7 @@ func regler_heure(h: float) -> void:
 	soleil.look_at_from_position(Vector3.ZERO, -dir); soleil.light_color = m.call(5); soleil.light_energy = lerpf(a[6], b[6], k) * (smoothstep(5.6, 6.2, heure) * smoothstep(20.9, 20.3, heure) if de else smoothstep(0.0, 0.7, fposmod(heure - 20.9, 24.0)) * smoothstep(0.0, 0.5, fposmod(5.6 - heure, 24.0)))
 	ciel.set_shader_parameter("haut", m.call(1)); ciel.set_shader_parameter("bas", m.call(2)); ciel.set_shader_parameter("lueur", m.call(3)); ciel.set_shader_parameter("nuage", m.call(4)); ciel.set_shader_parameter("soleil", dir if de else Vector3(0, -1, 0)); ciel.set_shader_parameter("etoiles", smoothstep(0.8, 1.0, nuit)); ciel.set_shader_parameter("derive", (jour * 24 + heure) * 0.35)
 	env.ambient_light_energy = lerpf(a[7], b[7], k) * (1.0 + nuit * 3.2); env.fog_light_color = m.call(2); env.fog_light_energy = 0.8; env.ambient_light_color = Color(0.42, 0.52, 0.80); env.ambient_light_sky_contribution = lerpf(1.0, 0.86, nuit); RenderingServer.global_shader_parameter_set("nuit", nuit)
+	if meteo: meteo.teinter(self)
 	for l in projecteurs: if is_instance_valid(l): l.visible = nuit > 0.3; l.light_energy = 40.0 * nuit
 func avancer(dh: float) -> void:
 	var h := heure + dh; if h >= 24.0: jour += 1; h -= 24.0

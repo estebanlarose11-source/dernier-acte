@@ -615,6 +615,9 @@ func _reponse(c: String, n: String) -> void:
 	var r := Histoire.repondre(c); if r == "": jv.sons.jouer("non"); return
 	jv.sons.jouer("ok"); jv.fermer(); jv.dire("%s : « %s »" % [n, r], "or")
 	if Histoire.H().fini and c == "a" and Histoire.H().choix.has("4"): jv.hud.carte("Fin", "Le dernier acte", "Merci d’avoir joué. La ville reste ouverte")
+## une mission ratée : on reprend là où c'était, ou plus tard
+func _ratee() -> void:
+	var m := Missions.de(arg.id); _face(m.n, "Mission ratée", arg.why + ".", [["Reprendre", "Depuis la dernière étape", func(): jv.fermer(); jv.aventure.recommencer(arg.id, arg.i)], ["Plus tard", "Téléphone, page Histoire", func(): jv.fermer()]], -1.0, Hud.ROUGE)
 ## les gestes, et ce qu'on passe à un ami
 func _gestes() -> void: racine.add_child(Roue.new(jv))
 func _donner() -> void:

@@ -182,7 +182,7 @@ func _contrat(a: Auto, dt: float) -> void:
 		var g := jv.geole; var but: Vector3 = Basis(Vector3.UP, PI / 2) * (a.position - g.o)
 		if evade == null: evade = Perso.new(f.m); evade.equiper(null); jv.add_child(evade); var s := signf(but.x) if but.x != 0 else 1.0; evade.position = g.monde(Vector3(s * 8.4, 0, clampf(but.z - 12.0, 2.0, 40.0))); jv.dire("%s court vers toi ! Ne décolle pas" % f.n, "or")
 		var d := a.position - evade.position; d.y = 0
-		if d.length() < 1.9: evade.queue_free(); evade = null; f.etat = "bord"; jv.sons.jouer("porte"); jv.vie.chercher(4); jv.guide.aller(rdv(), "La piste : dépose %s" % f.n); jv.hud.carte("À bord", f.n, "Sème-les, puis dépose-le sur la piste, à la campagne"); jv.garder(); return
+		if d.length() < 1.9: evade.queue_free(); evade = null; f.etat = "bord"; Antenne.fait("evasion"); jv.sons.jouer("porte"); jv.vie.chercher(4); jv.guide.aller(rdv(), "La piste : dépose %s" % f.n); jv.hud.carte("À bord", f.n, "Sème-les, puis dépose-le sur la piste, à la campagne"); jv.garder(); return
 		d = d.normalized(); var p := evade.position + d * 5.2 * dt; evade.vivre({"x": p.x, "y": g.o.y, "z": p.z, "yaw": atan2(d.x, d.z), "an": "", "mv": 5.2}, dt, false); evade.position = Vector3(p.x, g.o.y, p.z); return
 	if a.vol.pose and Vector2(a.position.x - rdv().x, a.position.z - rdv().z).length() < 70.0:
 		if jv.vie.etoiles > 0:

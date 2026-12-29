@@ -1,6 +1,7 @@
 shader_type spatial;
 // Routes de campagne (UV : x de −1 à 1 en travers, y en mètres) ; sorte 1 : piste d'atterrissage, 2 : chemin de terre
 #include "ville.gdshaderinc"
+global uniform float mouille;
 uniform sampler2D goudron : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D goudron_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float sorte = 0.0; uniform float demi = 3.9;
@@ -13,5 +14,5 @@ void fragment() {
 	else { b = step(a, 0.22) * step(0.5, fract(m.y / 50.0)); b = max(b, step(abs(a - demi + 0.8), 0.15)); b = max(b, step(m.y, 36.0) * step(6.0, m.y) * step(0.45, fract(m.x / 2.6)) * step(a, demi - 2.0)); c *= 0.85; }
 	float bord = smoothstep(demi - 0.42, demi, a + (texture(goudron, mp.xz / 1.7).r - 0.3) * 0.8); c = mix(c, vec3(0.62, 0.60, 0.55), b * 0.8); ALPHA_SCISSOR_THRESHOLD = 0.5; ALPHA = 1.0 - bord * step(sorte, 0.5); 
 	if (sorte < 0.5) c = mix(c, vec3(0.74, 0.79, 0.86), smoothstep(290.0, 335.0, mp.y + (texture(goudron, mp.xz / 23.0).r - 0.3) * 120.0) * smoothstep(0.25, 0.75, abs(fract(a / 1.9) - 0.5) + a / demi * 0.6) * 0.85 * smoothstep(33.0, 60.0, distance(mp.xz, vec2(130.0, -2478.0))));
-	ALBEDO = c; NORMAL_MAP = texture(goudron_n, mp.xz / 5.0).rgb; NORMAL_MAP_DEPTH = 0.8; ROUGHNESS = 0.85; SPECULAR = 0.35;
+	ALBEDO = c * mix(1.0, 0.55, mouille); NORMAL_MAP = texture(goudron_n, mp.xz / 5.0).rgb; NORMAL_MAP_DEPTH = mix(0.8, 0.4, mouille); ROUGHNESS = mix(0.85, 0.24, mouille); SPECULAR = 0.35;
 }

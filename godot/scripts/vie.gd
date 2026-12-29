@@ -278,6 +278,7 @@ func temoin(p: Vector3, r := 26.0) -> bool:
 func _voit(a: Vector3, b: Vector3) -> bool: var q := PhysicsRayQueryParameters3D.create(a, b, 65); return get_world_3d().direct_space_state.intersect_ray(q).is_empty()
 
 # ───── police
+var brume := 1.0                 # ce que la pluie et le brouillard laissent voir à la police
 func chercher(n: int) -> void:   # au moins n étoiles
 	if autrui >= 0: evt.emit("autrui", [autrui, n]); return
 	if Triche.paix: return
@@ -305,7 +306,7 @@ func _police(dt: float) -> void:
 		for q in agents: q.n.queue_free()
 		agents.clear(); return
 	var nb := [0, 1, 2, 3, 4, 5][etoiles] as int; if flics.filter(func(f): return f.get("hs", 0) < 2 and not f.get("panne", false)).size() < nb and flics.size() < 9: _arriver()
-	vus = false; var oeil := moi + Vector3.UP * 1.3; var porte := 58.0 * (0.75 if v.nuit > 0.7 and not (auto and auto.phares) else 1.0)
+	vus = false; var oeil := moi + Vector3.UP * 1.3; var porte := 58.0 * brume * (0.75 if v.nuit > 0.7 and not (auto and auto.phares) else 1.0)
 	for f in flics:
 		if f.get("hs", 0) >= 2 or f.get("panne", false):   # plus personne dans cette voiture, ou elle ne roule plus
 			if f.a.vit.length() > 0.6: f.a.gaz = 0.0; f.a.frein = 0.0; f.a.volant = 0.0; f.a.frein_main = true; f.a.conduire(dt)

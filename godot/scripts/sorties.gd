@@ -357,7 +357,7 @@ func coiffer(m: String) -> bool:
 	V().look = m; if "rue" in Campagne.C.tenues: Campagne.habiller("tenue", "rue")
 	for k in V().clubs: V().clubs[k].grille = 0
 	var q := Ville.quartier(jv.bat.porte.x, jv.bat.porte.z); V().chaleur[q] = maxf(0.0, Empire.chaleur(q) - 15.0); if jv.vie.etoiles and jv.vie.etoiles <= 2: jv.vie.calmer(); jv.dire("La police cherche quelqu’un qui n’existe plus", "or")
-	jv.fermer(); lever(); jv.dire("Nouvelle tête : les videurs et les patrouilles ne te reconnaissent plus", "or"); jv.garder(); return true
+	jv.fermer(); lever(); Antenne.connu(-0.6 * Antenne.renom()); jv.dire("Nouvelle tête : les videurs et les patrouilles ne te reconnaissent plus", "or"); jv.garder(); return true
 
 # ───── la salle de sport
 func payer_seance() -> void:

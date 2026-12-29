@@ -190,7 +190,7 @@ func assaut() -> void:
 	if not a_moi():
 		if _dem <= 0: _dem = 0.4; _ailleurs("assaut")
 		return
-	attaque = true; chrono = 14.0; var C: Dictionary = Campagne.C.conso; if C.get("brouilleur", 0) > 0: C.brouilleur -= 1; chrono = 30.0; jv.dire("Brouilleur allumé : leur radio se tait 30 secondes", "or")
+	attaque = true; Antenne.fait("fourgon"); chrono = 14.0; var C: Dictionary = Campagne.C.conso; if C.get("brouilleur", 0) > 0: C.brouilleur -= 1; chrono = 30.0; jv.dire("Brouilleur allumé : leur radio se tait 30 secondes", "or")
 	else: jv.dire("Ils appellent la police !", "bad")
 	jv.sons.jouer("sting"); Empire.stat("fourgons", 1); jv.chauffe(18.0); jv.vie.effrayer(a.position, 40.0)
 	if etat in ["arret", "coince"]: bloquer()
