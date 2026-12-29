@@ -173,7 +173,7 @@ func _kebab() -> void:
 	_panneau(Vector3(-1.7, 2.45, -L / 2 + 0.05), 1.9, 1.0, "NOS SANDWICHS", [["Kebab complet", "8 €"], ["Galette poulet", "9 €"], ["Assiette mixte", "14 €"], ["Falafel", "7 €"]], Color("7a1410")); _panneau(Vector3(0.5, 2.45, -L / 2 + 0.05), 1.9, 1.0, "ET AVEC ÇA ?", [["Barquette de frites", "4 €"], ["Ayran", "2 €"], ["Soda", "2 €"], ["Baklava", "3 €"]], Color("7a1410")); _panneau(Vector3(2.7, 2.45, -L / 2 + 0.05), 1.9, 1.0, "ISTANBUL GRILL", [["Salade, tomate, oignon", ""], ["Sauce au choix", ""], ["Ouvert jusqu’à 2 h", ""]], Color("1c4a2a"))
 	_frigo(Vector3(W / 2 - 0.42, 0, z + 1.35), -PI / 2); var ro := mat("", Color(0.70, 0.10, 0.08), 1, 0.45)
 	for q in [[-W / 2 + 1.0, 0.8], [-W / 2 + 1.0, 2.9], [W / 2 - 1.05, 1.5], [W / 2 - 1.05, 3.5], [-0.9, 3.4]]: _table(Vector3(q[0], 0, q[1]), 0.8, 0.7, mat("bois", Color(0.95, 0.76, 0.55), 1.0, 0.4), ro)
-	pose("metal_trash_can", Vector3(-W / 2 + 0.45, 0, -0.6), 0.3); pose("potted_plant_04", Vector3(W / 2 - 0.5, 0, L / 2 - 0.7), 0.4)
+	pose("metal_trash_can", Vector3(-W / 2 + 0.45, 0, -0.6), 0.3); pose("m:pachira_aquatica_01", Vector3(W / 2 - 0.5, 0, L / 2 - 0.7), 0.4, 1.2)
 	_dalles(-L / 2 + 1.8, 4, Color(1.0, 0.95, 0.88), 1.5); b(Vector3(-W / 2 + 0.02, 1.9, 2.0), Vector3(0.03, 1.1, 1.8), mat("tableaux", Color.WHITE, 0.55)); _neon(Vector3(-W / 2 + 0.06, 2.55, -1.0), PI / 2, "DÖNER", 0.42, Color(1.0, 0.25, 0.15))
 	_personne("Male_Adult_11", Vector3(-1.4, 0, -L / 2 + 1.25), 0.1, "table", "cuisine"); _personne("Male_Adult_08", Vector3(0.9, 0, -L / 2 + 1.45), 0.0, "", "caisse"); _clientele(4)
 func _verre_mat() -> StandardMaterial3D:

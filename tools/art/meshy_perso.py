@@ -1,5 +1,5 @@
 # Personnage Meshy allégé (meshy_alleger.py) -> personnage du jeu : le squelette Rocketbox (42 os) est ajusté au corps, les poids viennent du modèle de base, et tout est ramené à la pose de repos.
-# Usage : python3 meshy_perso.py allege.glb <modele de base, ex. Female_Adult_02> <nom de sortie> ; le corps doit être debout, bras écartés du corps, face à -Y.
+# Usage : python3 meshy_perso.py allege.glb <modele de base, ex. Female_Adult_02> <nom de sortie> ; le corps doit être debout, bras écartés du corps, face à -Y ; « droit » à la fin quand de grands cheveux feraient pencher la tête.
 import bpy,sys,os,time
 import numpy as np
 from mathutils import Matrix,Vector
@@ -26,6 +26,7 @@ ech=(bv[:,2].max()-bv[:,2].min())/(xv[:,2].max()-xv[:,2].min()); xv=(xv-[np.medi
 # ── ajuster : chaque articulation tourne, chaque membre a sa longueur, jusqu'à ce que le corps de base remplisse le nouveau
 b=lambda n:ix['Bip01 '+n]
 ANG=[('Pelvis',.4),('Spine',.25),('Spine1',.25),('Neck',.12),('Head',.08)]+[(c+n,r) for c in 'LR' for n,r in ((' Clavicle',.2),(' UpperArm',1.),(' Forearm',.8),(' Hand',.5),(' Thigh',.4),(' Calf',.4),(' Foot',.5))]
+if 'droit' in sys.argv: ANG[:5]=[('Pelvis',.15),('Spine',.05),('Spine1',.05),('Neck',.008),('Head',.008)]   # cheveux volumineux : la tête reste droite
 LON=['tronc','jambe','bras','epaule','hanche','tete']
 def membre(i):
     n=os_[i]
@@ -49,7 +50,7 @@ def pose(p):
 # la grosseur des membres suit leur longueur, ce qui suffit pour l'ajustement
 def corps(p,v,w): G,P,_,S=pose(p); s=S[mem]; return np.einsum('vi,iab,vib->va',w,G,(v[:,None]-J[None])*s[None,:,None])+w@P
 rg=np.random.default_rng(1); k1=rg.permutation(len(bv))[:900]; k2=rg.permutation(len(xv))[:900]; ar=cKDTree(xv); xn=nor(xv,xf); bn=nor(bv,bf)
-reg=np.concatenate([np.repeat([.035/r for _,r in ANG],3),np.full(6,.12),np.full(3,.05)])
+reg=np.concatenate([np.repeat([.035/r for _,r in ANG],3),np.r_[np.full(5,.12),.6 if 'droit' in sys.argv else .12],np.full(3,.05)])
 def ecart(p):
     v=corps(p,bv,W); d1=xv[ar.query(v[k1])[1]]-v[k1]; d2=v[cKDTree(v).query(xv[k2])[1]]-xv[k2]
     return np.concatenate([d1.ravel(),d2.ravel(),p*reg])

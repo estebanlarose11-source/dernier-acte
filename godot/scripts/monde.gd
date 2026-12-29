@@ -221,9 +221,15 @@ func pas(dt: float, cam: Camera3D, moi: Dictionary) -> void:
 	var L := lum_max if S.courant >= 1 else 0.32 * lum_max; lum += (L - lum) * minf(1, dt * 6); RenderingServer.global_shader_parameter_set("courant", lum * randf_range(0.9, 1.0) if S.courant < 1 else lum)
 
 func _facade(montre: Callable) -> void:   # le cordon : Varga et ses hommes, derrière leurs voitures
-	if not S.siege or petit_(): return
+	if not S.siege: return
+	if petit_(): _morel(montre); return
 	var r: bool = S.rip > 0; montre.call("v0", {"x": 3.9, "y": 0.0, "z": 34.2, "yaw": PI, "an": "crouch" if r else "talk", "arme": "", "mv": 0.0}, func(): return perso("Business_Female_02", ""))
 	for q in S.get("deh", []): q.arme = "" if q.st == "hors" else q.k; montre.call("d%d" % q.id, q, func(): return perso(["Police_Male_07", "Police_Female_01", "Police_Male_02"][int(q.p) % 3], q.k, "", q.id))
+## la capitaine Morel, debout derrière la première voiture de police : elle téléphone quand ça sonne, sinon elle regarde la vitrine
+func _morel(montre: Callable) -> void:
+	if S.t < float(S.fait.get("sg", 0.0)) + 5.0 or not Carte.d.points.has("police1"): return
+	var x: float = Carte.d.points.police1[0]; var z: float = Carte.d.get("deco", {}).get("zpol", 8.6) + 1.75
+	montre.call("v0", {"x": x + 0.5, "y": 0.0, "z": z, "yaw": PI, "an": "phone" if S.get("sonneOn", 0.0) > 0.0 or S.get("talk", false) else "idle", "arme": "", "mv": 0.0}, func(): return perso("Meshy_Female_Morel", ""))
 func petit_() -> bool: return Carte.lieu != "banque"
 func _perceuses(dt: float, c: Vector3) -> void:
 	var pres := 1e9

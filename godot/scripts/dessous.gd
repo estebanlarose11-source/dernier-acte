@@ -94,7 +94,7 @@ func _labo(n: int) -> void:
 		for i in 7: var x := -10.6 + i * 1.0; cyl(Vector3(x, 1.05, -12.4), 0.10, 0.2, Logis.verre()); cyl(Vector3(x, 0.99, -12.4), 0.092, 0.08, mat("", [Color(0.85, 0.88, 0.60), Color(0.60, 0.80, 0.90), Color(0.95, 0.94, 0.92)][i % 3], 1, 0.3)); cyl(Vector3(x, 1.22, -12.4), 0.035, 0.16, Logis.verre())
 		b(Vector3(-2.75, 1.0, -11.9), Vector3(1.2, 2.0, 1.3), _inox(), true); b(Vector3(-3.37, 1.25, -11.9), Vector3(0.02, 1.0, 1.0), lum(Color(0.60, 0.85, 1.0), 0.9)); b(Vector3(-3.40, 1.1, -11.35), Vector3(0.04, 0.6, 0.04), _noir())
 	if n == 3:   # la machine et les écrans
-		b(Vector3(-10.6, 0.9, -3.4), Vector3(1.5, 1.8, 2.4), mat("", Color(0.93, 0.94, 0.95), 1, 0.2), true); b(Vector3(-9.83, 1.25, -3.4), Vector3(0.03, 0.7, 1.5), lum(Color(0.35, 0.75, 1.0), 1.2)); for i in 3: cyl(Vector3(-9.82, 0.62, -4.0 + i * 0.3), 0.05, 0.03, lum([Color(0.3, 1.0, 0.4), Color(1.0, 0.8, 0.2), Color(1.0, 0.25, 0.2)][i], 2.0), Basis(Vector3.BACK, PI / 2))
+		_machine(Vector3(-10.6, 0, -3.4))
 		for i in 2: pose("tool_cart", Vector3(-4.0, 0, -3.0 - i * 1.6), PI / 2)
 	for z in [-3.4, -9.0]: b(Vector3(-6.8, 3.38, z), Vector3(3.0, 0.05, 0.3), lum(Color(0.92, 0.97, 1.0), 3.6 if n > 1 else 2.0)); lampe(Vector3(-6.8, 2.9, z), Color(0.90, 0.96, 1.0) if n > 1 else Color(1.0, 0.88, 0.7), 2.1, 7.0)
 	_homme("Male_Adult_10", c + Vector3(-0.5, 0, -1.0), 0.0, "coiffe")
@@ -152,3 +152,18 @@ func _process(dt: float) -> void:
 	var cam := get_viewport().get_camera_3d(); var c := cam.global_position - o if cam else Vector3.ZERO
 	for q in gens:
 		var d := Vector2(c.x - q.p.x, c.z - q.p.z); var pres := d.length() < 2.8; q.y = lerp_angle(q.y, atan2(d.x, d.y) if pres and q.an != "coiffe" else q.r + 0.2 * sin(_t * 0.4 + q.p.z), 1 - exp(-dt * 5)); q.n.vivre({"x": q.p.x, "y": 0.0, "z": q.p.z, "yaw": q.y, "an": q.an, "mv": 0.0}, dt, false)
+## la machine du labo : châssis, vantaux, tableau de commande, cuve de verre, tuyaux et pieds
+func _machine(p: Vector3) -> void:
+	var tole := mat("metal", Color(1.05, 1.08, 1.10), 0.5, 0.34, 0.35); var nr := _noir(); var ix := _inox(); mur(p + Vector3(0, 0.95, 0), Vector3(1.5, 1.9, 2.4))
+	b(p + Vector3(0, 0.98, 0), Vector3(1.42, 1.72, 2.34), tole); for x in [-0.6, 0.6]: for z in [-1.05, 1.05]: cyl(p + Vector3(x, 0.06, z), 0.05, 0.12, nr)
+	b(p + Vector3(0, 1.86, 0), Vector3(1.48, 0.05, 2.40), ix); b(p + Vector3(0, 0.14, 0), Vector3(1.48, 0.06, 2.40), nr)
+	for z in [-0.58, 0.58]:   # deux vantaux et leurs poignées
+		b(p + Vector3(0.718, 0.50, z), Vector3(0.022, 0.60, 1.08), ix); b(p + Vector3(0.745, 0.50, z * 0.24), Vector3(0.03, 0.26, 0.025), nr); for y in 5: b(p + Vector3(0.732, 0.32 + y * 0.045, z * 1.25), Vector3(0.008, 0.014, 0.44), nr)
+	b(p + Vector3(0.72, 1.32, 0.42), Vector3(0.05, 0.62, 1.16), nr); cyl(p + Vector3(0.72, 1.32, 0.42), 0.27, 1.02, Logis.verre(), Basis(Vector3.RIGHT, PI / 2));   # la cuve, couchée derrière son cadre
+	cyl(p + Vector3(0.70, 1.25, 0.42), 0.19, 0.98, mat("", Color(0.62, 0.82, 0.86), 1, 0.12), Basis(Vector3.RIGHT, PI / 2)); for s in [-1.0, 1.0]: cyl(p + Vector3(0.72, 1.32, 0.42 + s * 0.52), 0.29, 0.05, ix, Basis(Vector3.RIGHT, PI / 2))
+	b(p + Vector3(0.735, 1.36, -0.68), Vector3(0.05, 0.50, 0.72), nr); b(p + Vector3(0.764, 1.44, -0.68), Vector3(0.008, 0.28, 0.60), lum(Color(0.16, 0.42, 0.56), 0.9))
+	for k in 9: b(p + Vector3(0.770, 1.35 + 0.02 * ((k * 5) % 7) / 2.0, -0.92 + k * 0.06), Vector3(0.004, 0.04 + 0.022 * ((k * 5) % 7), 0.03), lum(Color(0.45, 1.0, 0.75), 1.4))
+	for k in 5: cyl(p + Vector3(0.768, 1.19, -0.92 + k * 0.12), 0.022, 0.02, lum([Color(0.3, 1.0, 0.4), Color(1.0, 0.8, 0.2), Color(1.0, 0.25, 0.2), Color(0.8, 0.85, 0.9), Color(0.8, 0.85, 0.9)][k], 1.6 if k < 3 else 0.2), Basis(Vector3.BACK, PI / 2))
+	for z in [-0.7, 0.0, 0.7]:   # les tuyaux qui montent au plafond
+		cyl(p + Vector3(-0.35, 2.60, z), 0.055, 1.5, ix); cyl(p + Vector3(-0.35, 1.93, z), 0.085, 0.10, nr)
+	cyl(p + Vector3(0.2, 2.05, 0.7), 0.16, 0.34, ix); cyl(p + Vector3(0.2, 2.24, 0.7), 0.10, 0.06, nr); cyl(p + Vector3(0.2, 2.02, -0.5), 0.07, 0.06, mat("", Color(0.94, 0.94, 0.92), 1, 0.3)); cyl(p + Vector3(0.2, 1.95, -0.5), 0.03, 0.14, ix)

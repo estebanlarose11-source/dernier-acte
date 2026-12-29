@@ -1520,7 +1520,7 @@ func _vue(n: String) -> void:
 	match n:
 		"rue": x.ou = "bijouterie"
 		"film0", "film1", "film2", "film3", "film4", "film5", "film6", "film7": x.ou = "b_studio"; x.sortie = true; x.V.heure = 8.6
-		"volant", "police", "poursuite", "vitesse", "nuit", "blinde", "blindear", "blindepris", "ronde", "observer", "atelier", "cartechaude", "twingo", "foule", "bagarre", "poings", "gestes", "gestes2", "skate", "tir", "coin_bande", "coin_feu", "attaque", "suivi", "rdv", "clan", "cartel", "protege", "drive", "drivevise", "riposte", "crevee": x.ou = "planque"
+		"volant", "police", "poursuite", "vitesse", "nuit", "blinde", "blindear", "blindepris", "ronde", "observer", "atelier", "cartechaude", "twingo", "foule", "bagarre", "poings", "gestes", "gestes2", "skate", "tir", "coin_bande", "coin_feu", "attaque", "suivi", "rdv", "clan", "cartel", "protege", "drive", "drivevise", "riposte", "crevee", "fx_rue", "fx_boum": x.ou = "planque"
 		"port", "garde", "cargo": x.ou = "port"; x.V.heure = 23.6 if n == "garde" else 16.5
 		"repas", "coupe", "banc", "sac": x.ou = {"repas": "kebab", "coupe": "c_salon"}.get(n, "sport")
 		"vente", "agence", "pancarte": x.ou = "b_deux"
@@ -1547,6 +1547,13 @@ func _vue(n: String) -> void:
 				"coupe": jv.sorties.asseoir_coupe(); jv.menu.ouvrir("salon", Sorties.TETES[false][4]); jv.sorties.essayer(Sorties.TETES[false][4])
 				"banc": jv.sorties._machine("banc", 0); await att(0.3); jv.sorties._lev = 0.5; jv.sorties.jauge.a = 0.5
 				"sac": jv.sorties._machine("sac", 0); jv.j.lacet += 0.6; await att(0.3); jv.sorties.jauge.a = jv.sorties.jauge.z; jv.sorties.valider(); await att(0.14); jv.sorties._aiguille()
+		"fx_rue", "fx_boum":   # une voiture en feu, une qui fume, une borne arrachée ; ou l'explosion d'une charge
+			jv.vie.dens = 0.0; var c = Vie.carref(Vector2i(14, 8)); var L := []
+			for i in 2: var a := Auto.new(["e46", "golf"][i], [Color("20456b"), Color("c0161a")][i]); jv.add_child(a); jv.laissees.append(a); a.poser(c + Vector3(10.0 + i * 1.5, 0.02, -2.2 + i * 4.6), [4.6, 4.1][i]); L.append(a); for k in 3: Tole.choc(a, Vector3(0.2 - k * 0.3, 0.5, 9.0), 15.0)
+			for a in L: Tole.montrer(a); a._affaisser()
+			L[0].etat = 0.03 if n == "fx_rue" else 0.5; L[1].etat = 0.14 if n == "fx_rue" else 0.5; jv.poser(c + Vector3(0.5, 0, 0.4), PI / 2); jv.j.pitch = 0.02
+			if n == "fx_rue": jv.ville.bouscule._geyser(c + Vector3(15.0, 0.1, -7.0)); await att(0.4); RenderingServer.render_loop_enabled = true; await att(1.5)   # Effekseer n'avance que sur les images dessinées
+			else: await att(1.0); RenderingServer.render_loop_enabled = true; Effets.jouer("explosion", jv.armes, c + Vector3(12.0, 0.6, 0.0)); jv.armes.eclair.position = c + Vector3(12, 2, 0); jv.armes.eclair.light_energy = 40.0; await att(0.42)
 		"drive", "drivevise", "riposte", "crevee":
 			var a := Auto.new("e46", Color("20456b")); jv.add_child(a); a.volee = true; var c = Vie.carref(Vector2i(14, 8)); a.poser(c + Vector3(4, 0.02, Vie.VOIE), PI / 2); jv.monter(a); jv.vie.dens = 0.3; jv.touche(KEY_1); var P := jv.portiere; P.vise_ = n != "drive"; jv.vie.etoiles = 3; jv.vie.der = a.position
 			var B := Basis(Vector3.UP, a.cap); var fl := _flic(a.position + B * (Vector3(3.2, 0, -9) if n == "riposte" else Vector3(3.6, 0, 13)), a.cap + (0.0 if n == "riposte" else PI + 0.5)); fl.panne = n == "crevee"; await att(0.4); a.vit = Vector2.ZERO

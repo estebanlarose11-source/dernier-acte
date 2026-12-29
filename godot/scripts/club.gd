@@ -38,6 +38,7 @@ func _init(g0: String, s0 := "hangar") -> void:
 	noir = mat("", Color(0.045, 0.045, 0.052), 1, 0.45); chrome = mat("", Color(0.75, 0.76, 0.80), 1, 0.22, 0.9)
 	if tech: W = 26.0; L = 36.0; H = 8.0; pj = Vector3(0, 0, -7.0); rp = 6.5; _rave()
 	else: _boite()
+	if not (get_script() as Script).get_global_name() == "Nocturne": for n in semis: Materiel.semer(self, n, semis[n], 1)
 	finir(); _lumieres()
 const BPM := {"club": 122.0, "techno": 138.0}
 
@@ -53,7 +54,7 @@ func _boite() -> void:
 	b(Vector3(0, H - 0.6, 7.6), Vector3(3.8, 1.2, 0.18), mm)
 	b(Vector3(-5.4, 0.55, 9.4), Vector3(0.6, 1.1, 3.4), noir, true); b(Vector3(-5.4, 1.12, 9.4), Vector3(0.75, 0.05, 3.5), lat); b(Vector3(-5.08, 0.25, 9.4), Vector3(0.02, 0.05, 3.4), lum(C[0], 2.5)); b(Vector3(-W / 2 + 1.6, 1.75, 9.4), Vector3(0.05, 0.05, 4.4), lat)
 	for i in 13: var c := [Color(0.10, 0.10, 0.12), Color(0.24, 0.20, 0.16), Color(0.30, 0.10, 0.12), Color(0.14, 0.18, 0.28)][i % 4] as Color; b(Vector3(-W / 2 + 1.6, 1.22, 7.9 + i * 0.27 - 0.1), Vector3(0.42, 0.95, 0.13), mat("", c, 1, 0.95))
-	_canape(Vector3(W / 2 - 0.7, 0, 10.0), -PI / 2, 3.4, cuir); _table(Vector3(W / 2 - 2.0, 0, 10.0), 0.42, 0.45, lat); texte(Vector3(W / 2 - 0.13, 2.5, 10.0), -PI / 2, "Le Velvet" if chic else "NÉON", 1.1, C[0].lightened(0.25)); texte(Vector3(-5.05, 0.72, 9.4), PI / 2, "VESTIAIRE", 0.26, Color(0.95, 0.9, 0.8))
+	_salon(Vector3(W / 2 - 0.72, 0, 10.0), chic, 0); texte(Vector3(W / 2 - 0.13, 2.5, 10.0), -PI / 2, "Le Velvet" if chic else "NÉON", 1.1, C[0].lightened(0.25)); texte(Vector3(-5.05, 0.72, 9.4), PI / 2, "VESTIAIRE", 0.26, Color(0.95, 0.9, 0.8))
 	# la cabine, le mur d'images et le son
 	b(Vector3(0, 0.45, -L / 2 + 2.0), Vector3(5.2, 0.9, 3.4), noir, true); b(Vector3(0, 1.38, -L / 2 + 3.3), Vector3(3.4, 0.96, 0.7), noir, true); b(Vector3(0, 0.90, -L / 2 + 3.72), Vector3(5.2, 0.05, 0.03), lum(C[1], 3.0)); _platines(Vector3(0, 1.88, -L / 2 + 3.3))
 	_led(Vector3(0, 1.38, -L / 2 + 3.67), Vector2(3.3, 0.86), 0.0, 1, Vector2(56, 14), 1.5); _led(Vector3(0, 2.85, -L / 2 + 0.14), Vector2(9.6, 3.5), 0.0, 1, Vector2(96, 36), 1.7); mur(Vector3(0, 1.5, -L / 2 + 0.6), Vector3(W, 3, 1.2))
@@ -63,13 +64,14 @@ func _boite() -> void:
 	for i in 9: b(Vector3(x + 0.36, 0.56, -3.1 + i * 0.93), Vector3(0.03, 0.66, 0.05), lat)
 	b(Vector3(-W / 2 + 0.13, 2.05, 0.6), Vector3(0.05, 2.1, 7.8), lum(C[1].lerp(Color.WHITE, 0.35) * 0.55, 0.9)); for y in 3:
 		b(Vector3(-W / 2 + 0.32, 1.28 + y * 0.62, 0.6), Vector3(0.36, 0.035, 7.8), lat)
-		for k in 30: if (k * 7 + y * 3) % 11 != 0: var co := [Color(0.55, 0.22, 0.05), Color(0.10, 0.42, 0.22), Color(0.85, 0.82, 0.72), Color(0.16, 0.24, 0.62), Color(0.62, 0.08, 0.10)][(k * 3 + y) % 5] as Color; var z := -3.05 + k * 0.252; var ha := 0.24 + 0.04 * ((k + y) % 3); cyl(Vector3(-W / 2 + 0.32, 1.30 + y * 0.62 + ha / 2, z), 0.038, ha, mat("", co, 1, 0.08)); cyl(Vector3(-W / 2 + 0.32, 1.30 + y * 0.62 + ha + 0.05, z), 0.014, 0.10, mat("", co.darkened(0.3), 1, 0.1))
-	for k in 7: var z := -3.0 + k * 1.2; cyl(Vector3(x + 0.98, 0.74, z), 0.19, 0.09, cuir); cyl(Vector3(x + 0.98, 0.37, z), 0.03, 0.72, lat); cyl(Vector3(x + 0.98, 0.02, z), 0.2, 0.03, lat)
+		_bouteilles(Vector3(-W / 2 + 0.32, 1.30 + y * 0.62, -3.1), Vector3(0, 0, 0.172), 44)
+	for k in 7: _objet("m:bar_chair_round_01", Vector3(x + 0.98, 0, -3.0 + k * 1.2), PI / 2 + 0.3 * ((k * 5) % 3 - 1), Color(1.5, 0.35, 0.4) if chic else Color(0.5, 0.5, 0.62), false)
+	for k in 4: _verres(Vector3(x - 0.05, 1.145, -2.4 + k * 1.9), k)
 	for k in 5: var z := -2.8 + k * 1.7; cyl(Vector3(x, 3.1, z), 0.16, 0.24, lat, Basis.IDENTITY, 0.05); cyl(Vector3(x, 3.95, z), 0.01, 1.5, noir); cyl(Vector3(x, 3.0, z), 0.07, 0.07, lum(Color(1.0, 0.75, 0.42), 4.0))
 	# le carré VIP : une marche, un cordon, trois canapés en alcôve
 	var tapis := mat("tapis", Color(0.85, 0.32, 0.34) if chic else Color(0.52, 0.38, 0.72), 0.4); b(Vector3(W / 2 - 2.6, 0.08, -3.2), Vector3(5.0, 0.16, 9.0), tapis); b(Vector3(W / 2 - 5.1, 0.10, -3.2), Vector3(0.03, 0.05, 9.0), lum(C[1], 2.6))
 	for i in 3:
-		var z := -6.1 + i * 2.9; _canape(Vector3(W / 2 - 0.65, 0.16, z), -PI / 2, 2.3, cuir); _table(Vector3(W / 2 - 1.95, 0.16, z), 0.48, 0.44, lat); cyl(Vector3(W / 2 - 1.95, 0.70, z), 0.11, 0.16, chrome, Basis.IDENTITY, 0.14); cyl(Vector3(W / 2 - 1.95, 0.86, z), 0.045, 0.26, mat("", Color(0.10, 0.32, 0.16), 1, 0.1), Basis(Vector3.RIGHT, 0.2), 0.02); for v in 3: cyl(Vector3(W / 2 - 1.95 + cos(v * 2.1) * 0.3, 0.68, z + sin(v * 2.1) * 0.3), 0.03, 0.12, lum(C[1].lerp(Color.WHITE, 0.5), 0.5))
+		var z := -6.1 + i * 2.9; _salon(Vector3(W / 2 - 0.72, 0.16, z), chic, i + 1); _seau(Vector3(W / 2 - 2.12, 0.16 + _haut("coffee_table_round_01"), z), chrome)
 		if i < 2: b(Vector3(W / 2 - 1.1, 0.75, z + 1.45), Vector3(2.0, 1.2, 0.10), mat("rideau", Color(0.75, 0.10, 0.14), 0.6) if chic else noir, true); b(Vector3(W / 2 - 1.1, 1.37, z + 1.45), Vector3(2.0, 0.04, 0.12), lum(C[0], 2.2))
 	for i in [0, 1, 2, 3, 4, 6]: var z: float = -7.6 + i * 1.45; cyl(Vector3(W / 2 - 5.0, 0.5, z), 0.03, 1.0, lat); cyl(Vector3(W / 2 - 5.0, 0.02, z), 0.15, 0.03, lat); cyl(Vector3(W / 2 - 5.0, 1.02, z), 0.05, 0.05, lat); if i < 4: _cordon(Vector3(W / 2 - 5.0, 0.93, z), 1.45)
 	mur(Vector3(W / 2 - 5.0, 0.6, -5.4), Vector3(0.12, 1.2, 5.8)); texte(Vector3(W / 2 - 0.13, 3.1, -3.2), -PI / 2, "VIP", 0.9, C[1].lightened(0.2))
@@ -170,8 +172,13 @@ func _lyre(p: Vector3, i: int) -> void: var q := pose("m:lyre", p, i * 0.7, 0.72
 static func B_(t: Vector3, r: float) -> Vector3: return t if absf(sin(r)) < 0.5 else Vector3(t.z, t.y, t.x)
 func _table(p: Vector3, ray: float, h: float, m: Material) -> void: cyl(p + Vector3(0, h, 0), ray, 0.03, m); cyl(p + Vector3(0, h / 2, 0), 0.04, h, m); cyl(p + Vector3(0, 0.01, 0), ray * 0.6, 0.02, m); mur(p + Vector3(0, h / 2, 0), Vector3(ray * 1.3, h, ray * 1.3))
 func _haute(p: Vector3, m: Material, h := 1.10) -> void:
-	_table(p, 0.34, h, m); for v in 3: cyl(p + Vector3(cos(v * 2.4 + p.x) * 0.2, h + 0.075, sin(v * 2.4 + p.x) * 0.2), 0.03, 0.12, lum(C[v % 2].lerp(Color.WHITE, 0.4), 0.6))
-	cyl(p + Vector3(0, h + 0.05, 0), 0.05, 0.08, lum(Color(1.0, 0.62, 0.28), 2.5))
+	_table(p, 0.34, h, m); _anneau(p + Vector3(0, h, 0), 0.34, 0.014, chrome); _anneau(p + Vector3(0, 0.28, 0), 0.17, 0.011, chrome); _verres(p + Vector3(0, h + 0.016, 0), int(absf(p.x) * 7.0))
+	cyl(p + Vector3(0, h + 0.05, 0), 0.036, 0.07, mat("", Color(0.9, 0.5, 0.25, 1.0), 1, 0.08), Basis.IDENTITY, 0.044); cyl(p + Vector3(0, h + 0.088, 0), 0.028, 0.008, lum(Color(1.0, 0.62, 0.28), 4.0))
+## un canapé Chesterfield et sa table ronde
+func _salon(p: Vector3, chic: bool, i: int) -> void:
+	_objet("m:chester", p, -PI / 2, Color(2.6, 0.5, 0.55) if chic else [Color(0.55, 0.6, 1.3), Color(1.2, 0.5, 1.1), Color(0.5, 0.9, 1.2), Color(0.55, 0.6, 1.3)][i], true, 1.08)
+	var q := p + Vector3(-1.40, 0, 0); _objet("m:coffee_table_round_01", q, i * 0.9, Color(0.30, 0.28, 0.32)); _verres(q + Vector3(0, _haut("coffee_table_round_01"), 0), i)
+static func _haut(n: String) -> float: var a := Materiel.mesh(n).get_aabb(); return a.end.y
 func _cordon(p: Vector3, l: float) -> void: for i in 6: var u := (i + 0.5) / 6.0; b(p + Vector3(0, -0.26 * (1.0 - pow(2.0 * u - 1.0, 2.0)), l * u), Vector3(0.045, 0.045, l / 6.0 + 0.03), mat("", Color(0.55, 0.03, 0.07), 1, 0.9))
 func _platines(p: Vector3) -> void:
 	for s in [-1.0, 1.0]: b(p + Vector3(s * 0.62, 0.03, 0), Vector3(0.52, 0.06, 0.44), mat("", Color(0.22, 0.22, 0.25), 1, 0.3, 0.6)); cyl(p + Vector3(s * 0.62, 0.075, 0), 0.17, 0.03, lum(C[0 if s < 0 else 1], 2.2)); cyl(p + Vector3(s * 0.62, 0.095, 0), 0.13, 0.02, noir)

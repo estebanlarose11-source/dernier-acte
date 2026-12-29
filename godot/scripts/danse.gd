@@ -63,7 +63,8 @@ static func jouer(q: Perso, n: String, bpm: float) -> void: q.jouer("nuit_" + n,
 static var _v: ArrayMesh
 ## un verre dans la main droite, droit quand il la tient devant lui
 static func verre(q: Perso, c: Color) -> void:
-	var a := BoneAttachment3D.new(); q.sq.add_child(a); a.bone_name = "Bip01 R Hand"; var m := MeshInstance3D.new(); var y := CylinderMesh.new(); y.top_radius = 0.036; y.bottom_radius = 0.028; y.height = 0.12; y.radial_segments = 10; y.rings = 1; m.mesh = y; var mt := StandardMaterial3D.new(); mt.albedo_color = Color(c.darkened(0.15), 0.88); mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; mt.roughness = 0.06; m.material_override = mt; a.add_child(m)
+	var a := BoneAttachment3D.new(); q.sq.add_child(a); a.bone_name = "Bip01 R Hand"; var m := MeshInstance3D.new(); var y := CylinderMesh.new(); y.top_radius = 0.036; y.bottom_radius = 0.028; y.height = 0.12; y.radial_segments = 20; y.rings = 1; m.mesh = y; var mt := StandardMaterial3D.new(); mt.albedo_color = Color(c.darkened(0.15), 0.88); mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; mt.roughness = 0.06; m.material_override = mt; a.add_child(m)
+	mt.albedo_color = Color(c, 0.72); var ve := Materiel.mesh("verre_h" if q.variante % 2 else "verre_w"); if ve: y.height = 0.07; y.top_radius = 0.026 if q.variante % 2 else 0.040; y.bottom_radius = y.top_radius * 0.94; var w := MeshInstance3D.new(); w.mesh = ve; w.position = Vector3(0, -0.045, 0); w.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.add_child(w)
 	q.ap.advance(0); var t := Transform3D.IDENTITY; var n: Node = q.sq
 	while n != q: t = (n as Node3D).transform * t; n = n.get_parent()
 	var g := t * q.sq.get_bone_global_pose(_os(q, "R Hand")); m.transform = g.affine_inverse() * Transform3D(Basis.IDENTITY, g.origin + Vector3(0.02, 0.03, 0.09))
