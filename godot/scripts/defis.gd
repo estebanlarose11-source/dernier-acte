@@ -153,7 +153,7 @@ func _dessine() -> void:
 	if not va() or ec == null: return
 	var W := ec.size.x
 	if D.compte > 0.0: var k := ceili(D.compte - 0.6); var s := str(k) if k > 0 else "Partez !"; ec.draw_string_outline(Hud.T1, Vector2(0, 420), s, HORIZONTAL_ALIGNMENT_CENTER, W, 150, 14, Color(0, 0, 0, 0.7)); ec.draw_string(Hud.T1, Vector2(0, 420), s, HORIZONTAL_ALIGNMENT_CENTER, W, 150, Hud.OR)
-	var L: Array = D.qui.keys(); L.sort_custom(func(a, b): return D.qui[a].v > D.qui[b].v); var R := Rect2(W / 2 - 230, 104, 460, 58 + 30 * L.size()); ec.draw_style_box(Menus.carte(Color(0.03, 0.06, 0.10, 0.86), HudVille.BORD, 10, 10), R)
+	var L: Array = D.qui.keys(); L.sort_custom(func(a, b): return D.qui[a].v > D.qui[b].v); var R := Rect2(W / 2 - 230, 104, 460, 58 + 30 * L.size()); ec.draw_style_box(Menus.carte(Color(0.02, 0.024, 0.031, 0.86), Color(1, 1, 1, 0.10), 10, 10), R)
 	ec.draw_string(Hud.T2, Vector2(R.position.x + 20, 140), T[D.k].n, HORIZONTAL_ALIGNMENT_LEFT, 300, 24, Hud.OR); ec.draw_string(Hud.T1, Vector2(R.position.x, 140), Montee.chrono(D.t if D.k == "course" else maxf(0.0, T[D.k].t - D.t)), HORIZONTAL_ALIGNMENT_RIGHT, 440, 28, Hud.IVOIRE)
 	for i in L.size():
 		var q: Dictionary = D.qui[L[i]]; var y := 172 + 30 * i; var co := Hud.OR if L[i] == moi() else Hud.IVOIRE; ec.draw_string(Hud.T3, Vector2(R.position.x + 20, y), "%d.  %s" % [i + 1, q.n], HORIZONTAL_ALIGNMENT_LEFT, 260, 21, co)

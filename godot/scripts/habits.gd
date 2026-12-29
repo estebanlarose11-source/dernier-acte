@@ -86,7 +86,7 @@ static func bord(mod: String, cl: Array, sens: int, y0: float, y1: float, jambe 
 			var s := _sec(p, jambe); if is_nan(r[s]) or (p.y < r[s] if sens < 0 else p.y > r[s]): r[s] = p.y
 	for q in 4: for i in r.size(): if is_nan(r[i]): var o := i / SECT * SECT; var a := r[o + (i + 1) % SECT]; r[i] = a if not is_nan(a) else r[o + (i + SECT - 1) % SECT]
 	D.bord[k] = r; return r
-static func _assembler(mod: String, garder: Callable) -> ArrayMesh:   # garder(t, p, classe) -> -1 : non ; sinon la sorte de raccord
+static func _assembler(mod: String, garder: Callable, tete_ := false) -> ArrayMesh:   # garder(t, p, classe) -> -1 : non ; sinon la sorte de raccord
 	var D := de(mod); var A: Array = D.A; var V: PackedVector3Array = A[Mesh.ARRAY_VERTEX]; var N: PackedVector3Array = A[Mesh.ARRAY_NORMAL]; var I: PackedInt32Array = A[Mesh.ARRAY_INDEX]; var J := [PackedInt32Array(), PackedInt32Array(), PackedInt32Array(), PackedInt32Array()]
 	for t in D.C.size():
 		var a := I[t * 3]; var b := I[t * 3 + 1]; var c := I[t * 3 + 2]; var q: int = garder.call(D.C[t], (V[a] + V[b] + V[c]) / 3.0); if q >= 0: J[q].append_array([a, b, c])
@@ -94,13 +94,39 @@ static func _assembler(mod: String, garder: Callable) -> ArrayMesh:   # garder(t
 	var menton := {}      # ce qui touche la tête garde sa place ; le reste du cou peut rentrer dans un col
 	for t in D.C.size():
 		if D.C[t] == TETE or D.C[t] == POIL: for j in 3: menton[V[I[t * 3 + j]]] = true
+	var gorge := {}      # la peau du cou, et rien d'autre : jamais teinte comme le tissu
+	for t in D.C.size(): if D.C[t] != COU: for j in 3: gorge[V[I[t * 3 + j]]] = true
 	var m := ArrayMesh.new()
 	for q in 4:
 		if J[q].is_empty(): continue
-		var K := PackedColorArray(); K.resize(V.size()); for i in V.size(): K[i] = Color(q * 0.25, N[i].z * 0.5 + 0.5, 0.0 if menton.has(V[i]) else 1.0)
+		var K := PackedColorArray(); K.resize(V.size()); for i in V.size(): K[i] = Color(q * 0.25, N[i].z * 0.5 + 0.5 if not tete_ else clampf(0.5 + V[i].z * 4.0, 0.0, 1.0), 0.0 if menton.has(V[i]) else 1.0, 0.0 if gorge.has(V[i]) else 1.0)
 		var B := []; B.resize(Mesh.ARRAY_MAX); for x in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_TANGENT, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_BONES, Mesh.ARRAY_WEIGHTS]: B[x] = A[x]
 		B[Mesh.ARRAY_TEX_UV2] = uv2; B[Mesh.ARRAY_COLOR] = K; B[Mesh.ARRAY_INDEX] = J[q]; m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, B)
 	return m
+## un manchon à la forme du corps, entre deux hauteurs : la doublure d'un pantalon sous un haut, la gorge sous un col. Il suit les mêmes os que les points voisins
+static func _boyau(m: ArrayMesh, mod: String, cl: Array, r0: float, r1: float, y0: float, y1: float, marge: float) -> void:
+	const N := 24; const K := 7
+	var D := de(mod); var cle := "b%s%.2f%.2f%.3f" % [cl, y0, y1, marge]
+	if not D.bord.has(cle):
+		var A: Array = D.A; var V: PackedVector3Array = A[Mesh.ARRAY_VERTEX]; var I: PackedInt32Array = A[Mesh.ARRAY_INDEX]; var B: PackedInt32Array = A[Mesh.ARRAY_BONES]; var W: PackedFloat32Array = A[Mesh.ARRAY_WEIGHTS]; var nw := W.size() / V.size(); var P := {}
+		for t in D.C.size(): if D.C[t] in cl: for j in 3: var i := I[t * 3 + j]; if V[i].y > r0 and V[i].y < r1 and absf(V[i].x) < 0.27: P[i] = true
+		if P.size() < 8: D.bord[cle] = []
+		else:
+			var a := Vector3(9, 9, 9); var b := -a; for i in P: a = a.min(V[i]); b = b.max(V[i])
+			var c := (a + b) / 2.0; var S := []; S.resize(N); for i in N: S[i] = []
+			for i in P: var d := V[i] - c; S[int(floorf((atan2(d.x, d.z) / TAU + 0.5) * N)) % N].append(Vector2(d.x, d.z).length())
+			var Q := PackedFloat32Array(); for q in S: q.sort(); Q.append(q[q.size() / 2] if q else NAN)
+			for k in N: for i in N: if is_nan(Q[i]): var u := Q[(i + 1) % N]; var v := Q[(i + N - 1) % N]; Q[i] = v if is_nan(u) else (u if is_nan(v) else (u + v) / 2.0)
+			var pres := PackedInt32Array(); for i in V.size(): if V[i].y > y0 - 0.05 and V[i].y < y1 + 0.05 and absf(V[i].x) < 0.27: pres.append(i)
+			var X := [PackedVector3Array(), PackedVector3Array(), PackedVector2Array(), PackedColorArray(), PackedInt32Array(), PackedFloat32Array(), PackedInt32Array(), PackedFloat32Array(), PackedVector2Array()]
+			for k in K: for i in N + 1:
+				var an := ((i % N + 0.5) / N - 0.5) * TAU; var n := Vector3(sin(an), 0, cos(an)); var r := (Q[(i + N - 1) % N] + Q[i % N] * 2.0 + Q[(i + 1) % N]) / 4.0 - marge; var p := Vector3(c.x, lerpf(y0, y1, k / (K - 1.0)), c.z) + n * r; var best := pres[0]; var bd := 9.0
+				for j in pres: var e := V[j].distance_squared_to(p); if e < bd: bd = e; best = j
+				X[0].append(p); X[1].append((n * 1.001).slerp(D.A[Mesh.ARRAY_NORMAL][best].normalized(), 0.0 if D.A[Mesh.ARRAY_NORMAL][best].dot(n) < 0.3 else k / (K - 1.0)).normalized()); X[2].append(Vector2(p.x, p.y)); X[3].append(Color(0.25, n.z * 0.5 + 0.5, 1.0, 1.0)); X[7].append_array([n.z, 0.0, -n.x, 1.0]); X[8].append(Vector2.ZERO); for w in nw: X[4].append(B[best * nw + w]); X[5].append(W[best * nw + w])
+			for k in K - 1: for i in N: var o := k * (N + 1) + i; X[6].append_array([o, o + N + 1, o + 1, o + 1, o + N + 1, o + N + 2])
+			D.bord[cle] = X
+	var X: Array = D.bord[cle]; if X.is_empty(): return
+	var R := []; R.resize(Mesh.ARRAY_MAX); R[Mesh.ARRAY_VERTEX] = X[0]; R[Mesh.ARRAY_NORMAL] = X[1]; R[Mesh.ARRAY_TANGENT] = X[7]; R[Mesh.ARRAY_TEX_UV] = X[8]; R[Mesh.ARRAY_TEX_UV2] = X[2]; R[Mesh.ARRAY_COLOR] = X[3]; R[Mesh.ARRAY_BONES] = X[4]; R[Mesh.ARRAY_WEIGHTS] = X[5]; R[Mesh.ARRAY_INDEX] = X[6]; m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, R, [], {}, 0 if X[5].size() / X[0].size() == 4 else Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS)
 const NUQUE := 1.475
 const OUVERTS := ["Meshy_Male_Camel"]   # manteau long, ouvert : le pantalon se voit devant
 static func mailles(tete: String, haut: String, bas: String, pieds: String, coiffe := false, rentre := false) -> Array:   # les quatre maillages qui vont ensemble
@@ -109,12 +135,14 @@ static func mailles(tete: String, haut: String, bas: String, pieds: String, coif
 	var ourlet := bord(haut, [HAUT], -1, 0.45, 1.3); var taille := bord(bas, [BAS], 1, 0.7, 1.25); var cou := bord(tete, [COU, TETE], -1, 1.36, 1.62); var bout := bord(bas, [BAS], -1, 0.0, 0.7, true); var tige := bord(pieds, [PIEDS], 1, 0.0, 0.6, true)
 	var neuf := "Meshy_" in haut and haut != bas; var ouvert: bool = haut.trim_prefix("f:") in OUVERTS and haut != bas
 	var R := []
-	var front := 1.735 if not "Female" in tete else 1.665
-	R.append(_assembler(tete, func(c, p): return 0 if c == TETE or c == POIL and not (coiffe and p.y > front) or c == COU and p.y > 1.38 else -1))
+	var bc := 0.06 if "Female" in tete else 0.0; var front := 1.735 if not "Female" in tete else 1.665
+	R.append(_assembler(tete, func(c, p): return 0 if c == TETE or c == POIL and not (coiffe and p.y > front) or c == COU and p.y > (1.38 if haut == tete else 1.485 - bc) else -1, true))
+	if haut != tete: _boyau(R[0], tete, [COU], 1.47 - bc, 1.54 - bc, 1.35 - bc, 1.615 - bc, 0.004)      # la gorge continue sous le col
 	R.append(_assembler(haut, func(c, p):
 		var s := _sec(p, false)
 		if c == HAUT: return 0
 		if c == MIXTE: return 2
+		if "Meshy_" in haut and haut != tete and c in [COU, TETE, POIL]: return 0 if p.y < 1.72 else -1      # le shader garde le tissu (capuche, col, casque) et jette le reste, au point près
 		if c == COU: return 0 if p.y < maxf(NUQUE, cou[s]) + 0.012 else -1
 		if ouvert and c == BAS: return 1 if p.y > taille[s] - 0.06 else -1
 		if c == BAS and (rentre or ourlet[s] > taille[s] - 0.015) and p.y > taille[s] - 0.06 and p.y < 1.25 and absf(p.x) < 0.27: return 1
@@ -126,6 +154,7 @@ static func mailles(tete: String, haut: String, bas: String, pieds: String, coif
 		if c == MIXTE: return 2 if not neuf or p.y < ourlet[s] + 0.03 else -1
 		if c == PIEDS and p.y > tige[_sec(p, true)] - 0.012: return 3
 		return -1))
+	if haut != bas and (not rentre or "Meshy_" in bas): var tl := Array(taille); tl.sort(); var ol := Array(ourlet); ol.sort(); _boyau(R[2], bas, [BAS], tl[3] - 0.09, tl[12] + 0.01, tl[0] - 0.05, maxf(ol[-2], tl[-1]) + (0.10 if not rentre else 0.0), 0.004)      # la doublure : le pantalon monte sous le haut, jamais de jour à la taille
 	R.append(_assembler(pieds, func(c, p): return 0 if c == PIEDS and p.y < maxf(bout[_sec(p, true)], 0.05) + 0.035 else -1))
 	_m[cle] = R; return R
 
@@ -136,7 +165,7 @@ const H := {
 	"zippe": ["Sweat zippé gris", 75, "Meshy_Male_Hugo", "f:Meshy_Male_Hugo", "pulls", {}], "jeanv": ["Veste en jean", 160, "Meshy_Male_Malik", "f:Meshy_Male_Malik", "vestes", {}], "surch": ["Surchemise à carreaux", 90, "Meshy_Male_Leo", "f:Meshy_Male_Leo", "chemises", {}], "bombc": ["Bombers camel", 190, "Meshy_Male_Fennec", "f:Meshy_Male_Fennec", "vestes", {}], "fourr": ["Blouson à col fourré", 480, "Meshy_Male_Sacha", "f:Meshy_Male_Sacha", "vestes", {}], "manteau": ["Manteau en laine camel", 890, "Meshy_Male_Camel", "f:Meshy_Male_Camel", "vestes", {}], "doudoune": ["Doudoune bleue", 240, "Meshy_Male_Puffer", "f:Meshy_Male_Puffer", "vestes", {}], "smok": ["Veste de smoking ivoire", 1200, "Meshy_Male_Smoking", "f:Meshy_Male_Smoking", "costumes", {}], "pail": ["Chemise à paillettes", 260, "Meshy_Male_Danseur", "f:Meshy_Male_Danseur", "chemises", {}], "hawai": ["Chemise imprimée ouverte", 95, "Meshy_Male_Raveur", "f:Meshy_Male_Raveur", "chemises", {}], "techno": ["T-shirt large imprimé", 55, "Meshy_Male_Dj", "f:Meshy_Male_Dj", "tshirts", {}], "capb": ["Sweat à capuche bordeaux", 70, "", "Meshy_Female_Jade", "pulls", {}], "bombk": ["Bombers kaki", 185, "", "Meshy_Female_Awa", "vestes", {}], "perf": ["Perfecto en cuir", 420, "", "Meshy_Female_Chloe", "vestes", {}], "tailb": ["Veste de tailleur bleu ciel", 760, "", "Meshy_Female_Tailleur", "costumes", {}], "teddy": ["Blouson teddy", 210, "", "Meshy_Female_Teddy", "vestes", {}], "frange": ["Veste à franges argentées", 650, "", "Meshy_Female_Etoile", "costumes", {}], "fluo": ["Coupe-vent fluo", 120, "", "Meshy_Female_Raveuse", "vestes", {}], "tailr": ["Veste de tailleur bordeaux", 540, "", "Meshy_Female_Irene", "costumes", {}],      # Meshy
 	"tee": ["T-shirt", 25, "Medical_Male_04", "f:Medical_Male_04", "tshirts", {"m": 1}], "teef": ["T-shirt ajusté", 29, "", "Medical_Female_01", "tshirts", {"m": 1}], "teep": ["T-shirt imprimé usé", 35, "", "Female_Adult_08", "tshirts", {}],
 	"deb": ["Débardeur", 19, "Medical_Male_04", "Sports_Female_02", "tshirts", {"m": 1, "e": 0.152, "r": 2}], "debl": ["Débardeur large", 22, "Sports_Male_02", "f:Medical_Male_04", "tshirts", {"m": 1, "e": 0.165, "u": 1, "r": 3}], "polo": ["Polo rayé", 45, "Male_Adult_01", "f:Male_Adult_01", "tshirts", {}], "foot": ["Maillot de foot", 75, "Sports_Male_02", "f:Sports_Male_02", "tshirts", {"r": 3}],
-	"blanche": ["Chemise de ville", 60, "Business_Male_06", "Pilot_Female_01", "chemises", {"m": 1, "r": 3}], "lin": ["Chemise en lin", 70, "Male_Adult_14", "Female_Adult_15", "chemises", {"m": 1, "r": 3}], "ciel": ["Chemise manches retroussées", 65, "Male_Adult_08", "Female_Adult_01", "chemises", {"m": 1}], "courte": ["Chemisette", 40, "Male_Adult_11", "f:Male_Adult_11", "chemises", {"m": 1}], "bucheron": ["Chemise de bûcheron", 55, "Delivery_Male_01", "f:Delivery_Male_01", "chemises", {"r": 3}], "cravate": ["Chemise et cravate", 95, "Business_Male_07", "f:Business_Male_07", "chemises", {"c": 1}],
+	"blanche": ["Chemise de ville", 60, "Business_Male_06", "Pilot_Female_01", "chemises", {"m": 1, "r": 3}], "lin": ["Chemise en lin", 70, "Male_Adult_14", "f:Male_Adult_14", "chemises", {"m": 1, "r": 3}], "ciel": ["Chemise manches retroussées", 65, "Male_Adult_08", "Female_Adult_01", "chemises", {"m": 1}], "courte": ["Chemisette", 40, "Male_Adult_11", "f:Male_Adult_11", "chemises", {"m": 1}], "bucheron": ["Chemise de bûcheron", 55, "Delivery_Male_01", "f:Delivery_Male_01", "chemises", {"r": 3}], "cravate": ["Chemise et cravate", 95, "Business_Male_07", "f:Business_Male_07", "chemises", {"c": 1}],
 	"laine": ["Pull en laine", 80, "Male_Adult_02", "Female_Adult_02", "pulls", {"m": 1}], "losange": ["Gilet à losanges", 85, "Male_Adult_13", "Female_Adult_09", "pulls", {}], "capuche": ["Sweat à capuche", 60, "Male_Adult_20", "f:Male_Adult_20", "pulls", {"m": 1}], "ceinture": ["Robe en maille ceinturée", 120, "", "Female_Adult_11", "pulls", {"robe": 1}],
 	"survet": ["Veste de survêtement", 70, "Male_Adult_10", "f:Male_Adult_10", "vestes", {}], "coupevent": ["Coupe-vent à capuche", 95, "Male_Adult_17", "f:Male_Adult_17", "vestes", {}], "bomber": ["Blouson", 140, "Male_Adult_04", "f:Male_Adult_04", "vestes", {}], "cuir": ["Blouson de cuir", 320, "", "Female_Adult_04", "vestes", {}], "chasse": ["Veste sans manches", 110, "Male_Adult_05", "f:Male_Adult_05", "vestes", {}], "gilet": ["Petit gilet", 75, "", "Female_Adult_13", "vestes", {}],
 	"zip": ["Blouson noir zippé", 130, "", "Security_Female_01", "vestes", {}], "officier": ["Veste d’officier", 340, "Pilot_Male_01", "f:Pilot_Male_01", "costumes", {"c": 1}],
@@ -180,6 +209,10 @@ static func _v3(q: Array) -> Vector3: return Vector3(q[0], q[1], q[2])
 static func _zone(mod: String, n: String) -> Vector3:
 	if _z.is_empty(): _z = JSON.parse_string(FileAccess.get_file_as_string("res://data/zones.json"))
 	return _v3(_z[mod.trim_prefix("f:")][n])
+static var _cm := {}
+static func _gorge(mod: String) -> Vector3:   # la vraie couleur du cou de cette tête (outils/cous.gd)
+	if _cm.is_empty(): _cm = JSON.parse_string(FileAccess.get_file_as_string("res://data/cous.json"))
+	return _v3(_cm[mod]) if _cm.has(mod) else _zone(mod, "peau")
 static var _pm := {}
 static func _main(mod: String, i := 3) -> Vector3:   # la peau des mains de ce modèle (tools/art/zones_fines.py)
 	if _pm.is_empty(): _pm = JSON.parse_string(FileAccess.get_file_as_string("res://data/peaux.json"))
@@ -196,6 +229,11 @@ static func matiere(piece: int, mod: String, peau: Vector4, t: int, motif: int, 
 	if motif:
 		m.set_shader_parameter("motif", motif); var c := Color(Allure.TISSUS[t][1]) if t else Color(0.5, 0.5, 0.5); m.set_shader_parameter("c2", Vector3(0.80, 0.80, 0.78) if c.get_luminance() < 0.55 else Vector3(0.015, 0.018, 0.03)) if motif != 4 else Vector3(0.30, 0.26, 0.16); if motif >= 10: m.set_shader_parameter("dessin", load("res://assets/ui/logo.webp") if motif == 10 else HudVille.icone(DESSINS[clampi(motif - 10, 1, DESSINS.size() - 1)]))
 	return m
+## jusqu'où descendent les cheveux de cette tête (cheveux longs : sous 1,48 m)
+static func _poil_bas(mod: String) -> float:
+	var D := de(mod); if D.has("poil"): return D.poil
+	var V: PackedVector3Array = D.A[Mesh.ARRAY_VERTEX]; var I: PackedInt32Array = D.A[Mesh.ARRAY_INDEX]; var L := []; for t in D.C.size(): if D.C[t] == POIL: L.append((V[I[t * 3]].y + V[I[t * 3 + 1]].y + V[I[t * 3 + 2]].y) / 3.0)
+	L.sort(); D.poil = L[L.size() / 50] if L else 2.0; return D.poil
 static func vetir(p: Node, mod: String, coul: String) -> void:
 	var q := lire(coul); var a := Allure.lire(coul); var mi: MeshInstance3D; for x: MeshInstance3D in p.find_children("*", "MeshInstance3D", true, false): if x.skin != null: mi = x; break
 	if mi == null: return
@@ -210,11 +248,18 @@ static func vetir(p: Node, mod: String, coul: String) -> void:
 		if i == 0 and mod == "Male_Adult_18":   # sa capuche fait partie de la tête : elle prend la couleur du haut
 			var h := _zone(M[1], "haut"); m.set_shader_parameter("cheveux", _lin(Allure.TISSUS[q[0][1]][1]) if q[0][1] and q[0][0] else Vector4(h.x, h.y, h.z, 1.0)); m.set_shader_parameter("m_cheveux", _zone(mod, "cheveux"))
 		elif i == 0 and a[3]: m.set_shader_parameter("cheveux", _lin(Allure.CHEVEUX[a[3]][1])); m.set_shader_parameter("m_cheveux", _zone(mod, "cheveux"))
+		var go := _gorge(mod); var gz := Vector4(go.x, go.y, go.z, 1.0) if not a[2] else Vector4(pe.x * go.x / z.x, pe.y * go.y / z.y, pe.z * go.z / z.z, 1.0); if i < 2: m.set_shader_parameter("gorge", gz if M[1] != mod else Vector4.ZERO)
+		m.set_shader_parameter("bc", 0.06 if fe else 0.0); if i == 2 and M[1] != M[2] and not ren: m.set_shader_parameter("plein", true)
+		if i == 1: m.set_shader_parameter("tuyau", M[1] != M[2] and (not ren or "Meshy_" in M[2]) and de(M[2]).bord.keys().any(func(k): return k is String and k.begins_with("b[%d]" % BAS) and not de(M[2]).bord[k].is_empty()))
+		if i == 0 and q[3][0] != "": m.set_shader_parameter("chapeau", 1.735 if not fe else 1.665)
+		if i == 0: m.set_shader_parameter("tete_neuve", "Meshy_" in mod and M[1] != mod)
+		if i == 0: m.set_shader_parameter("nuque", (1.618 if not fe else 1.555) if _poil_bas(mod) > (1.48 if not fe else 1.545) else 0.0)
 		if i == 1 and ren: var hem := Array(bord(M[1], [HAUT], -1, 0.45, 1.3)); hem.sort(); m.set_shader_parameter("droit", minf(hem[7], 1.12))
 		if i == 1: m.set_shader_parameter("ceinture", _moy(bord(M[2], [BAS], 1, 0.7, 1.25)) - 0.02)
 		if i == 0 and M[1] != mod and "Meshy_" in M[1]: m.set_shader_parameter("col", _moy(bord(M[1], [HAUT], 1, 1.36, 1.60)))      # le cou passe dans le col au lieu de le percer
 		if i == 1 and not de_moi and "Meshy_" in M[1] and M[1] != M[2]:      # entre l’ourlet et la taille : le haut du pantalon qu’on porte, pas un bout de veste
-			var hb := _zone(M[2], "bas"); m.set_shader_parameter("culotte", _lin(Allure.TISSUS[q[1][1]][1]) if q[1][1] and q[1][0] else Vector4(hb.x, hb.y, hb.z, 1.0)); m.set_shader_parameter("m_culotte", _zone(M[1], "bas")); m.set_shader_parameter("sans_cou", true)
+			var hb := _zone(M[2], "bas"); m.set_shader_parameter("culotte", _lin(Allure.TISSUS[q[1][1]][1]) if q[1][1] and q[1][0] else Vector4(hb.x, hb.y, hb.z, 1.0)); m.set_shader_parameter("m_culotte", _zone(M[1], "bas"))
+		if i == 1 and not de_moi and "Meshy_" in M[1]: m.set_shader_parameter("sans_cou", true); m.set_shader_parameter("natte_", M[1].ends_with("_Awa"))
 		if i > 0 and "Meshy_" in M[i]: m.set_shader_parameter("net_bord", M[i] != M[2 if i != 2 else 1] or i == 2 and M[2] != M[3])
 		if i == 2 and M[1].trim_prefix("f:") in OUVERTS and M[1] != M[2]: m.set_shader_parameter("cache", true)
 		if i == 2 and M[2] != M[3] and "Meshy_" in M[2]: m.set_shader_parameter("fin", 0.030); if M[3].trim_prefix("f:") in ["Meshy_Female_Tailleur", "Business_Female_03"]: m.set_shader_parameter("bas_peau", pa); m.set_shader_parameter("fin", 0.045)

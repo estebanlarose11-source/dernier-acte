@@ -1332,7 +1332,7 @@ func _essai_interieurs() -> void:
 	Styles.proposer("b_villa", "style", "cosy", 0, 2, "Moi"); v(Styles.compte(Styles.vote("b_villa"), 50.0) == 1, "sans réponse, c’est oui"); Styles.voter("b_villa", 1, false); v(Styles.compte(Styles.vote("b_villa"), 1.0) == -1, "à deux, un non suffit"); Styles.conclure("b_villa", false); v(Styles.de("b_villa") == "or" and Styles.vote("b_villa").is_empty(), "refusé : rien ne change")
 ## la grande carte et le GPS
 func _essai_perso() -> void:
-	Reglages.v.moi = ""; jv.V.look = ""; jv.ouvrir("miroir"); await att(0.3); var c := jv.menu.racine.get_child(0) as Createur; v(c != null, "le miroir s'ouvre"); c.genre(true); c.tete(1); c.changer(0, 4); c.changer(2, 6); c.changer(3, 8); c.changer(4, 9); c.changer(5, 1); await att(0.2); var L := Allure.lire(c.a); v(L == [4, 0, 6, 8, 9, 1] and "Female" in c.a, "les choix sont retenus : " + c.a)
+	Reglages.v.moi = ""; Reglages.v.depart = []; jv.V.look = ""; jv.ouvrir("miroir"); await att(0.3); var c := jv.menu.racine.get_child(0) as Createur; v(c != null, "le miroir s'ouvre"); c.genre(true); c.tete(1); c.changer(0, 4); c.changer(2, 6); c.changer(3, 8); c.changer(4, 9); c.changer(5, 1); await att(0.2); var L := Allure.lire(c.a); v(L == [4, 0, 6, 8, 9, 1] and "Female" in c.a, "les choix sont retenus : " + c.a)
 	v(c.choix(0) == [""], "au miroir, pas de vêtement gratuit"); c.neuf = true; c._page(); var av := c.a; for f in [false, true]:
 		c.genre(f); for i in 5: v(c.choix(i).size() > 2, "%s, %s : %d pièces au départ" % ["elle" if f else "lui", Habits.SORTES[i], c.choix(i).size() - 1]); c.piece(i, 1); c.teindre(i, 4)
 		c.hasard()

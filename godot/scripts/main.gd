@@ -22,6 +22,8 @@ func _ready() -> void:
 	if "--axes" in OS.get_cmdline_user_args(): add_child(load("res://outils/axes.gd").new()); return
 	if "--debords" in OS.get_cmdline_user_args(): add_child(load("res://outils/debords.gd").new()); return
 	if arg.call("--essayages="): add_child(load("res://outils/essayages.gd").new()); return
+	if "--cous" in OS.get_cmdline_user_args(): add_child(load("res://outils/cous.gd").new()); return
+	if arg.call("--pres="): add_child(load("res://outils/pres.gd").new()); return
 	if "--balance" in OS.get_cmdline_user_args(): add_child(load("res://outils/balance.gd").new()); return
 	if "--empire" in OS.get_cmdline_user_args(): add_child(load("res://outils/essai_empire.gd").new()); return
 	if "--chemins" in OS.get_cmdline_user_args(): Carte.charger("banque"); Carte.construire_murs(self); add_child(load("res://outils/chemins.gd").new()); return

@@ -238,7 +238,7 @@ func _camera(dt: float) -> void:
 	var j = jv.j; if j.corps: j.corps.visible = o.distance_to(j.position + Vector3.UP) > 0.8
 func _dessine() -> void:
 	if not en_cours(): return
-	var W := ec.size.x; var H := ec.size.y; var T1: Font = Hud.T1; var T2: Font = Hud.T2; var C := Menus.carte(Color(0.03, 0.09, 0.06, 0.88), HudVille.BORD, 10, 10)
+	var W := ec.size.x; var H := ec.size.y; var T1: Font = Hud.T1; var T2: Font = Hud.T2; var C := Menus.carte(Color(0.03, 0.09, 0.06, 0.88), Color(1, 1, 1, 0.10), 10, 10)
 	var tx := func(f: Font, X: float, Y: float, t: String, z: int, c: Color, al := 0, w := -1.0) -> void: ec.draw_string(f, Vector2(X, Y), t, [HORIZONTAL_ALIGNMENT_LEFT, HORIZONTAL_ALIGNMENT_CENTER, HORIZONTAL_ALIGNMENT_RIGHT][al], w, z, c)
 	# en haut : le trou, le score
 	var Q := Rect2(W / 2 - 290, 24, 580, 92); ec.draw_style_box(C, Q); tx.call(T1, Q.position.x + 24, 74, "Trou %d" % (n + 1), 40, Hud.IVOIRE); tx.call(T2, Q.position.x + 24, 102, "Par %d" % Golf.par(n), 21, Color(Hud.IVOIRE, 0.7)); tx.call(T1, Q.position.x, 74, _m(reste()) if etat != "fini" else "—", 40, Hud.OR, 1, 580.0); tx.call(T2, Q.position.x, 102, SOLS[sol()] if etat != "fini" else "Dans le trou", 21, Color(Hud.IVOIRE, 0.7), 1, 580.0)

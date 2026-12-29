@@ -30,7 +30,7 @@ var affiche := true
 
 static func polices() -> void:
 	if T1: return
-	T1 = load("res://assets/polices/sofia-sans-extra-condensed-latin-800-normal.woff2"); T2 = load("res://assets/polices/sofia-sans-semi-condensed-latin-700-normal.woff2"); T3 = load("res://assets/polices/sofia-sans-semi-condensed-latin-500-normal.woff2"); T4 = load("res://assets/polices/sofia-sans-semi-condensed-latin-500-italic.woff2")
+	T1 = load("res://assets/polices/sofia-sans-extra-condensed-latin-800-normal.woff2"); T2 = load("res://assets/polices/sofia-sans-semi-condensed-latin-700-normal.woff2"); T3 = load("res://assets/polices/sofia-sans-semi-condensed-latin-500-normal.woff2"); T4 = T3
 func _ready() -> void: polices(); set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE
 func brancher(b: Braquage) -> void: s = b; S = b.S; dit = {}; infos.clear(); b.evt.connect(_evt)
 static var voile: Texture2D
@@ -59,13 +59,10 @@ func _process(dt: float) -> void:
 	queue_redraw()
 
 func _tx(f: Font, x: float, y: float, v: String, z: int, c := IVOIRE, al := 0, w := -1.0, ombre := true) -> float:
-	v = Touches.txt(v)
-	var l := f.get_string_size(v, HORIZONTAL_ALIGNMENT_LEFT, -1, z).x; if w > 0 and l > w: z = int(z * w / l); l = w
-	if al == 1: x -= l / 2
-	elif al == 2: x -= l
-	if ombre: draw_string_outline(f, Vector2(x, y), v, HORIZONTAL_ALIGNMENT_LEFT, -1, z, maxi(4, z / 5), Color(0, 0, 0, 0.55 * c.a))
-	draw_string(f, Vector2(x, y), v, HORIZONTAL_ALIGNMENT_LEFT, -1, z, c); return l
-func _barre(x: float, y: float, w: float, h: float, v: float, c: Color) -> void: draw_rect(Rect2(x, y, w, h), Color(0, 0, 0, 0.55)); draw_rect(Rect2(x, y, w * clampf(v, 0, 1), h), c)
+	if ombre: return Cadre.texte(self, f, x, y, v, z, c, al, w)
+	v = Touches.txt(v); var l := f.get_string_size(v, HORIZONTAL_ALIGNMENT_LEFT, -1, z).x; if w > 0 and l > w: z = int(z * w / l); l = w
+	draw_string(f, Vector2(x - (l / 2 if al == 1 else (l if al == 2 else 0.0)), y), v, HORIZONTAL_ALIGNMENT_LEFT, -1, z, c); return l
+func _barre(x: float, y: float, w: float, h: float, v: float, c: Color) -> void: Cadre.barre(self, x, y, w, minf(h, 7.0), v, c)
 func _bloc(x: float, y: float, w: float, h: float, al := 1.0) -> void: Cadre.boite(self, x, y, w, h, minf(1.0, al))
 
 func _draw() -> void:
@@ -92,7 +89,7 @@ func _draw() -> void:
 		elif not j.vise: draw_circle(c, 2.6, Color(1, 1, 1, 0.8))
 	if touche_ > 0: var cc := Color(1, 0.3, 0.2, touche_) if touche_k == "tete" else Color(1, 1, 1, touche_); for qq: Vector2 in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]: draw_line(c + qq * 9, c + qq * 18, cc, 3)
 	if act != null and (S.dlg == null or Reseau.a_plusieurs()):
-		var w: float = T2.get_string_size(act.txt, 0, -1, 24).x + 74; var x := W / 2 - w / 2; y = H * 0.62; _bloc(x, y, w, 46); draw_rect(Rect2(x + 2, y + 2, (w - 4) * tenu, 42), Color(OR, 0.35)); draw_rect(Rect2(x + 10, y + 9, 28, 28), IVOIRE, true); _tx(T2, x + 24, y + 31, act.get("k", "E"), 23, Color("10131f"), 1, -1, false); _tx(T2, x + 52, y + 31, act.txt, 24, IVOIRE, 0, -1, false)
+		Cadre.action(self, W / 2, H * 0.64, Touches.nom(str(act.get("k", "E")).unicode_at(0)), act.txt, tenu)
 	if p.get("pris", false): var L: Array = s.joueurs(); _tx(T1, W / 2, H * 0.20, "Arrêté", 60, ROUGE, 1); _tx(T3, W / 2, H * 0.20 + 40, "Tu suis %s. Il faut qu’il s’en sorte pour deux." % L[0].n if L else "", 25, IVOIRE, 1)
 	elif p.down > 0: _tx(T1, W / 2, H * 0.44, "À terre", 66, ROUGE, 1); _tx(T3, W / 2, H * 0.44 + 42, "Tes amis peuvent te relever avec E. Encore %d s." % ceili(p.down) if s.debout().size() else ("Un équipier arrive. Tiens encore %d s." if s.ok().size() else "Tu es seul. Encore %d s.") % ceili(p.down), 26, IVOIRE, 1)
 	if S.sniper > 0.3: _tx(T2, W / 2, H * 0.36, "SNIPER : quitte la fenêtre", 30, ROUGE.lerp(Color.WHITE, 0.5 + 0.5 * sin(t * 20)), 1)
@@ -103,13 +100,13 @@ func _draw() -> void:
 	y = H * 0.30
 	for i in infos: var o: float = minf(1, i.l); _tx(T2, M, y, i.txt, 21, Color({"ok": Color("bfe3c0"), "bad": ROUGE, "aide": OR}.get(i.cl, IVOIRE), o)); y += 30
 	if dit and S.dlg == null:
-		var o: float = minf(1, dit.l * 2); var lg := 1000.0; var ts := T3.get_multiline_string_size(dit.txt, HORIZONTAL_ALIGNMENT_CENTER, lg, 27); y = H - M - ts.y - 30; _bloc(W / 2 - minf(lg, ts.x) / 2 - 26, y - 38, minf(lg, ts.x) + 52, ts.y + 58, o * 0.8); _tx(T4, W / 2, y, dit.who, 25, Color(OR, o), 1); draw_multiline_string(T3, Vector2(W / 2 - lg / 2, y + 32), dit.txt, HORIZONTAL_ALIGNMENT_CENTER, lg, 27, -1, Color(IVOIRE, o))
+		var o: float = minf(1, dit.l * 2); var lg := 1000.0; var ts := T3.get_multiline_string_size(dit.txt, HORIZONTAL_ALIGNMENT_CENTER, lg, 27); y = H - M - ts.y - 30; Cadre.fondu(self, Rect2(W / 2 - minf(lg, ts.x) / 2 - 170, y - 34, minf(lg, ts.x) + 340, ts.y + 54), 0, o); _tx(T2, W / 2, y - 4, dit.who.to_upper(), 19, Color(OR, o), 1); draw_multiline_string(T3, Vector2(W / 2 - lg / 2, y + 32), dit.txt, HORIZONTAL_ALIGNMENT_CENTER, lg, 27, -1, Color(IVOIRE, o))
 	if conseil and S.dlg == null:
-		var ow: float = clampf(minf(conseil.l, (9.0 - conseil.l) * 2.0), 0, 1); var tw := T2.get_multiline_string_size(conseil.txt, HORIZONTAL_ALIGNMENT_CENTER, 780, 28); var cy := H * 0.60; Cadre.boite(self, W / 2 - 420, cy, 840, tw.y + 72, ow); Cadre.tete(self, W / 2 - 420, cy, 840, ow)
-		_tx(T2, W / 2 - 398, cy + 31, "CONSEIL", 24, Color(1, 1, 1, ow)); draw_multiline_string(T2, Vector2(W / 2 - 390, cy + 76), conseil.txt, HORIZONTAL_ALIGNMENT_CENTER, 780, 28, -1, Color(IVOIRE, ow))
+		var ow: float = clampf(minf(conseil.l, (9.0 - conseil.l) * 2.0), 0, 1); var tw := T2.get_multiline_string_size(conseil.txt, HORIZONTAL_ALIGNMENT_CENTER, 780, 28); var cy := H * 0.60; Cadre.fondu(self, Rect2(W / 2 - 560, cy, 1120, tw.y + 62), 0, ow); draw_rect(Rect2(W / 2 - 22, cy, 44, 3), Color(OR, ow))
+		_tx(T2, W / 2, cy + 30, "CONSEIL", 18, Color(OR, ow), 1); draw_multiline_string(T2, Vector2(W / 2 - 390, cy + 62), conseil.txt, HORIZONTAL_ALIGNMENT_CENTER, 780, 28, -1, Color(IVOIRE, ow))
 	if S.dlg != null: _dialogue(W, H)
 	if carton.t > 0:
-		var o: float = clampf(carton.t, 0, 1) * clampf((5 - carton.t) * 2, 0, 1); draw_rect(Rect2(0, H * 0.30, W, 250), Color(0.01, 0.015, 0.03, 0.55 * o)); _tx(T4, W / 2, H * 0.30 + 66, carton.h, 38, Color(OR, o), 1); _tx(T1, W / 2, H * 0.30 + 156, carton.n, 96, Color(IVOIRE, o), 1, W - 200); _tx(T3, W / 2, H * 0.30 + 208, carton.s, 28, Color(IVOIRE, o * 0.85), 1)
+		var o: float = clampf(carton.t, 0, 1) * clampf((5 - carton.t) * 2, 0, 1); Cadre.titre(self, W, H * 0.30, carton.h, carton.n, carton.s, o, smoothstep(0.0, 0.8, 5.0 - carton.t))
 
 ## les joueurs de la partie, en haut à droite ; renvoie la hauteur de la suite
 func _amis(W: float, M: float, y: float) -> float:
@@ -126,13 +123,13 @@ func _amis(W: float, M: float, y: float) -> float:
 func _panneau_objectifs(M: float, t0: String) -> void:   # en haut à gauche : où l'on est, ce qu'il reste à faire
 	var h := 0.0; var w := T1.get_string_size(t0, 0, -1, 28).x
 	for o in s.objectifs(): if not (o.sec and o.ok): h += 27.0 if o.sec else 31.0; w = maxf(w, 24 + (T3 if o.sec else T2).get_string_size(o.t, 0, -1, 19 if o.sec else 22).x)
-	_bloc(M - 18, 28, w + 40, 58 + h + (6 if h else 0)); Cadre.tete(self, M - 18, 28, w + 40); _tx(T1, M, 59, t0, 28, OR, 0, -1, false); _objectifs(M, 98)
+	Cadre.fondu(self, Rect2(M - 18, 28, w + 190, 54 + h), -1); draw_rect(Rect2(M - 18, 28, 3, 54 + h), OR); _tx(T1, M, 62, t0.to_upper(), 32, IVOIRE); _objectifs(M, 98)
 func _objectifs(M: float, y: float) -> float:
 	for o in s.objectifs():
 		if o.sec and o.ok: continue
 		var c := Color(IVOIRE, 0.45) if o.ok else (Color(IVOIRE, 0.72) if o.sec else IVOIRE); var z := 19 if o.sec else 22
 		if o.ok: draw_polyline([Vector2(M, y - 7), Vector2(M + 5, y - 2), Vector2(M + 13, y - 13)], OR, 2.5, true)
-		else: draw_rect(Rect2(M + 1, y - 13, 10, 10), Color(OR, 0.4 if o.sec else 0.95), not o.sec, -1.0 if not o.sec else 1.5)
+		else: draw_circle(Vector2(M + 6, y - 7), 3.5 if o.sec else 4.5, Color(OR, 0.55 if o.sec else 1.0), not o.sec, -1.0 if not o.sec else 1.5, true)
 		_tx(T3 if o.sec else T2, M + 24, y, o.t, z, c); y += 27 if o.sec else 31
 	return y
 func _banque(W: float, H: float, M: float) -> void:
@@ -217,7 +214,7 @@ func _casse(W: float, H: float, M: float) -> void:
 	for q in S.hacks: _tx(T2, W - M - 250, y, "Pixel pirate " + {"chambre": "la grille", "caisse": "la caisse"}.get(q.k, "le coffre"), 18, Color("a9d2ff")); _tx(T3, W - M, y, mmss(q.t), 18, IVOIRE, 2); _barre(W - M - 250, y + 6, 250, 5, 1 - q.t / q.d, Color("7fb2ea")); y += 38
 	# le sac
 	var k0 := M
-	for q in [["fumigene", "X", "fumigène"], ["brouilleur", "B", "brouilleur"], ["explosif", "E", "charge"]]: var n: int = S.pl.conso.get(q[0], 0); if n > 0: draw_rect(Rect2(k0, H - M - 132, 28, 28), Color(IVOIRE, 0.9), true); _tx(T2, k0 + 14, H - M - 111, q[1], 21, Color("10131f"), 1, -1, false); _tx(T3, k0 + 36, H - M - 112, "%d %s%s" % [n, q[2], "s" if n > 1 else ""], 19, Color(IVOIRE, 0.85)); k0 += 175
+	for q in [["fumigene", "X", "fumigène"], ["brouilleur", "B", "brouilleur"], ["explosif", "E", "charge"]]: var n: int = S.pl.conso.get(q[0], 0); if n > 0: Cadre.touche(self, k0, H - M - 132, Touches.nom(q[1].unicode_at(0)), 28); _tx(T3, k0 + 36, H - M - 112, "%d %s%s" % [n, q[2], "s" if n > 1 else ""], 19, Color(IVOIRE, 0.85)); k0 += 175
 	if S.brou > 0: _tx(T2, W / 2, 172, "Brouilleur : %d s" % ceili(S.brou), 21, Color("a9d2ff"), 1)
 	var cap: float = s.sac_max(); y = H - M; var pl_: bool = S.pl.sacP > cap - 0.5; _bloc(M - 18, y - 84, 336, 112); _tx(T1, M, y - 34, Campagne.eur(s.valeur_sac()), 46, OR); _barre(M, y - 18, 300, 9, S.pl.sacP / cap, ROUGE if pl_ else IVOIRE); _tx(T3, M, y + 14, "Sac  %s / %d kg" % [str(snappedf(S.pl.sacP, 0.1)).replace(".", ",").trim_suffix(",0"), int(cap)] + ("   ·   plein" if pl_ else ""), 20, ROUGE if pl_ else Color(IVOIRE, 0.85))
 	if S.chP: _tx(T3, M + 340, y + 14, "Dans la voiture : %d sac%s, %s" % [S.chP, "s" if S.chP > 1 else "", Campagne.eur(S.chC + Casse._cote(S.chO))], 20, Color(OR, 0.95))
@@ -230,10 +227,10 @@ func _planque(W: float, H: float, M: float) -> void:
 		for a in Reseau.amis.values(): _tx(T2, W - M, y, a.n + ("  (hôte)" if a.i == 0 else ""), 21, Reseau.COUL[a.i], 2); y += 27
 		if Reseau.role == "hote" and Reseau.amis.size() < 2: var c: Array = Reseau.invitation(); _tx(T3, W - M, y + 4, c[1], 19, Color(IVOIRE, 0.8), 2); _tx(T1, W - M, y + 50, c[0], 46, OR, 2); _tx(T3, W - M, y + 80, c[2], 19, Color(IVOIRE, 0.8), 2)
 		elif Reseau.role == "invite": _tx(T3, W - M, y, "L’hôte choisit le coup et donne le départ", 19, Color(IVOIRE, 0.8), 2)
-	_tx(T3, W - M, H - M + 6, "E : agir   ·   Tab : le plan   ·   V : changer de vue", 19, Color(IVOIRE, 0.7), 2)
+	Cadre.aide(self, W - M, H - M + 6, [[Touches.nom(KEY_TAB), "Le plan"], [Touches.nom(KEY_V), "Changer de vue"]], 2, 0.75)
 
 func _dialogue(W: float, H: float) -> void:
 	var d: Dictionary = S.dlg; var w := 980.0; var x := W / 2 - w / 2; var h1 := T3.get_multiline_string_size(d.txt, 0, w - 80, 28).y; var n: int = d.o.size(); var h := 96 + h1 + n * 62 + 24; var y := H - 60 - h
-	draw_rect(Rect2(0, 0, W, H), Color(0.01, 0.02, 0.05, 0.35)); _bloc(x, y, w, h, 1.15); draw_rect(Rect2(x, y, w * clampf(d.left / d.max, 0, 1), 5), ROUGE if d.left / d.max < 0.3 else OR)
-	_tx(T4, x + 40, y + 48, d.who, 31, OR, 0, -1, false); draw_multiline_string(T3, Vector2(x + 40, y + 88), d.txt, HORIZONTAL_ALIGNMENT_LEFT, w - 80, 28, -1, IVOIRE); var yy := y + 88 + h1
-	for i in n: var o: Array = d.o[i]; draw_rect(Rect2(x + 40, yy, w - 80, 52), Color(1, 0.95, 0.85, 0.09)); draw_rect(Rect2(x + 40, yy, 44, 52), Color(OR, 0.9)); _tx(T2, x + 62, yy + 35, str(i + 1), 26, Color("10131f"), 1, -1, false); var l := _tx(T2, x + 102, yy + 34, o[0], 25, IVOIRE, 0, -1, false); _tx(T3, x + w - 58, yy + 34, o[1], 21, Color(IVOIRE, 0.8), 2, w - 220 - l, false); yy += 62
+	draw_rect(Rect2(0, 0, W, H), Color(0.01, 0.02, 0.05, 0.35)); Cadre.fondu(self, Rect2(0, y - 10, W, h + 70), 0); draw_rect(Rect2(x + 40, y + 60, (w - 80) * clampf(d.left / d.max, 0, 1), 2), ROUGE if d.left / d.max < 0.3 else OR)
+	_tx(T1, x + 40, y + 48, d.who.to_upper(), 36, OR); draw_multiline_string(T3, Vector2(x + 40, y + 96), d.txt, HORIZONTAL_ALIGNMENT_LEFT, w - 80, 28, -1, IVOIRE); var yy := y + 96 + h1
+	for i in n: var o: Array = d.o[i]; draw_rect(Rect2(x + 40, yy, w - 80, 52), Color(1, 1, 1, 0.07)); Cadre.touche(self, x + 50, yy + 10, str(i + 1), 32); var l := _tx(T2, x + 100, yy + 35, o[0], 25, IVOIRE, 0, -1, false); _tx(T3, x + w - 58, yy + 34, o[1], 21, Color(IVOIRE, 0.8), 2, w - 220 - l, false); yy += 62

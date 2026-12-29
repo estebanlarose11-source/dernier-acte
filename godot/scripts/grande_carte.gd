@@ -35,13 +35,13 @@ func _exit_tree() -> void: get_viewport().msaa_2d = Viewport.MSAA_DISABLED; der_
 
 # ───── les panneaux
 func _colonne(gauche: bool, haut: float, w: float) -> VBoxContainer:
-	var p := PanelContainer.new(); p.add_theme_stylebox_override("panel", Menus.carte(Color(0.03, 0.06, 0.10, 0.92), HudVille.BORD, 20, 16)); add_child(p); p.custom_minimum_size.x = w; p.offset_top = haut
+	var p := PanelContainer.new(); p.add_theme_stylebox_override("panel", Menus.carte(Color(0.02, 0.024, 0.031, 0.92), Color(1, 1, 1, 0.10), 20, 16)); add_child(p); p.custom_minimum_size.x = w; p.offset_top = haut
 	if gauche: p.offset_left = 30
 	else: p.anchor_left = 1; p.anchor_right = 1; p.offset_left = -30 - w; p.offset_right = -30
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 8); p.add_child(v); return v
 func _cadres() -> void:
 	var g := _colonne(true, 28, 372); m._txt(g, "Valmère", 46, Hud.T1); m._txt(g, "%s, %s" % [Empire.jour_nom().capitalize(), jv.heure_txt()], 20, null, Color(Hud.IVOIRE, 0.7))
-	var e := LineEdit.new(); e.placeholder_text = "Chercher un endroit"; e.add_theme_font_size_override("font_size", 21); e.add_theme_font_override("font", Hud.T3); e.custom_minimum_size.y = 44; for q in [["normal", 0.35], ["focus", 1.0]]: e.add_theme_stylebox_override(q[0], Menus.carte(Color(0.10, 0.17, 0.25, 0.9), Color(HudVille.BORD if q[1] < 1 else Hud.OR, q[1]), 14, 6))
+	var e := LineEdit.new(); e.placeholder_text = "Chercher un endroit"; e.add_theme_font_size_override("font_size", 21); e.add_theme_font_override("font", Hud.T3); e.custom_minimum_size.y = 44; for q in [["normal", 0.35], ["focus", 1.0]]: e.add_theme_stylebox_override(q[0], Menus.carte(Color(0.10, 0.17, 0.25, 0.9), Color(Color(1, 1, 1, 0.10) if q[1] < 1 else Hud.OR, q[1]), 14, 6))
 	g.add_child(e); g.add_child(liste); e.text_changed.connect(chercher)
 	for f in FILTRES: _filtre(g, f)
 	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 8); g.add_child(h); m._b(h, "Me voir", centrer, true, 20); m._b(h, "Toute la ville", func(): c = Vector2(0, 62); _vz = minf((size.x - 420) / 2300.0, size.y / 1360.0); _anc = size / 2, true, 20)

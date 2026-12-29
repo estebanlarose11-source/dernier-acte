@@ -22,7 +22,7 @@ def tour(rings,na=56,ferme=True):   # rings : liste de fonctions (a)->(x,y,z)
     if ferme: P.append(np.mean(P[-na:],0)); Q+=[((len(rings)-1)*na+i,(len(rings)-1)*na+(i+1)%na,len(P)-1) for i in range(na)]
     return P,Q
 # le crâne avec les cheveux : ellipse, centre un peu en arrière
-RX,RA,RR,CY=.092,.104,.112,.022      # demi-largeur, avant, arrière, centre y
+RX,RA,RR,CY=.092,.104,.118,.022      # demi-largeur, avant, arrière, centre y
 def ell(k,z,pl=0.):
     def f(a):
         s,c=math.sin(a),math.cos(a); return (RX*k*s, CY-(RA if c>0 else RR)*k*c, z+pl*c)
@@ -37,30 +37,30 @@ def joindre(n,L):
 def dome(z0,z1,k0,n=11,plat=.0,pl=.0):
     R=[]
     for i in range(n):
-        t=i/(n-1)*math.pi/2*.97; R.append(ell(k0*math.cos(t)**(.55 if plat else .82),z0+(z1-z0)*math.sin(t)**(1.),pl*math.cos(t)))
+        t=i/(n-1)*math.pi/2*.97; R.append(ell(k0*math.cos(t)**(.66 if plat else .82),z0+(z1-z0)*math.sin(t)**(1.),pl*math.cos(t)))
     return R
 def visiere(z,lon,larg,cour,k,ep=.004):
     P=[];Q=[];na=26;nr=8
     for j in range(nr):
         u=j/(nr-1)
         for i in range(na):
-            a=(-1+2*i/(na-1))*larg; x,y,_=ell(k,0)(a); w=math.cos(a/larg*math.pi/2)**.55; X=x*(1-.10*u); Y=y-lon*u*w; P.append((X,Y,z-.034*u*w-cour*(X/RX)**2*(.35+.65*u)))
+            a=(-1+2*i/(na-1))*larg; x,y,_=ell(k,0)(a); w=math.cos(a/larg*math.pi/2)**.55; X=x*(1-.10*u); Y=y-lon*u*w; P.append((X,Y,z-.018*u*w-cour*(X/RX)**2*(.35+.65*u)))
     for j in range(nr-1):
         for i in range(na-1): Q.append((j*na+i,j*na+i+1,(j+1)*na+i+1,(j+1)*na+i))
     return maille('v',P,Q,[T],ep=ep)
 def bouton(z,y=CY,r=.007): bpy.ops.mesh.primitive_uv_sphere_add(radius=r,location=(0,y,z),segments=14,ring_count=8); o=bpy.context.object; o.scale.z=.5; o.data.materials.append(T); o.data.polygons.foreach_set('use_smooth',[True]*len(o.data.polygons)); bpy.ops.object.transform_apply(); return o
 Z=.066
 # casquette : six pans, visière courbe
-P,Q=tour(dome(Z,.187,1.05)); c=maille('c',P,Q,[T],ep=.003)
+P,Q=tour(dome(Z-.006,.172,1.045,plat=1,pl=.014)); c=maille('c',P,Q,[T],ep=.003)
 for v in c.data.vertices:            # les coutures des six pans
     a=math.atan2(v.co.x,-(v.co.y-CY)); d=abs((a/(math.pi/3)+.5)%1-.5); h=(v.co.z-Z)/.12; v.co.z-=.0025*max(0,1-d*14)*min(1,h*3)
-P,Q=tour([ell(1.057,Z-.001),ell(1.057,Z+.012)],ferme=False); b=maille('b',P,Q,[T],ep=.003)
-joindre('casquette',[c,b,visiere(Z+.004,.074,1.12,.020,1.055),bouton(.188)])
+P,Q=tour([ell(1.030,Z-.007,.014),ell(1.030,Z+.006,.014)],ferme=False); b=maille('b',P,Q,[T],ep=.003)
+joindre('casquette',[c,b,visiere(Z+.011,.080,1.05,.014,1.05),bouton(.173)])
 # bonnet à revers
-R=dome(Z+.02,.200,1.075); P,Q=tour(R); c=maille('c',P,Q,[T],ep=.004)
-P,Q=tour([ell(1.10,Z-.014),ell(1.135,Z-.008),ell(1.135,Z+.030),ell(1.10,Z+.036)],na=112,ferme=False); b=maille('b',P,Q,[T],ep=.003)
-for o,n in ((c,56),(b,112)):
-    for v in o.data.vertices: a=math.atan2(v.co.x,-(v.co.y-CY)); f=1+.009*math.cos(a*(28 if n==56 else 56)); v.co.x*=f; v.co.y=CY+(v.co.y-CY)*f
+R=dome(Z+.01,.184,1.045,pl=.016); P,Q=tour(R,na=168); c=maille('c',P,Q,[T],ep=.004)
+P,Q=tour([ell(1.045,Z-.022,.016),ell(1.080,Z-.017,.016),ell(1.088,Z+.004,.016),ell(1.080,Z+.022,.016),ell(1.045,Z+.027,.016)],na=168,ferme=False); b=maille('b',P,Q,[T],ep=.003)
+for o,n in ((c,.010),(b,.014)):
+    for v in o.data.vertices: a=math.atan2(v.co.x,-(v.co.y-CY)); f=1+n*(abs(math.cos(a*21))-.6); v.co.x*=f; v.co.y=CY+(v.co.y-CY)*f
 joindre('bonnet',[c,b])
 # bob
 P,Q=tour([ell(1.60,Z-.030,-.004),ell(1.52,Z-.024,-.003),ell(1.30,Z-.006),ell(1.09,Z+.010),ell(1.06,Z+.045),ell(1.00,Z+.085),ell(.95,Z+.100),ell(.6,Z+.106)]); c=maille('c',P,Q,[T],ep=.003); joindre('bob',[c])

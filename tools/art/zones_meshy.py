@@ -23,6 +23,23 @@ def palette(X,k=4):                              # les couleurs principales d'un
     for _ in range(12): d=((X[:,None]-C[None])**2).sum(-1).argmin(1); C=np.array([X[d==i].mean(0) if (d==i).any() else C[i] for i in range(k)])
     n=np.bincount(d,minlength=k); return C[n>len(X)*.06]
 def dist(Q,C): return np.sqrt(((Q[...,None,:]-C)**2).sum(-1)).min(-1)
+COLS={'Malik':1.668,'Leo':1.612,'Camel':1.640,'Puffer':1.70,'Hugo':1.625,'Fennec':1.655,'Sacha':1.675,'Danseur':1.525,'Jade':1.452,'Awa':1.50,'Tailleur':1.505,'Teddy':1.512,'Etoile':1.515,'Raveuse':1.535,'Chloe':1.535,'Irene':1.54,'Dj':1.665,'Selim':1.635,'Raveur':1.59,'Smoking':1.60}   # haut du col derrière (mètres) : au-dessous, jamais de cheveux ; au-dessus, jamais de tissu
+def col(nom,q,x,y,z,gr,lab,plein,pf,haut_t):
+    # autour du cou, point par point : peau, cheveux ou tissu, d'après les couleurs du visage, du dessus de la tête et du vêtement (jamais « entre deux »)
+    fe='Female' in nom; b0=1.27 if fe else 1.31; B=np.isin(gr,(0,1,2))&(y>b0)&(y<1.72)&(abs(x)<.30)
+    vis=plein&(gr==0)&(abs(x)<.05)&(y>haut_t-.21)&(y<haut_t-.10)&(z>np.nanpercentile(z[plein&(gr==0)],70)); S=palette(q[vis],5); S=np.r_[S,S*.8,S*.62]
+    C=q[plein&(gr==0)&(y>haut_t-.07)]; C=palette(C,3) if len(C)>50 else S[:0]
+    t=np.maximum(q[...,0]-q[...,2],0)/np.maximum(q[...,0],.03); tf=(pf[0]-pf[2])/pf[0]
+    T_=palette(q[plein&(gr==2)&(y>1.05)&(y<b0+(.13 if fe else .04))&((lab==1)&((not fe)|(y<b0+.04))|(t<tf*.5)&(q[...,0]>.5))],7); d=[dist(q,T_),dist(q,S)-.02,dist(q,C) if len(C) else np.full(q.shape[:2],9.)]
+    d[1]=d[1]+np.where((t<tf*.55)|(q[...,1]<q[...,0]*.55)|(q[...,2]>q[...,1]*1.02),.5,0)
+    m=nom.split('_')[-1]; h=COLS.get(m,1.54 if fe else 1.60); d[2]=d[2]+np.where(y<h,.8,0); d[0]=d[0]+np.where((y>h+.015)|(gr==0)&(z>.02)&(y>(1.62 if m=='Puffer' else 1.575-(.06 if fe else 0)))&(abs(x)<.07),.8,0)
+    d[1]=d[1]+np.where((y<h)&(abs(x)>.095)|(y<h)&(z<.0)&(m in('Camel','Fennec'))|(m=='Irene')&(y<1.47)&(t<tf*.8)|(m=='Fennec')&(y<h)&(abs(x)>.072)|(y<1.575)&(m=='Camel')|(y<1.505)&(m=='Sacha'),1.0,0)
+    vieux=lab.copy(); nu=dist(q,C) if len(C) else np.full(q.shape[:2],9.)
+    k=np.argmin(np.stack(d),0); lab[B]=np.array([1,3,4])[k[B]]; f=B&(vieux==4)&(y>h-.005)&(lab!=1); lab[f]=4      # ce qui était déjà des cheveux sur la tête le reste
+    if len(C) and m!='Irene': f=B&(gr<2)&(y>h-.12)&(nu<.10)&(nu<dist(q,T_)-.03)&((z<.0)|(abs(x)>.06)); lab[f]=4      # mèches qui tombent sur le col
+    if m=='Jade': lab[B&(gr<2)&(z<-.02)&(y>1.40)&(q[...,0]<.5)&(q[...,1]>q[...,0]*.72)]=4
+    if m=='Irene': lab[(abs(x)>.085)&(y>1.49)&(gr<3)&(lab==1)]=4      # boucles d'oreilles
+    if m=='Awa': lab[(gr!=3)&(z<-.03)&(y>1.18)&(abs(x)<.115)&(q.max(-1)<.27)]=4      # ses cheveux longs dans le dos
 def un(nom,voir):
     bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=P+nom+'.glb'); o=[x for x in bpy.data.objects if x.type=='MESH' and len(x.vertex_groups)>10][0]; me=o.data; me.calc_loop_triangles()
     M=np.array(o.matrix_world); v=np.empty(len(me.vertices)*3); me.vertices.foreach_get('co',v); v=v.reshape(-1,3)@M[:3,:3].T+M[:3,3]; v=np.c_[v[:,0],v[:,2],-v[:,1]]      # x, hauteur, devant
@@ -70,6 +87,8 @@ def un(nom,voir):
         D=dist(q,np.r_[Sp,S] if S is not None else Sp)-dist(q,palette(q[jam&plein])); lab[pied&(D<0)]=5; lab[pied&(D>=0)]=2; lab[pied&(y<.05)]=5; lab[pied&(z>.06)&(y<.10)]=5
     if A.get('botte'): lab[pied]=2; lab[(gr>=4)&(y<A['botte'])]=5
     lab[peau]=3; lab[(gr==0)&~peau]=4; face=(gr==0)&(z>np.nanpercentile(z[plein&(gr==0)],62))&(y<haut_t-.075)&(abs(x)<.062); lab[face]=3
+    col(nom,q,x,y,z,gr,lab,plein,pf,haut_t)
+    if nom.endswith('_Raveuse'): lab[(lab==2)&(gr==2)&(y>.985)]=1; lab[(lab==3)&(gr==2)&(y<1.50)]=1      # coupe-vent : ni trou dans le dos, ni peau sur la fermeture
     # taches retirées : le même avis que les voisins, sur le corps (et pas seulement sur l'image)
     from scipy.spatial import cKDTree
     I=np.argwhere(plein); I=I[np.random.RandomState(3).permutation(len(I))[:120000]]; K=pos[I[:,0],I[:,1]]; tr=cKDTree(K); L=lab[I[:,0],I[:,1]]; W=np.argwhere(bord); n=tr.query(pos[W[:,0],W[:,1]],k=25,workers=4)[1]; vo=np.stack([(L[n]==k).sum(1) for k in range(6)],-1); r=vo.argmax(1); hd=gr[W[:,0],W[:,1]]==0; r[hd&(vo[:,3]+vo[:,4]>0)]=np.where(vo[hd&(vo[:,3]+vo[:,4]>0),4]>vo[hd&(vo[:,3]+vo[:,4]>0),3],4,3); L2=np.zeros((T,T),int); L2[W[:,0],W[:,1]]=r; lab=L2
@@ -83,6 +102,12 @@ def un(nom,voir):
         for k,(sg,ox) in enumerate(((1,250),(-1,750))):
             m=plein&(z*sg>-.02); a=np.argsort((z*sg)[m]); X=(ox+sg*x[m][a]*430).astype(int).clip(0,999); Y=(880-y[m][a]*460).astype(int).clip(0,899); im[Y,X]=(C[lab[m][a]]*.75+q[m][a]*.25)
         Image.fromarray(np.uint8(im*255)).save('%s/%s.png'%(voir,nom))
+        im=np.ones((520,1600,3))                   # le cou de près : classes puis couleurs, face et dos
+        for k,(sg,ox) in enumerate(((1,200),(-1,600),(1,1000),(-1,1400))):
+            m=plein&(z*sg>-.02)&(y>1.22)&(y<1.74)&(abs(x)<.2); a=np.argsort((z*sg)[m]); X=(ox+sg*x[m][a]*1000).astype(int).clip(0,1599); Y=((1.74-y[m][a])*1000).astype(int).clip(0,519); f=C[lab[m][a]] if k<2 else q[m][a]
+            for dx in (0,1):
+                for dy in (0,1): im[(Y+dy).clip(0,519),(X+dx).clip(0,1599)]=f
+        Image.fromarray(np.uint8(im*255)).save('%s/%s_col.png'%(voir,nom))
     print(nom,'peau',np.round(pf,2),'gants' if gants else '',{k:int(((lab==k)&plein).sum()) for k in range(1,6)},flush=True)
 if __name__=='__main__':
     voir=next((a[7:] for a in sys.argv if a.startswith('--voir=')),''); N=[a for a in sys.argv[1:] if not a.startswith('--')] or sorted(os.path.basename(f)[:-4] for f in glob.glob(P+'Meshy_*.glb'))

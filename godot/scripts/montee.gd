@@ -114,6 +114,6 @@ func _dessine() -> void:
 	if compte > 0.0:
 		var k := ceili(compte - 0.6); var s := str(k) if k > 0 else "Partez !"; ec.draw_string_outline(f, Vector2(0, 420), s, HORIZONTAL_ALIGNMENT_CENTER, W, 150, 14, Color(0, 0, 0, 0.7)); ec.draw_string(f, Vector2(0, 420), s, HORIZONTAL_ALIGNMENT_CENTER, W, 150, Hud.OR); return
 	var m := 0; while m < 2 and t > temps(id, m): m += 1
-	var R := Rect2(W / 2 - 210, 26, 420, 104); ec.draw_style_box(Menus.carte(Color(0.03, 0.06, 0.10, 0.86), HudVille.BORD, 10, 10), R); ec.draw_string(f, Vector2(R.position.x, 82), chrono(t), HORIZONTAL_ALIGNMENT_CENTER, 420, 52, Hud.IVOIRE)
+	var R := Rect2(W / 2 - 210, 26, 420, 104); ec.draw_style_box(Menus.carte(Color(0.02, 0.024, 0.031, 0.86), Color(1, 1, 1, 0.10), 10, 10), R); ec.draw_string(f, Vector2(R.position.x, 82), chrono(t), HORIZONTAL_ALIGNMENT_CENTER, 420, 52, Hud.IVOIRE)
 	var bas := "%s : %s" % [MEDAILLE[m].capitalize(), chrono(temps(id, m))] if t <= temps(id, 2) else "Trop tard pour le bronze"; ec.draw_string(Hud.T2, Vector2(R.position.x + 20, 114), bas, HORIZONTAL_ALIGNMENT_LEFT, 250, 22, COUL[m]); ec.draw_string(Hud.T2, Vector2(R.position.x + 250, 114), "Portique %d sur %d" % [mini(ip + 1, portes.size()), portes.size()], HORIZONTAL_ALIGNMENT_RIGHT, 150, 20, Color(Hud.IVOIRE, 0.85))
 	if loin > 0.5: ec.draw_string(f, Vector2(0, 190), "Reviens sur la route", HORIZONTAL_ALIGNMENT_CENTER, W, 34, Hud.ROUGE)
