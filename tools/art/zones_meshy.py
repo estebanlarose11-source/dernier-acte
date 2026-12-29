@@ -43,18 +43,19 @@ def col(nom,q,x,y,z,gr,lab,plein,pf,haut_t):
 def un(nom,voir):
     bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=P+nom+'.glb'); o=[x for x in bpy.data.objects if x.type=='MESH' and len(x.vertex_groups)>10][0]; me=o.data; me.calc_loop_triangles()
     M=np.array(o.matrix_world); v=np.empty(len(me.vertices)*3); me.vertices.foreach_get('co',v); v=v.reshape(-1,3)@M[:3,:3].T+M[:3,3]; v=np.c_[v[:,0],v[:,2],-v[:,1]]      # x, hauteur, devant
-    g=np.zeros(len(v),int); gn=[groupe(x.name) for x in o.vertex_groups]
-    for q in me.vertices: g[q.index]=gn[max(q.groups,key=lambda z:z.weight).group] if q.groups else 2
+    mn=[('Hand' in x.name)+2*('Finger' in x.name) for x in o.vertex_groups]; ma=np.zeros(len(v),int); g=np.zeros(len(v),int); gn=[groupe(x.name) for x in o.vertex_groups]
+    for q in me.vertices:
+        i=max(q.groups,key=lambda z:z.weight).group if q.groups else -1; g[q.index]=gn[i] if i>=0 else 2; ma[q.index]=mn[i] if i>=0 else 0
     t=np.empty(len(me.loop_triangles)*3,int); me.loop_triangles.foreach_get('loops',t); t=t.reshape(-1,3); li=np.empty(len(me.loops),int); me.loops.foreach_get('vertex_index',li); uv=np.empty(len(me.loops)*2); me.uv_layers[0].data.foreach_get('uv',uv); uv=uv.reshape(-1,2); uv=np.c_[uv[:,0],1-uv[:,1]]*T-.5
-    pos=np.full((T,T,3),np.nan); gr=np.full((T,T),-1)
+    pos=np.full((T,T,3),np.nan); gr=np.full((T,T),-1); doigt=np.zeros((T,T),int)
     for a in t:
         U=uv[a]; x0,y0=np.maximum(np.floor(U.min(0)-1),0).astype(int); x1,y1=np.minimum(np.ceil(U.max(0)+1),T-1).astype(int)
         if x1<x0 or y1<y0: continue
         X,Y=np.meshgrid(np.arange(x0,x1+1),np.arange(y0,y1+1)); d=(U[1,1]-U[2,1])*(U[0,0]-U[2,0])+(U[2,0]-U[1,0])*(U[0,1]-U[2,1])
         if abs(d)<1e-9: continue
         w0=((U[1,1]-U[2,1])*(X-U[2,0])+(U[2,0]-U[1,0])*(Y-U[2,1]))/d; w1=((U[2,1]-U[0,1])*(X-U[2,0])+(U[0,0]-U[2,0])*(Y-U[2,1]))/d; w2=1-w0-w1; k=(w0>-.08)&(w1>-.08)&(w2>-.08)
-        i=li[a]; pos[Y[k],X[k]]=w0[k,None]*v[i[0]]+w1[k,None]*v[i[1]]+w2[k,None]*v[i[2]]; G=np.stack([w0[k],w1[k],w2[k]],-1).argmax(-1); gr[Y[k],X[k]]=g[i][G]
-    plein=gr>=0; j=nd.distance_transform_edt(~plein,return_distances=False,return_indices=True); pos=pos[j[0],j[1]]; gr=gr[j[0],j[1]]; bord=nd.binary_dilation(plein,iterations=6)
+        i=li[a]; pos[Y[k],X[k]]=w0[k,None]*v[i[0]]+w1[k,None]*v[i[1]]+w2[k,None]*v[i[2]]; G=np.stack([w0[k],w1[k],w2[k]],-1).argmax(-1); gr[Y[k],X[k]]=g[i][G]; doigt[Y[k],X[k]]=ma[i][G]
+    plein=gr>=0; j=nd.distance_transform_edt(~plein,return_distances=False,return_indices=True); pos=pos[j[0],j[1]]; gr=gr[j[0],j[1]]; doigt=doigt[j[0],j[1]]; bord=nd.binary_dilation(plein,iterations=6)
     c=lin(np.asarray(Image.open(P+'%s_%s_c.webp'%(nom,nom)).convert('RGB').resize((T,T),Image.BOX)).astype(float)/255); q=np.sqrt(nd.gaussian_filter(c,(1.2,1.2,0))); x,y,z=pos[...,0],pos[...,1],pos[...,2]
     A=AIDE.get(nom.split('_')[-1],{}); haut_t=np.nanmax(y[plein&(gr==0)]); vis=plein&(gr==0)&(abs(x)<.045)&(y>haut_t-.19)&(y<haut_t-.11)&(z>np.nanpercentile(z[plein&(gr==0)],70)); mains=plein&(gr==3)&(abs(x)>np.nanpercentile(abs(x[plein&(gr==3)]),88))
     pf=np.median(q[vis],0); pm=np.median(q[mains],0); gants=np.linalg.norm(pm-pf)>.28
@@ -92,7 +93,13 @@ def un(nom,voir):
     # taches retirées : le même avis que les voisins, sur le corps (et pas seulement sur l'image)
     from scipy.spatial import cKDTree
     I=np.argwhere(plein); I=I[np.random.RandomState(3).permutation(len(I))[:120000]]; K=pos[I[:,0],I[:,1]]; tr=cKDTree(K); L=lab[I[:,0],I[:,1]]; W=np.argwhere(bord); n=tr.query(pos[W[:,0],W[:,1]],k=25,workers=4)[1]; vo=np.stack([(L[n]==k).sum(1) for k in range(6)],-1); r=vo.argmax(1); hd=gr[W[:,0],W[:,1]]==0; r[hd&(vo[:,3]+vo[:,4]>0)]=np.where(vo[hd&(vo[:,3]+vo[:,4]>0),4]>vo[hd&(vo[:,3]+vo[:,4]>0),3],4,3); L2=np.zeros((T,T),int); L2[W[:,0],W[:,1]]=r; lab=L2
-    im=np.zeros((T,T,4),np.uint8); im[...,3]=255; im[lab==1,0]=255; im[lab==2,1]=255; im[lab==3,2]=255; im[lab==4,3]=0; Image.fromarray(im).resize((512,512),Image.NEAREST).save(P+'zones/%s.png'%nom)
+    if not gants and (doigt>0).any():              # une main nue est toute en peau : pas de tache du haut sur la paume ou les ongles
+        h=doigt==1; w=np.nanpercentile(abs(x[h&plein]),2); ch=(np.minimum(np.linalg.norm(q-pf,axis=-1),np.linalg.norm(q-pm,axis=-1))<.30)&(q[...,0]-q[...,2]>(pf[0]-pf[2])*.5); lab[(doigt>1)|h&(abs(x)>w+.03)&ch|h&(abs(x)>w+.065)]=3
+    lab[(lab==1)&(gr==0)&(y>COLS.get(nom.split('_')[-1],1.54 if 'Female' in nom else 1.60)+.06)]=4      # rien du haut au-dessus du col : ce sont des cheveux
+    if nom.endswith('_Camel'): lab[(gr==3)&(doigt==0)&(lab==3)]=1
+    if nom.endswith('_Awa'): lab[(doigt==1)&(lab==1)&(q[...,0]>q[...,2]*1.22)]=3
+    if nom.endswith('_Awa'): lab[(lab==4)&(gr<=1)&(q.max(-1)>.36)]=3
+    im=np.zeros((T,T,4),np.uint8); im[...,3]=255; im[lab==1,0]=255; im[lab==2,1]=255; im[lab==3,2]=255; im[lab==4,3]=0; Image.fromarray(im).save(P+'zones/%s.png'%nom)      # en 1024 : ces images sont faites de tout petits morceaux
     moy=lambda k:[round(float(u),4) for u in (np.median(c[(lab==k)&plein],0) if ((lab==k)&plein).sum()>30 else (.05,.05,.05))]
     import fcntl; ve=open('/tmp/zones_meshy.verrou','w'); fcntl.flock(ve,fcntl.LOCK_EX)      # plusieurs à la fois
     Z=json.load(open(R+'data/zones.json')); Z[nom]={'bas':moy(2),'cheveux':moy(4),'haut':moy(1),'peau':[round(float(u),4) for u in pf**2]}; f=open(R+'data/zones.json','w'); json.dump(Z,f); f.close()

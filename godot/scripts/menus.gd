@@ -17,11 +17,11 @@ static func gris(c: Color) -> Color:   # plus de bleu nuit : tout ce qui était 
 	if c.b <= c.r * 1.25 or c.v > 0.92: return c
 	var v := c.get_luminance() * (0.62 if c.v < 0.5 else 0.9); return Color(v + 0.02, v + 0.021, v + 0.024, c.a)
 static func carte(c: Color, bord := Color(1, 1, 1, 0.07), mx := 20.0, my := 13.0) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new(); s.bg_color = gris(c); s.border_color = gris(bord); s.set_border_width_all(1); s.set_corner_radius_all(3); s.corner_detail = 3; s.content_margin_left = mx; s.content_margin_right = mx; s.content_margin_top = my; s.content_margin_bottom = my; return s
+	var s := StyleBoxFlat.new(); s.bg_color = gris(c); s.border_color = gris(bord); s.set_border_width_all(1 if bord.a > 0.2 else 0); s.set_corner_radius_all(6); s.corner_detail = 5; s.content_margin_left = mx; s.content_margin_right = mx; s.content_margin_top = my; s.content_margin_bottom = my; return s
 static func styles(th: Theme) -> void:
-	var B := func(c: Color, bord: Color, g := 1) -> StyleBoxFlat: var x := carte(c, bord, 22, 10); x.set_border_width_all(g); return x
+	var B := func(c: Color, bord: Color, g := 1) -> StyleBoxFlat: var x := carte(c, bord, 22, 10); x.set_border_width_all(g); return x   # au survol : un trait ambre à gauche
 	for k in ["Button", "OptionButton"]:
-		th.set_stylebox("normal", k, B.call(Color(1, 1, 1, 0.075), Color(1, 1, 1, 0.10))); var su: StyleBoxFlat = B.call(Color(1, 1, 1, 0.17), Color(Hud.IVOIRE, 0.85)); th.set_stylebox("hover", k, su); th.set_stylebox("pressed", k, B.call(Color(Hud.OR, 0.94), Hud.OR)); th.set_stylebox("hover_pressed", k, B.call(Color(Hud.OR, 1.0), Color.WHITE)); th.set_stylebox("disabled", k, B.call(Color(1, 1, 1, 0.025), Color(1, 1, 1, 0.04)))
+		th.set_stylebox("normal", k, B.call(Color(1, 1, 1, 0.065), Color.TRANSPARENT, 0)); var su: StyleBoxFlat = B.call(Color(1, 1, 1, 0.19), Hud.OR, 0); su.border_width_left = 4; th.set_stylebox("hover", k, su); th.set_stylebox("pressed", k, B.call(Color(Hud.OR, 0.94), Hud.OR)); th.set_stylebox("hover_pressed", k, B.call(Color(Hud.OR, 1.0), Color.WHITE)); th.set_stylebox("disabled", k, B.call(Color(1, 1, 1, 0.025), Color(1, 1, 1, 0.04)))
 		var fo: StyleBoxFlat = B.call(Color.TRANSPARENT, Hud.OR, 2); fo.draw_center = false; th.set_stylebox("focus", k, fo)
 		for q in [["font_color", Hud.IVOIRE], ["font_hover_color", Color.WHITE], ["font_focus_color", Color.WHITE], ["font_pressed_color", Color("10131f")], ["font_hover_pressed_color", Color("10131f")], ["font_disabled_color", Color(Hud.IVOIRE, 0.38)]]: th.set_color(q[0], k, q[1])
 	var ra := Mobile.st(Color(1, 1, 1, 0.16), 2); ra.content_margin_top = 5; ra.content_margin_bottom = 5; th.set_stylebox("slider", "HSlider", ra); var rp := Mobile.st(Hud.OR, 2); rp.content_margin_top = 5; rp.content_margin_bottom = 5; th.set_stylebox("grabber_area", "HSlider", rp); th.set_stylebox("grabber_area_highlight", "HSlider", rp)
