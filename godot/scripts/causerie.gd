@@ -49,7 +49,7 @@ func pas(dt: float, fige: bool) -> void:
 	var f := d.normalized() if d.length() > 0.1 else Vector3(sin(_yaw), 0, cos(_yaw)); var r := Vector3(f.z, 0, -f.x) * _cote; var te := tete(); var P: Array = [[1.30, 0.52, 0.02, 36.0], [0.98, 0.34, -0.03, 34.0], [1.75, 0.80, 0.08, 38.0]][_plan % 3]; var u := 1.0 - exp(-_tp * 0.35)
 	var c: Vector3 = te + f * (P[0] - 0.14 * u) + r * (P[1] + 0.05 * u) + Vector3.UP * P[2]; var q := PhysicsRayQueryParameters3D.create(te, c, 1 | 64); var h := n.get_world_3d().direct_space_state.intersect_ray(q); if h: c = te.lerp(h.position, 0.85)
 	var K := Transform3D(Basis.IDENTITY, c).looking_at(te + Vector3.DOWN * 0.07); K.basis = Basis(Vector3.UP, 0.20) * K.basis; var w := smoothstep(0.0, 1.0, clampf(t / 0.55, 0, 1)); jv.j.cam.global_transform = _k0.interpolate_with(K, w) if w < 1.0 else K; jv.j.cam.fov = lerpf(_fov0, P[3] - 1.5 * u, w)
-	var v: float = jv.ville.nuit if jv.piece == null else 0.8; lum.global_position = te + f * 1.0 - r * 0.9 + Vector3.UP * 0.5; lum.light_color = Color(1.0, 0.88, 0.74); lum.light_energy = lerpf(0.0, 0.25 + 0.55 * v, w)
+	var v: float = jv.ville.nuit if jv.piece == null else 0.8; lum.global_position = te + f * 1.5 - r * 1.1 + Vector3.UP * 0.5; lum.light_color = Color(1.0, 0.88, 0.74); lum.light_energy = lerpf(0.0, 0.05 + 0.17 * v, w)
 var _lit := 0.0
 
 # ───── à l'écran

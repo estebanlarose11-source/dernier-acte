@@ -150,10 +150,6 @@ func pas(dt: float) -> void:
 	for q in vie.gens:
 		if q.has("bulle"): q.bulle -= dt; if q.bulle <= 0: q.erase("bulle"); var l = q.n.get_node_or_null("bulle"); if l: l.visible = false
 		if q.has("appel") and q.fuit <= 0 and q.terre <= 0: _appeler(q, dt)
-	# rentrer dans quelqu'un en courant
-	if libre() and jv.j.mv > 4.4:
-		for q in vie.gens: if q.terre <= 0 and not q.has("ronde") and not q.has("bouscule") and vie.dist(q.n.position) < 0.7: q.bouscule = true; q.choc = 0.8; q.recul = jv.j.avant() * 1.8; if courage(q) > 0.80: enrager(q) 
-	for q in vie.gens: if q.has("bouscule") and not q.has("dit"): q.dit = true; if q.get("rage", 0.0) <= 0: dire(q, "choc"); q.stop = 1.2
 ## il s'est mis à l'abri et téléphone : si on ne l'en empêche pas, la police vient
 func _appeler(q: Dictionary, dt: float) -> void:
 	var e := vie.dist(q.n.position); if vie.etoiles: q.erase("appel"); return
@@ -174,10 +170,14 @@ func vivre(q: Dictionary, dt: float) -> bool:
 		if q.rage <= 0 or e > (30.0 if q.has("clan") else 17.0) or jv.piece or vie.auto and e > 6.0: q.rage = 0.0; q.fuit = 0.0; dire(q, "rale"); return true
 		var r := Coups.penser(q, d, dt, seul(q)); p = _glisse(p, r.v); mv = r.mv; an = r.an
 		if r.touche and vie.auto == null: Coups.toi(jv, q, randf_range(7.5, 11.5))
-	elif q.has("pose") and q.stop <= 0 and q.choc <= 0: an = q.pose; q.yaw = q.pose_yaw
+	elif q.has("pose") and q.stop <= 0 and q.choc <= 0: 
+		an = q.pose; q.yaw = q.pose_yaw
+		if q.has("gr"): var K := vie._converse(q, dt); an = K[0]; q.vers = K[1]
 	else:
 		q.yaw = lerp_angle(q.yaw, atan2(d.x, d.z), 1 - exp(-dt * 6)) if e < 5.0 or q.get("vu_coup", false) and e < 16.0 else q.yaw; an = "phone" if q.has("tel_") else ("filme" if q.get("filme", false) and q.stop > 0 else "")
-	n.vivre(Coups.pose(q, {"x": p.x, "y": lerpf(n.position.y, Aerogare.y(q, p), 0.3), "z": p.z, "yaw": q.yaw, "an": an, "mv": mv}), dt, e > 45.0); return true
+	var X := Coups.pose(q, {"x": p.x, "y": lerpf(n.position.y, Aerogare.y(q, p), 0.3), "z": p.z, "yaw": q.yaw, "an": an, "mv": mv}); if q.get("vers") != null and rage <= 0 and q.stop <= 0: X.vers = q.vers
+	elif rage > 0 or q.stop > 0: X.vers = vie.moi + Vector3.UP * 1.6
+	n.vivre(X, dt, e > 45.0); return true
 func _glisse(p: Vector3, v: Vector3) -> Vector3:   # avancer sans traverser les murs
 	var c := p + Vector3.UP * 0.7; var l := v.length(); if l < 1e-4: return p
 	return p + v if get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(c, c + v / l * (l + 0.35), 1)).is_empty() else p

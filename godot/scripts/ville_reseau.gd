@@ -3,7 +3,7 @@ class_name VilleReseau extends Node3D
 ## ils passent chez lui (« donne ») : on n'agit donc jamais que sur des gens qui sont à soi, et toutes les règles de la rue marchent à plusieurs.
 ## Chacun a sa propre police ; en voiture ensemble, c'est celle du conducteur. Les messages passent par GangReseau (toujours là).
 const MODS := Vie.GENS + ["Meshy_Male_Borgne", "Meshy_Male_Sacha", "Meshy_Female_Sorel", "Meshy_Male_Falco", "Police_Male_02", "Police_Female_01", "Police_Male_07", "Security_Male_01", "Security_Female_01", "Construction_Male_02", "Construction_Male_04", "Construction_Female_01", "Construction_Male_07"]
-const AN := ["", "lie", "panic", "phone", "idle", "talk", "ecoute", "boxe", "aim", "crouch", "assis", "assis_bas", "developpe", "tapis", "dribble", "tir", "skate", "filme", "saisie", "curls", "epaules"]
+const AN := ["", "lie", "panic", "phone", "idle", "talk", "ecoute", "boxe", "aim", "crouch", "assis", "assis_bas", "developpe", "tapis", "dribble", "tir", "skate", "filme", "saisie", "curls", "epaules", "parle", "fume"]
 const VU := 165.0              # jusqu'où on montre ses voitures à un ami
 const VUG := 80.0              # et ses passants
 const OUBLI := 1.4             # secondes sans nouvelles avant d'effacer quelqu'un

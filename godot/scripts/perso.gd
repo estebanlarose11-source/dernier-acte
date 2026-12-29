@@ -190,6 +190,15 @@ var _fondu := 0.0
 var _fd := 0.24
 const SECS := ["lie", "boxe", "embarque", "aim", "aimwalk"]        # celles-là ont déjà leur propre mouvement
 const LENTES := ["assis", "assis_bas", "developpe", "pompes", "kneel", "traction", "assis_sol"]
+## on lui rentre dedans : le buste part, les bras s'écartent, il se rattrape
+var _cg := 0.0
+var _cd := Vector3.ZERO
+func bousculer(d: Vector3, x: float) -> void: if x > _cg: _cg = x; _cd = d
+func _chanceler(dt: float) -> void:
+	if _cg <= 0.01 or etat in ["lie", "boxe"]: _cg = 0.0; return
+	var l := (global_transform.basis.orthonormalized().inverse() * _cd).normalized(); var x := _cg; _cg = maxf(0.0, _cg - dt * (0.6 + _cg * 1.6))
+	plier("Bip01 Spine", Vector3(l.z, 0, -l.x), 0.55 * x); plier("Bip01 Neck", Vector3(l.z, 0, -l.x), -0.25 * x); plier("Bip01 Spine", Vector3.UP, 0.35 * x * signf(l.x + 0.01))
+	if x > 0.35: var w := smoothstep(0.35, 0.8, x); plier("Bip01 L UpperArm", Vector3.BACK, 0.7 * w); plier("Bip01 R UpperArm", Vector3.BACK, -0.7 * w)
 ## où il regarde (e.vers : un point du monde) : la tête d'abord, un peu la nuque, jamais plus loin que l'épaule
 var _rx := 0.0
 var _ry := 0.0
@@ -219,7 +228,7 @@ func vivre(e: Dictionary, dt: float, loin: bool) -> void:
 		_av.p = sq.get_bone_pose_position(os.Pelvis); _av.b = (sq.get_parent() as Node3D).position if sq.get_parent() != get_child(0) else Vector3.ZERO
 		_fd = 0.42 if nu in LENTES or etat in LENTES else 0.24; _fondu = _fd
 	_vivre(e, dt, loin)
-	if not loin: _regarder(e, dt)
+	if not loin: _regarder(e, dt); _chanceler(dt)
 	if _fondu > 0.0:
 		_fondu -= dt; var k := smoothstep(0.0, 1.0, 1.0 - _fondu / _fd)
 		if k < 1.0 and not loin and _av.size() == sq.get_bone_count() + 3:
@@ -293,6 +302,7 @@ func _vivre(e: Dictionary, dt: float, loin: bool) -> void:
 		plier("Bip01 Neck", Vector3.RIGHT, w * (0.05 * sin(s * 3.1) + 0.03)); plier("Bip01 Neck", Vector3.UP, w * 0.07 * sin(s * 0.9)); plier("Bip01 Spine", Vector3.RIGHT, 0.04 * w)
 		bras("R", Vector3(-0.25, 0.90, 0.10).lerp(Vector3(-0.21 - 0.09 * oo, 1.12 + 0.07 * sin(s * 2.6) + 0.05 * oo, 0.33 + 0.05 * sin(s * 1.7)), w), Vector3(-1, -0.8, -0.3))
 		if sin(s * 0.6) > 0.1: bras("L", Vector3(0.25, 0.90, 0.10).lerp(Vector3(0.23 + 0.05 * oo, 1.08 + 0.06 * sin(s * 2.1 + 1.2), 0.31), w * smoothstep(0.1, 0.45, sin(s * 0.6))), Vector3(1, -0.8, -0.3))
+	elif a == "phone" and mv > 0.2: bras("R", Vector3(-0.10, 1.60, 0.10), Vector3(-1, -0.7, 0.1)); plier("Bip01 Neck", Vector3.BACK, -0.10)   # au téléphone en marchant
 	elif a == "tir": bras("R", Vector3(-0.10, 1.95, 0.26), Vector3(-1, 0.2, 0)); bras("L", Vector3(0.12, 1.88, 0.24), Vector3(1, 0.2, 0))
 	elif a == "skate":   # de profil sur la planche, genoux pliés, bras écartés
 		var bp: Node3D = sq.get_parent(); bp.position.y *= 0.86; var x := sin(Time.get_ticks_msec() * 0.003 + variante) * 0.06

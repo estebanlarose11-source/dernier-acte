@@ -180,10 +180,10 @@ func _pose(q: Dictionary) -> void:
 	var p: Vector3 = q.n.position; var x := g.randf(); var c := g.randf() * TAU; q.pose_yaw = c; q.yaw = c
 	if x < 0.35: q.pose = "phone"; return
 	if x < 0.5: q.pose = "idle"; return
-	q.pose = "talk"
+	q.pose = "talk"; var C := {"m": [q], "dit": 0, "t": 3.0}; q.gr = C
 	for i in (1 if g.randf() < 0.65 else 2):
 		var a := c + (0.0 if i == 0 else 0.9); var z := p + Vector3(sin(a), 0, cos(a)) * 1.05; if not _voit(p + Vector3.UP, z + Vector3.UP): continue
-		var n := _quelqu_un(); n.visible = true; n.position = Vector3(z.x, Ville.sol(z.x, z.z), z.z); var r := q.duplicate(); r.n = n; r.id = neuf(); r.mod = n.get_meta("mod"); r.pose = "ecoute" if i == 0 else "idle"; r.pose_yaw = a + PI; r.yaw = a + PI; gens.append(r)
+		var n := _quelqu_un(); n.visible = true; n.position = Vector3(z.x, Ville.sol(z.x, z.z), z.z); var r := q.duplicate(); r.n = n; r.id = neuf(); r.mod = n.get_meta("mod"); r.pose = "ecoute" if i == 0 else "idle"; r.pose_yaw = a + PI; r.yaw = a + PI; C.m.append(r); gens.append(r)
 static func _coinp(b: Vector2i, k: int) -> Vector3: return Ville._c(b.x, b.y) + Vector3([1, 1, -1, -1][k % 4] * 34.4, 0.13, [1, -1, -1, 1][k % 4] * 23.3)      # à plat
 static func _vers_coin(p: Vector3, z: Vector3) -> Vector3:      # le long du trottoir, qui tourne : on vise quelques mètres devant
 	var a := Pli.plat(p); a.y = z.y; return Pli.monde(z if a.distance_to(z) < 9.0 else a + (z - a).normalized() * 8.0) if a.distance_to(z) < 95.0 else Pli.monde(z)
@@ -195,13 +195,45 @@ func _passant() -> void:
 	if g.randf() < 0.8 and not _voit(p + Vector3.UP * 1.6, moi + Vector3.UP * 1.6): return   # quatre sur cinq dans une rue que le joueur a sous les yeux
 	var n := _quelqu_un()
 	n.visible = true; n.position = p; gens.append({"n": n, "b": b, "k": (k + s + 4) % 4, "s": s, "v": g.randf_range(1.05, 1.5), "terre": 0.0, "fuit": 0.0, "yaw": 0.0, "dec": g.randf_range(-0.6, 0.6), "id": neuf(), "mod": n.get_meta("mod")})
-	if g.randf() < 0.2: _pose(gens[-1])
+	var x := g.randf()
+	if x < 0.2: _pose(gens[-1])
+	elif x < 0.52: _a_plusieurs(gens[-1], 1 if x < 0.44 else 2)
+	elif x < 0.62: gens[-1].air = "phone"
+	elif x < 0.67: gens[-1].air = "fume"
+## des amis, un couple, des collègues : ils marchent côte à côte et se parlent
+func _a_plusieurs(q: Dictionary, nb: int) -> void:
+	var C := {"m": [q], "dit": 0, "t": 2.0}; q.gr = C; q.v = g.randf_range(1.0, 1.25)
+	for i in nb:
+		var n := _quelqu_un(); n.visible = true; n.position = q.n.position + Vector3(0.7 * (i + 1), 0, 0.2); var r := q.duplicate(); r.n = n; r.id = neuf(); r.mod = n.get_meta("mod"); r.avec = q; r.cote = 0.72 * (1 if i == 0 else -1); C.m.append(r); gens.append(r)
+## qui parle dans le groupe, et qui regarde qui
+func _converse(q: Dictionary, dt: float) -> Array:      # [pose, regard]
+	var C: Dictionary = q.gr; C.m = C.m.filter(func(z): return is_instance_valid(z.n) and z.get("gr") == C and gens.has(z)) if g.randf() < 0.02 else C.m; var n: int = C.m.size(); if n < 2: q.erase("gr"); return ["", null]
+	C.t -= dt / n; if C.t <= 0: C.t = g.randf_range(2.4, 6.5); C.dit = (int(C.dit) + 1 + g.randi() % (n - 1)) % n
+	var o: Dictionary = C.m[int(C.dit) % n]; var moi_ := is_same(o, q); if moi_: o = C.m[(int(C.dit) + 1) % n]
+	if not is_instance_valid(o.n): return ["", null]
+	return ["parle" if moi_ else "", o.n.position + Vector3.UP * 1.58]
+## une course à faire : s'arrêter devant une vitrine, ou entrer dans un magasin
+func _course(q: Dictionary, dt: float) -> bool:
+	if q.has("vit"):
+		var z: Dictionary = q.vit; var p: Vector3 = q.n.position; var d: Vector3 = z.p - p; d.y = 0; z.t -= dt; if z.t < 0: q.erase("vit"); return false
+		if d.length() > 0.5 and not z.la:
+			var u := d.normalized(); q.yaw = lerp_angle(q.yaw, atan2(u.x, u.z), 1 - exp(-dt * 6)); p += Vector3(sin(q.yaw), 0, cos(q.yaw)) * 1.2 * dt; q.n.vivre({"x": p.x, "y": lerpf(p.y, Ville.sol(p.x, p.z), 0.3), "z": p.z, "yaw": q.yaw, "an": "", "mv": 1.2}, dt, dist(p) > 45); return true
+		if not z.la: z.la = true; z.t = g.randf_range(4.0, 11.0)
+		if z.entre: _ranger(q); return true
+		q.yaw = lerp_angle(q.yaw, atan2(-z.d.x, -z.d.z), 1 - exp(-dt * 5)); q.n.vivre({"x": p.x, "y": p.y, "z": p.z, "yaw": q.yaw, "an": "", "mv": 0.0, "vers": z.p - z.d * 2.0 + Vector3.UP * (1.2 + 0.4 * sin(z.t * 0.7))}, dt, dist(p) > 45); return true
+	q.env = q.get("env", g.randf_range(6, 40)) - dt; if q.env > 0 or q.has("gr"): return false
+	q.env = g.randf_range(20, 60); if v.heure < 7.5 or v.heure > 22.0: return false
+	for k in v.lieux:
+		var o: Dictionary = v.lieux[k]; if not o.has("porte") or not o.has("dir") or Vector2(o.porte.x - q.n.position.x, o.porte.z - q.n.position.z).length() > 14.0 or Ville.case(o.porte) != q.b: continue
+		var en: bool = g.randf() < 0.5 and dist(q.n.position) > 6.0; var c := Vector3(-o.dir.z, 0, o.dir.x) * (0.0 if en else g.randf_range(1.2, 2.2) * (1 if g.randf() < 0.5 else -1)); q.vit = {"p": o.porte + o.dir * (0.3 if en else 1.1) + c, "d": o.dir, "t": 30.0, "entre": en, "la": false}; return true
+	return false
 ## deux agents à pied, dans un quartier chaud
 func _ronde() -> void:
 	var a := gens.size(); _passant(); if gens.size() == a: return
 	var q: Dictionary = gens[-1]; var p: Vector3 = q.n.position; _ranger(q)
 	for i in 2:
 		var n := Mines.perso(g.randi() % Mines.NB, true); add_child(n); Mines.habiller(n); n.position = p + Vector3(0.45 - i * 0.9, 0, 0.45 - i * 0.9); var r := q.duplicate(); r.n = n; r.v = 1.25; r.dec = 0.45 - i * 0.9; r.ronde = true; r.erase("pose"); r.mains = 0.0; r.id = neuf(); gens.append(r)
+var contact: Contact
 var gare: Aerogare                     # les voyageurs de l’aéroport
 var gangs: Gangs                       # les bandes rivales
 var sorties: Sorties                   # ceux du port et du terrain de basket
@@ -281,16 +313,29 @@ func _marcher(q: Dictionary, dt: float) -> void:
 		n.vivre({"x": p.x, "y": Aerogare.y(q, p), "z": p.z, "yaw": q.yaw, "an": "lie", "mv": 0.0}, dt, false); if q.terre <= 0: q.fuit = 12.0
 		return
 	if q.has("aero"): gare.vivre(q, dt); return
+	if q.has("avec"):
+		var a: Dictionary = q.avec; if not is_instance_valid(a.n) or not gens.has(a) or a.terre > 0 or a.fuit > 0 or a.get("rage", 0.0) > 0 or a.has("pose"): q.erase("avec"); q.erase("gr"); q.fuit = maxf(q.fuit, a.fuit if a.fuit > 0 else 0.0); return
+		if q.fuit > 0: q.erase("avec"); q.erase("gr"); return
+		q.b = a.b; q.k = a.k; q.s = a.s; var fa := Vector3(sin(a.yaw), 0, cos(a.yaw)); var but_: Vector3 = a.n.position + Vector3(-fa.z, 0, fa.x) * q.cote + fa * 0.10; var da := but_ - p; da.y = 0; var la := da.length(); var va := clampf(la * 2.2, 0.0, 2.4) if la > 0.08 else 0.0; if a.get("stop", 0.0) > 0 and la < 0.4: va = 0.0
+		if la > 0.02: p += da / la * minf(va * dt, la)
+		q.yaw = lerp_angle(q.yaw, a.yaw if la < 0.9 else atan2(da.x, da.z), 1 - exp(-dt * 5)); var K := _converse(q, dt); var vv: float = a.v if va > 0.3 else 0.0
+		n.vivre({"x": p.x, "y": lerpf(n.position.y, Ville.sol(p.x, p.z), 0.3), "z": p.z, "yaw": q.yaw, "an": K[0], "mv": vv, "vers": K[1]}, dt, e > 45); return
+	if q.fuit <= 0 and _course(q, dt): return
+	if q.fuit > 0: q.erase("vit")
 	var but := _vers_coin(n.position, _coinp(q.b, q.k) + Vector3(q.dec, 0, q.dec)); var vm: float = q.v
 	if q.fuit > 0: q.fuit -= dt; vm = 4.4
 	var d := Vector3(but.x - p.x, 0, but.z - p.z); if d.length() < 0.7: q.k = (q.k + q.s + 4) % 4; return
 	d = d.normalized(); q.yaw = lerp_angle(q.yaw, atan2(d.x, d.z), 1 - exp(-dt * 6)); p += Vector3(sin(q.yaw), 0, cos(q.yaw)) * vm * dt
+	if e < 2.2 and gare: p += contact.ecart(p, d) * dt * vm if contact else Vector3.ZERO
 	if auto and e < 9 and auto.vit.length() > 3.0:
 		var r := p - auto.position; var f := auto.avant(); var z := r.dot(f); var l := r.x * f.z - r.z * f.x
 		if z * signf(auto.vit.dot(Vector2(f.x, f.z))) > 0 and absf(l) < 2.4: p += Vector3(f.z, 0, -f.x) * signf(l) * dt * 4.0
 	var loin := e > 45; var saute := 3 if loin else (2 if e > 24 else 1)   # au loin, les gestes sont calculés moins souvent
 	if saute > 1 and (Engine.get_process_frames() + q.id) % saute: n.position = Vector3(p.x, n.position.y, p.z); return
-	n.vivre({"x": p.x, "y": lerpf(n.position.y, Ville.sol(p.x, p.z), 0.3), "z": p.z, "yaw": q.yaw, "an": "", "mv": vm}, dt * saute, loin)
+	var X := {"x": p.x, "y": lerpf(n.position.y, Ville.sol(p.x, p.z), 0.3), "z": p.z, "yaw": q.yaw, "an": q.get("air", "") if q.fuit <= 0 else "", "mv": vm}
+	if q.has("gr") and q.fuit <= 0 and e < 45: var K := _converse(q, dt); X.an = K[0]; X.vers = K[1]
+	elif e < 4.5 and auto == null and q.fuit <= 0 and q.id % 3: X.vers = moi + Vector3.UP * 1.6      # un coup d'œil en te croisant
+	n.vivre(X, dt * saute, loin)
 ## une ronde qui te cherche devient une vraie poursuite à pied
 func _renfort(q: Dictionary) -> void:
 	gens.erase(q); q.n.armer(decor, "xd"); agents.append({"n": q.n, "yaw": q.yaw, "f": {"agents": 1, "hs": 0}, "bloc": 0.0, "der": q.n.position, "sens": 1.0})
