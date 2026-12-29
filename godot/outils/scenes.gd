@@ -49,7 +49,7 @@ func _ready() -> void:
 			if "coop" in v: o.nj = 3; Reseau.role = "hote"; Reseau.amis = {2: {"i": 1, "n": "Milo", "f": false, "pret": false, "q": []}, 3: {"i": 2, "n": "Zoé", "f": true, "pret": false, "q": []}}
 			if lieu != "epicerie": o.sor = "chauffeur" if riche else "voiture"
 			if not ("coop" in v and ici == lieu and Reseau.role != ""): j = await main._monter(lieu, "casse", o, true)   # mêmes lieux : on déplace seulement la caméra
-			ici = lieu; await _casse(j, v); n = 6 if "coop" in v else 10
+			ici = lieu; await _casse(j, v); n = 6 if "coop" in v else 10; if v.ends_with("_pause"): j.menus.pause()
 		if v.ends_with("_mains"):   # chaque arme en main, à la hanche puis en visée : --armes=p38,deagle…
 			j.s.masquer(false); j.S.pl.arme = true; j.S.ot.clear(); var pz: Dictionary = Carte.d.zones[0]; _va(j, pz.x1 - 0.9, pz.z1 - 0.9, -PI * 0.75, -0.05); for z in OS.get_cmdline_user_args(): if z.begins_with("--armes="):
 				for w in z.substr(8).split(","):

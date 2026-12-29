@@ -116,6 +116,7 @@ func _charger() -> void:
 	s.free(); s = load("res://assets/decor/rue.glb").instantiate(); var pl := _mrue(false); var de := _mrue(true)
 	for n in s.get_children(): if n is MeshInstance3D:
 		var m: Mesh = (n as MeshInstance3D).mesh.duplicate(); for k in m.get_surface_count(): m.surface_set_material(k, de if "rue_d" in str(m.surface_get_material(k).resource_name) or m.surface_get_material(k) is ShaderMaterial and "rue_d" in m.surface_get_material(k).shader.resource_path else pl)
+		if str(n.name).begins_with("arbre"): for k in m.get_surface_count(): var w := m.surface_get_material(k) as ShaderMaterial; if w and w.get_shader_parameter("decoupe"): w = w.duplicate(); w.set_shader_parameter("coeur", Vector3(-1.72, 5.2, -1.04) if str(n.name) == "arbre0" else Vector3(0.86, 5.0, 0.53)); m.surface_set_material(k, w)
 		RUE[str(n.name)] = m
 	s.free()
 static func matieres(J: Dictionary) -> Dictionary:
