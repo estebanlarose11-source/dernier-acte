@@ -138,7 +138,7 @@ func commencer(k: String) -> void:   # k : "ambulance" ou "pompier"
 	jv.fermer(); jv.noir(func():
 		var o: Dictionary = jv.bat; jv._dehors(o); _vehicule(k); jv.hud.carte("De garde", "Ambulancier" if k == "ambulance" else "Sapeur-pompier volontaire", "Monte dans %s, devant" % NOMS[k]))
 func _vehicule(k: String) -> void:   # le véhicule qu'on te confie : à sa place devant le bâtiment
-	var s := "hopital" if k == "ambulance" else "caserne"; var C := Services.centre(s); var z: Array = Services.S[s].v[0]; var p := C + Vector3(z[1], 0.15, z[2])
+	var s := "hopital" if k == "ambulance" else "caserne"; var z: Array = Services.S[s].v[0]; var p := Services.dans(s, Vector3(z[1], 0.15, z[2])); var C := Services.centre(s)
 	for i in jv.vie.garees.keys(): var x = jv.vie.garees[i]; if is_instance_valid(x) and x.position.distance_to(p) < 4.0: x.queue_free(); jv.vie.garees.erase(i); jv.vie.parties[i] = true; jv.coop.dit("place", [i])
 	var a := Auto.new(k); jv.add_child(a); a.poser(p, z[3]); a.essence = 1.0; a.pretee = true; jv.laissees.append(a); garde.a = a
 func _appel() -> void:   # le prochain appel, à quelques rues
@@ -149,7 +149,7 @@ func _appel() -> void:   # le prochain appel, à quelques rues
 	else:
 		var b: Array = []; for i in 60: var q: Array = jv.ville.places[g.randi() % jv.ville.places.size()]; var e := Vector2(q[0] - p.x, q[1] - p.z).length(); if q.size() < 5 and e > 180.0 and e < 620.0: b = q; break
 		if b.is_empty(): return
-		var c := Ville.centre(b[3].x, b[3].y); G.p = Vector3(b[0], 0.13, b[1]) + (Vector3(0, 0, signf(c.z - b[1]) * 2.6) if absf(b[1] - c.z) > 24.0 else Vector3(signf(c.x - b[0]) * 2.6, 0, 0)); _blesse(G.p); jv.dire("Radio : %s, %s" % [["un malaise", "une chute", "un homme blessé", "une personne inconsciente"][g.randi() % 4], PlanRues.rue(G.p)], "or")
+		var bp := Pli.plat(Vector3(b[0], 0, b[1])); bp.y = 0; var cp := Ville._c(b[3].x, b[3].y); G.p = Vector3(b[0], 0, b[1]) + Pli.dir(bp, Vector3(0, 0, signf(cp.z - bp.z)) if absf(bp.z - cp.z) > 24.0 else Vector3(signf(cp.x - bp.x), 0, 0)) * 2.6; G.p.y = Ville.sol(G.p.x, G.p.z); _blesse(G.p); jv.dire("Radio : %s, %s" % [["un malaise", "une chute", "un homme blessé", "une personne inconsciente"][g.randi() % 4], PlanRues.rue(G.p)], "or")
 	G.etape = 1; G.t = 34.0 + p.distance_to(G.p) * 0.15; G.tm = G.t; G.der = p; jv.sons.jouer("radio"); jv.gps = G.p
 func _blesse(p: Vector3) -> void:
 	if garde.n and is_instance_valid(garde.n): garde.n.queue_free()

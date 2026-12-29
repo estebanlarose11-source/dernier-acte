@@ -81,7 +81,7 @@ func _rivaux() -> void:
 	for i in PILOTES.size():
 		var a := Auto.new(c[i % c.size()], Color(["b02020", "e0b020", "2060b0"][i])); jv.vie.add_child(a); a.poser(jv.auto.position - f * (6.5 * (i + 1)) + r * (1.6 if i % 2 else -1.6), jv.auto.cap); a.volee = true
 		D.qui[-1 - i] = {"n": PILOTES[i], "v": 0.0, "fin": false}; rivaux.append({"a": a, "rec": 0.0, "bloc": 0.0, "agents": 9, "ip": 0, "f": 0.80 + 0.07 * i, "i": -1 - i})
-func _au_but(p: Vector3, i: int) -> bool: var c := Vie.carref(P[i]); return Vector2(p.x - c.x, p.z - c.z).length() < 9.0
+func _au_but(p: Vector3, i: int) -> bool: var c := Vie.carref(P[i]); return Vector2(p.x - c.x, p.z - c.z).length() < (15.0 if Pli.ronds.has(P[i]) else 10.0)
 func _piloter(dt: float) -> void:
 	for q in rivaux:
 		if q.ip >= P.size(): q.a.gaz = 0.0; q.a.frein = 1.0; q.a.conduire(dt); continue
@@ -89,9 +89,9 @@ func _piloter(dt: float) -> void:
 		var b := Vie.carref(P[q.ip]); var d: Vector3 = b - q.a.position; d.y = 0; var s: Vector3 = (Vie.carref(P[q.ip + 1]) - b).normalized() if q.ip + 1 < P.size() else d.normalized(); var vire: bool = s.dot(d.normalized()) < 0.5
 		var v := lerpf(9.0, 27.0, clampf((d.length() - 8.0) / 40.0, 0.0, 1.0)) if vire else 27.0; var av: int = q.ip - ip; v *= q.f * (0.86 if av > 1 else 1.12 if av < -1 else 1.0)      # ni trop loin devant, ni largués
 		if q.a.renversee: q.a.chassis().remettre()
-		jv.vie._conduire_flic(q, dt, b, v); q.co = q.get("co", 0.0) + dt; var o: Vector3 = q.get("la", Vector3(9999, 0, 0))
+		jv.vie._conduire_flic(q, dt, jv.vie._chemin(q.a, b), v); q.co = q.get("co", 0.0) + dt; var o: Vector3 = q.get("la", Vector3(9999, 0, 0))
 		if q.a.position.distance_to(o) > 7.0: q.la = q.a.position; q.co = 0.0
-		elif q.co > 4.0: q.co = 0.0; q.a.poser(Vie.carref(P[maxi(0, q.ip - 1)]) + Vector3(randf_range(-2, 2), 0.02, randf_range(-2, 2)), atan2(d.x, d.z))      # coincé : il repart de la porte d'avant
+		elif q.co > 4.0: q.co = 0.0; q.a.poser(Vie.carref(P[maxi(0, q.ip - 1)]) + Vector3(randf_range(-2, 2) + (11.0 if Pli.ronds.has(P[maxi(0, q.ip - 1)]) else 0.0), 0.02, randf_range(-2, 2)), atan2(d.x, d.z))      # coincé : il repart de la porte d'avant
 # ───── pendant
 func pas(dt: float) -> void:
 	if inv: inv.t -= dt; if inv.t <= 0.0: inv = {}

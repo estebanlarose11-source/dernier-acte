@@ -10,6 +10,7 @@ static func de(c: int, r: int) -> String:
 	for k in S: if S[k].c == Vector2i(c, r): return k
 	return ""
 static func centre(k: String) -> Vector3: return Ville.centre(S[k].c.x, S[k].c.y)
+static func dans(k: String, d: Vector3) -> Vector3: return Ville.dans(S[k].c.x, S[k].c.y, d)
 static func nuit(x: float) -> void:
 	if Palace.baie: Palace.baie.set_shader_parameter("nuit", 0.10 + 1.5 * smoothstep(0.25, 0.8, x))
 	if fen: fen.emission_energy_multiplier = 0.02 + 1.5 * smoothstep(0.25, 0.8, x)
@@ -22,8 +23,8 @@ static func batir(v: Ville, C: Vector3, k: String) -> void:
 	for z in q.v: v.places.append([C.x + z[1], C.z + z[2], z[3], q.c, z[0]])
 	{"police": _police, "hopital": _hopital, "caserne": _caserne}[k].call(v, L, C)
 	Places.pose(v, L.mesh(), C + Vector3(0, 0.13, 0), 0.0, 800.0)
-	var o := {"id": 900101 + i, "m": "", "p": C + Vector3(q.porte.x, 0.13, q.porte.z), "r": 0.0, "t": Vector3(20, 11, 18), "genre": "service", "nom": q.nom, "porte": C + q.porte, "dir": Vector3(0, 0, 1), "lieu": k}; v.lieux[k] = o; v.services.append(o)
-	if k == "hopital": var u := o.duplicate(); u.id = 900110; u.porte = C + Vector3(22.0, 0.13, 3.0); u.urgences = true; v.services.append(u)
+	var o := {"id": 900101 + i, "m": "", "p": C + Vector3(q.porte.x, 0.13, q.porte.z), "r": 0.0, "t": Vector3(20, 11, 18), "genre": "service", "nom": q.nom, "porte": C + q.porte, "dir": Vector3(0, 0, 1), "lieu": k}; var u := o.duplicate(); v.ancrer(o); v.lieux[k] = o; v.services.append(o)
+	if k == "hopital": u.id = 900110; u.porte = C + Vector3(22.0, 0.13, 3.0); u.urgences = true; v.ancrer(u); v.services.append(u)
 static func _sort(k: String, x: float) -> bool: return {"police": x > 6.0 and x < 29.0, "hopital": x > 9.0, "caserne": x < 12.0 and x > -23.0}[k]
 
 # ───── les morceaux communs

@@ -401,7 +401,7 @@ func _voiture_de_police(a: Auto) -> void:
 func _chasser(a: Auto) -> void:
 	# le conducteur se retrouve sur le trottoir
 	vie._passant(); if vie.gens.is_empty(): return
-	var q: Dictionary = vie.gens[-1]; q.n.position = a.position + Basis(Vector3.UP, a.cap) * Vector3(1.6, 0, 0); q.b = Vector2i(Ville.col(a.position.x), Ville.rang(a.position.z)); q.erase("pose"); q.n.visible = true
+	var q: Dictionary = vie.gens[-1]; q.n.position = a.position + Basis(Vector3.UP, a.cap) * Vector3(1.6, 0, 0); q.b = Ville.case(a.position); q.erase("pose"); q.n.visible = true
 	if Bagarre.courage(q) > 0.5: bagarre.enrager(q)
 	else: bagarre.fuir(q); q.appel = 6.0
 func _descendre() -> void:
@@ -487,7 +487,7 @@ func _gestes() -> Array:
 	var L := []; var p = j.position
 	if auto:
 		if auto.vit.length() < 3.0:
-			for k in ["garage", "c_auto"]: if ville.lieux.has(k) and ville.lieux[k].porte.distance_to(auto.position) < 16.0 and auto != mienne and auto != gangs.van and (k == "garage" or V.commerces.c_auto.a_moi): L.append(_a("vendre", "Vendre la voiture à Mirko : %s" % Campagne.eur(prix_volee(auto)), 0.0, 0.9, vendre_auto))
+			for k in ["garage", "c_auto"]: if ville.lieux.has(k) and ville.lieux[k].porte.distance_to(auto.position) < 20.0 and auto != mienne and auto != gangs.van and (k == "garage" or V.commerces.c_auto.a_moi): L.append(_a("vendre", "Vendre la voiture à Mirko : %s" % Campagne.eur(prix_volee(auto)), 0.0, 0.9, vendre_auto))
 			for k in ["station", "c_lavage"]: if ville.lieux.has(k) and ville.lieux[k].porte.distance_to(auto.position) < 18.0 and auto.essence < 0.95: L.append(_a("plein", "Faire le plein : %s" % Campagne.eur(prix_plein()), 0.4, 1.4, faire_le_plein))
 			sorties.au_volant(auto, L); montee.au_volant(auto, L); antre.au_volant(auto, L); secours.actions_dehors(auto.position, auto, L); gangs.au_volant(auto, L); rues.actions(auto.position, L, 6.5); traque.actions(auto.position, L, 13.0); gangs.au_coup(auto.position, auto, L)
 			if auto == mienne and ville.lieux.garage.porte.distance_to(auto.position) < 16.0: L.append(_a("rentrer", "Rentrer la voiture au garage", 0.0, 0.6, rentrer_auto))
@@ -756,7 +756,7 @@ func libre(p: Vector3) -> Array:
 		if Reseau.moi_i > 0: e = absf(e - 7.0 * Reseau.moi_i)   # à plusieurs, chacun se gare un peu plus loin
 		if e < b and not prises.any(func(a): return Vector2(a.position.x - q[0], a.position.z - q[1]).length() < 3.5): b = e; n = i
 	if vie.garees.has(n): if is_instance_valid(vie.garees[n]) and vie.garees[n] != auto: vie.garees[n].queue_free(); vie.garees.erase(n)
-	vie.parties[n] = true; coop.dit("place", [n]); var r: Array = ville.places[n]; return [Vector3(r[0], 0.02, r[1]), r[2]]
+	vie.parties[n] = true; coop.dit("place", [n]); var r: Array = ville.places[n]; return [Vector3(r[0], Ville.sol(r[0], r[1]) + 0.02, r[1]), r[2]]
 ## un taxi : on paie, le temps passe, on arrive
 func prix_taxi(p: Vector3) -> float: return roundf(6.0 + ici().distance_to(p) * 0.022)
 func taxi(p: Vector3, nom: String) -> void:
@@ -874,7 +874,7 @@ func reveiller(mot := "Quelqu’un s’est réveillé ! Il appelle la police") -
 	if piece is Clubhouse: membres.alarme()
 
 # ───── coins de vente
-func point(k: String) -> Vector3: var c: Array = Empire.POINTS[k].c; return Ville.centre(c[0], c[1]) + Vector3(-9.0, 0.13, 23.4)
+func point(k: String) -> Vector3: var c: Array = Empire.POINTS[k].c; return Ville.dans(c[0], c[1], Vector3(-9.0, 0.13, 23.4))
 func proche() -> String:
 	for k in Empire.POINTS: if point(k).distance_to(ici()) < 26.0: return k
 	return ""

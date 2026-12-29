@@ -19,7 +19,7 @@ float hz(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
 vec2 plaque(vec2 o) { float l = length(o); float d = 1.0 - smoothstep(0.33, 0.345, l); vec2 k = abs(fract(o / 0.075) - 0.5); float m = smoothstep(0.20, 0.30, max(k.x, k.y)); return vec2(d, max(m * step(l, 0.27), smoothstep(0.012, 0.0, abs(l - 0.29)))); }
 void vertex() { mp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; mn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz); }
 void fragment() {
-	vec2 p = mp.xz; vec2 q = abs(mod(p + vec2(588.0, 372.0), PAS) - PAS * 0.5); float g = bruit(p * 0.13) * 0.6 + bruit(p * 0.9) * 0.4; vec3 c; vec3 nm; float r = 0.9; float dn = 0.8;
+	vec3 pl = aplat(mp); vec2 p = pl.xz; vec2 q = abs(mod(p + vec2(588.0, 372.0), PAS) - PAS * 0.5); float g = bruit(p * 0.13) * 0.6 + bruit(p * 0.9) * 0.4; vec3 c; vec3 nm; float r = 0.9; float dn = 0.8;
 	if (sorte < 0.5) {
 		c = texture(goudron, p / 5.0).rgb * mix(0.62, 1.05, g); nm = texture(goudron_n, p / 5.0).rgb; r = mix(0.95, 0.62, smoothstep(0.55, 0.8, g));
 		vec2 d = vec2(42.0, 31.0) - q; bool vx = d.x < 5.5; bool vz = d.y < 5.5; float b = 0.0; float us = 0.55 + 0.45 * smoothstep(0.25, 0.6, bruit(p * 5.0));
@@ -40,8 +40,8 @@ void fragment() {
 		if (trot || mn.y < 0.5) { c = texture(dalles, p / 2.4).rgb * mix(0.72, 1.12, g); nm = texture(dalles_n, p / 2.4).rgb; r = 0.8; 
 			float gom = smoothstep(0.028, 0.020, length(fract(p / 0.9 + hz(floor(p / 0.9)) * 0.6) - 0.5) * 0.9) * step(0.62, hz(floor(p / 0.9) + 7.0)); c *= 1.0 - 0.38 * gom; c *= 1.0 - 0.22 * smoothstep(0.55, 0.85, bruit(p * 0.42 + 9.0));
 			if (bd < 0.28 || mn.y < 0.5) {   // la bordure de granit : grain, joints, arête usée et plus claire
-				float lo = e.x < e.y ? p.y : p.x; vec2 gp = (mn.y < 0.5 ? vec2(lo, mp.y) : p) * 62.0; float gn = hz(floor(gp)) * 0.5 + hz(floor(gp * 0.43)) * 0.5; float jt = smoothstep(0.0, 0.012, abs(fract(lo) - 0.5)); c = mix(vec3(0.27, 0.265, 0.26), vec3(0.50, 0.49, 0.475), gn) * mix(0.82, 1.08, g) * mix(0.38, 1.0, jt) * mix(0.9, 1.08, hz(vec2(floor(lo + 0.5), 3.0)));
-				if (mn.y >= 0.5) c = mix(c * 1.22, c, smoothstep(0.0, 0.035, bd)); if (mn.y >= 0.5) c *= mix(0.45, 1.0, smoothstep(0.0, 0.015, abs(bd - 0.272))); else c *= mix(0.55, 1.05, smoothstep(0.0, 0.11, mp.y)); nm = vec3(0.5, 0.5, 1.0); r = 0.72; } }
+				float lo = e.x < e.y ? p.y : p.x; vec2 gp = (mn.y < 0.5 ? vec2(lo, pl.y) : p) * 62.0; float gn = hz(floor(gp)) * 0.5 + hz(floor(gp * 0.43)) * 0.5; float jt = smoothstep(0.0, 0.012, abs(fract(lo) - 0.5)); c = mix(vec3(0.27, 0.265, 0.26), vec3(0.50, 0.49, 0.475), gn) * mix(0.82, 1.08, g) * mix(0.38, 1.0, jt) * mix(0.9, 1.08, hz(vec2(floor(lo + 0.5), 3.0)));
+				if (mn.y >= 0.5) c = mix(c * 1.22, c, smoothstep(0.0, 0.035, bd)); if (mn.y >= 0.5) c *= mix(0.45, 1.0, smoothstep(0.0, 0.015, abs(bd - 0.272))); else c *= mix(0.55, 1.05, smoothstep(0.0, 0.11, pl.y)); nm = vec3(0.5, 0.5, 1.0); r = 0.72; } }
 		else if (sorte < 1.5 || sorte > 4.5) { c = texture(paves, p / 2.6).rgb * mix(0.55, 0.95, g); nm = texture(paves_n, p / 2.6).rgb; dn = 1.2; }
 		else if (sorte < 2.5 || sorte > 3.5) { c = texture(herbe, p / 3.0).rgb * mix(vec3(0.42, 0.62, 0.30), vec3(0.62, 0.78, 0.40), g); nm = texture(herbe_n, p / 3.0).rgb; r = 1.0; dn = 1.3;
 			if (sorte > 3.5) { vec2 o = q; float al = min(min(abs(length(o) - 11.0), abs(o.x / 33.0 - o.y / 22.0) * 18.0 + step(length(o), 11.0) * 9.0), 9.0); al = min(al, max(o.x, 0.0) * 1.0 + step(length(o), 11.0) * 9.0); float k = 1.0 - smoothstep(1.3, 1.7, al + bruit(p * 2.0) * 0.4); c = mix(c, texture(gravier, p / 2.0).rgb * 0.8, k); } }

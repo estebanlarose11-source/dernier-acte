@@ -32,7 +32,7 @@ static func batir(v: Ville) -> void:
 				var a := Vector2(L[maxi(0, i - 1)][0], L[maxi(0, i - 1)][2]); var b := Vector2(L[mini(L.size() - 1, i + 1)][0], L[mini(L.size() - 1, i + 1)][2]); var t := (b - a).normalized().orthogonal() * w; var o := Vector2(L[i][0], L[i][2])
 				if av.size(): q.call(av[0], av[1], o + t, o - t, k)
 				av = PackedVector2Array([o - t, o + t])
-	_golf(P, C)
+	_golf(P, C); var debut := P.size()
 	# la ville : la chaussée partout, le fleuve, les ponts, les îlots
 	r.call(-Ville.HX - 16, Ville.OZ - 16, Ville.HX * 2 + 32, Ville.ZS - Ville.OZ + 32, RUE)
 	var rz := Ville.OZ + Ville.RIV * Ville.PZ; r.call(-Ville.HX - 60, rz + 9, Ville.HX * 2 + 120, Ville.PZ - 18, EAU); r.call(-Ville.HX - 60, rz + 9, Ville.HX * 2 + 120, 2.0, Color("9fb7c0")); r.call(-Ville.HX - 60, rz + Ville.PZ - 11, Ville.HX * 2 + 120, 2.0, Color("9fb7c0"))
@@ -41,11 +41,12 @@ static func batir(v: Ville) -> void:
 	for i in GRANDS[1]: r.call(-Ville.HX - 12, Ville.OZ + i * Ville.PZ - 5.5, Ville.HX * 2 + 24, 11, AXE)
 	var som := {}
 	for z in Ville.NZ: for x in Ville.NX:
-		var o := Ville.centre(x, z); var k: String = Ville.PLAN[z][x]; if k == "~": continue
+		var o := Ville._c(x, z); var k: String = Ville.PLAN[z][x]; if k == "~": continue
 		r.call(o.x - Ville.BX - 3.2, o.z - Ville.BZ - 3.2, Ville.BX * 2 + 6.4, Ville.BZ * 2 + 6.4, Color("8b97a4").darkened(0.42)); r.call(o.x - Ville.BX, o.z - Ville.BZ, Ville.BX * 2, Ville.BZ * 2, Color(ILOT.get(k, "3a4048") if not Services.de(x, z) else "464c55"))
 		if k == "P" and not Services.de(x, z): for i in 16: var h := hash(Vector3i(x, z, i)); var c := o + Vector3((h % 100) / 100.0 - 0.5, 0, (h / 100 % 100) / 100.0 - 0.5) * Vector3(58, 0, 36); _disque(P, C, Vector2(c.x, c.z), 2.6 + (h % 7) * 0.35, Color("3f8a55"))
-		var n := Ville.quartier(o.x, o.z); if not som.has(n): som[n] = []
-		som[n].append(Vector2(o.x, o.z))
+		var w_ := Pli.monde(o); var n := Ville.quartier(w_.x, w_.z); if not som.has(n): som[n] = []
+		som[n].append(Vector2(w_.x, w_.z))
+	_plier(P, C, debut)
 	for b in v.bats:
 		var B := Basis(Vector3.UP, b.r); var c := Color(BAT.get("lieu" if b.get("lieu", "") != "" else b.genre, "7f8a94")); c = c.lightened(clampf(b.t.y / 90.0, 0.0, 0.32)); var e := []
 		for u in [[-0.5, 0.0], [0.5, 0.0], [0.5, -1.0], [-0.5, -1.0]]: var w: Vector3 = b.p + B * Vector3(u[0] * b.t.x, 0, u[1] * b.t.z); e.append(Vector2(w.x, w.z))
@@ -53,13 +54,22 @@ static func batir(v: Ville) -> void:
 		var m: Vector2 = (e[0] + e[2]) / 2.0; q.call(m + (e[0] - m) * 0.72, m + (e[1] - m) * 0.72, m + (e[2] - m) * 0.72, m + (e[3] - m) * 0.72, c.lightened(0.10))
 	for u in v.services:
 		if u.has("urgences") or u.lieu == "golf": continue
-		var w: Array = {"police": [-4, -7, 46, 20], "hopital": [-4, -8, 60, 20], "caserne": [2.5, -6, 45, 19]}[u.lieu]; var co := Color({"police": "4a6fb8", "hopital": "3fa08a", "caserne": "b8483a"}[u.lieu]); var z: Vector3 = Services.centre(u.lieu); r.call(z.x + w[0] - w[2] / 2.0, z.z + w[1] - w[3] / 2.0, w[2], w[3], co); r.call(z.x + w[0] - w[2] * 0.36, z.z + w[1] - w[3] * 0.36, w[2] * 0.72, w[3] * 0.72, co.lightened(0.12))
+		var w: Array = {"police": [-4, -7, 46, 20], "hopital": [-4, -8, 60, 20], "caserne": [2.5, -6, 45, 19]}[u.lieu]; var co := Color({"police": "4a6fb8", "hopital": "3fa08a", "caserne": "b8483a"}[u.lieu]); var z: Vector3 = Ville._c(Services.S[u.lieu].c.x, Services.S[u.lieu].c.y); var d0 := P.size(); r.call(z.x + w[0] - w[2] / 2.0, z.z + w[1] - w[3] / 2.0, w[2], w[3], co); r.call(z.x + w[0] - w[2] * 0.36, z.z + w[1] - w[3] * 0.36, w[2] * 0.72, w[3] * 0.72, co.lightened(0.12)); _plier(P, C, d0)
 	for n in som:
 		var L: Array = som[n]; var s := Vector2.ZERO; for p in L: s += p
 		s /= L.size(); var m: Vector2 = L[0]; for p in L: if p.distance_to(s) < m.distance_to(s): m = p
 		quartiers.append([n, m])
 	quartiers.append(["Aéroport", Vector2(4100, 600)]); quartiers.append(["Golf de Montrevel", Vector2(-20, -880)])
 	var A := []; A.resize(Mesh.ARRAY_MAX); A[Mesh.ARRAY_VERTEX] = P; A[Mesh.ARRAY_COLOR] = C; fond = ArrayMesh.new(); fond.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A)
+## ce qui est dessiné à plat suit la forme de la ville ; les grandes pièces sont d'abord coupées
+static func _plier(P: PackedVector2Array, C: PackedColorArray, de: int) -> void:
+	var F := []; for i in range(de, P.size(), 3): F.append([P[i], P[i + 1], P[i + 2], C[i]])
+	P.resize(de); C.resize(de)
+	F.reverse()
+	while F:
+		var t: Array = F.pop_back(); var l := [t[0].distance_squared_to(t[1]), t[1].distance_squared_to(t[2]), t[2].distance_squared_to(t[0])]; var k := l.find(l.max())
+		if l[k] > 1300.0: var a: Vector2 = t[k]; var b: Vector2 = t[(k + 1) % 3]; var c: Vector2 = t[(k + 2) % 3]; var m := (a + b) / 2.0; F.append([a, m, c, t[3]]); F.append([m, b, c, t[3]]); continue
+		for i in 3: var w := Pli.monde(Vector3(t[i].x, 0, t[i].y)); P.append(Vector2(w.x, w.z)); C.append(t[3])
 static func _golf(P: PackedVector2Array, C: PackedColorArray) -> void:   # allées, greens, étangs, clubhouse
 	Golf.charger(); var G := Golf.D; var ruban := func(L: Array, w: float, k: Color) -> void:
 		for i in L.size() - 1:
@@ -82,7 +92,7 @@ static func dessiner(c: CanvasItem) -> void:   # en mètres : celui qui dessine 
 # ───── les rues et le trajet
 static func rue(p: Vector3) -> String:
 	if not Dehors.dedans(p.x, p.z): var r := Dehors.route(p.x, p.z, 60.0); return DEHORS.get(r[2], "Un chemin") if r else ("La montagne" if Dehors.terrain(p.x, p.z) > 60.0 else "")
-	var x := (p.x - Ville.OX) / Ville.PX; var z := (p.z - Ville.OZ) / Ville.PZ; var i := clampi(roundi(x), 0, Ville.NX); var j := clampi(roundi(z), 0, Ville.NZ)
+	p = Pli.plat(p); var x := (p.x - Ville.OX) / Ville.PX; var z := (p.z - Ville.OZ) / Ville.PZ; var i := clampi(roundi(x), 0, Ville.NX); var j := clampi(roundi(z), 0, Ville.NZ)
 	return VERT[i] if absf(x - i) * Ville.PX < absf(z - j) * Ville.PZ else HORI[j]
 static func _reseau() -> void:
 	if reseau: return
@@ -112,7 +122,13 @@ static func trajet(a: Vector3, z: Vector3) -> PackedVector2Array:
 		var p := A if s == 0 else Z
 		if L.size() > 1: var q := Geometry2D.get_closest_point_to_segment(p, L[0], L[1]); if q.distance_to(p) < 14.0: L[0] = q
 		L.reverse()
-	var r := PackedVector2Array([A]); r.append_array(L); r.append(Z); return r
+	var r := PackedVector2Array([A])      # dans la ville, le tracé suit les virages
+	for i in L.size():
+		if i:
+			var p := Pli.plat(Vector3(L[i - 1].x, 0, L[i - 1].y)); var q := Pli.plat(Vector3(L[i].x, 0, L[i].y))
+			if minf(absf(p.x - q.x), absf(p.z - q.z)) < 3.0: for k in range(1, 6): var v := Pli.monde(p.lerp(q, k / 6.0)); r.append(Vector2(v.x, v.z))
+		r.append(L[i])
+	r.append(Z); return r
 static func longueur(L: PackedVector2Array) -> float:
 	var s := 0.0
 	for i in L.size() - 1: s += L[i].distance_to(L[i + 1])

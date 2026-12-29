@@ -46,12 +46,12 @@ static func reprendre(V: Dictionary) -> Dictionary:
 # ───── les barrages
 func _dresser() -> bool:   # deux carrefours plus loin, dans le sens où il va
 	var a: Auto = jv.auto; if a == null or a.vit.length() < 7.0 or A.size() >= 2 or not Dehors.dedans(a.position.x, a.position.z): return false
-	var f := a.avant(); var d := Vector2i(int(signf(f.x)), 0) if absf(f.x) > absf(f.z) else Vector2i(0, int(signf(f.z))); if maxf(absf(f.x), absf(f.z)) < 0.85: return false
-	var n := Vie.pres(a.position + f * 40.0) + d; if not Vie.libre(n, d) or n.y == Ville.RIV and d.y != 0: return false
-	var c := (Vie.carref(n) + Vie.carref(n + d)) * 0.5; if c.distance_to(a.position) < 95.0 or A.any(func(q): return q.p.distance_to(c) < 60.0): return false
+	var f := Pli.dir_plat(a.position, a.avant()); var d := Vector2i(int(signf(f.x)), 0) if absf(f.x) > absf(f.z) else Vector2i(0, int(signf(f.z))); if maxf(absf(f.x), absf(f.z)) < 0.85: return false
+	var n := Vie.pres(a.position + a.avant() * 40.0) + d; if not Vie.libre(n, d) or n.y == Ville.RIV and d.y != 0: return false
+	var c := Pli.monde((Vie.noeud(n) + Vie.noeud(n + d)) * 0.5); if c.distance_to(a.position) < 95.0 or A.any(func(q): return q.p.distance_to(c) < 60.0): return false
 	poser(c, d); Antenne.fait("barrage"); jv.sons.jouer("radio"); jv.dire("Barrage devant ! Tourne avant, ou passe par le trottoir", "bad"); return true
 func poser(c: Vector3, d: Vector2i) -> Dictionary:
-	var dir := Vector3(d.x, 0, d.y); var cote := Vie.droite(d); var cap := atan2(cote.x, cote.z); var q := {"p": c, "d": dir, "a": [], "t": 0.0, "f": [], "s": 1.0 if randf() < 0.5 else -1.0}
+	var cf := Pli.plat(c); cf.y = 0; var dir := Pli.dir(cf, Vector3(d.x, 0, d.y)); var cote := Vector3(-dir.z, 0, dir.x); var cap := atan2(cote.x, cote.z); var q := {"p": c, "d": dir, "a": [], "t": 0.0, "f": [], "s": 1.0 if randf() < 0.5 else -1.0}
 	for e in [-1.0, 1.0]:
 		var a := Auto.new("police"); jv.add_child(a); a.poser(c + cote * (e * 2.75) + dir * (0.5 * e), cap + 0.28 * e + (PI if e > 0 else 0.0)); a.sirene = true; a.set_meta("barrage", true); q.a.append(a); q.f.append({"a": a, "agents": 0, "fixe": true})
 	q.h = _herse(c - dir * 9.0 + cote * (q.s * 2.6), cap); q.hp = c - dir * 9.0 + cote * (q.s * 2.6); q.c = cote; A.append(q)

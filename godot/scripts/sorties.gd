@@ -474,7 +474,7 @@ const POSTES := [   # rôle, modèle, trajet ou place ; les numéros servent aus
 	["docker", "Construction_Male_02", 0], ["docker", "Construction_Male_04", 1], ["docker", "Construction_Female_01", 2], ["docker", "Construction_Male_07", 3],
 	["skate", "Male_Adult_17", 0], ["skate", "Female_Adult_13", 1], ["skate", "Male_Adult_18", 2], ["malik", "Male_Adult_13", 0], ["public", "Female_Adult_09", 0], ["public", "Male_Adult_04", 1]]
 func _trajet(r: String, i: int) -> Array:
-	var f := func(c: int, x: float, z: float) -> Vector3: return Ville.centre(Places.PORT[c].x, 11) + Vector3(x, 0.13, z)
+	var f := func(c: int, x: float, z: float) -> Vector3: return Ville.dans(Places.PORT[c].x, 11, Vector3(x, 0.13, z))
 	if r == "garde": return [[f.call(0, 34, -19), f.call(0, -34, -19), f.call(0, -34, 18.5), f.call(0, 4, 18.5), f.call(0, 6, -4)], [f.call(1, -34, 18.5), f.call(1, 32, 18.5), f.call(1, 32, -19), f.call(1, 0, -19), f.call(1, 5, -4)], [f.call(3, 34, 18.5), f.call(3, 5, 18.5), f.call(3, 5, -19), f.call(3, 34, -19)]][i]
 	if r == "docker": return [[f.call(2, 6, 18), f.call(2, 6, -4), f.call(2, 22, -7)], [f.call(1, 30, -20), f.call(1, 4, -20), f.call(1, 5, 4)], [f.call(2, -20, -20), f.call(2, 26, -20)], [f.call(3, 0, -20), f.call(3, 5, 8)]][i]
 	return []
@@ -488,7 +488,7 @@ func _peupler() -> void:
 		if T: var loin := T.map(func(q): return q.distance_to(p)); if loin[0] < 18.0: ou = T[loin.find(loin.max())]
 		if ou.distance_to(p) > 100.0: continue
 		var c := Perso.new(P[1]); c.set_meta("mod", P[1]); c.equiper(null); jv.vie.add_child(c); c.position = ou
-		jv.vie.gens.append({"n": c, "b": Vector2i(Ville.col(ou.x), Ville.rang(ou.z)), "k": n % 4, "s": 1, "v": 1.2, "terre": 0.0, "fuit": 0.0, "yaw": 0.0, "dec": 0.3, "id": id, "mod": P[1], "poste": {"r": P[0], "i": P[2], "k": T.find(ou) + 1 if T else 0, "att": 0.0, "vu": 0.0, "va": null}})
+		jv.vie.gens.append({"n": c, "b": Ville.case(ou), "k": n % 4, "s": 1, "v": 1.2, "terre": 0.0, "fuit": 0.0, "yaw": 0.0, "dec": 0.3, "id": id, "mod": P[1], "poste": {"r": P[0], "i": P[2], "k": T.find(ou) + 1 if T else 0, "att": 0.0, "vu": 0.0, "va": null}})
 var _absents := {}             # assommés : ils ne reviennent que le lendemain
 ## appelé par Vie : faire vivre quelqu'un qui a un poste
 func poste(q: Dictionary, dt: float) -> bool:
@@ -505,7 +505,7 @@ func poste(q: Dictionary, dt: float) -> bool:
 				p = z
 			if P.r == "garde": _lampe(n); _guetter(q, dt)
 		"skate":
-			var a: float = ph * (1.25 + 0.1 * P.i) + P.i * 2.1; var g := Places.glisse(a, 7.4 - 0.4 * P.i, -2.8 + P.i * 2.8); p = jv.ville.skate + g[0] + Vector3(0, 0.08, 0); q.yaw = 0.0; _planche(n); n.vivre({"x": p.x, "y": p.y, "z": p.z, "yaw": 0.0, "an": "skate", "mv": 0.0}, dt, false); n.rotation.z = g[1]; return true
+			var a: float = ph * (1.25 + 0.1 * P.i) + P.i * 2.1; var g := Places.glisse(a, 7.4 - 0.4 * P.i, -2.8 + P.i * 2.8); p = jv.ville.skate + (jv.ville.basket.b as Basis) * g[0] + Vector3(0, 0.08, 0); q.yaw = (jv.ville.basket.b as Basis).get_euler().y; _planche(n); n.vivre({"x": p.x, "y": p.y, "z": p.z, "yaw": 0.0, "an": "skate", "mv": 0.0}, dt, false); n.rotation.z = g[1]; return true
 		"malik": q.yaw = -PI / 2; an = "dribble"
 		"public": q.yaw = -PI * 0.75; an = "talk" if P.i == 0 else "ecoute"
 	n.vivre({"x": p.x, "y": lerpf(n.position.y, Ville.sol(p.x, p.z), 0.3), "z": p.z, "yaw": q.yaw, "an": an, "mv": mv}, dt, false); return true

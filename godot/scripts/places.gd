@@ -42,8 +42,8 @@ static func port(v: Ville, C: Vector3, c: int, r: int) -> void:
 	for s in [-1.0, 1.0]: for k in 4: pose(v, _cache.grillage, C + Vector3(s * (8.9 + k * 6.0), y, 21.2), 0, 220.0, false)
 	for s in [-1.0, 1.0]: v.mur(C + Vector3(s * 18.0, 1.5, 21.2), Vector3(24.0, 3.0, 0.2))
 	if i == 2:   # les docks : l'entrepôt et le bureau
-		var o := v.batir("entrepot1", C + Vector3(-14, y, 16), 0, "lieu"); v.enseigne(o, Ville.ENS.port[0], Ville.ENS.port[1], -3.5, 6.05, 12, 1.45, -0.12); o.lieu = "port"; v.lieux.port = o; o.porte = o.p + Vector3(-7, 0, 0)
-		_rangee(v, C + Vector3(13.0, y, 6.0), 4, base, 1); _rangee(v, C + Vector3(13.0, y, 15.5), 4, base + 5, 0); v.engins.append(["chariot", pose(v, _cache.chariot, C + Vector3(24.0, y, -2.0), 0.7, 200.0), C + Vector3(24.0, y, -2.0), 0.7 - PI])
+		var o := v.batir("entrepot1", C + Vector3(-14, y, 16), 0, "lieu"); v.enseigne(o, Ville.ENS.port[0], Ville.ENS.port[1], -3.5, 6.05, 12, 1.45, -0.12); o.lieu = "port"; v.lieux.port = o; o.porte = o.p + Basis(Vector3.UP, o.r) * Vector3(-7, 0, 0)
+		_rangee(v, C + Vector3(13.0, y, 6.0), 4, base, 1); _rangee(v, C + Vector3(13.0, y, 15.5), 4, base + 5, 0); v.engins.append(["chariot", pose(v, _cache.chariot, C + Vector3(24.0, y, -2.0), 0.7, 200.0), v.ici_(C + Vector3(24.0, y, -2.0)), 0.7 - PI])
 	else:
 		var z0 := 12.5 if i in [0] else 13.5
 		for k in 3: _rangee(v, C + Vector3(-27.0 + (2.0 if k == 1 else 0.0), y, z0 - k * 10.5), 5, base + k * 5, 2 if k != 1 else 1); _rangee(v, C + Vector3(10.5 if k < 2 else 13.0, y, z0 - k * 10.5), 5 if k < 2 else 4, base + 100 + k * 5, 1 + (k + i) % 2) if not (i in [0] and k == 2) else null
@@ -58,17 +58,17 @@ static func _yacht(v: Ville, C: Vector3) -> void:
 	L.b(Vector3(2.6, 1.25, 2.6), Vector3(1.5, 0.75, 0.06), bl); L.b(Vector3(2.6, 0.5, 2.6), Vector3(0.08, 1.0, 0.08), ch); pose(v, L.mesh(), Vector3(C.x, 0.13, zq), 0, 260.0)
 	var t := Label3D.new(); t.text = "BELLE DE MAI"; t.font = Hud.T2; t.font_size = 44; t.pixel_size = 0.004; t.modulate = Color(0.09, 0.14, 0.24); t.outline_size = 0; t.position = Vector3(C.x + 2.6, 1.40, zq + 2.64); t.visibility_range_end = 60.0; v._aj(t)
 	for s in [-1.0, 1.0]: v.mur(Vector3(C.x + s * 2.6, 0.9, zq + 2.6) if s > 0 else Vector3(C.x, 0.9, zq + 1.7), Vector3(1.5, 1.8, 0.2) if s > 0 else Vector3(1.4, 1.8, 2.2))
-	v.lieux["yacht"] = {"id": 90001, "m": "palais", "p": Vector3(C.x, 0.13, zq + 1.0), "r": 0.0, "t": Vector3(12, 8, 4), "genre": "lieu", "nom": "LE BELLE DE MAI", "porte": Vector3(C.x, 0.13, zq + 3.0), "dir": Vector3(0, 0, 1), "noeud": n, "lieu": "yacht"}
+	v.lieux["yacht"] = {"id": 90001, "m": "palais", "p": Vector3(C.x, 0.13, zq + 1.0), "r": 0.0, "t": Vector3(12, 8, 4), "genre": "lieu", "nom": "LE BELLE DE MAI", "porte": Vector3(C.x, 0.13, zq + 3.0), "dir": Vector3(0, 0, 1), "noeud": n, "lieu": "yacht"}; v.ancrer(v.lieux["yacht"])
 ## une pancarte plantée au sol, sur deux poteaux, sous une lampe
 static func pancarte(v: Ville, o: Dictionary, p: Vector3, r: float, haut: String, bas: String, c: Color) -> void:
 	var L := Lot.new(); var fo := _peinture(c, 0.35, 0.3); var or_ := _peinture(Color(0.78, 0.62, 0.34), 0.3, 0.9); var pi := Piece.mat("pierre", Color(0.80, 0.77, 0.72), 0.6, 0.9); L.b(Vector3(0, 0.22, 0), Vector3(4.4, 0.44, 0.7), pi); L.b(Vector3(0, 1.25, 0), Vector3(4.0, 1.5, 0.12), fo)
 	for y in [0.53, 1.97]: L.b(Vector3(0, y, 0), Vector3(4.06, 0.05, 0.16), or_)
 	for x in [-1.99, 1.99]: L.b(Vector3(x, 1.25, 0), Vector3(0.05, 1.45, 0.16), or_)
-	L.b(Vector3(0, 0.50, 0.24), Vector3(2.6, 0.05, 0.08), Piece.lum(Color(1.0, 0.86, 0.62), 1.6)); var n := pose(v, L.mesh(), p, r, 320.0); o.noeud_ens = n; o.nom = haut; v.mur(p + Vector3(0, 1, 0), Vector3(4.3, 2.0, 0.6), r)
+	L.b(Vector3(0, 0.50, 0.24), Vector3(2.6, 0.05, 0.08), Piece.lum(Color(1.0, 0.86, 0.62), 1.6)); var pl_ := v._pl; v._pl = false; var n := pose(v, L.mesh(), p, r, 320.0); o.noeud_ens = n; o.nom = haut; v.mur(p + Vector3(0, 1, 0), Vector3(4.3, 2.0, 0.6), r); v._pl = pl_
 	for q in [[haut, 1.42, 78, Color(0.95, 0.88, 0.70)], [bas, 0.88, 38, Color(0.86, 0.84, 0.78)]]: for f in [0.0, PI]: var t := Label3D.new(); t.text = q[0]; t.font = Hud.T2; t.font_size = q[2]; t.pixel_size = 0.0046; t.outline_size = 0; t.shaded = false; t.modulate = q[3]; t.position = Vector3(0, q[1], 0.066 if f == 0.0 else -0.066); t.rotation.y = f; t.visibility_range_end = 110.0; t.width = 860.0; n.add_child(t)
 ## derrière la gare : les voies, le quai et le postal de nuit
-static func voie(v: Ville, C: Vector3, o: Dictionary) -> void:
-	var z: float = o.p.z - C.z - o.t.z - 6.6; var y := 0.13; var L := Lot.new(); var pi := Piece.mat("pierre", Color(0.80, 0.78, 0.74), 0.5, 0.9); var fer := _peinture(Color(0.34, 0.31, 0.29), 0.4, 0.8); var bois := Piece.mat("bois", Color(0.30, 0.24, 0.20), 0.8, 0.9); var ver := _peinture(Color(0.05, 0.16, 0.13), 0.4, 0.4); var bal := Piece.mat("beton", Color(0.42, 0.39, 0.36), 0.7, 1.0)
+static func voie(v: Ville, C: Vector3, fond: float) -> void:
+	var z: float = fond - C.z - 6.6; var y := 0.13; var L := Lot.new(); var pi := Piece.mat("pierre", Color(0.80, 0.78, 0.74), 0.5, 0.9); var fer := _peinture(Color(0.34, 0.31, 0.29), 0.4, 0.8); var bois := Piece.mat("bois", Color(0.30, 0.24, 0.20), 0.8, 0.9); var ver := _peinture(Color(0.05, 0.16, 0.13), 0.4, 0.4); var bal := Piece.mat("beton", Color(0.42, 0.39, 0.36), 0.7, 1.0)
 	L.b(Vector3(0, 0.03, z), Vector3(66, 0.08, 4.4), bal); for s in [-0.75, 0.75]: L.b(Vector3(0, 0.17, z + s), Vector3(66, 0.14, 0.08), fer)
 	for k in 88: L.b(Vector3(-32.6 + k * 0.75, 0.08, z), Vector3(0.24, 0.08, 2.5), bois)
 	L.b(Vector3(0, 0.42, z + 3.75), Vector3(56, 0.84, 3.6), pi); L.b(Vector3(0, 0.845, z + 2.15), Vector3(56, 0.012, 0.12), _peinture(Color(0.9, 0.86, 0.76), 0.7))
@@ -84,7 +84,7 @@ static func _rangee(v: Ville, p: Vector3, n: int, id: int, haut: int) -> void:
 		for h in haut:
 			if v.g.randf() > 0.8 - h * 0.3: break
 			v.semer("conteneur%d" % (v.g.randi() % 4), q + Vector3(0, 2.6 * (h + 1), 0))
-		if i % 2 == 0: v.conteneurs.append({"i": id + i, "p": q + Vector3(0, 0, 3.05 + e)})
+		if i % 2 == 0: v.conteneurs.append({"i": id + i, "p": v.ici_(q + Vector3(0, 0, 3.05 + e))})
 static func _projecteur(v: Ville, p: Vector3) -> void:
 	var l := SpotLight3D.new(); l.position = p; l.rotation = Vector3(-1.05, 0, 0); l.light_color = Color(1.0, 0.86, 0.62); l.light_energy = 0.0; l.spot_range = 34; l.spot_angle = 52; l.shadow_enabled = false; l.distance_fade_enabled = true; l.distance_fade_begin = 110; l.distance_fade_length = 30; v._aj(l); v.projecteurs.append(l)
 static func _bitte() -> ArrayMesh: var L := Lot.new(); var f := _peinture(Color(0.10, 0.10, 0.11), 0.5, 0.6); L.cyl(Vector3(0, 0.05, 0), 0.30, 0.10, f); L.cyl(Vector3(0, 0.32, 0), 0.16, 0.50, f); L.cyl(Vector3(0, 0.58, 0), 0.24, 0.12, f, Basis.IDENTITY, 0.20); L.cyl(Vector3(0, 0.25, 0), 0.20, 0.16, Piece.mat("tapis", Color(0.75, 0.68, 0.52), 2.0)); return L.mesh()
@@ -161,10 +161,10 @@ static func jeux(v: Ville, C: Vector3) -> void:
 	var y := 0.13; if not _cache.has("panier"): _cache.panier = _panier(); _cache.rampe = _rampe(); _cache.terrain = _terrain(); _cache.dalle = _dalle(); _cache.gradin = _gradin()
 	if not _cache.has("grillage"): _cache.grillage = _grillage()
 	var B := C + Vector3(-17.0, y, 2.0); pose(v, _cache.terrain, B, 0, 260.0, false); for s in [-1.0, 1.0]: pose(v, _cache.panier, B + Vector3(s * 12.6, 0, 0), PI / 2 if s < 0 else -PI / 2, 320.0); v.mur(B + Vector3(s * 13.6, 1.5, 0), Vector3(0.4, 3, 0.4))
-	v.basket = {"tir": B + Vector3(-7.4, 0, 0), "panier": B + Vector3(-12.05, 3.05, 0), "cap": -PI / 2}
+	v.basket = {"tir": v.ici_(B + Vector3(-7.4, 0, 0)), "panier": v.ici_(B + Vector3(-12.05, 3.05, 0)), "cap": -PI / 2 + v.fr(B).basis.get_euler().y}
 	for k in 4: pose(v, _cache.grillage, B + Vector3(-9.0 + k * 6.0, 0, -8.6), 0, 220.0, false)
 	v.mur(B + Vector3(0, 1.5, -8.6), Vector3(24, 3, 0.2)); for k in 2: pose(v, _cache.gradin, B + Vector3(-4.5 + k * 9.0, 0, 9.6), PI, 260.0); v.mur(B + Vector3(-4.5 + k * 9.0, 0.6, 9.6), Vector3(6.0, 1.2, 1.7))
-	var S := C + Vector3(17.5, y, 2.0); v.skate = S; pose(v, _cache.dalle, S, 0, 260.0, false)
+	var S := C + Vector3(17.5, y, 2.0); v.skate = v.ici_(S); v.basket.b = v.fr(S).basis; pose(v, _cache.dalle, S, 0, 260.0, false)
 	for s in [-1.0, 1.0]: pose(v, _cache.rampe, S + Vector3(s * PLAT, 0, 0), 0.0 if s > 0 else PI, 320.0); v.mur(S + Vector3(s * (PLAT + R * 0.80), 0.8, 0), Vector3(1.9, 1.7, 9.0)); v.mur(S + Vector3(s * (PLAT + R + 0.6), 1.2, 0), Vector3(1.6, 2.6, 9.0))
 	for q in [[-31, -20], [-18, -20], [-6, -20], [8, -20], [20, -20], [31, -20], [0, -8], [0.5, 9], [-31, 18], [32, 18], [32, 12], [8, 19.5], [22, 19.5]]: v.arbre(C + Vector3(q[0], y, q[1]), 0.95)
 	for x in [8.0, 14.0, 26.0]: v.semer("banc", C + Vector3(x, y, 15.5), PI)

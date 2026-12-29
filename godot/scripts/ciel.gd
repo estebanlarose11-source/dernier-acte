@@ -23,7 +23,7 @@ static func E() -> Dictionary:
 	V.helis.merge({"pris": {}, "mien": null, "fuite": null}); return V.helis
 static func ou(k: String) -> Array:   # [place, cap]
 	match k:
-		"samu": return [Services.centre("hopital") + Vector3(-20, 19.42, -9), 0.6]
+		"samu": return [Services.dans("hopital", Vector3(-20, 19.42, -9)), 0.6]
 		"golf": return _plat("golf", Golf.centre(), 46.0, 120.0)
 		"aero": var p := Aeroport.monde(612, 0, -322); return [Vector3(p.x, Aeroport.hauteur(p.x, p.z), p.z), 0.4]
 	var q := Aeroport.monde(590, 0, -350); return [Vector3(q.x, Aeroport.hauteur(q.x, q.z), q.z), 0.4]
@@ -194,7 +194,7 @@ func ligne() -> String:   # ce qu'il y a à faire, pour le panneau « Activité 
 	return "Dépose %s sur la piste" % f.n if f.etat == "bord" else "Fais sortir %s : pose un hélicoptère dans la cour de la prison, pendant la promenade" % f.n
 
 # ───── à pied
-func porte_toit() -> Vector3: return Services.centre("hopital") + Vector3(-29.0, 0.13, 3.0)
+func porte_toit() -> Vector3: return Services.dans("hopital", Vector3(-29.0, 0.13, 3.0))
 func actions(p: Vector3, L: Array) -> void:
 	var d := porte_toit().distance_to(p)
 	if d < 2.2:

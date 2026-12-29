@@ -24,7 +24,7 @@ func sort() -> float: return de if de >= 0 else randf()
 static func ouvert(h: float) -> bool: return h >= HEURES[0] or h < HEURES[1]
 func soiree() -> int: return int(jv.V.jour) - (1 if jv.V.heure < 12.0 else 0)   # après minuit, c'est encore le même soir
 static func place(k: String) -> Vector3:
-	var g: Array = GENS[k]; var c := Ville.centre(g[3][0], g[3][1]); var p := c + Vector3(g[4], 0, Ville.BZ + 2.2); p.y = Ville.sol(p.x, p.z); return p
+	var g: Array = GENS[k]; var p := Ville.dans(g[3][0], g[3][1], Vector3(g[4], 0, Ville.BZ + 2.2)); p.y = Ville.sol(p.x, p.z); return p
 ## avec la police dans la rue ou une arme à la main, plus personne n'attend dehors
 func calme() -> bool: return jv.vie.etoiles == 0 and not jv.armes.sortie
 func pas(dt: float) -> void:

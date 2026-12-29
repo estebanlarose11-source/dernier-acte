@@ -81,7 +81,7 @@ func _ready() -> void:
 	else: await _essai()
 	get_tree().quit(1 if rate else 0)
 func _essai() -> void:
-	for q in [["guide", _guide_touches], ["aventure", _essai_aventure], ["antenne", _essai_antenne], ["physique", _essai_physique], ["defis", _essai_defis], ["fuite", _essai_fuite], ["rue", _marche], ["secours", _essai_secours], ["aeroport", _essai_aeroport], ["montagne", _essai_montagne], ["montees", _essai_montees], ["golf", _essai_golf], ["casse", _essai_casse], ["ciel", _essai_ciel], ["engins", _essai_engins], ["roue", _essai_roue], ["habits", _essai_habits], ["voix", _essai_voix], ["montres", _essai_montres], ["armurerie", _essai_armurerie], ["triche", _essai_triche], ["chocs", _essai_chocs], ["rencontres", _essai_rencontres], ["carte", _essai_carte], ["perso", _essai_perso], ["conso", _essai_conso], ["plateaux", _essai_plateaux], ["usine", _essai_usine], ["quartiers", _essai_quartiers], ["histoire", _essai_histoire], ["police", _police], ["prison", _prison], ["taule", _taule], ["combat", _combat], ["vols", _vols], ["debut", _debut], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["interieurs", _essai_interieurs], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans], ["motos", _motos], ["garages", _garages], ["casino", _essai_casino], ["nuits", _essai_nuits], ["fosse", _essai_fosse], ["dessous", _dessous]]:
+	for q in [["guide", _guide_touches], ["aventure", _essai_aventure], ["antenne", _essai_antenne], ["physique", _essai_physique], ["defis", _essai_defis], ["ronds", _essai_ronds], ["fuite", _essai_fuite], ["rue", _marche], ["secours", _essai_secours], ["aeroport", _essai_aeroport], ["montagne", _essai_montagne], ["montees", _essai_montees], ["golf", _essai_golf], ["casse", _essai_casse], ["ciel", _essai_ciel], ["engins", _essai_engins], ["roue", _essai_roue], ["habits", _essai_habits], ["voix", _essai_voix], ["montres", _essai_montres], ["armurerie", _essai_armurerie], ["triche", _essai_triche], ["chocs", _essai_chocs], ["rencontres", _essai_rencontres], ["carte", _essai_carte], ["perso", _essai_perso], ["conso", _essai_conso], ["plateaux", _essai_plateaux], ["usine", _essai_usine], ["quartiers", _essai_quartiers], ["histoire", _essai_histoire], ["police", _police], ["prison", _prison], ["taule", _taule], ["combat", _combat], ["vols", _vols], ["debut", _debut], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["interieurs", _essai_interieurs], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans], ["motos", _motos], ["garages", _garages], ["casino", _essai_casino], ["nuits", _essai_nuits], ["fosse", _essai_fosse], ["dessous", _dessous]]:
 		if part in ["", q[0]]: seed(5); await neuf({"ou": "planque", "V": {"heure": 15.0}}); await q[1].call()
 	print("BILAN ville : %d bons, %d ratés" % [bon, rate])
 ## l'engin garé le plus à l'écart de sa sorte
@@ -93,6 +93,29 @@ func _prend(k: String) -> Auto:
 	jv.touche(KEY_F); await att(0.7); if jv.auto == null: jv.monter(a)
 	v(jv.auto == a and Engins.parti(q.n), "%s : au volant" % k); return a
 func _lache() -> void: var a := jv.auto; jv._descendre(); jv.laissees.erase(a); a.queue_free(); jv.vie.calmer(); await att(0.3)
+## où en est la voiture qui suit le joueur
+func _suit(trace: Array) -> void:
+	jv.j.terre = 0.0; jv.V.sante = 100.0; if jv.gangs.autos.is_empty() or Engine.get_physics_frames() % 60: return
+	var f: Dictionary = jv.gangs.autos[0]; trace.append([Pli.plat(f.a.position).round(), snappedf(f.a.vit.length(), 0.1), snappedf(f.a.etat, 0.01), snappedf(f.get("rien", 0.0), 0.1), snappedf(f.t, 0.1)])
+## les voitures font le tour des ronds-points sans monter dessus, et ressortent par la bonne rue
+func _essai_ronds() -> void:
+	var V_ := jv.vie; V_.dens = 0.0; V_.calmer(); var ok := 0; var n := 0; var pres_ := 1e9; var large := 0.0; var rates := []; var durs := 0
+	for k in Pli.ronds:
+		var o: Vector3 = Pli.ronds[k]; jv.poser(o + Vector3(30, 0, 24), 0.0); for q in V_.gens.duplicate(): V_._ranger(q)
+		for q in V_.circ.duplicate(): V_._oter(q)
+		for i in 4:
+			var d: Vector2i = [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)][i]; var s: Vector2i = [d, Vector2i(d.y, -d.x), Vector2i(-d.y, d.x)][i % 3]; if not Vie.libre(k, s) or not Vie.libre(k, -d): continue
+			var a := Auto.new("clio"); V_.add_child(a); a.poser(Vie.voie(k, d, 30.0) + Vector3(0, 0.02, 0), Vie.cap_voie(k, d, 30.0)); var c := {"a": a, "n": k, "d": d, "suite": s, "v": 6.0, "vm": 10.0, "peur": 0.0, "arret": 0.0}; V_.circ.append(c); n += 1; var t := 0.0; var ici_ := 1e9
+			while t < 16.0 and c.n == k: await att(0.1); t += 0.1; ici_ = minf(ici_, Vector2(a.position.x - o.x, a.position.z - o.z).length())
+			await att(1.6); var f := Pli.plat(a.position); var r: float = absf((f - Vie.noeud(k)).dot(Vie.droite(s)) - Vie.VOIE); pres_ = minf(pres_, ici_); large = maxf(large, r); if c.n == k + s and r < 3.0: ok += 1
+			else: rates.append([k, d, s, snappedf(t, 0.1), snappedf(r, 0.1)])
+			V_._oter(c)
+		if not jv.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(o + Vector3(-9, 1.2, 0), o + Vector3(9, 1.2, 0), 1)).is_empty(): durs += 1
+	v(ok == n, "%d voitures sur %d font le tour et ressortent %s" % [ok, n, rates]); v(pres_ > Pli.ILE + 1.2, "au plus près, à %.1f m du centre" % pres_)
+	v(durs == Pli.ronds.size(), "%d îlots solides sur %d" % [durs, Pli.ronds.size()])
+	# le GPS et la grande carte suivent les virages
+	var pire := 0.0; var T := PlanRues.trajet(Vector3(-300, 0, -350), Vector3(500, 0, 400)); for i in T.size() - 1: for m in 4: var p: Vector2 = T[i].lerp(T[i + 1], m / 4.0); if i > 0 and i < T.size() - 2: var f := Pli.plat(Vector3(p.x, 0, p.y)); var u := absf(fposmod(f.x - Ville.OX + 42.0, 84.0) - 42.0); var w := absf(fposmod(f.z - Ville.OZ + 31.0, 62.0) - 31.0); pire = maxf(pire, minf(u, w))
+	v(pire < 4.0, "le tracé du GPS reste sur la route (écart %.1f m, %d points)" % [pire, T.size()]); jv.vie.dens = 1.0
 func _butin_essai(n: int, sor: String) -> Dictionary: return {"lieu": "tabac", "ok": true, "arrete": false, "why": "", "cash": 5000.0, "objets": {"montre": 2}, "etoiles": 1, "defis": [], "pris": [], "bruit": true, "video": false, "reste": 0.0, "notes": [], "t": 90.0, "fuite": {"n": n, "sor": sor, "m": "e46", "aide": 0.1}}
 func _essai_fuite() -> void:
 	await neuf({"ou": "tabac", "fuite": _butin_essai(3, "chauffeur"), "V": {"heure": 15.0}}); var T: Traque = jv.traque
@@ -751,12 +774,12 @@ func _essai_chocs() -> void:
 	await _essai_poteaux()
 	print("  — en voiture dans la foule et les motos"); if jv.piece: jv.sortir(); await att(0.3)
 	jv.vie.calmer(); jv.vie.dens = 0.0; await att(0.3); for q in jv.vie.gens.duplicate(): jv.vie._ranger(q)
-	jv.poser(Vie.carref(Vector2i(14, 8)) + Vector3(14, 0, 1.0), 0); var a := Auto.new("golf"); jv.vie.add_child(a); a.poser(jv.j.position + Vector3(0, 0.02, 2.6), PI / 2); jv.laissees.append(a); await att(0.2)
+	jv.poser(Vie.carref(Vector2i(14, 10)) + Vector3(14, 0, 1.0), 0); var a := Auto.new("golf"); jv.vie.add_child(a); a.poser(jv.j.position + Vector3(0, 0.02, 2.6), PI / 2); jv.laissees.append(a); await att(0.2)
 	jv.appuiF = true; await get_tree().physics_frame; await get_tree().process_frame; await get_tree().process_frame; jv.appuiF = false; await att(0.05); v(jv.auto == a, "F, un seul appui : au volant"); if jv.auto == null: return
-	var n := jv.vie._quelqu_un(); n.visible = true; n.position = a.position + a.avant() * 9.0; var q := {"n": n, "b": Vector2i(14, 8), "k": 0, "s": 1, "v": 0.0, "terre": 0.0, "fuit": 0.0, "yaw": 0.0, "dec": 0.0, "id": Vie.neuf(), "mod": n.get_meta("mod"), "pose": "idle", "pose_yaw": 0.0}; jv.vie.gens.append(q); var p0 := n.position
+	var n := jv.vie._quelqu_un(); n.visible = true; n.position = a.position + a.avant() * 9.0; var q := {"n": n, "b": Vector2i(14, 10), "k": 0, "s": 1, "v": 0.0, "terre": 0.0, "fuit": 0.0, "yaw": 0.0, "dec": 0.0, "id": Vie.neuf(), "mod": n.get_meta("mod"), "pose": "idle", "pose_yaw": 0.0}; jv.vie.gens.append(q); var p0 := n.position
 	a.vit = Vector2(sin(a.cap), cos(a.cap)) * 14.0; a.gaz = 1.0; var haut := 0.0; for i in 40: await att(0.05); haut = maxf(haut, q.get("saut", 0.0))
 	a.gaz = 0.0; v(q.terre > 0 and haut > 0.4, "le passant décolle (%.1f m)" % haut); v(n.position.distance_to(p0) > 4.0, "projeté à %.0f m" % n.position.distance_to(p0)); v(jv.vie.etoiles > 0, "la police te cherche"); await att(3.0); v(not q.has("jet") and absf(n.rotation.x) < 0.01, "il reste par terre")
-	jv.vie.calmer(); a.poser(Vie.carref(Vector2i(14, 8)) + Vector3(14, 0.02, 1.0), PI / 2); a.vit = Vector2.ZERO; await att(0.2); var m := Auto.new(Auto.POSTE.keys()[0]); jv.vie.add_child(m); m.poser(a.position + a.avant() * 11.0, 0.3); jv.laissees.append(m); await att(0.1); var pm := m.position
+	jv.vie.calmer(); a.poser(Vie.carref(Vector2i(14, 10)) + Vector3(14, 0.02, 1.0), PI / 2); a.vit = Vector2.ZERO; await att(0.2); var m := Auto.new(Auto.POSTE.keys()[0]); jv.vie.add_child(m); m.poser(a.position + a.avant() * 11.0, 0.3); jv.laissees.append(m); await att(0.1); var pm := m.position
 	a.vit = Vector2(sin(a.cap), cos(a.cap)) * 15.0; a.gaz = 1.0; haut = 0.0; for i in 50: await att(0.05); haut = maxf(haut, m.saut)
 	a.gaz = 0.0; v(haut > 0.3 and m.position.distance_to(pm) > 4.0, "la moto vole : %.1f m de haut, %.0f m plus loin" % [haut, m.position.distance_to(pm)]); v(a.position.distance_to(pm) > 3.0 and a.vit.length() > 5.0, "la voiture continue (%.0f m/s)" % a.vit.length()); await att(4.0); v(not m.en_l_air() and absf(m._pench.x) > 1.0, "elle reste couchée")
 	jv._descendre(); await att(0.2); jv.monter(m); await att(0.3); v(absf(m._pench.x) < 0.2 and jv.auto == m, "on la relève et on part"); jv._descendre()
@@ -889,7 +912,7 @@ func _debut() -> void:
 func _vols() -> void:
 	var pris := []; await att(1.5)
 	for m in ["clio", "720s", "taxi", "ambulance", "police"]:
-		jv.vie.calmer(); jv.poser(Vie.carref(Vector2i(14, 8)) + Vector3(14, 0, 1.0), 0); var a := Auto.new(m); jv.vie.add_child(a); a.poser(jv.j.position + Vector3(0, 0.02, 2.6), PI / 2)
+		jv.vie.calmer(); jv.poser(Vie.carref(Vector2i(14, 10)) + Vector3(14, 0, 1.0), 0); var a := Auto.new(m); jv.vie.add_child(a); a.poser(jv.j.position + Vector3(0, 0.02, 2.6), PI / 2)
 		if m == "police": jv.vie.flics.append({"a": a, "bloc": 0.0, "rec": 0.0, "perdu": 0.0, "agents": 0}); jv.vie.chercher(1)
 		else: jv.laissees.append(a)
 		await att(0.2); jv.appuiF = true; var n := 0
@@ -1477,7 +1500,8 @@ func _bandes() -> void:
 	v(Bandes.faire_treve("cercle") and Bandes.treve("cercle"), "trêve payée"); v(not Bandes.faire_treve("cercle"), "une seule à la fois"); v(Bandes.racheter("affaires") and not Bandes.tient("affaires"), "racheter le coin"); G.partir("affaires"); await att(0.5); v(G.miens("coin", "affaires").is_empty(), "ils s’en vont"); jv.vie.calmer()
 	# ils te cherchent en voiture
 	for z in jv.vie.gens.duplicate(): jv.vie._ranger(z)
-	var pl = jv.place_de("planque"); jv.poser(pl[0], pl[1]); await att(0.5); Bandes.etat("freres").haine = 70.0; V.points.affaires.bande = 10.0; G.lancer("freres", 2); v(G.autos.size() == 1, "une voiture te suit"); v(await fin(func(): jv.j.terre = 0.0; V.sante = 100.0; return G.autos.is_empty(), 3600), "elle arrive et ils descendent"); v(jv.vie.gens.filter(func(z): return z.has("clan") and z.clan.r == "descente").size() == 2, "deux hommes"); var ph: float = Bandes.etat("freres").haine
+	var pl = jv.place_de("planque"); jv.poser(pl[0], pl[1]); await att(0.5); Bandes.etat("freres").haine = 70.0; V.points.affaires.bande = 10.0; G.lancer("freres", 2); v(G.autos.size() == 1, "une voiture te suit"); var trace := []; v(await fin(func(): _suit(trace); return G.autos.is_empty(), 3600), "elle arrive et ils descendent"); if trace.size() > 25: print("SUIT ", Pli.plat(jv.vie.moi), " ", trace)
+	v(jv.vie.gens.filter(func(z): return z.has("clan") and z.clan.r == "descente").size() == 2, "deux hommes"); var ph: float = Bandes.etat("freres").haine
 	for z in jv.vie.gens.filter(func(z): return z.has("clan")): jv.bagarre.encaisser(z, 500.0); await att(0.15)
 	await att(0.3); v(Bandes.etat("freres").haine < ph, "ils se calment : %d" % int(Bandes.etat("freres").haine)); jv.vie.calmer()
 	# un commerce protégé
@@ -1493,7 +1517,7 @@ func _flic(p: Vector3, c: float) -> Dictionary:
 ## tirer depuis une voiture : sortir l'arme, viser, crever des pneus, la riposte, changer, recharger, descendre
 func _portiere() -> void:
 	var P := jv.portiere; Campagne.C.armes = ["p38", "m4a1"]; Campagne.C.poche = "p38"; Campagne.C.prises = ["m4a1"]; for k in Campagne.C.armes: Donnees.mienne[k] = Campagne.arme(k)
-	var a := Auto.new("e46"); jv.add_child(a); a.volee = true; var c = Vie.carref(Vector2i(14, 8)); a.poser(c + Vector3(6, 0.02, Vie.VOIE), PI / 2); jv.monter(a); await att(0.3); jv.touche(KEY_1); await att(0.3)
+	var a := Auto.new("e46"); jv.add_child(a); a.volee = true; var c = Vie.carref(Vector2i(14, 10)); a.poser(c + Vector3(6, 0.02, Vie.VOIE), PI / 2); jv.monter(a); await att(0.3); jv.touche(KEY_1); await att(0.3)
 	v(P.sortie and P.arme == "p38" and jv.vie.arme, "sortir son arme au volant"); v(jv.j.corps.visible and jv.j.corps.position.distance_to(a.position) < 2.0, "on se voit à la fenêtre"); jv.touche(KEY_2); v(P.sortie and P.arme == "p38", "pas de fusil au volant")
 	var m0: int = P.reste()[0]; P.gachette = true; await att(0.1); P.gachette = false; v(P.reste()[0] == m0 - 1 and a.etat == 1.0, "tirer, sans toucher sa voiture"); var y0 := P.yaw; P.tourner(Vector2(200, 0)); v(absf(P.yaw - y0) > 0.2, "la souris vise"); P.yaw = a.cap - 1.4; await att(0.1); v(P.cote < 0 and not jv.j.corps.visible, "vers la droite : par l’autre fenêtre")
 	# une voiture de police devant : ses pneus
@@ -1593,14 +1617,14 @@ func _vue(n: String) -> void:
 				"banc": jv.sorties._machine("banc", 0); await att(0.3); jv.sorties._lev = 0.5; jv.sorties.jauge.a = 0.5
 				"sac": jv.sorties._machine("sac", 0); jv.j.lacet += 0.6; await att(0.3); jv.sorties.jauge.a = jv.sorties.jauge.z; jv.sorties.valider(); await att(0.14); jv.sorties._aiguille()
 		"fx_rue", "fx_boum":   # une voiture en feu, une qui fume, une borne arrachée ; ou l'explosion d'une charge
-			jv.vie.dens = 0.0; var c = Vie.carref(Vector2i(14, 8)); var L := []
+			jv.vie.dens = 0.0; var c = Vie.carref(Vector2i(14, 10)); var L := []
 			for i in 2: var a := Auto.new(["e46", "golf"][i], [Color("20456b"), Color("c0161a")][i]); jv.add_child(a); jv.laissees.append(a); a.poser(c + Vector3(10.0 + i * 1.5, 0.02, -2.2 + i * 4.6), [4.6, 4.1][i]); L.append(a); for k in 3: Tole.choc(a, Vector3(0.2 - k * 0.3, 0.5, 9.0), 15.0)
 			for a in L: Tole.montrer(a); a._affaisser()
 			L[0].etat = 0.03 if n == "fx_rue" else 0.5; L[1].etat = 0.14 if n == "fx_rue" else 0.5; jv.poser(c + Vector3(0.5, 0, 0.4), PI / 2); jv.j.pitch = 0.02
 			if n == "fx_rue": jv.ville.bouscule._geyser(c + Vector3(15.0, 0.1, -7.0)); await att(0.4); RenderingServer.render_loop_enabled = true; await att(1.5)   # Effekseer n'avance que sur les images dessinées
 			else: await att(1.0); RenderingServer.render_loop_enabled = true; Effets.jouer("explosion", jv.armes, c + Vector3(12.0, 0.6, 0.0)); jv.armes.eclair.position = c + Vector3(12, 2, 0); jv.armes.eclair.light_energy = 40.0; await att(0.42)
 		"drive", "drivevise", "riposte", "crevee":
-			var a := Auto.new("e46", Color("20456b")); jv.add_child(a); a.volee = true; var c = Vie.carref(Vector2i(14, 8)); a.poser(c + Vector3(4, 0.02, Vie.VOIE), PI / 2); jv.monter(a); jv.vie.dens = 0.3; jv.touche(KEY_1); var P := jv.portiere; P.vise_ = n != "drive"; jv.vie.etoiles = 3; jv.vie.der = a.position
+			var a := Auto.new("e46", Color("20456b")); jv.add_child(a); a.volee = true; var c = Vie.carref(Vector2i(14, 10)); a.poser(c + Vector3(4, 0.02, Vie.VOIE), PI / 2); jv.monter(a); jv.vie.dens = 0.3; jv.touche(KEY_1); var P := jv.portiere; P.vise_ = n != "drive"; jv.vie.etoiles = 3; jv.vie.der = a.position
 			var B := Basis(Vector3.UP, a.cap); var fl := _flic(a.position + B * (Vector3(3.2, 0, -9) if n == "riposte" else Vector3(3.6, 0, 13)), a.cap + (0.0 if n == "riposte" else PI + 0.5)); fl.panne = n == "crevee"; await att(0.4); a.vit = Vector2.ZERO
 			if n == "crevee": fl.a.crever(0); fl.a.crever(2); fl.a.etat = 0.08; fl.sortis = true
 			fl.a.vit = Vector2.ZERO; a.poser(c + Vector3(4, 0.02, Vie.VOIE), PI / 2); fl.a.poser(a.position + B * (Vector3(3.4, 0, -8.5) if n == "riposte" else Vector3(3.6, 0, 13)), a.cap + (0.0 if n == "riposte" else 2.6)); var d: Vector3 = fl.a.position - a.position; P.yaw = atan2(d.x, d.z) + (0.05 if n != "drive" else 0.0); P.pitch = -0.05
@@ -1612,7 +1636,7 @@ func _vue(n: String) -> void:
 			else: await att(0.7); P.gachette = n != "crevee"
 			await att(0.2)
 		"volant", "nuit", "police", "poursuite", "vitesse":
-			var a := Auto.new("720s" if Auto.CAT.has("720s") else "logan", Color("b01820")); jv.add_child(a); a.volee = true; var c = Vie.carref(Vector2i(14, 8)); a.poser(c + Vector3(6, 0.02, Vie.VOIE), PI / 2); a.eclairer(jv.ville.nuit > 0.4); jv.monter(a); a.gaz = 1.0 if n == "vitesse" else 0.8; if n == "vitesse": a.poser(c + Vector3(6, 0.02, Vie.VOIE), PI / 2); a.vit = Vector2(30, 0)
+			var a := Auto.new("720s" if Auto.CAT.has("720s") else "logan", Color("b01820")); jv.add_child(a); a.volee = true; var c = Vie.carref(Vector2i(14, 10)); a.poser(c + Vector3(6, 0.02, Vie.VOIE), PI / 2); a.eclairer(jv.ville.nuit > 0.4); jv.monter(a); a.gaz = 1.0 if n == "vitesse" else 0.8; if n == "vitesse": a.poser(c + Vector3(6, 0.02, Vie.VOIE), PI / 2); a.vit = Vector2(30, 0)
 			await att(2.0); if n in ["police", "poursuite"]: jv.vie.chercher(2 if n == "police" else 4); await att(3.0)
 		"barrage", "barrage2", "fuite":
 			jv.traque.partir(_butin_essai(3, "chauffeur")); var a: Auto = jv.auto; var c := Vie.carref(Vector2i(12, 8)); a.poser(c + Vector3(6, 0.02, Vie.VOIE), PI / 2); a.vit = Vector2(16, 0); jv.traque._pro = 99.0; if n != "fuite": var B: Dictionary = jv.traque.poser(Vie.carref(Vector2i(13, 8)) + Vector3(42, 0, 0), Vector2i(1, 0)); a.poser(B.hp - B.d * (17.0 if n == "barrage" else 7.5) + B.c * (0.0 if n == "barrage" else 1.0), PI / 2 - (0.0 if n == "barrage" else 0.35)); a.vit = Vector2(0.5, 0); a.frein_main = true
@@ -1650,7 +1674,7 @@ func _vue(n: String) -> void:
 		"villa", "maison", "appart": jv.entrer_maison(jv.ville.bats.filter(func(b): return b.genre == ("villa" if n == "villa" else "immeuble" if n == "appart" else "maison") or n == "maison" and b.genre == "pavillon")[2]); jv.bruit = 24; jv.V.butin = {"montre": 1}
 		"arme", "viser", "fusillade":
 			Campagne.C.armes = ["p38", "deagle", "m4a1"]; Campagne.C.poche = "deagle"; Campagne.C.prises = ["m4a1"]; for k in Campagne.C.armes: Donnees.mienne[k] = Campagne.arme(k)
-			var ce = Vie.carref(Vector2i(14, 8)); jv.poser(ce + Vector3(10, 0, 0.4), PI / 2); await att(1.0); jv.armes.prendre(1 if n == "arme" else 0); jv.j.tiers = n == "fusillade"; jv.armes.vise_ = n != "arme"; jv.vie.dens = 0.0
+			var ce = Vie.carref(Vector2i(14, 10)); jv.poser(ce + Vector3(10, 0, 0.4), PI / 2); await att(1.0); jv.armes.prendre(1 if n == "arme" else 0); jv.j.tiers = n == "fusillade"; jv.armes.vise_ = n != "arme"; jv.vie.dens = 0.0
 			if n == "viser": jv.vie._passant(); jv.vie._passant(); await att(4.0); jv.armes.recharger(); jv.armes.jr.recharge = 0.0; jv.armes.jr.jouer("idle"); if jv.vie.gens: jv.vie.gens[0].n.position = jv.j.position + jv.j.avant() * 3.4 + Vector3(0, 0, 0.1); jv.vie.gens[0].mains = 30.0; await att(1.0)
 			if n == "fusillade":
 				jv.vie.chercher(3); for k in 2: var f := {"a": Auto.new("police"), "bloc": 0.0, "rec": 0.0, "perdu": 0.0, "agents": 0}; jv.vie.add_child(f.a); f.a.poser(jv.j.position + Vector3(13 + k * 3, 0.02, 2.6 - k * 5.4), PI * (0.3 + k * 0.4)); jv.vie.flics.append(f); jv.vie._descendre(f); jv.vie._descendre(f)

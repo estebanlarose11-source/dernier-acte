@@ -48,7 +48,7 @@ func pas(dt: float) -> void:
 ## vers la rue, en partant du mur : (0, 0, 1) sur une façade sud
 static func sens(s: Dictionary) -> Vector3:
 	if not Dehors.dedans(s.x, s.z): return Vector3(0, 0, 1)
-	var c := Vector3(s.x, 0, s.z) - Ville.centre(Ville.col(s.x), Ville.rang(s.z)); return Vector3(signf(c.x), 0, 0) if absf(c.x) - Ville.BX > absf(c.z) - Ville.BZ else Vector3(0, 0, signf(c.z))
+	var q := Pli.plat(Vector3(s.x, 0, s.z)); q.y = 0; var c := q - Ville._c(Ville.col(q.x), Ville.rang(q.z)); return Pli.dir(q, Vector3(signf(c.x), 0, 0) if absf(c.x) - Ville.BX > absf(c.z) - Ville.BZ else Vector3(0, 0, signf(c.z)))
 ## les flammes aux fenêtres du haut
 func _flammes(n: Node3D) -> void:
 	var a := StandardMaterial3D.new(); a.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; a.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; a.blend_mode = BaseMaterial3D.BLEND_MODE_ADD; a.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES; a.vertex_color_use_as_albedo = true; a.albedo_texture = _rond

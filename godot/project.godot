@@ -74,6 +74,10 @@ textures/vram_compression/import_etc2_astc=false
 
 [shader_globals]
 
+pli_ville={
+"type": "sampler2D",
+"value": ""
+}
 club_temps={
 "type": "float",
 "value": 0.0

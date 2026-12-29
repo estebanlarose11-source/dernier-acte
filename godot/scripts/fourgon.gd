@@ -65,10 +65,10 @@ func preparer() -> void:
 	while L: var p: Vector3 = A[-1].p; L.sort_custom(func(x, y): return jv.ville.lieux[x].porte.distance_to(p) < jv.ville.lieux[y].porte.distance_to(p)); A.append(arret_de(L.pop_front()))
 ## où il se gare pour ce lieu : sur la voie de droite, juste devant la porte
 func arret_de(n: String) -> Dictionary:
-	var o: Dictionary = jv.ville.lieux[n]; var q: Vector3 = o.porte; var h := Vector2i(roundi(o.dir.x), roundi(o.dir.z)); var d := Vector2i(-h.y, h.x); var m := Vie.pres(q)
+	var o: Dictionary = jv.ville.lieux[n]; var q: Vector3 = Pli.plat(o.porte); q.y = 0; var hd := Pli.dir_plat(o.porte, o.dir); var h := Vector2i(int(signf(hd.x)), 0) if absf(hd.x) > absf(hd.z) else Vector2i(0, int(signf(hd.z))); var d := Vector2i(-h.y, h.x); var m := Vie.pres(o.porte)
 	if d.x: m.x = int(floor((q.x - Ville.OX) / Ville.PX)) + (1 if d.x > 0 else 0)
 	else: m.y = int(floor((q.z - Ville.OZ) / Ville.PZ)) + (1 if d.y > 0 else 0)
-	var z := Vie.carref(m); var r := clampf((z - q).dot(Vector3(d.x, 0, d.y)), 15.0, (Ville.PX if d.x else Ville.PZ) - 16.0); return {"k": n, "n": m, "d": d, "r": r, "p": z - Vector3(d.x, 0, d.y) * r + Vie.droite(d) * Vie.VOIE, "porte": q}
+	var z := Vie.noeud(m); var r := clampf((z - q).dot(Vector3(d.x, 0, d.y)), 15.0, (Ville.PX if d.x else Ville.PZ) - 16.0); return {"k": n, "n": m, "d": d, "r": r, "p": Vie.voie(m, d, r), "porte": o.porte}
 ## les directions à prendre pour rejoindre un arrêt, dans le bon sens et sans demi-tour
 static func chemin(n: Vector2i, d: Vector2i, z: Dictionary) -> Array:
 	var vu := {}; var F := [[n, d]]; vu[[n, d]] = null; var i := 0
@@ -88,7 +88,7 @@ func tourner() -> Vector2i:   # au prochain carrefour
 	return route.pop_front()
 func _depart() -> void:
 	preparer(); k = posmod(hash("%d %s" % [int(jv.V.jour), sem]), NB); var z: Dictionary = A[k]; c = {"a": null, "n": z.n, "d": z.d, "v": 0.0, "vm": 9.5, "suite": Vector2i.ZERO, "arret": 0.0, "peur": 0.0, "plan": self, "r": z.r + 20.0}; route = []; etat = "route"; ta = 0.0; charge = 3 + k; attaque = false; cle = false; chrono = -1; pneus = {}; tole = 1.0; pris = 0; sacs = []; _bloc = 0; meche = -1; _renfort = -1
-func ici() -> Vector3: return a.position if a else (Vie.carref(c.n) - Vector3(c.d.x, 0, c.d.y) * float(c.r) + Vie.droite(c.d) * Vie.VOIE if c.has("n") else Vector3(1e6, 0, 0))
+func ici() -> Vector3: return a.position if a else (Vie.voie(c.n, c.d, float(c.r)) if c.has("n") else Vector3(1e6, 0, 0))
 func _servi() -> void:
 	var n: String = A[k].k; charge = 3 if n == "banque" else mini(charge + 1, 10); k = (k + 1) % NB; ta = 0.0; etat = "route"
 
@@ -119,7 +119,7 @@ func _loin(s: float) -> void:   # personne ne le voit : il suit sa route sans ê
 	var e = jv.vie.dist(ici()); if jv.piece == null and e < 215 and (e > 75 or jv.vie.t < 2.0) and Dehors.dedans(jv.ici().x, jv.ici().z) and c.r > 9.0 and c.r < 50.0: apparaitre()
 func apparaitre() -> void:
 	var p := ici(); for q in jv.vie.circ.duplicate(): if q.a.position.distance_to(p) < 13: jv.vie._oter(q)
-	a = Auto.new("fourgon"); jv.vie.add_child(a); a.poser(p + Vector3(0, 0.02, 0), atan2(c.d.x, c.d.y)); c.a = a; c.v = 6.0; c.arret = 0.0; jv.vie.circ.append(c); a.eclairer(jv.ville.nuit > 0.4)
+	a = Auto.new("fourgon"); jv.vie.add_child(a); a.poser(p + Vector3(0, 0.02, 0), Vie.cap_voie(c.n, c.d, c.r)); c.a = a; c.v = 6.0; c.arret = 0.0; jv.vie.circ.append(c); a.eclairer(jv.ville.nuit > 0.4)
 ## la vitesse que la tournée lui permet (appelé par la circulation)
 func limite(reste: float) -> float:
 	c.r = reste; if etat == "arret": return 0.0

@@ -46,7 +46,7 @@ func habiller(q: Dictionary) -> void:   # aussi quand un ami nous le passe
 func _homme(r: String, g: String, k: String, i: int, id: int, p: Vector3, post: Vector3, cle: String, arme: bool) -> Dictionary:
 	var M: Array = Bandes.GANGS[g].mods; var chef := i == 0 and not vie.gens.any(func(z): return z.mod == M[0])   # un seul chef à la fois
 	var m: String = M[0] if chef else M[1 + i % 3]; var n := Perso.new(m); n.set_meta("mod", m); n.variante = i % 3; n.equiper(null); vie.add_child(n); n.position = Vector3(p.x, Ville.sol(p.x, p.z), p.z)
-	var q := {"n": n, "b": Vector2i(Ville.col(p.x), Ville.rang(p.z)), "k": i % 4, "s": 1, "v": 1.3, "terre": 0.0, "fuit": 0.0, "yaw": atan2(post.x - p.x, post.z - p.z) if r != "coin" else 0.0, "dec": 0.3, "id": id, "mod": m, "cran": 0.95, "clan": {"g": g, "r": r, "k": k, "i": i, "arme": arme, "post": post, "hs": false, "cle": cle}}
+	var q := {"n": n, "b": Ville.case(p), "k": i % 4, "s": 1, "v": 1.3, "terre": 0.0, "fuit": 0.0, "yaw": atan2(post.x - p.x, post.z - p.z) if r != "coin" else 0.0, "dec": 0.3, "id": id, "mod": m, "cran": 0.95, "clan": {"g": g, "r": r, "k": k, "i": i, "arme": arme, "post": post, "hs": false, "cle": cle}}
 	habiller(q); vie.gens.append(q); return q
 func _la(id: int) -> bool: return vie.gens.any(func(q): return q.id == id) or vie.fant.any(func(q): return q.id == id)
 func miens(r: String, k: String) -> Array: return vie.gens.filter(func(q): return q.has("clan") and q.clan.r == r and q.clan.k == k and not q.clan.hs)
@@ -223,7 +223,7 @@ func charger(d: String, q: float) -> bool:
 	var L := jv.ville.places.filter(func(x): return Ville.ilot(x[0], x[1]) == "I" and Vector2(x[0] - jv.ville.lieux.planque.porte.x, x[1] - jv.ville.lieux.planque.porte.z).length() > 480.0); var o: Array = L.pick_random()
 	V().convoi.merge({"par": Progression.moi(), "ou": [o[0], o[1], o[2]], "limite": Empire.temps() + DUREE}); _van(); jv.gps = van.position; jv.garder(); return true
 func a_moi_convoi() -> bool: return V().convoi != null and V().convoi.get("par", "") == Progression.moi() and V().convoi.has("ou")
-func rdv() -> Vector3: var o: Array = V().convoi.ou; return Vector3(o[0], 0.02, o[1])
+func rdv() -> Vector3: var o: Array = V().convoi.ou; return Vector3(o[0], Ville.sol(o[0], o[1]) + 0.02, o[1])
 func _van() -> void:
 	var p := jv.libre(jv.ville.lieux.planque.porte); van = Auto.new("duster", Color("33383b")); jv.add_child(van); van.poser(p[0], p[1]); van.volee = true; van.age = -1e6; depart = van.position; _vol = 0.0
 func annuler() -> void:   # la marchandise rentre, le cartel n'aime pas attendre

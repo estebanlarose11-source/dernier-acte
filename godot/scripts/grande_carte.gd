@@ -170,10 +170,9 @@ func _dessiner() -> void:
 	var loin := clampf((2.0 - z) / 0.5, 0.0, 1.0)
 	if z > 1.25:
 		var ka := Color("e9eef4", clampf((z - 1.25) / 0.5, 0, 0.85)); var h := int(clampf(9.0 + z * 4.0, 13, 22)); var f := Hud.T3
-		for j in Ville.NZ + 1: var y := ecran(Vector2(0, Ville.OZ + j * Ville.PZ)).y; if y > 0 and y < size.y: for x0 in range(-900, 1100, 460): var p := Vector2(ecran(Vector2(x0 + (j % 3) * 84 + 42, 0)).x, y + h * 0.36); if E.has_point(p): _texte(p, PlanRues.HORI[j], h, ka, f)
+		for j in Ville.NZ + 1: for x0 in range(-1008, 1100, 420): var w := Pli.monde(Vector3(x0 + (j % 3) * 84, 0, Ville.OZ + j * Ville.PZ)); var p := ecran(Vector2(w.x, w.z)) + Vector2(0, h * 0.36); if E.has_point(p): _texte(p, PlanRues.HORI[j], h, ka, f)
 		for i in Ville.NX + 1:
-			var x := ecran(Vector2(Ville.OX + i * Ville.PX, 0)).x; if x < 0 or x > size.x: continue
-			for y0 in range(-480, 640, 372): var y := ecran(Vector2(0, y0 + (i % 3) * 62 + 15)).y; if y > 0 and y < size.y: var w := f.get_string_size(PlanRues.VERT[i], 0, -1, h).x; D.draw_set_transform(Vector2(x, y), -PI / 2); D.draw_string_outline(f, Vector2(-w / 2, h * 0.36), PlanRues.VERT[i], 0, -1, h, 7, Color(0.02, 0.04, 0.07, 0.85 * ka.a)); D.draw_string(f, Vector2(-w / 2, h * 0.36), PlanRues.VERT[i], 0, -1, h, ka); D.draw_set_transform(Vector2.ZERO)
+			for y0 in range(-480, 640, 372): var w0 := Pli.monde(Vector3(Ville.OX + i * Ville.PX, 0, y0 + (i % 3) * 62 + 15)); var e0 := ecran(Vector2(w0.x, w0.z)); var x := e0.x; var y := e0.y; if x > 0 and x < size.x and y > 0 and y < size.y: var w := f.get_string_size(PlanRues.VERT[i], 0, -1, h).x; D.draw_set_transform(Vector2(x, y), -PI / 2); D.draw_string_outline(f, Vector2(-w / 2, h * 0.36), PlanRues.VERT[i], 0, -1, h, 7, Color(0.02, 0.04, 0.07, 0.85 * ka.a)); D.draw_string(f, Vector2(-w / 2, h * 0.36), PlanRues.VERT[i], 0, -1, h, ka); D.draw_set_transform(Vector2.ZERO)
 	_ligne_(jv.guide.apres(), Color(Hud.OR, 0.45), 5.0); if jv.gps != null: _ligne_(jv.guide.voie, Hud.OR, 6.5)
 	# les endroits
 	var L := _montres().filter(func(q): return E.has_point(ecran(Vector2(q[0].x, q[0].z)))); var ray := clampf(9.0 + z * 3.2, 9.5, 19.0)

@@ -69,30 +69,51 @@ var bouscule := Bouscule.new()
 var ou: Node3D            # le morceau de ville en cours de construction
 var blocs := {}           # îlot -> {n: nœud, c: centre, loin}
 var _num := 0
-func _aj(n: Node) -> void: (ou if ou else self).add_child(n)
+func _aj(n: Node) -> void:
+	if _pl and n is Node3D: n.transform = fr(n.position) * n.transform
+	(ou if ou else self).add_child(n)
 var _murs := {}
 var _t_ciel := 0.0
 var corps_murs: Array = []
 
 static func col(x: float) -> int: return int(floor((x - OX) / PX))
 static func rang(z: float) -> int: return int(floor((z - OZ) / PZ))
-static func centre(c: int, r: int) -> Vector3: return Vector3(OX + (c + 0.5) * PX, 0, OZ + (r + 0.5) * PZ)
+static func _c(c: int, r: int) -> Vector3: return Vector3(OX + (c + 0.5) * PX, 0, OZ + (r + 0.5) * PZ)      # à plat (voir Pli)
+static func centre(c: int, r: int) -> Vector3: return Pli.monde(_c(c, r))
+static func dans(c: int, r: int, d: Vector3) -> Vector3: return repere(c, r) * (_c(c, r) + d) if rigide(c, r) else Pli.monde(_c(c, r) + d)      # un endroit d'un pâté de maisons
+static func case(p: Vector3) -> Vector2i: var q := Pli.plat(p); return Vector2i(col(q.x), rang(q.z))
+## les pâtés de maisons d'un seul tenant (place, gare, hôpital, usines…) : posés d'un bloc, sans suivre la courbe
+static func rigide(c: int, r: int) -> bool: return PLAN[r][c] in "PTCKMGI" or Services.de(c, r) != ""
+static func repere(c: int, r: int) -> Transform3D: return Pli.cadre(_c(c, r))
+var _pl := false; var _bloc = null      # en train de construire à plat ; le repère du pâté de maisons d'un seul tenant
+func fr(p: Vector3) -> Transform3D: return Transform3D.IDENTITY if not _pl else _bloc if _bloc != null else Pli.cadre(p)
+func ici_(p: Vector3) -> Vector3: return fr(p) * p
+func ancrer(o: Dictionary) -> Dictionary:      # un lieu écrit à plat : à sa vraie place
+	var T_ := fr(o.p); o.p = T_ * (o.p as Vector3); o.porte = T_ * (o.porte as Vector3); o.r = o.r + T_.basis.get_euler().y; o.dir = T_.basis * (o.dir as Vector3); return o
 static func ilot(x: float, z: float) -> String:   # la lettre du pâté de maisons
-	var c := col(x); var r := rang(z); return PLAN[r][c] if c >= 0 and c < NX and r >= 0 and r < NZ else ""
+	var q := Pli.plat(Vector3(x, 0, z)); var c := col(q.x); var r := rang(q.z); return PLAN[r][c] if c >= 0 and c < NX and r >= 0 and r < NZ else ""
 ## hauteur du sol : chaussée 0, trottoirs et îlots 0,13
 static func sol(x: float, z: float) -> float:
 	if absf(x) > HX + 33.0 or z < OZ - 33.0 or z > ZS + 33.0 or absf(x) > HX + 9.0 and absf(z + 62.0) < 6.5 or z > ZS + 9.0 and absf(x) < 6.5: return Dehors.sol(x, z)
+	var e := Pli.plat(Vector3(x, 0, z)); x = e.x; z = e.z; var H := -e.y; if H > 90.0: H = 0.0
 	var qx := absf(fposmod(x - OX, PX) - PX / 2); var qz := absf(fposmod(z - OZ, PZ) - PZ / 2)
-	if rang(z) == RIV and qz < 22.0: var pr := fposmod(x - OX + PX / 2, PX) - PX / 2; return 0.13 if absf(pr) > 5.5 else 0.0
-	return 0.13 if qx < BX + TR and qz < BZ + TR else 0.0
+	if rang(z) == RIV and qz < 22.0: var pr := fposmod(x - OX + PX / 2, PX) - PX / 2; return H + (0.13 if absf(pr) > 5.5 else 0.0)
+	if qx < BX + TR and qz < BZ + TR and not (qx > BX + TR - 3.0 and qz > BZ + TR - 3.0 and Vector2(qx - BX - TR + 3.0, qz - BZ - TR + 3.0).length() > 3.0): return H + 0.13
+	if qx > 34.0 and qz > 23.0: var k := Vector2i(roundi((x - OX) / PX), roundi((z - OZ) / PZ)); if Pli.ronds.has(k) and Vector2(e.x - OX - k.x * PX, e.z - OZ - k.y * PZ).length() < 3.4: return H + 0.16
+	return H
 
 func _ready() -> void:
-	name = "Ville"; _charger(); _ciel(); _sols()
-	for r in NZ: for c in NX: g.seed = hash("valmere %d %d" % [c, r]); _num = (r * NX + c) * 100; ou = Node3D.new(); add_child(ou); blocs[Vector2i(c, r)] = {"n": ou, "c": centre(c, r), "loin": 620.0 if PLAN[r][c] in "RIP" else 900.0}; _ilot(c, r, PLAN[r][c])
+	name = "Ville"; Pli.charger(); _charger(); _ciel(); _sols()
+	for r in NZ: for c in NX: g.seed = hash("valmere %d %d" % [c, r]); _num = (r * NX + c) * 100; ou = Node3D.new(); add_child(ou); blocs[Vector2i(c, r)] = {"n": ou, "c": centre(c, r), "loin": 620.0 if PLAN[r][c] in "RIP" else 900.0}; _pl = true; _bloc = repere(c, r) if rigide(c, r) else null; _ilot(c, r, PLAN[r][c]); _pl = false; _bloc = null
+	for q in places: _placer(q)
 	_societes(); g.seed = 1912; _pourtour(); ou = null; _lointain()
 	_feux(); _terrasses(); bouscule.poteaux = poteaux
+	for k in Pli.ronds: _rond_point(k)
 	for k in _series: _semer(k)
 	_series.clear(); add_child(bouscule); regler_heure(heure)
+func _placer(q: Array) -> void:      # une place de parking écrite à plat
+	if q[3].x < 0 or q[3].y < 0 or q[3].x >= NX or q[3].y >= NZ or q.size() > 6: return
+	var p := Vector3(q[0], 0, q[1]); var T_ := repere(q[3].x, q[3].y) if q.size() > 4 else Pli.cadre(p); p = T_ * p; q[0] = p.x; q[1] = p.z; q[2] = wrapf(q[2] + T_.basis.get_euler().y, -PI, PI)
 ## chaque immeuble de bureaux abrite une société, avec sa plaque près de la porte
 func _societes() -> void:
 	var n := 0; var K := Acces.BOITES.keys()
@@ -102,7 +123,7 @@ func _societes() -> void:
 		ou = blocs[Vector2i(int(o.id - 1) / 100 % NX, int(o.id - 1) / 100 / NX)].n; var nom: String = o.nom; var x: Vector3 = Basis(Vector3.UP, -o.r) * (o.porte - o.p); enseigne(o, (S.n as String).to_upper(), S.coul, x.x + 1.75, 2.15, 1.7, 0.42, 0.10); if nom: o.nom = nom
 static func quartier(x: float, z: float) -> String:
 	if not Dehors.dedans(x, z): return ("Golf de Montrevel" if Golf.dans(x, z) else "La campagne") if not Aeroport.dans(x, z) else "Aéroport"
-	var r := rang(z); var c := col(x); var k := ilot(x, z); if k == "P" and c > 0: k = PLAN[r][c - 1]   # un parc suit ses voisins
+	var e := case(Vector3(x, 0, z)); var r := e.y; var c := e.x; var k := ilot(x, z); if k == "P" and c > 0: k = PLAN[r][c - 1]   # un parc suit ses voisins
 	return "Le fleuve" if r == RIV else ("Quartier de la nuit" if k == "N" else ("Zone industrielle" if k == "I" else ("Les Hauts" if k == "V" else ("Centre d’affaires" if k == "T" or c >= 20 and r in [5, 6, 7, 8, 9] else ("Cité des Peupliers" if c < 6 and r < 10 else ("Les Acacias" if r < 4 else ("Vieille ville" if r < 10 else ("Rive sud" if r < 15 else "Les Jardins"))))))))
 static func quartier_de(lieu: String) -> String:
 	if not LIEUX.has(lieu): return ""
@@ -138,8 +159,9 @@ func _sols() -> void:
 	_msol = ShaderMaterial.new(); _msol.shader = load("res://shaders/ville_sol.gdshader")
 	for n in ["goudron", "dalles", "paves", "herbe", "gravier"]:
 		_msol.set_shader_parameter(n, load("res://assets/ville/tex/s_%s.webp" % n)); if n != "gravier": _msol.set_shader_parameter(n + "_n", load("res://assets/ville/tex/s_%s_n.webp" % n))
-	var zr := OZ + RIV * PZ + PZ / 2; var L := HX * 2 + 88.0; var ha := OZ - 40.0; var ba := ZS + 40.0
-	_plan(Vector3(0, 0, (zr - 22 + ha) / 2), Vector2(L, zr - 22 - ha)); _plan(Vector3(0, 0, (zr + 22 + ba) / 2), Vector2(L, ba - zr - 22))
+	var zr := OZ + RIV * PZ + PZ / 2; var L := HX * 2 + 88.0; _chaussee()
+	for q in [[0.0, OZ - 24.0, L, 32.0], [0.0, ZS + 24.0, L, 32.0]]: _plan(Vector3(q[0], 0, q[1]), Vector2(q[2], q[3]))
+	for q in [-1.0, 1.0]: for z in [[OZ - 8.5, zr - 22.0], [zr + 22.0, ZS + 8.5]]: _plan(Vector3(q * (HX + 26.0), 0, (z[0] + z[1]) / 2), Vector2(36.0, z[1] - z[0]))
 	var e := MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = Vector2(5200, 74); e.mesh = pm; var me := ShaderMaterial.new(); me.shader = load("res://shaders/ville_eau.gdshader"); e.material_override = me; e.position = Vector3(0, -3.4, zr); e.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(e)
 	var pierre := StandardMaterial3D.new(); pierre.albedo_texture = load("res://assets/tex/pierre.webp"); pierre.albedo_color = Color(0.8, 0.78, 0.74); pierre.uv1_triplanar = true; pierre.uv1_world_triplanar = true; pierre.uv1_scale = Vector3.ONE * 0.45; pierre.roughness = 0.9
 	for s in [-1.0, 1.0]:
@@ -159,37 +181,89 @@ func _plan(c: Vector3, t: Vector2) -> void:
 func boite(ou: Node3D, c: Vector3, t: Vector3, mat: Material, r := 0.0) -> MeshInstance3D: var m := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = t; m.mesh = b; m.position = c; m.rotation.y = r; m.material_override = mat; m.visibility_range_end = 700.0; _aj(m); return m
 func _boite(c: Vector3, t: Vector3, mat: Material, sorte := -1.0) -> MeshInstance3D:
 	var m := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = t; m.mesh = b; m.position = c; m.material_override = mat; if sorte >= 0: m.set_instance_shader_parameter("sorte", sorte)
-	(ou if ou else self).add_child(m); return m
+	_aj(m); return m
 ## un mur invisible (les murs sont rangés par pâté de maisons)
 func mur(c: Vector3, t: Vector3, r := 0.0) -> void:
-	var k := Vector2i(int(floor(c.x / 84.0)), int(floor(c.z / 84.0)))
+	var T_ := fr(c); c = T_ * c; r += T_.basis.get_euler().y if _pl else 0.0; var k := Vector2i(int(floor(c.x / 84.0)), int(floor(c.z / 84.0)))
 	if not _murs.has(k): var b := StaticBody3D.new(); b.collision_layer = 1; b.collision_mask = 0; add_child(b); _murs[k] = b
 	var s := CollisionShape3D.new(); var x := BoxShape3D.new(); x.size = t; s.shape = x; s.transform = Transform3D(Basis(Vector3.UP, r), c); _murs[k].add_child(s); if t.x < 0.3 and t.z < 0.3: poteaux[Vector2i(roundi(c.x * 2.0), roundi(c.z * 2.0))] = s
 var poteaux := {}               # ce qui arrête une voiture lente, mais qu'une rapide arrache (bouscule.gd)
-static var _dalle: ArrayMesh
-func _socle(c: Vector3, sorte: float) -> void:   # l'îlot : coins arrondis, 13 cm au-dessus de la rue
-	if not _dalle:
-		var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var P := []
+## toute la chaussée, d'après la forme de la ville : fine dans les rues, rien sous les maisons
+func _chaussee() -> void:
+	var gx := [-8.5, -6.4, -4.3, -2.15, 0.0, 2.15, 4.3, 6.4, 8.5, 16.0, 25.0, 33.5, 42.0, 50.5, 59.0, 68.0]; var gz := [-8.5, -6.4, -4.3, -2.15, 0.0, 2.15, 4.3, 6.4, 8.5, 15.0, 23.0, 31.0, 39.0, 47.0]
+	for R in range(0, NZ + 1, 2): for C in range(0, NX + 1, 2):
+		var U := []; var W := []; for k in 2: for x in gx: if C + k < NX or C + k == NX and x <= 8.5: U.append(OX + (C + k) * PX + x)
+		for k in 2: for z in gz: if R + k < NZ or R + k == NZ and z <= 8.5: W.append(OZ + (R + k) * PZ + z)
+		if C + 2 <= NX: U.append(OX + (C + 2) * PX - 8.5)
+		if R + 2 <= NZ: W.append(OZ + (R + 2) * PZ - 8.5)
+		var V := PackedVector3Array(); var N := PackedVector3Array(); var I := PackedInt32Array(); var l := W.size()
+		for x in U: for z in W: V.append(Pli.monde(Vector3(x, 0, z))); N.append(Vector3(Pli.haut(x - 1.0, z) - Pli.haut(x + 1.0, z), 2.0, Pli.haut(x, z - 1.0) - Pli.haut(x, z + 1.0)).normalized())
+		for i in U.size() - 1: for j in l - 1:
+			var x: float = fposmod((U[i] + U[i + 1]) / 2 - OX + PX / 2, PX) - PX / 2; var z: float = fposmod((W[j] + W[j + 1]) / 2 - OZ + PZ / 2, PZ) - PZ / 2
+			if absf(x) > 8.5 and absf(z) > 8.5 or (W[j] + W[j + 1]) / 2 > OZ + RIV * PZ + 9.0 and (W[j] + W[j + 1]) / 2 < OZ + (RIV + 1) * PZ - 9.0: continue
+			var k := i * l + j; I.append_array([k, k + l, k + 1, k + 1, k + l, k + l + 1])
+		if I.is_empty(): continue
+		var m := MeshInstance3D.new(); m.mesh = _tisser(V, N, I); m.material_override = _msol; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.set_instance_shader_parameter("sorte", 0.0); add_child(m)
+static func _tisser(V: PackedVector3Array, N: PackedVector3Array, I: PackedInt32Array) -> ArrayMesh:
+	var A := []; A.resize(Mesh.ARRAY_MAX); A[Mesh.ARRAY_VERTEX] = V; A[Mesh.ARRAY_NORMAL] = N; A[Mesh.ARRAY_INDEX] = I; var T4 := PackedFloat32Array(); T4.resize(V.size() * 4); for i in V.size(): T4[i * 4] = 1.0; T4[i * 4 + 3] = 1.0
+	A[Mesh.ARRAY_TANGENT] = T4; var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A); return m
+static var _bord := PackedVector2Array()
+func _socle(c: Vector3, sorte: float) -> void:   # l'îlot : coins arrondis, 13 cm au-dessus de la rue, courbé comme elle
+	if _bord.is_empty():
 		for k in 4:
-			var sx: float = [1, -1, -1, 1][k]; var sz: float = [1, 1, -1, -1][k]
-			for i in 7: var a := k * PI / 2 + i * PI / 12; P.append(Vector3(sx * (BX + TR - 3.0) + cos(a) * 3.0, 0.13, sz * (BZ + TR - 3.0) + sin(a) * 3.0))
-		for i in P.size():
-			var a: Vector3 = P[i]; var b: Vector3 = P[(i + 1) % P.size()]; var n := Vector3(a.z - b.z, 0, b.x - a.x).normalized(); n = n if n.dot(a) > 0 else -n
-			for v in [Vector3(0, 0.13, 0), a, b]: st.set_normal(Vector3.UP); st.set_tangent(Plane(1, 0, 0, 1)); st.add_vertex(v)
-			for v in [a, a - Vector3(0, 0.2, 0), b, b, a - Vector3(0, 0.2, 0), b - Vector3(0, 0.2, 0)]: st.set_normal(n); st.set_tangent(Plane(1, 0, 0, 1)); st.add_vertex(v)
-		_dalle = st.commit()
-	var m := MeshInstance3D.new(); m.mesh = _dalle; m.position = c; m.material_override = _msol; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.set_instance_shader_parameter("sorte", sorte); _aj(m)
+			var P := []; var sx: float = [1, -1, -1, 1][k]; var sz: float = [1, 1, -1, -1][k]
+			for i in 7: var a := k * PI / 2 + i * PI / 12; P.append(Vector2(sx * (BX + TR - 3.0) + cos(a) * 3.0, sz * (BZ + TR - 3.0) + sin(a) * 3.0))
+			var a: Vector2 = P[-1]; var z := Vector2([-1, -1, 1, 1][k] * (BX + TR - 3.0), [1, -1, -1, 1][k] * (BZ + TR - 3.0)) + Vector2.from_angle((k + 1) * PI / 2) * 3.0; var n := 12 if k % 2 == 0 else 9
+			for p in P: _bord.append(p)
+			for i in range(1, n): _bord.append(a.lerp(z, float(i) / n))
+	var V := PackedVector3Array(); var N := PackedVector3Array(); var I := PackedInt32Array(); var l := _bord.size(); var K := [0.0, 0.3, 0.6, 0.82, 0.90, 1.0]; var plat := rigide(col(c.x), rang(c.z))
+	for k in K: for p in _bord: var x: float = c.x + p.x * k; var z: float = c.z + p.y * k; V.append(Pli.monde(Vector3(x, 0.13, z))); N.append(Vector3.UP if plat and k < 1.0 else Vector3(Pli.haut(x - 1.0, z) - Pli.haut(x + 1.0, z), 2.0, Pli.haut(x, z - 1.0) - Pli.haut(x, z + 1.0)).normalized())
+	for r in K.size() - 1: for i in l: var a := r * l + i; var b := r * l + (i + 1) % l; I.append_array([a, a + l, b, b, a + l, b + l])
+	var s0 := V.size()      # la bordure
+	for y in [0.0, -0.22]: for i in l: var p := V[(K.size() - 1) * l + i]; var q := V[(K.size() - 1) * l + (i + 1) % l] - V[(K.size() - 1) * l + posmod(i - 1, l)]; V.append(p + Vector3(0, y, 0)); N.append(Vector3(q.z, 0, -q.x).normalized() * -1.0)
+	for i in l: var a := s0 + i; var b := s0 + (i + 1) % l; I.append_array([a, a + l, b, b, a + l, b + l])
+	var m := MeshInstance3D.new(); m.mesh = _tisser(V, N, I); m.material_override = _msol; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.set_instance_shader_parameter("sorte", sorte); (ou if ou else self).add_child(m)
+## un rond-point : l'îlot de pierre, sa pelouse, et chacun son décor
+func _rond_point(k: Vector2i) -> void:
+	var C: Vector3 = Pli.ronds[k]; var i: int = Pli.ronds.keys().find(k); var h := RandomNumberGenerator.new(); h.seed = hash("rond %d" % i); var L := Places.Lot.new(); var R := Pli.ILE; var pi := Piece.mat("granit", Color(0.62, 0.61, 0.59), 0.4, 0.8); var he := Piece.mat("", Color(0.13, 0.24, 0.07), 1, 0.95)
+	L.cyl(Vector3(0, 0.02, 0), R, 0.30, pi, Basis.IDENTITY, -1.0, 48); L.cyl(Vector3(0, 0.05, 0), R - 0.9, 0.30, Piece.mat("asphalte", Color(0.62, 0.40, 0.32), 0.3, 0.9), Basis.IDENTITY, -1.0, 48); L.cyl(Vector3(0, 0.18, 0), R - 1.7, 0.36, pi, Basis.IDENTITY, -1.0, 48); L.cyl(Vector3(0, 0.24, 0), R - 1.95, 0.34, he, Basis.IDENTITY, -1.0, 48)
+	for q in 26: var a := q * TAU / 26; _ranger("buisson", Transform3D(Basis(Vector3.UP, h.randf() * TAU).scaled(Vector3.ONE * h.randf_range(0.55, 0.75)), C + Vector3(cos(a) * (R - 2.35), 0.62, sin(a) * (R - 2.35))))
+	mur(C + Vector3(0, 1.0, 0), Vector3((R - 1.7) * 1.72, 2.0, (R - 1.7) * 1.0)); mur(C + Vector3(0, 1.0, 0), Vector3((R - 1.7) * 1.0, 2.0, (R - 1.7) * 1.72))
+	match i % 4:
+		0: _fontaine_ronde(L, pi)
+		1: semer("arbre%d" % (i % 2), C + Vector3(0, 0.4, 0), h.randf() * TAU, 1.25)
+		2:      # un obélisque de pierre
+			var cl := Piece.mat("pierre", Color(0.88, 0.85, 0.78), 0.5, 0.8); L.b(Vector3(0, 0.75, 0), Vector3(2.0, 0.7, 2.0), pi); L.b(Vector3(0, 1.4, 0), Vector3(1.5, 0.7, 1.5), cl); L.cyl(Vector3(0, 5.0, 0), 0.72, 6.6, cl, Basis(Vector3.UP, PI / 4), 0.46, 4); L.cyl(Vector3(0, 8.65, 0), 0.46, 0.75, Piece.mat("", Color(0.85, 0.62, 0.25), 1, 0.25, 0.9), Basis(Vector3.UP, PI / 4), 0.0, 4)
+		3:      # de grands anneaux de métal emmêlés
+			var me := Piece.mat("", Color(0.55, 0.20, 0.10), 1, 0.45, 0.7); for q in 3: var B := Basis(Vector3.UP, q * 1.05) * Basis(Vector3.RIGHT, 1.25 - q * 0.22); var O := Vector3(0, 2.6 + q * 0.5, 0); for s in 28: var a := s * TAU / 28; var b := (s + 1) * TAU / 28; L.barre(O + B * Vector3(cos(a) * (2.1 - q * 0.35), 0, sin(a) * (2.1 - q * 0.35)), O + B * Vector3(cos(b) * (2.1 - q * 0.35), 0, sin(b) * (2.1 - q * 0.35)), 0.20, me)
+	for q in 4: var a := q * PI / 2 + PI / 4; L.cyl(Vector3(cos(a) * (R - 2.9), 0.55, sin(a) * (R - 2.9)), 0.09, 0.3, Piece.lum(Color(1.0, 0.82, 0.55), 2.2))
+	for d in 4:      # la flèche bleue en face de chaque rue
+		var u := Vector3([1, 0, -1, 0][d], 0, [0, 1, 0, -1][d]); var c := Vector3(OX + k.x * PX, 0, OZ + k.y * PZ); var w := Pli.dir(c + u * 12.0, u); var p := w * (R - 1.45); var B := Basis(Vector3.UP, atan2(w.x, w.z)); L.cyl(p + Vector3(0, 0.75, 0), 0.035, 1.2, Piece.mat("", Color(0.6, 0.6, 0.62), 1, 0.4, 0.7)); L.b(p + Vector3(0, 1.45, 0), Vector3(1.0, 0.42, 0.04), Piece.mat("", Color(0.03, 0.15, 0.55), 1, 0.4), B)
+		for s in 3: for e in [-1.0, 1.0]: L.b(p + B * Vector3(-0.28 + s * 0.28, 1.45 + e * 0.07, 0.03), Vector3(0.18, 0.05, 0.02), Piece.mat("", Color.WHITE, 1, 0.5), B * Basis(Vector3.BACK, -0.75 * e))
+	Places.pose(self, L.mesh(), C, 0.0, 500.0)
+func _fontaine_ronde(L: Places.Lot, pi: Material) -> void:
+	var e := Piece.mat("", Color(0.05, 0.16, 0.18), 1, 0.05); for q in [[2.9, 0.75, 0.55, pi], [2.6, 0.78, 0.56, e], [0.45, 1.6, 1.1, pi], [1.45, 0.22, 1.9, pi], [1.3, 0.05, 2.0, e], [0.25, 1.0, 2.5, pi], [0.7, 0.16, 3.0, pi]]: L.cyl(Vector3(0, q[2], 0), q[0], q[1], q[3], Basis.IDENTITY, -1.0, 32)
 
 # ───── bâtiments
 ## pose un bâtiment : p = milieu de la façade au sol, r = côté vers lequel il regarde
 func batir(m: String, p: Vector3, r: float, genre: String, sx := 1.0, sy := 1.0, sz := 1.0, plein := true) -> Dictionary:
-	var q: Dictionary = T[m]; var t := Vector3(q.t[0] * sx, q.t[1] * sy, q.t[2] * sz); var b := Basis(Vector3.UP, r); var i := MeshInstance3D.new(); i.mesh = MES[m]; i.transform = Transform3D(b * Basis.from_scale(Vector3(sx, sy, sz)), p); i.layers = 1
+	var q: Dictionary = T[m]
+	if _pl:
+		if _bloc != null: p = _bloc * p; r += (_bloc as Transform3D).basis.get_euler().y
+		else:      # la façade suit la rue : d'un coin à l'autre, et la porte au niveau du trottoir
+			var u := Basis(Vector3.UP, r).x * float(q.t[0]) * sx / 2.0; var a := Pli.monde(p - u); var z := Pli.monde(p + u); var w := z - a; var hy := Pli.monde(p + Basis(Vector3.UP, r).x * float(q.porte) * sx).y; w.y = 0; p = (a + z) / 2.0; p.y = hy; r = atan2(-w.z, w.x); sx *= w.length() / (u.length() * 2.0)
+			if maxf(absf(a.y - hy), absf(z.y - hy)) > 0.12: _pied(p, r, Vector3(q.t[0] * sx, 0, q.t[2] * sz))
+	var t := Vector3(q.t[0] * sx, q.t[1] * sy, q.t[2] * sz); var b := Basis(Vector3.UP, r); var i := MeshInstance3D.new(); i.mesh = MES[m]; i.transform = Transform3D(b * Basis.from_scale(Vector3(sx, sy, sz)), p); i.layers = 1
 	var h := g.randf(); var c := Color(1, 1, 1).lerp([Color(1.1, 1.0, 0.86), Color(0.9, 0.96, 1.08), Color(1.1, 0.95, 0.9), Color(0.95, 1.05, 0.92)][g.randi() % 4], g.randf() * 0.8); var l := g.randf_range(1.05, 1.35) if m not in ["eglise", "hlm", "usine", "tour2", "entrepot1"] else 0.95
-	i.set_instance_shader_parameter("genre", Vector4(c.r * l, c.g * l, c.b * l, h)); i.set_instance_shader_parameter("eclairees", {"bureau": 0.25, "entrepot": 0.05, "eglise": 0.0}.get(genre, 0.5)); i.visibility_range_end = 900.0; _aj(i)
+	i.set_instance_shader_parameter("genre", Vector4(c.r * l, c.g * l, c.b * l, h)); i.set_instance_shader_parameter("eclairees", {"bureau": 0.25, "entrepot": 0.05, "eglise": 0.0}.get(genre, 0.5)); i.visibility_range_end = 900.0; var pl_ := _pl; _pl = false; _aj(i)
 	_num += 1; var o := {"id": _num, "m": m, "p": p, "r": r, "t": t, "genre": genre, "nom": "", "porte": p + b * Vector3(q.porte * sx, 0.0, 0.0), "dir": b * Vector3(0, 0, 1), "noeud": i}
 	bats.append(o); if plein: mur(p + b * Vector3(0, minf(t.y, 14.0) / 2, -t.z / 2), Vector3(t.x, minf(t.y, 14.0), t.z - 0.1), r)
 	var oc := OccluderInstance3D.new(); var bo := BoxOccluder3D.new(); bo.size = Vector3(t.x - 0.4, t.y * 0.62, t.z * 0.7); oc.occluder = bo; oc.transform = Transform3D(b, p + b * Vector3(0, t.y * 0.31, -t.z / 2)); if t.x * t.y > 60 and m not in ["halle", "galerie", "entrepot1"]: _aj(oc)
-	return o
+	_pl = pl_; return o
+## le soubassement de pierre d'une maison dans une pente
+func _pied(p: Vector3, r: float, t: Vector3) -> void:
+	if not RUE.has("pied"): var b := BoxMesh.new(); var m := StandardMaterial3D.new(); m.albedo_texture = load("res://assets/tex/pierre.webp"); m.albedo_color = Color(0.62, 0.60, 0.57); m.uv1_triplanar = true; m.uv1_world_triplanar = true; m.uv1_scale = Vector3.ONE * 0.5; m.roughness = 0.9; b.material = m; RUE["pied"] = b
+	var B := Basis(Vector3.UP, r); _ranger("pied", Transform3D(B * Basis.from_scale(Vector3(t.x - 0.04, 3.4, t.z - 0.06)), p + B * Vector3(0, -1.66, -t.z / 2 + 0.01)))
 static var _lettres := {}
 var magasins: Array = []       # bars, pharmacies et supérettes où l'on entre (Magasin)
 var services: Array = []       # commissariat, hôpital, caserne (Services)
@@ -198,7 +272,7 @@ var _nbo := 0
 var _nba := 0
 var _nbm := 0
 func enseigne(o: Dictionary, txt: String, coul: String, x := 0.0, y := 3.4, w := 8.0, h := 0.9, av := 0.12) -> void:
-	var n := Node3D.new(); n.transform = Transform3D(Basis(Vector3.UP, o.r), o.p); _aj(n); o.noeud_ens = n; var c := Color(coul); o.nom = txt
+	var n := Node3D.new(); n.transform = Transform3D(Basis(Vector3.UP, o.r), o.p); var pl_ := _pl; _pl = false; _aj(n); _pl = pl_; o.noeud_ens = n; var c := Color(coul); o.nom = txt
 	var vit: bool = FASCIA.has(o.m) and h < 1.0 and is_equal_approx(w, FASCIA[o.m][2])   # une vraie devanture
 	if vit: n.transform = o.noeud.transform; Vitrines.poser(n, o.m, o.get("vit", o.get("salle", txt)), c, FASCIA[o.m])
 	var f := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = Vector3(w, h, 0.16); f.mesh = b; f.position = Vector3(x, y, av); var a := StandardMaterial3D.new(); a.albedo_color = c; a.roughness = 0.45; f.material_override = a
@@ -249,8 +323,10 @@ func autour(p: Vector3, tout := false) -> void:
 		var o: bool = tout or absi(k.x - cx) <= 3 and absi(k.y - cz) <= 3
 		if _actifs.get(k, true) != o: _actifs[k] = o; PhysicsServer3D.body_set_space(_murs[k].get_rid(), get_world_3d().space if o else RID())
 func semer(k: String, p: Vector3, r := 0.0, e := 1.0) -> void:
-	var q := [k, col(p.x) / 2, rang(p.z) / 2]; if not _series.has(q): _series[q] = []
-	_series[q].append(Transform3D(Basis(Vector3.UP, r).scaled(Vector3.ONE * e), p))
+	_ranger(k, fr(p) * Transform3D(Basis(Vector3.UP, r).scaled(Vector3.ONE * e), p))
+func _ranger(k: String, x: Transform3D) -> void:
+	var q := [k, col(x.origin.x) / 2, rang(x.origin.z) / 2]; if not _series.has(q): _series[q] = []
+	_series[q].append(x)
 func _semer(q: Array) -> void:
 	var L: Array = _series[q]; var m := MultiMesh.new(); m.transform_format = MultiMesh.TRANSFORM_3D; m.mesh = RUE[q[0]] if RUE.has(q[0]) else Materiel.mesh(q[0]) if q[0] in PETITS and q[0] != "cardboard_box_01" else Maison.mesh(q[0]); m.instance_count = L.size()
 	for i in L.size(): m.set_instance_transform(i, L[i])
@@ -267,11 +343,11 @@ func temps_feux(t: float) -> void: if _mfeux: _mfeux.set_shader_parameter("temps
 func _feux() -> void:
 	var L := []; for r in NZ: for c in NX:
 		if PLAN[r][c] == "~": continue
-		var C := centre(c, r)
+		var C := _c(c, r)
 		for q in [[Vector3(35.95, 0.13, 22.2), Vector2i(0, 1)], [Vector3(-32.6, 0.13, 24.95), Vector2i(-1, 0)], [Vector3(-35.95, 0.13, -22.2), Vector2i(0, -1)], [Vector3(32.6, 0.13, -24.95), Vector2i(1, 0)]]:
 			var p: Vector3 = C + q[0]; var d: Vector2i = q[1]; var x := C + Vector3(signf(q[0].x) * PX / 2, 0, signf(q[0].z) * PZ / 2); var n := Vector2i(roundi((x.x - OX) / PX), roundi((x.z - OZ) / PZ))
-			if n.x <= 0 or n.y <= 0 or n.x >= NX or n.y >= NZ: continue
-			var ry := atan2(-d.x, -d.y); semer("feu", p, ry); mur(p + Vector3(0, 1.5, 0), Vector3(0.18, 3, 0.18)); L.append([p, ry, d, n])
+			if n.x <= 0 or n.y <= 0 or n.x >= NX or n.y >= NZ or Pli.ronds.has(n): continue
+			var ry := atan2(-d.x, -d.y); _pl = true; semer("feu", p, ry); mur(p + Vector3(0, 1.5, 0), Vector3(0.18, 3, 0.18)); var T_ := fr(p); _pl = false; L.append([T_ * p, ry + T_.basis.get_euler().y, d, n])
 	var m := MultiMesh.new(); m.transform_format = MultiMesh.TRANSFORM_3D; m.use_custom_data = true; var di := QuadMesh.new(); di.size = Vector2(0.17, 0.17); _mfeux = ShaderMaterial.new(); _mfeux.shader = load("res://shaders/feux.gdshader"); di.material = _mfeux; m.mesh = di; m.instance_count = L.size() * 3; var i := 0
 	for q in L: for k in 3: var B := Basis(Vector3.UP, q[1]); m.set_instance_transform(i, Transform3D(B, q[0] + B * Vector3(0, 2.97 - 0.24 * k, 0.302))); m.set_instance_custom_data(i, Color(float(posmod(q[3].x * 5 + q[3].y * 7, 18)) / 18.0, 1.0 if q[2].x == 0 else 0.0, k / 2.0)); bouscule.lampes[Vector2i(roundi(q[0].x * 2.0), roundi(q[0].z * 2.0))] = i - k; i += 1
 	var n := MultiMeshInstance3D.new(); n.multimesh = m; n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(n); mmfeux = m; bouscule.mlampes = m
@@ -280,7 +356,7 @@ func _terrasses() -> void:
 	var h := RandomNumberGenerator.new()
 	for o in bats:
 		if not o.get("genre", "") in ["boutique", "lieu"] or o.has("lieu") and o.lieu in ["casino", "banque"]: continue
-		h.seed = hash("terrasse %d" % int(o.id)); var d: Vector3 = o.dir.normalized(); var w := Vector3(d.z, 0, -d.x); var P: Vector3 = o.porte; P.y = 0.13
+		h.seed = hash("terrasse %d" % int(o.id)); var d: Vector3 = o.dir.normalized(); var w := Vector3(d.z, 0, -d.x); var P: Vector3 = o.porte
 		if absf(P.x) > HX + 30.0: continue
 		if o.get("salle", "") in ["s_bar", "a_cafe", "a_resto"] or o.get("lieu", "") == "bar":
 			for s in [-1.0, 1.0]: for i in 2:
@@ -292,7 +368,7 @@ func _terrasses() -> void:
 			if h.randf() < 0.6: semer("cardboard_box_01", c - w * 0.52, h.randf() * TAU, 1.15)
 func _libre_facade(o: Dictionary, c: Vector3, w: Vector3) -> bool: return absf((c - (o.p as Vector3)).dot(w)) < float(o.t.x) / 2 + 0.6
 func _ilot(c: int, r: int, k: String) -> void:
-	var C := centre(c, r)
+	var C := _c(c, r)
 	for s in [-1.0, 1.0]:
 		for x in [-22.0, 22.0]: semer("lampadaire", C + Vector3(x, 0.13, s * 25.0)); mur(C + Vector3(x, 1.5, s * 25.0), Vector3(0.22, 3, 0.22))
 		if k != "~": for z in [-9.0, 9.0]: semer("lampadaire", C + Vector3(s * 36.0, 0.13, z)); mur(C + Vector3(s * 36.0, 1.5, z), Vector3(0.22, 3, 0.22))
@@ -332,12 +408,12 @@ func _ilot(c: int, r: int, k: String) -> void:
 		"K":
 			g.randf(); g.randi(); g.randf(); g.randf_range(1.05, 1.35)   # les mêmes tirages qu'avant : le reste de la ville ne bouge pas
 			var X := Palace.batir(self, C, Vector2i(c, r)); var i := Places.pose(self, X.mesh, C + Vector3(0, 0.13, 0), 0.0, 1100.0)
-			_num += 1; var o := {"id": _num, "m": "palais", "p": C + Vector3(0, 0.13, X.zf), "r": 0.0, "t": X.t, "genre": "musee", "nom": "LE CASINO DU LAC", "porte": C + Palace.PORTE, "dir": Vector3(0, 0, 1), "noeud": i, "lieu": "casino"}; bats.append(o); lieux["casino"] = o
+			_num += 1; var o := {"id": _num, "m": "palais", "p": C + Vector3(0, 0.13, X.zf), "r": 0.0, "t": X.t, "genre": "musee", "nom": "LE CASINO DU LAC", "porte": C + Palace.PORTE, "dir": Vector3(0, 0, 1), "noeud": i, "lieu": "casino"}; ancrer(o); bats.append(o); lieux["casino"] = o
 		"M":
 			var o := batir("couvent" if T.has("couvent") else "palais", C + Vector3(0, 0.13, 17), 0, "musee"); o.nom = "GALERIE MONTCLAR"; Places.pancarte(self, o, o.porte + o.dir * 7.0 - o.dir.cross(Vector3.UP) * 4.6, o.r, "GALERIE MONTCLAR", "Musée des beaux-arts", Color("1c1f26")); o.lieu = "galerie"; lieux["galerie"] = o
 			for x in [-30.0, 30.0]: for z in [-14.0, 0.0, 14.0]: arbre(C + Vector3(x, 0.13, z))
 		"G":
-			var o := batir("gare1", C + Vector3(0, 0.13, 8), 0, "musee", 1.0, 0.95, 0.9); o.nom = "GARE DE VALMÈRE"; Places.pancarte(self, o, o.porte + o.dir * 5.0 - o.dir.cross(Vector3.UP) * 5.5, o.r, "GARE DE VALMÈRE", "Grandes lignes, train postal", Color("16324a")); o.lieu = "train"; lieux["train"] = o; Places.voie(self, C, o)
+			var o := batir("gare1", C + Vector3(0, 0.13, 8), 0, "musee", 1.0, 0.95, 0.9); o.nom = "GARE DE VALMÈRE"; Places.pancarte(self, o, o.porte + o.dir * 5.0 - o.dir.cross(Vector3.UP) * 5.5, o.r, "GARE DE VALMÈRE", "Grandes lignes, train postal", Color("16324a")); o.lieu = "train"; lieux["train"] = o; Places.voie(self, C, C.z + 8.0 - o.t.z)
 			for x in [-28.0, -20.0, 14.0, 22.0, 30.0]: arbre(C + Vector3(x, 0.13, 18))
 func _vieille(c: int, r: int, C: Vector3) -> void:
 	var pi := (c * 7 + r * 5) % 3 != 0; var K: Array = COINP if pi else COINV; var M: Array = PIERRE if pi else VIEUX; var co := []; var ici := ""
@@ -377,6 +453,10 @@ func _pavillons(C: Vector3, c: int, r: int) -> void:
 	_haie(C + Vector3(0, 0.13, 0), Vector3(66, 1.7, 0.8), 0); for s in [-1.0, 1.0]: _haie(C + Vector3(s * 32.6, 0.13, 0), Vector3(0.7, 1.5, 43), 0)
 var _buis: ShaderMaterial
 func _haie(p: Vector3, t: Vector3, r: float) -> void:
+	if _pl and _bloc == null and maxf(t.x, t.z) > 7.0:      # par tronçons, pour suivre la courbe et la pente
+		var n := ceili(maxf(t.x, t.z) / 5.5); var ax := t.x >= t.z
+		for i in n: var u := ((i + 0.5) / n - 0.5); _haie(p + Basis(Vector3.UP, r) * (Vector3(u * t.x, 0, 0) if ax else Vector3(0, 0, u * t.z)), Vector3(t.x / n + 0.15, t.y, t.z) if ax else Vector3(t.x, t.y, t.z / n + 0.15), r)
+		return
 	if not _buis: _buis = _feuillu(false); RUE["buisson"] = _touffe()
 	var m := _boite(p + Vector3(0, t.y * 0.43, 0), t * Vector3(0.99, 0.86, 0.6) if t.x >= t.z else t * Vector3(0.6, 0.86, 0.99), _buis); m.rotation.y = r; m.visibility_range_end = 260.0; mur(p + Vector3(0, 1.2, 0), Vector3(t.x, 2.4, t.z), r)
 	# les touffes : en rangs, sans toucher au hasard commun de la ville (à plusieurs, elle doit rester la même)
@@ -434,7 +514,7 @@ func _zone(C: Vector3, c: int, r: int) -> void:
 	if Vector2i(c, r) in Places.PORT: Places.port(self, C, c, r); return
 	if LIEUX.fourriere == [c, r]: Places.fourriere(self, C)
 	for l in LIEUX: if LIEUX[l] == [c, r]:
-		var o := batir("entrepot1", C + Vector3(-12, 0.13, 13), 0, "lieu"); enseigne(o, ENS[l][0], ENS[l][1], -3.5, 6.05, 12, 1.45, -0.12); o.lieu = l; lieux[l] = o; o.porte = o.p + Vector3(-7, 0, 0); batir("entrepot1", C + Vector3(10, 0.13, -20), PI, "entrepot"); if l != "fourriere": _conteneurs(C + Vector3(23, 0.13, 6))
+		var o := batir("entrepot1", C + Vector3(-12, 0.13, 13), 0, "lieu"); enseigne(o, ENS[l][0], ENS[l][1], -3.5, 6.05, 12, 1.45, -0.12); o.lieu = l; lieux[l] = o; o.porte = o.p + Basis(Vector3.UP, o.r) * Vector3(-7, 0, 0); batir("entrepot1", C + Vector3(10, 0.13, -20), PI, "entrepot"); if l != "fourriere": _conteneurs(C + Vector3(23, 0.13, 6))
 		return
 	if g.randf() < 0.45: batir("usine", C + Vector3(-18, 0.13, 20), 0, "entrepot"); batir("entrepot1", C + Vector3(14, 0.13, 19), 0, "entrepot"); batir("entrepot1", C + Vector3(14, 0.13, -20), PI, "entrepot"); _conteneurs(C + Vector3(-16, 0.13, -15))
 	else: for s in [0.0, PI]: var B := Basis(Vector3.UP, s); batir("entrepot1", C + B * Vector3(-14, 0.13, 18), s, "entrepot"); _conteneurs(C + B * Vector3(17, 0.13, 11))
@@ -443,7 +523,7 @@ func _conteneurs(p: Vector3) -> void:
 		var q := p + Vector3((i % 3) * 3.0 - 3.0, 0, (i / 3) * 0.4); var h := g.randi() % 2; semer("conteneur%d" % (g.randi() % 4), q); mur(q + Vector3(0, 1.3, 0), Vector3(2.5, 2.6, 6.1)); if h: semer("conteneur%d" % (g.randi() % 4), q + Vector3(0, 2.6, 0))
 func _parc(C: Vector3) -> void:
 	var sv := Services.de(col(C.x), rang(C.z)); if sv: Services.batir(self, C, sv); return
-	if C == centre(Places.JEUX.x, Places.JEUX.y): Places.jeux(self, C); return
+	if C == _c(Places.JEUX.x, Places.JEUX.y): Places.jeux(self, C); return
 	for i in 34:
 		var p := Vector3(g.randf_range(-31, 31), 0.13, g.randf_range(-20, 20)); if Vector2(p.x, p.z).length() < 14 or absf(absf(p.x) / 33 - absf(p.z) / 22) < 0.12 or absf(p.x) < 3: continue
 		arbre(C + p, g.randf_range(0.9, 1.4))
