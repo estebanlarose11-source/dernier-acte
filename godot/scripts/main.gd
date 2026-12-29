@@ -17,6 +17,7 @@ func _ready() -> void:
 	if "--progression" in OS.get_cmdline_user_args(): add_child(load("res://outils/essai_progression.gd").new()); return
 	if "--sauvegarde" in OS.get_cmdline_user_args(): add_child(load("res://outils/essai_sauvegarde.gd").new()); return
 	for a in OS.get_cmdline_user_args(): if a.begins_with("--machines"): var q := a.get_slice("=", 1) if "=" in a else ""; Machines.essai(Array(q.split(",")) if q else Machines.M.keys(), int(Array(OS.get_cmdline_user_args()).filter(func(x): return x.begins_with("--n="))[0].substr(4)) if Array(OS.get_cmdline_user_args()).any(func(x): return x.begins_with("--n=")) else 20000); get_tree().quit(); return
+	if "--debords" in OS.get_cmdline_user_args(): add_child(load("res://outils/debords.gd").new()); return
 	if "--balance" in OS.get_cmdline_user_args(): add_child(load("res://outils/balance.gd").new()); return
 	if "--empire" in OS.get_cmdline_user_args(): add_child(load("res://outils/essai_empire.gd").new()); return
 	if "--chemins" in OS.get_cmdline_user_args(): Carte.charger("banque"); Carte.construire_murs(self); add_child(load("res://outils/chemins.gd").new()); return

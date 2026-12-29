@@ -85,6 +85,7 @@ static func case(p: Vector3) -> Vector2i: var q := Pli.plat(p); return Vector2i(
 ## les pâtés de maisons d'un seul tenant (place, gare, hôpital, usines…) : posés d'un bloc, sans suivre la courbe
 static func rigide(c: int, r: int) -> bool: return PLAN[r][c] in "PTCKMGI" or Services.de(c, r) != ""
 static func repere(c: int, r: int) -> Transform3D: return Pli.cadre(_c(c, r))
+var _ici := Vector2i.ZERO      # le pâté de maisons en construction
 var _pl := false; var _bloc = null      # en train de construire à plat ; le repère du pâté de maisons d'un seul tenant
 func fr(p: Vector3) -> Transform3D: return Transform3D.IDENTITY if not _pl else _bloc if _bloc != null else Pli.cadre(p)
 func ici_(p: Vector3) -> Vector3: return fr(p) * p
@@ -104,7 +105,7 @@ static func sol(x: float, z: float) -> float:
 
 func _ready() -> void:
 	name = "Ville"; Pli.charger(); _charger(); _ciel(); _sols()
-	for r in NZ: for c in NX: g.seed = hash("valmere %d %d" % [c, r]); _num = (r * NX + c) * 100; ou = Node3D.new(); add_child(ou); blocs[Vector2i(c, r)] = {"n": ou, "c": centre(c, r), "loin": 620.0 if PLAN[r][c] in "RIP" else 900.0}; _pl = true; _bloc = repere(c, r) if rigide(c, r) else null; _ilot(c, r, PLAN[r][c]); _pl = false; _bloc = null
+	for r in NZ: for c in NX: g.seed = hash("valmere %d %d" % [c, r]); _num = (r * NX + c) * 100; _ici = Vector2i(c, r); ou = Node3D.new(); add_child(ou); blocs[_ici] = {"n": ou, "c": centre(c, r), "loin": 620.0 if PLAN[r][c] in "RIP" else 900.0}; _pl = true; _bloc = repere(c, r) if rigide(c, r) else null; _ilot(c, r, PLAN[r][c]); _pl = false; _bloc = null
 	for q in places: _placer(q)
 	_societes(); g.seed = 1912; _pourtour(); ou = null; _lointain()
 	_feux(); _terrasses(); bouscule.poteaux = poteaux
@@ -247,19 +248,40 @@ func _fontaine_ronde(L: Places.Lot, pi: Material) -> void:
 # ───── bâtiments
 ## pose un bâtiment : p = milieu de la façade au sol, r = côté vers lequel il regarde
 func batir(m: String, p: Vector3, r: float, genre: String, sx := 1.0, sy := 1.0, sz := 1.0, plein := true) -> Dictionary:
-	var q: Dictionary = T[m]
+	var q: Dictionary = T[m]; var fond := Vector3.ZERO
 	if _pl:
 		if _bloc != null: p = _bloc * p; r += (_bloc as Transform3D).basis.get_euler().y
 		else:      # la façade suit la rue : d'un coin à l'autre, et la porte au niveau du trottoir
-			var u := Basis(Vector3.UP, r).x * float(q.t[0]) * sx / 2.0; var a := Pli.monde(p - u); var z := Pli.monde(p + u); var w := z - a; var hy := Pli.monde(p + Basis(Vector3.UP, r).x * float(q.porte) * sx).y; w.y = 0; p = (a + z) / 2.0; p.y = hy; r = atan2(-w.z, w.x); sx *= w.length() / (u.length() * 2.0)
+			var u := Basis(Vector3.UP, r).x * float(q.t[0]) * sx / 2.0; var a := Pli.monde(p - u); var z := Pli.monde(p + u); var v := Basis(Vector3.UP, r).z * float(q.t[2]) * sz; fond = (a + z - Pli.monde(p - u - v) - Pli.monde(p + u - v)) / 2.0; var w := z - a; var hy := Pli.monde(p + Basis(Vector3.UP, r).x * float(q.porte) * sx).y; w.y = 0; p = (a + z) / 2.0; p.y = hy; r = atan2(-w.z, w.x); sx *= w.length() / (u.length() * 2.0)
 			if maxf(absf(a.y - hy), absf(z.y - hy)) > 0.12: _pied(p, r, Vector3(q.t[0] * sx, 0, q.t[2] * sz))
-	var t := Vector3(q.t[0] * sx, q.t[1] * sy, q.t[2] * sz); var b := Basis(Vector3.UP, r); var i := MeshInstance3D.new(); i.mesh = MES[m]; i.transform = Transform3D(b * Basis.from_scale(Vector3(sx, sy, sz)), p); i.layers = 1
+	var b := Basis(Vector3.UP, r); var pro := b.z * float(q.t[2]) * sz      # du fond vers la façade
+	if _pl and _bloc == null and fond != Vector3.ZERO: pro = fond; pro.y = 0
+	if _pl: var X := _caser(p, b.x * float(q.t[0]) * sx, pro, _bloc != null); p = X[0]; sx *= X[1]; pro *= X[1]
+	var t := Vector3(q.t[0] * sx, q.t[1] * sy, pro.dot(b.z)); var i := MeshInstance3D.new(); i.mesh = MES[m]; i.transform = Transform3D(Basis(b.x * sx, Vector3(0, sy, 0), pro / float(q.t[2])), p); i.layers = 1
 	var h := g.randf(); var c := Color(1, 1, 1).lerp([Color(1.1, 1.0, 0.86), Color(0.9, 0.96, 1.08), Color(1.1, 0.95, 0.9), Color(0.95, 1.05, 0.92)][g.randi() % 4], g.randf() * 0.8); var l := g.randf_range(1.05, 1.35) if m not in ["eglise", "hlm", "usine", "tour2", "entrepot1"] else 0.95
 	i.set_instance_shader_parameter("genre", Vector4(c.r * l, c.g * l, c.b * l, h)); i.set_instance_shader_parameter("eclairees", {"bureau": 0.25, "entrepot": 0.05, "eglise": 0.0}.get(genre, 0.5)); i.visibility_range_end = 900.0; var pl_ := _pl; _pl = false; _aj(i)
 	_num += 1; var o := {"id": _num, "m": m, "p": p, "r": r, "t": t, "genre": genre, "nom": "", "porte": p + b * Vector3(q.porte * sx, 0.0, 0.0), "dir": b * Vector3(0, 0, 1), "noeud": i}
-	bats.append(o); if plein: mur(p + b * Vector3(0, minf(t.y, 14.0) / 2, -t.z / 2), Vector3(t.x, minf(t.y, 14.0), t.z - 0.1), r)
-	var oc := OccluderInstance3D.new(); var bo := BoxOccluder3D.new(); bo.size = Vector3(t.x - 0.4, t.y * 0.62, t.z * 0.7); oc.occluder = bo; oc.transform = Transform3D(b, p + b * Vector3(0, t.y * 0.31, -t.z / 2)); if t.x * t.y > 60 and m not in ["halle", "galerie", "entrepot1"]: _aj(oc)
+	bats.append(o); if plein: _mur_biais(p, b.x * t.x, pro, minf(t.y, 14.0))
+	var oc := OccluderInstance3D.new(); var bo := BoxOccluder3D.new(); bo.size = Vector3(t.x - 0.4, t.y * 0.62, t.z * 0.7); oc.occluder = bo; oc.transform = Transform3D(Basis(b.x, Vector3.UP, pro / t.z), p - pro / 2 + Vector3(0, t.y * 0.31, 0)); if t.x * t.y > 60 and m not in ["halle", "galerie", "entrepot1"]: _aj(oc)
 	_pl = pl_; return o
+## le mur invisible d'un bâtiment dont les côtés suivent la rue (un losange)
+func _mur_biais(p: Vector3, u: Vector3, v: Vector3, h: float) -> void:
+	mur(p - v / 2, Vector3(1, 1, 1)); var s: CollisionShape3D = _murs[Vector2i(int(floor((p - v / 2).x / 84.0)), int(floor((p - v / 2).z / 84.0)))].get_child(-1); var P := PackedVector3Array()
+	for y in [0.0, h]: for x in [-0.5, 0.5]: for z in [-0.5, 0.5]: P.append(u * x + v * z + Vector3(0, y, 0))
+	var c := ConvexPolygonShape3D.new(); c.points = P; s.shape = c
+## de combien un point du monde sort du pâté de maisons en construction (sur le plan carré)
+func _sort(w: Vector3) -> Vector2:
+	var d := Pli.plat(w) - _c(_ici.x, _ici.y); return Vector2(signf(d.x) * maxf(0.0, absf(d.x) - BX - 0.35), signf(d.z) * maxf(0.0, absf(d.z) - BZ - 0.35))
+## un bâtiment qui dépasse sur la rue rentre dans son pâté ; s'il est trop grand, il rapetisse un peu. Rend [place, échelle]
+func _caser(p: Vector3, u: Vector3, v: Vector3, tout: bool) -> Array:
+	var e := 1.0
+	for k in 14:
+		var a := Vector2.ZERO; var z := Vector2.ZERO
+		for q in [[-0.5, 0.0], [0.5, 0.0], [-0.5, -1.0], [0.5, -1.0], [0.0, 0.0], [0.0, -1.0], [-0.5, -0.5], [0.5, -0.5]]: var s := _sort(p + (u * q[0] + v * q[1]) * e); a = a.min(s); z = z.max(s)
+		var m := maxf(maxf(z.x, z.y), maxf(-a.x, -a.y)); if m < (0.05 if tout else 0.6): break
+		if a.x < 0.0 and z.x > 0.0 or a.y < 0.0 and z.y > 0.0 or k > 8: e *= 0.96
+		var f := Pli.plat(p); var g_ := Pli.monde(f - Vector3(a.x + z.x, 0, a.y + z.y)); p.x = g_.x; p.z = g_.z
+	return [p, e]
 ## le soubassement de pierre d'une maison dans une pente
 func _pied(p: Vector3, r: float, t: Vector3) -> void:
 	if not RUE.has("pied"): var b := BoxMesh.new(); var m := StandardMaterial3D.new(); m.albedo_texture = load("res://assets/tex/pierre.webp"); m.albedo_color = Color(0.62, 0.60, 0.57); m.uv1_triplanar = true; m.uv1_world_triplanar = true; m.uv1_scale = Vector3.ONE * 0.5; m.roughness = 0.9; b.material = m; RUE["pied"] = b
@@ -368,7 +390,7 @@ func _terrasses() -> void:
 			if h.randf() < 0.6: semer("cardboard_box_01", c - w * 0.52, h.randf() * TAU, 1.15)
 func _libre_facade(o: Dictionary, c: Vector3, w: Vector3) -> bool: return absf((c - (o.p as Vector3)).dot(w)) < float(o.t.x) / 2 + 0.6
 func _ilot(c: int, r: int, k: String) -> void:
-	var C := _c(c, r)
+	var C := _c(c, r); var bl = _bloc; _bloc = null      # le trottoir suit la courbe, même autour d'un pâté d'un seul tenant
 	for s in [-1.0, 1.0]:
 		for x in [-22.0, 22.0]: semer("lampadaire", C + Vector3(x, 0.13, s * 25.0)); mur(C + Vector3(x, 1.5, s * 25.0), Vector3(0.22, 3, 0.22))
 		if k != "~": for z in [-9.0, 9.0]: semer("lampadaire", C + Vector3(s * 36.0, 0.13, z)); mur(C + Vector3(s * 36.0, 1.5, z), Vector3(0.22, 3, 0.22))
@@ -387,6 +409,7 @@ func _ilot(c: int, r: int, k: String) -> void:
 				arbre(C + Vector3(x, 0.13, s * 24.6), 0.8)
 	if g.randf() < 0.8: semer("corbeille", C + Vector3(20.6, 0.13, 24.9)); semer("banc", C + Vector3(-17.5, 0.13, 24.6), PI)
 	if g.randf() < 0.16: semer("morris", C + Vector3(17.0, 0.13, -24.0)); mur(C + Vector3(17, 1.5, -24), Vector3(1.2, 3, 1.2))
+	_bloc = bl
 	match k:
 		"H", "N": _vieille(c, r, C)
 		"R": _pavillons(C, c, r)
@@ -410,7 +433,7 @@ func _ilot(c: int, r: int, k: String) -> void:
 			var X := Palace.batir(self, C, Vector2i(c, r)); var i := Places.pose(self, X.mesh, C + Vector3(0, 0.13, 0), 0.0, 1100.0)
 			_num += 1; var o := {"id": _num, "m": "palais", "p": C + Vector3(0, 0.13, X.zf), "r": 0.0, "t": X.t, "genre": "musee", "nom": "LE CASINO DU LAC", "porte": C + Palace.PORTE, "dir": Vector3(0, 0, 1), "noeud": i, "lieu": "casino"}; ancrer(o); bats.append(o); lieux["casino"] = o
 		"M":
-			var o := batir("couvent" if T.has("couvent") else "palais", C + Vector3(0, 0.13, 17), 0, "musee"); o.nom = "GALERIE MONTCLAR"; Places.pancarte(self, o, o.porte + o.dir * 7.0 - o.dir.cross(Vector3.UP) * 4.6, o.r, "GALERIE MONTCLAR", "Musée des beaux-arts", Color("1c1f26")); o.lieu = "galerie"; lieux["galerie"] = o
+			var o := batir("couvent" if T.has("couvent") else "palais", C + Vector3(0, 0.13, 17), 0, "musee"); o.nom = "GALERIE MONTCLAR"; Places.pancarte(self, o, o.porte + o.dir * 3.6 - o.dir.cross(Vector3.UP) * 6.5, o.r, "GALERIE MONTCLAR", "Musée des beaux-arts", Color("1c1f26")); o.lieu = "galerie"; lieux["galerie"] = o
 			for x in [-30.0, 30.0]: for z in [-14.0, 0.0, 14.0]: arbre(C + Vector3(x, 0.13, z))
 		"G":
 			var o := batir("gare1", C + Vector3(0, 0.13, 8), 0, "musee", 1.0, 0.95, 0.9); o.nom = "GARE DE VALMÈRE"; Places.pancarte(self, o, o.porte + o.dir * 5.0 - o.dir.cross(Vector3.UP) * 5.5, o.r, "GARE DE VALMÈRE", "Grandes lignes, train postal", Color("16324a")); o.lieu = "train"; lieux["train"] = o; Places.voie(self, C, C.z + 8.0 - o.t.z)
@@ -519,6 +542,7 @@ func _zone(C: Vector3, c: int, r: int) -> void:
 	if g.randf() < 0.45: batir("usine", C + Vector3(-18, 0.13, 20), 0, "entrepot"); batir("entrepot1", C + Vector3(14, 0.13, 19), 0, "entrepot"); batir("entrepot1", C + Vector3(14, 0.13, -20), PI, "entrepot"); _conteneurs(C + Vector3(-16, 0.13, -15))
 	else: for s in [0.0, PI]: var B := Basis(Vector3.UP, s); batir("entrepot1", C + B * Vector3(-14, 0.13, 18), s, "entrepot"); _conteneurs(C + B * Vector3(17, 0.13, 11))
 func _conteneurs(p: Vector3) -> void:
+	if _bloc != null: var B: Basis = _bloc.basis; var X := _caser(_bloc * (p + Vector3(0, 0, 3.6)), B.x * 9.0, B.z * 7.0, true); p = (_bloc as Transform3D).affine_inverse() * (X[0] as Vector3) - Vector3(0, 0, 3.6)
 	for i in 5:
 		var q := p + Vector3((i % 3) * 3.0 - 3.0, 0, (i / 3) * 0.4); var h := g.randi() % 2; semer("conteneur%d" % (g.randi() % 4), q); mur(q + Vector3(0, 1.3, 0), Vector3(2.5, 2.6, 6.1)); if h: semer("conteneur%d" % (g.randi() % 4), q + Vector3(0, 2.6, 0))
 func _parc(C: Vector3) -> void:
@@ -530,7 +554,8 @@ func _parc(C: Vector3) -> void:
 	for i in 8: var a := i * TAU / 8 + 0.39; semer("banc", C + Vector3(cos(a) * 13.0, 0.13, sin(a) * 13.0), -a - PI / 2)
 	if (int(C.x) + int(C.z)) % 3 == 0: semer("kiosque", C + Vector3(0, 0.13, 0)); mur(C + Vector3.UP, Vector3(3, 3, 2.5))
 	else: _fontaine(C)
-	for s in [-1.0, 1.0]: for x in [-24.0, 24.0]: _haie(C + Vector3(x, 0.13, s * 21.4), Vector3(16, 0.9, 0.7), 0)
+	var bl = _bloc; _bloc = null; for s in [-1.0, 1.0]: for x in [-24.0, 24.0]: _haie(C + Vector3(x, 0.13, s * 21.4), Vector3(16, 0.9, 0.7), 0)
+	_bloc = bl
 func _fontaine(C: Vector3) -> void:
 	var pi := StandardMaterial3D.new(); pi.albedo_texture = load("res://assets/tex/pierre.webp"); pi.uv1_triplanar = true; pi.uv1_scale = Vector3.ONE * 0.6; pi.roughness = 0.85; var e := StandardMaterial3D.new(); e.albedo_color = Color(0.08, 0.16, 0.17); e.roughness = 0.05
 	for q in [[4.0, 4.2, 0.6, 0.3, pi], [3.6, 3.6, 0.62, 0.32, e], [0.5, 0.8, 1.7, 0.85, pi], [1.7, 1.0, 0.25, 1.8, pi], [1.5, 1.5, 0.05, 1.93, e], [0.25, 0.4, 1.0, 2.4, pi], [0.7, 0.3, 0.16, 2.9, pi]]:
