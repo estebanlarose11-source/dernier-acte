@@ -141,8 +141,8 @@ func _init(m: String, c = null) -> void:
 	if Avion.E.has(m): caisse.visibility_range_end = 2600.0; Avion.batir(self)
 	if m in SECOURS: for x in [-0.32, 0.32] if m != "pompier" else [-0.75, 0.75]: var l := OmniLight3D.new(); l.light_color = Color(0.12, 0.3, 1.0); l.omni_range = 16; l.light_energy = 0; l.position = Vector3(x, M.t.y - 0.1, {"ambulance": 0.9, "pompier": 3.1}.get(m, 0.0)); add_child(l); _gy.append(l); var h := Signaux.halo(5.0); h.position = l.position; h.visible = false; add_child(h); _ha.append(h)
 ## une voiture du garage, telle qu'on l'a transformée
-static func de(q: Dictionary) -> Auto: var a := Auto.new(q.m, Color(q.c)); a.etat = q.get("etat", 1.0); a.connue = q.get("connue", false); a.prep = int(q.get("prep", 0)); a.tuner(q.get("tun", {}), q.c); a.abimer(q.get("casse")); return a
-func noter(q: Dictionary) -> void: q.etat = etat; q.casse = casse.duplicate(true)      # ce que le garage retient d'elle
+static func de(q: Dictionary) -> Auto: var a := Auto.new(q.m, Color(q.c)); a.etat = q.get("etat", 1.0); a.salir(float(q.get("crasse", 0.0))); a.connue = q.get("connue", false); a.prep = int(q.get("prep", 0)); a.tuner(q.get("tun", {}), q.c); a.abimer(q.get("casse")); return a
+func noter(q: Dictionary) -> void: q.etat = etat; q.crasse = crasse; q.casse = casse.duplicate(true)      # ce que le garage retient d'elle
 func abimer(x: Variant) -> void:
 	if vol: return
 	casse = Tole.sain(x); _affaisser(); if not Tole.intacte(casse) or caisse.has_node("traverse0") or caisse.has_node("traverse1") or x != null: Tole.montrer(self)
@@ -242,7 +242,12 @@ func eclairer(o: bool) -> void:
 	phares = o; _feux()
 var _fr := false
 func _feux() -> void: caisse.set_instance_shader_parameter("feux", Vector2(1.0 if phares else 0.0, 1.0 if _fr else 0.0))
-func salir(x: float) -> void: caisse.set_instance_shader_parameter("sale", x)
+## la crasse, de 0 à 1 : elle vient en roulant (vite dans la terre ou sous la pluie), elle part au lavage
+var crasse := 0.0
+var _crasse := 0.0
+func salir(x: float) -> void: crasse = clampf(x, 0.0, 1.0); _crasse = crasse; caisse.set_instance_shader_parameter("sale", crasse)
+func _encrasser(m: float, terre: bool) -> void:
+	crasse = minf(1.0, crasse + m / (1400.0 if terre else lerpf(30000.0, 9000.0, clampf(mouille, 0.0, 1.0)))); if crasse - _crasse > 0.015: salir(crasse)
 func grands_phares(o: bool) -> void:   # une vraie lampe, seulement pour la voiture qu'on conduit
 	if o and not _ph: _ph = SpotLight3D.new(); _ph.light_color = Color(1.0, 0.94, 0.82); _ph.spot_range = 55; _ph.spot_angle = 34; _ph.light_energy = 9.0; _ph.spot_attenuation = 0.7; _ph.position = Vector3(0, 0.75, t().z / 2 + 0.1); _ph.rotation = Vector3(-0.06, PI, 0); add_child(_ph)
 	if _ph: _ph.visible = o
@@ -256,6 +261,7 @@ func conduire(dt: float) -> void:
 	if self == Bazar.auto: vm *= Bazar.turbo(); ac *= Bazar.turbo()
 	pousse = pousse and nmax > 0.0 and nos > 0.0 and gaz > 0.0; nos = maxf(0.0, nos - dt / (1.6 + 1.1 * nmax)) if pousse else minf(1.0, nos + dt / 28.0); if pousse: vm *= 1.10 + 0.04 * nmax; ac *= 1.35 + 0.20 * nmax
 	var mou := 1.0; if not Dehors.dedans(position.x, position.z): var q := Dehors.route(position.x, position.z, 6.0); mou = 1.0 if q or Aeroport.dans(position.x, position.z) else (0.95 if modele == "tracteur" else 0.72 if modele in ["duster", "classeg", "evoque"] or haut > 0 else (0.86 if modele in ["cross", "voiturette"] else 0.5))
+	_encrasser(vit.length() * dt, mou < 1.0)
 	essence = maxf(0, essence - vit.length() * dt / 45000.0 * (1.0 + gaz)); if etat <= 0.02 or essence <= 0 or etat < 0.16 and sin(roule * 0.7) + sin(roule * 0.31) > 1.1: gaz = 0   # à bout, il tousse
 	var a := gaz * ac * (1.0 - pow(clampf(vf / vm, 0, 1), 1.7)) * (0.55 + 0.45 * mou)
 	if frein > 0: a = -frein * 13.0 * kf if vf > 0.6 else (-frein * ac * 0.55 if vf > -7.0 else 0.0)

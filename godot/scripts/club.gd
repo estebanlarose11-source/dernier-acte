@@ -157,18 +157,6 @@ func _seau(p: Vector3, m: Material) -> void:
 func _barre(p: Vector3, h: float, m: Material) -> void:   # la barre de scène, vissée au sol et au plafond
 	cyl(p + Vector3(0, h / 2, 0), 0.024, h, m); for y in [0.02, h - 0.02]: cyl(p + Vector3(0, y, 0), 0.11, 0.035, m)
 ## le velours : le creux des plis est presque noir, la crête accroche la lumière
-func _velouter(m: StandardMaterial3D, c: Color) -> void:
-	var d := Gradient.new(); d.offsets = PackedFloat32Array([0.0, 0.45, 0.85, 1.0]); d.colors = PackedColorArray([c.darkened(0.88), c.darkened(0.55), c.lightened(0.02), c.lightened(0.16)]); var x := GradientTexture2D.new(); x.gradient = d; x.width = 128; x.height = 4
-	m.albedo_color = Color.WHITE; m.albedo_texture = x; m.uv1_triplanar = false; m.uv1_world_triplanar = false; m.uv1_scale = Vector3.ONE; m.normal_enabled = false; m.roughness_texture = null; m.roughness = 0.85; m.metallic_specular = 0.2; m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.texture_repeat = false
-## un rideau de velours aux vrais plis
-func _drape(c: Vector3, l: float, h: float, r: float, m: Material) -> void:
-	b(c, Vector3.ONE * 0.0001, m); var n := int(l / 0.045); var V := PackedVector3Array(); var N := PackedVector3Array(); var U := PackedVector2Array(); var I := PackedInt32Array()
-	for i in n + 1:
-		var x := (float(i) / n - 0.5) * l; var z := sin(x * 15.0) * 0.055 + sin(x * 6.1 + 1.0) * 0.025; var pe := cos(x * 15.0) * 0.825 + cos(x * 6.1 + 1.0) * 0.15
-		for y in [-0.5, 0.5]: V.append(Vector3(x, y * h, z)); N.append(Vector3(-pe, 0, 1).normalized()); U.append(Vector2(0.5 + z / 0.17, y))
-		if i < n: var a := i * 2; I.append_array([a, a + 1, a + 2, a + 2, a + 1, a + 3])
-	var A := []; A.resize(Mesh.ARRAY_MAX); A[Mesh.ARRAY_VERTEX] = V; A[Mesh.ARRAY_NORMAL] = N; A[Mesh.ARRAY_TEX_UV] = U; A[Mesh.ARRAY_INDEX] = I; var me := ArrayMesh.new(); me.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A)
-	(lots[m] as SurfaceTool).append_from(me, 0, Transform3D(Basis(Vector3.UP, r), c))
 func _tabouret(p: Vector3, r: float, m: Material, me: Material) -> void:   # assise ronde capitonnée, petit dossier, pied évasé
 	var B := Basis(Vector3.UP, r); cyl(p + Vector3(0, 0.75, 0), 0.20, 0.11, m, Basis.IDENTITY, 0.185); cyl(p + Vector3(0, 0.685, 0), 0.205, 0.025, me); cyl(p + Vector3(0, 0.36, 0), 0.026, 0.66, me); cyl(p + Vector3(0, 0.03, 0), 0.21, 0.05, me, Basis.IDENTITY, 0.03); _anneau(p + Vector3(0, 0.30, 0), 0.15, 0.010, me); for k in 5: var a := (k - 2) * 0.42; b(p + B * Vector3(sin(a) * 0.20, 0.92, -cos(a) * 0.20), Vector3(0.095, 0.26, 0.045), m, false, r - a)
 func _applique(p: Vector3, s: float, m: Material, l: Material) -> void: b(p, Vector3(0.05, 0.42, 0.12), m); cyl(p + Vector3(-s * 0.09, 0, 0), 0.045, 0.36, l); for y in [-0.19, 0.19]: cyl(p + Vector3(-s * 0.09, y, 0), 0.056, 0.03, m)

@@ -51,6 +51,7 @@ func _ready() -> void:
 	if arg.call("--vues=") or arg.call("--essai"):
 		Campagne.essai = true; _dit("titre"); for i in 2: await _image()
 		var j := await _monter("banque", "", {}, arg.call("--vues=")); add_child(load("res://outils/vues.gd" if j.robot else "res://outils/essai.gd").new(j)); c.queue_free(); return
+	if "--tour" in OS.get_cmdline_user_args(): add_child(load("res://outils/tour.gd").new(self))
 	if "--singe" in OS.get_cmdline_user_args(): add_child(load("res://outils/singe.gd").new(self))
 	aller("planque", "titre", {})
 func _carton() -> void:

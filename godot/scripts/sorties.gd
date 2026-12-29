@@ -75,7 +75,7 @@ func porte(k: String, e: float) -> Dictionary:
 	var S: Dictionary = Salle.LIEUX[k]; var moi: bool = V().commerces.has(k) and V().commerces[k].a_moi
 	if not ferme(k): return JeuVille._a(k, "Entrer : " + S.n + (" (à toi)" if moi else ""), e, 0.35, entrer.bind(k, false))
 	if moi: return JeuVille._a(k, "Fermé : voir tes comptes", e, 0.3, func(): jv.ouvrir("commerce", k))
-	return JeuVille._a("maison", "%s, fermé jusqu’à %d h : forcer la porte" % [S.n, S.de], e, 5.0 * Progression.duree_serrure() * (1.0 - 0.09 * Campagne.niv("crochets")), entrer.bind(k, true))
+	return JeuVille._a("maison", "%s : fermé jusqu’à %d h. Forcer la porte" % [S.n, S.de], e, 5.0 * Progression.duree_serrure() * (1.0 - 0.09 * Campagne.niv("crochets")), entrer.bind(k, true))
 func entrer(k: String, casse: bool) -> void:
 	if jv.vie.etoiles and (jv.vie.vus or k != "c_salon"): jv.dire("Pas avec la police aux trousses", "bad"); return
 	if brule(k): jv.dire("« Toi ? Dehors, ou j’appelle la police ! »" if not casse else "Ils ont changé les serrures depuis ta visite", "bad"); return
@@ -186,7 +186,7 @@ func _armurier(S: Armurerie, q: Vector3, A: Callable) -> void:
 		var x: Dictionary = S.expo[i]; if x.has("pris"): continue
 		var d := _pres(q, x.p) + (0.0 if S.ferme else 0.25); if d > (1.3 if x.verre or S.ferme else 0.0): continue
 		var r := d + 0.8 * (1.0 - jv.j.avant().dot((x.c - q - Vector3.UP * 1.6).normalized()))
-		if not S.ferme: A.call("arme%d" % i, "Regarder : %s, %s" % [Donnees.ARMES[x.k].n, Campagne.eur(Campagne.ARSENAL[x.k][0])], r, 0.3, func(): jv.ouvrir("arme_v", x.k))
+		if not S.ferme: A.call("arme%d" % i, "Regarder : %s, %s" % [Donnees.ARMES[x.k].n, "déjà à toi" if x.k in Campagne.C.armes else Campagne.eur(Campagne.ARSENAL[x.k][0])], r, 0.3, func(): jv.ouvrir("arme_v", x.k))
 		elif Campagne.ARSENAL[x.k][0] < Armurerie.BLINDE: A.call("arme%d" % i, "Prendre : " + Donnees.ARMES[x.k].n, r, 1.6, voler_arme.bind(i))
 func voler_arme(i: int) -> void:
 	var S: Armurerie = jv.piece; var k := S.decrocher(i); jv.sons.jouer("verre"); V().vides["caisse_" + S.cle] = V().jour + Armurerie.REVENIR
@@ -205,7 +205,7 @@ func casser_vitrine(i: int) -> void:
 func porte_magasin(o: Dictionary, e: float) -> Dictionary:
 	var S: Dictionary = Salle.LIEUX[o.salle]; var n := "Aurèle & Fils, côté boutique" if o.get("lieu", "") == "bijouterie" else Magasin.joli(o.nom)
 	if ouvert(o.salle, V().heure): return JeuVille._a("magasin", "Entrer : " + n, e, 0.35, entrer_magasin.bind(o, false))
-	return JeuVille._a("maison", "%s, fermé jusqu’à %d h : forcer la porte" % [n, S.de], e, 5.0 * Progression.duree_serrure() * (1.0 - 0.09 * Campagne.niv("crochets")), entrer_magasin.bind(o, true))
+	return JeuVille._a("maison", "%s : fermé jusqu’à %d h. Forcer la porte" % [n, S.de], e, 5.0 * Progression.duree_serrure() * (1.0 - 0.09 * Campagne.niv("crochets")), entrer_magasin.bind(o, true))
 func entrer_magasin(o: Dictionary, casse: bool) -> void:
 	if jv.vie.etoiles and (jv.vie.vus or o.salle != "a_salon"): jv.dire("Pas avec la police aux trousses", "bad"); return
 	if casse and o.salle == "s_arme" and brule("a%d" % o.id): jv.dire("Le rideau de fer est baissé depuis ta visite", "bad"); return
@@ -337,7 +337,10 @@ func _coup(x: float) -> void:
 	var w: MeshInstance3D = S.billes[0]; var c: MeshInstance3D = S.billes[_tir.i]; var Z := func(v: Vector3) -> Vector3: return Vector3(S.tapis.x + clampf(v.x - S.tapis.x, -0.56, 0.56), S.tapis.y + 0.027, S.tapis.z + clampf(v.z - S.tapis.z, -1.13, 1.13))
 	var t := create_tween(); fin = 2.2; t.tween_method(_viser_queue, 0.0, -0.10, 0.18); t.tween_method(_viser_queue, -0.10, 0.10, 0.07); t.tween_callback(func(): jv.sons.jouer("clic")); t.tween_property(w, "position", _tir.f, 0.10 + w.position.distance_to(_tir.f) * 0.18); t.tween_callback(func(): jv.sons.jouer("clic"))
 	var but: Vector3 = _tir.t if ok else Z.call(c.position + (_tir.t - c.position).rotated(Vector3.UP, 0.35 * (1 if randf() < 0.5 else -1)) * 0.9); t.tween_property(c, "position", but, 0.30 + c.position.distance_to(but) * 0.35).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD); t.parallel().tween_property(w, "position", Z.call(_tir.f + _tir.d.rotated(Vector3.UP, 0.7) * 0.32), 0.5).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-	t.tween_callback(func(): if ok: c.visible = false; jv.sons.jouer("ok" if ok else "clic"); jv.dire("Rentrée ! %d" % int(_pts) if ok else "Raté", "or" if ok else "bad"))
+	t.tween_callback(_apres_coup.bind(ok, c))
+func _apres_coup(ok: bool, c: Variant) -> void:
+	if ok and is_instance_valid(c): c.visible = false
+	jv.sons.jouer("ok" if ok else "clic"); jv.dire("Rentrée ! %d" % int(_pts) if ok else "Raté", "or" if ok else "bad")
 func _ranger_jeux() -> void:
 	for d in _plantes: d.queue_free()
 	_plantes.clear(); if _queue: _queue.queue_free(); _queue = null

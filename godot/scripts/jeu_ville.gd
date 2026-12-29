@@ -97,7 +97,7 @@ func _ready() -> void:
 	add_child(contact); add_child(bazar)
 	ville = Ville.new(); ville.heure = V.heure; ville.jour = int(V.jour); add_child(ville); dehors = Dehors.new(ville); ville.add_child(dehors); geole = Geole.new(); geole.jv = self; ville.add_child(geole); aero = Aeroport.new(ville); aero.jv = self; ville.add_child(aero); gare = Aerogare.new(self, aero); add_child(gare); signaux = Signaux.new(self); add_child(signaux); secours = Secours.new(self); add_child(secours); vie = Vie.new(ville); add_child(vie); vie.contact = contact; vie.evt.connect(_evt); armes = ArmesVille.new(self); add_child(armes); add_child(bureaux); j.decor = armes; vie.decor = armes; fourgon = Fourgon.new(self); add_child(fourgon); causeur = Causeur.new(self); add_child(causeur); bagarre = Bagarre.new(self); add_child(bagarre); vie.bagarre = bagarre; vie.gare = gare; gangs = Gangs.new(self); add_child(gangs); vie.gangs = gangs; nuit = Nuit.new(self); add_child(nuit); emb = Embarque.new(self); add_child(emb); portiere = Portiere.new(self); add_child(portiere); sorties = Sorties.new(self); conso = Conso.new(self); add_child(conso); add_child(sorties); vie.sorties = sorties; soir = Soir.new(self); add_child(soir); arene = Arene.new(self); add_child(arene); foyer = Foyer.new(self); add_child(foyer); ouvrage = Ouvrage.new(self); add_child(ouvrage); recit = Recit.new(self); add_child(recit); rues = Trottoir.new(self); add_child(rues); complice = Complice.new(self); add_child(complice); ciel = Ciel.new(self); add_child(ciel); meteo = Meteo.new(self); add_child(meteo); ville.bouscule.choc.connect(_mobilier); defis = Defis.new(self); add_child(defis); antenne = Antenne.new(self); add_child(antenne); aventure = Aventure.new(self); add_child(aventure); traque = Traque.new(self); add_child(traque); engins = Engins.new(self); add_child(engins); vie.oeil_ciel = ciel.voit; coop = VilleReseau.new(self); add_child(coop); antre = Antre.new(self); add_child(antre); jetons = Jetons.new(self); add_child(jetons); Reseau.rue = coop
 	for w in ville.find_children("*", "WorldEnvironment", true, false): monde = w
-	for o in ville.bats + ville.services: var k := Vector2i(int(floor(o.porte.x / 40.0)), int(floor(o.porte.z / 40.0))); _grille.get_or_add(k, []).append(o)
+	for o in ville.bats + ville.services + [ville.lieux.yacht]: var k := Vector2i(int(floor(o.porte.x / 40.0)), int(floor(o.porte.z / 40.0))); _grille.get_or_add(k, []).append(o)
 	add_child(j); j.sol = _sol; j.tiers = Reglages.v.get("tiers_ville", true); habit(); j.bruit.connect(func(n): sons.jouer(n, null, -4.0)); j.pied.connect(func(c): sons.jouer("pas_beton" if piece == null or piece is Prison else "pas_marbre", null, 3 if c else -4))
 	parcours = Parcours.new(self); add_child(parcours); montee = Montee.new(self); add_child(montee); add_child(camA); camA.far = 6500; camA.fov = 70; var c := CanvasLayer.new(); add_child(c); hud = HudVille.new(self); c.add_child(hud); menu = MenuVille.new(self); add_child(menu)
 	sons.cam = j.cam; Empire.nouvelle.connect(_nouvelle); Progression.palier_gagne.connect(func(n): hud.carte("Palier %d" % (n + 1), Progression.titre(n), ", ".join(Progression.PALIERS[n].ouvre)); sons.jouer("sting"))
@@ -516,6 +516,7 @@ func _gestes() -> Array:
 		if auto.vit.length() < 3.0:
 			for k in ["garage", "c_auto"]: if ville.lieux.has(k) and ville.lieux[k].porte.distance_to(auto.position) < 20.0 and auto != mienne and auto != gangs.van and (k == "garage" or V.commerces.c_auto.a_moi): L.append(_a("vendre", "Vendre la voiture à Mirko : %s" % Campagne.eur(prix_volee(auto)), 0.0, 0.9, vendre_auto))
 			for k in ["station", "c_lavage"]: if ville.lieux.has(k) and ville.lieux[k].porte.distance_to(auto.position) < 18.0 and auto.essence < 0.95: L.append(_a("plein", "Faire le plein : %s" % Campagne.eur(prix_plein()), 0.4, 1.4, faire_le_plein))
+			for k in ["station", "c_lavage"]: if auto.crasse > 0.12 and ville.lieux.has(k) and ville.lieux[k].porte.distance_to(auto.position) < 18.0: L.append(_a("laver", "Laver la voiture : %s" % ("offert, c’est chez toi" if V.commerces.c_lavage.a_moi and k == "c_lavage" else Campagne.eur(LAVAGE)), 0.8, 2.2, laver.bind(k)))
 			sorties.au_volant(auto, L); montee.au_volant(auto, L); antre.au_volant(auto, L); secours.actions_dehors(auto.position, auto, L); gangs.au_volant(auto, L); rues.actions(auto.position, L, 6.5); traque.actions(auto.position, L, 13.0); gangs.au_coup(auto.position, auto, L)
 			if auto == mienne and ville.lieux.garage.porte.distance_to(auto.position) < 16.0: L.append(_a("rentrer", "Rentrer la voiture au garage", 0.0, 0.6, rentrer_auto))
 		return L
@@ -570,8 +571,8 @@ func _porte(o: Dictionary, p: Vector3) -> Array:
 	if k == "golf": return [membres.porte(o, e)]
 	if Services.S.has(k): return [secours.porte(k, o, e)]
 	if Salle.LIEUX.has(k): return [sorties.porte(k, e)]
-	if Empire.COMMERCES.has(k): return [_a(k, Empire.COMMERCES[k].n + (" : ton commerce" if V.commerces[k].a_moi else ""), e, 0.3, func(): ouvrir("commerce", k))]
-	if k in ["neon", "velvet"]: return [_a(k, ("Entrer au %s : %s" % [Empire.CLUBS[k].n, Campagne.eur(Empire.CLUBS[k].entree)]) if Empire.club_ouvert() else "Fermé. Ouvre à 23 h", e, 0.4, nuit.entrer.bind(k))]
+	if Empire.COMMERCES.has(k): return [_a(k, Empire.COMMERCES[k].n + (" : gérer ton commerce" if V.commerces[k].a_moi else " : parler affaires"), e, 0.3, func(): ouvrir("commerce", k))]
+	if k in ["neon", "velvet"]: return [_a(k, ("Entrer au %s : %s" % [Empire.CLUBS[k].n.trim_prefix("Le "), Campagne.eur(Empire.CLUBS[k].entree)]) if Empire.club_ouvert() else "Fermé. Ouvre à 23 h", e, 0.4, nuit.entrer.bind(k))]
 	if k == "hangar": return [_a(k, "Un hangar vide. Des fêtes s’y préparent, le week-end", e, 0.4, nuit.entrer.bind("techno"))] if not (nuit.ouvert("techno") and nuit.site() == "hangar") else []
 	if Campagne.LIEUX.has(k): L.append(_a("lieu", "Braquer : %s" % Campagne.LIEUX[k].n, e, 0.3, func(): ouvrir("lieu", k)))
 	if k == "friperie" and commerce_ouvert(): L.append(_a("fripes", "Fouiller les portants : tout est à moitié prix", e - 0.4, 0.3, func(): ouvrir("cabine", "friperie")))
@@ -579,7 +580,7 @@ func _porte(o: Dictionary, p: Vector3) -> Array:
 	elif o.has("salle"): return [sorties.porte_magasin(o, e)]
 	elif o.genre == "boutique": L.append(_a("lieu", "%s : parler au gérant" % o.nom.capitalize() if commerce_ouvert() else "%s : forcer la porte" % o.nom.capitalize(), e, 0.3 if commerce_ouvert() else duree_porte(o), (func(): ouvrir("gerant", o)) if commerce_ouvert() else cambrioler.bind(o)))
 	elif o.genre == "bureau" and Acces.ouvert() and not vide(o): L.append(_a("bureaux", "Entrer : %s" % Acces.de(o).get("n", "des bureaux"), e, 0.4, cambrioler.bind(o)))
-	else: L.append(_a("maison", "Déjà vidé, il n’y a plus rien" if vide(o) else ("Crocheter la porte · " + ("alarme" if repere(o).al else "pas d’alarme") + ", %d à l’intérieur" % (repere(o).nu if ville.nuit > 0.6 else repere(o).jo) if repere(o) else "Crocheter la porte"), e, 0.3 if vide(o) else duree_porte(o), cambrioler.bind(o)))
+	elif not Campagne.LIEUX.has(k): L.append(_a("maison", "Déjà vidé, il n’y a plus rien" if vide(o) else ("Crocheter la porte · " + ("alarme" if repere(o).al else "pas d’alarme") + ", %d à l’intérieur" % (repere(o).nu if ville.nuit > 0.6 else repere(o).jo) if repere(o) else "Crocheter la porte"), e, 0.3 if vide(o) else duree_porte(o), cambrioler.bind(o)))
 	return L
 ## les bureaux de cette société les plus proches où il reste quelque chose à prendre
 func societe(k: String) -> Dictionary:
@@ -771,6 +772,11 @@ func vendre_auto() -> void:
 	var a := auto; if vie.etoiles: dire("Mirko : « Pas avec les flics aux fesses ! »", "bad"); return
 	var x := prix_volee(a); _descendre(); laissees.erase(a); a.queue_free(); Empire.sale(x); Progression.gain("voiture_vendue"); sons.jouer("billets"); dire("%s vendue : %s" % [Auto.CAT[a.modele][0], Campagne.eur(x)], "or"); garder()
 func prix_plein() -> float: return roundf((1.0 - auto.essence) * 85.0)
+const LAVAGE := 15.0
+func laver(k: String) -> void:
+	if auto == null: return
+	if not (k == "c_lavage" and V.commerces.c_lavage.a_moi) and not Empire.payer(LAVAGE, false, "sale"): dire("Pas assez d’argent pour le lavage", "bad"); return
+	auto.salir(0.0); sons.jouer("ok"); dire("Propre comme un sou neuf", "or")
 func faire_le_plein() -> void:
 	if not Empire.payer(prix_plein(), false, "sale"): dire("Pas assez d’argent pour le plein", "bad"); return
 	auto.essence = 1.0; sons.jouer("ok"); dire("Le plein est fait", "or")

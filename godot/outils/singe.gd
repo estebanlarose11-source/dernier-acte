@@ -16,7 +16,7 @@ func _ready() -> void:
 	while main.occupe: await get_tree().process_frame
 	if d == "ville": main.aller("ville", "ville", {"ou": "planque"})
 	elif d == "qg": main.aller("planque", "planque", {})
-	elif d.begins_with("casse:"): Campagne.C.cible = d.get_slice(":", 1); main.aller(Campagne.C.cible, "casse", {"plan": Campagne.C.plan.petit})
+	elif d.begins_with("casse:"): Campagne.C.cible = d.get_slice(":", 1); var oo := Campagne.options(); Campagne.partir(); main.aller(Campagne.C.cible, "casse", oo)
 func dit(x: String) -> void: print("SINGE %5.1f  %s" % [t, x])
 func defaut(k: String, x: String) -> void:
 	defauts[k] = defauts.get(k, 0) + 1; if defauts[k] <= 3: print("DÉFAUT %5.1f  %s : %s   (après : %s)" % [t, k, x, dern])
@@ -56,6 +56,7 @@ func _chiffres(d: Variant, ou: String) -> void:
 	elif d is Dictionary: for k in d: _chiffres(d[k], ou + "." + str(k))
 	elif d is Array: for i in mini(d.size(), 12): _chiffres(d[i], ou + "[%d]" % i)
 var _tc := 0.0
+var loin := 0
 func _parti(j: JeuVille, n: Node) -> void:   # retiré du monde alors que la rue s'en sert encore
 	if main.occupe or not is_instance_valid(j) or j.is_queued_for_deletion() or not n.is_queued_for_deletion(): return
 	if n is Auto and j.vie.circ.any(func(c): return is_same(c.a, n)): defaut("voiture retirée trop tôt", "%s, volée %s, %s, dans laissées %s" % [n.modele, n.volee, n.get_meta_list(), j.laissees.has(n)])
@@ -73,7 +74,10 @@ func _ville(j: JeuVille, dt: float) -> void:
 		elif j.piece and j.etat == "pied" and p.y < j.piece.global_position.y - 6.0: defaut("tombé d'un intérieur", "%s dans %s" % [p, j.piece.name])
 		if c == null: defaut("caméra", "aucune")
 		elif not c.global_position.is_finite(): defaut("caméra", "perdue")
-		elif c.global_position.distance_to(p) > 60 and j.etat in ["pied", "auto"] and not j.robot: defaut("caméra loin", "%d m, état %s" % [c.global_position.distance_to(p), j.etat])
+		elif c.global_position.distance_to(p) > 60 and j.etat in ["pied", "auto"] and not j.robot:
+			loin += 1
+			if loin > 1: defaut("caméra loin", "%d m, état %s" % [c.global_position.distance_to(p), j.etat])
+		else: loin = 0
 		if Campagne.C.argent < -0.5: defaut("argent négatif", str(Campagne.C.argent))
 		if j.V.sante < 0 or j.V.sante > 101: defaut("santé", str(j.V.sante))
 		if get_tree().paused and j.etat != "menu": defaut("pause restée", j.etat)
@@ -146,7 +150,7 @@ func _jeu(j: Jeu, dt: float) -> void:
 	if tb <= 0:
 		lacher(); tb = g.randf_range(2.5, 8.0); var r := g.randf(); but = "agir" if r < 0.5 else "marche" if r < 0.8 else "touches"
 		if but == "agir":
-			var A: Array = j.s.actions() if j.s and j.s.has_method("actions") else []; var P: Array = Carte.d.points.values(); if P.size(): var p: Array = P[g.randi() % P.size()]; if p.size() >= 3 and j.S.fin == null: j.j.position = Vector3(p[0], j.j.position.y, p[2]); dern = "%s point %s, %d gestes" % [Carte.lieu, Carte.d.points.find_key(p), A.size()]
+			var A: Array = j.s.actions() if j.s and j.s.has_method("actions") else []; var P: Array = Carte.d.get("points", {}).values(); if P.size(): var p: Array = P[g.randi() % P.size()]; if p.size() >= 3 and j.S.fin == null: j.j.position = Vector3(p[0], j.j.position.y, p[2]); dern = "%s point %s, %d gestes" % [Carte.lieu, Carte.d.points.find_key(p), A.size()]
 		if depuis > 150.0 and Carte.lieu != "planque" and j.S.fin == null: depuis = 0; if j.s.has_method("finir"): dern = "abandon"; tape(KEY_ESCAPE)
 	match but:
 		"marche":

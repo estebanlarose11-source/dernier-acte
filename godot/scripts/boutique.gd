@@ -90,14 +90,14 @@ func _mode() -> void:
 		b(Vector3(s * 3.1, 0.12, L / 2 - 0.55), Vector3(3.2, 0.24, 0.9), noir, true)
 		for i in 2: _mannequin(Vector3(s * (2.3 + i * 1.5), 0.25, L / 2 - 0.55), 0.15 * s, (i + int(s > 0)) % 2 == 0, [["cuir", "brut", "rangers", "", "soleil", 0, 0], ["anthracite", "costume", "derby", "", "", 0, 0], ["pastel", "clair", "escarpins", "", "rondes", 0, 0], ["bomber", "troue", "blanches", "bonnet", "", 0, 0]][i + (2 if s > 0 else 0)])
 	# au fond : les cabines à rideau, le grand miroir, la caisse
-	var zf := -L / 2; var ri := mat("", _ton(Color(0.55, 0.16, 0.18)) if chic2 else Color(0.20, 0.32, 0.40), 1, 0.95)
+	var zf := -L / 2; var ri := mat("", Color(0.42, 0.07, 0.11) if chic2 else Color(0.13, 0.20, 0.30), 1, 0.95); _velouter(ri, Color(0.42, 0.07, 0.11) if chic2 else Color(0.13, 0.20, 0.30))
 	for i in 3:
 		var x := g0 + 0.85 + i * 1.35; for s in [-0.66, 0.66]: b(Vector3(x + s, 1.15, zf + 0.75), Vector3(0.05, 2.3, 1.5), bois, true)
 		cyl(Vector3(x, 2.22, zf + 1.5), 0.012, 1.3, or_, Basis(Vector3.BACK, PI / 2)); var ouvert := i == 1
-		for j in (4 if ouvert else 12): cyl(Vector3(x - 0.58 + j * (0.07 if ouvert else 0.105), 1.17, zf + 1.5 + 0.025 * (j % 2)), 0.050, 2.08, ri)
+		_drape(Vector3(x - (0.42 if ouvert else 0.0), 1.15, zf + 1.5), 0.40 if ouvert else 1.24, 2.10, 0.0, ri)
 		b(Vector3(x, 1.2, zf + 0.03), Vector3(0.8, 1.9, 0.03), mat("", Color(0.75, 0.78, 0.80), 1, 0.04, 1.0)); b(Vector3(x, 0.45, zf + 0.3), Vector3(1.1, 0.05, 0.4), bois); lampe(Vector3(x, 2.5, zf + 0.9), Color(1.0, 0.92, 0.80), 0.7, 2.2)
 	texte(Vector3(g0 + 2.2, 2.62, zf + 1.55), 0.0, "CABINES", 0.17, Color(0.95, 0.90, 0.80)); pts.cabine = Vector3(g0 + 2.2, 0, zf + 2.2)
-	_glace(g0 + 0.02, 1.35, zf + 2.55, Vector2(1.1, 2.1)); b(Vector3(g0 + 0.01, 1.35, zf + 2.55), Vector3(0.02, 2.24, 1.24), or_)
+	_glace(g0 + 0.035, 1.35, zf + 2.55, Vector2(1.1, 2.1)); b(Vector3(g0 + 0.01, 1.35, zf + 2.55), Vector3(0.02, 2.24, 1.24), or_)
 	var zc := zf + 1.75; b(Vector3(3.2, 0.52, zc), Vector3(3.2, 1.04, 0.65), bois, true); b(Vector3(3.2, 1.06, zc), Vector3(3.3, 0.05, 0.75), mat("marbre_noir", Color(0.85, 0.85, 0.85), 0.6, 0.12) if chic2 else mat("", Color(0.90, 0.90, 0.89), 1, 0.3)); mur(Vector3(3.2, 1.5, zc), Vector3(3.2, 3.0, 0.65)); _tiroir(Vector3(3.9, 1.09, zc)); pts.comptoir = Vector3(2.9, 0, zc + 1.0)
 	b(Vector3(3.2, 1.75, zf + 0.06), Vector3(3.6, 1.9, 0.08), bois); texte(Vector3(3.2, 2.45, zf + 0.12), 0.0, _nom_neon() if o.y > 0 or nom != "" else "MODE", 0.24, Color(1.0, 0.90, 0.72)); for i in 3: b(Vector3(3.2, 1.25 + i * 0.36, zf + 0.22), Vector3(3.2, 0.03, 0.28), or_); for j in 6: if j != 2: _pile(Vector3(1.85 + j * 0.54, 1.265 + i * 0.36, zf + 0.22), 3 + (i + j) % 4, 0.0)
 	lampe(Vector3(3.2, 2.8, zc - 0.2), Color(1.0, 0.92, 0.80), 1.2, 4.0)

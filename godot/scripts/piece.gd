@@ -163,3 +163,16 @@ static func bibelot(f: String, n: String) -> Mesh:
 	return _objets[f].get(n)
 func poser(f: String, n: String, p: Vector3, r := 0.0, e := 1.0, bas := Basis.IDENTITY) -> MeshInstance3D: var m := MeshInstance3D.new(); m.mesh = Piece.bibelot(f, n); m.transform = Transform3D((Basis(Vector3.UP, r) * bas).scaled(Vector3.ONE * e), p); add_child(m); return m
 func sonde(c: Vector3, t: Vector3, a: Color, f := 0.4) -> void: var r := ReflectionProbe.new(); r.size = t; r.position = c; r.interior = true; r.box_projection = true; r.update_mode = ReflectionProbe.UPDATE_ONCE; r.ambient_mode = ReflectionProbe.AMBIENT_COLOR; r.ambient_color = a; r.ambient_color_energy = f; add_child(r)
+# ───── velours : la matière et le rideau aux vrais plis
+func _velouter(m: StandardMaterial3D, c: Color) -> void:
+	var d := Gradient.new(); d.offsets = PackedFloat32Array([0.0, 0.45, 0.85, 1.0]); d.colors = PackedColorArray([c.darkened(0.88), c.darkened(0.55), c.lightened(0.02), c.lightened(0.16)]); var x := GradientTexture2D.new(); x.gradient = d; x.width = 128; x.height = 4
+	m.albedo_color = Color.WHITE; m.albedo_texture = x; m.uv1_triplanar = false; m.uv1_world_triplanar = false; m.uv1_scale = Vector3.ONE; m.normal_enabled = false; m.roughness_texture = null; m.roughness = 0.85; m.metallic_specular = 0.2; m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.texture_repeat = false
+## un rideau de velours aux vrais plis
+func _drape(c: Vector3, l: float, h: float, r: float, m: Material) -> void:
+	b(c, Vector3.ONE * 0.0001, m); var n := int(l / 0.045); var V := PackedVector3Array(); var N := PackedVector3Array(); var U := PackedVector2Array(); var I := PackedInt32Array()
+	for i in n + 1:
+		var x := (float(i) / n - 0.5) * l; var z := sin(x * 15.0) * 0.055 + sin(x * 6.1 + 1.0) * 0.025; var pe := cos(x * 15.0) * 0.825 + cos(x * 6.1 + 1.0) * 0.15
+		for y in [-0.5, 0.5]: V.append(Vector3(x, y * h, z)); N.append(Vector3(-pe, 0, 1).normalized()); U.append(Vector2(0.5 + z / 0.17, y))
+		if i < n: var a := i * 2; I.append_array([a, a + 1, a + 2, a + 2, a + 1, a + 3])
+	var A := []; A.resize(Mesh.ARRAY_MAX); A[Mesh.ARRAY_VERTEX] = V; A[Mesh.ARRAY_NORMAL] = N; A[Mesh.ARRAY_TEX_UV] = U; A[Mesh.ARRAY_INDEX] = I; var me := ArrayMesh.new(); me.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A)
+	(lots[m] as SurfaceTool).append_from(me, 0, Transform3D(Basis(Vector3.UP, r), c))

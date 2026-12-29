@@ -244,13 +244,13 @@ func _donner() -> void:
 func _ceder(i: int, n: String, a: Auto, d: Dictionary) -> void:
 	if a.num == 0: a.num = vie.neuf()
 	envoyer(i, n, [a.num, fiche(a), d]); F[a.num] = {"n": a, "id": a.num, "auto": true, "i": i, "p": a.position, "cap": a.cap, "v": a.vit, "age": 0.0, "f": int(a.phares), "garee": n == "laissee", "a_lui": false}
-static func fiche(a: Auto) -> Dictionary: return {"m": a.modele, "c": a.coul if a.repeinte else null, "p": a.position, "cap": a.cap, "vit": a.vit, "etat": a.etat, "volee": a.volee, "connue": a.connue, "age": a.age, "essence": a.essence, "plaque": a.plaque, "coffre": a.coffre, "prep": a.prep, "pneus": a.pneus, "tun": a.tun, "casse": a.casse}
+static func fiche(a: Auto) -> Dictionary: return {"m": a.modele, "c": a.coul if a.repeinte else null, "p": a.position, "cap": a.cap, "vit": a.vit, "etat": a.etat, "volee": a.volee, "connue": a.connue, "age": a.age, "essence": a.essence, "plaque": a.plaque, "coffre": a.coffre, "prep": a.prep, "pneus": a.pneus, "tun": a.tun, "casse": a.casse, "crasse": a.crasse}
 func _auto_recue(id: int, f: Dictionary) -> Auto:
 	if not Auto.CAT.has(f.get("m", "")): return null
 	var a: Auto = null; if F.has(id): var e: Dictionary = F[id]; F.erase(id); if is_instance_valid(e.n): a = e.n
 	if a == null: a = Auto.new(f.m, f.c); a.num = id; vie.add_child(a); a.poser(f.p, f.cap)
 	a.vit = f.vit; a.etat = f.etat; a.volee = f.volee; a.connue = f.connue; a.age = f.age; a.essence = f.essence; a.plaque = f.plaque; a.coffre = f.coffre; a.prep = f.prep; a.pneus = int(f.get("pneus", 0)); var T := Garages.sain(f.get("tun", {})); if T: a.tuner(T, f.c)
-	a.abimer(f.get("casse")); if a.est_moto() and a.vit.length() > 1.0: a.piloter(Vie.PILOTES[id % Vie.PILOTES.size()])
+	a.salir(float(f.get("crasse", 0.0))); a.abimer(f.get("casse")); if a.est_moto() and a.vit.length() > 1.0: a.piloter(Vie.PILOTES[id % Vie.PILOTES.size()])
 	return a
 
 # ───── les messages
