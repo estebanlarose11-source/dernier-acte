@@ -47,7 +47,7 @@ func neuf() -> Dictionary:
 	var cl := {}; for k in CLUBS: cl[k] = {"contact": false, "rep": 0.0, "stock": {}, "caisse": 0.0, "grille": 0}
 	var co := {}; for k in COMMERCES: co[k] = {"a_moi": false, "niv": 0, "sale": 0.0, "blanchi": 0.0, "gain": 0.0}
 	return {"v": 1, "heure": 9.0, "jour": 1, "pos": [], "propre": 0.0, "declare": 0.0, "fisc": 0.0, "luxe": 0.0, "drogue": {}, "sac": {}, "reserve": 0, "points": po, "clubs": cl, "techno": {"rep": 0.0, "der": 0, "grille": 0}, "commerces": co, "montres": {},
-		"rackets": {}, "renom": 0.0, "flash": [], "garage": [], "auto": -1, "vides": {}, "casier": 0, "avocat": 0.0, "prison": null, "rep": 0.0, "cartel": 0.0, "convoi": null, "journal": [], "gilet": 100.0, "commande": "", "etoiles": 0, "dab": {}, "vu": {}, "sante": 100.0,
+		"rackets": {}, "renom": 0.0, "palmares": {}, "flash": [], "garage": [], "auto": -1, "vides": {}, "casier": 0, "avocat": 0.0, "prison": null, "rep": 0.0, "cartel": 0.0, "convoi": null, "journal": [], "gilet": 100.0, "commande": "", "etoiles": 0, "dab": {}, "vu": {}, "sante": 100.0,
 		"badges": 0, "fourn": {"ouvert": false, "jour": 0, "g": 0.0}, "tuyaux": [], "vip": null, "soiree": {}, "acces": {}, "chantages": {},
 		"fourgon": {"sem": "", "vus": [], "libre": 1, "pris": 0}, "fonds": [], "balise": false, "sacs_planque": [], "chaleur": {}, "arrose": 0, "reperes": {}, "butin_chaud": {}, "pieces": 0, "premiere": false,
 		"scenes": [], "scene": "", "feu": 0.0, "dedans": {"amis": 0, "jour": -1, "colis": 0.0}, "repas": 0.0, "encas": 0, "trousse": 0, "defis": {}, "rayons": {}, "tickets": [0, 0], "force": 0.0, "cardio": 0.0, "sport": {"jour": 0, "force": 0, "cardio": 0}, "look": "", "tournee": 0, "basket": [0, 0], "manifeste": 0, "cargo": [0, 0],

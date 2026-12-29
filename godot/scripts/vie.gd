@@ -57,7 +57,7 @@ func dist(p: Vector3) -> float: return Vector2(p.x - moi.x, p.z - moi.z).length(
 func pas(dt: float) -> void:
 	t += dt; _t -= dt; if _t <= 0: _t = 0.35; _peupler(); _garer()
 	for c in circ.duplicate(): _rouler(c, dt)
-	if auto: _faucher(); v.bouscule.heurter(auto)
+	v.temps_feux(t); if auto: _faucher(); v.bouscule.heurter(auto)
 	for q in gens.duplicate(): _marcher(q, dt)
 	_police(dt)
 	if controle and (auto or etoiles or not gens.has(controle.q)):
@@ -427,6 +427,7 @@ func tirer(o: Vector3, d: Vector3, dmg: float, sauf: Auto = null) -> Dictionary:
 		var a: Auto = m.collider; evt.emit("perce", [a, a.to_local(m.position), dmg])
 		if a.modele == "police": chercher(3)
 		if a.modele == "fourgon": evt.emit("blinde", m.position)
+	v.bouscule.balle(o, d, r.t)
 	return r
 ## une voiture de police trop cabossée s'arrête là
 func panne(a: Auto) -> void:

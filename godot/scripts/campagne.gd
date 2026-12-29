@@ -358,7 +358,7 @@ func partir() -> void:
 ## tout ce que le casse doit savoir de la planque
 func options() -> Dictionary:
 	var p: Dictionary = C.plan[genre()]
-	return {"lieu": C.cible, "arr": p.arr, "man": p.man, "sor": p.sor, "equipe": C.equipe.duplicate(), "niv": C.niv.duplicate(), "tal": C.talents.duplicate(), "vigi": vigi(C.cible), "fait": int(C.faits.get(C.cible, 0)), "diff": Reglages.v.diff, "court": false, "hack": Progression.acces("hacker"), "badge": Empire.V().badges > 0, "chaud": Empire.chaleur(Ville.quartier_de(C.cible)) / 100.0, "look": Tenues.tirer(C), "imp": int(C.casses) > 0}
+	return {"tour": int(C.casses), "lieu": C.cible, "arr": p.arr, "man": p.man, "sor": p.sor, "equipe": C.equipe.duplicate(), "niv": C.niv.duplicate(), "tal": C.talents.duplicate(), "vigi": vigi(C.cible), "fait": int(C.faits.get(C.cible, 0)), "diff": Reglages.v.diff, "court": false, "hack": Progression.acces("hacker"), "badge": Empire.V().badges > 0, "chaud": Empire.chaleur(Ville.quartier_de(C.cible)) / 100.0, "look": Tenues.tirer(C), "imp": int(C.casses) > 0}
 
 # ───── retour de braquage
 ## res = {lieu, ok, cash, objets:{k:n}, etoiles, pris:[ids], bruit, video, reste}
@@ -389,5 +389,6 @@ func encaisser(res: Dictionary) -> Dictionary:
 	var nf := int(C.faits.get(l, 0)); var r0 := rang(); if nf == 0: C.points += 1; B.points = 1
 	if Reseau.role != "invite": B.xp = Progression.gang(Progression.braquage(LIEUX[l].rang, B.etoiles, nf == 0)); B.rangs = rang() - r0; B.points += B.rangs * 2   # chez un ami, c'est son gang qui monte
 	if not res.get("ami", false): for id in engages(): if not id in B.pris and grade(id) < 5 and randf() < 0.45: C.exp[id] = grade(id) + 1; B.promus.append(id)
-	Empire.dossier(2.0 + 3.0 * LIEUX[l].rang, "Le braquage : " + str(LIEUX[l].n)); C.faits[l] = nf + 1; C.casses += 1; Antenne.casse(l, res, int(LIEUX[l].rang)); C.records[l] = maxf(C.records.get(l, 0.0), B.brut); C.vigi[l] = mini(4, vigi(l) + (0 if res.get("propre", false) else (2 if res.get("bruit", false) else 1)))
+	Empire.dossier(2.0 + 3.0 * LIEUX[l].rang, "Le braquage : " + str(LIEUX[l].n)); C.faits[l] = nf + 1; C.casses += 1; if res.has("meilleur") and res.meilleur is String and not res.get("ami", false): Defis.gagne(res.meilleur)
+	Antenne.casse(l, res, int(LIEUX[l].rang)); C.records[l] = maxf(C.records.get(l, 0.0), B.brut); C.vigi[l] = mini(4, vigi(l) + (0 if res.get("propre", false) else (2 if res.get("bruit", false) else 1)))
 	garder(); return B

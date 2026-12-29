@@ -263,6 +263,7 @@ func recu(i: int, n: String, a: Array) -> void:
 			q.n = p; q.id = id; p.visible = true; vie.gens.append(q); if q.has("clan"): jv.gangs.habiller(q)
 		"circ": if not _a_moi(int(a[0])): var c: Dictionary = a[2]; c.a = _auto_recue(int(a[0]), a[1]); if c.a: vie.circ.append(c)
 		"laissee": if not _a_moi(int(a[0])): var z := _auto_recue(int(a[0]), a[1]); if z: jv.laissees.append(z)
+		"defi": jv.defis.recu(i, a)
 		"depart": jv.montee.invite(str(a[0]), nom(i))
 		"golf":
 			var t := clampi(int(a[0]), 0, Golf.n_trous() - 1); var c := clampi(int(a[1]), 0, 30); jv.dire("%s joue au golf, trou %d" % [nom(i), t + 1] if c == 0 else "%s, trou %d : %s (%d)" % [nom(i), t + 1, Parcours.nom_score(c, Golf.par(t)), c], "aide" if c == 0 else "or")

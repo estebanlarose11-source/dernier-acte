@@ -90,6 +90,7 @@ func _ready() -> void:
 	name = "Ville"; _charger(); _ciel(); _sols()
 	for r in NZ: for c in NX: g.seed = hash("valmere %d %d" % [c, r]); _num = (r * NX + c) * 100; ou = Node3D.new(); add_child(ou); blocs[Vector2i(c, r)] = {"n": ou, "c": centre(c, r), "loin": 620.0 if PLAN[r][c] in "RIP" else 900.0}; _ilot(c, r, PLAN[r][c])
 	_societes(); g.seed = 1912; _pourtour(); ou = null; _lointain()
+	_feux(); _terrasses(); bouscule.poteaux = poteaux
 	for k in _series: _semer(k)
 	_series.clear(); add_child(bouscule); regler_heure(heure)
 ## chaque immeuble de bureaux abrite une société, avec sa plaque près de la porte
@@ -163,7 +164,8 @@ func _boite(c: Vector3, t: Vector3, mat: Material, sorte := -1.0) -> MeshInstanc
 func mur(c: Vector3, t: Vector3, r := 0.0) -> void:
 	var k := Vector2i(int(floor(c.x / 84.0)), int(floor(c.z / 84.0)))
 	if not _murs.has(k): var b := StaticBody3D.new(); b.collision_layer = 1; b.collision_mask = 0; add_child(b); _murs[k] = b
-	var s := CollisionShape3D.new(); var x := BoxShape3D.new(); x.size = t; s.shape = x; s.transform = Transform3D(Basis(Vector3.UP, r), c); _murs[k].add_child(s)
+	var s := CollisionShape3D.new(); var x := BoxShape3D.new(); x.size = t; s.shape = x; s.transform = Transform3D(Basis(Vector3.UP, r), c); _murs[k].add_child(s); if t.x < 0.3 and t.z < 0.3: poteaux[Vector2i(roundi(c.x * 2.0), roundi(c.z * 2.0))] = s
+var poteaux := {}               # ce qui arrête une voiture lente, mais qu'une rapide arrache (bouscule.gd)
 static var _dalle: ArrayMesh
 func _socle(c: Vector3, sorte: float) -> void:   # l'îlot : coins arrondis, 13 cm au-dessus de la rue
 	if not _dalle:
@@ -250,14 +252,45 @@ func semer(k: String, p: Vector3, r := 0.0, e := 1.0) -> void:
 	var q := [k, col(p.x) / 2, rang(p.z) / 2]; if not _series.has(q): _series[q] = []
 	_series[q].append(Transform3D(Basis(Vector3.UP, r).scaled(Vector3.ONE * e), p))
 func _semer(q: Array) -> void:
-	var L: Array = _series[q]; var m := MultiMesh.new(); m.transform_format = MultiMesh.TRANSFORM_3D; m.mesh = RUE[q[0]] if RUE.has(q[0]) else Maison.mesh(q[0]); m.instance_count = L.size()
+	var L: Array = _series[q]; var m := MultiMesh.new(); m.transform_format = MultiMesh.TRANSFORM_3D; m.mesh = RUE[q[0]] if RUE.has(q[0]) else Materiel.mesh(q[0]) if q[0] in PETITS and q[0] != "cardboard_box_01" else Maison.mesh(q[0]); m.instance_count = L.size()
 	for i in L.size(): m.set_instance_transform(i, L[i])
 	if Bouscule.POIDS.has(q[0]): for i in L.size(): bouscule.ajouter(q[0], m, i, L[i])
-	var i := MultiMeshInstance3D.new(); i.multimesh = m; i.layers = 1; var arbre: bool = "arbre" in q[0]; i.visibility_range_end = 520.0 if arbre else (330.0 if q[0] == "lampadaire" else 90.0 if q[0] == "buisson" else 150.0); i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if arbre else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; _aj(i)
+	var i := MultiMeshInstance3D.new(); i.multimesh = m; i.layers = 1; var arbre: bool = "arbre" in q[0]; i.visibility_range_end = 520.0 if arbre else (330.0 if q[0] == "lampadaire" else 90.0 if q[0] == "buisson" else 70.0 if q[0] in PETITS else 150.0); i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if arbre else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; _aj(i)
 func arbre(p: Vector3, e := 1.0) -> void:
 	if _nu: return
 	semer("arbre%d" % (g.randi() % 2), p, g.randf() * TAU, e * g.randf_range(0.85, 1.15)); mur(p + Vector3.UP, Vector3(0.4, 2.4, 0.4))
 
+const PETITS := ["plastic_monobloc_chair_01", "side_table_tall_01", "trashbag", "cardboard_box_01", "bistrot"]
+var _mfeux: ShaderMaterial; var mmfeux: MultiMesh
+func temps_feux(t: float) -> void: if _mfeux: _mfeux.set_shader_parameter("temps", t)
+## les feux aux quatre coins de chaque carrefour : les mêmes règles que Vie.feu, que suivent les voitures
+func _feux() -> void:
+	var L := []; for r in NZ: for c in NX:
+		if PLAN[r][c] == "~": continue
+		var C := centre(c, r)
+		for q in [[Vector3(35.95, 0.13, 22.2), Vector2i(0, 1)], [Vector3(-32.6, 0.13, 24.95), Vector2i(-1, 0)], [Vector3(-35.95, 0.13, -22.2), Vector2i(0, -1)], [Vector3(32.6, 0.13, -24.95), Vector2i(1, 0)]]:
+			var p: Vector3 = C + q[0]; var d: Vector2i = q[1]; var x := C + Vector3(signf(q[0].x) * PX / 2, 0, signf(q[0].z) * PZ / 2); var n := Vector2i(roundi((x.x - OX) / PX), roundi((x.z - OZ) / PZ))
+			if n.x <= 0 or n.y <= 0 or n.x >= NX or n.y >= NZ: continue
+			var ry := atan2(-d.x, -d.y); semer("feu", p, ry); mur(p + Vector3(0, 1.5, 0), Vector3(0.18, 3, 0.18)); L.append([p, ry, d, n])
+	var m := MultiMesh.new(); m.transform_format = MultiMesh.TRANSFORM_3D; m.use_custom_data = true; var di := QuadMesh.new(); di.size = Vector2(0.17, 0.17); _mfeux = ShaderMaterial.new(); _mfeux.shader = load("res://shaders/feux.gdshader"); di.material = _mfeux; m.mesh = di; m.instance_count = L.size() * 3; var i := 0
+	for q in L: for k in 3: var B := Basis(Vector3.UP, q[1]); m.set_instance_transform(i, Transform3D(B, q[0] + B * Vector3(0, 2.97 - 0.24 * k, 0.302))); m.set_instance_custom_data(i, Color(float(posmod(q[3].x * 5 + q[3].y * 7, 18)) / 18.0, 1.0 if q[2].x == 0 else 0.0, k / 2.0)); bouscule.lampes[Vector2i(roundi(q[0].x * 2.0), roundi(q[0].z * 2.0))] = i - k; i += 1
+	var n := MultiMeshInstance3D.new(); n.multimesh = m; n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(n); mmfeux = m; bouscule.mlampes = m
+## devant les cafés et les bars : tables et chaises ; devant les autres : sacs et cartons les jours de ramassage. Tout vole si on fonce dedans.
+func _terrasses() -> void:
+	var h := RandomNumberGenerator.new()
+	for o in bats:
+		if not o.get("genre", "") in ["boutique", "lieu"] or o.has("lieu") and o.lieu in ["casino", "banque"]: continue
+		h.seed = hash("terrasse %d" % int(o.id)); var d: Vector3 = o.dir.normalized(); var w := Vector3(d.z, 0, -d.x); var P: Vector3 = o.porte; P.y = 0.13
+		if absf(P.x) > HX + 30.0: continue
+		if o.get("salle", "") in ["s_bar", "a_cafe", "a_resto"] or o.get("lieu", "") == "bar":
+			for s in [-1.0, 1.0]: for i in 2:
+				var c: Vector3 = P + w * s * (2.0 + i * 1.75) + d * 0.55; if not _libre_facade(o, c, w): continue
+				semer("side_table_tall_01", c, h.randf() * TAU, 1.18); for z in [-1.0, 1.0]: semer("bistrot" if o.get("salle", "") != "s_bar" else "plastic_monobloc_chair_01", c + w * z * 0.56, atan2(-w.x * z, -w.z * z) + h.randf_range(-0.35, 0.35), 0.92)
+		elif h.randf() < 0.30:
+			var c: Vector3 = P + w * (2.6 if h.randf() < 0.5 else -2.6) + d * 0.42; if not _libre_facade(o, c, w): continue
+			for i in h.randi_range(1, 3): semer("trashbag", c + w * (i * 0.46) + d * h.randf_range(-0.06, 0.10), h.randf() * TAU, h.randf_range(0.85, 1.12))
+			if h.randf() < 0.6: semer("cardboard_box_01", c - w * 0.52, h.randf() * TAU, 1.15)
+func _libre_facade(o: Dictionary, c: Vector3, w: Vector3) -> bool: return absf((c - (o.p as Vector3)).dot(w)) < float(o.t.x) / 2 + 0.6
 func _ilot(c: int, r: int, k: String) -> void:
 	var C := centre(c, r)
 	for s in [-1.0, 1.0]:

@@ -298,10 +298,16 @@ func cogner(p: Vector3, F: float) -> void:
 var elan := Vector2.ZERO
 func pousser(v: Vector2) -> void:
 	elan += v; if not self in pousses: pousses.append(self)
+var _vy := 0.0; var _bas := 0.0
 func _assiette(dt: float) -> void:   # hauteur, pente et roues
 	if _ch and not est_moto(): _ch.porter(dt); return
 	var h := t().z * 0.32; var l := t().x * 0.4; var f := avant(); var r := Vector3(f.z, 0, -f.x); var a := Ville.sol(position.x + f.x * h, position.z + f.z * h); var b := Ville.sol(position.x - f.x * h, position.z - f.z * h); var c := Ville.sol(position.x + r.x * l, position.z + r.z * l); var d := Ville.sol(position.x - r.x * l, position.z - r.z * l)
-	y = lerpf(y, maxf((a + b) / 2, minf(a, b)), 1 - exp(-dt * 16)); position.y = y; rotation = Vector3(-atan2(a - b, h * 2) * 1.0, cap, 0); var ro := atan2(c - d, l * 2)
+	var bas_ := maxf((a + b) / 2, minf(a, b)); var vs := clampf((bas_ - _bas) / maxf(dt, 0.004), -14.0, 14.0); _bas = bas_
+	if est_moto() and (y > bas_ + 0.05 and _vy != 0.0 or vs < _vy - 0.6 and _vy > -2.0 and vit.length() > 9.0 and absf(vs) < 13.0):   # une bosse prise vite : les roues quittent la route
+		_vy -= 9.81 * dt; y += _vy * dt
+		if y <= bas_: retombe(-_vy * 0.8); y = bas_; _vy = 0.0
+	else: y = lerpf(y, bas_, 1 - exp(-dt * 16)); _vy = clampf(lerpf(_vy, vs, 1 - exp(-dt * 12)), -6.0, 9.0)
+	position.y = y; rotation = Vector3(-atan2(a - b, h * 2) * 1.0, cap, 0); var ro := atan2(c - d, l * 2)
 	rotation.x = lerp_angle(rotation.x, -atan2(a - b, h * 2), 1.0); caisse.rotation = Vector3(toit.y + _pench.y, 0, toit.x + ro + _pench.x); _tourner()
 func _tourner() -> void:
 	for i in roues.size(): var ry: float = MOD[modele].r; var s := kroue; roues[i].basis = (Basis(Vector3.BACK, 0.13 * signf(roues[i].position.x) if int(casse.r) & 1 << i else 0.0) * Basis(Vector3.UP, braq if i < (2 if roues.size() > 2 else 1) else 0.0) * Basis(Vector3.RIGHT, fposmod(roule / maxf(0.2, ry), TAU))).scaled(Vector3.ONE * s)

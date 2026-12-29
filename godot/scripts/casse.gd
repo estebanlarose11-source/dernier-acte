@@ -55,6 +55,7 @@ func lotk() -> String: return Carte.d.get("deco", {}).get("lot", "produit")
 func qui(o: Dictionary) -> String: return "le vigile" if o.key == "vigile" else (L.patron.to_lower() if o.key == "patron" else "avec un serre-câble")
 func inter(a: Array) -> int: return int(a[0]) + alea.randi() % (int(a[1]) - int(a[0]) + 1)
 
+var post := {}      # à plusieurs : le temps passé à son poste et ce que chacun a ramassé (postes.gd)
 func _reprise(o: Dictionary) -> void: opt = o; L = REG[o.lieu]; P = Carte.d.points; N = o.niv
 func _nouveau(o: Dictionary) -> void:
 	super._nouveau(o); _reprise(o); S.lieu = o.lieu; S.portes = {}; for k in Carte.d.gates: S.portes[k] = true
@@ -198,7 +199,7 @@ func pas(dt: float) -> void:
 	if S.porteT > 0: S.porteT -= dt; if S.porteT <= 0 and S.portes.get("arriere", false): ouvrir_porte("arriere"); E("porte_l", "arriere"); info("Ton équipe est entrée par la ruelle", "ok")
 	if S.courant >= 1: for q in S.hacks: q.t -= dt; if q.t <= 0: _pirate(q.k)
 	S.hacks = S.hacks.filter(func(q): return q.t > 0)
-	Imprevus.pas(self, dt); _perce(dt)
+	Imprevus.pas(self, dt); Postes.pas(self, dt); _perce(dt)
 	if S.t > S.tSiege and not S.siege: siege()
 	if S.talk: Pourparlers.pas(self, dt)
 	if _attente.size() and S.t > _attente[0][0]: var a: Array = _attente.pop_front(); dit(a[1], a[2], a[3])
@@ -602,7 +603,8 @@ func objectifs() -> Array:
 		var n := Pourparlers.tenus(self).size(); a.call("Tenir les otages : %d   (sans eux, la police entre)" % n, false)
 		if S.gage > 0: a.call("Promesse : encore %d otage%s à relâcher, %d s" % [S.gageN - S.lib, "s" if S.gageN - S.lib > 1 else "", maxi(0, ceili(S.gage - S.t))], false)
 	var no: int = S.surs.filter(func(q): return q.s == 2).size(); var nt: int = S.surs.filter(func(q): return q.t != "annexe" or N.decodeur >= 3).size(); a.call("Coffres ouverts : %d / %d" % [no, nt], no >= nt)
-	a.call("Prendre l’enregistreur des caméras", S.video, true); var im: Array = Imprevus.objectif(self); if im: r.push_front({"t": im[0], "ok": im[1], "sec": false})
+	a.call("Prendre l’enregistreur des caméras", S.video, true); var po: Array = Postes.objectif(self); if po: r.push_front({"t": po[0], "ok": po[1], "sec": false})
+	var im: Array = Imprevus.objectif(self); if im: r.push_front({"t": im[0], "ok": im[1], "sec": false})
 	a.call({"pied": "Filer par la ruelle, derrière", "voiture": "Charger la voiture, derrière, et partir", "chauffeur": "Rejoindre %s, derrière" % (Campagne.GENS[opt.equipe.conducteur].n if opt.equipe.conducteur else "la voiture")}[opt.sor], false); return r
 func reperes() -> Array:   # [point, nom, "or" | "rouge" | "clair", hauteur]
 	var r := []
@@ -610,7 +612,7 @@ func reperes() -> Array:   # [point, nom, "or" | "rouge" | "clair", hauteur]
 		if S.portes.get("arriere", false) and opt.arr == "derriere": r.append([P.porte, "Porte", "or", 1.4])
 		return r
 	for o in S.ot: if o.st in ["bouton", "fuite", "arme"]: r.append([[o.x, 0, o.z], {"bouton": "Il va donner l’alerte !", "fuite": "Il s’enfuit", "arme": "Armé"}[o.st], "rouge", 2.0])
-	r.append_array(Imprevus.reperes(self))
+	r.append_array(Imprevus.reperes(self)); r.append_array(Postes.reperes(self))
 	for i in S.surs.size(): var q: Dictionary = S.surs[i]; if q.s < 2 and (q.t != "annexe" or N.decodeur >= 3): r.append([[q.x, q.y, q.z], T1C[q.t] + (" %d %%" % int(q.p * 100) if q.s == 1 else (" : code connu" if S.code == i else "")), "clair", DIM[q.k][1] + 0.25])
 	for i in S.surs.size(): if S.surs[i].t == "jumele" and S.surs[i].s < 2 and joueurs().size() > 1: r.append([Carte.d.surs[i].cle, "Deuxième clé", "clair", 1.5])
 	for d in S.drills: if d.st == "panne": r.append([[d.x, 0, d.z], "Bloquée", "rouge", 1.4])

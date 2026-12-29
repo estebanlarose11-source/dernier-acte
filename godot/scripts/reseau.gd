@@ -41,6 +41,10 @@ func _ready() -> void:
 	multiplayer.peer_connected.connect(func(_p): pass); multiplayer.peer_disconnected.connect(_perdu); multiplayer.connected_to_server.connect(_connecte); multiplayer.connection_failed.connect(func(): _rate(_muette)); multiplayer.server_disconnected.connect(func(): if role == "invite": fermer("L’hôte a quitté la partie."))
 func actif() -> bool: return role != ""
 func a_plusieurs() -> bool: return role == "invite" or role == "hote" and not amis.is_empty()
+func nom_de(i: int) -> String:
+	if i == moi_i: return Reglages.pseudo()
+	for p in amis: if amis[p].i == i: return str(amis[p].n)
+	return "Un ami"
 func nb() -> int: return 1 + amis.size() if role == "hote" else 1
 func adresses() -> Array:   # les adresses de ce PC sur le réseau de la maison
 	var r := Array(IP.get_local_addresses()).filter(func(a): return a.count(".") == 3 and not a.begins_with("127.") and not a.begins_with("169.254."))

@@ -176,6 +176,7 @@ func ville(hote_: bool) -> void:
 	if arg("suite") == "6": await autos_v(jv, hote_, o); return
 	if arg("suite") == "10": await aero_v(jv, hote_); return
 	if arg("suite") == "12": await golf_v(jv, hote_); return
+	if arg("suite") == "13": await defis_v(jv, hote_); return
 	if arg("suite") == "11": await ciel_v(jv, hote_); return
 	if arg("suite") == "9": await fosse_v(jv, hote_); return
 	if arg("suite") == "8": await nuits_v(jv, hote_); return
@@ -217,6 +218,14 @@ func ville(hote_: bool) -> void:
 	else:
 		await jusqua("je le vois à terre", func(): return B.call().f & 32 > 0, 8); await photo("terre"); if Reseau.moi_i == 1: var L := jv.actions().filter(func(x): return x.id == "relever0"); ok("je peux le relever", L.size() == 1); if L: L[0].f.call()
 	await etape(5); await att(1.0)
+## un défi entre amis : --suite=13 ; l'hôte propose le plus gros gain, l'ami accepte, l'ami rapporte plus et prend la mise
+func defis_v(jv: JeuVille, hote_: bool) -> void:
+	var D: Defis = jv.defis; Campagne.C.argent = 5000.0; await etape(1); if hote_: D.proposer("fric", 500)
+	else: await jusqua("le défi arrive chez l’ami", func(): return D.inv.get("k", "") == "fric", 8); D.repondre(true)
+	await jusqua("le défi commence chez les deux", func(): return D.va() and D.D.compte <= 0.0, 14); ok("la mise est posée", is_equal_approx(Campagne.C.argent, 4500.0), Campagne.C.argent)
+	Campagne.C.argent += 100.0 if hote_ else 900.0; await jusqua("chacun voit le score de l’autre", func(): return D.D.get("qui", {}).values().any(func(q): return q.v == 900.0) and D.D.qui.values().any(func(q): return q.v == 100.0), 6)
+	await etape(2); if hote_: D.D.t = 1000.0
+	await jusqua("le défi est fini chez les deux", func(): return not D.en_cours(), 8); ok("le gagnant prend tout", is_equal_approx(Campagne.C.argent, 4600.0 if hote_ else 6400.0), Campagne.C.argent); await att(1.2); ok("un gagnant au palmarès, le même pour les deux", Defis.classement().size() == 1, Defis.classement())
 ## le golf à plusieurs : --suite=12 ; l'hôte frappe, l'ami voit la balle partir puis disparaître
 func golf_v(jv: JeuVille, hote_: bool) -> void:
 	var G := jv.parcours; jv.vie.dens = 0.0; jv.V.heure = 11.0; Campagne.C.propre = 1e6; Campagne.C.argent = 1e6; await etape(1); jv.j.poser(Golf.depart(0) + Vector3(0 if hote_ else 5, 0, 0), 0.0)

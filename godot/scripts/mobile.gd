@@ -3,7 +3,7 @@ class_name Mobile extends Control
 const LG := 486.0; const HT := 968.0; const W := 418.0        # coque, et largeur utile de l'écran
 const APPS := [   # nom, titre, dessin, deux couleurs
 	["conseils", "Le guide", "drapeau", "f0a53a", "b8562a"], 	["messages", "Messages", "bulle", "35c759", "1f9a45"], ["carte", "Plan", "plan", "4aa3f0", "2f6fd0"], ["butin", "Revendre", "sac", "f0a53a", "d06a1c"], ["banque", "Argent", "billets", "3fb0a0", "1f7f78"],
-	["taxi", "Taxi", "auto", "f5c83a", "d89a12"], ["immo", "Immobilier", "maison", "e2604f", "a82f3a"], ["gang", "Le gang", "groupe", "8a6cf0", "5a3fc0"], ["roles", "Missions", "etoile", "e0913a", "a8561a"], ["quartiers", "La ville", "drapeau", "e8b93a", "a87a12"], ["helico", "Hélico", "helico", "4a90c8", "24507c"], ["histoire", "Histoire", "feu", "c0463a", "7a1f1c"], ["cartel", "Cartel", "club", "c0466a", "7a1f48"],
+	["taxi", "Taxi", "auto", "f5c83a", "d89a12"], ["immo", "Immobilier", "maison", "e2604f", "a82f3a"], ["gang", "Le gang", "groupe", "8a6cf0", "5a3fc0"], ["roles", "Missions", "etoile", "e0913a", "a8561a"], ["defis", "Défis", "drapeau", "e0483a", "8a1f2a"], ["quartiers", "La ville", "drapeau", "e8b93a", "a87a12"], ["helico", "Hélico", "helico", "4a90c8", "24507c"], ["histoire", "Histoire", "feu", "c0463a", "7a1f1c"], ["cartel", "Cartel", "club", "c0466a", "7a1f48"],
 	["acces", "Accès", "cle", "5f7488", "35465a"], ["fourgon", "Valgarde", "gilet", "5a6f3a", "36481f"], ["amis", "Amis", "coeur", "f0568a", "b82a62"], ["nadia", "Nadia", "coeur", "b8436a", "6e1f3e"], ["reglages", "Réglages", "roue", "8a8f98", "565b64"]]
 var m: MenuVille; var jv: JeuVille; var app := ""
 var ecran := Panel.new()
@@ -154,6 +154,15 @@ func _roles(v: Node) -> void:
 	else:
 		var C := Roles.proposer(); _t(b, C[0], 22, Hud.T2, Color.WHITE); _t(b, C[1], 19, Hud.T3, Color(1, 1, 1, 0.75)); _t(b, "Trois parts à faire dans le même temps : une voiture volée, %d %s de %s, et les gardes à dégager. Gain : %s." % [int(C[5]), Empire.DROGUES[C[4]].u, Empire.DROGUES[C[4]].n.to_lower(), Campagne.eur(Roles.prix_coup())], 19, Hud.T3, Color(1, 1, 1, 0.75)); _bouton(b, "Lancer le coup" if Roles.attendre() == 0 else "Pas avant %d jour%s" % [Roles.attendre(), "s" if Roles.attendre() > 1 else ""], func(): Roles.monter(); m.refaire(), Roles.attendre() == 0)
 ## le chapitre en cours, l'enquête de Keller, et ceux qui se souviennent
+## les défis : courses et paris
+func _defis(v: Node) -> void:
+	var D: Defis = jv.defis; var ami: bool = jv.coop.actif() and not jv.coop.A.is_empty()
+	if D.en_cours(): var b := _carte(v, Color(Hud.OR, 0.2)); _t(b, Defis.T[D.D.k].n, 28, Hud.T1, Color.WHITE); _t(b, "En attente des réponses" if D.D.st == "attend" else "En cours", 20, Hud.T3, Hud.OR); _bouton(b, "Abandonner", func(): D.abandonner(); m.refaire(), true, Color(0.5, 0.16, 0.13)); return
+	_t(v, "Chacun mise, le premier prend tout. %s" % ("Tes amis reçoivent le défi à l’écran." if ami else "Seul, tu cours contre Vito, La Comète et Sanchez."), 19, Hud.T3, Color(1, 1, 1, 0.75)); var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 8); v.add_child(h)
+	for x in Defis.MISES: _bouton(h, "Sans" if x == 0 else Campagne.eur(x), func(): Defis_mise = x; m.refaire(), true, Color(Hud.OR, 0.45) if x == Defis_mise else Color(1, 1, 1, 0.10))
+	for k in Defis.T: if k == "course" or ami: var non: String = D.empeche(k, Defis_mise); var b := _carte(v, Color(1, 1, 1, 0.07)); _t(b, Defis.T[k].n, 26, Hud.T2, Color.WHITE); _t(b, Defis.T[k].d, 19, Hud.T3, Color(1, 1, 1, 0.75)); _bouton(b, "Lancer" if non == "" else non, func(): jv.fermer(); D.proposer(k, Defis_mise), non == "")
+	var L := Defis.classement(); if L: var b := _carte(v, Color(Hud.OR, 0.14)); _t(b, "Palmarès", 24, Hud.T2, Hud.OR); for i in mini(6, L.size()): _t(b, "%d.  %s   %d victoire%s" % [i + 1, L[i][0], L[i][1], "s" if L[i][1] > 1 else ""], 20, Hud.T3, Color.WHITE)
+static var Defis_mise := 500
 func _histoire(v: Node) -> void:
 	var A: Aventure = jv.aventure; var bm := _carte(v, Color(Hud.OR, 0.20)); _t(bm, "Qui m’a donné ?", 32, Hud.T1, Color.WHITE); _t(bm, "Mode histoire  ·  %d missions sur %d" % [Missions.nb(), Missions.L().size()], 19, Hud.T4, Hud.OR); m._jauge(bm, float(Missions.nb()) / Missions.L().size(), Hud.OR)
 	if A.en_cours(): _t(bm, "En cours : %s" % A.M.n, 22, Hud.T2, Color.WHITE); _t(bm, A.objectif()[1] if A.objectif() else A.M.d, 19, Hud.T3, Color(1, 1, 1, 0.8)); _bouton(bm, "Abandonner la mission", func(): A.abandonner(); m.refaire(), true, Color(0.5, 0.16, 0.13))

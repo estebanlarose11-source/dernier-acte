@@ -92,6 +92,8 @@ func _draw() -> void:
 	if jv.auto == null and jv.piece == null and jv.passe < 0 and jv.bord >= 0: _touche(W / 2, yy, "F", "Monter avec " + jv.coop.nom(jv.bord), 0.0)
 	elif jv.auto == null and jv.piece == null and jv.passe < 0 and is_instance_valid(jv.cible) and jv.cible and jv.cible != jv.fourgon.a: _touche(W / 2, yy, "F", ("Monter : " if jv.a_soi(jv.cible) else "Prendre : ") + Auto.CAT[jv.cible.modele][0], jv.vole / jv.duree_serrure(jv.cible) if jv.vole > 0 else 0.0)
 	y = maxf(150.0, _guide() + 44.0); for i in infos: _tx(T2, 44, y, i.x, 25, Color({"or": Hud.OR, "bad": Hud.ROUGE.lightened(0.3), "aide": Color("a9d2ff")}.get(i.c, Hud.IVOIRE), clampf(i.l, 0, 1)), 0, W * 0.55); y += 34
+	if jv.defis.inv:   # un ami lance un défi
+		var q: Dictionary = jv.defis.inv; _tx(Hud.T1, W / 2, H * 0.30, "Défi de %s" % jv.coop.nom(q.i), 46, Hud.OR, 1); _tx(T3, W / 2, H * 0.30 + 40, "%s   %s" % [Defis.T[q.k].n, "mise %s" % Campagne.eur(q.mise) if q.mise else "sans mise"], 28, Hud.IVOIRE, 1); _tx(T3, W / 2, H * 0.30 + 76, "F1 : accepter     F2 : non merci     %d s" % ceili(q.t), 24, Hud.IVOIRE, 1)
 	if antenne[2] > 0.0:
 		var al := clampf(antenne[2] * 2.0, 0, 1); _tx(Hud.T4, W / 2, 46, antenne[0], 21, Color(Color("8fc4ff") if "police" in antenne[0] else Hud.OR, al), 1); _tx(T3, W / 2, 74, antenne[1], 22, Color(Hud.IVOIRE, al), 1, W * 0.56)
 	if carton.t > 0: var a := clampf(minf(carton.t, 5.0 - carton.t) * 2, 0, 1); _tx(Hud.T4, W / 2, H * 0.24, carton.h, 32, Color(Hud.OR, a), 1); _tx(T1, W / 2, H * 0.24 + 66, carton.n, 70, Color(Hud.IVOIRE, a), 1, W * 0.8); _tx(T3, W / 2, H * 0.24 + 104, carton.s, 25, Color(Hud.IVOIRE, a * 0.9), 1, W * 0.8)

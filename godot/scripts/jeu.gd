@@ -99,7 +99,9 @@ func partir() -> void:
 	else: voyage.emit(o.lieu, "casse", o)
 ## à plusieurs : l’hôte partage le butin, chacun rentre avec sa part
 func _retour() -> void:
-	if not s.miroir: var r: Dictionary = s.resultat(); _specialites(r); rentrer(Reseau.partager(r)); return
+	if not s.miroir:
+		var r: Dictionary = s.resultat(); if s is Casse: Postes.fin(s, r, Reseau.nom_de)
+		_specialites(r); rentrer(Reseau.partager(r)); return
 	var t0 := Time.get_ticks_msec(); while Reseau.bilan.is_empty() and Reseau.role == "invite" and Time.get_ticks_msec() - t0 < 45000: await get_tree().process_frame
 	var b := Reseau.bilan; Reseau.bilan = {}; if b: rentrer(b)
 	elif Reseau.role == "invite": voyage.emit("planque", "planque", {})
