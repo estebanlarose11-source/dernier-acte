@@ -21,12 +21,19 @@ static func _lire(A: PackedFloat32Array, B: PackedFloat32Array, x: float, z: flo
 	return Vector2(lerpf(lerpf(A[k], A[k + 1], t), lerpf(A[k + nv], A[k + nv + 1], t), s), lerpf(lerpf(B[k], B[k + 1], t), lerpf(B[k + nv], B[k + nv + 1], t), s))
 ## la hauteur de la rue, pour un point à plat
 static func haut(x: float, z: float) -> float:
+	if nu == 0: charger()
 	var a := (x - Ville.OX) / Ville.PX; var b := (z - Ville.OZ) / Ville.PZ; if a <= 0.0 or b <= 0.0 or a >= Ville.NX or b >= Ville.NZ: return 0.0
 	var i := int(a); var j := int(b); a -= i; b -= j; a = a * a * (3.0 - 2.0 * a); b = b * b * (3.0 - 2.0 * b); var k := i * (Ville.NZ + 1) + j; var l := k + Ville.NZ + 1
 	return lerpf(lerpf(H[k], H[l], a), lerpf(H[k + 1], H[l + 1], a), b)
-static func monde(p: Vector3) -> Vector3: var d := _lire(DX, DZ, p.x, p.z); return Vector3(p.x + d.x, p.y + haut(p.x, p.z), p.z + d.y)
-static func plat(p: Vector3) -> Vector3: var d := _lire(IX, IZ, p.x, p.z); var x := p.x + d.x; var z := p.z + d.y; return Vector3(x, p.y - haut(x, z), z)
-static func sol(x: float, z: float) -> float: var d := _lire(IX, IZ, x, z); return haut(x + d.x, z + d.y)
+static func monde(p: Vector3) -> Vector3:   # on peut demander un quartier avant d'avoir jamais vu la ville
+	if nu == 0: charger()
+	var d := _lire(DX, DZ, p.x, p.z); return Vector3(p.x + d.x, p.y + haut(p.x, p.z), p.z + d.y)
+static func plat(p: Vector3) -> Vector3:
+	if nu == 0: charger()
+	var d := _lire(IX, IZ, p.x, p.z); var x := p.x + d.x; var z := p.z + d.y; return Vector3(x, p.y - haut(x, z), z)
+static func sol(x: float, z: float) -> float:
+	if nu == 0: charger()
+	var d := _lire(IX, IZ, x, z); return haut(x + d.x, z + d.y)
 ## le repère d'un endroit à plat : le poser là, tourné comme la rue. Donne un passage « à plat » -> « monde » sans rien déformer.
 static func cadre(p: Vector3) -> Transform3D:
 	var o := monde(Vector3(p.x, 0, p.z)); var a := monde(Vector3(p.x + 3.0, 0, p.z)) - monde(Vector3(p.x - 3.0, 0, p.z)); var b := monde(Vector3(p.x, 0, p.z + 3.0)) - monde(Vector3(p.x, 0, p.z - 3.0))

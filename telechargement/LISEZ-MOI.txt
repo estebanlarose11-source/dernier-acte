@@ -49,8 +49,13 @@ Golf de Montrevel : joue le jour, vole le clubhouse la nuit ; les clés des voit
 Hélicoptère : à l'aéroport, au golf et sur le toit de l'hôpital. À plusieurs, pose-toi dans la cour de la prison pendant la promenade : ton ami monte.
 J : tes poches      B : la roue d'actions (molette : changer de page)      N (maintenu) : parler au micro à tes amis
 
-NOUVEAU DANS LA VERSION 25
-Vraies explosions, étincelles, fumée et feu. Les corps tombent pour de vrai, poubelles et bancs volent quand on les percute.
-Personnages principaux refaits. Clubs, commissariat, hôpital, caserne, usine, bureaux, prison et logements bien plus détaillés.
-On voit les pièces derrière les vitres des immeubles. Mustang, Tesla, 205 et 206 refaites. Les portes s'ouvrent.
+NOUVEAU DANS LA VERSION 27
+Ton personnage : homme ou femme, avec de vrais vêtements à choisir dès le début (haut, bas, chaussures, chapeau, lunettes, couleurs). Le reste s'achète en ville.
+La ville n'est plus plate ni carrée : collines, rues qui tournent, ronds-points décorés.
+Histoire : des missions à lancer quand tu veux, avec des cinématiques parlées, des choix et plusieurs fins.
+Braquages imprévisibles : rien n'est jamais au même endroit. La fuite aussi : barrages, herses, hélicoptère.
+La ville réagit : la radio et la télé parlent de vos coups, on entend la radio de la police quand elle est proche. Pluie, brouillard, orage.
+Voitures : vrai poids, glisse, tonneaux. Tout ce qui traîne dans la rue se renverse.
+Boîtes : frenchcore et hardtechno au techno, rap américain au Rubis, tubes de club ailleurs. Artistes et public refaits.
+À plusieurs : un rôle chacun pendant les coups (guetteur, perceur, meneur) et des défis entre amis.
 Tous les joueurs doivent avoir cette version pour jouer ensemble.

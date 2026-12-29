@@ -26,7 +26,7 @@ func _ready() -> void:
 	verif("écran titre", jeu.etat == "titre"); await bouton("Réglages"); await bouton("Revenir"); await bouton("Commandes"); await bouton("Revenir"); await bouton("Préparer"); await bouton("Courte"); await bouton("Complète"); await bouton("AK-74M"); await bouton("Colt M4A1"); await bouton("Entrer")
 	verif("la partie commence", jeu.etat == "jeu" and jeu.S.act == 1); var S := jeu.S; var j := jeu.j; await img(5)
 	verif("souris capturée", Input.mouse_mode == Input.MOUSE_MODE_CAPTURED)
-	await va(-10, 0, 16, Vector3(-10, 1.6, 8)); var z0: float = S.pl.z; await tape(KEY_W, 0.8); var d1: float = z0 - S.pl.z; verif("avancer (Z)", d1 > 0.8, d1)
+	await va(-7, 0, 14, Vector3(-7, 1.6, 6)); var z0: float = S.pl.z; await tape(KEY_W, 0.8); var d1: float = z0 - S.pl.z; verif("avancer (Z)", d1 > 0.8, d1)
 	touche(KEY_SHIFT, true); z0 = S.pl.z; await tape(KEY_W, 0.8); touche(KEY_SHIFT, false); verif("courir", z0 - S.pl.z > d1 * 1.15, z0 - S.pl.z); await img(8)
 	var x0: float = S.pl.x; await tape(KEY_D, 0.6); verif("pas de côté (D) vers la droite", S.pl.x > x0 + 0.4, S.pl.x - x0)
 	var l0 := j.lacet; var m := InputEventMouseMotion.new(); m.relative = Vector2(100, 0); m.position = Vector2(240, 135); Input.parse_input_event(m); await img(2); verif("tourner la tête", absf(j.lacet - l0) > 0.05, j.lacet - l0)
