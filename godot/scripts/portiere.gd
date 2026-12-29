@@ -142,7 +142,7 @@ func _voitures(dt: float) -> void:
 		f.penche -= dt; var n = f.get("tireur"); var a: Auto = f.a
 		if f.penche <= 0 or jv.auto == null or f.get("hs", 0) + f.agents >= 2 or f.get("panne", false): f.penche = 0.0; f.erase("tireur"); if is_instance_valid(n): n.queue_free()
 		if f.penche <= 0: continue
-		if not is_instance_valid(n): var po: bool = a.modele == "police"; n = Mines.perso(a.get_instance_id() % Mines.NB, true) if po else Perso.new(Bandes.GANGS[f.g].mods[1]); n.top_level = true; a.add_child(n); if po: Mines.habiller(n)
+		if not is_instance_valid(n): var po: bool = a.modele == "police"; n = Mines.perso(a.get_instance_id() % Mines.AGENTS, true) if po else Perso.new(Bandes.GANGS[f.g].mods[1]); n.top_level = true; a.add_child(n); if po: Mines.habiller(n)
 		if n.gk == "" and n.get_meta("mine", -1) < 0: n.equiper(null)
 		if n.gk == "": n.armer(jv.armes, "xd"); f.tireur = n
 		var d := jv.auto.position - a.position; percher(n, a, f.vers, 0, atan2(d.x, d.z), 0.0, dt, "xd")

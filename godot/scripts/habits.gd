@@ -131,7 +131,7 @@ const NUQUE := 1.475
 const OUVERTS := ["Meshy_Male_Camel"]   # manteau long, ouvert : le pantalon se voit devant
 static func mailles(tete: String, haut: String, bas: String, pieds: String, coiffe := false, rentre := false) -> Array:   # les quatre maillages qui vont ensemble
 	var cle := "|".join([tete, haut, bas, pieds, str(coiffe), str(rentre)]); if _m.has(cle): return _m[cle]
-	if _m.size() > 60: _m.clear()
+	if _m.size() > 340: for k in _m.keys().slice(160, 220): _m.erase(k)   # jamais tout d'un coup : les passants (préparés au chargement, en tête) seraient à recoudre un par un, avec un à-coup à chaque fois
 	var ourlet := bord(haut, [HAUT], -1, 0.45, 1.3); var taille := bord(bas, [BAS], 1, 0.7, 1.25); var cou := bord(tete, [COU, TETE], -1, 1.36, 1.62); var bout := bord(bas, [BAS], -1, 0.0, 0.7, true); var tige := bord(pieds, [PIEDS], 1, 0.0, 0.6, true)
 	var neuf := "Meshy_" in haut and haut != bas; var ouvert: bool = haut.trim_prefix("f:") in OUVERTS and haut != bas
 	var R := []

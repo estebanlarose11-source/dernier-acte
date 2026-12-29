@@ -74,7 +74,7 @@ func _peupler() -> void:
 		circ.clear(); gare.peupler(self); return
 	if not Dehors.dedans(moi.x, moi.z):
 		for c in circ: c.a.queue_free()
-		for q in gens: q.n.queue_free()
+		for q in gens.duplicate(): _ranger(q)
 		circ.clear(); gens.clear(); return
 	if circ.size() + fant_autos < _nb([9, 14, 18]): _naitre(g.randf_range(95, 190) if circ.size() > 5 else g.randf_range(45, 170))
 	var j := _nb([30, 44, 60]); if v.heure > 22.5 or v.heure < 6.5: j = int(j * 0.7)
@@ -171,9 +171,13 @@ const PILOTES := ["Male_Adult_05", "Male_Adult_08", "Male_Adult_11", "Female_Adu
 func autos() -> Array: return garees.values().filter(func(a): return is_instance_valid(a)) + circ.map(func(c): return c.a)
 
 # ───── passants : ils font le tour de leur pâté de maisons
+var _tour := -1
+func _nouveau() -> int:   # jamais deux fois la même personne avant d'avoir fait le tour
+	if _tour < 0: _tour = g.randi() % Mines.PRETS
+	_tour = (_tour + 37) % Mines.PRETS; return _tour
 func _quelqu_un() -> Perso:
 	var n: Perso = _pool.pop_at(g.randi() % _pool.size()) if _pool.size() > 24 else null
-	if not n: n = Mines.perso(g.randi() % Mines.NB); add_child(n); Mines.habiller(n)
+	if not n: n = Mines.perso(_nouveau()); add_child(n); Mines.habiller(n)
 	n.scale = Vector3.ONE; return n
 ## certains ne marchent pas : ils téléphonent, attendent, ou discutent à deux ou trois
 func _pose(q: Dictionary) -> void:
@@ -237,7 +241,7 @@ func _ronde() -> void:
 	var a := gens.size(); _passant(); if gens.size() == a: return
 	var q: Dictionary = gens[-1]; var p: Vector3 = q.n.position; _ranger(q)
 	for i in 2:
-		var n := Mines.perso(g.randi() % Mines.NB, true); add_child(n); Mines.habiller(n); n.position = p + Vector3(0.45 - i * 0.9, 0, 0.45 - i * 0.9); var r := q.duplicate(); r.n = n; r.v = 1.25; r.dec = 0.45 - i * 0.9; r.ronde = true; r.erase("pose"); r.mains = 0.0; r.id = neuf(); gens.append(r)
+		var n := Mines.perso(g.randi() % Mines.AGENTS, true); add_child(n); Mines.habiller(n); n.position = p + Vector3(0.45 - i * 0.9, 0, 0.45 - i * 0.9); var r := q.duplicate(); r.n = n; r.v = 1.25; r.dec = 0.45 - i * 0.9; r.ronde = true; r.erase("pose"); r.mains = 0.0; r.id = neuf(); gens.append(r)
 var contact: Contact
 var gare: Aerogare                     # les voyageurs de l’aéroport
 var gangs: Gangs                       # les bandes rivales
@@ -451,7 +455,7 @@ func _conduire_flic(f: Dictionary, dt: float, but: Vector3, vm: float) -> void:
 	a.volant = clampf(ec * 2.2, -1, 1); a.gaz = clampf((veut - s) * 0.5, 0, 1); a.frein = clampf((s - veut) * 0.25, 0, 1) if s > veut + 1.0 else 0.0; if vm <= 0.1: a.frein = 1.0 if s > 0.4 else 0.0; a.gaz = 0.0
 	a.eclairer(v.nuit > 0.4); a.conduire(dt); f.bloc = f.bloc + dt if s < 0.8 and vm > 3 else 0.0; if f.bloc > 1.1: f.bloc = 0.0; f.rec = 1.1
 func _descendre(f: Dictionary) -> void:
-	f.agents += 1; var n := Mines.perso(g.randi() % Mines.NB, true) if etoiles < 4 else Perso.new(["Police_Male_02", "Police_Female_01"][g.randi() % 2])   # quatre étoiles : les unités lourdes
+	f.agents += 1; var n := Mines.perso(g.randi() % Mines.AGENTS, true) if etoiles < 4 else Perso.new(["Police_Male_02", "Police_Female_01"][g.randi() % 2])   # quatre étoiles : les unités lourdes
 	add_child(n); if etoiles < 4: Mines.habiller(n)
 	else: n.equiper(null)
 	var a: Auto = f.a; var p := a.position + Basis(Vector3.UP, a.cap) * Vector3(1.5 * (1 if f.agents == 1 else -1), 0, 0.4); n.position = p; n.armer(decor, "xd"); Embarque.battre(a, 1 if f.agents == 1 else -1, 0.7); agents.append({"n": n, "yaw": a.cap, "f": f, "bloc": 0.0, "der": p, "sens": 1.0})

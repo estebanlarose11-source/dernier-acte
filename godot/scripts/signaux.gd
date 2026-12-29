@@ -88,7 +88,7 @@ func _garnir(a: Dictionary) -> void:
 		var c := MeshInstance3D.new(); var k := CylinderMesh.new(); k.top_radius = 0.03; k.bottom_radius = 0.17; k.height = 0.62; k.radial_segments = 10; c.mesh = k; c.material_override = fe; add_child(c); c.position = p + B * Vector3(-6.0 + i * 3.0, 0.31, 3.2); a.autos.append(c)
 		if i < 4: var b := MeshInstance3D.new(); var z := BoxMesh.new(); z.size = Vector3(3.0, 0.07, 0.01); b.mesh = z; b.material_override = r; add_child(b); b.rotation.y = ry; b.position = p + B * Vector3(-4.5 + i * 3.0, 0.58, 3.2); a.autos.append(b)
 	for i in 2:
-		var bq: bool = s.k == "braquage"; var h := Mines.perso(int(absf(s.x) + i * 37) % Mines.NB, true) if bq else Perso.new(["Fire_Male_01", "Fire_Male_03"][i]); add_child(h)
+		var bq: bool = s.k == "braquage"; var h := Mines.perso(int(absf(s.x) + i * 37) % Mines.AGENTS, true) if bq else Perso.new(["Fire_Male_01", "Fire_Male_03"][i]); add_child(h)
 		if bq: Mines.habiller(h)
 		else: h.equiper(null)
 		h.position = p + B * Vector3(-1.4 + i * 2.6, 0, 2.2); h.rotation.y = ry + 0.5 - i * 1.0; h.ap.play(["idle_look_around_01", "cell_phone_talk_01"][i]); a.autos.append(h)

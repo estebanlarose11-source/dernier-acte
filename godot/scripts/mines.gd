@@ -2,6 +2,8 @@ class_name Mines extends RefCounted
 ## La mine des gens de la rue : un numéro (0 à 1023) donne toujours la même personne — modèle, peau, cheveux, habits, taille. Seul ce numéro part chez les amis.
 ## Les habits ne sont pris que sur des modèles déjà dans la rue : aucune image en plus à charger.
 const NB := 1024
+const PRETS := 96       # les gens de cette ville : tous cousus pendant le chargement (Avance), pour qu'aucun n'arrête l'image en apparaissant
+const AGENTS := 24
 const SOBRES := [1, 2, 3, 9, 11, 14, 15, 1, 11, 2, 0, 0, 0]       # noir, gris, blanc, kaki, marine, beige, marron ; 0 : la couleur d'origine
 const VIFS := [4, 5, 6, 7, 8, 10, 12, 13]
 const METIERS := ["Construction", "Delivery", "Medical"]     # ceux-là gardent leurs habits
