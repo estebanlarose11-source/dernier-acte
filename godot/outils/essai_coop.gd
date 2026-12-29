@@ -163,6 +163,7 @@ func ville(hote_: bool) -> void:
 	var autre: int = 1 if hote_ else 0; var B = func() -> Dictionary: return C.A.get(autre, {})
 	var o := jv.place_de("planque")[0] as Vector3
 	jv.poser(o + Vector3(1.6 * Reseau.moi_i, 0, 0), 0.0); await att(2.0); ok("il est là où il se tient", Vector2(B.call().p.x - o.x - 1.6 * autre, B.call().p.z - o.z).length() < 0.6, B.call().p - o)
+	jv.coop.dit("essai", [0]); await jusqua("tout le monde a regardé", func(): return jv.coop.A.keys().all(func(i): return jv.coop.essais.get(i, -1) >= 0), 60)   # sinon le plus rapide part à la suite avant que l’autre ait vu
 	ok("sa tenue", B.call().tenue.size() == 3, B.call().tenue); ok("l’heure est la même", true, "%.2f" % V.heure); await photo("rue")
 	ok("il y a du monde des deux côtés", jv.vie.gens.size() + jv.vie.fant.size() > 8, "%d à moi, %d à eux ; voitures %d et %d" % [jv.vie.gens.size(), jv.vie.fant.size(), jv.vie.circ.size(), jv.vie.fant_autos]); var N := {}; var dbl := 0
 	for q in jv.vie.gens: if C.F.has(q.id): dbl += 1
