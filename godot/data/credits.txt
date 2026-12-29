@@ -457,6 +457,42 @@ MODÈLES 3D (allégés pour le jeu)
 •  Iv drip stand, par saba.nazir : Bureaux, hôpital et bars. CC BY 4.0
 •  Monitor with heart rate, par Sousinho : Bureaux, hôpital et bars. CC BY 4.0
 •  Waiting Room Chairs, par Connor Wassall : Bureaux, hôpital et bars. CC BY 4.0
+•  Barrel 01, par Poly Haven : Objet du décor. CC0
+•  barrel 03, par Poly Haven : Objet du décor. CC0
+•  wooden crate 01, par Poly Haven : Objet du décor. CC0
+•  wooden crate 02, par Poly Haven : Objet du décor. CC0
+•  metal stool 03, par Poly Haven : Objet du décor. CC0
+•  medical box, par Poly Haven : Objet du décor. CC0
+•  metal trash can, par Poly Haven : Objet du décor. CC0
+•  plastic monobloc chair 01, par Poly Haven : Objet du décor. CC0
+•  caged hanging light, par Poly Haven : Objet du décor. CC0
+•  industrial wall sconce, par Poly Haven : Objet du décor. CC0
+•  korean fire extinguisher 01, par Poly Haven : Objet du décor. CC0
+•  power box 01, par Poly Haven : Objet du décor. CC0
+•  CashRegister 01, par Poly Haven : Objet du décor. CC0
+•  painted wooden bench, par Poly Haven : Objet du décor. CC0
+•  security camera 01, par Poly Haven : Objet du décor. CC0
+•  boombox, par Poly Haven : Objet du décor. CC0
+•  trashbag, par Poly Haven : Objet du décor. CC0
+•  old military crate, par Poly Haven : Objet du décor. CC0
+•  metal office desk, par Poly Haven : Objet du décor. CC0
+•  plastic crate 01, par Poly Haven : Objet du décor. CC0
+•  marble bust 01, par Poly Haven : Musée, yacht et train. CC0
+•  antique ceramic vase 01, par Poly Haven : Musée, yacht et train. CC0
+•  horse statue 01, par Poly Haven : Musée, yacht et train. CC0
+•  carved wooden elephant, par Poly Haven : Musée, yacht et train. CC0
+•  bronze whale statue, par Poly Haven : Musée, yacht et train. CC0
+•  brass vase 03, par Poly Haven : Musée, yacht et train. CC0
+•  antique katana 01, par Poly Haven : Musée, yacht et train. CC0
+•  gothic statue, par Poly Haven : Musée, yacht et train. CC0
+•  lion head, par Poly Haven : Musée, yacht et train. CC0
+•  dutch ship medium, par Poly Haven : Musée, yacht et train. CC0
+•  treasure chest, par Poly Haven : Musée, yacht et train. CC0
+•  cannon 01, par Poly Haven : Musée, yacht et train. CC0
+•  Industrial train Dr14, par Simon Pasi : Musée, yacht et train. CC BY 4.0
+•  Passenger Car(Rail), par Lyskilde : Musée, yacht et train. CC BY 4.0
+•  Yatch I (second edition), par dannzjs : Musée, yacht et train. CC BY 4.0
+•  Military Duffel bag, par Sousinho : Musée, yacht et train. CC BY 4.0
 
 PERSONNAGES PRINCIPAUX
 créés pour ce jeu avec Meshy, https://www.meshy.ai (compte du propriétaire) ; aucun ne représente une personne réelle

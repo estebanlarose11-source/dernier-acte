@@ -460,6 +460,42 @@ Modèles repris de Sketchfab (allégés, textures réduites) :
 | Bureaux, hôpital et bars | [Iv drip stand](https://sketchfab.com/3d-models/b503f5749e5841139f3bdd0bec20a7a6) | saba.nazir | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Bureaux, hôpital et bars | [Monitor with heart rate](https://sketchfab.com/3d-models/2ef959da5773478383bc46e3bcbc3e8a) | Sousinho | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Bureaux, hôpital et bars | [Waiting Room Chairs](https://sketchfab.com/3d-models/fd6f2c8d76ef4a1a8b932516284d50b0) | Connor Wassall | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Objet du décor | [Barrel 01](https://polyhaven.com/a/Barrel_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Objet du décor | [barrel 03](https://polyhaven.com/a/barrel_03) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Objet du décor | [wooden crate 01](https://polyhaven.com/a/wooden_crate_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Objet du décor | [wooden crate 02](https://polyhaven.com/a/wooden_crate_02) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Objet du décor | [metal stool 03](https://polyhaven.com/a/metal_stool_03) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Objet du décor | [medical box](https://polyhaven.com/a/medical_box) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Objet du décor | [metal trash can](https://polyhaven.com/a/metal_trash_can) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Objet du décor | [plastic monobloc chair 01](https://polyhaven.com/a/plastic_monobloc_chair_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Objet du décor | [caged hanging light](https://polyhaven.com/a/caged_hanging_light) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Objet du décor | [industrial wall sconce](https://polyhaven.com/a/industrial_wall_sconce) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Objet du décor | [korean fire extinguisher 01](https://polyhaven.com/a/korean_fire_extinguisher_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Objet du décor | [power box 01](https://polyhaven.com/a/power_box_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Objet du décor | [CashRegister 01](https://polyhaven.com/a/CashRegister_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Objet du décor | [painted wooden bench](https://polyhaven.com/a/painted_wooden_bench) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Objet du décor | [security camera 01](https://polyhaven.com/a/security_camera_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Objet du décor | [boombox](https://polyhaven.com/a/boombox) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Objet du décor | [trashbag](https://polyhaven.com/a/trashbag) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Objet du décor | [old military crate](https://polyhaven.com/a/old_military_crate) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Objet du décor | [metal office desk](https://polyhaven.com/a/metal_office_desk) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Objet du décor | [plastic crate 01](https://polyhaven.com/a/plastic_crate_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Musée, yacht et train | [marble bust 01](https://polyhaven.com/a/marble_bust_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Musée, yacht et train | [antique ceramic vase 01](https://polyhaven.com/a/antique_ceramic_vase_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Musée, yacht et train | [horse statue 01](https://polyhaven.com/a/horse_statue_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Musée, yacht et train | [carved wooden elephant](https://polyhaven.com/a/carved_wooden_elephant) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Musée, yacht et train | [bronze whale statue](https://polyhaven.com/a/bronze_whale_statue) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Musée, yacht et train | [brass vase 03](https://polyhaven.com/a/brass_vase_03) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Musée, yacht et train | [antique katana 01](https://polyhaven.com/a/antique_katana_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Musée, yacht et train | [gothic statue](https://polyhaven.com/a/gothic_statue) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Musée, yacht et train | [lion head](https://polyhaven.com/a/lion_head) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Musée, yacht et train | [dutch ship medium](https://polyhaven.com/a/dutch_ship_medium) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Musée, yacht et train | [treasure chest](https://polyhaven.com/a/treasure_chest) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Musée, yacht et train | [cannon 01](https://polyhaven.com/a/cannon_01) | Poly Haven | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Musée, yacht et train | [Industrial train Dr14](https://sketchfab.com/3d-models/54b78d37edc248a380c5112935465dbb) | Simon Pasi | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Musée, yacht et train | [Passenger Car(Rail)](https://sketchfab.com/3d-models/1ec9ef29c1604487a2f498df7e744c88) | Lyskilde | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Musée, yacht et train | [Yatch I (second edition)](https://sketchfab.com/3d-models/b826e1c52d604c599b893967bed8a254) | dannzjs | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Musée, yacht et train | [Military Duffel bag](https://sketchfab.com/3d-models/military-duffel-bag-d69478f0c5334e189e98f99e84bbe3e6) | Sousinho | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 
 **Personnages principaux** : créés pour ce jeu avec Meshy, https://www.meshy.ai (compte du propriétaire) ; aucun ne représente une personne réelle
 
