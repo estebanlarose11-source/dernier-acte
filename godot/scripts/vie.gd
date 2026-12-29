@@ -57,7 +57,7 @@ func dist(p: Vector3) -> float: return Vector2(p.x - moi.x, p.z - moi.z).length(
 func pas(dt: float) -> void:
 	t += dt; _t -= dt; if _t <= 0: _t = 0.35; _peupler(); _garer()
 	for c in circ.duplicate(): _rouler(c, dt)
-	if auto: _faucher()
+	if auto: _faucher(); v.bouscule.heurter(auto)
 	for q in gens.duplicate(): _marcher(q, dt)
 	_police(dt)
 	if controle and (auto or etoiles or not gens.has(controle.q)):

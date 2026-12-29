@@ -44,7 +44,8 @@ static func brassard(n: Perso, g: String) -> void:
 func habiller(q: Dictionary) -> void:   # aussi quand un ami nous le passe
 	brassard(q.n, q.clan.g); if q.clan.arme and q.n.gk == "": q.n.armer(vie.decor, "xd")
 func _homme(r: String, g: String, k: String, i: int, id: int, p: Vector3, post: Vector3, cle: String, arme: bool) -> Dictionary:
-	var m: String = Bandes.GANGS[g].mods[i % 4]; var n := Perso.new(m); n.set_meta("mod", m); n.variante = i % 3; n.equiper(null); vie.add_child(n); n.position = Vector3(p.x, Ville.sol(p.x, p.z), p.z)
+	var M: Array = Bandes.GANGS[g].mods; var chef := i == 0 and not vie.gens.any(func(z): return z.mod == M[0])   # un seul chef à la fois
+	var m: String = M[0] if chef else M[1 + i % 3]; var n := Perso.new(m); n.set_meta("mod", m); n.variante = i % 3; n.equiper(null); vie.add_child(n); n.position = Vector3(p.x, Ville.sol(p.x, p.z), p.z)
 	var q := {"n": n, "b": Vector2i(Ville.col(p.x), Ville.rang(p.z)), "k": i % 4, "s": 1, "v": 1.3, "terre": 0.0, "fuit": 0.0, "yaw": atan2(post.x - p.x, post.z - p.z) if r != "coin" else 0.0, "dec": 0.3, "id": id, "mod": m, "cran": 0.95, "clan": {"g": g, "r": r, "k": k, "i": i, "arme": arme, "post": post, "hs": false, "cle": cle}}
 	habiller(q); vie.gens.append(q); return q
 func _la(id: int) -> bool: return vie.gens.any(func(q): return q.id == id) or vie.fant.any(func(q): return q.id == id)

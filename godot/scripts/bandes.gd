@@ -2,9 +2,9 @@ class_name Bandes extends RefCounted
 ## Les bandes rivales : qui tient quel coin, ce qu'elles pensent de toi (la haine, de 0 à 100), les trêves, les attaques de tes coins, les commerces qu'elles protègent.
 ## Que des règles et des nombres ; ce qui se voit dans la rue est dans gangs.gd. État commun au gang : Campagne.C.ville.gangs et .attaque.
 const GANGS := {
-	"loups": {"n": "Les Loups du Canal", "chef": "Le Borgne", "coul": "3fae5a", "mods": ["Male_Adult_18", "Male_Adult_13", "Sports_Male_02", "Male_Adult_10"], "autos": ["e46", "golf"], "coins": ["canal", "halles"], "arme": 0.0},
-	"freres": {"n": "La Fratrie", "chef": "Sacha", "coul": "e08a2a", "mods": ["Male_Adult_14", "Male_Adult_08", "Male_Adult_02", "Male_Adult_20"], "autos": ["208", "mini"], "coins": ["gare", "sud", "acacias"], "arme": 0.10},
-	"cercle": {"n": "Le Cercle", "chef": "Madame Sorel", "coul": "9a6af0", "mods": ["Business_Female_03", "Business_Male_02", "Business_Male_05", "Business_Male_02"], "autos": ["classeg", "evoque"], "coins": ["affaires", "hauts"], "arme": 0.35}}
+	"loups": {"n": "Les Loups du Canal", "chef": "Le Borgne", "coul": "3fae5a", "mods": ["Meshy_Male_Borgne", "Male_Adult_13", "Sports_Male_02", "Male_Adult_10"], "autos": ["e46", "golf"], "coins": ["canal", "halles"], "arme": 0.0},
+	"freres": {"n": "La Fratrie", "chef": "Sacha", "coul": "e08a2a", "mods": ["Meshy_Male_Sacha", "Male_Adult_08", "Male_Adult_02", "Male_Adult_20"], "autos": ["208", "mini"], "coins": ["gare", "sud", "acacias"], "arme": 0.10},
+	"cercle": {"n": "Le Cercle", "chef": "Madame Sorel", "coul": "9a6af0", "mods": ["Meshy_Female_Sorel", "Business_Male_02", "Business_Male_05", "Business_Male_02"], "autos": ["classeg", "evoque"], "coins": ["affaires", "hauts"], "arme": 0.35}}
 const TENU := 50.0             # au-dessus, la bande est sur le coin
 const LIBRE := 30.0            # ce qu'il lui reste quand on l'en a chassée
 const OUBLI := 0.15            # haine perdue par heure

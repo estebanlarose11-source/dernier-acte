@@ -458,6 +458,12 @@ MODÈLES 3D (allégés pour le jeu)
 •  Monitor with heart rate, par Sousinho : Bureaux, hôpital et bars. CC BY 4.0
 •  Waiting Room Chairs, par Connor Wassall : Bureaux, hôpital et bars. CC BY 4.0
 
+PERSONNAGES PRINCIPAUX
+créés pour ce jeu avec Meshy, https://www.meshy.ai (compte du propriétaire) ; aucun ne représente une personne réelle
+
+EFFETS
+Effekseer, https://effekseer.github.io (licence MIT) ; effets d’exemple CC0
+
 PERSONNAGES ET ANIMATIONS
 Microsoft Rocketbox Avatar Library, Microsoft (licence MIT), https://github.com/microsoft/Microsoft-Rocketbox
 

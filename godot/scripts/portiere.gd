@@ -98,7 +98,7 @@ func _feu(a: Auto) -> void:
 		elif q.n != Vector3.ZERO: T._impact(p, q.n, q.tole); if q.tole: T.touche_ = 1.0; T.tete = false
 		if i < 2 and not q.qui: S.jouer("impact", p)
 	jv.coop.dit("tir", [arme, bo, vus]); if T.touche_ >= 1.0: S.jouer("touche", null, 3 if T.tete else 0)
-	T._eclat(bo); S.jouer("tir_" + arme); recul = minf(recul + (1.0 if A.pel == 1 else 2.4), 3.4); pitch = clampf(pitch + A.rec * (0.5 if vise else 0.8), -0.6, 0.6); yaw += randf_range(-0.4, 0.4) * A.rec
+	T._eclat(bo, d); S.jouer("tir_" + arme); recul = minf(recul + (1.0 if A.pel == 1 else 2.4), 3.4); pitch = clampf(pitch + A.rec * (0.5 if vise else 0.8), -0.6, 0.6); yaw += randf_range(-0.4, 0.4) * A.rec
 	jv.vie.coup_de_feu(a.position, int(A.bruit))
 
 ## la caméra, derrière l'épaule, au-dessus du toit
@@ -123,10 +123,18 @@ func tire_sur_toi(f: Dictionary, ok: bool) -> void:
 func encaisser(o: Vector3, ok: bool, k := "xd", prend := BALLE) -> void:
 	var au := jv.auto; if au == null: return
 	var p := au.position + Vector3(randf_range(-0.7, 0.7), randf_range(0.5, 1.1), randf_range(-0.7, 0.7)) if ok else au.position + Vector3(randf_range(-2.5, 2.5), randf_range(1.6, 2.6), randf_range(-2.5, 2.5)); if not ok: p = o + (p - o) * 1.7
-	jv.armes._eclat(o); jv.armes.trace(o, p); jv.sons.jouer("tir_" + k, o); jv.coop.dit("tir", [k, o, [p]]); if not ok: return
+	jv.armes._eclat(o, p - o); jv.armes.trace(o, p); jv.sons.jouer("tir_" + k, o); jv.coop.dit("tir", [k, o, [p]]); if not ok: return
 	au.etat = maxf(0.0, au.etat - prend); jv.armes._impact(p, (o - p).normalized(), true); jv.sons.jouer("tole", au.position, -6.0); jv.hud.secousse = maxf(jv.hud.secousse, 0.25)
 	if jv.vie.etoiles >= 4 and randf() < 0.07 and au.crever(2 + randi() % 2): jv.sons.jouer("boum", au.position, -12.0); jv.dire("Un pneu a éclaté", "bad")
 	if randf() < 0.22: jv.blesser(5.0)
+## fumée puis feu (Effekseer) sur le capot des six voitures abîmées les plus proches ; au-delà, les petites particules de _voitures
+var _fx := {}
+func _moteurs() -> void:
+	if not Effets.la() or Engine.get_process_frames() % 12: return
+	var L := []; for a in jv.laissees + [auto()] + (jv.vie.flics + jv.gangs.autos + jv.vie.circ).map(func(f): return f.a): if is_instance_valid(a) and a != null and a.is_inside_tree() and a.etat <= 0.24 and jv.vie.dist(a.position) < 90.0 and not a in L: L.append(a)
+	L.sort_custom(func(x, y): return jv.vie.dist(x.position) < jv.vie.dist(y.position)); L = L.slice(0, 6)
+	for a in _fx.keys(): if not is_instance_valid(a) or not a in L or _fx[a][0] != ("feu" if a.etat < 0.05 else "fumee"): Effets.finir(_fx[a][1]); _fx.erase(a)
+	for a in L: if not a in _fx: var k := "feu" if a.etat < 0.05 else "fumee"; _fx[a] = [k, Effets.boucle(k, a, Vector3(0, a.t().y * 0.60, a.t().z * 0.34))]
 ## les tireurs penchés, la fumée et le feu des voitures abîmées
 func _voitures(dt: float) -> void:
 	for f in jv.vie.flics + jv.gangs.autos:
@@ -136,10 +144,11 @@ func _voitures(dt: float) -> void:
 		if f.penche <= 0: continue
 		if not is_instance_valid(n): n = Perso.new("Police_Male_07" if a.modele == "police" else Bandes.GANGS[f.g].mods[1]); n.equiper(null); n.top_level = true; a.add_child(n); n.armer(jv.armes, "xd"); f.tireur = n
 		var d := jv.auto.position - a.position; percher(n, a, f.vers, 0, atan2(d.x, d.z), 0.0, dt, "xd")
+	_moteurs()
 	_fum -= dt; if _fum > 0: return
 	_fum = 0.09; var L: Array = jv.laissees.duplicate(); L.append(auto()); for f in jv.vie.flics + jv.gangs.autos + jv.vie.circ: L.append(f.a)
 	for a in L:
-		if not is_instance_valid(a) or a == null or a.etat > 0.24 or jv.vie.dist(a.position) > 90.0: continue
+		if not is_instance_valid(a) or a == null or a.etat > 0.24 or a in _fx or jv.vie.dist(a.position) > 90.0: continue
 		var p: Vector3 = a.position + Basis(Vector3.UP, a.cap) * Vector3(randf_range(-0.4, 0.4), a.t().y * 0.62, a.t().z * 0.36); var g := lerpf(0.05, 0.42, a.etat / 0.24); jv.armes.fumee.add(p, Vector3(a.vit.x * 0.3, 1.9, a.vit.y * 0.3), 1.7, 0.4, Color(g, g, g, lerpf(0.75, 0.35, a.etat / 0.24)), -0.2, 1.7)
 		if a.etat < 0.05: for i in 5: jv.armes.feu.add(p + Vector3(randf_range(-0.3, 0.3), 0, randf_range(-0.3, 0.3)), Vector3(a.vit.x * 0.6, randf_range(0.9, 1.9), a.vit.y * 0.6), randf_range(0.25, 0.5), randf_range(0.3, 0.65), Color(6, randf_range(1.6, 3.0), 0.4))
 	var m: bool = jv.auto != null and jv.auto.etat <= 0.03; if m and not _mort: jv.dire("Le moteur a rendu l’âme. Descends !", "bad")

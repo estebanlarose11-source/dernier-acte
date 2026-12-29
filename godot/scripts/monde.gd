@@ -155,7 +155,7 @@ func _ami(q: Dictionary, k: String) -> Perso:
 	var l := Label3D.new(); l.billboard = BaseMaterial3D.BILLBOARD_ENABLED; l.no_depth_test = true; l.fixed_size = true; l.pixel_size = 0.0011; l.font = Hud.T2; l.font_size = 30; l.outline_size = 9; l.outline_modulate = Color(0, 0, 0, 0.7); l.render_priority = 5; l.outline_render_priority = 4; l.layers = 2; p.add_child(l); p.set_meta("nom", l); return p
 func _tirj(d: Dictionary) -> void:   # un ami tire
 	var q: Dictionary = s.joueur("pl%d" % d.i if d.i else "pl"); if q.is_empty(): return
-	var f := Vector3(sin(q.yaw), 0, cos(q.yaw)); var p := Vector3(q.x, q.y + 1.42, q.z) + f * 0.75 + Vector3(-f.z * 0.1, 0, f.x * 0.1); eclat(p); for z in d.p: trace(p, z); etincelles(z, 2, 1.4)
+	var f := Vector3(sin(q.yaw), 0, cos(q.yaw)); var p := Vector3(q.x, q.y + 1.42, q.z) + f * 0.75 + Vector3(-f.z * 0.1, 0, f.x * 0.1); eclat(p, 6.0, f); for z in d.p: trace(p, z); etincelles(z, 2, 1.4)
 func habille(i: int, femme: bool, k: String, v := 0, al := "") -> Perso:   # quelqu'un de l'équipe, dans la tenue du jour
 	var h := Tenues.de(S.opt.get("look", Tenues.defaut()), i, femme, al); var p := perso(h[0], k, h[2], v); Tenues.teindre(p, h[0], h[1]); return p
 func perso(mod: String, k := "", m := "", v := 0) -> Perso:
@@ -287,11 +287,14 @@ func bouffee(p: Vector3, n: int, t := 0.5, g := 0.55, a := 0.3) -> void:
 func trace(a: Vector3, b: Vector3) -> void:
 	it = (it + 1) % 24; var l := a.distance_to(b); if l < 0.5: return
 	var m: MeshInstance3D = traits_[it][0]; m.look_at_from_position((a + b) / 2, b, Vector3.UP if absf((b - a).normalized().y) < 0.99 else Vector3.RIGHT); m.scale = Vector3(1, 1, l); m.visible = true; traits_[it][1] = 0.06
-func eclat(p: Vector3, e := 6.0) -> void: eclair.position = p; eclair.light_energy = e; feu.add(p, Vector3.ZERO, 0.05, 0.42, Color(5, 3, 1.2))
+func eclat(p: Vector3, e := 6.0, d := Vector3.ZERO) -> void:
+	eclair.position = p; eclair.light_energy = e; if d != Vector3.ZERO and Effets.jouer("bouche", self, p, d): return
+	feu.add(p, Vector3.ZERO, 0.05, 0.42, Color(5, 3, 1.2))
 func impact(p: Vector3, n: Vector3) -> void:
 	if n.length_squared() < 0.5: return
-	etincelles(p, 5, 1.6, n.x, n.z); bouffee(p + n * 0.05, 2, 0.2, 0.7, 0.25); var u := Vector3.UP if absf(n.y) < 0.9 else Vector3.RIGHT; impacts.set_instance_transform(ii % 120, Transform3D(Basis.looking_at(-n, u), p + n * 0.006)); ii += 1; impacts.visible_instance_count = mini(120, ii)
+	if not Effets.jouer("impact_mur", self, p + n * 0.02, n): etincelles(p, 5, 1.6, n.x, n.z); bouffee(p + n * 0.05, 2, 0.2, 0.7, 0.25)
+	var u := Vector3.UP if absf(n.y) < 0.9 else Vector3.RIGHT; impacts.set_instance_transform(ii % 120, Transform3D(Basis.looking_at(-n, u), p + n * 0.006)); ii += 1; impacts.visible_instance_count = mini(120, ii)
 func tir(d: Dictionary) -> void:
 	var a: Dictionary = d.a; var b: Dictionary = d.b; var p := Vector3(a.x, a.y, a.z)
-	if a.has("yaw"): var f := Vector3(sin(a.yaw), 0, cos(a.yaw)); p += f * 0.75 + Vector3(-f.z * 0.1, 1.42, f.x * 0.1); eclat(p)
+	if a.has("yaw"): var f := Vector3(sin(a.yaw), 0, cos(a.yaw)); p += f * 0.75 + Vector3(-f.z * 0.1, 1.42, f.x * 0.1); eclat(p, 6.0, f)
 	trace(p, Vector3(b.x + randf_range(-0.5, 0.5), b.y + randf_range(0.6, 1.7), b.z + randf_range(-0.5, 0.5)))

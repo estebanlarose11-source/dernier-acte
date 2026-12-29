@@ -53,7 +53,8 @@ static func sens(s: Dictionary) -> Vector3:
 func _flammes(n: Node3D) -> void:
 	var a := StandardMaterial3D.new(); a.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; a.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; a.blend_mode = BaseMaterial3D.BLEND_MODE_ADD; a.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES; a.vertex_color_use_as_albedo = true; a.albedo_texture = _rond
 	var q := QuadMesh.new(); q.size = Vector2(1.3, 1.9); q.material = a; var gr := Gradient.new(); gr.offsets = [0.0, 0.25, 0.65, 1.0]; gr.colors = [Color(1.0, 0.75, 0.30, 0.0), Color(1.0, 0.55, 0.14, 0.95), Color(0.85, 0.18, 0.03, 0.6), Color(0.2, 0.05, 0.02, 0.0)]
-	for i in 3:
+	if Effets.la(): for i in 3: Effets.boucle("feu", n, Vector3(-3.2 + i * 3.2, 7.9 + 0.5 * (i % 2), -4.6), Vector3(0, 1, 0.12), 1.7)
+	for i in 0 if Effets.la() else 3:
 		var p := CPUParticles3D.new(); p.amount = 34; p.lifetime = 0.95; p.preprocess = 1.0; p.mesh = q; p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; p.emission_box_extents = Vector3(0.55, 0.5, 0.15); p.direction = Vector3(0, 1, 0.25); p.spread = 12.0; p.gravity = Vector3(0, 2.5, 0); p.initial_velocity_min = 1.0; p.initial_velocity_max = 2.4; p.scale_amount_min = 0.6; p.scale_amount_max = 1.3; p.color_ramp = gr; p.visibility_range_end = 220.0
 		p.position = Vector3(-3.2 + i * 3.2, 8.6 + 0.5 * (i % 2), -4.7); n.add_child(p)
 	var l := OmniLight3D.new(); l.position = Vector3(0, 9.0, -3.4); l.light_color = Color(1.0, 0.45, 0.12); l.omni_range = 13.0; l.light_energy = 3.0; n.add_child(l)

@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://d2d33l7vefpf3"
+path="res://.godot/imported/fumee.efkefc-979aa9111157e07ba0b80b399593122c.res"
+
+[deps]
+
+source_file="res://assets/effets/fumee.efkefc"
+dest_files=["res://.godot/imported/fumee.efkefc-979aa9111157e07ba0b80b399593122c.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

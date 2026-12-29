@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://c41m88w2n1vcx"
+path="res://.godot/imported/impact_mur.efkefc-3ead3b416bfe7180439088319ec80c15.res"
+
+[deps]
+
+source_file="res://assets/effets/impact_mur.efkefc"
+dest_files=["res://.godot/imported/impact_mur.efkefc-3ead3b416bfe7180439088319ec80c15.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://db65x7phqumu5"
+path="res://.godot/imported/confettis.efkefc-21640188d3aae94b648cfee6feb6ede2.res"
+
+[deps]
+
+source_file="res://assets/effets/confettis.efkefc"
+dest_files=["res://.godot/imported/confettis.efkefc-21640188d3aae94b648cfee6feb6ede2.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://bvbkmj8kx1760"
+path="res://.godot/imported/court_circuit.efkefc-f6168d4761c4e23233a4a290756771b1.res"
+
+[deps]
+
+source_file="res://assets/effets/court_circuit.efkefc"
+dest_files=["res://.godot/imported/court_circuit.efkefc-f6168d4761c4e23233a4a290756771b1.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

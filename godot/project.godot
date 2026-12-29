@@ -90,3 +90,15 @@ nuit={
 "type": "float",
 "value": 0.0
 }
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/effekseer/plugin.cfg")
+
+[effekseer]
+
+instance_max_count=4000
+square_max_count=16000
+draw_max_count=256
+color_space=0
+sound_script="res://addons/effekseer/src/EffekseerSound.gd"

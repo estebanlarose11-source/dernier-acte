@@ -106,6 +106,13 @@ func cloison(a: Vector2, z: Vector2, y: float, h: float, m: Material, trous := [
 		if t.size() > 3: bl.call(t[0] - t[1] / 2, t[0] + t[1] / 2, 0.0, t[3])
 		s = t[0] + t[1] / 2
 	bl.call(s, L, 0.0, h)
+## la porte (ou les deux battants, au-delà de 1,3 m) d'une ouverture d'une cloison, avec son cadre
+func huis(a: Vector2, z: Vector2, x: float, w: float, h: float, c: Color, t := "bois", lisse := false, ep := 0.12) -> void:
+	var d := (z - a).normalized(); var q := a + d * x; var r := atan2(-d.y, d.x); var B := Basis(Vector3.UP, r); var o := Vector3(q.x, 0, q.y); var m := mat(t, c.darkened(0.12), 0.7, 0.45)
+	for k in [-1.0, 1.0]: b(o + B * Vector3(k * (w / 2 - 0.025), h / 2, 0), Vector3(0.05, h, ep + 0.05), m, false, r)
+	b(o + B * Vector3(0, h - 0.025, 0), Vector3(w - 0.1, 0.05, ep + 0.05), m, false, r); var l := w - 0.1
+	if w <= 1.32: Porte.poser(self, o, r, l, h - 0.05, c, t, false, lisse)
+	else: for k in [-1.0, 1.0]: Porte.poser(self, o + B * Vector3(k * l / 4, 0, 0), r, l / 2, h - 0.05, c, t, k > 0.0, lisse)
 ## un objet des braquages (assets/decor/<fichier>.glb), posé dans un intérieur fabriqué
 static var _objets := {}
 static func bibelot(f: String, n: String) -> Mesh:

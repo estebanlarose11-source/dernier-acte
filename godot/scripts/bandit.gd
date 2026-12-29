@@ -34,6 +34,7 @@ var ou = null                  # où l'on entend la machine
 var _p: Texture2D
 var _f: Texture2D
 signal fini
+signal gros                    # un vrai gros gain : la salle le voit
 func _init(k0: String, s0: Sons = null) -> void: k = k0; m = Machines.M[k]; sons = s0; co = Color(m.co); _p = Casino.image(k); _f = Casino.image(k + "_fond"); size = Z; Hud.polices(); g = Machines.ecran(k, {}); _neuf()
 func _neuf() -> void: dy.resize(g.size()); dy.fill(0.0); tl.resize(g.size()); tl.fill(1.0); arret.resize(m.c); arret.fill(0.0)
 static func prevoir(k0: String) -> Dictionary:   # toute la partie, bonus compris : {T, E, B: [{T ou N, E}], x}
@@ -70,7 +71,7 @@ func jouer(P: Dictionary, x: float) -> void:
 			bonus.reste = int(q.E.reste); bonus.total = q.E.total * mise; bonus.mult = q.E.mult; gain = base + bonus.total
 		if P.B and P.B[-1].E.get("plein", false): _son("c_gros"); await _annonce("ÉCRAN PLEIN", "Tout est doublé", 2.0)
 		_son("c_gros"); await _annonce("TOTAL DU BONUS", Campagne.eur(bonus.total), 2.6); bonus = {}; fixes = {}; mm = {}; if pi: g = Machines.ecran(k, {}); v = {}; _neuf()
-	gain = P.x * mise; if P.x >= 20.0 and not P.B: _son("c_gros"); _pluie(80); await _annonce("ÉNORME !" if P.x >= 100 else "GROS GAIN", Campagne.eur(gain), 2.2)
+	gain = P.x * mise; if P.x >= 20.0 and not P.B: _son("c_gros"); gros.emit(); _pluie(80); await _annonce("ÉNORME !" if P.x >= 100 else "GROS GAIN", Campagne.eur(gain), 2.2)
 	elif P.x > 0: _son("c_gain")
 	await _at(0.15); occupe = false; fini.emit()
 func _annonce(a: String, b: String, s: float) -> void: grand = [a, b, 0.0]; await _anime(s, func(_x): grand[2] += get_process_delta_time() * vite); grand = []

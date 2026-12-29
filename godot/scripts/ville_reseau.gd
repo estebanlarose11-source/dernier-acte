@@ -2,7 +2,7 @@ class_name VilleReseau extends Node3D
 ## Les amis dans la ville. Chacun fait vivre les passants et les voitures les plus proches de lui et les montre aux autres ; quand un ami s'en approche davantage,
 ## ils passent chez lui (« donne ») : on n'agit donc jamais que sur des gens qui sont à soi, et toutes les règles de la rue marchent à plusieurs.
 ## Chacun a sa propre police ; en voiture ensemble, c'est celle du conducteur. Les messages passent par GangReseau (toujours là).
-const MODS := Vie.GENS + ["Police_Male_02", "Police_Female_01", "Police_Male_07", "Security_Male_01", "Security_Female_01", "Construction_Male_02", "Construction_Male_04", "Construction_Female_01", "Construction_Male_07"]
+const MODS := Vie.GENS + ["Meshy_Male_Borgne", "Meshy_Male_Sacha", "Meshy_Female_Sorel", "Meshy_Male_Falco", "Police_Male_02", "Police_Female_01", "Police_Male_07", "Security_Male_01", "Security_Female_01", "Construction_Male_02", "Construction_Male_04", "Construction_Female_01", "Construction_Male_07"]
 const AN := ["", "lie", "panic", "phone", "idle", "talk", "ecoute", "boxe", "aim", "crouch", "assis", "assis_bas", "developpe", "tapis", "dribble", "tir", "skate", "filme", "saisie"]
 const VU := 165.0              # jusqu'où on montre ses voitures à un ami
 const VUG := 80.0              # et ses passants
@@ -293,7 +293,7 @@ func recu(i: int, n: String, a: Array) -> void:
 		"essai": essais[i] = int(a[0])
 func _tir(i: int, a: Array) -> void:
 	if not A.has(i) or A[i].dans != dans() or not Donnees.ARMES.has(a[0]): return
-	tirs += 1; var o: Vector3 = a[1]; jv.armes._eclat(o); for z in a[2].slice(0, 4): jv.armes.trace(o, z)
+	tirs += 1; var o: Vector3 = a[1]; jv.armes._eclat(o, (a[2][0] - o) if a[2] else Vector3.ZERO); for z in a[2].slice(0, 4): jv.armes.trace(o, z)
 	jv.sons.jouer("tir_" + str(a[0]), o); vie.effrayer(o, 45.0)
 func _touche(i: int, id: int, x: float) -> void:   # un ami a tiré sur quelqu'un qui est encore chez moi : la police le cherche lui, pas moi
 	for q in vie.agents + vie.gens + jv.fourgon.gardes: if q.get("id", 0) == id: var z := vie.autrui; vie.autrui = i; vie._blesser(q, x); vie.autrui = z; return

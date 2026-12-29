@@ -306,7 +306,7 @@ func _feu() -> void:
 			touche = "tete" if q.tete else (touche if touche else "corps"); monde.bouffee(p, 3, 0.16, 0.3, 0.4); monde.etincelles(p, 2, 1.2)
 		elif not q.mur.is_empty(): monde.impact(p, q.mur.normal); if i < 2: sons.jouer("impact", p)
 	if touche: hud.touche_ = 1.0; hud.touche_k = touche; sons.jouer("touche", null, 3 if touche == "tete" else 0)
-	monde.eclat(m, 7.0); sons.jouer("tir_" + j.arme); if randf() < 0.5: sons.jouer("douille")
+	monde.eclat(m, 7.0, -b.z); sons.jouer("tir_" + j.arme); if randf() < 0.5: sons.jouer("douille")
 	j.kick = minf(j.kick + (1.0 if a.pel == 1 else 2.4), 3.4); j.pitch = clampf(j.pitch + a.rec * (0.6 if j.vise else 1.0), -1.45, 1.45); j.lacet += randf_range(-0.4, 0.4) * a.rec
 	Reseau.coup(j.arme, pts, tch, a.bruit <= 0)
 	if s.miroir: return

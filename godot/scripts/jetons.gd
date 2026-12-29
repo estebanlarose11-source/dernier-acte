@@ -99,7 +99,7 @@ func asseoir(i: int) -> void:
 	jv.sorties._fixer(S.o + J.p, J.r + PI if J.t == "sous" else PI, "" if J.t == "rou" else "assis", 1.22 if J.t != "rou" else 0.0); jv.j.lacet = atan2(-(J.c.x - J.p.x), -(J.c.z - J.p.z)); jv.j.cap = jv.j.lacet
 	jv.j.visible = false   # à table, on voit par ses yeux
 	if J.t == "sous":
-		_sv = SubViewport.new(); _sv.size = Vector2i(1024, 768); _sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS; _sv.disable_3d = true; bandit = Bandit.new(J.k, jv.sons); bandit.mise = mise; bandit.ou = S.o + J.c; _sv.add_child(bandit); add_child(_sv)
+		_sv = SubViewport.new(); _sv.size = Vector2i(1024, 768); _sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS; _sv.disable_3d = true; bandit = Bandit.new(J.k, jv.sons); bandit.mise = mise; bandit.ou = S.o + J.c; _sv.add_child(bandit); add_child(_sv); bandit.gros.connect(func(): fete(S.o + J.c + Vector3.UP * 0.6))
 		var a := StandardMaterial3D.new(); a.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; a.albedo_texture = _sv.get_texture(); (J.ecran as MeshInstance3D).material_override = a
 	else:
 		tapis = Tapis.new(J.c, jv.sons); S.add_child(tapis)
@@ -358,8 +358,10 @@ func _roue(dt: float) -> void:
 	var av := roue_t; roue_t += dt * (6.0 if jv.robot else 1.0); var x := minf(1.0, roue_t / 6.0); var S = K(); var a := lerpf(_r0, _r1, 1.0 - pow(1.0 - x, 3.0)); var pas := TAU / 16.0; if int(a / pas) != int(S.roue.rotation.z / pas) and av < 6.0: jv.sons.jouer("clic", null, -4)
 	S.roue.rotation = Vector3(0, PI, a); if av < 6.0 and roue_t >= 6.0: _donner_lot()
 	if roue_t > 8.2: roue_t = -1.0; jv.j.cloue = false
+## des confettis au-dessus d'une machine ou de la roue
+func fete(p: Vector3) -> void: for x in [-0.8, 0.8]: Effets.jouer("confettis", jv, p + Vector3(x, 0, 0), Vector3(-x * 0.4, 1, 0))
 func _donner_lot() -> void:
-	var l = ROUE[_lot][0]
+	var l = ROUE[_lot][0]; if l is String and l == "voiture" or not l is String and l >= 5000: fete((K().roue as Node3D).global_position - Vector3.UP * 1.0)
 	if l is String and l == "voiture":
 		jv.sons.jouer("c_gros"); jv.V.garage.append({"m": Casino.VOITURE, "c": "d8a93a", "etat": 1.0, "ou": Garages.ou_libre()}); jv.hud.carte("Elle est à toi !", Auto.CAT[Casino.VOITURE][0], "Elle t’attend à ton garage"); Empire.dire("La voiture du casino", "La roue du jour s’est arrêtée au bon endroit.", "or")
 	elif l is String: jv.sons.jouer("verre"); jv.sorties.ivre += 1.0; jv.V.sante = minf(100.0, jv.V.sante + 8.0); jv.dire("Un verre offert par la maison", "or")

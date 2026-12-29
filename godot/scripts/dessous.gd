@@ -18,7 +18,7 @@ func _init(n: Dictionary) -> void:
 func _murs() -> void:
 	var br := mat("brique", Color(0.62, 0.74, 0.80), 0.42); var pi := mat("pierre", Color(0.86, 0.82, 0.76), 0.35)
 	b(Vector3(0, -0.05, -7), Vector3(26, 0.1, 34), mat("tomettes", Color(0.52, 0.62, 0.68), 0.5, 0.55)); b(Vector3(0, H + 0.05, -2), Vector3(26, 0.1, 22.4), mat("beton", Color(0.62, 0.58, 0.54), 0.3))
-	cloison(Vector2(-1.9, -13), Vector2(-1.9, 9), 0, H, br, [[6.8, 1.3, 2.3], [18.0, 1.3, 2.3]], 0.3); cloison(Vector2(1.9, -13), Vector2(1.9, 9), 0, H, br, [[9.0, 2.6, 2.7]], 0.3)
+	cloison(Vector2(-1.9, -13), Vector2(-1.9, 9), 0, H, br, [[6.8, 1.3, 2.3], [18.0, 1.3, 2.3]], 0.3); huis(Vector2(-1.9, -13), Vector2(-1.9, 9), 6.8, 1.3, 2.3, Color(0.46, 0.36, 0.28), "bois", false, 0.3); huis(Vector2(-1.9, -13), Vector2(-1.9, 9), 18.0, 1.3, 2.3, Color(0.46, 0.36, 0.28), "bois", false, 0.3); cloison(Vector2(1.9, -13), Vector2(1.9, 9), 0, H, br, [[9.0, 2.6, 2.7]], 0.3)
 	cloison(Vector2(-1.9, 9), Vector2(1.9, 9), 0, H, br); cloison(Vector2(-12, -13), Vector2(12, -13), 0, H, br, [[12.0, 1.6, 2.5]], 0.3)
 	for x in [-12.0, 12.0]: cloison(Vector2(x, -13), Vector2(x, 9), 0, H, br)
 	for x in [-1.0, 1.0]: cloison(Vector2(x * 1.9, 9), Vector2(x * 12, 9), 0, H, br); cloison(Vector2(x * 7, -23.6), Vector2(x * 7, -13), 0, 4.0, mat("lambris", Color(0.78, 0.60, 0.46), 0.5, 0.5) if Domaine.niv("bureau") > 1 else br)

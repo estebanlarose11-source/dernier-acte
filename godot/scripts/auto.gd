@@ -181,8 +181,23 @@ func _process(dt: float) -> void:
 	if pilote and is_visible_in_tree():
 		var v := get_viewport().get_camera_3d(); if v and v.global_position.distance_squared_to(global_position) > 9000.0: pilote.visible = false; return
 		pilote.visible = true; pilote.conduire(POSTE.get(modele, SIEGES.get(modele, SIEGES.voiturette)), vit.length(), braq, dt)
-	if pousse or not _fl.is_empty(): _flammes()
+	if pousse or not _fl.is_empty() or not _jet.is_empty(): _flammes()
+	if _fr0 > 0.0 or _frot: _frotter(dt)
+## le flanc qui racle un mur ou une autre voiture : gerbe d'étincelles tant que ça frotte
+var _frot: Node3D; var _fr0 := 0.0; var _frp := Vector3.ZERO
+func _frotter(dt: float) -> void:
+	_fr0 -= dt
+	if _fr0 <= 0.0: Effets.finir(_frot); _frot = null; return
+	if not is_instance_valid(_frot): _frot = Effets.boucle("frotte", self)
+	if _frot: _frot.global_transform = Transform3D(Effets._vers(Vector3(-vit.x, 1.5, -vit.y)), _frp)
+var _jet := []
 func _flammes() -> void:
+	if Effets.la():
+		var oui := pousse and nos > 0.0; if oui == not _jet.is_empty(): return
+		if oui: for p in (sorties if sorties else [Vector3(t().x * 0.28, 0.30, -t().z / 2)]): _jet.append(Effets.boucle("nitro", caisse, p, Vector3(0, 0.12, -1)))
+		else: for m in _jet: Effets.finir(m)
+		if not oui: _jet.clear()
+		return
 	if _fl.is_empty():
 		for p in (sorties if sorties else [Vector3(t().x * 0.28, 0.30, -t().z / 2)]):
 			var m := CylinderMesh.new(); m.top_radius = 0.0; m.bottom_radius = 0.045; m.height = 0.55; m.radial_segments = 10; var x := StandardMaterial3D.new(); x.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; x.blend_mode = BaseMaterial3D.BLEND_MODE_ADD; x.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; x.albedo_color = Color(0.35, 0.55, 1.0, 0.8); m.material = x
@@ -243,6 +258,7 @@ func conduire(dt: float) -> void:
 		var q := get_slide_collision(0); var n := Vector2(q.get_normal().x, q.get_normal().z); var F := maxf(0, -avv.dot(n)); var le := avv + n * F; vit = le * (1.0 - minf(0.25, F * 0.012)) + n * minf(F * 0.18, 3.0); var ou := q.get_position()
 		if F > 1.5 and not est_moto(): var bras := Vector2(ou.x - position.x, ou.z - position.z); _vrille = clampf(_vrille - (bras.x * n.y - bras.y * n.x) * F * 0.045, -1.7, 1.7)
 		if q.get_collider() is Auto: var o: Auto = q.get_collider(); o.pousser(-n * F * 0.55); o.cogner(ou, F * 0.8)
+		if le.length() > 6.0 and not est_moto() and absf(q.get_normal().y) < 0.5: _fr0 = 0.12; _frp = Vector3(ou.x, position.y + clampf(ou.y - position.y, 0.35, 0.75), ou.z)
 		cogner(ou, F); if F > 3.0: choc.emit(F, q.get_collider())
 	if not Dehors.dedans(position.x, position.z):
 		var tr := Dehors.tronc(position.x, position.z, 1.0); if tr != Vector2.ZERO: position.x += tr.x; position.z += tr.y; var n := tr.normalized(); var F := maxf(0, -vit.dot(n)); vit += n * F * 1.2; cogner(position + Vector3(-n.x, 0.6, -n.y) * t().z * 0.5, F); if F > 3.0: choc.emit(F, null)

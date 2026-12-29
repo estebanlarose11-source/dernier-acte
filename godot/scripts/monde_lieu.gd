@@ -98,9 +98,9 @@ func _evt(n: String, d: Variant) -> void:
 	super._evt(n, d)
 	match n:
 		"boom":
-			secousse = 1.6; eclair.position = Vector3(d.x, d.y + 0.8, d.z); eclair.light_energy = 60.0
-			for i in 60: bouffee(Vector3(d.x, d.y + 0.6, d.z), 1, 2.4, 0.9, 0.5)
-			for i in 50: feu.add(Vector3(d.x, d.y + 0.7, d.z), Vector3(randf_range(-4, 4), randf_range(0.5, 5), randf_range(-4, 4)), randf_range(0.4, 0.9), randf_range(0.02, 0.05), Color(4, 2.2, 0.8, 0.9), 8)
+			secousse = 1.6; eclair.position = Vector3(d.x, d.y + 0.8, d.z); eclair.light_energy = 60.0; var fx := Effets.jouer("explosion", self, Vector3(d.x, d.y + 0.5, d.z), Vector3.UP, 0.38) != null
+			for i in 14 if fx else 60: bouffee(Vector3(d.x, d.y + 0.6, d.z), 1, 2.4, 0.9, 0.5)
+			for i in 0 if fx else 50: feu.add(Vector3(d.x, d.y + 0.7, d.z), Vector3(randf_range(-4, 4), randf_range(0.5, 5), randf_range(-4, 4)), randf_range(0.4, 0.9), randf_range(0.02, 0.05), Color(4, 2.2, 0.8, 0.9), 8)
 		"verre_l":
 			var v: Dictionary = Carte.d.vitrines[int(d)]; secousse = 0.5
 			for i in 40: feu.add(Vector3(v.x + randf_range(-0.5, 0.5), v.y + 0.25, v.z + randf_range(-0.8, 0.8)), Vector3(randf_range(-1.6, 1.6), randf_range(0.6, 2.6), randf_range(-1.6, 1.6)), randf_range(0.4, 0.9), randf_range(0.01, 0.03), Color(1.1, 1.5, 1.7, 0.8), 8)

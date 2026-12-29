@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://cfywow55m8cui"
+path="res://.godot/imported/geyser.efkefc-1bba884fcadcbbf2bacb519f7b853216.res"
+
+[deps]
+
+source_file="res://assets/effets/geyser.efkefc"
+dest_files=["res://.godot/imported/geyser.efkefc-1bba884fcadcbbf2bacb519f7b853216.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

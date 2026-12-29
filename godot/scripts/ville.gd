@@ -65,6 +65,7 @@ var ciel := ShaderMaterial.new()
 var heure := 17.6
 var jour := 1
 var _series := {}
+var bouscule := Bouscule.new()
 var ou: Node3D            # le morceau de ville en cours de construction
 var blocs := {}           # îlot -> {n: nœud, c: centre, loin}
 var _num := 0
@@ -90,7 +91,7 @@ func _ready() -> void:
 	for r in NZ: for c in NX: g.seed = hash("valmere %d %d" % [c, r]); _num = (r * NX + c) * 100; ou = Node3D.new(); add_child(ou); blocs[Vector2i(c, r)] = {"n": ou, "c": centre(c, r), "loin": 620.0 if PLAN[r][c] in "RIP" else 900.0}; _ilot(c, r, PLAN[r][c])
 	_societes(); g.seed = 1912; _pourtour(); ou = null; _lointain()
 	for k in _series: _semer(k)
-	_series.clear(); regler_heure(heure)
+	_series.clear(); add_child(bouscule); regler_heure(heure)
 ## chaque immeuble de bureaux abrite une société, avec sa plaque près de la porte
 func _societes() -> void:
 	var n := 0; var K := Acces.BOITES.keys()
@@ -250,6 +251,7 @@ func semer(k: String, p: Vector3, r := 0.0, e := 1.0) -> void:
 func _semer(q: Array) -> void:
 	var L: Array = _series[q]; var m := MultiMesh.new(); m.transform_format = MultiMesh.TRANSFORM_3D; m.mesh = RUE[q[0]] if RUE.has(q[0]) else Maison.mesh(q[0]); m.instance_count = L.size()
 	for i in L.size(): m.set_instance_transform(i, L[i])
+	if Bouscule.POIDS.has(q[0]): for i in L.size(): bouscule.ajouter(q[0], m, i, L[i])
 	var i := MultiMeshInstance3D.new(); i.multimesh = m; i.layers = 1; var arbre: bool = "arbre" in q[0]; i.visibility_range_end = 520.0 if arbre else (330.0 if q[0] == "lampadaire" else 90.0 if q[0] == "buisson" else 150.0); i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if arbre else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; _aj(i)
 func arbre(p: Vector3, e := 1.0) -> void:
 	if _nu: return
@@ -370,9 +372,30 @@ func _villas(C: Vector3) -> void:
 			_piscine(C + B * Vector3(x + 9.5 if m != "villa1" else x - 14.0, 0.13, 6.5), s)
 	_haie(C + Vector3(0, 0.13, 0), Vector3(65, 2.1, 0.9), 0); _haie(C + Vector3(0, 0.13, 0), Vector3(0.9, 2.1, 42), 0)
 var _mp: ShaderMaterial
+static var _pisc := {}
 func _piscine(p: Vector3, r: float) -> void:
-	var bo := StandardMaterial3D.new(); bo.albedo_color = Color(0.78, 0.74, 0.66); bo.roughness = 0.8; var m := _boite(p + Vector3(0, 0.03, 0), Vector3(5.2, 0.1, 8.2), bo); m.rotation.y = r
-	var e := StandardMaterial3D.new(); e.albedo_color = Color(0.10, 0.52, 0.62); e.roughness = 0.04; e.metallic_specular = 0.9; e.emission_enabled = true; e.emission = Color(0.05, 0.4, 0.5); e.emission_energy_multiplier = 0.35; var q := _boite(p + Vector3(0, 0.05, 0), Vector3(4, 0.08, 7), e); q.rotation.y = r
+	if _pisc.is_empty():
+		var e := ShaderMaterial.new(); e.shader = load("res://shaders/piscine.gdshader"); _pisc.eau = e; var pl := PlaneMesh.new(); pl.size = Vector2(4, 7); _pisc.plan = pl
+		var S := SurfaceTool.new(); S.begin(Mesh.PRIMITIVE_TRIANGLES)   # la margelle : des dalles arrondies, une par une
+		for s in [-1.0, 1.0]:
+			for k in 8: S.append_from(Piece.bloc(Vector3(0.42, 0.075, 0.965)), 0, Transform3D(Basis.IDENTITY, Vector3(s * 2.17, 0.10, -3.40 + k * 0.9715)))
+			for k in 4: S.append_from(Piece.bloc(Vector3(0.965, 0.075, 0.42)), 0, Transform3D(Basis.IDENTITY, Vector3(-1.4577 + k * 0.9718, 0.10, s * 3.67)))
+		_pisc.marg = S.commit(); var T := SurfaceTool.new(); T.begin(Mesh.PRIMITIVE_TRIANGLES)   # la terrasse en lames de bois
+		for k in 12: for z in 3: T.append_from(Piece.bloc(Vector3(0.138, 0.05, 2.92)), 0, Transform3D(Basis.IDENTITY, Vector3(2.52 + k * 0.145, 0.03, -2.94 + z * 2.94)))
+		_pisc.bois = T.commit(); var E := SurfaceTool.new(); E.begin(Mesh.PRIMITIVE_TRIANGLES)   # l'échelle chromée
+		for z in [-0.24, 0.24]:
+			E.append_from(Piece.rond(0.021, 0.021, 0.75), 0, Transform3D(Basis.IDENTITY, Vector3(1.86, 0.42, z))); E.append_from(Piece.rond(0.021, 0.021, 0.62), 0, Transform3D(Basis.IDENTITY, Vector3(2.30, 0.42, z)))
+			for k in 6: var a := PI * (k + 0.5) / 6.0; E.append_from(Piece.rond(0.021, 0.021, 0.125), 0, Transform3D(Basis(Vector3.BACK, a), Vector3(2.08 + cos(a) * 0.22, 0.76 + sin(a) * 0.20, z)))
+		_pisc.ech = E.commit(); var chaise := SurfaceTool.new(); chaise.begin(Mesh.PRIMITIVE_TRIANGLES); var cous := SurfaceTool.new(); cous.begin(Mesh.PRIMITIVE_TRIANGLES)   # deux bains de soleil
+		var D := Basis(Vector3.RIGHT, 0.62); for s in [-1.0, 1.0]:
+			chaise.append_from(Piece.bloc(Vector3(0.05, 0.06, 1.95)), 0, Transform3D(Basis.IDENTITY, Vector3(s * 0.31, 0.27, 0))); for z in [-0.85, 0.85]: chaise.append_from(Piece.bloc(Vector3(0.05, 0.26, 0.06)), 0, Transform3D(Basis.IDENTITY, Vector3(s * 0.31, 0.13, z)))
+		for k in 13: chaise.append_from(Piece.bloc(Vector3(0.60, 0.02, 0.075)), 0, Transform3D(Basis.IDENTITY, Vector3(0, 0.30, -0.28 + k * 0.10)))
+		cous.append_from(Piece.bloc(Vector3(0.58, 0.075, 1.25)), 0, Transform3D(Basis.IDENTITY, Vector3(0, 0.35, 0.32))); cous.append_from(Piece.bloc(Vector3(0.58, 0.075, 0.74)), 0, Transform3D(D, Vector3(0, 0.55, -0.60))); cous.append_from(Piece.bloc(Vector3(0.40, 0.09, 0.20)), 0, Transform3D(D, Vector3(0, 0.74, -0.74)))
+		_pisc.chaise = chaise.commit(); _pisc.cous = cous.commit()
+	var B := Basis(Vector3.UP, r); var ec := (Piece.mat("bois", Color(0.72, 0.52, 0.36), 0.8, 0.6))
+	for q in [[_pisc.plan, _pisc.eau, Vector3(0, 0.075, 0), 0.0], [_pisc.marg, Piece.mat("pierre", Color(0.90, 0.87, 0.80), 0.8, 0.7), Vector3.ZERO, 0.0], [_pisc.bois, ec, Vector3.ZERO, 0.0], [_pisc.ech, Piece.mat("", Color(0.80, 0.82, 0.84), 1, 0.15, 1.0), Vector3(0, 0, 2.6), 0.0],
+		[_pisc.chaise, ec, Vector3(3.35, 0.05, -1.7), PI / 2], [_pisc.cous, Piece.mat("tissu", Color(0.93, 0.92, 0.88), 1.2, 0.95), Vector3(3.35, 0.05, -1.7), PI / 2], [_pisc.chaise, ec, Vector3(3.35, 0.05, -0.5), PI / 2], [_pisc.cous, Piece.mat("tissu", Color(0.93, 0.92, 0.88), 1.2, 0.95), Vector3(3.35, 0.05, -0.5), PI / 2]]:
+		var m := MeshInstance3D.new(); m.mesh = q[0]; m.material_override = q[1]; m.transform = Transform3D(B * Basis(Vector3.UP, q[3]), p + B * (q[2] as Vector3)); m.visibility_range_end = 130.0; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; _aj(m)
 func _zone(C: Vector3, c: int, r: int) -> void:
 	if Vector2i(c, r) in Places.PORT: Places.port(self, C, c, r); return
 	if LIEUX.fourriere == [c, r]: Places.fourriere(self, C)
@@ -426,7 +449,8 @@ var nuit := 0.0
 func regler_heure(h: float) -> void:
 	heure = fposmod(h, 24.0); var i := 0; while HEURES[i + 1][0] < heure: i += 1
 	var a: Array = HEURES[i]; var b: Array = HEURES[i + 1]; var k: float = (heure - a[0]) / (b[0] - a[0]); var m := func(j: int) -> Color: return Color(a[j]).lerp(Color(b[j]), k)
-	nuit = lerpf(a[8], b[8], k); Services.nuit(nuit); Golf.nuit(nuit); if is_inside_tree(): for l in get_tree().get_nodes_in_group("services_nuit"): l.light_energy = 2.2 * nuit; l.visible = nuit > 0.1
+	nuit = lerpf(a[8], b[8], k); Services.nuit(nuit); Golf.nuit(nuit); if _pisc.has("eau"): _pisc.eau.set_shader_parameter("nuit", nuit)
+	if is_inside_tree(): for l in get_tree().get_nodes_in_group("services_nuit"): l.light_energy = 2.2 * nuit; l.visible = nuit > 0.1
 	var de := heure > 5.6 and heure < 20.9; var e := (heure - 5.6) / 15.3; var dir := Vector3(cos(e * PI) * 1.0, maxf(0.06, sin(e * PI) * 0.95), 0.42).normalized() if de else Vector3(0.35, 0.55, -0.5).normalized()
 	soleil.look_at_from_position(Vector3.ZERO, -dir); soleil.light_color = m.call(5); soleil.light_energy = lerpf(a[6], b[6], k) * (smoothstep(5.6, 6.2, heure) * smoothstep(20.9, 20.3, heure) if de else smoothstep(0.0, 0.7, fposmod(heure - 20.9, 24.0)) * smoothstep(0.0, 0.5, fposmod(5.6 - heure, 24.0)))
 	ciel.set_shader_parameter("haut", m.call(1)); ciel.set_shader_parameter("bas", m.call(2)); ciel.set_shader_parameter("lueur", m.call(3)); ciel.set_shader_parameter("nuage", m.call(4)); ciel.set_shader_parameter("soleil", dir if de else Vector3(0, -1, 0)); ciel.set_shader_parameter("etoiles", smoothstep(0.8, 1.0, nuit)); ciel.set_shader_parameter("derive", (jour * 24 + heure) * 0.35)

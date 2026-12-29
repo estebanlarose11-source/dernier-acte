@@ -122,17 +122,21 @@ func _feu() -> void:
 	jv.coop.dit("tir", [jr.arme, bo, vus])
 	if touche_ >= 1.0: jv.sons.jouer("touche", null, 3 if tete else 0)
 	else: tete = false
-	_eclat(bo); jv.sons.jouer("tir_" + jr.arme); if randf() < 0.5: jv.sons.jouer("douille")
+	_eclat(bo, -b.z); jv.sons.jouer("tir_" + jr.arme); if randf() < 0.5: jv.sons.jouer("douille")
 	jr.kick = minf(jr.kick + (1.0 if a.pel == 1 else 2.4), 3.4); jv.j.pitch = clampf(jv.j.pitch + a.rec * Conso.calme() * (0.6 if jr.vise else 1.0), -1.3, 1.1); jv.j.lacet += randf_range(-0.4, 0.4) * a.rec
 	jv.vie.coup_de_feu(jv.j.position, int(a.bruit))
 ## un agent tire : on voit et on entend d'où ça vient
 func riposte(n: Perso, vers: Vector3, juste: bool) -> void:
-	var f := Vector3(sin(n.rotation.y), 0, cos(n.rotation.y)); var p := n.position + Vector3.UP * 1.42 + f * 0.8; var z := vers + (Vector3.ZERO if juste else Vector3(randf_range(-0.9, 0.9), randf_range(-0.2, 0.9), randf_range(-0.9, 0.9))); _eclat(p); trace(p, z if juste else p + (z - p) * 1.6); jv.sons.jouer("tir_xd", p)
-func _eclat(p: Vector3) -> void: eclair.position = p; eclair.light_energy = 6.0; feu.add(p, Vector3.ZERO, 0.05, 0.42, Color(5, 3, 1.2)); _bouffee(p, 1, 0.14, 0.18)
+	var f := Vector3(sin(n.rotation.y), 0, cos(n.rotation.y)); var p := n.position + Vector3.UP * 1.42 + f * 0.8; var z := vers + (Vector3.ZERO if juste else Vector3(randf_range(-0.9, 0.9), randf_range(-0.2, 0.9), randf_range(-0.9, 0.9))); _eclat(p, z - p); trace(p, z if juste else p + (z - p) * 1.6); jv.sons.jouer("tir_xd", p)
+func _eclat(p: Vector3, d := Vector3.ZERO) -> void:
+	eclair.position = p; eclair.light_energy = 6.0; if d != Vector3.ZERO and Effets.jouer("bouche", self, p, d): return
+	feu.add(p, Vector3.ZERO, 0.05, 0.42, Color(5, 3, 1.2)); _bouffee(p, 1, 0.14, 0.18)
 func _bouffee(p: Vector3, n: int, t: float, a: float) -> void: for i in n: fumee.add(p, Vector3(randf_range(-0.4, 0.4), randf_range(0.1, 0.7), randf_range(-0.4, 0.4)), randf_range(0.5, 1.1), t * 0.4, Color(0.5, 0.48, 0.46, a), -0.1, t * 2)
 func _impact(p: Vector3, n: Vector3, tole: bool) -> void:
-	for i in (9 if tole else 4): feu.add(p, n * randf_range(0.6, 2.4) + Vector3(randf_range(-1.4, 1.4), randf_range(0, 1.8), randf_range(-1.4, 1.4)), randf_range(0.15, 0.5), randf_range(0.012, 0.03), Color(6, randf_range(2, 3.6), 0.6), 7)
-	_bouffee(p + n * 0.05, 2, 0.2, 0.25); if tole: return   # la voiture s'en irait sans la marque
+	var fx := Effets.jouer("impact_tole" if tole else "impact_mur", self, p + n * 0.02, n) != null
+	for i in 0 if fx else (9 if tole else 4): feu.add(p, n * randf_range(0.6, 2.4) + Vector3(randf_range(-1.4, 1.4), randf_range(0, 1.8), randf_range(-1.4, 1.4)), randf_range(0.15, 0.5), randf_range(0.012, 0.03), Color(6, randf_range(2, 3.6), 0.6), 7)
+	if not fx: _bouffee(p + n * 0.05, 2, 0.2, 0.25)
+	if tole: return   # la voiture s'en irait sans la marque
 	marques.set_instance_transform(im % 80, Transform3D(Basis.looking_at(-n, Vector3.UP if absf(n.y) < 0.9 else Vector3.RIGHT), p + n * 0.008)); im += 1; marques.visible_instance_count = mini(80, im)
 func trace(a: Vector3, b: Vector3) -> void:
 	it = (it + 1) % 16; var l := a.distance_to(b); if l < 0.5: return

@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://5etstoyutpd6"
+path="res://.godot/imported/nitro.efkefc-3a043bb132ffdd73ef64a44cde452ac5.res"
+
+[deps]
+
+source_file="res://assets/effets/nitro.efkefc"
+dest_files=["res://.godot/imported/nitro.efkefc-3a043bb132ffdd73ef64a44cde452ac5.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

@@ -1,4 +1,4 @@
-class_name Tole extends Node3D
+class_name Tole extends RigidBody3D
 ## La casse des voitures : tôle enfoncée, vitres, feux, capot plié, pare-chocs qui tombent. L'image se déforme dans shaders/auto.gdshader.
 ## Règles : Auto.cogner() appelle Tole.choc ; l'état d'une voiture tient dans a.casse {b: [[x, y, z, creux]…], v: vitres, f: feux, p: pare-chocs, r: roues voilées}.
 const MAX := 6             # endroits enfoncés à la fois
@@ -86,23 +86,23 @@ static func long(x: int, T: Vector3) -> Dictionary:
 	return c
 
 # ───── un morceau par terre
-var v := Vector3.ZERO
-var w := Vector3.ZERO
 var age := 0.0
-var cale := false
+var sol: StaticBody3D
 static func tomber(a: Auto, q: int) -> Tole:
 	if not a.is_inside_tree(): return null
 	var P := a.get_parent(); var L := P.get_children().filter(func(n): return n is Tole); if L.size() > 10: L[0].queue_free()
 	var n := Tole.new(); var T := a.t(); var s := 1.0 if q == 0 else -1.0; var c := Vector3(0, T.y * 0.22, (T.z / 2 - 0.15) * s)
 	var m := MeshInstance3D.new(); m.mesh = a.caisse.mesh; m.position = -c; n.add_child(m); m.set_instance_shader_parameter("casse", Vector4(0, 0, 0, -(q + 1))); var l := a.coul.srgb_to_linear(); m.set_instance_shader_parameter("peinture", Vector4(l.r, l.g, l.b, 1.0 if a.repeinte else 0.0))
 	m.set_instance_shader_parameter("b0", Vector4(c.x + 0.3, c.y, c.z + 0.15 * s, 0.10)); m.custom_aabb = AABB(c - Vector3(T.x, 0.6, 0.6), Vector3(T.x * 2, 1.2, 1.2)); m.visibility_range_end = 120.0
-	P.add_child(n); n.global_transform = a.caisse.global_transform * Transform3D(Basis.IDENTITY, c); n.v = Vector3(a.vit.x * 0.35, 2.2, a.vit.y * 0.35) + a.avant() * s * 1.6; n.w = Vector3(randf_range(-2.5, 2.5), randf_range(-2, 2), randf_range(-1.2, 1.2)); return n
-func _process(dt: float) -> void:
+	n.mass = 14.0; n.collision_layer = Bouscule.LAYER; n.collision_mask = 1 | Bouscule.LAYER | Bouscule.SOL; n.angular_damp = 0.6;
+	var ph := PhysicsMaterial.new(); ph.friction = 0.6; ph.bounce = 0.22; n.physics_material_override = ph
+	var f := CollisionShape3D.new(); var bo := BoxShape3D.new(); bo.size = Vector3(T.x * 0.92, 0.34, 0.24); f.shape = bo; n.add_child(f)
+	P.add_child(n); n.global_transform = a.caisse.global_transform * Transform3D(Basis.IDENTITY, c); n.linear_velocity = Vector3(a.vit.x * 0.35, 2.2, a.vit.y * 0.35) + a.avant() * s * 1.6; n.angular_velocity = Vector3(randf_range(-2.5, 2.5), randf_range(-2, 2), randf_range(-1.2, 1.2)); return n
+func _ready() -> void:
+	sol = StaticBody3D.new(); sol.top_level = true; sol.collision_layer = Bouscule.SOL; sol.collision_mask = 0; var f := CollisionShape3D.new(); var b := BoxShape3D.new(); b.size = Vector3(4, 1, 4); f.shape = b; f.position.y = -0.5; sol.add_child(f); add_child(sol); _physics_process(0.0)
+func _physics_process(dt: float) -> void:
 	age += dt; if age > LONGTEMPS: queue_free(); return
-	if cale: return
-	v.y -= 9.8 * dt; position += v * dt; if w.length() > 0.01: basis = Basis(w.normalized(), w.length() * dt) * basis
-	var s := Ville.sol(position.x, position.z) + 0.13
-	if position.y < s:
-		position.y = s; v = Vector3(v.x * 0.55, absf(v.y) * 0.28, v.z * 0.55); w *= 0.45
-		var e := basis.get_euler(); basis = Basis.from_euler(Vector3(lerp_angle(e.x, roundf(e.x / (PI / 2)) * PI / 2, 0.5), e.y, lerp_angle(e.z, roundf(e.z / PI) * PI, 0.5)))
-		if v.length() < 0.35: cale = true
+	if freeze: return
+	if age > 0.4: collision_mask |= 16   # d’abord se détacher de sa propre voiture
+	var p := global_position; sol.global_position = Vector3(p.x, Ville.sol(p.x, p.z), p.z); if p.y < sol.global_position.y - 0.6: global_position.y = sol.global_position.y + 0.4; linear_velocity.y = 0.0
+	if age > 1.0 and linear_velocity.length() < 0.05 and angular_velocity.length() < 0.1 or age > 20.0: freeze = true; sol.queue_free()

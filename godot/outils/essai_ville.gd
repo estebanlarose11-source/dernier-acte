@@ -181,7 +181,7 @@ func _essai_ciel() -> void:
 	await att(4.0); v(is_instance_valid(c.bleu), "la gendarmerie arrive par les airs"); if c.bleu: a.vit = Vector2.ZERO; await att(7.0); v(c.bleu.position.distance_to(a.position) < 260.0, "elle s’approche (%d m)" % int(c.bleu.position.distance_to(a.position))); c.bleu.position = a.position + Vector3(60, 30, 0); await att(0.3); v(c.voit() and jv.vie.vus, "et nous voit")
 	jv.vie.calmer(); await att(1.0)
 	# la prison
-	c.prendre(); Ciel.E().fuite.merge({"n": "Falco", "m": "Male_Adult_20"}, true); var g := jv.geole; a.poser(g.monde(Vector3(34, 30, 20)), 0.0); a.position.y = g.o.y + 30.0; a.vol.pose = false; a.vol.vy = 0.0; a.etat = 1.0; a.vol.bas = true; await att(1.0); v(jv.vie.etoiles >= 3, "les miradors donnent l’alerte"); await att(11.0)
+	c.prendre(); Ciel.E().fuite.merge({"n": "Falco", "m": "Meshy_Male_Falco"}, true); var g := jv.geole; a.poser(g.monde(Vector3(34, 30, 20)), 0.0); a.position.y = g.o.y + 30.0; a.vol.pose = false; a.vol.vy = 0.0; a.etat = 1.0; a.vol.bas = true; await att(1.0); v(jv.vie.etoiles >= 3, "les miradors donnent l’alerte"); await att(11.0)
 	v(a.vol.pose and Ciel.dans_cour(g, a.position), "posé dans la cour (%.1f m, état %.2f)" % [a.position.y - g.o.y, a.etat]); a.vol.bas = false; 
 	for i in 60:
 		if Ciel.E().fuite.etat == "bord": break
@@ -696,7 +696,17 @@ func _vue_rencontres(z: String) -> void:
 	if z == "re_rue": jv.poser(Trottoir.place("lea") + Vector3(-1.0, 0, 2.3), PI + 0.10); await att(3.0)
 	jv.hud.carton.t = 0.0
 	if z != "re_rue": jv.poser(Trottoir.place("lea") + Vector3(-0.9, 0, 1.6), PI + 0.10); await att(0.8); jv.ouvrir("trottoir", {"k": "lea", "prix": z == "re_prix"}); await att(0.4)
+func _essai_mobilier() -> void:   # une poubelle fauchée par une voiture
+	print("  — le mobilier de rue"); if jv.piece: jv.sortir(); await att(0.3)
+	jv.vie.calmer(); jv.vie.dens = 0.0; var B: Bouscule = jv.ville.bouscule; var o := {}
+	for c in B.cases: for q in B.cases[c]: if q.k == "corbeille" and o.is_empty(): o = q
+	v(not o.is_empty(), "%d objets de rue peuvent voler" % B.cases.values().reduce(func(a, L): return a + L.size(), 0)); if o.is_empty(): return
+	var p: Vector3 = o.T.origin; jv.poser(p + Vector3(-9.0, 0, 1.0), 0.0); var a := Auto.new("golf"); jv.vie.add_child(a); a.poser(p + Vector3(-7.0, 0.02, 0), PI / 2); jv.laissees.append(a); await att(0.3); jv.monter(a); await att(0.3)
+	a.poser(p + Vector3(-7.0, 0.02, 0), PI / 2); a.vit = Vector2(12.0, 0.0); a.gaz = 1.0; await att(1.2); a.gaz = 0.0; a.frein = 1.0; v(o.r != null, "la poubelle est touchée"); if o.r == null: return
+	await att(2.5); v(o.r.global_position.distance_to(p) > 2.0, "elle vole à %.1f m" % o.r.global_position.distance_to(p)); v(absf(o.r.global_position.y - Ville.sol(o.r.global_position.x, o.r.global_position.z)) < 1.2, "et retombe sur le sol (%.2f m)" % (o.r.global_position.y - Ville.sol(o.r.global_position.x, o.r.global_position.z)))
+	jv._descendre(); jv.poser(p + Vector3(300, 0, 0), 0.0); await att(1.0); v(o.r == null, "elle est remise à sa place quand on est loin")
 func _essai_chocs() -> void:
+	await _essai_mobilier()
 	print("  — en voiture dans la foule et les motos"); if jv.piece: jv.sortir(); await att(0.3)
 	jv.vie.calmer(); jv.vie.dens = 0.0; await att(0.3); for q in jv.vie.gens.duplicate(): jv.vie._ranger(q)
 	jv.poser(Vie.carref(Vector2i(14, 8)) + Vector3(14, 0, 1.0), 0); var a := Auto.new("golf"); jv.vie.add_child(a); a.poser(jv.j.position + Vector3(0, 0.02, 2.6), PI / 2); jv.laissees.append(a); await att(0.2)

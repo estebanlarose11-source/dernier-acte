@@ -188,6 +188,7 @@ func _lustre(p: Vector3, m: Material) -> void:
 func _epave(m: String, p: Vector3, r: float, c: Color, y: int) -> void:
 	var M := Auto.modeles(m); var i := MeshInstance3D.new(); i.mesh = M.caisse; var l := c.darkened(0.35).srgb_to_linear(); i.set_instance_shader_parameter("peinture", Vector4(l.r, l.g, l.b, 1.0)); i.set_instance_shader_parameter("sale", 1.0); i.position = p - Vector3(0, 0.22, 0); i.rotation = Vector3(0.05 * ((y + int(p.z)) % 3 - 1), r, 0.04 * (int(p.z) % 2)); add_child(i)
 func _flamme(p: Vector3) -> void:
+	if Effets.la(): Effets.boucle("feu", self, p + Vector3.UP * 0.02, Vector3.UP, 0.5); return
 	for i in 3: var m := MeshInstance3D.new(); var q := CylinderMesh.new(); q.bottom_radius = 0.17 - i * 0.04; q.top_radius = 0.0; q.height = 0.55 + i * 0.12; q.radial_segments = 8; m.mesh = q; m.material_override = _add(Color(1.0, 0.40 + i * 0.16, 0.08 + i * 0.08), 0.55); m.position = p + Vector3(0.05 * (i - 1), 0.28, 0.04 * i); add_child(m); m.set_meta("feu", i); _feux.append(m)
 var _feux: Array = []
 static func _add(c: Color, a: float) -> StandardMaterial3D: var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD; m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.albedo_color = Color(c, a); m.disable_fog = true; return m

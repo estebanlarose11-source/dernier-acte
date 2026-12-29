@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://c0hg85whd2da1"
+path="res://.godot/imported/impact_tole.efkefc-a52ffaa3102f71d38ce27907f670db09.res"
+
+[deps]
+
+source_file="res://assets/effets/impact_tole.efkefc"
+dest_files=["res://.godot/imported/impact_tole.efkefc-a52ffaa3102f71d38ce27907f670db09.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

@@ -3,9 +3,9 @@ class_name Nuits extends RefCounted
 ## Tout le monde est majeur, choisit de venir, garde sa part et repart quand il veut : c'est le moral qui fait tourner la maison. Rien d'autre que de la gestion n'est montré.
 ## Que des nombres ici : le décor est dans nocturne.gd, les gestes dans soir.gd, les menus dans pages_nuits.gd. L'état est commun au gang : Campagne.C.ville.nuits.
 const L := {
-	"hotel": {"n": "L’étage du Casino", "prix": 65000, "tarif": 320.0, "de": 20.0, "a": 6.0, "metier": ["Escorte", "Escorte"], "gerant": "Madame Irène", "gmod": "Business_Female_03", "gens": "escortes",
+	"hotel": {"n": "L’étage du Casino", "prix": 65000, "tarif": 320.0, "de": 20.0, "a": 6.0, "metier": ["Escorte", "Escorte"], "gerant": "Madame Irène", "gmod": "Meshy_Female_Irene", "gens": "escortes",
 		"d": "Le dernier étage de l’hôtel, au-dessus des tables. Un salon, huit suites, un ascenseur privé. Des escortes y reçoivent les clients riches du casino."},
-	"rubis": {"n": "Le Rubis", "prix": 42000, "tarif": 210.0, "de": 22.0, "a": 5.0, "metier": ["Danseuse", "Danseur"], "gerant": "Sandro", "gmod": "Business_Male_05", "gens": "artistes",
+	"rubis": {"n": "Le Rubis", "prix": 42000, "tarif": 210.0, "de": 22.0, "a": 5.0, "metier": ["Danseuse", "Danseur"], "gerant": "Sandro", "gmod": "Meshy_Male_Sandro", "gens": "artistes",
 		"d": "Un club de strip-tease à reprendre : une scène, des tables, un bar. La salle paie l’entrée, les verres et la revue."}}
 const AM := {   # prix des niveaux ; ce que ça change
 	"deco": ["Le décor", "Les clients paient plus, et plus de monde peut travailler ici", [0, 12000, 38000], [1.0, 1.35, 1.8]],

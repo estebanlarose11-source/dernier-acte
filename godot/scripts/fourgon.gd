@@ -241,9 +241,10 @@ func _boum() -> void:
 	ouvrir(true); _ouvre = 1.0; jv.vie.effrayer(p, 90.0); _police(4)
 func boum_vu(p: Vector3) -> void:
 	if jv.vie.dist(p) > 220 or jv.piece: return
-	var R = jv.armes; R.eclair.position = p; R.eclair.light_energy = 40.0; for i in 46: R.feu.add(p, Vector3(randf_range(-7, 7), randf_range(-1, 8), randf_range(-7, 7)), randf_range(0.2, 0.9), randf_range(0.03, 0.09), Color(7, randf_range(2, 4), 0.7), 9)
-	for i in 5: R.feu.add(p, Vector3(randf_range(-2, 2), randf_range(0, 2), randf_range(-2, 2)), 0.22, 2.2, Color(6, 3, 0.9))
-	for i in 26: R.fumee.add(p, Vector3(randf_range(-2.4, 2.4), randf_range(0.4, 3.2), randf_range(-2.4, 2.4)), randf_range(1.6, 4.0), 0.7, Color(0.16, 0.15, 0.14, 0.6), -0.3, 3.0)
+	var R = jv.armes; R.eclair.position = p; R.eclair.light_energy = 40.0; var fx := Effets.jouer("explosion", R, p - Vector3.UP * 0.8) != null
+	for i in 0 if fx else 46: R.feu.add(p, Vector3(randf_range(-7, 7), randf_range(-1, 8), randf_range(-7, 7)), randf_range(0.2, 0.9), randf_range(0.03, 0.09), Color(7, randf_range(2, 4), 0.7), 9)
+	for i in 0 if fx else 5: R.feu.add(p, Vector3(randf_range(-2, 2), randf_range(0, 2), randf_range(-2, 2)), 0.22, 2.2, Color(6, 3, 0.9))
+	for i in 0 if fx else 26: R.fumee.add(p, Vector3(randf_range(-2.4, 2.4), randf_range(0.4, 3.2), randf_range(-2.4, 2.4)), randf_range(1.6, 4.0), 0.7, Color(0.16, 0.15, 0.14, 0.6), -0.3, 3.0)
 	jv.sons.jouer("boum", p, 6); jv.hud.secousse = 1.0; var e: float = jv.j.position.distance_to(p - Vector3.UP * 1.5); if e < 6.5 and jv.auto == null: jv.blesser(60.0 * (1.0 - e / 7.0))
 func prendre() -> void:
 	if jv.poids() + KILO > jv.sac_max(): jv.dire("Trop lourd : pose tes sacs dans le coffre d’une voiture", "bad"); return

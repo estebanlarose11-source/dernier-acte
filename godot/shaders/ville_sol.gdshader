@@ -13,6 +13,9 @@ uniform sampler2D gravier : source_color, filter_linear_mipmap_anisotropic, repe
 instance uniform float sorte = 0.0;   // 0 chaussée, 1 îlot : cour pavée, 2 îlot : jardin, 3 îlot : bitume, 4 parc, 5 quai
 varying vec3 mp; varying vec3 mn;
 float bruit(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f); vec4 h = fract(sin(vec4(dot(i, vec2(127.1, 311.7)), dot(i + vec2(1, 0), vec2(127.1, 311.7)), dot(i + vec2(0, 1), vec2(127.1, 311.7)), dot(i + vec2(1, 1), vec2(127.1, 311.7)))) * 43758.5); return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y); }
+float hz(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
+// une plaque d'égout en fonte (o : du centre, en mètres) : x = dedans, y = creux du dessin
+vec2 plaque(vec2 o) { float l = length(o); float d = 1.0 - smoothstep(0.33, 0.345, l); vec2 k = abs(fract(o / 0.075) - 0.5); float m = smoothstep(0.20, 0.30, max(k.x, k.y)); return vec2(d, max(m * step(l, 0.27), smoothstep(0.012, 0.0, abs(l - 0.29)))); }
 void vertex() { mp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; mn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz); }
 void fragment() {
 	vec2 p = mp.xz; vec2 q = abs(mod(p + vec2(588.0, 372.0), PAS) - PAS * 0.5); float g = bruit(p * 0.13) * 0.6 + bruit(p * 0.9) * 0.4; vec3 c; vec3 nm; float r = 0.9; float dn = 0.8;
@@ -22,10 +25,22 @@ void fragment() {
 		if (vz && !vx) { float l = q.x; b = max(b, step(d.y, 0.07) * step(0.45, fract(p.x / 6.0)) * step(l, 31.0)); b = max(b, step(abs(d.y - 3.3), 0.05) * step(0.6, fract(p.x / 3.1)) * step(l, 29.0)); b = max(b, step(32.0, l) * step(l, 35.2) * step(0.5, fract(p.y / 1.0))); b = max(b, step(abs(l - 31.0), 0.16) * step(d.y, 5.2)); }
 		if (vx && !vz) { float l = q.y; b = max(b, step(d.x, 0.07) * step(0.45, fract(p.y / 6.0)) * step(l, 20.0)); b = max(b, step(abs(d.x - 3.3), 0.05) * step(0.6, fract(p.y / 3.1)) * step(l, 18.0)); b = max(b, step(21.0, l) * step(l, 24.2) * step(0.5, fract(p.x / 1.0))); b = max(b, step(abs(l - 20.0), 0.16) * step(d.x, 5.2)); }
 		c = mix(c, vec3(0.62, 0.61, 0.57), b * us * 0.85); r = mix(r, 0.6, b);
+		// l'usure des roues, les reprises de goudron, les taches d'huile
+		float la = vz && !vx ? d.y : (vx && !vz ? d.x : 9.0); float lg = vz ? p.x : p.y; c *= 1.0 - 0.13 * (smoothstep(0.42, 0.0, abs(la - 0.95)) + smoothstep(0.42, 0.0, abs(la - 2.45))) * mix(0.6, 1.0, g);
+		vec2 ca = floor(vec2(lg / 13.0, (vz ? p.y : p.x) / 2.75)); float h = hz(ca); if (h > 0.80 && la < 5.0) { vec2 u = fract(vec2(lg / 13.0, (vz ? p.y : p.x) / 2.75)); vec2 b2 = smoothstep(vec2(0.0), vec2(0.004, 0.018), u - vec2(0.12, 0.10)) * smoothstep(vec2(0.0), vec2(0.004, 0.018), vec2(0.30 + h * 0.5, 0.92) - u); float k = b2.x * b2.y; c *= mix(1.0, 0.70, k * (1.0 - b)); r = mix(r, 0.82, k); }
+		float hu = smoothstep(0.62, 0.80, bruit(p * 0.55 + 31.0)) * smoothstep(0.35, 0.7, bruit(p * 3.0)); c *= 1.0 - 0.30 * hu * step(la, 3.2); r = mix(r, 0.42, hu * 0.6 * step(la, 3.2));
+		// le caniveau en pavés de granit et ses grilles, contre le trottoir
+		float cv = 5.5 - la; if (la < 5.5 && cv < 0.30) { vec2 u = vec2(lg / 0.20, cv / 0.15); float jo = smoothstep(0.02, 0.10, min(min(fract(u.x), 1.0 - fract(u.x)), min(fract(u.y), 1.0 - fract(u.y)))); c = vec3(0.30, 0.295, 0.285) * mix(0.75, 1.2, hz(floor(u))) * mix(0.45, 1.0, jo) * mix(0.7, 1.0, g); r = 0.75; b = 0.0;
+			float gr = mod(lg + 4.0, 21.0); if (gr < 0.75) { c = vec3(0.075, 0.075, 0.08) * step(0.42, fract(gr / 0.062)) + vec3(0.004); r = 0.45; } }
+		vec2 pc = vec2(mod(lg + 7.0, 28.0) - 14.0, la - 1.75); if (la < 5.0) { vec2 z = plaque(pc); c = mix(c, vec3(0.115, 0.11, 0.105) * mix(1.35, 0.55, z.y), z.x); c *= 1.0 - 0.5 * smoothstep(0.05, 0.0, abs(length(pc) - 0.36)); r = mix(r, 0.40, z.x); }
 		c *= mix(0.6, 1.0, smoothstep(0.0, 0.5, min(abs(d.x - 5.5) + step(5.5, d.y) * 0.0, 9.0)) * 0.5 + 0.5);
 	} else {
 		vec2 e = vec2(36.5, 25.5) - q; float bd = min(e.x, e.y); bool trot = bd < 3.6 && sorte < 4.5;
-		if (trot || mn.y < 0.5) { c = texture(dalles, p / 2.4).rgb * mix(0.72, 1.12, g); nm = texture(dalles_n, p / 2.4).rgb; r = 0.8; if (bd < 0.28 || mn.y < 0.5) { c = vec3(0.36, 0.35, 0.335) * mix(0.8, 1.1, g) * mix(0.5, 1.0, smoothstep(0.0, 0.04, abs(fract((e.x < e.y ? p.y : p.x) / 1.0) - 0.5))); nm = vec3(0.5, 0.5, 1.0); } }
+		if (trot || mn.y < 0.5) { c = texture(dalles, p / 2.4).rgb * mix(0.72, 1.12, g); nm = texture(dalles_n, p / 2.4).rgb; r = 0.8; 
+			float gom = smoothstep(0.028, 0.020, length(fract(p / 0.9 + hz(floor(p / 0.9)) * 0.6) - 0.5) * 0.9) * step(0.62, hz(floor(p / 0.9) + 7.0)); c *= 1.0 - 0.38 * gom; c *= 1.0 - 0.22 * smoothstep(0.55, 0.85, bruit(p * 0.42 + 9.0));
+			if (bd < 0.28 || mn.y < 0.5) {   // la bordure de granit : grain, joints, arête usée et plus claire
+				float lo = e.x < e.y ? p.y : p.x; vec2 gp = (mn.y < 0.5 ? vec2(lo, mp.y) : p) * 62.0; float gn = hz(floor(gp)) * 0.5 + hz(floor(gp * 0.43)) * 0.5; float jt = smoothstep(0.0, 0.012, abs(fract(lo) - 0.5)); c = mix(vec3(0.27, 0.265, 0.26), vec3(0.50, 0.49, 0.475), gn) * mix(0.82, 1.08, g) * mix(0.38, 1.0, jt) * mix(0.9, 1.08, hz(vec2(floor(lo + 0.5), 3.0)));
+				if (mn.y >= 0.5) c = mix(c * 1.22, c, smoothstep(0.0, 0.035, bd)); if (mn.y >= 0.5) c *= mix(0.45, 1.0, smoothstep(0.0, 0.015, abs(bd - 0.272))); else c *= mix(0.55, 1.05, smoothstep(0.0, 0.11, mp.y)); nm = vec3(0.5, 0.5, 1.0); r = 0.72; } }
 		else if (sorte < 1.5 || sorte > 4.5) { c = texture(paves, p / 2.6).rgb * mix(0.55, 0.95, g); nm = texture(paves_n, p / 2.6).rgb; dn = 1.2; }
 		else if (sorte < 2.5 || sorte > 3.5) { c = texture(herbe, p / 3.0).rgb * mix(vec3(0.42, 0.62, 0.30), vec3(0.62, 0.78, 0.40), g); nm = texture(herbe_n, p / 3.0).rgb; r = 1.0; dn = 1.3;
 			if (sorte > 3.5) { vec2 o = q; float al = min(min(abs(length(o) - 11.0), abs(o.x / 33.0 - o.y / 22.0) * 18.0 + step(length(o), 11.0) * 9.0), 9.0); al = min(al, max(o.x, 0.0) * 1.0 + step(length(o), 11.0) * 9.0); float k = 1.0 - smoothstep(1.3, 1.7, al + bruit(p * 2.0) * 0.4); c = mix(c, texture(gravier, p / 2.0).rgb * 0.8, k); } }

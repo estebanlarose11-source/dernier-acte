@@ -392,8 +392,9 @@ func _chute(f: float) -> void:
 func _tole(a: Auto, r: Array, p: Vector3, F: float) -> void:
 	if vie.dist(p) > 90.0: return
 	var h := Vector3(p.x, a.position.y + clampf(p.y - a.position.y, 0.35, 0.8), p.z); var dos := (a.position - h).normalized()
-	for i in clampi(int(F * 1.4), 0, 26): armes.feu.add(h, dos * randf_range(-0.6, 2.2) + Vector3(randf_range(-2.4, 2.4), randf_range(0.2, 2.6), randf_range(-2.4, 2.4)) + Vector3(a.vit.x, 0, a.vit.y) * 0.4, randf_range(0.15, 0.55), randf_range(0.010, 0.026), Color(6, randf_range(2, 3.6), 0.6), 7)
-	if F > 6.0: armes._bouffee(h, clampi(int(F * 0.3), 1, 5), 0.35, 0.22)
+	var fx := F > 3.0 and Effets.jouer("choc" if F > 5.0 else "impact_tole", armes, h, dos + Vector3.UP * 0.5, clampf(F / 11.0, 0.6, 1.5)) != null
+	for i in 0 if fx else clampi(int(F * 1.4), 0, 26): armes.feu.add(h, dos * randf_range(-0.6, 2.2) + Vector3(randf_range(-2.4, 2.4), randf_range(0.2, 2.6), randf_range(-2.4, 2.4)) + Vector3(a.vit.x, 0, a.vit.y) * 0.4, randf_range(0.15, 0.55), randf_range(0.010, 0.026), Color(6, randf_range(2, 3.6), 0.6), 7)
+	if F > 6.0 and not fx: armes._bouffee(h, clampi(int(F * 0.3), 1, 5), 0.35, 0.22)
 	if "vitre" in r or "feu" in r:
 		if a != auto or "vitre" in r: sons.jouer("verre", a.position)
 		for i in 26 if "vitre" in r else 12: armes.fumee.add(h + Vector3(randf_range(-0.4, 0.4), 0.35 if "vitre" in r else 0.0, randf_range(-0.4, 0.4)), Vector3(randf_range(-1.8, 1.8), randf_range(0.6, 2.8), randf_range(-1.8, 1.8)) + Vector3(a.vit.x, 0, a.vit.y) * 0.3, randf_range(0.5, 0.9), randf_range(0.014, 0.035), Color(0.80, 0.90, 0.92, 0.85), 9)

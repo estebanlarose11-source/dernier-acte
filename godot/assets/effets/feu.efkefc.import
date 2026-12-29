@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://dhu1hib2t7f6w"
+path="res://.godot/imported/feu.efkefc-f8e25c8fd7e3340b099ebba076a9245b.res"
+
+[deps]
+
+source_file="res://assets/effets/feu.efkefc"
+dest_files=["res://.godot/imported/feu.efkefc-f8e25c8fd7e3340b099ebba076a9245b.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

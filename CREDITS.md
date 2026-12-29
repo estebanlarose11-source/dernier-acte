@@ -461,6 +461,10 @@ Modèles repris de Sketchfab (allégés, textures réduites) :
 | Bureaux, hôpital et bars | [Monitor with heart rate](https://sketchfab.com/3d-models/2ef959da5773478383bc46e3bcbc3e8a) | Sousinho | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Bureaux, hôpital et bars | [Waiting Room Chairs](https://sketchfab.com/3d-models/fd6f2c8d76ef4a1a8b932516284d50b0) | Connor Wassall | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 
+**Personnages principaux** : créés pour ce jeu avec Meshy, https://www.meshy.ai (compte du propriétaire) ; aucun ne représente une personne réelle
+
+**Effets** : Effekseer, https://effekseer.github.io (licence MIT) ; effets d’exemple CC0
+
 **Personnages et animations** : Microsoft Rocketbox Avatar Library, Microsoft (licence MIT), https://github.com/microsoft/Microsoft-Rocketbox
 
 **Matières** : béton, brique, métal, tôle et rideau de fer : Poly Haven (CC0), https://polyhaven.com. Feuilles des arbres : ambientCG (CC0), https://ambientcg.com. Les autres (marbre, bois, cuir, tapis, tableaux…) sont dessinées par le jeu.

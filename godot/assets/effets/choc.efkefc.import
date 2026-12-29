@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://bklyr1r3xw5nm"
+path="res://.godot/imported/choc.efkefc-d36d93cdcac48741a3e0d872136fbb83.res"
+
+[deps]
+
+source_file="res://assets/effets/choc.efkefc"
+dest_files=["res://.godot/imported/choc.efkefc-d36d93cdcac48741a3e0d872136fbb83.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

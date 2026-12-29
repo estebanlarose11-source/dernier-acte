@@ -150,3 +150,6 @@ Messages coupés à l'envoi : fin de « Braquages », branche « Business, Auto 
 - (Fait, 28 décembre) **Rencontres de la nuit** : six adultes sur les trottoirs, de 21 h à 5 h ; on parle, on demande un tuyau, on se met d’accord ou on se fait refuser ; la suite est un écran noir, jamais montrée ; réputation propre à chaque joueur.
 - (Fait, 28 décembre) **Mode menu** : F10 ou menu Échap, pour découvrir le jeu sans passer par l'histoire.
 - (Fait, 28 décembre) **Rubis** : nouvelles artistes et deux salons de danse privée, ajoutés par le propriétaire avec ChatGPT.
+- (Fait, 29 décembre) **Personnages principaux créés avec Meshy** : Pixel, Fennec, Falco, Vasseur, Keller, Mme Sorel, Sacha, Le Borgne, Lina, Tarek, Nadia, Mme Irène, Sandro, Sélim, Rosa, la capitaine Morel.
+- (Fait, 29 décembre) **Physique Jolt** : corps qui tombent vraiment, mobilier de rue qui vole, pare-chocs.
+- (En cours) **Effekseer** : fabriqué pour Windows et Linux depuis ses sources ; effets à poser.

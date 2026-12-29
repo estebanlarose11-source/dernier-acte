@@ -5,7 +5,7 @@ const PRIX := 1900000.0
 const RETOUR := 2          # jours avant qu'un hélicoptère volé soit remplacé
 const OU := {"samu": ["Hôpital Saint-Aubin", "Celui du SAMU, sur le toit. L’escalier de secours est à gauche de l’entrée.", "samu"], "golf": ["Golf de Montrevel", "Celui du président du club, sur la pelouse.", "noir"], "aero": ["Aéroport, petits avions", "Celui de la gendarmerie de l’air. Surveillé.", "gendarme"], "vente": ["Aéroport, petits avions", "Un appareil noir et or, à vendre.", "noir"]}
 const PAIE := 85000.0
-const GENS := [["Le Grec", "Male_Adult_10"], ["Monsieur Paul", "Male_Adult_18"], ["Dragan", "Male_Adult_04"], ["Falco", "Male_Adult_20"], ["L’Ancien", "Male_Adult_11"]]
+const GENS := [["Le Grec", "Male_Adult_10"], ["Monsieur Paul", "Male_Adult_18"], ["Dragan", "Male_Adult_04"], ["Falco", "Meshy_Male_Falco"], ["L’Ancien", "Male_Adult_11"]]
 var jv: JeuVille
 var A := {}                 # lieu -> Auto
 var mien: Auto

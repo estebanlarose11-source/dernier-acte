@@ -8,8 +8,8 @@ const CH := [   # titre, où l'on en est, objectifs [texte, règle, combien], la
 	{"n": "Le cartel", "d": "Tu n’es plus une bande. Tu es ce que les bandes craignent.", "but": [["Prends 6 quartiers", "quartiers", 6], ["Gagne 400 000 € en tout", "gagne", 400000], ["Braque une petite banque", "agences", 1], ["Réussis 3 gros coups du gang", "coups", 3]], "scene": "ch3"},
 	{"n": "Le dernier acte", "d": "Toute la ville, et le coffre que personne n’a jamais ouvert.", "but": [["Prends les 9 quartiers", "quartiers", 9], ["Braque la Banque Centrale", "centrale", 1]], "scene": "ch4"}]
 const GENS := {   # nom, métier, tête
-	"sacha": ["Sacha", "Chef de la Fratrie", "Male_Adult_14"], "vasseur": ["Vasseur", "Commissaire", "Business_Male_02"], "sorel": ["Madame Sorel", "Le Cercle", "Business_Female_03"], "keller": ["Keller", "Enquêtrice", "Business_Female_02"],
-	"borgne": ["Le Borgne", "Chef des Loups", "Male_Adult_18"], "fennec": ["Fennec", "Ton ancien codétenu", "Male_Adult_08"], "lina": ["Lina", "Journaliste", "Female_Adult_09"], "tarek": ["Tarek", "Vendeur au coin", "Male_Adult_13"]}
+	"sacha": ["Sacha", "Chef de la Fratrie", "Meshy_Male_Sacha"], "vasseur": ["Vasseur", "Commissaire", "Meshy_Male_Vasseur"], "sorel": ["Madame Sorel", "Le Cercle", "Meshy_Female_Sorel"], "keller": ["Keller", "Enquêtrice", "Meshy_Female_Keller"],
+	"borgne": ["Le Borgne", "Chef des Loups", "Meshy_Male_Borgne"], "fennec": ["Fennec", "Ton ancien codétenu", "Meshy_Male_Fennec"], "lina": ["Lina", "Journaliste", "Meshy_Female_Lina"], "tarek": ["Tarek", "Vendeur au coin", "Meshy_Male_Tarek"]}
 ## [qui, ce qu'il dit, réponses [texte, dessous, clé]]
 const SCENES := {
 	"ch0": ["sacha", "« Alors c’est toi qui fais parler. La Fratrie tient la Rive sud depuis dix ans. On peut s’entendre… ou pas. »", [["On s’entend. Chacun sa rue", "Trêve durable, un peu d’argent chaque matin", "a"], ["Dix ans, ça suffit", "Il ne l’oubliera pas. La Rive sud s’ouvre", "b"]]],
@@ -105,7 +105,7 @@ static func repondre(c: String) -> String:   # renvoie ce que l'autre dit en par
 		"ch3b": retenir(qui, 5.0, "Il m’a donné un commissaire"); retenir("vasseur", -50.0, "Il m’a vendu"); v.enquete = {"x": 0.0, "notes": []}; r = "Un commissaire contre un voyou. Bon échange. Pour l’instant."
 		"ch4a": H().fini = true; r = "Alors viens. Et ne regarde pas en arrière."
 		"ch4b": H().fini = true; r = "Je savais que tu dirais ça. Bonne chance, patron."
-		"borgnea": retenir(qui, 20.0, "Il m’a pris ma rue, puis il m’a donné du travail"); Usine.gens()["borgne"] = {"n": "Le Borgne", "mod": "Male_Adult_18", "coul": "", "poste": "garde", "tal": 3, "paye": 260.0, "trait": "ambitieux", "moral": 60.0, "jour": int(v.jour), "retards": 0, "mem": "« Avant, c’était moi le chef. »", "id": "borgne"} if Usine.a_moi() else {}; r = "Travailler pour toi… On aura tout vu."
+		"borgnea": retenir(qui, 20.0, "Il m’a pris ma rue, puis il m’a donné du travail"); Usine.gens()["borgne"] = {"n": "Le Borgne", "mod": "Meshy_Male_Borgne", "coul": "", "poste": "garde", "tal": 3, "paye": 260.0, "trait": "ambitieux", "moral": 60.0, "jour": int(v.jour), "retards": 0, "mem": "« Avant, c’était moi le chef. »", "id": "borgne"} if Usine.a_moi() else {}; r = "Travailler pour toi… On aura tout vu."
 		"borgneb":
 			if not Empire.payer(2000.0, false, "sale"): return ""
 			retenir(qui, 5.0, "Il m’a payé le train"); Bandes.hair("loups", -30.0); r = "Tu n’entendras plus parler de moi."
