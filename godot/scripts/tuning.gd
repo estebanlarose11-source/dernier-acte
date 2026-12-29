@@ -27,7 +27,7 @@ const A := {
 const A2 := {"ail": ["Arrière", ["D’origine", "Top case", "Dosseret", "Ailettes de course"], [0, 180, 220, 600]], "kit": ["Avant et côtés", ["D’origine", "Pare-brise", "Sacoches", "Pare-brise et sacoches"], [0, 200, 260, 420]],
 	"echap": ["Échappement", ["D’origine", "Pot court", "Double pot", "Pot long chromé"], [0, 260, 480, 340]], "neon": ["Néons sous la moto", ["Aucun", "Bleu", "Violet", "Rouge", "Vert", "Blanc", "Orange", "Rose"], [0, 250, 250, 250, 250, 250, 250, 250]]}
 const DECO2 := ["Aucune", "Double bande", "Bande décalée", "Le haut d’une autre couleur", "Le bas d’une autre couleur", "Éclairs sur les côtés", "Dégradé", "Camouflage"]
-const JANTES := ["", "gtr", "911", "720s", "aventador", "mustang", "e46", "duster"]
+const JANTES := ["", "gtr", "911", "720s", "aventador", "police", "e46", "duster"]
 const CJAN := ["", "0c0c0e", "c9992e", "7a5230", "e8e8e6", "a01512", "1d4f9e"]
 const NEON := ["", "2a6bff", "8a2bff", "ff1d1d", "22ff55", "e8f0ff", "ff7a14", "ff3aa8"]
 const PEINT := ["d8d8d6", "f4f1e6", "8b8f94", "3c4046", "0d0e10", "7d1414", "c0161a", "e2561a", "f0a818", "f2d51e", "a9d62a", "2f7a34", "0f3b32", "1f9aa0", "46b4e6", "2a5fd0", "14315e", "5a2a9a", "b03aa0", "f08ab8", "5b1f28", "6b4a2a", "a89c84", "c79a1c"]
@@ -95,7 +95,7 @@ static func poser(a: Auto) -> void:
 	F.neon(mini(n.call("neon"), NEON.size() - 1))
 static func _roues(a: Auto, i: int) -> void:
 	if moto(a.modele) or a.roues.size() < 4: return
-	var Q := Auto.modeles(a.modele); var q := Auto.modeles(JANTES[i]) if i else Q; a.kroue = Q.r / q.r if i else float(Q.get("k", 1.0))
+	var Q := Auto.modeles(a.modele); var q := Auto.modeles(JANTES[i]) if i else Q; a.kroue = Q.r / q.r * float(q.get("k", 1.0)) if i else float(Q.get("k", 1.0))
 	for k in 4: a.roues[k].mesh = q["r%d" % k]; a.roues[k].scale = Vector3.ONE * a.kroue
 
 ## l'atelier : fabrique les pièces sur la silhouette du modèle
