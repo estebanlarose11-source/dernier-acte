@@ -245,7 +245,9 @@ static func a_moi() -> Dictionary:
 	var V: Dictionary = Empire.V(); if not V.get("habits") is Dictionary: V.habits = {}
 	var n := Reglages.pseudo(); if not V.habits.get(n) is Dictionary: V.habits[n] = {}
 	return V.habits[n]
-static func possede(i: int, k: String) -> bool: return a_moi().has("%s_%s" % [SORTES[i], k])
+## ce qu'on peut choisir en créant son personnage ; le reste s'achète en ville
+const DEPART := [["zippe", "jeanv", "surch", "bombc", "doudoune", "hawai", "techno", "capb", "bombk", "teddy", "fluo", "tee", "teef", "deb", "capuche", "survet", "coupevent", "blanche", "laine"], ["cargob", "jeanb", "jogn", "jogg", "large", "jeanj", "cargon", "jeang", "para", "clair", "brut", "jog", "chino", "cargo"], ["lacets", "hautes", "basj", "ranger", "blanches", "colorees", "toile", "course"], ["casquette", "envers", "bonnet", "bob"], ["soleil", "vue"]]
+static func possede(i: int, k: String) -> bool: var c := "%s_%s" % [SORTES[i], k]; return a_moi().has(c) or c in Reglages.v.get("depart", [])
 static func acheter(i: int, k: String, remise := 1.0) -> bool:
 	if possede(i, k): return true
 	if not Empire.payer(roundf(prix(i, k) * remise), false): return false

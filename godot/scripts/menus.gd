@@ -81,7 +81,7 @@ func nouvelle() -> void:
 
 ## fabriquer son personnage : au début d'une carrière, avant de rejoindre des amis, ou quand on veut
 func personnage(apres: Callable, retour: Callable, mot := "") -> void:
-	fermer(); ou = "personnage"; var c := Createur.new(jeu.sons, mot); racine.add_child(c); c.fini.connect(func(ok: bool): (apres if ok else retour).call())
+	fermer(); ou = "personnage"; var c := Createur.new(jeu.sons, mot); c.neuf = true; racine.add_child(c); c.fini.connect(func(ok: bool): (apres if ok else retour).call())
 func prepare() -> void:
 	fermer(); ou = "prepare"; _fond(0.96, true); var v := _colonne(110, 900, 90, 50); var R: Dictionary = Reglages.v
 	_txt(v, "Le plan", 76, Hud.T1); _txt(v, "Tu es le Metteur en scène. Vous entrez à neuf dans la Banque Centrale de Valmère, en bleu de travail. Trente-deux personnes sont à l’intérieur. Soixante coffres sont au sous-sol. La police arrivera, c’est prévu. Ce qui ne l’est pas : comment tu sortiras.", 25, Hud.T3, Color(Hud.IVOIRE, 0.88), 860); _vide(v, 6)

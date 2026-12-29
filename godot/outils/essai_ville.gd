@@ -1326,6 +1326,10 @@ func _essai_interieurs() -> void:
 ## la grande carte et le GPS
 func _essai_perso() -> void:
 	Reglages.v.moi = ""; jv.V.look = ""; jv.ouvrir("miroir"); await att(0.3); var c := jv.menu.racine.get_child(0) as Createur; v(c != null, "le miroir s'ouvre"); c.genre(true); c.tete(1); c.changer(0, 4); c.changer(2, 6); c.changer(3, 8); c.changer(4, 9); c.changer(5, 1); await att(0.2); var L := Allure.lire(c.a); v(L == [4, 0, 6, 8, 9, 1] and "Female" in c.a, "les choix sont retenus : " + c.a)
+	v(c.choix(0) == [""], "au miroir, pas de vêtement gratuit"); c.neuf = true; c._page(); var av := c.a; for f in [false, true]:
+		c.genre(f); for i in 5: v(c.choix(i).size() > 2, "%s, %s : %d pièces au départ" % ["elle" if f else "lui", Habits.SORTES[i], c.choix(i).size() - 1]); c.piece(i, 1); c.teindre(i, 4)
+		c.hasard()
+	c.piece(0, 1); c.valider(); var q0: Array = Habits.lire(Allure.moi()); v(range(5).all(func(i): return q0[i][0] == "" or Habits.possede(i, q0[i][0])), "ce qu'on choisit au début est à soi"); Reglages.v.depart = []; c.a = av; c.neuf = false
 	Allure.garder(c.a); c.fini.emit(true); await att(0.3); v(jv.etat == "pied" and jv.j.corps.modele == Allure.modele(), "je porte mon personnage : " + jv.j.corps.modele); v(jv.j.corps.get_meta("coul") == Allure.code(), "et ses couleurs"); v(absf(jv.j.corps.get_child(0).scale.y - 1.048) < 0.002, "et sa taille")
 	Campagne.C.tenues.append("costume"); Campagne.habiller("tenue", "costume"); jv.habit(); await att(0.1); v(jv.j.corps.get_meta("coul").begins_with("#0.0.6.8"), "en costume, je garde ma peau et mes cheveux : " + str(jv.j.corps.get_meta("coul")))
 	for x in ["", "#", "#a.b.c", "#99.-4.7.3.2.1.5.6", "rouge#0.0.1.0.5.5", "#4", "#…"]: var p := Perso.new("Construction_Male_02"); jv.add_child(p); Tenues.teindre(p, "Construction_Male_02", x); p.queue_free()
@@ -1903,7 +1907,10 @@ func _vue(n: String) -> void:
 				else: await _vue_casino(z)
 				print("CAPTURE t ", Time.get_ticks_msec(), " ", int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576), " Mo, textures ", int(Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576)); await att(0.5); RenderingServer.render_loop_enabled = true; for i in 4: await RenderingServer.frame_post_draw; pass
 				get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dos, z]); print("CAPTURE ", z, " dessins ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)); RenderingServer.render_loop_enabled = false
-		"createur", "createur2": Reglages.v.moi = "Male_Adult_10|#12.1.3.4.7.6" if n == "createur" else "Female_Adult_04|#8.11.0.6.4.4"; jv.ouvrir("miroir"); await att(0.4); if n == "createur2": (jv.menu.racine.get_child(0) as Createur)._vers = 1.0; await att(1.2)
+		"createur", "createur2", "createur3":
+			Reglages.v.moi = "Male_Adult_10|#12.1.3.4.7.6" if n == "createur" else "Female_Adult_04|#8.11.0.6.4.4"; jv.ouvrir("miroir"); await att(0.4); (jv.menu.racine.get_child(0) as Createur).neuf = true; (jv.menu.racine.get_child(0) as Createur)._page();
+			if n == "createur3": var c3 := jv.menu.racine.get_child(0) as Createur; c3.a = "Meshy_Male_Malik|#0.0.0.0.5.5~bombc.0.0~jeanb.0.0~hautes.0.0~casquette.1.0~-~0"; c3._habiller(); c3._page()
+			if n == "createur2": (jv.menu.racine.get_child(0) as Createur)._vers = 1.0; await att(1.2)
 		"allures":
 			jv.poser(jv.place_de("bijouterie")[0] + Vector3(0, 0, 3), jv.place_de("bijouterie")[1]); await att(0.5); var B := Basis(Vector3.UP, jv.j.lacet); var k := 0
 			for c in ["Male_Adult_18|#1.6.2.0.9.8", "Male_Adult_13|#4.1.7.1.5.5", "Female_Adult_13|#10.14.3.8.5.5", "Female_Adult_04|#4.1.5.1.3.4", "Female_Adult_05|#8.9.1.11.5.2", "Business_Male_03|#3.3.6.0.8.10", "Female_Adult_08|#7.2.4.5.5.7"]: var q := Perso.new(c.get_slice("|", 0)); q.equiper(null); jv.add_child(q); Tenues.teindre(q, c.get_slice("|", 0), c.get_slice("|", 1)); q.position = jv.j.position + B * Vector3((k - 3) * 0.85, 0, 3.6); q.rotation.y = jv.j.lacet + PI; q.jouer("idle_neutral_01"); k += 1
