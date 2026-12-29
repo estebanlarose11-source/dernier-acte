@@ -6,6 +6,11 @@ const LOIN := 140.0
 static var _res := {}
 static var _n: Array = []
 static func la() -> bool: return ClassDB.class_exists("EffekseerEmitter3D")
+const TOUS := ["bouche", "choc", "confettis", "explosion", "feu", "frotte", "fumee", "geyser", "impact_mur", "impact_tole", "nitro"]
+## charger tous les effets d'avance, un par image : sinon le premier tir fait un à-coup (sur un disque dur surtout)
+static func preparer(t: SceneTree) -> void:
+	if not la(): return
+	for k in TOUS: await t.process_frame; _effet(k)
 static func _effet(k: String) -> Resource:
 	if not _res.has(k): _res[k] = load("res://assets/effets/%s.efkefc" % k)
 	return _res[k]

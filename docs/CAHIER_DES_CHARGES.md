@@ -152,4 +152,4 @@ Messages coupés à l'envoi : fin de « Braquages », branche « Business, Auto 
 - (Fait, 28 décembre) **Rubis** : nouvelles artistes et deux salons de danse privée, ajoutés par le propriétaire avec ChatGPT.
 - (Fait, 29 décembre) **Personnages principaux créés avec Meshy** : Pixel, Fennec, Falco, Vasseur, Keller, Mme Sorel, Sacha, Le Borgne, Lina, Tarek, Nadia, Mme Irène, Sandro, Sélim, Rosa, la capitaine Morel.
 - (Fait, 29 décembre) **Physique Jolt** : corps qui tombent vraiment, mobilier de rue qui vole, pare-chocs.
-- (En cours) **Effekseer** : fabriqué pour Windows et Linux depuis ses sources ; effets à poser.
+- (Fait, 29 décembre) **Effekseer** : explosions, étincelles, impacts, fumée, feu, nitro, geyser, confettis ; chargés dès le lancement.

@@ -46,3 +46,9 @@ Montres : les horlogers et la bijouterie. Celles que tu achètes s'exposent chez
 Golf de Montrevel : joue le jour, vole le clubhouse la nuit ; les clés des voitures du parking sont à l'accueil.
 Hélicoptère : à l'aéroport, au golf et sur le toit de l'hôpital. À plusieurs, pose-toi dans la cour de la prison pendant la promenade : ton ami monte.
 J : tes poches      B : la roue d'actions (molette : changer de page)      N (maintenu) : parler au micro à tes amis
+
+NOUVEAU DANS LA VERSION 25
+Vraies explosions, étincelles, fumée et feu. Les corps tombent pour de vrai, poubelles et bancs volent quand on les percute.
+Personnages principaux refaits. Clubs, commissariat, hôpital, caserne, usine, bureaux, prison et logements bien plus détaillés.
+On voit les pièces derrière les vitres des immeubles. Mustang, Tesla, 205 et 206 refaites. Les portes s'ouvrent.
+Tous les joueurs doivent avoir cette version pour jouer ensemble.

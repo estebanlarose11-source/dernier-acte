@@ -11,7 +11,7 @@ var l2 := Label.new()
 var l3 := Label.new()
 var occupe := false
 func _ready() -> void:
-	Reseau.main = self
+	Reseau.main = self; Effets.preparer(get_tree())
 	var A := Array(OS.get_cmdline_user_args()); var arg := func(k: String) -> bool: return A.any(func(a): return a.begins_with(k))
 	if arg.call("--regard="): add_child(load("res://outils/regard.gd").new()); return
 	if "--progression" in OS.get_cmdline_user_args(): add_child(load("res://outils/essai_progression.gd").new()); return
