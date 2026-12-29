@@ -1,8 +1,8 @@
 class_name Hud extends Control
 ## Affichage pendant la partie. Tout est dessiné ici, sauf le plan et les menus.
-const IVOIRE := Color("eee6d4")
-const OR := Color("d9a653")
-const ROUGE := Color("e0533c")
+const IVOIRE := Color("f3f4f6")
+const OR := Color("f2b13c")
+const ROUGE := Color("ef4136")
 const NUIT := Color(0.025, 0.035, 0.07, 0.78)
 const JG := [["conf", "Confiance"], ["peur", "Peur"], ["press", "Pression"], ["moral", "Moral"]]
 const ACT := ["", "I", "II", "III", "IV", "V"]
@@ -30,7 +30,7 @@ var affiche := true
 
 static func polices() -> void:
 	if T1: return
-	T1 = load("res://assets/polices/bodoni-moda-latin-500-normal.woff2"); T2 = load("res://assets/polices/barlow-semi-condensed-latin-600-normal.woff2"); T3 = load("res://assets/polices/barlow-semi-condensed-latin-500-normal.woff2"); T4 = load("res://assets/polices/bodoni-moda-latin-500-italic.woff2")
+	T1 = load("res://assets/polices/sofia-sans-extra-condensed-latin-800-normal.woff2"); T2 = load("res://assets/polices/sofia-sans-semi-condensed-latin-700-normal.woff2"); T3 = load("res://assets/polices/sofia-sans-semi-condensed-latin-500-normal.woff2"); T4 = load("res://assets/polices/sofia-sans-semi-condensed-latin-500-italic.woff2")
 func _ready() -> void: polices(); set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE
 func brancher(b: Braquage) -> void: s = b; S = b.S; dit = {}; infos.clear(); b.evt.connect(_evt)
 static var voile: Texture2D

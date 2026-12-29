@@ -53,6 +53,39 @@ var _choc := 0.0
 var _ou := 0
 var _sens := 1.0
 signal pied(court: bool)
+signal bruit(n: String)
+# ───── le geste en cours (gestes.gd) : il n'empêche pas de marcher, sauf ceux qui demandent de rester sur place
+var fg := {}                    # {k, t, w, d, ce, but, quand, apres}
+var zoom := 0.0                 # ce que le geste ajoute à l'ouverture de l'image (Conso l'applique)
+var _bt := -1.0
+## faire un geste : ce = l'objet pris ou donné, but = où est la chose (monde), apres = à faire au moment où la main y est (quand, en secondes)
+func fait(k: String, ce := "", but = null, apres := Callable(), quand := 0.0) -> void:
+	_finir_geste(); fg = {"k": k, "t": 0.0, "w": 0.0, "d": Gestes.duree(k), "ce": ce, "but": but, "apres": apres, "quand": quand, "tenu": 0.0}; _bt = -1.0
+## garder un geste tant que la touche est tenue : à rappeler à chaque image
+func tient(k: String, ce := "") -> void:
+	if fg.is_empty() or fg.k != k: fait(k, ce); fg.d = 1e9
+	fg.tenu = 0.12
+## la caméra revient d'ailleurs (une conversation) sans saut
+var _de := Transform3D.IDENTITY
+var _ret := 0.0
+func revenir(k: Transform3D, _f := 72.0) -> void: _de = cam.global_transform; _ret = 0.45
+func occupe() -> bool: return not fg.is_empty() and (fg.apres as Callable).is_valid()
+func _finir_geste() -> void:
+	if fg.is_empty(): return
+	var f: Callable = fg.apres; fg = {}; if f.is_valid(): f.call()
+func _gestes(dt: float) -> void:
+	if fg.is_empty(): return
+	fg.t += dt; if terre > 0 or an != "" and not an.begins_with("assis"): fg = {}; return
+	if fg.d > 1e8:
+		fg.tenu -= dt; fg.w = move_toward(fg.w, 1.0 if fg.tenu > 0 else 0.0, dt * 5.0)
+		if fg.w <= 0.0 and fg.tenu <= 0: fg = {}; return
+	else: fg.w = Gestes.poids(fg.k, fg.t, fg.d)
+	if (fg.apres as Callable).is_valid() and fg.t >= fg.quand: var f: Callable = fg.apres; fg.apres = Callable(); f.call()
+	if not fg.is_empty() and fg.t >= fg.d: fg = {}
+func _bruits(k: String, t: float) -> void:
+	var q: Dictionary = Gestes.G[k]; var u := fmod(t, q.d); if u < _bt: _bt = -1.0
+	for z in q.get("sons", []): if z[0] > _bt and z[0] <= u: bruit.emit(z[1])
+	_bt = u
 func boxer(m: int, g := 0) -> void: garde = 2.6; geste = g; _coup = Coups.G[g][0]; _main = m
 func encaisse(ou: int, sens: float, x: float) -> void: _choc = x; _ou = ou; _sens = sens; garde = maxf(garde, 2.0)
 ## un pas vif de côté ou en arrière
@@ -91,19 +124,27 @@ func bouger(dt: float) -> void:
 	elif mv > 0.35: cap = lerp_angle(cap, atan2(velocity.x, velocity.z), 1 - exp(-dt * 12))
 var libre := false
 func image(dt: float) -> void:
-	geste_t = geste_t + dt if an in Perso.GESTES else 0.0
+	geste_t = geste_t + dt if an in Perso.GESTES else 0.0; _gestes(dt); var gk: String = an if Gestes.G.has(an) else (fg.k if fg else ""); var gt: float = geste_t if gk == an else fg.get("t", 0.0); var gw: float = 0.0 if gk == "" else (Gestes.poids(gk, fmod(gt, Gestes.duree(gk)), Gestes.duree(gk)) if gk == an else float(fg.w)); if gk: _bruits(gk, gt)
 	var a := "lie" if terre > 0 else (an if an else ("crouch" if bas and mv < 0.2 else "idle"))
 	_choc = maxf(0, _choc - dt * 3.4); secoue = maxf(0, secoue - dt * 14.0); elan = maxf(0, elan - dt); pare_t = pare_t + dt if pare else 0.0
 	garde = maxf(0.2 if pare else 0.0, garde - dt); _coup = maxf(0, _coup - dt); var boxe := garde > 0 and terre <= 0 and an == "" and arme == ""; if boxe: a = "boxe"
 	if corps:
-		corps.visible = tiers or boxe or an in ["traction", "pompes"] or an in Perso.GESTES; if corps.visible and not tiers or _tete: _tete = corps.visible and not tiers; corps.sq.set_bone_pose_scale(corps.os.Head, Vector3.ONE * (0.01 if _tete else 1.0))
+		corps.visible = tiers or boxe or an in ["traction", "pompes"] or an in Perso.GESTES or gk != ""; if corps.visible and not tiers or _tete: _tete = corps.visible and not tiers; corps.sq.set_bone_pose_scale(corps.os.Head, Vector3.ONE * (0.01 if _tete else 1.0))
 		if arme: corps.armer(decor, arme)
 		if joue and arme and terre <= 0 and an == "" and not (bas and mv < 0.2): a = "aim"
 		var av := Vector3.ZERO if tiers else avant() * -0.10   # par les yeux : le corps un peu en arrière, sans tête, on voit ses poings
-		if corps.visible: corps.vivre({"x": position.x + av.x, "y": y + hausse + (0.0 if tiers else 0.02), "z": position.z + av.z, "yaw": cap, "an": "" if a == "tapis" else a, "mv": 3.4 if an == "tapis" else mv, "lev": lev, "geste_t": geste_t, "arme": arme, "pit": pitch, "coup": 1.0 - _coup / Coups.G[geste][0] if _coup > 0 else 0.0, "geste": geste, "main": _main, "pare": 1.0 if pare else 0.0, "choc": _choc, "ou": _ou, "sens": _sens, "sonne": 0.0}, dt, false)
+		if corps.visible: corps.vivre({"x": position.x + av.x, "y": y + hausse + (0.0 if tiers else 0.02), "z": position.z + av.z, "yaw": cap, "an": "" if a == "tapis" else a, "mv": 3.4 if an == "tapis" else mv, "lev": lev, "geste_t": geste_t, "arme": arme, "pit": pitch, "coup": 1.0 - _coup / Coups.G[geste][0] if _coup > 0 else 0.0, "geste": geste, "main": _main, "pare": 1.0 if pare else 0.0, "choc": _choc, "ou": _ou, "sens": _sens, "sonne": 0.0, "fait": {} if gk == an or fg.is_empty() else {"k": fg.k, "t": fg.t, "w": fg.w, "ce": fg.ce, "but": corps.to_local(fg.but) if fg.but != null else null}, "yeux": not tiers}, dt, false)
 	haut += ((0.4 if terre > 0 else (oeil if oeil > 0 else (1.15 if bas else 1.62))) - haut) * minf(1, dt * 9); var o := position + Vector3(0, haut, 0); var b := Basis(Vector3.UP, lacet + PI) * Basis(Vector3.RIGHT, pitch) * Basis.from_euler(Vector3(_choc * (0.05 if _ou == 0 else -0.05), _choc * _sens * 0.03, _choc * _sens * 0.045))
+	zoom = 0.0; var orb := 0.0; var re := recul; var cot := 0.42
+	if gk:   # la caméra accompagne le geste : par les yeux elle est la tête, de dos elle vient le regarder faire
+		var G: Array = Gestes.camera(gk, fmod(gt, Gestes.duree(gk)))
+		if tiers: var kk := gw * (1.0 if G[5] > 0 else 0.35); orb = float(G[5]) * gw; re = lerpf(recul, 1.75, kk); cot = lerpf(0.42, 0.0, kk); zoom = -20.0 * kk; o.y -= 0.34 * kk; b = Basis(Vector3.UP, lacet + PI + orb) * Basis(Vector3.RIGHT, lerpf(pitch, -0.10, gw * (1.0 if G[5] > 0 else 0.0)))
+		else:
+			var ps: float = pitch + G[1] if Gestes.G[gk].get("souple", false) else lerpf(pitch, G[1] + pitch * 0.25, gw); if Gestes.G[gk].get("souple", false): ps = lerpf(pitch, ps, gw)
+			b = Basis(Vector3.UP, lacet + PI + G[2] * gw) * Basis(Vector3.RIGHT, clampf(ps, -1.35, 1.15)) * Basis(Vector3.BACK, G[3] * gw); o += Basis(Vector3.UP, lacet) * (G[0] as Vector3) * gw; zoom = G[4] * gw
 	if tiers:
-		var e := o + b * Vector3(0.42, 0.18, 0); var z := e + b * Vector3(0, 0.05, recul); var q := PhysicsRayQueryParameters3D.create(o, z, 17); var m := get_world_3d().direct_space_state.intersect_ray(q) if is_inside_tree() else {}; o = z if m.is_empty() else o.lerp(m.position, 0.9)
+		var e := o + b * Vector3(cot, 0.18, 0); var z := e + b * Vector3(0, 0.05, re); var q := PhysicsRayQueryParameters3D.create(o, z, 17); var m := get_world_3d().direct_space_state.intersect_ray(q) if is_inside_tree() else {}; o = z if m.is_empty() else o.lerp(m.position, 0.9)
 		if sol.is_valid(): o.y = maxf(o.y, sol.call(o.x, y, o.z) + 0.25)
 	if o.y > toit - 0.24: o.y = toit - 0.24
 	cam.global_transform = Transform3D(b * Basis(Vector3.BACK, roulis) if roulis else b, o)
+	if _ret > 0.0: _ret -= dt; cam.global_transform = _de.interpolate_with(cam.global_transform, smoothstep(0.0, 1.0, 1.0 - maxf(0, _ret) / 0.45))

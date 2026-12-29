@@ -9,6 +9,7 @@ R={'f1':({0:.6,3:.4},1.08,0),'f2':({1:.7,2:.3},1.04,0),'f3':({4:.5,3:.5},1.02,0)
  'croupier':({5:.8,7:.2},.98,0),'vigile':({9:.7,6:.3},.96,0),'Doc':({6:.5,5:.5},.95,0),'Apolline':({0:.8,4:.2},1.04,0),'Hugo':({5:.6,8:.4},1.06,0),'horloger':({5:.6,6:.4},.94,0),'armurier':({6:.6,9:.4},.94,0),'Inès':({3:.5,0:.5},1.06,0),'Docteur Amrani':({5:.4,9:.6},.98,0),
  'Chef':({9:.4,7:.6},1.0,0),'Costa':({8:.6,6:.4},.95,0),'Nadia':({4:.6,3:.4},1.02,0),
  'Antenne':({0:.5,3:.5},1.12,.25),'Central':({7:.6,9:.4},1.14,.95),
+ 'Sandro':({9:.6,5:.4},.98,0),'Madame Irène':({2:.7,4:.3},.92,0),
  'Falco':({9:.6,8:.4},.98,0),'Pixel_la':({3:.8,0:.2},1.06,0),'Lina_tel':({3:.7,1:.3},1.08,.6),'Une voix':({9:.6,8:.4},.92,1),'Toi':({8:.6,5:.4},.98,0),'Toi_f':({2:.6,4:.4},.98,0)}
 GENS={'sacha':'Sacha','vasseur':'Vasseur','sorel':'Madame Sorel','keller':'Keller','borgne':'Le Borgne','fennec':'Fennec','lina':'Lina','tarek':'Tarek'}
 # fichier -> voix par défaut, puis exceptions (début de phrase -> voix) ; [] : personne ne la dit
@@ -22,7 +23,7 @@ FIC={'arene':(['vigile'],{'Finis':['h3','h1'],'Debout':['h3','f1'],'J’ai misé
  'nuit':(['vigile'],{'Tiens. Et':['f3','h1'],'Assieds':['h4','f3'],'T’as rien':['f1','h1']}),
  'pages_armes':(['armurier'],{}),'pages_casino':(['Le barman'],{'Bonsoir. On':['croupier'],'Videz':[]}),'pages_fosse':(['h4'],{'Voilà':['Doc'],'Je recouds':['Doc'],'Pas main':['Doc'],'Rien sans':['Doc']}),
  'pages_golf':(['Apolline'],{'Le directeur':['Le barman'],'Les membres':['Le barman'],'La nuit':['Le barman'],'Il joue':['Le barman'],'Qu’est':['Le barman'],'À votre':['Le barman'],'Un bon':['Hugo'],'Excellent':['Hugo'],'Six su':['Apolline'],'Le voit':['Apolline']}),
- 'pages_montres':(['horloger'],{'Personne':[]}),'pages_nuits':(['f1','f2','f3','h1'],{'Bonsoir, pat':['Nadia'],'Moi je':['h3'],'Alors, on':T}),
+ 'pages_montres':(['horloger'],{'Personne':[]}),'pages_nuits':(['f1','f2','f3','h1'],{'Moi je':['h3'],'Alors, on':T}),
  'pages_secours':(['agente'],{'Voilà. Et':['La pharmacienne'],'Il faut rég':['Inès'],'Tenez':['La pharmacienne'],'Non, il':['La pharmacienne'],'Assey':['Inès'],'Vous avez l':['Inès'],'C’est rec':['Docteur Amrani'],'Voyez':['Docteur Amrani'],'Une balle':['Docteur Amrani'],'Encore vous':['Docteur Amrani'],'On manque':['Chef'],'Tout est calme':['Chef'],'Quel dos':['Costa'],'Reviens':['Costa'],'De l’arg':['Costa'],'Ferme la':['Costa']}),
  'secours':(['h2'],{'Hé !':['agent'],'Vous n’avez':['Inès']}),
  'sorties':(['h2'],{'Une belle':['Malik'],'Prenez':['f1','h1'],'Demain, ch':['h3'],'J’ai mal':['h4'],'Banc et':['h3'],'Reviens dem':['Malik'],'Pas avec':['Basile'],'Il y a quel':['vigile'],'Arrêtez !':['vigile'],'Toi ? Deh':['h2','f2'],'Au vol':T}),
@@ -51,6 +52,8 @@ def paroles():
     for x in ('Bien. Tant que la paie tombe le matin.','Ça va. On fait aller.','Franchement ? J’ai connu mieux.','Ne me demande pas ça.'): assert x in t; a(x,T)
     t=lire('pages_nuits')
     for x in ('Je ne partirais pour rien au monde.','Ça va bien. Les clients sont corrects, la maison aussi.','On fait aller. Tu pourrais passer plus souvent.','On m’a proposé une place ailleurs. J’y réfléchis.','C’est ma dernière semaine, je crois.'): assert x in t; a(x,F+['f3','h1'])
+    t=lire('nuits'); t=t[t.index('const DIT'):t.index('const AM ')]   # les gérants
+    for w,u in re.findall(r'"(Sandro|Madame Irène)": \{(.*?)\]\}',t,re.S): [a(x,[w]) for x in re.findall(r'"([^"]{12,})"',u)]
     t=lire('trottoir')
     for m,x in re.findall(r'"((?:Business_)?(?:Female|Male)[^"]*)", \[\d+, \d+\], [-\d.]+, "« ([^"]+) »"',t): a(x,['f3' if 'Female' in m else 'h1'])
     for x in re.findall(r'« ([^"«»%]+) »',t):

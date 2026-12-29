@@ -44,14 +44,16 @@ func _casino_jeu() -> void: pc.jeu()
 func _ready() -> void: Hud.polices(); add_child(racine); racine.mouse_filter = Control.MOUSE_FILTER_IGNORE; racine.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); racine.theme = th; Menus.styles(th)
 func fermer() -> void:
 	if id and _dite: jv.sons.voix.stop()
-	id = ""; mot = ""; _mob = "-"; fermable = true; _qui = ""; _dite = ""; _vider()
+	id = ""; mot = ""; _mob = "-"; fermable = true; _qui = ""; _dite = ""; _vider(); if causerie: causerie.finir()
 func _vider() -> void:
 	_touches = []
 	for c in racine.get_children(): racine.remove_child(c); c.queue_free()
 func ouvrir(k: String, a = null) -> void:
 	if k != id: mot = ""; _sur = ""; _qui = ""
-	id = k; arg = a; fermable = not k in ["arrete", "caid"]; _vider(); call("_" + k)
-func refaire() -> void: if id: ouvrir(id, arg)
+	neuve = not _refait; id = k; arg = a; fermable = not k in ["arrete", "caid"]; _vider(); call("_" + k); if causerie and _touches.is_empty() and not _refait: causerie.finir()
+var _refait := false
+func refaire() -> void:
+	if id: _refait = true; ouvrir(id, arg); _refait = false
 
 # ───── pièces
 func _txt(p: Node, t: String, z := 23, f: Font = null, c := Hud.IVOIRE, w := 0.0) -> Label:
@@ -78,18 +80,13 @@ func _page(titre: String, sous := "", pied := []) -> VBoxContainer:
 	return v
 ## quelqu'un en face : son nom, ce qu'il dit, et tes réponses, numérotées. L = [[réponse, détail, geste, possible, danger], …]
 var _touches: Array = []
+var infos := []                # [[nom, valeur, alerte], …] : montrés dans un coin pendant qu'on parle
+var neuve := true              # la page vient d'être ouverte (faux quand elle est refaite)
+var causerie: Causerie
 func _face(qui: String, sous: String, dit: String, L: Array, barre := -1.0, c := Hud.OR) -> void:
-	_qui = qui
-	var p := PanelContainer.new(); var s := Menus.carte(Menus.NOIR, Color(1, 1, 1, 0.09), 34, 26); s.border_width_top = 3; s.border_color = c; s.border_width_left = 0; s.border_width_right = 0; s.border_width_bottom = 0; s.shadow_color = Color(0, 0, 0, 0.5); s.shadow_size = 26; p.add_theme_stylebox_override("panel", s); racine.add_child(p); p.anchor_left = 0.5; p.anchor_right = 0.5; p.anchor_top = 1; p.anchor_bottom = 1; p.offset_left = -560; p.offset_right = 560; p.offset_bottom = -48; p.offset_top = -48; p.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 10); p.add_child(v); var h := _ligne(v); _txt(h, qui, 40, Hud.T1, c); var ss := _etire(_txt(h, sous, 20, null, Color(Hud.IVOIRE, 0.7))); ss.size_flags_vertical = Control.SIZE_SHRINK_CENTER; _txt(h, Campagne.gros(Campagne.C.argent if not jv.detenu else jv.detenu.T.P.argent), 30, Hud.T1, Hud.OR)
-	if barre >= 0: _jauge(v, barre, c)
-	_txt(v, mot if mot else dit, 29, Hud.T4, Hud.IVOIRE, 1050); var g := GridContainer.new(); g.columns = 2 if L.size() > 3 or L.size() == 2 else maxi(1, L.size()); g.add_theme_constant_override("h_separation", 12); g.add_theme_constant_override("v_separation", 10); v.add_child(g); var n := 0
-	for q in L:
-		n += 1; var b := Button.new(); b.disabled = not (q[3] if q.size() > 3 else true); b.custom_minimum_size = Vector2((1060 - 12 * (g.columns - 1)) / g.columns, 74); g.add_child(b); if q.size() > 4 and q[4]: b.add_theme_stylebox_override("normal", Menus.carte(Color(0.42, 0.10, 0.09, 0.72), Color(0.85, 0.28, 0.22, 0.6)))
-		var l := HBoxContainer.new(); l.add_theme_constant_override("separation", 16); l.mouse_filter = Control.MOUSE_FILTER_IGNORE; b.add_child(l); l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); l.offset_left = 16; l.modulate.a = 0.4 if b.disabled else 1.0
-		var k := _txt(l, str(n), 23, Hud.T2, Color("10131f")); k.add_theme_stylebox_override("normal", Mobile.st(Hud.IVOIRE, 2, 11, 2)); k.size_flags_vertical = Control.SIZE_SHRINK_CENTER; var t := VBoxContainer.new(); t.add_theme_constant_override("separation", -3); t.alignment = BoxContainer.ALIGNMENT_CENTER; l.add_child(t); _txt(t, q[0], 25, Hud.T2); if q[1]: _txt(t, q[1], 19, null, Color(Hud.IVOIRE, 0.7))
-		b.pressed.connect(func(): jv.sons.jouer("clic"); q[2].call()); _touches.append(b)
-	if fermable: _txt(v, ("1 à %d : répondre     Échap : s’en aller" % n) if n > 1 else "1 : répondre     Échap : s’en aller", 18, null, Color(Hud.IVOIRE, 0.5))
+	_qui = qui; var x := mot if mot else dit; if causerie == null: causerie = Causerie.new(jv); add_child(causerie)
+	var n := not causerie.active(); if "«" in dit and n: causerie.commencer()
+	_touches = causerie.montrer(self, qui, sous, x, L, barre, c, neuve and n or neuve and not causerie.active()); infos = []
 func _input(e: InputEvent) -> void:
 	if not (e is InputEventKey and e.pressed and not e.echo): return
 	var n: int = e.physical_keycode - KEY_1 if e.physical_keycode < KEY_KP_1 else e.physical_keycode - KEY_KP_1

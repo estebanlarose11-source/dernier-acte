@@ -3,10 +3,10 @@ class_name Conso extends Node
 ## Les effets sont gardés d'un lieu à l'autre (statiques) : ce qu'on prend en ville agit encore pendant le braquage.
 const P := {   # nom, geste, durée du geste, santé perdue, durée de l'effet (s), charge sur le corps, effet dit simplement
 	"herbe": ["Fumer un joint", "fume", 6.0, 5.0, 170.0, 0.6, "Concentré : tu vises bien mieux, les petits jeux ralentissent. Tu cours un peu moins vite."],
-	"cocaine": ["Une trace", "sniffe", 2.6, 14.0, 80.0, 1.3, "Tu cours plus vite, plus longtemps, tu frappes et tu agis plus vite. Après, tu redescends."],
-	"ecstasy": ["Avaler un cachet", "avale", 1.6, 10.0, 130.0, 1.1, "Tout devient rosé. Les coups font moins mal et les gens t’aiment bien."],
-	"tabac": ["Fumer une cigarette", "fume", 4.5, 2.0, 60.0, 0.1, "Un peu plus calme : tu vises un peu mieux."],
-	"alcool": ["Boire", "boit", 2.6, 2.0, 0.0, 0.35, "Tes coups font plus mal, mais tu marches moins droit."]}
+	"cocaine": ["Une trace", "sniffe", 3.6, 14.0, 80.0, 1.3, "Tu cours plus vite, plus longtemps, tu frappes et tu agis plus vite. Après, tu redescends."],
+	"ecstasy": ["Avaler un cachet", "avale", 2.3, 10.0, 130.0, 1.1, "Tout devient rosé. Les coups font moins mal et les gens t’aiment bien."],
+	"tabac": ["Fumer une cigarette", "fume", 6.0, 2.0, 60.0, 0.1, "Un peu plus calme : tu vises un peu mieux."],
+	"alcool": ["Boire", "boit", 3.4, 2.0, 0.0, 0.35, "Tes coups font plus mal, mais tu marches moins droit."]}
 const OBJETS := {"cartouche": "tabac", "cartouche_b": "tabac", "cigares": "tabac", "bouteille": "alcool", "champagne": "alcool", "whisky": "alcool", "grand_cru": "alcool", "medicament": "soin"}
 const DESCENTE := 45.0         # après la cocaïne
 const MALAISE := 3.0           # au-delà de cette charge
@@ -50,8 +50,8 @@ func prendre(q: Array) -> bool:
 	var D: Dictionary = q[4]; var pur := 0.5
 	if q[1] in Empire.DROGUES: pur = D[q[0]].pur; Empire.retirer(D, q[0], 1.0)
 	else: D[q[0]] = int(D[q[0]]) - 1; if D[q[0]] <= 0: D.erase(q[0])
-	if q[1] == "soin": jv.V.sante = minf(100.0, jv.V.sante + 30.0); jv.sons.jouer("zip"); jv.dire("Un médicament : + 30 santé", "or"); jv.garder(); return true
-	jv.armes.ranger(); jv.j.an = P[q[1]][1]; en = {"k": q[1], "t": 0.0, "d": P[q[1]][2], "pur": pur, "n": q[0]}; jv.sons.jouer({"boit": "verre", "sniffe": "sac"}.get(jv.j.an, "zip"), null, -10); return true
+	if q[1] == "soin": jv.V.sante = minf(100.0, jv.V.sante + 30.0); jv.armes.ranger(); jv.j.fait("bande"); jv.dire("Un médicament : + 30 santé", "or"); jv.garder(); return true
+	jv.armes.ranger(); jv.j.an = P[q[1]][1]; en = {"k": q[1], "t": 0.0, "d": P[q[1]][2], "pur": pur, "n": q[0]}; return true
 ## ce qui est posé sur la table, à prendre d'un geste (plateau.gd)
 func sur_table(L: Array) -> void:
 	if jv.piece == null or jv.detenu or not libre(): return
@@ -60,7 +60,7 @@ func sur_table(L: Array) -> void:
 		var d: Vector3 = n.global_position - jv.j.position; var e := Vector2(d.x, d.z).length(); if e < 1.45 and absf(d.y - 0.6) < 0.9: L.append(JeuVille._a("prise", Plateau.MOTS[n.k], e * 0.8, 0.2, servir.bind(n)))
 func servir(n: Plateau) -> void:
 	if not libre(): return
-	n.prendre(); jv.armes.ranger(); jv.j.an = P[n.k][1]; en = {"k": n.k, "t": 0.0, "d": P[n.k][2], "pur": 0.75, "n": n.k}; jv.sons.jouer({"sniffe": "sac"}.get(jv.j.an, "zip"), null, -10)
+	n.prendre(); jv.armes.ranger(); jv.j.an = P[n.k][1]; en = {"k": n.k, "t": 0.0, "d": P[n.k][2], "pur": 0.75, "n": n.k}
 ## au QG : l'effet tout de suite, sans la ville autour. Rend ce qu'il faut dire
 static func sur_place(k: String) -> String:
 	var X: Array = P[k]; var V := Empire.V(); V.sante = maxf(1.0, float(V.get("sante", 100.0)) - X[3]); charge += X[5] * 1.2; E[k] = minf(X[4] * 1.6, E.get(k, 0.0) + X[4] * 1.1); if k == "cocaine": E.erase("descente")
@@ -76,13 +76,13 @@ func _effet() -> void:
 	jv.garder()
 func pas(dt: float) -> void:
 	temps(dt); var j: Pieton = jv.j; j.stim = vitesse(); j.air = souffle(); filtre.montrer(dt)
-	var f: float = Reglages.v.fov - 6.0 + 9.0 * filtre.v.vif; if absf(j.cam.fov - f) > 0.05: j.cam.fov = lerpf(j.cam.fov, f, 1 - exp(-dt * 3))
+	var f: float = Reglages.v.fov - 6.0 + 9.0 * filtre.v.vif + j.zoom; if absf(j.cam.fov - f) > 0.05: j.cam.fov = lerpf(j.cam.fov, f, 1 - exp(-dt * (9 if j.zoom != 0.0 else 3)))
 	if en.is_empty(): return
 	if j.terre > 0 or jv.auto or j.an != P[en.k][1]:
 		if j.an == P[en.k][1]: j.an = ""
 		en = {}; return
 	en.t += dt; _bouffee -= dt
-	if j.an == "fume" and _bouffee <= 0 and fmod(en.t, Perso.BOUFFEE) > Perso.BOUFFEE * 0.62: _bouffee = 0.09; fumer(j.position + Vector3(0, 1.58, 0) + Vector3(sin(j.cap), 0, cos(j.cap)) * 0.17, Vector3(sin(j.cap), 0, cos(j.cap)))
+	if j.an == "fume" and _bouffee <= 0 and Gestes.souffle("fume", en.t): _bouffee = 0.07; fumer(j.position + Vector3(0, 1.58, 0) + Vector3(sin(j.cap), 0, cos(j.cap)) * 0.17, Vector3(sin(j.cap), 0, cos(j.cap)))
 	if en.t >= en.d: j.an = ""; _effet(); en = {}
 func fumer(p: Vector3, d: Vector3) -> void: jv.armes.fumee.add(p, d * 0.45 + Vector3(randf_range(-0.08, 0.08), 0.22, randf_range(-0.08, 0.08)), 1.7, 0.05, Color(0.86, 0.87, 0.88, 0.30), -0.10, 0.42)
 

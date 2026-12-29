@@ -24,6 +24,8 @@ static func phrase(t: String) -> String: return (t.get_slice("«", 1).get_slice(
 static func voix(x: String, qui := "", femme = null, graine := 0) -> String:
 	var L: Array = liste().get(x, []); if L.is_empty(): return ""
 	for v in L: if v == qui: return v
+	var anon := func(v): return v.length() == 2 and v[1].is_valid_int()
+	if qui != "" and L.any(anon): L = L.filter(anon)
 	var B := L.filter(func(v): return femme == null or not (v.length() == 2 and v[1].is_valid_int()) or v[0] == ("f" if femme else "h"))
 	return "" if B.is_empty() else B[absi(graine) % B.size()]
 ## elle ou lui, d'après le prénom ; null si on ne sait pas

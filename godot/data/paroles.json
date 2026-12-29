@@ -640,9 +640,6 @@
 "Excellent choix. Je vous la mets dans son écrin.": [
 "horloger"
 ],
-"Bonsoir, patron. Voilà où on en est.": [
-"Nadia"
-],
 "Merci, patron. Ça compte.": [
 "f1",
 "f2",
@@ -1132,6 +1129,108 @@
 "f2",
 "f3",
 "h1"
+],
+"Ah, patron ! Belle nuit, hier. La salle était pleine à craquer.": [
+"Sandro"
+],
+"Patron ! Ça tourne tout seul, en ce moment. Je touche du bois.": [
+"Sandro"
+],
+"Salut, patron. Rien de cassé, la maison tourne.": [
+"Sandro"
+],
+"Ah, te voilà. Tu veux boire quelque chose, ou on parle boulot ?": [
+"Sandro"
+],
+"Patron, faut qu’on parle. La police tourne un peu trop autour d’ici.": [
+"Sandro"
+],
+"On est fermés, patron. Ils sont venus cette nuit, ils ont tout bouclé.": [
+"Sandro"
+],
+"J’ai une scène, des lumières, et personne dessus. Il nous faut du monde, patron.": [
+"Sandro"
+],
+"Le coffre déborde, patron. Vide-le avant que quelqu’un d’autre y pense.": [
+"Sandro"
+],
+"Ta part ? Dis-moi combien tu prends. Je m’arrange avec les autres.": [
+"Sandro"
+],
+"Trente. Ils vont t’adorer, patron.": [
+"Sandro"
+],
+"Quarante, c’est correct. Personne ne dira rien.": [
+"Sandro"
+],
+"Cinquante ? Bon… Mais ils vont râler, je te préviens.": [
+"Sandro"
+],
+"Tu veux voir qui ? Ils sont presque tous là, ce soir.": [
+"Sandro"
+],
+"On peut faire mieux, ici. Dis-moi par quoi on commence.": [
+"Sandro"
+],
+"Ça, c’est une bonne idée. Je m’en occupe.": [
+"Sandro"
+],
+"Avec quel argent, patron ?": [
+"Sandro"
+],
+"Et voilà. Compte, si tu veux. Moi, je t’ai jamais volé un billet.": [
+"Sandro"
+],
+"Bonsoir. Très belle nuit, hier. Nos clients sont repartis ravis.": [
+"Madame Irène"
+],
+"Vous voilà. Tout est complet ce soir, comme vous aimez.": [
+"Madame Irène"
+],
+"Bonsoir. Tout est calme à l’étage, et c’est très bien ainsi.": [
+"Madame Irène"
+],
+"Bonsoir. Installez-vous, je vous explique où nous en sommes.": [
+"Madame Irène"
+],
+"Il faut être prudents. Deux messieurs ont posé beaucoup de questions à la réception.": [
+"Madame Irène"
+],
+"L’étage est fermé. La police est passée. Il faudra patienter.": [
+"Madame Irène"
+],
+"De belles suites, et personne pour y recevoir. Il faut recruter.": [
+"Madame Irène"
+],
+"Le coffre est plein. Je dormirais mieux si vous le vidiez.": [
+"Madame Irène"
+],
+"Votre part. Quel pourcentage souhaitez-vous garder ?": [
+"Madame Irène"
+],
+"Trente. C’est généreux, ils s’en souviendront.": [
+"Madame Irène"
+],
+"Quarante, c’est un partage honnête.": [
+"Madame Irène"
+],
+"Cinquante. Attendez-vous à des visages fermés.": [
+"Madame Irène"
+],
+"Avec qui voulez-vous parler ?": [
+"Madame Irène"
+],
+"Quelques travaux ne feraient pas de mal. Par quoi commençons-nous ?": [
+"Madame Irène"
+],
+"Excellent choix. Je m’en charge.": [
+"Madame Irène"
+],
+"Il faudrait d’abord en avoir les moyens.": [
+"Madame Irène"
+],
+"Tout y est, au billet près.": [
+"Madame Irène"
 ],
 "Bonsoir toi. Tu cherches ton chemin, ou de la compagnie ?": [
 "f3"

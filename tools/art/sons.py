@@ -243,6 +243,21 @@ def _boite(bpm,mes,nom,ac,acide,dur):
     p.fini(nom,.72,1.4)
 def mus_club(): _boite(122,32,'club',[(45,57,60,64),(41,57,60,65),(48,55,60,64),(43,55,59,62)],False,False)
 def mus_techno(): _boite(138,32,'techno',[(43,55,58,62),(43,55,58,63),(41,53,56,60),(43,55,60,62)],True,True)
+@son
+def gestes():   # les petits bruits des mains et de la bouche (gestes.gd)
+    def air(d,b,mont,desc): t=T(d); return f_(nz(d),b,'band',2)*np.minimum(1,t/mont)*np.minimum(1,(d-t)/desc)
+    def nez(d,v=1.): t=T(d); s=f_(nz(d),[900,5200],'band')*.9+f_(nz(d),[2400,3400],'band')*1.3+f_(nz(d),[250,600],'band')*.7; e=np.minimum(1,t/.05)*np.minimum(1,(d-t)/.06)**1.5; return s*e*(1+.25*np.sin(TAU*31*t)*np.minimum(1,t/d))*(.6+.6*t/d)*v
+    ecrit('renifle',rev(mix(1.2,(0,nez(.62),1),(.82,nez(.24),.7)),PETIT,.12,1.3),.6); ecrit('renifle_court',mix(.6,(0,nez(.18),1),(.3,nez(.14),.6)),.45)
+    ecrit('inspire',air(.9,[700,3800],.35,.2),.28); ecrit('souffle',air(1.15,[350,2600],.08,.95),.4)
+    pi=f_(nz(.09),[2500,9000],'band')*ex(.09,.0005,.018); ecrit('briquet',mix(.8,(0,pi,1),(.012,f_(nz(.05),[3500,8000],'band')*ex(.05,.001,.02),.7),(.16,pi,.9),(.20,f_(nz(.55),[300,1800],'band')*ex(.55,.02,.22),.45)),.5)
+    def gorge(f): d=.2; t=T(d); return np.sin(TAU*np.cumsum(f*(1+.55*np.sin(PI*t/d)))/SR)*np.sin(PI*t/d)**2*.8+f_(nz(d),[300,1100],'band')*np.sin(PI*t/d)**3*.7
+    ecrit('avale',mix(.4,(0,f_(nz(.03),[900,3000],'band')*ex(.03,.001,.006),.4),(.04,gorge(170),1),(.17,ch(260,120,.08,.03)*ex(.08,.004,.02),.35)),.5)
+    L=[(rng.uniform(0,.16),f_(nz(.03),[1200+rng.uniform(0,2500),5200+rng.uniform(0,3000)],'band')*ex(.03,.0004,rng.uniform(.002,.007)),rng.uniform(.3,1)) for _ in range(26)]; M=[(.34+.27*k+rng.uniform(0,.07),f_(nz(.09),[350,1900],'band')*ex(.09,.02,.03),.55) for k in range(3)]; ecrit('croque',mix(1.25,*L,*M),.5)
+    ecrit('bouchon',mix(.5,(0,ch(900,1500,.03,.01)*ex(.03,.002,.01),1),(.0,f_(nz(.2),[1500,7000],'band')*ex(.2,.002,.05),.6),(.12,f_(nz(.3),[4000,11000],'band')*ex(.3,.03,.1),.25)),.45)
+    V=lambda f,k:sum(np.sin(TAU*f*m*T(.5))*np.exp(-T(.5)/(k/(1+i)))*a for i,(m,a) in enumerate([(1,1),(2.71,.6),(5.1,.35)])); ecrit('verre_pose',mix(.6,(0,V(2150,.09),1),(0,f_(nz(.03),900)*ex(.03,.001,.01),.9)),.45)
+    ecrit('cachets',mix(.6,*[(rng.uniform(0,.36),f_(nz(.02),[2600,7500],'band')*ex(.02,.0004,.003),rng.uniform(.4,1)) for _ in range(15)]),.4)
+    ecrit('crochet',mix(.3,*[(t0,f_(nz(.03),[2800,9000],'band')*ex(.03,.0003,k)+.4*np.sin(TAU*4300*T(.03))*ex(.03,.0003,.006),v) for t0,k,v in((0,.003,1),(.07,.002,.5),(.12,.004,.8))]),.42)
+    ecrit('fouille',mix(.8,*[(rng.uniform(0,.55),f_(nz(.12),[700+rng.uniform(0,900),4200+rng.uniform(0,2500)],'band')*np.sin(PI*T(.12)/.12)**2,rng.uniform(.3,1)) for _ in range(11)]),.38)
 if __name__=='__main__':
     k=sys.argv[1] if len(sys.argv)>1 else 'sons'; L=sys.argv[2:]
     if k=='sons': [f() for n,f in SONS.items() if not L or n in L]

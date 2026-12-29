@@ -14,6 +14,9 @@ R={'Commissaire Varga':({2:.75,4:.25},1.02,.5),'Pixel':({3:.8,0:.2},1.10,.3),'Ve
  'La gérante':({4:.6,0:.4},1.05,0),'La boulangère':({1:1},1.05,0),'La vendeuse':({3:1},1.12,0),'La pharmacienne':({0:.6,2:.4},1.08,0)}
 VAR={'civil':[({1:.5,0:.5},1.10),({4:1},1.05),({5:.6,8:.4},1.10),({3:1},1.12),({9:.5,5:.5},1.08)],'police':[({9:.6,7:.4},1.12),({8:.6,6:.4},1.12),({7:1},1.14),({4:.7,2:.3},1.10)]}   # les anonymes : une voix par phrase
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import paroles as PA; R.update(PA.R)   # les gens de la ville
+# ceux qui jouent vraiment leur texte (voix_jeu.py) : émotion de 0.3 (posé) à 0.9 (à vif)
+JOUES={'Sandro':.6,'Madame Irène':.5}
+ESSAI="Bon, écoute-moi bien, parce que je ne vais pas le répéter deux fois. On a du travail, la nuit est longue, et je compte sur toi. Alors, qu'est-ce que tu en dis ?"
 def melange(w,x):
     if w in VAR: q=VAR[w][int(hashlib.md5(x.encode()).hexdigest(),16)%len(VAR[w])]; return q[0],q[1],R[w][2]
     return R.get(w,R['Marteau'])
@@ -90,8 +93,16 @@ def lettres(x): return re.sub(r'\d+',lambda m:nb(int(m[0])),re.sub(r'(\d+) ?h\b'
 def juste(x,y): return max(difflib.SequenceMatcher(None,net(a),net(b),autojunk=False).ratio() for a,b in((x,y),(lettres(x),lettres(y))))
 def dit(x): return lettres(x.replace('’',"'").replace('…','...'))
 def prise(w,x,i):
+    if w in JOUES:
+        import voix_jeu as J
+        if w not in J._v:   # son timbre : le mélange inventé, lu une fois
+            m,v,_=melange(w,x); g=so.GenerationConfig(); g.sid=0; g.num_steps=28; g.speed=v; g.silence_scale=.3; g.extra={'lang':'fr'}; a=voix(m).generate(ESSAI,g); t=np.array(a.samples,np.float32); n=int(len(t)*J.SR/SR); J.timbre(w,np.interp(np.arange(n)*SR/J.SR,np.arange(len(t)),f_bas(t)).astype(np.float32))
+        z,_=J.parler(dit(x),w,None,JOUES[w]+[0,.1,-.1,0][i%4],[.7,.6,.75,.5][i%4],i+1); z=soxr_(z,J.SR); k=np.where(np.abs(z)>.012)[0]; return z[max(0,k[0]-1500):k[-1]+5000] if len(k) else z
     m,v,_=melange(w,x); g=so.GenerationConfig(); g.sid=0; g.num_steps=[20,16,24,28][i%4]; g.speed=v*[1,.97,1.03,.94][i%4]; g.silence_scale=.25; g.extra={'lang':'fr'}; a=voix(m).generate(dit(x),g); s=np.array(a.samples,np.float32)
     k=np.where(np.abs(s)>.012)[0]; return s[max(0,k[0]-1500):k[-1]+5000] if len(k) else s
+def f_bas(s): return sosfilt(butter(8,11000,'low',fs=SR,output='sos'),s)
+def soxr_(s,sr):   # 24 kHz vers 44,1 kHz
+    from fractions import Fraction; from scipy.signal import resample_poly; q=Fraction(SR,sr); return resample_poly(s,q.numerator,q.denominator).astype(np.float32)
 def mixer(s,rad,r):
     f=lambda b,t,o=2,z=None:sosfilt(butter(o,b,t,fs=SR,output='sos'),s if z is None else z); s=f(75,'high'); s=s+.18*f([2800,7000],'band')
     e=np.sqrt(f(12,'low',1,s**2).clip(0))+1e-4; s=s*(e/e.max()+.05)**-.28   # compression douce : les fins de phrase restent audibles

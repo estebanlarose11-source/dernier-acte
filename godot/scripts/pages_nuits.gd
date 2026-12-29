@@ -12,20 +12,42 @@ func vente() -> void:
 func _achete(k: String) -> bool:
 	if not Nuits.acheter(k): return false
 	jv.fermer.call_deferred(); jv.sons.jouer("sting"); jv.hud.carte(Nuits.L[k].n, "C’est à toi", "%s t’attend à l’intérieur" % Nuits.L[k].gerant); return true
+## parler au gérant : il raconte, on répond pendant qu'il parle ; les chiffres restent dans un coin
+var _su := ""
+var _accueil := ""
+func _di(k: String, x: String) -> String: var T: Array = Nuits.DIT[Nuits.L[k].gerant][x]; return "« %s »" % T[randi() % T.size()]
+func _salut(k: String) -> String:
+	var X := Nuits.N(k)
+	if int(X.ferme) > int(jv.V.jour): return "ferme"
+	if Nuits.gens(k).is_empty(): return "vide"
+	if X.regard > 55: return "police"
+	if X.caisse > 6000: return "coffre"
+	return "bien" if X.hier > 2500 else "normal"
+func _aller(x: String, dit := "") -> void: _su = x; m.mot = dit; m.refaire()
 func gestion() -> void:
-	var k: String = m.arg; var D: Dictionary = Nuits.L[k]; var X := Nuits.N(k); var v := m._page(D.gerant, "« Bonsoir, patron. Voilà où on en est. »"); var b := m._boite(v)
-	m._couple(b, "Dans le coffre", Campagne.eur(X.caisse), Hud.OR); m._couple(b, "La nuit dernière", Campagne.eur(X.hier)); m._couple(b, "Depuis le début", Campagne.gros(X.total + X.nuit)); m._couple(b, Nuits.ambiance(k), "%d sur 100" % int(X.regard), Hud.ROUGE.lightened(0.3) if X.regard > 55 else Hud.IVOIRE); m._jauge(b, X.regard / 100.0, Hud.ROUGE)
-	if int(X.ferme) > int(jv.V.jour): m._txt(b, "Fermé par la police jusqu’à demain" if int(X.ferme) - int(jv.V.jour) == 1 else "Fermé par la police pour deux jours", 22, Hud.T2, Hud.ROUGE.lightened(0.3))
-	b = m._boite(v); m._txt(b, "Ta part", 26, Hud.T2, Hud.OR); var h := m._ligne(b); for x in Nuits.PARTS: var z := m._b(h, "%d %%" % roundi(x * 100), func(): Nuits.regler(k, x); m.refaire(), absf(X.part - x) > 0.01, 23); z.tooltip_text = ""
-	_petit(b, {30: "Tout le monde t’adore, et reste.", 40: "Un partage honnête. Personne ne se plaint.", 50: "Ça gronde : le moral baisse chaque nuit."}[roundi(X.part * 100)])
-	b = m._boite(v); m._txt(b, "L’équipe : %d sur %d" % [Nuits.gens(k).size(), Nuits.places(k)], 26, Hud.T2, Hud.OR)
-	for id in Nuits.gens(k): var q: Dictionary = Nuits.gens(k)[id]; h = m._ligne(b); m._etire(m._txt(h, "%s, %s %s · %s" % [q.n, Nuits.metier(k, q).to_lower(), "★".repeat(q.tal), Nuits.humeur(q).to_lower() if Nuits.present(q) else "en repos"], 21, null, Hud.IVOIRE, 540)); m._b(h, "Voir", func(): m.ouvrir("nuit_gens", [k, id]), true, 21)
-	m._b(b, "Accueillir quelqu’un", func(): m.ouvrir("nuit_venue", k), Nuits.gens(k).size() < Nuits.places(k))
-	if k == "rubis": m._b(b, "Aménager le club : ambiance, plafond, sol", func(): m.ouvrir("nuit_amen", k))
-	for a in Nuits.AM:
-		var A: Array = Nuits.AM[a]; var n := int(X[a]); b = m._boite(v); m._txt(b, A[0], 26, Hud.T2); _petit(b, A[1] + ("" if a != "deco" else " (%d places)" % Nuits.places(k))); m._jauge(b, n / 2.0); var px := Nuits.prix_de(k, a)
-		if px > 0: m._achat(b, "Améliorer", px, Nuits.ameliorer.bind(k, a))
-		else: m._txt(b, "Au maximum", 21, Hud.T2, Hud.OR)
+	var k: String = m.arg; var D: Dictionary = Nuits.L[k]; var X := Nuits.N(k); var L2 := []; if m.neuve: _su = ""; _accueil = _di(k, _salut(k))
+	m.infos = [["Dans le coffre", Campagne.eur(X.caisse)], ["La nuit dernière", Campagne.eur(X.hier)], ["Regard de la police", "%d %%" % int(X.regard), X.regard > 55]]
+	var fin := ["C’est tout. Continue comme ça.", "", jv.fermer]; var ret := ["Autre chose…", "", func(): _aller("")]; var dit := _accueil
+	match _su:
+		"part":
+			dit = _di(k, "part")
+			for x in Nuits.PARTS: L2.append(["%d %%" % roundi(x * 100), {30: "Tout le monde t’adore, et reste", 40: "Un partage honnête", 50: "Le moral baisse chaque nuit"}[roundi(x * 100)] + ("  ·  en ce moment" if absf(X.part - x) < 0.01 else ""), func(): Nuits.regler(k, x); _aller("", _di(k, "part%d" % roundi(x * 100)))])
+			L2.append(ret)
+		"equipe":
+			dit = _di(k, "equipe")
+			for id in Nuits.gens(k): var q: Dictionary = Nuits.gens(k)[id]; if L2.size() < 7: L2.append(["%s  %s" % [q.n, "★".repeat(q.tal)], "%s · %s" % [Nuits.metier(k, q), Nuits.humeur(q).to_lower() if Nuits.present(q) else "en repos"], func(): m.ouvrir("nuit_gens", [k, id])])
+			if Nuits.gens(k).size() < Nuits.places(k): L2.append(["Qui voudrait venir travailler ici ?", "%d place%s libre%s" % [Nuits.places(k) - Nuits.gens(k).size(), "s" if Nuits.places(k) - Nuits.gens(k).size() > 1 else "", "s" if Nuits.places(k) - Nuits.gens(k).size() > 1 else ""], func(): m.ouvrir("nuit_venue", k)])
+			L2.append(ret)
+		"mieux":
+			dit = _di(k, "mieux")
+			for a in Nuits.AM: var px := Nuits.prix_de(k, a); L2.append([Nuits.AM[a][0] + "  " + "●".repeat(int(X[a])) + "○".repeat(2 - int(X[a])), Nuits.AM[a][1] + ("  ·  " + Campagne.eur(px) if px > 0 else "  ·  au maximum"), func(): _ameliore(k, a), px > 0])
+			if k == "rubis": L2.append(["Changer l’ambiance de la salle", "Lumières, plafond, sol, attractions", func(): m.ouvrir("nuit_amen", k)])
+			L2.append(ret)
+		_:
+			if X.caisse >= 1.0: L2.append(["Je prends l’argent du coffre", Campagne.eur(X.caisse), func(): jv.soir.vider(); _aller("", _di(k, "pris"))])
+			L2.append(["Parlons de ma part", "%d %% en ce moment" % roundi(X.part * 100), func(): _aller("part")]); L2.append(["Comment va l’équipe ?", "%d sur %d" % [Nuits.gens(k).size(), Nuits.places(k)], func(): _aller("equipe")]); L2.append(["On améliore la maison ?", "Décor, sécurité, discrétion", func(): _aller("mieux")]); L2.append(fin)
+	m._face(D.gerant, D.n, dit, L2)
+func _ameliore(k: String, a: String) -> void: var ok := Nuits.ameliorer(k, a); jv.sons.jouer("billets" if ok else "non"); _aller("mieux", _di(k, "fait" if ok else "pauvre"))
 func amenager() -> void:
 	var v := m._page("Aménager Le Rubis", "Tu paies une fois, puis tu changes quand tu veux. Chaque nouveauté attire plus de monde : +3 % de recette."); m._txt(v, "Le club rapporte %d %% de plus" % roundi((Nuits.charme("rubis") - 1.0) * 100), 24, Hud.T2, Hud.OR)
 	for q in Nuits.AMEN:

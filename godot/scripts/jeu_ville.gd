@@ -96,7 +96,7 @@ func _ready() -> void:
 	ville = Ville.new(); ville.heure = V.heure; ville.jour = int(V.jour); add_child(ville); dehors = Dehors.new(ville); ville.add_child(dehors); geole = Geole.new(); geole.jv = self; ville.add_child(geole); aero = Aeroport.new(ville); aero.jv = self; ville.add_child(aero); gare = Aerogare.new(self, aero); add_child(gare); signaux = Signaux.new(self); add_child(signaux); secours = Secours.new(self); add_child(secours); vie = Vie.new(ville); add_child(vie); vie.evt.connect(_evt); armes = ArmesVille.new(self); add_child(armes); add_child(bureaux); j.decor = armes; vie.decor = armes; fourgon = Fourgon.new(self); add_child(fourgon); causeur = Causeur.new(self); add_child(causeur); bagarre = Bagarre.new(self); add_child(bagarre); vie.bagarre = bagarre; vie.gare = gare; gangs = Gangs.new(self); add_child(gangs); vie.gangs = gangs; nuit = Nuit.new(self); add_child(nuit); portiere = Portiere.new(self); add_child(portiere); sorties = Sorties.new(self); conso = Conso.new(self); add_child(conso); add_child(sorties); vie.sorties = sorties; soir = Soir.new(self); add_child(soir); arene = Arene.new(self); add_child(arene); foyer = Foyer.new(self); add_child(foyer); ouvrage = Ouvrage.new(self); add_child(ouvrage); recit = Recit.new(self); add_child(recit); rues = Trottoir.new(self); add_child(rues); complice = Complice.new(self); add_child(complice); ciel = Ciel.new(self); add_child(ciel); meteo = Meteo.new(self); add_child(meteo); ville.bouscule.choc.connect(_mobilier); defis = Defis.new(self); add_child(defis); antenne = Antenne.new(self); add_child(antenne); aventure = Aventure.new(self); add_child(aventure); traque = Traque.new(self); add_child(traque); engins = Engins.new(self); add_child(engins); vie.oeil_ciel = ciel.voit; coop = VilleReseau.new(self); add_child(coop); antre = Antre.new(self); add_child(antre); jetons = Jetons.new(self); add_child(jetons); Reseau.rue = coop
 	for w in ville.find_children("*", "WorldEnvironment", true, false): monde = w
 	for o in ville.bats + ville.services: var k := Vector2i(int(floor(o.porte.x / 40.0)), int(floor(o.porte.z / 40.0))); _grille.get_or_add(k, []).append(o)
-	add_child(j); j.sol = _sol; j.tiers = Reglages.v.get("tiers_ville", true); habit(); j.pied.connect(func(c): sons.jouer("pas_beton" if piece == null or piece is Prison else "pas_marbre", null, 3 if c else -4))
+	add_child(j); j.sol = _sol; j.tiers = Reglages.v.get("tiers_ville", true); habit(); j.bruit.connect(func(n): sons.jouer(n, null, -4.0)); j.pied.connect(func(c): sons.jouer("pas_beton" if piece == null or piece is Prison else "pas_marbre", null, 3 if c else -4))
 	parcours = Parcours.new(self); add_child(parcours); montee = Montee.new(self); add_child(montee); add_child(camA); camA.far = 6500; camA.fov = 70; var c := CanvasLayer.new(); add_child(c); hud = HudVille.new(self); c.add_child(hud); menu = MenuVille.new(self); add_child(menu)
 	sons.cam = j.cam; Empire.nouvelle.connect(_nouvelle); Progression.palier_gagne.connect(func(n): hud.carte("Palier %d" % (n + 1), Progression.titre(n), ", ".join(Progression.PALIERS[n].ouvre)); sons.jouer("sting"))
 	if AudioServer.get_bus_index("Mur") < 0: var n := AudioServer.bus_count; AudioServer.add_bus(); AudioServer.set_bus_name(n, "Mur"); AudioServer.set_bus_send(n, "Musique"); var f := AudioEffectLowPassFilter.new(); f.cutoff_hz = 210; AudioServer.add_bus_effect(n, f)
@@ -230,6 +230,7 @@ func _process(dt: float) -> void:
 	montee.pas(dt); parcours.pas(dt); j.pare = parade()
 	if etat == "pied": j.image(dt)
 	elif etat == "auto": _camera(dt, auto)
+	elif etat == "menu" and menu.causerie and menu.causerie.active(): menu.causerie.pas(dt, fige)
 	elif etat == "menu" and sorties.mode == "coupe": j.image(dt)   # on se voit dans le fauteuil
 	elif passe >= 0: var a := coop.auto_de(passe); if a: _camera(dt, a)
 	armes.pas(dt); portiere.pas(dt)
@@ -594,7 +595,7 @@ func _dort(o: Dictionary, M: Maison, nuit: bool) -> Array:   # [lit, qui] : le m
 func duree_porte(o: Dictionary) -> float: return (0.7 if repere(o) else 1.0) * {"villa": 7.0, "bureau": 6.0, "musee": 9.0, "boutique": 5.0, "entrepot": 5.0}.get(o.genre, 3.2) * Progression.duree_serrure() * (1.0 - 0.09 * Campagne.niv("crochets"))
 func vide(o: Dictionary) -> bool: return V.jour < float(V.vides.get(str(o.id), 0)) and not coop.habitee(int(o.id))   # un ami y est encore : on peut le rejoindre
 func _agir(dt: float) -> void:
-	_ta -= dt
+	_ta -= dt; if j.occupe(): act = null; _ta = 0; return   # la main est en route
 	if _ta <= 0:
 		_ta = 0.12; var L := actions(); L.sort_custom(func(a, b): return a.d < b.d); var n = L[0] if L else null
 		var pareil: bool = n != null and act != null and n.id == act.id
@@ -605,7 +606,10 @@ func _agir(dt: float) -> void:
 	if o and act and relache:
 		if tenu == 0 and act.dur > 1.0: sons.jouer("serrure" if act.id in ["maison", "lieu"] else "zip")
 		tenu += dt * Conso.vif(); if act.id == "maison" and vie.temoin(j.position, 18.0) and tenu > 1.0: vie.chercher(1); dire("Un passant t’a vu forcer la porte", "bad"); relache = false; tenu = 0; return
-		if tenu >= act.dur: var f: Callable = act.f; tenu = 0; relache = false; act = null; _ta = 0; f.call()
+		var ge := Gestes.pour(act.id, act.t, act.dur); if ge[0] and act.dur > 0.45 and not j.tiers or ge[0] and act.dur > 1.0: j.tient(ge[0])
+		if tenu >= act.dur:
+			var f: Callable = act.f; tenu = 0; relache = false; act = null; _ta = 0; if ge[1] and not robot and not appui and not j.cloue and j.an == "": var ici_ := piece; j.fait(ge[1], ge[2], null, func(): if etat == "pied" and piece == ici_: f.call(), Gestes.QUAND.get(ge[1], 0.3))
+			else: f.call()
 	# F : monter, forcer une portière
 	if auto == null and piece == null:
 		var a := _sur(j.position); bord = coop.a_bord(j.position) if coop.A else -1; if bord >= 0: a = null
