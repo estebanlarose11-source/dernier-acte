@@ -46,12 +46,13 @@ func _couloir() -> void:
 # ───── les hommes
 func _lit_(p: Vector3, r: float, n: int, c: Color) -> void:
 	var B := Basis(Vector3.UP, r); var bl := func(q: Vector3, t: Vector3, m: Material): b(p + B * q, t, m, false, r)
-	var dr := mat("", Color(0.86, 0.85, 0.80), 1, 0.95); var co := mat("rideau", c, 0.9, 1.0)
+	var mo := func(q: Vector3, t: Vector3, m: Material, pl: float): mou(p + B * q, t, m, r, pl)
+	var dr := mat("rideau", Color(1.05, 1.04, 0.98), 1.2, 1.0); var co := mat("rideau", c, 0.9, 1.0)
 	if n == 1:   # lit de camp
 		for s in [-0.36, 0.36]: bl.call(Vector3(s, 0.36, 0), Vector3(0.04, 0.04, 1.9), _bois()); for z in [-0.7, 0.0, 0.7]: bl.call(Vector3(s, 0.18, z), Vector3(0.035, 0.36, 0.035), _bois())
-		bl.call(Vector3(0, 0.375, 0), Vector3(0.72, 0.02, 1.88), mat("", Color(0.32, 0.36, 0.24), 1, 1.0)); bl.call(Vector3(0, 0.42, 0.3), Vector3(0.70, 0.07, 1.2), co); bl.call(Vector3(0, 0.44, -0.72), Vector3(0.46, 0.10, 0.30), dr); mur(p + Vector3(0, 0.22, 0), Vector3(0.8, 0.44, 1.9), r); return
+		bl.call(Vector3(0, 0.375, 0), Vector3(0.72, 0.02, 1.88), mat("", Color(0.32, 0.36, 0.24), 1, 1.0)); mo.call(Vector3(0, 0.42, 0.3), Vector3(0.74, 0.11, 1.24), co, 0.014); mo.call(Vector3(0, 0.45, -0.72), Vector3(0.50, 0.14, 0.33), dr, 0.012); mur(p + Vector3(0, 0.22, 0), Vector3(0.8, 0.44, 1.9), r); return
 	var fe: Material = _fer() if n == 2 else _bois(1); for y in [0.42, 1.52]:
-		bl.call(Vector3(0, y, 0), Vector3(0.92, 0.09, 1.98), fe); bl.call(Vector3(0, y + 0.13, 0), Vector3(0.86, 0.17, 1.92), dr); bl.call(Vector3(0, y + 0.19, 0.32), Vector3(0.90, 0.11, 1.26), co); bl.call(Vector3(0, y + 0.25, -0.76), Vector3(0.54, 0.12, 0.32), dr)
+		bl.call(Vector3(0, y, 0), Vector3(0.92, 0.09, 1.98), fe); mo.call(Vector3(0, y + 0.13, 0), Vector3(0.88, 0.18, 1.94), dr, 0.005); mo.call(Vector3(0, y + 0.19, 0.32), Vector3(0.95, 0.15, 1.30), co, 0.016); mo.call(Vector3(0, y + 0.27, -0.76), Vector3(0.58, 0.16, 0.36), dr, 0.012)
 	for x in [-0.45, 0.45]: for z in [-0.98, 0.98]: bl.call(Vector3(x, 0.98, z), Vector3(0.06 if n == 2 else 0.09, 1.96, 0.06 if n == 2 else 0.09), fe)
 	for i in 4: bl.call(Vector3(0.30, 0.5 + i * 0.3, 1.01), Vector3(0.36, 0.03, 0.03), fe)
 	mur(p + Vector3(0, 0.98, 0), Vector3(0.96, 1.96, 2.04), r)
@@ -59,7 +60,7 @@ func _dortoir(n: int) -> void:   # x de -12 à -2, z de 0 à 9
 	var li: int = Domaine.S.dortoir.lits[n]; var C := [Color(0.40, 0.46, 0.36), Color(0.26, 0.36, 0.50), Color(0.52, 0.20, 0.18)]
 	if n == 0:
 		for i in 5: pose("wooden_crate_01", Vector3(-11.3 + (i % 3) * 0.75, 0.62 * (i / 3), 8.3), 0.1 * i, 1.0, i < 3)
-		pose("cardboard_box_01", Vector3(-9.0, 0, 1.0), 0.6); pose("barrel_03", Vector3(-11.3, 0, 0.8), 0.3); pose("ladder_sectioned_01", Vector3(-7.0, 0, 0.5), 0.0); pose("wooden_crate_01", Vector3(-6.6, 0, 6.2), PI / 2); Plateau.servir(self, "herbe", Vector3(-6.6, 0.352, 6.2), PI / 2); b(Vector3(-5.5, 0.10, 6.2), Vector3(1.3, 0.2, 1.9), mat("", Color(0.55, 0.52, 0.46), 1, 1.0), true, 0.3); pts.canape = Vector3(-5.5, 0, 5.0); lampe(Vector3(-7, 2.8, 4.5), Color(1.0, 0.82, 0.6), 1.3, 7.0); return
+		pose("cardboard_box_01", Vector3(-9.0, 0, 1.0), 0.6); pose("barrel_03", Vector3(-11.3, 0, 0.8), 0.3); pose("ladder_sectioned_01", Vector3(-7.0, 0, 0.5), 0.0); pose("wooden_crate_01", Vector3(-6.6, 0, 6.2), PI / 2); Plateau.servir(self, "herbe", Vector3(-6.6, 0.352, 6.2), PI / 2); mou(Vector3(-5.5, 0.11, 6.2), Vector3(1.3, 0.22, 1.9), mat("rideau", Color(0.66, 0.62, 0.54), 1.0, 1.0), 0.3, 0.010); mur(Vector3(-5.5, 0.10, 6.2), Vector3(1.3, 0.2, 1.9), 0.3); pts.canape = Vector3(-5.5, 0, 5.0); lampe(Vector3(-7, 2.8, 4.5), Color(1.0, 0.82, 0.6), 1.3, 7.0); return
 	if n == 1: for i in 4: _lit_(Vector3(-11.2 + i * 1.75, 0, 1.25), 0.0, 1, C[0])
 	else: for i in li / 2: _lit_(Vector3(-11.35 + i * 1.32, 0, 1.18), 0.0, n, C[n - 1])
 	var sol := Vector3(-8.4, 0, 6.0); b(sol + Vector3(0, 0.012, 0), Vector3(4.4, 0.02, 3.2), mat("tapis", [Color(0.70, 0.66, 0.60), Color(0.60, 0.62, 0.70), Color(0.78, 0.34, 0.28)][n - 1], 0.4, 1.0))

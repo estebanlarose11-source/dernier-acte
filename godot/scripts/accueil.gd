@@ -139,7 +139,7 @@ func _lit(p: Vector3, r: float, mod := "", rideau := true) -> void:   # un lit d
 			cyl(p + B * Vector3(s * 1.30, 2.24, -0.20), 0.012, 2.0, a, B * Basis(Vector3.RIGHT, PI / 2))
 			for j in 13: cyl(p + B * Vector3(s * 1.30 + (0.035 if j % 2 else -0.035), 1.24, -1.12 + j * 0.075), 0.052, 1.96, dr, Basis.IDENTITY, 0.044)
 	if mod:
-		b(p + B * Vector3(0, 0.74, 0.42), Vector3(0.86, 0.22, 1.10), _uni(Color(0.50, 0.72, 0.80), 0.95), false, r); malades.append({"p": p, "r": r}); _gens(mod, p + Vector3(0, 0.60, 0), r + PI, "lie", "malade")
+		mou(p + B * Vector3(0, 0.76, 0.42), Vector3(0.92, 0.26, 1.16), mat("rideau", Color(0.62, 0.88, 0.98), 1.2, 1.0), r, 0.018); malades.append({"p": p, "r": r}); _gens(mod, p + Vector3(0, 0.60, 0), r + PI, "lie", "malade")
 
 # ───── le commissariat
 func _police() -> void:
@@ -175,7 +175,7 @@ func _police() -> void:
 	# les cellules
 	for j in 3:
 		var z := 2.0 - j * 2.8; if j > 0: b(Vector3(8.5, H / 2, z), Vector3(7.0, H, 0.14), mu, true)
-		_barreaux(Vector2(5.0, z - 0.1), Vector2(5.0, z - 2.7), 2.6); b(Vector3(5.0, (H + 2.6) / 2, z - 1.4), Vector3(0.14, H - 2.6, 2.8), mu); b(Vector3(11.2, 0.42, z - 1.4), Vector3(1.4, 0.10, 2.5), mat("beton", Color(0.7, 0.7, 0.7), 0.5, 0.9), true); b(Vector3(11.2, 0.50, z - 1.4), Vector3(1.2, 0.08, 2.0), _uni(Color(0.20, 0.28, 0.42), 0.9)); b(Vector3(9.2, 0.28, z - 0.5), Vector3(0.42, 0.45, 0.5), _uni(Color(0.75, 0.76, 0.78), 0.25, 0.8)); _dit(Vector3(4.93, 2.72, z - 1.4), "CELLULE %d" % (j + 1), 0.13, Color(0.1, 0.12, 0.2), -PI / 2); _dalle(Vector2(8.4, z - 1.4), 0.8, 4.0, Color(1.0, 0.92, 0.78))
+		_barreaux(Vector2(5.0, z - 0.1), Vector2(5.0, z - 2.7), 2.6); b(Vector3(5.0, (H + 2.6) / 2, z - 1.4), Vector3(0.14, H - 2.6, 2.8), mu); b(Vector3(11.2, 0.42, z - 1.4), Vector3(1.4, 0.10, 2.5), mat("beton", Color(0.7, 0.7, 0.7), 0.5, 0.9), true); mou(Vector3(11.2, 0.52, z - 1.4), Vector3(1.2, 0.12, 2.0), mat("cuir", Color(0.28, 0.40, 0.62), 1.0, 0.6), 0.0, 0.005); b(Vector3(9.2, 0.28, z - 0.5), Vector3(0.42, 0.45, 0.5), _uni(Color(0.75, 0.76, 0.78), 0.25, 0.8)); _dit(Vector3(4.93, 2.72, z - 1.4), "CELLULE %d" % (j + 1), 0.13, Color(0.1, 0.12, 0.2), -PI / 2); _dalle(Vector2(8.4, z - 1.4), 0.8, 4.0, Color(1.0, 0.92, 0.78))
 	b(Vector3(8.5, H / 2, -6.4), Vector3(7.0, H, 0.14), mu, true); _gens("Male_Adult_13", Vector3(10.6, 0, 0.6), -PI / 2, "assis", "garde"); _gens("Sports_Male_02", Vector3(6.4, 0, -2.2), -PI / 2, "idle_nervous_01", "garde"); _gens("Male_Adult_08", Vector3(8.0, 0, -5.0), -PI / 2, "idle_look_around_01", "garde"); pts.garde = [Vector3(4.2, 0, 0.6), Vector3(4.2, 0, -2.2), Vector3(4.2, 0, -5.0)]
 	# les scellés, au bout du couloir
 	cloison(Vector2(5.0, -6.4), Vector2(5.0, -10), 0, H, mu, [[1.8, 1.1, 2.15]]); _verrou("scelles", Vector3(5.0, 0, -7.65), PI / 2, 1.1, 2.15, Color(0.30, 0.34, 0.40)); _plaque(Vector3(4.92, 2.42, -8.2), "SCELLÉS", -PI / 2, Color(0.55, 0.05, 0.05))

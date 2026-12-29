@@ -62,6 +62,25 @@ static func rond(r0: float, r1: float, h: float) -> Mesh:
 func b(c: Vector3, t: Vector3, m: Material, plein := false, r := 0.0) -> void:
 	if not lots.has(m): var s := SurfaceTool.new(); s.begin(Mesh.PRIMITIVE_TRIANGLES); lots[m] = s
 	var x := bloc(t); (lots[m] as SurfaceTool).append_from(x, 0, Transform3D(Basis(Vector3.UP, r), c)); if plein: mur(c, t, r)
+## ce qui est mou : matelas, couverture, oreiller, coussin. Bords ronds, tissu un peu bombé et froissé (pli, en mètres). Même appel que b().
+func mou(c: Vector3, t: Vector3, m: Material, r := 0.0, pli := 0.012) -> void:
+	if not lots.has(m): var s := SurfaceTool.new(); s.begin(Mesh.PRIMITIVE_TRIANGLES); lots[m] = s
+	(lots[m] as SurfaceTool).append_from(coussin(t, pli), 0, Transform3D(Basis(Vector3.UP, r), c))
+static var _mous := {}
+static func coussin(t: Vector3, pli := 0.012) -> Mesh:
+	t = t.abs(); var k := "%.3f/%.3f/%.3f/%.4f" % [t.x, t.y, t.z, pli]; if _mous.has(k): return _mous[k]
+	var h := t / 2; var e := minf(h.x, minf(h.y, h.z)) * 0.92; var dd := h - Vector3.ONE * e; var V := PackedVector3Array(); var N := PackedVector3Array(); var U := PackedVector2Array(); var I := PackedInt32Array(); const Q := 14
+	for f in 6:
+		var ax := f / 2; var sg := 1.0 if f % 2 else -1.0; var n := Vector3.ZERO; n[ax] = sg; var u := Vector3.ZERO; u[(ax + 1) % 3] = 1.0; var v := n.cross(u); var i0 := V.size()
+		for j in Q + 1:
+			for i in Q + 1:
+				var a := sin((i / float(Q) - 0.5) * PI) * 0.35 + (i / float(Q) * 2.0 - 1.0) * 0.65; var b2 := sin((j / float(Q) - 0.5) * PI) * 0.35 + (j / float(Q) * 2.0 - 1.0) * 0.65; var p := (n + u * a + v * b2) * h; var c0 := p.clamp(-dd, dd); var d := (p - c0); d = d.normalized() if d.length() > 0.0001 else n
+				var q := c0 + d * e; var w := Vector2(q.x * 7.0 + q.y * 3.0 + t.x * 5.0, q.z * 6.0 - q.y * 4.0 + t.z * 3.0); var o := pli * (sin(w.x + 1.7 * sin(w.y * 0.8)) + 0.6 * sin(w.y * 1.9 + 1.3 * sin(w.x * 1.3)))
+				var gx := pli * 7.0 * cos(w.x + 1.7 * sin(w.y * 0.8)); var gz := pli * 0.6 * 11.4 * cos(w.y * 1.9 + 1.3 * sin(w.x * 1.3)); var bo := 1.0 - 0.10 * (absf(q.x / h.x) ** 4 + absf(q.z / h.z) ** 4) if t.y < 0.4 else 1.0
+				var g := Vector3(gx, 0, gz); g -= d * g.dot(d); V.append(Vector3(q.x, q.y * bo, q.z) + d * o * 0.6); N.append((d - g).normalized()); U.append(Vector2(q.x + q.y, q.z + q.y))
+		for j in Q: for i in Q: var a := i0 + j * (Q + 1) + i; I.append_array([a, a + 1, a + Q + 1, a + 1, a + Q + 2, a + Q + 1])
+	if (V[I[1]] - V[I[0]]).cross(V[I[2]] - V[I[0]]).dot(N[I[0]]) > 0.0: for i in range(0, I.size(), 3): var z := I[i + 1]; I[i + 1] = I[i + 2]; I[i + 2] = z
+	var A := []; A.resize(Mesh.ARRAY_MAX); A[Mesh.ARRAY_VERTEX] = V; A[Mesh.ARRAY_NORMAL] = N; A[Mesh.ARRAY_TEX_UV] = U; A[Mesh.ARRAY_INDEX] = I; var x := ArrayMesh.new(); x.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A); _mous[k] = x; return x
 func cyl(c: Vector3, ray: float, h: float, m: Material, bas := Basis.IDENTITY, haut := -1.0) -> void:
 	if not lots.has(m): var s := SurfaceTool.new(); s.begin(Mesh.PRIMITIVE_TRIANGLES); lots[m] = s
 	var x := rond(ray, ray if haut < 0 else haut, h); (lots[m] as SurfaceTool).append_from(x, 0, Transform3D(bas, c))

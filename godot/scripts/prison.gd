@@ -172,10 +172,11 @@ func _cellule(i: int) -> void:
 	if i % 4 == 1: pose("boombox", W.call(Vector3(1.62, 0.785, -1.45)), PI / 2 * B.z.z, 0.8, false)
 	for k in 3: cyl(W.call(Vector3(1.75, 1.72, -0.55 + k * 0.10)), 0.032, 0.16, mat("", [Color(0.2, 0.45, 0.3), Color(0.75, 0.75, 0.7), Color(0.65, 0.35, 0.15)][k]))
 func _lit(W: Callable, B: Basis, i: int) -> void:   # deux couchettes en fer, contre le mur gauche, au fond
-	var dr := mat("", [Color(0.36, 0.42, 0.50), Color(0.45, 0.34, 0.28), Color(0.55, 0.53, 0.47)][i % 3], 1, 1.0); var ma := mat("rideau_bleu" if false else "", Color(0.80, 0.80, 0.76), 1, 1.0)
+	var dr := mat("tapis", [Color(0.42, 0.50, 0.62), Color(0.55, 0.40, 0.33), Color(0.62, 0.60, 0.52)][i % 3], 0.8, 1.0); var ma := mat("rideau", Color(1.02, 1.02, 0.98), 1.2, 1.0)
 	for y in [0.42, 1.52]:
-		b(W.call(Vector3(-1.42, y, -1.15)), Vector3(0.92, 0.07, 2.0), fer); b(W.call(Vector3(-1.42, y + 0.10, -1.15)), Vector3(0.86, 0.14, 1.94), ma); b(W.call(Vector3(-1.40, y + 0.185, -0.85)), Vector3(0.90, 0.05, 1.30), dr); b(W.call(Vector3(-1.42, y + 0.22, -1.88)), Vector3(0.55, 0.11, 0.34), ma)
+		b(W.call(Vector3(-1.42, y, -1.15)), Vector3(0.92, 0.07, 2.0), fer); var ry := B.get_euler().y + 0.03 * ((i + int(y)) % 3 - 1); mou(W.call(Vector3(-1.42, y + 0.11, -1.15)), Vector3(0.88, 0.16, 1.96), ma, 0.0, 0.006); mou(W.call(Vector3(-1.40, y + 0.175, -0.83)), Vector3(0.95, 0.11, 1.34), dr, ry, 0.013); mou(W.call(Vector3(-1.40, y + 0.225, -1.44)), Vector3(0.93, 0.07, 0.26), ma, ry, 0.008); mou(W.call(Vector3(-1.42, y + 0.255, -1.86)), Vector3(0.58, 0.15, 0.36), ma, ry * 3.0, 0.012)
 		b(W.call(Vector3(-0.97, y + 0.30, -0.55)), Vector3(0.03, 0.03, 0.9), fer)
+	for y in [0.42, 1.52]: for k in 7: b(W.call(Vector3(-1.42, y - 0.045, -2.0 + k * 0.29)), Vector3(0.90, 0.02, 0.04), fer)
 	for q in [Vector2(-1.86, -2.12), Vector2(-0.97, -2.12), Vector2(-1.86, -0.16), Vector2(-0.97, -0.16)]: b(W.call(Vector3(q.x, 0.95, q.y)), Vector3(0.05, 1.9, 0.05), fer)
 	for k in 4: b(W.call(Vector3(-0.945, 0.35 + k * 0.3, -0.33)), Vector3(0.03, 0.03, 0.34), fer)
 	mur(W.call(Vector3(-1.42, 0.9, -1.15)), Vector3(0.95, 1.8, 2.0))

@@ -131,8 +131,9 @@ func _etoiles() -> void:
 	for i in 260: var an := g.randf() * TAU; var h := 0.12 + 0.88 * g.randf(); mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * g.randf_range(0.5, 1.4)), Vector3(cos(an) * sqrt(1.0 - h * h), h, sin(an) * sqrt(1.0 - h * h)) * 70.0))
 	var n := MultiMeshInstance3D.new(); n.multimesh = mm; add_child(n)
 func _canape(p: Vector3, r: float, l: float, m: Material) -> void:   # dossier capitonné ; r : vers où l'on regarde quand on y est assis
-	var B := Basis(Vector3.UP, r); b(p + B * Vector3(0, 0.24, 0.05), B_(Vector3(l, 0.34, 0.75), r), m, true); b(p + B * Vector3(0, 0.62, -0.38), B_(Vector3(l, 1.05, 0.22), r), m); for s in [-1.0, 1.0]: b(p + B * Vector3(s * (l / 2 + 0.08), 0.38, 0), B_(Vector3(0.18, 0.62, 0.9), r), m)
-	for i in int(l / 0.38): b(p + B * Vector3(-l / 2 + 0.19 + i * 0.38, 0.66, -0.25), B_(Vector3(0.34, 0.82, 0.10), r), m)
+	var B := Basis(Vector3.UP, r); b(p + B * Vector3(0, 0.24, 0.05), B_(Vector3(l, 0.24, 0.75), r), m, true); for i in maxi(1, roundi(l / 0.8)): var n := maxi(1, roundi(l / 0.8)); mou(p + B * Vector3((i + 0.5) * l / n - l / 2, 0.40, 0.10), Vector3(l / n + 0.01, 0.20, 0.74), m, r, 0.005)
+	b(p + B * Vector3(0, 0.62, -0.38), B_(Vector3(l, 1.05, 0.22), r), m); for s in [-1.0, 1.0]: b(p + B * Vector3(s * (l / 2 + 0.08), 0.38, 0), B_(Vector3(0.18, 0.62, 0.9), r), m)
+	for i in int(l / 0.38): mou(p + B * Vector3(-l / 2 + 0.19 + i * 0.38, 0.72, -0.24), Vector3(0.39, 0.72, 0.17), m, r, 0.002)
 # ───── les vrais objets : meubles, bouteilles, rideaux, projecteurs (clubs, casino, fosse)
 func _anneau(c: Vector3, r: float, e: float, m: Material) -> void:
 	b(c, Vector3.ONE * 0.0001, m); var t0 := TorusMesh.new(); t0.inner_radius = r - e; t0.outer_radius = r + e; t0.rings = 40; t0.ring_segments = 6; (lots[m] as SurfaceTool).append_from(t0, 0, Transform3D(Basis.IDENTITY, c))
