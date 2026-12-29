@@ -37,6 +37,7 @@ static func port(v: Ville, C: Vector3, c: int, r: int) -> void:
 	if i in [0, 2]: pose(v, _cache.grue, C + Vector3(4.0, y, -14.0), 0, 1400.0); for x in [-5.0, 5.0]: for z in [-5.5, 5.5]: v.mur(C + Vector3(4.0 + x, 2.0, -14.0 + z), Vector3(1.1, 4.0, 1.1))
 	if i == 1: pose(v, _cache.cargo, Vector3(C.x + 42.0, 0, Ville.OZ + Ville.RIV * Ville.PZ + Ville.PZ / 2 + 13.6), 0, 1400.0)
 	for x in [-31.5, 31.5]: pose(v, _cache.mat, C + Vector3(x, y, 18.0), 0, 600.0); v.mur(C + Vector3(x, 2, 18.0), Vector3(0.5, 4, 0.5)); _projecteur(v, C + Vector3(x, 12.0, 17.0))
+	if i == 3: _yacht(v, C)
 	# le grillage côté ville, avec un passage au milieu
 	for s in [-1.0, 1.0]: for k in 4: pose(v, _cache.grillage, C + Vector3(s * (8.9 + k * 6.0), y, 21.2), 0, 220.0, false)
 	for s in [-1.0, 1.0]: v.mur(C + Vector3(s * 18.0, 1.5, 21.2), Vector3(24.0, 3.0, 0.2))
@@ -48,6 +49,34 @@ static func port(v: Ville, C: Vector3, c: int, r: int) -> void:
 		for k in 3: _rangee(v, C + Vector3(-27.0 + (2.0 if k == 1 else 0.0), y, z0 - k * 10.5), 5, base + k * 5, 2 if k != 1 else 1); _rangee(v, C + Vector3(10.5 if k < 2 else 13.0, y, z0 - k * 10.5), 5 if k < 2 else 4, base + 100 + k * 5, 1 + (k + i) % 2) if not (i in [0] and k == 2) else null
 	for k in 5: v.semer("barrel_03" if k % 2 else "wooden_crate_01", C + Vector3(-31.0 + k * 0.9, y, -20.5 + 0.4 * (k % 2)), k * 0.7, 1.0 if k % 2 else 1.5)
 	v.semer("concrete_road_barrier", C + Vector3(-5.3, y, 21.2)); v.semer("concrete_road_barrier", C + Vector3(5.3, y, 21.2))
+## le Belle de Mai, amarré le long du quai : sa passerelle passe par-dessus le parapet
+static func _yacht(v: Ville, C: Vector3) -> void:
+	var zq := Ville.OZ + Ville.RIV * Ville.PZ + Ville.PZ / 2 + 22.0; var n := pose(v, Materiel.mesh("yacht"), Vector3(C.x, -3.95, zq - 3.95), 0, 1200.0); var L := Lot.new(); var bl := _peinture(Color(0.86, 0.87, 0.88), 0.3, 0.3); var bois := Piece.mat("bois", Color(0.72, 0.52, 0.36), 0.8, 0.6); var ch := _peinture(Color(0.78, 0.80, 0.82), 0.2, 0.9)
+	L.b(Vector3(0, 0.66, 2.3), Vector3(1.3, 0.08, 1.9), bois, Basis(Vector3.RIGHT, 0.55)); L.b(Vector3(0, 1.17, 0.45), Vector3(1.3, 0.08, 1.9), bois); L.b(Vector3(0, 0.55, -1.35), Vector3(1.3, 0.08, 2.1), bois, Basis(Vector3.RIGHT, -0.62))
+	for s in [-0.62, 0.62]: L.barre(Vector3(s, 1.1, 3.1), Vector3(s, 2.15, 1.3), 0.04, ch); L.barre(Vector3(s, 2.15, 1.3), Vector3(s, 2.15, -0.4), 0.04, ch); L.barre(Vector3(s, 2.15, -0.4), Vector3(s, 0.95, -2.1), 0.04, ch); for q in [[1.3, 1.2], [-0.4, 1.2], [3.1, 0.2]]: L.b(Vector3(s, q[1] + 0.47, q[0]), Vector3(0.035, 0.95, 0.035), ch)
+	for x in [-1.5, 1.5]: L.cyl(Vector3(x, 0.55, 3.0), 0.05, 1.1, ch); L.cyl(Vector3(x, 1.14, 3.0), 0.08, 0.10, Piece.lum(Color(1.0, 0.86, 0.62), 2.0))
+	L.b(Vector3(2.6, 1.25, 2.6), Vector3(1.5, 0.75, 0.06), bl); L.b(Vector3(2.6, 0.5, 2.6), Vector3(0.08, 1.0, 0.08), ch); pose(v, L.mesh(), Vector3(C.x, 0.13, zq), 0, 260.0)
+	var t := Label3D.new(); t.text = "BELLE DE MAI"; t.font = Hud.T2; t.font_size = 44; t.pixel_size = 0.004; t.modulate = Color(0.09, 0.14, 0.24); t.outline_size = 0; t.position = Vector3(C.x + 2.6, 1.40, zq + 2.64); t.visibility_range_end = 60.0; v._aj(t)
+	for s in [-1.0, 1.0]: v.mur(Vector3(C.x + s * 2.6, 0.9, zq + 2.6) if s > 0 else Vector3(C.x, 0.9, zq + 1.7), Vector3(1.5, 1.8, 0.2) if s > 0 else Vector3(1.4, 1.8, 2.2))
+	v.lieux["yacht"] = {"id": 90001, "m": "palais", "p": Vector3(C.x, 0.13, zq + 1.0), "r": 0.0, "t": Vector3(12, 8, 4), "genre": "lieu", "nom": "LE BELLE DE MAI", "porte": Vector3(C.x, 0.13, zq + 3.0), "dir": Vector3(0, 0, 1), "noeud": n, "lieu": "yacht"}
+## une pancarte plantée au sol, sur deux poteaux, sous une lampe
+static func pancarte(v: Ville, o: Dictionary, p: Vector3, r: float, haut: String, bas: String, c: Color) -> void:
+	var L := Lot.new(); var fo := _peinture(c, 0.35, 0.3); var or_ := _peinture(Color(0.78, 0.62, 0.34), 0.3, 0.9); var pi := Piece.mat("pierre", Color(0.80, 0.77, 0.72), 0.6, 0.9); L.b(Vector3(0, 0.22, 0), Vector3(4.4, 0.44, 0.7), pi); L.b(Vector3(0, 1.25, 0), Vector3(4.0, 1.5, 0.12), fo)
+	for y in [0.53, 1.97]: L.b(Vector3(0, y, 0), Vector3(4.06, 0.05, 0.16), or_)
+	for x in [-1.99, 1.99]: L.b(Vector3(x, 1.25, 0), Vector3(0.05, 1.45, 0.16), or_)
+	L.b(Vector3(0, 0.50, 0.24), Vector3(2.6, 0.05, 0.08), Piece.lum(Color(1.0, 0.86, 0.62), 1.6)); var n := pose(v, L.mesh(), p, r, 320.0); o.noeud_ens = n; o.nom = haut; v.mur(p + Vector3(0, 1, 0), Vector3(4.3, 2.0, 0.6), r)
+	for q in [[haut, 1.42, 78, Color(0.95, 0.88, 0.70)], [bas, 0.88, 38, Color(0.86, 0.84, 0.78)]]: for f in [0.0, PI]: var t := Label3D.new(); t.text = q[0]; t.font = Hud.T2; t.font_size = q[2]; t.pixel_size = 0.0046; t.outline_size = 0; t.shaded = false; t.modulate = q[3]; t.position = Vector3(0, q[1], 0.066 if f == 0.0 else -0.066); t.rotation.y = f; t.visibility_range_end = 110.0; t.width = 860.0; n.add_child(t)
+## derrière la gare : les voies, le quai et le postal de nuit
+static func voie(v: Ville, C: Vector3, o: Dictionary) -> void:
+	var z: float = o.p.z - C.z - o.t.z - 6.6; var y := 0.13; var L := Lot.new(); var pi := Piece.mat("pierre", Color(0.80, 0.78, 0.74), 0.5, 0.9); var fer := _peinture(Color(0.34, 0.31, 0.29), 0.4, 0.8); var bois := Piece.mat("bois", Color(0.30, 0.24, 0.20), 0.8, 0.9); var ver := _peinture(Color(0.05, 0.16, 0.13), 0.4, 0.4); var bal := Piece.mat("beton", Color(0.42, 0.39, 0.36), 0.7, 1.0)
+	L.b(Vector3(0, 0.03, z), Vector3(66, 0.08, 4.4), bal); for s in [-0.75, 0.75]: L.b(Vector3(0, 0.17, z + s), Vector3(66, 0.14, 0.08), fer)
+	for k in 88: L.b(Vector3(-32.6 + k * 0.75, 0.08, z), Vector3(0.24, 0.08, 2.5), bois)
+	L.b(Vector3(0, 0.42, z + 3.75), Vector3(56, 0.84, 3.6), pi); L.b(Vector3(0, 0.845, z + 2.15), Vector3(56, 0.012, 0.12), _peinture(Color(0.9, 0.86, 0.76), 0.7))
+	L.b(Vector3(0, 4.75, z + 3.4), Vector3(44, 0.12, 4.6), Piece.mat("metal", Color(0.45, 0.47, 0.50), 0.8, 0.5)); L.b(Vector3(0, 4.62, z + 1.12), Vector3(44, 0.34, 0.06), ver); L.b(Vector3(0, 4.62, z + 5.68), Vector3(44, 0.34, 0.06), ver)
+	for k in 8: var x := -21.0 + k * 6.0; L.cyl(Vector3(x, 2.75, z + 4.4), 0.09, 3.9, ver); L.barre(Vector3(x, 3.7, z + 4.4), Vector3(x, 4.65, z + 2.6), 0.07, ver); L.cyl(Vector3(x + 3.0, 4.35, z + 3.2), 0.24, 0.16, Piece.lum(Color(1.0, 0.84, 0.6), 1.4), Basis.IDENTITY, 0.08)
+	pose(v, L.mesh(), C + Vector3(0, y, 0), 0, 420.0)
+	pose(v, Materiel.mesh("loco"), C + Vector3(-23.0, y + 0.22, z), 0, 700.0); for k in 2: pose(v, Materiel.mesh("wagon"), C + Vector3(-8.4 + k * 16.0, y - 0.35, z), 0, 700.0)
+	v.mur(C + Vector3(-3.0, 2.0, z), Vector3(54, 4.2, 3.0)); v.mur(C + Vector3(0, 0.5, z + 3.75), Vector3(56, 0.9, 3.6))
 ## une rangée de n conteneurs côte à côte, portes vers le sud ; haut : combien dessus
 static func _rangee(v: Ville, p: Vector3, n: int, id: int, haut: int) -> void:
 	for i in n:

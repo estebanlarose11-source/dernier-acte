@@ -1309,5 +1309,115 @@
 "px": 512,
 "r": 90
 }
+},
+"musee": {
+"buste_m": {
+"facade": 0,
+"de": "marble_bust_01",
+"h": 0.56,
+"t": 5000,
+"px": 1024
+},
+"vase": {
+"facade": 0,
+"de": "antique_ceramic_vase_01",
+"h": 0.5,
+"t": 3500,
+"px": 1024
+},
+"bronze": {
+"facade": 0,
+"de": "horse_statue_01",
+"h": 0.4,
+"t": 5000,
+"px": 1024
+},
+"elephant": {
+"facade": 0,
+"de": "carved_wooden_elephant",
+"h": 0.26,
+"t": 2752,
+"px": 512
+},
+"baleine": {
+"facade": 0,
+"de": "bronze_whale_statue",
+"h": 0.52,
+"t": 3816,
+"px": 1024
+},
+"laiton_v": {
+"facade": 0,
+"de": "brass_vase_03",
+"h": 0.36,
+"t": 2616,
+"px": 512
+},
+"katana": {
+"facade": 0,
+"de": "antique_katana_01",
+"rx": 90,
+"l": 1.0,
+"t": 3500,
+"px": 1024
+},
+"gothic_statue": {
+"facade": 0,
+"h": 2.0,
+"t": 14000,
+"px": 1024
+},
+"lion_head": {
+"facade": 0,
+"h": 0.62,
+"t": 6000,
+"px": 1024
+},
+"dutch_ship_medium": {
+"facade": 0,
+"l": 1.6,
+"t": 22000,
+"px": 1024
+},
+"treasure_chest": {
+"facade": 0,
+"h": 0.58,
+"t": 9000,
+"px": 1024
+},
+"cannon_01": {
+"facade": 0,
+"t": 8000,
+"px": 1024
+},
+"loco": {
+"facade": 0,
+"l": 12.5,
+"t": 26000,
+"px": 1024,
+"r": 90
+},
+"wagon": {
+"facade": 0,
+"l": 15.3,
+"t": 20000,
+"px": 1024,
+"sans": "Bricks|Stairs",
+"r": 90
+},
+"yacht": {
+"facade": 0,
+"de": "y1",
+"l": 25,
+"t": 26000,
+"px": 1024
+},
+"sac_postal": {
+"facade": 0,
+"de": "c_sac",
+"l": 0.78,
+"t": 1500,
+"px": 512
+}
 }
 }

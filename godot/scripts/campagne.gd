@@ -15,6 +15,9 @@ const OBJ := {
 	"produit": {"n": "Carton d’épicerie", "f": "divers", "v": 38, "p": 1.5}, "medicament": {"n": "Boîtes de pharmacie", "f": "divers", "v": 46, "p": 0.25},
 	"cartouche": {"n": "Cartouche de cigarettes", "f": "divers", "v": 55, "p": 0.5}, "cartouche_b": {"n": "Cartouche de cigarettes", "f": "divers", "v": 55, "p": 0.5}, "cigares": {"n": "Coffret de cigares", "f": "divers", "v": 210, "p": 0.5}, "grattage": {"n": "Tickets à gratter", "f": "divers", "v": 190, "p": 0.5},
 	"monnaie": {"n": "Sac de pièces", "f": "divers", "v": 150, "p": 2.0}, "bidon": {"n": "Bidon", "f": "divers", "v": 30, "p": 1.5}, "outillage": {"n": "Outillage de pro", "f": "divers", "v": 130, "p": 2.0}, "petrin": {"n": "Pétrin", "f": "divers", "v": 260, "p": 4.0}, "gateau": {"n": "Pièce montée", "f": "divers", "v": 42, "p": 1.0}, "guitare": {"n": "Guitare de collection", "f": "divers", "v": 950, "p": 3.0}, "toile": {"n": "Tableau de maître", "f": "divers", "v": 16000, "p": 5.0},
+	"buste": {"n": "Buste en marbre", "f": "divers", "v": 24000, "p": 5.0}, "vase": {"n": "Vase antique", "f": "divers", "v": 14000, "p": 2.0}, "bronze": {"n": "Cheval en bronze", "f": "divers", "v": 19000, "p": 3.0}, "elephant": {"n": "Éléphant sculpté", "f": "divers", "v": 3800, "p": 1.0},
+	"baleine": {"n": "Baleine en bronze", "f": "divers", "v": 32000, "p": 6.0}, "laiton_v": {"n": "Vase en laiton", "f": "divers", "v": 2600, "p": 1.0}, "katana": {"n": "Katana ancien", "f": "divers", "v": 12500, "p": 1.5},
+	"sac_postal": {"n": "Sac de courrier", "f": "divers", "v": 650, "p": 2.5}, "recommande": {"n": "Colis recommandé", "f": "divers", "v": 900, "p": 1.0}, "sac_billets": {"n": "Sac de billets de la poste", "f": "devises", "v": 14000, "p": 3.0},
 	"clubs": {"n": "Clubs de golf de luxe", "f": "divers", "v": 1900, "p": 3.0}, "trophee": {"n": "Trophée en argent", "f": "divers", "v": 2600, "p": 1.5},
 	"bouteille": {"n": "Vin fin", "f": "cave", "v": 24, "p": 0.5}, "champagne": {"n": "Champagne", "f": "cave", "v": 45, "p": 0.5}, "whisky": {"n": "Whisky", "f": "cave", "v": 78, "p": 0.5}, "grand_cru": {"n": "Grand cru", "f": "cave", "v": 460, "p": 0.5},
 	"baskets": {"n": "Baskets de collection", "f": "mode", "v": 75, "p": 0.75}, "blouson": {"n": "Blouson en cuir", "f": "mode", "v": 140, "p": 1.0}, "sac_luxe": {"n": "Sac de créateur", "f": "mode", "v": 210, "p": 0.75}, "parfum": {"n": "Parfum", "f": "mode", "v": 72, "p": 0.25},
@@ -108,7 +111,9 @@ const LIEUX := {
 	"delorme": {"n": "Maison Delorme, banque privée", "et": 4, "rang": 3, "but": "600 000 € à 1,5 million", "prep": 26000, "equipe": 1, "x": 0.62, "y": 0.5, "d": "Un salon, une cheminée, des tableaux, et la fortune de gens qui n’en parlent jamais.", "seuils": 600000},
 	"bijouterie": {"n": "Aurèle & Fils, joailliers", "et": 4, "rang": 3, "but": "80 000 € à 1,4 million", "prep": 20000, "equipe": 1, "x": 0.84, "y": 0.39, "d": "Huit vitrines, un vigile armé, une chambre forte. C’est ici qu’on devient quelqu’un.", "seuils": 260000},
 	"banque": {"n": "Banque Centrale de Valmère", "et": 5, "rang": 4, "but": "jusqu’à 104 millions", "prep": 250000, "equipe": 3, "x": 0.84, "y": 0.77, "d": "Là où tout a commencé, et là où tout a mal fini. Cette fois, tu y retournes avec ton équipe.", "seuils": 40000000},
-	"galerie": {"n": "Galerie Montclar", "et": 4, "rang": 0, "x": 0.17, "y": 0.10, "bientot": true}, "casino": {"n": "Le Casino du Lac", "et": 5, "rang": 0, "x": 0.17, "y": 0.70, "bientot": true}}
+	"galerie": {"n": "Galerie Montclar, le musée", "et": 4, "rang": 3, "but": "700 000 € à 1,6 million", "prep": 38000, "equipe": 1, "x": 0.17, "y": 0.10, "d": "Des toiles de maître, des bronzes, une réserve blindée. Un tableau pèse lourd : viens à plusieurs, ou choisis bien.", "seuils": 900000},
+	"yacht": {"n": "Le yacht Belle de Mai", "et": 4, "rang": 3, "but": "500 000 € à 1,6 million", "prep": 55000, "equipe": 1, "x": 0.17, "y": 0.70, "d": "Vingt-cinq mètres de luxe amarrés au port. Le propriétaire dort à terre, son coffre dort à bord.", "seuils": 750000},
+	"train": {"n": "Le postal de nuit", "et": 5, "rang": 3, "but": "1,2 à 2,8 millions", "prep": 90000, "equipe": 2, "x": 0.155, "y": 0.57, "d": "Le train des valeurs s’arrête quelques minutes en gare. Le wagon-poste, l’escorte, puis le wagon blindé et ses lingots.", "seuils": 1700000}}
 ## les trois décisions, trois choix chacune
 const PLAN := {
 	"petit": {
@@ -380,7 +385,7 @@ func encaisser(res: Dictionary) -> Dictionary:
 		var n := int(res.objets[k]); var garde := n - int(floorf(n * p / 100.0 + randf())) if p else n
 		if bijou(k):
 			var peut := mini(garde, maxi(0, libre)); B.trop += garde - peut; B.perdu += (garde - peut) * cote(k); garde = peut; libre -= peut
-		if garde > 0: C.stock[k] = int(C.stock.get(k, 0)) + garde; B.objets[k] = garde; if l in ["bijouterie", "banque", "preteur", "agence", "boreale", "delorme"]: tracer(k, garde)
+		if garde > 0: C.stock[k] = int(C.stock.get(k, 0)) + garde; B.objets[k] = garde; if l in ["bijouterie", "banque", "galerie", "yacht", "preteur", "agence", "boreale", "delorme"]: tracer(k, garde)
 	var nf := int(C.faits.get(l, 0)); var r0 := rang(); if nf == 0: C.points += 1; B.points = 1
 	if Reseau.role != "invite": B.xp = Progression.gang(Progression.braquage(LIEUX[l].rang, B.etoiles, nf == 0)); B.rangs = rang() - r0; B.points += B.rangs * 2   # chez un ami, c'est son gang qui monte
 	if not res.get("ami", false): for id in engages(): if not id in B.pris and grade(id) < 5 and randf() < 0.45: C.exp[id] = grade(id) + 1; B.promus.append(id)

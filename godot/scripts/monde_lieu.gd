@@ -24,7 +24,8 @@ func _mat(c: Color, ru := 0.5, me := 0.0, em := 0.0) -> StandardMaterial3D:
 	return m
 func _cube(t: Vector3, p: Vector3, m: Material, par: Node = null, couche := 2) -> MeshInstance3D:
 	var i := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = t; b.material = m; i.mesh = b; i.position = p; i.layers = couche; (par if par else self).add_child(i); return i
-func nom(k: String) -> String: return "l_" + k if decor.objets.has("l_" + k) else k
+const ART := {"buste": "m:buste_m", "vase": "m:vase", "bronze": "m:bronze", "elephant": "m:elephant", "baleine": "m:baleine", "laiton_v": "m:laiton_v", "katana": "m:katana", "sac_postal": "m:sac_postal", "recommande": "m:colis", "sac_billets": "m:billets_sac"}   # butin qui vient des modèles de Materiel
+func nom(k: String) -> String: return ART[k] if ART.has(k) else ("l_" + k if decor.objets.has("l_" + k) else k)
 func _batir() -> void:
 	var d: Dictionary = Carte.d
 	if Carte.lieu == "planque": amen = Node3D.new(); add_child(amen); amenager(); return

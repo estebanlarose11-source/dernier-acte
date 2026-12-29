@@ -83,6 +83,10 @@ func _va(j: Jeu, x: float, z: float, l: float, p := 0.0) -> void: j.j.position =
 func _casse(j: Jeu, v: String) -> void:
 	var s: Casse = j.s; var S := s.S; var k := v.get_slice("_", 1); var P: Dictionary = Carte.d.points
 	if k == "client": return
+	if k.begins_with("libre"):   # caméra libre, sans affichage : --scenes=yacht_libre0,yacht_libre1 --vu=x/z/lacet/pitch,…
+		for a in OS.get_cmdline_user_args(): if a.begins_with("--vu="):
+			var q: Array = Array(a.substr(5).split(",")[int(k.substr(5))].split("/")).map(func(t): return float(t)); _va(j, q[0], q[1], q[2], q[3])
+		j.hud.visible = false; return
 	if k == "rue": var q: Array = P.get("entree", P.devant); _va(j, 0.6, 7.4, PI, 0.06); return
 	if k == "vitrine": var q: Array = P.get("entree", P.devant); _va(j, q[0] * 0.5, -0.55, PI, -0.03); return   # pour les vitrines de la ville (tools/art/vitrines.py)
 	if k == "fond": var z: Dictionary = Carte.d.zones[0]; _va(j, z.x1 - 0.7, z.z1 - 0.7, -PI * 0.75, -0.10); return

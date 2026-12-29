@@ -49,7 +49,7 @@ def lire(n,q):
     for o in M:
         if o.data.shape_keys: o.shape_key_clear()
     if len(M)>1: bpy.ops.object.join()
-    o=bpy.context.view_layer.objects.active; o.data.transform(Matrix.Rotation(np.radians(q.get('r',0)),4,'Z'))
+    o=bpy.context.view_layer.objects.active; ('rx' in q) and o.data.transform(Matrix.Rotation(np.radians(q['rx']),4,'Y')); o.data.transform(Matrix.Rotation(np.radians(q.get('r',0)),4,'Z'))
     if 'boite' in q:   # un seul bâtiment d'un lot : on garde ce qui est dans x0,y0,x1,y1 (unités d'origine)
         import bmesh; b=bmesh.new(); b.from_mesh(o.data); x0,y0,x1,y1=q['boite']; bmesh.ops.delete(b,geom=[f for f in b.faces if not(x0<=f.calc_center_median().x<=x1 and y0<=f.calc_center_median().y<=y1)],context='FACES'); b.to_mesh(o.data); b.free()
     T=sum(len(p.vertices)-2 for p in o.data.polygons); mx=q.get('t',6000)
@@ -60,7 +60,8 @@ def lire(n,q):
     if me.uv_layers: me.uv_layers[0].data.foreach_get('uv',U)
     U=U.reshape(-1,2); P=V[li][L]; N=N[L]; U=U[L]; a,b=P.min(0),P.max(0); s=q.get('s',0) or (q['l']/(b-a)[0] if 'l' in q else (q['h']/(b-a)[2] if 'h' in q else 1.)); P=(P-[(a[0]+b[0])/2,a[1] if q.get('facade',1) else (a[1]+b[1])/2,a[2]])*s; P[:,2]-=q.get('bas',0)
     P=P[:,[0,2,1]]*[1,1,-1]; N=N[:,[0,2,1]]*[1,1,-1]; U=U*[1,-1]+[0,1]; noms=[re.sub(r'\.\d{3}$','',m.name) if m else '' for m in me.materials] or ['']
-    return P,N,U,mi,noms,images(d)
+    I=images(d); noms=[m.name if m and m.name in I else n for m,n in zip(list(me.materials) or [None],noms)]   # deux matières « Bois.001 » et « Bois.002 » ne sont pas la même
+    return P,N,U,mi,noms,I
 def main(quoi):
     D={}; CR={}; MX={}; B=bytearray(); J=dict(asset=dict(version='2.0',generator='ville_modeles.py'),scene=0,scenes=[dict(nodes=[])],nodes=[],meshes=[],accessors=[],bufferViews=[],materials=[]); MAT={}; cote=1024 if quoi=='bat' else 512
     def acc(a,ty,ct,ci):

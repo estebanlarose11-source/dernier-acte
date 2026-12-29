@@ -222,7 +222,7 @@ func _lieu() -> void:
 	var k: String = arg; var q: Dictionary = Campagne.LIEUX[k]; Campagne.C.cible = k; var m := Campagne.manque(); var faits := int(Campagne.C.faits.get(k, 0))
 	var v := _page(q.n, q.d, [["Braquer maintenant" if m == "" else m, func(): jv.braquer(k), m == "" and jv.vie.etoiles == 0], ["Préparer au QG", func(): jv.gps = jv.ville.lieux.planque.porte; jv.fermer(), Empire.abri()]]); var b := _boite(v); _couple(b, "À voler", q.but, Hud.OR); _couple(b, "Déjà braqué", "jamais" if faits == 0 else "%d fois" % faits); if Campagne.vigi(k): _couple(b, "Vigilance", "renforcée", Hud.ROUGE.lightened(0.2))
 	if jv.V.badges: _couple(b, "Badge volé", "l’alarme sera retardée", Hud.OR)
-	if Campagne.genre(k) == "petit" and k != "bijouterie": _pression(v, q.n)
+	if Campagne.genre(k) == "petit" and k not in ["bijouterie", "galerie", "yacht", "train"]: _pression(v, q.n)
 func _gerant() -> void: var v := _page((arg.nom as String).capitalize(), "Un petit commerce du quartier. Le gérant te regarde entrer."); _pression(v, arg.nom)
 func _pression(v: Node, n: String) -> void:
 	var r: Dictionary = jv.V.rackets.get(n, {}); var b := _boite(v); _txt(b, "Protection", 26, Hud.T2, Hud.OR); var tg := Bandes.territoire(_ou()); if tg: _txt(b, "Ici, c’est la rue de « %s ». Ils n’aimeront pas." % Bandes.GANGS[tg].n, 21, Hud.T4, Color(Bandes.GANGS[tg].coul).lightened(0.3), L - 70)

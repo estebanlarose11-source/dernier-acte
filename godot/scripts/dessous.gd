@@ -106,7 +106,7 @@ func _trophees() -> void:
 	for z in 23: b(Vector3(11.80 + 0.05 * (z % 2), 1.6, -12.6 + z * 0.62), Vector3(0.10, 3.2, 0.60), ve)   # le vieux rideau de scène
 	b(Vector3(11.75, 3.28, -5.7), Vector3(0.22, 0.16, 14.2), _or())
 	for t in T:
-		var p := Vector3(3.9 + (i % 3) * 3.0, 0, -11.4 + (i / 3) * 3.7) if true else Vector3.ZERO; i += 1; b(p + Vector3(0, 0.5, 0), Vector3(0.72, 1.0, 0.72), ma, true); b(p + Vector3(0, 1.02, 0), Vector3(0.80, 0.05, 0.80), _or()); b(p + Vector3(0, 1.045, 0), Vector3(0.66, 0.02, 0.66), mat("", Color(0.05, 0.10, 0.22), 1, 1.0))
+		var p := Vector3(3.9 + (i % 3) * 3.0, 0, -11.4 + (i / 3) * 2.75); i += 1; b(p + Vector3(0, 0.5, 0), Vector3(0.72, 1.0, 0.72), ma, true); b(p + Vector3(0, 1.02, 0), Vector3(0.80, 0.05, 0.80), _or()); b(p + Vector3(0, 1.045, 0), Vector3(0.66, 0.02, 0.66), mat("", Color(0.05, 0.10, 0.22), 1, 1.0))
 		b(p + Vector3(0, 1.42, 0), Vector3(0.70, 0.72, 0.70), Logis.verre()); for x in [-0.35, 0.35]: for z in [-0.35, 0.35]: b(p + Vector3(x, 1.42, z), Vector3(0.02, 0.74, 0.02), _or())
 		b(p + Vector3(0, 1.79, 0), Vector3(0.74, 0.03, 0.74), _or()); b(p + Vector3(0, 0.80, 0.37), Vector3(0.56, 0.16, 0.012), _or() if t[1] else _fer()); texte(p + Vector3(0, 0.80, 0.378), 0.0, t[0] if t[1] else "?", 0.045 if t[1] else 0.09, Color(0.10, 0.07, 0.03) if t[1] else Color(0.6, 0.6, 0.6))
 		if t[1]:

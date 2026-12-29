@@ -2,7 +2,7 @@ class_name Pourparlers
 ## Les otages et la négociation des petits lieux. Quand la police encercle un lieu où l’on tient au moins deux personnes, elle attend au lieu d’entrer.
 ## La tension monte (0 à 100) ; à 100, ou au premier coup de feu, c’est l’assaut. On parle à la capitaine Morel avec T. Que des règles, aucun affichage. L’hôte calcule.
 const QUI := "Capitaine Morel"
-const PATIENCE := {"faubourg": 200.0, "agence": 180.0, "delorme": 170.0, "boreale": 155.0, "bijouterie": 140.0, "change": 130.0, "preteur": 130.0}   # secondes avant l’assaut si on ne fait rien
+const PATIENCE := {"galerie": 150.0, "yacht": 150.0, "train": 120.0, "faubourg": 200.0, "agence": 180.0, "delorme": 170.0, "boreale": 155.0, "bijouterie": 140.0, "change": 130.0, "preteur": 130.0}   # secondes avant l’assaut si on ne fait rien
 const PETIT := 85.0          # partout ailleurs
 const TENU := ["sol", "suit"]
 const DEUX := -32.0          # effet de chaque geste sur la tension

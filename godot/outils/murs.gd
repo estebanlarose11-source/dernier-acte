@@ -1,7 +1,7 @@
 extends Node
 ## Ce qu'on voit doit arrêter le joueur : un fantôme de la taille du joueur parcourt chaque lieu et signale les murs et les meubles qu'il traverse.
 ## godot --headless --path . -- --murs=banque,tabac  (tout : --murs=tout)
-const TOUS := ["banque", "planque", "tabac", "epicerie", "station", "bijouterie", "laverie", "friperie", "boulangerie", "bar", "pharmacie", "caviste", "telephonie", "change", "preteur", "agence", "faubourg", "boreale", "delorme"]
+const TOUS := ["banque", "planque", "tabac", "epicerie", "station", "bijouterie", "laverie", "friperie", "boulangerie", "bar", "pharmacie", "caviste", "telephonie", "change", "preteur", "agence", "faubourg", "boreale", "delorme", "galerie", "yacht", "train"]
 const P := 0.25
 var main: Node
 func _init(m: Node) -> void: main = m

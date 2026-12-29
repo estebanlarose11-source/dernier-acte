@@ -95,12 +95,13 @@ func _place() -> void:   # la place devant la Banque Centrale
 func _commerce() -> void:
 	var L: String = decor.lieu; var g := absi(hash(L)); var suites := [[0, 5, 2, 1, 4, 3], [4, 1, 0, 3, 2, 5], [2, 3, 5, 0, 1, 4]]
 	rangee(suites[g % 3], -46.0, 14.9, PI)
-	if L != "station":
+	var ou: String = Carte.d.get("deco", {}).get("rue", "")   # la gare et le quai du port : rien de notre côté de la rue
+	if ou == "" and L != "station":
 		var w := 0.0
 		for b in Carte.d.boxes: if b.t == "mur" and b.z1 > -0.7 and b.z1 < 0.6 and b.y0 <= 0.01 and absf(b.x0) < 12 and absf(b.x1) < 12: w = maxf(w, maxf(absf(b.x0), absf(b.x1)))
-		var k: int = 3 if w < 6.2 else (1 if w < 7.6 else 0); immeuble(k, 0, 0.27, 0, 2 * w, false)
+		var k: int = 3 if w < 6.2 else (1 if w < 7.6 else 0); if L != "galerie": immeuble(k, 0, 0.27, 0, 2 * w, false)
 		for s in [-1.0, 1.0]: var a: int = [5, 0, 1, 4][(g + int(s)) % 4]; var c: int = [2, 4, 0][(g / 7 + int(s)) % 3]; immeuble(a, s * (w + W[a] / 2), 0.24, 0, 0, false); immeuble(c, s * (w + W[a] + W[c] / 2), 0.24, 0, 0, true)
-	for x in [-10.0, 10.0]: reverbere(x, 3.7, false)
+	if ou != "gare": for x in [-10.0, 10.0]: reverbere(x, 3.7, false)
 	for x in [-19.0, 0.0, 19.0]: reverbere(x, 12.3)
 	met("sol_rue", -41, 7.5); met("sol_rue", 41, 7.5)
 	for i in 6: arbre([-23.0, -13.5, -6.0, 6.0, 13.5, 23.0][i], 12.4, i + g % 3)
@@ -108,4 +109,5 @@ func _commerce() -> void:
 	for x in [-21.5, -15.4, -9.2, 9.4, 15.6, 21.8]:
 		if (g / (n + 3)) % 4: voiture(V[(g + n * 5) % 6], x, 10.35, PI / 2)
 		n += 1
+	if ou != "": return
 	met("corbeille", 8.8, 3.6); solide(8.8, 3.6, 0.56, 1.1, 0.56); met("panneau_p", -8.4, 3.75); solide(-8.4, 3.75, 0.5, 2.5, 0.16)

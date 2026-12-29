@@ -301,10 +301,10 @@ func _ilot(c: int, r: int, k: String) -> void:
 			var X := Palace.batir(self, C, Vector2i(c, r)); var i := Places.pose(self, X.mesh, C + Vector3(0, 0.13, 0), 0.0, 1100.0)
 			_num += 1; var o := {"id": _num, "m": "palais", "p": C + Vector3(0, 0.13, X.zf), "r": 0.0, "t": X.t, "genre": "musee", "nom": "LE CASINO DU LAC", "porte": C + Palace.PORTE, "dir": Vector3(0, 0, 1), "noeud": i, "lieu": "casino"}; bats.append(o); lieux["casino"] = o
 		"M":
-			var o := batir("couvent" if T.has("couvent") else "palais", C + Vector3(0, 0.13, 17), 0, "musee"); o.nom = "GALERIE MONTCLAR"; enseigne(o, "GALERIE MONTCLAR", "1c1f26", T[o.m].porte, 5.2, 9, 1.5, 0.35)
+			var o := batir("couvent" if T.has("couvent") else "palais", C + Vector3(0, 0.13, 17), 0, "musee"); o.nom = "GALERIE MONTCLAR"; Places.pancarte(self, o, o.porte + o.dir * 7.0 - o.dir.cross(Vector3.UP) * 4.6, o.r, "GALERIE MONTCLAR", "Musée des beaux-arts", Color("1c1f26")); o.lieu = "galerie"; lieux["galerie"] = o
 			for x in [-30.0, 30.0]: for z in [-14.0, 0.0, 14.0]: arbre(C + Vector3(x, 0.13, z))
 		"G":
-			var o := batir("gare1", C + Vector3(0, 0.13, 8), 0, "musee", 1.5, 1.5, 1.1); o.nom = "GARE DE VALMÈRE"; enseigne(o, "GARE DE VALMÈRE", "16324a", 9.5, 5.0, 11, 1.5, 0.4)
+			var o := batir("gare1", C + Vector3(0, 0.13, 8), 0, "musee", 1.0, 0.95, 0.9); o.nom = "GARE DE VALMÈRE"; Places.pancarte(self, o, o.porte + o.dir * 5.0 - o.dir.cross(Vector3.UP) * 5.5, o.r, "GARE DE VALMÈRE", "Grandes lignes, train postal", Color("16324a")); o.lieu = "train"; lieux["train"] = o; Places.voie(self, C, o)
 			for x in [-28.0, -20.0, 14.0, 22.0, 30.0]: arbre(C + Vector3(x, 0.13, 18))
 func _vieille(c: int, r: int, C: Vector3) -> void:
 	var pi := (c * 7 + r * 5) % 3 != 0; var K: Array = COINP if pi else COINV; var M: Array = PIERRE if pi else VIEUX; var co := []; var ici := ""
@@ -395,7 +395,7 @@ func _piscine(p: Vector3, r: float) -> void:
 		_pisc.chaise = chaise.commit(); _pisc.cous = cous.commit()
 	var B := Basis(Vector3.UP, r); var ec := (Piece.mat("bois", Color(0.72, 0.52, 0.36), 0.8, 0.6))
 	for q in [[_pisc.plan, _pisc.eau, Vector3(0, 0.075, 0), 0.0], [_pisc.marg, Piece.mat("pierre", Color(0.90, 0.87, 0.80), 0.8, 0.7), Vector3.ZERO, 0.0], [_pisc.bois, ec, Vector3.ZERO, 0.0], [_pisc.ech, Piece.mat("", Color(0.80, 0.82, 0.84), 1, 0.15, 1.0), Vector3(0, 0, 2.6), 0.0],
-		[_pisc.chaise, ec, Vector3(3.35, 0.05, -1.7), PI / 2], [_pisc.cous, Piece.mat("tissu", Color(0.93, 0.92, 0.88), 1.2, 0.95), Vector3(3.35, 0.05, -1.7), PI / 2], [_pisc.chaise, ec, Vector3(3.35, 0.05, -0.5), PI / 2], [_pisc.cous, Piece.mat("tissu", Color(0.93, 0.92, 0.88), 1.2, 0.95), Vector3(3.35, 0.05, -0.5), PI / 2]]:
+		[_pisc.chaise, ec, Vector3(3.35, 0.05, -1.7), PI / 2], [_pisc.cous, Piece.mat("toile_cage", Color(0.93, 0.92, 0.88), 1.2, 0.95), Vector3(3.35, 0.05, -1.7), PI / 2], [_pisc.chaise, ec, Vector3(3.35, 0.05, -0.5), PI / 2], [_pisc.cous, Piece.mat("toile_cage", Color(0.93, 0.92, 0.88), 1.2, 0.95), Vector3(3.35, 0.05, -0.5), PI / 2]]:
 		var m := MeshInstance3D.new(); m.mesh = q[0]; m.material_override = q[1]; m.transform = Transform3D(B * Basis(Vector3.UP, q[3]), p + B * (q[2] as Vector3)); m.visibility_range_end = 130.0; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; _aj(m)
 func _zone(C: Vector3, c: int, r: int) -> void:
 	if Vector2i(c, r) in Places.PORT: Places.port(self, C, c, r); return
