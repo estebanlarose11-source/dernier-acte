@@ -73,7 +73,7 @@ func _nouveau(o: Dictionary) -> void:
 	S.cais = roundf(inter(L.caisse) * riche / 5.0) * 5.0
 	# les gens : clients, patron, vigile
 	var pl_: Array = Carte.d.pnj.duplicate(); var n := mini(pl_.size(), inter(L.gens) + nj() - 1)
-	for i in n: var q = pl_.pop_at(alea.randi() % pl_.size()); _gens("c", alea.randi() % 13, float(q[0]), float(q[1]), "")
+	for i in n: var q = pl_.pop_at(alea.randi() % pl_.size()); var hz := alea.randi(); _gens("c", [0, 1, 4, 5, 8, 12][hz % 6] if o.lieu in ["galerie", "yacht", "train"] else hz % 13, float(q[0]), float(q[1]), "")
 	_gens("v" if L.get("tireur", 0) else "c", 0, float(P.caissier[0]), float(P.caissier[2]), "patron"); S.ot[-1].yaw = float(P.caissier[3]); S.ot[-1].mod2 = L.pmod
 	if int(L.vigile) or int(o.vigi) >= 3 or nj() >= 3 and Campagne.LIEUX[o.lieu].et >= 2: var g: Array = P.get("garde", [1.6, 0, -1.2, PI]); _gens("v", 13, float(g[0]), float(g[2]), "vigile"); S.ot[-1].yaw = float(g[3])
 	# l'équipe attend derrière ; le conducteur reste dans la voiture
@@ -87,7 +87,7 @@ func _nouveau(o: Dictionary) -> void:
 ## les coffres qui n’apparaissent qu’à plusieurs (data/coop.json) : le premier s’ouvre avec deux clés tournées en même temps, le second se perce
 const PLUS := [{1: [0.8, 1.2, [["montre", 1]]], 2: [0.8, 1.2, [["montre", 1], ["bague", 2]]], 3: [0.8, 1.2, [["montre_or", 1], ["diamants", 1]]], 4: [0.8, 1.2, [["lingot", 1], ["diamants", 4]]]},
 	{1: [0.6, 0.9, [["bague", 1]]], 2: [0.6, 0.9, [["montre", 1]]], 3: [0.6, 0.9, [["pieces_or", 1]]], 4: [0.6, 0.9, [["diamants", 3], ["bague_saphir", 2]]]}]
-func _en_plus(n: int) -> Dictionary: var l: Dictionary = Campagne.LIEUX[opt.lieu]; var q: Array = PLUS[mini(n, 1)][int(l.et)]; return {"cash": [l.seuils * q[0], l.seuils * q[1]], "o": q[2]}
+func _en_plus(n: int) -> Dictionary: var l: Dictionary = Campagne.LIEUX[opt.lieu]; var q: Array = PLUS[mini(n, 1)][mini(int(l.et), 4)]; return {"cash": [l.seuils * q[0], l.seuils * q[1]], "o": q[2]}
 func _gens(t: String, m: int, x: float, z: float, key: String) -> void:
 	S.ot.append({"id": S.ot.size(), "t": t, "mod": m, "mod2": "", "key": key, "x": x, "y": 0.0, "z": z, "hx": x, "hz": z, "hy": 0.0, "yaw": R(0, 6), "st": "libre", "w": R(2, 9), "hp": 100.0 if t == "v" else 60.0, "an": "idle", "cd": 0.0, "att": false, "go": null, "mv": 0.0, "but": null, "tr": 0.0})
 

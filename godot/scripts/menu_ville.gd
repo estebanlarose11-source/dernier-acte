@@ -254,7 +254,7 @@ func _point() -> void:
 # ───── commerces, garages, tenues, boîtes
 func _commerce() -> void:
 	var k: String = arg; var C: Dictionary = Empire.COMMERCES[k]; var c: Dictionary = jv.V.commerces[k]; var v := _page(C.n, "%s. %s" % ["Ouvert" if Empire.ouvert(k) else "Fermé à cette heure", C.bonus]); var b := _boite(v)
-	if not c.a_moi: var m := Empire.bloque_commerce(); _couple(b, "Il peut blanchir", "%s par heure" % Campagne.eur(C.h)); _couple(b, "Réserve d’argent sale", Campagne.eur(C.max)); _couple(b, "Bénéfice honnête", "%s par jour" % Campagne.eur(C.gain)); if m: _txt(b, m, 21, Hud.T4, Hud.ROUGE.lightened(0.3), L - 70)
+	if not c.a_moi: var m := Empire.bloque_commerce(); _couple(b, "Il peut blanchir", "%s par heure" % Campagne.eur(C.h)); _couple(b, "Réserve d’argent sale", Campagne.eur(C.max)); _couple(b, "Bénéfice honnête", "%s par jour" % Campagne.eur(Empire.benefice(arg))); if m: _txt(b, m, 21, Hud.T4, Hud.ROUGE.lightened(0.3), L - 70)
 	if not c.a_moi: _achat(b, "Acheter le commerce", C.prix, func(): return Empire.acheter_commerce(k), Empire.bloque_commerce() == "")
 	if not c.a_moi: _pression(v, C.n); return
 	_couple(b, "Argent sale en cours", "%s sur %s" % [Campagne.eur(c.sale), Campagne.eur(Empire.plafond(k))], Hud.OR); _jauge(b, c.sale / Empire.plafond(k)); _couple(b, "Il ressort propre", "%s par heure, moins %d %%" % [Campagne.eur(Empire.vitesse(k)), int(C.frais * 100)]); _couple(b, "Déjà blanchi ici", Campagne.eur(c.blanchi)); var h := _ligne(b)

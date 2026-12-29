@@ -241,8 +241,8 @@ func _soigner(dt: float) -> void:
 			if q.has("terre"): q.terre = maxf(q.terre, 30.0)
 			var e: float = a.position.distance_to(ici); I.der = ici
 			if e < 9.5 or e < 17.0 and a.vit.length() < 1.0: I.etape = "arret"; I.t = 0.0
-			elif I.t > 45.0 and OS.has_environment("DBG"): print("AMBU ", a.position, ici, a.vit.length(), " ", e, " ", I.bloc); _lacher(true)
-			elif I.t > 45.0 or not is_instance_valid(q.n): _lacher(true)
+			elif I.t > 90.0 or not is_instance_valid(q.n): _lacher(true)
+			elif I.t > 32.0 and not I.has("saut") and e > 60.0 and not V._sous_les_yeux(a.position, 60.0): I.saut = true; _rapprocher(I, ici)   # coincée dans les bouchons, loin des regards
 			else: V._conduire_flic(I, dt, V._chemin(a, ici) if e > 30.0 else ici, 13.0 if e > 32.0 else 6.5)
 		"arret":
 			V._conduire_flic(I, dt, ici, 0.0)
@@ -259,6 +259,13 @@ func _soigner(dt: float) -> void:
 			if ok == 2 or I.t > 14.0: I.eq = []; I.etape = "part"; I.t = 0.0; jv.sons.jouer("porte", a.position)
 		"part":
 			var h := Services.centre("hopital"); V._conduire_flic(I, dt, V._chemin(a, h), 12.0); if V.dist(a.position) > 130.0 or I.t > 40.0 and not V._sous_les_yeux(a.position, 60.0) or I.t > 90.0: _lacher(true)
+func _rapprocher(I: Dictionary, p: Vector3) -> void:
+	var n := Vie.pres(p); var m := 1e9; var b = null; var V := jv.vie
+	for x in range(-1, 2): for z in range(-1, 2):
+		var c := n + Vector2i(x, z); if c.x < 0 or c.y < 0 or c.x > Ville.NX or c.y > Ville.NZ: continue
+		var w := Vie.carref(c); var e := w.distance_to(p); if e < 30.0 or e > m or V._sous_les_yeux(w, 70.0) or not V.circ.all(func(o): return o.a == I.a or o.a.position.distance_to(w) > 9.0): continue
+		m = e; b = w
+	if b != null: var d: Vector3 = p - b; I.a.poser(b + Vector3(0, 0.02, 0), atan2(signf(d.x), 0.0) if absf(d.x) > absf(d.z) else atan2(0.0, signf(d.z))); I.bloc = 0.0; I.rec = 0.0
 func _marche(z: Dictionary, but: Vector3, v: float, dt: float, regard_: Vector3, genou := true) -> bool:
 	var n: Perso = z.n; var d := but - n.position; d.y = 0; var fini := d.length() < 0.35; var vers := regard_ - n.position
 	if not fini: n.position += d.normalized() * minf(v * dt, d.length())

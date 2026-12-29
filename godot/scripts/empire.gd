@@ -28,14 +28,14 @@ const CLUBS := {"neon": {"n": "Néon", "gout": {"cocaine": 11.0, "ecstasy": 7.0}
 const TECHNO := [{"n": "Hangar 9", "lieu": "hangar", "fouille": 0.30, "gout": {"ecstasy": 95.0, "herbe": 30.0, "cocaine": 3.0}}, {"n": "Les docks du port", "site": "port", "fouille": 0.18, "gout": {"ecstasy": 120.0, "herbe": 38.0, "cocaine": 3.0}}, {"n": "La casse", "site": "casse", "fouille": 0.10, "gout": {"ecstasy": 75.0, "herbe": 30.0, "cocaine": 2.0}}]
 ## commerces : prix (argent propre ou sale), blanchi par heure ouverte, réserve d'argent sale, bénéfice honnête par jour, ouverture, perte
 const COMMERCES := {
-	"c_lavage": {"n": "Lavage Express", "prix": 18000, "h": 90, "max": 4000, "gain": 180, "de": 8, "a": 20, "frais": 0.18, "bonus": "Tes voitures sont lavées et réparées gratuitement."},
-	"c_salon": {"n": "Barber 21", "prix": 32000, "h": 150, "max": 7000, "gain": 260, "de": 10, "a": 20, "frais": 0.17, "bonus": "Un peu de tête neuve : la police t’oublie plus vite."},
-	"c_comptoir": {"n": "Le Comptoir", "prix": 65000, "h": 280, "max": 15000, "gain": 480, "de": 11, "a": 26, "frais": 0.15, "bonus": "Les rumeurs du bar : tu connais la prochaine soirée techno."},
-	"c_auto": {"n": "Garage du Canal", "prix": 110000, "h": 420, "max": 26000, "gain": 700, "de": 8, "a": 19, "frais": 0.14, "bonus": "Les voitures volées se revendent 15 % plus cher."},
-	"c_mode": {"n": "Maison Roze", "prix": 190000, "h": 700, "max": 45000, "gain": 1100, "de": 10, "a": 20, "frais": 0.13, "bonus": "Un train de vie plus facile à expliquer."},
-	"c_resto": {"n": "Chez Marius", "prix": 340000, "h": 1150, "max": 80000, "gain": 1900, "de": 11, "a": 25, "frais": 0.12, "bonus": "Une table pour le cartel : ils paient 8 % de plus."},
-	"c_jeux": {"n": "Salle de jeux Lucky", "prix": 700000, "h": 2600, "max": 190000, "gain": 3200, "de": 14, "a": 28, "frais": 0.11, "bonus": "Beaucoup d’espèces, peu de questions."},
-	"c_hotel": {"n": "Hôtel Terminus", "prix": 1600000, "h": 5200, "max": 420000, "gain": 8000, "de": 0, "a": 24, "frais": 0.09, "bonus": "Ouvert jour et nuit."}}
+	"c_lavage": {"n": "Lavage Express", "prix": 18000, "h": 90, "max": 4000, "gain": 1500, "de": 8, "a": 20, "frais": 0.18, "bonus": "Tes voitures sont lavées et réparées gratuitement."},
+	"c_salon": {"n": "Barber 21", "prix": 32000, "h": 150, "max": 7000, "gain": 2600, "de": 10, "a": 20, "frais": 0.17, "bonus": "Un peu de tête neuve : la police t’oublie plus vite."},
+	"c_comptoir": {"n": "Le Comptoir", "prix": 65000, "h": 280, "max": 15000, "gain": 5200, "de": 11, "a": 26, "frais": 0.15, "bonus": "Les rumeurs du bar : tu connais la prochaine soirée techno."},
+	"c_auto": {"n": "Garage du Canal", "prix": 110000, "h": 420, "max": 26000, "gain": 8500, "de": 8, "a": 19, "frais": 0.14, "bonus": "Les voitures volées se revendent 15 % plus cher."},
+	"c_mode": {"n": "Maison Roze", "prix": 190000, "h": 700, "max": 45000, "gain": 14000, "de": 10, "a": 20, "frais": 0.13, "bonus": "Un train de vie plus facile à expliquer."},
+	"c_resto": {"n": "Chez Marius", "prix": 340000, "h": 1150, "max": 80000, "gain": 25000, "de": 11, "a": 25, "frais": 0.12, "bonus": "Une table pour le cartel : ils paient 8 % de plus."},
+	"c_jeux": {"n": "Salle de jeux Lucky", "prix": 700000, "h": 2600, "max": 190000, "gain": 50000, "de": 14, "a": 28, "frais": 0.11, "bonus": "Beaucoup d’espèces, peu de questions."},
+	"c_hotel": {"n": "Hôtel Terminus", "prix": 1600000, "h": 5200, "max": 420000, "gain": 110000, "de": 0, "a": 24, "frais": 0.09, "bonus": "Ouvert jour et nuit."}}
 const AMELIO := [["D’origine", 0.0, 1.0], ["Double caisse", 0.35, 1.6], ["Comptable discret", 0.8, 2.5], ["Franchise", 1.6, 4.0]]   # nom, prix en part du commerce, vitesse et réserve
 ## place pour la drogue à la planque, en doses
 const RESERVE := [[0, 2500, "Une cave humide"], [6000, 9000, "Une cache derrière l’établi"], [38000, 32000, "Une cave aménagée"], [220000, 130000, "Un entrepôt sous le QG"]]
@@ -165,7 +165,7 @@ func _point(id: String) -> void:
 			if l.pur > vise * 1.08: l.g *= 1.0 + (l.pur / vise - 1.0) * Progression.rendement(qui); l.pur = vise
 	for d in p.stock.keys():
 		var pur: float = p.stock[d].pur; var n := retirer(p.stock, d, gout(id, d) * randf_range(0.8, 1.2) * Territoire.clients()); if n <= 0: continue
-		vendu += n * detail(d, pur, P.pur) * Progression.marge(qui); p.clients = clampf(p.clients + (0.012 if pur >= P.pur else -0.02), 0.05, 1.0); p.chaud += n * DROGUES[d].prix * 0.0035
+		vendu += n * detail(d, pur, P.pur) * Progression.marge(qui); p.clients = clampf(p.clients + (0.012 if pur >= P.pur else -0.02), 0.05, 1.0); p.chaud += n * DROGUES[d].prix * 0.0017
 	if vendu > 0: p.caisse += vendu * (0.62 if p.taxe else 0.78); p.vendu += vendu; p.vide = 0
 	else:
 		p.vide += 1; p.clients = maxf(0.05, p.clients - 0.025 * Progression.usure(qui))
@@ -174,7 +174,9 @@ func _point(id: String) -> void:
 	# la bande d'en face tente de revenir ; un coin qui tourne la repousse
 	p.bande = clampf(p.bande + (0.35 if vendu <= 0 else -0.25) * (0.0 if POINTS[id].bande == 0 else 1.0), 0, 100)
 	if p.bande > 85 and randf() < 0.08: p.equipe = maxi(0, p.equipe - 1); p.a_moi = p.equipe > 0; p.caisse *= 0.4; dire(P.n, "Une autre bande a chassé une partie de ton équipe.", "bad")
-	if p.chaud > 70 and randf() < (p.chaud - 60) / 400.0 * Progression.risque(qui): var perdu := total(p.stock); p.stock = {}; p.caisse *= 0.3; p.chaud = 25.0; p.clients *= 0.6; dire("Descente de police", "%s : %d doses saisies. Laisse le coin se calmer." % [P.n, int(perdu)], "bad")
+	if p.chaud > 70 and randf() < (p.chaud - 60) / 400.0 * Progression.risque(qui):   # un chef de coin sait en cacher une bonne moitié
+		var perdu := 0.0; for d in p.stock.keys(): perdu += retirer(p.stock, d, p.stock[d].g * (0.45 if p.equipe >= 3 else 1.0))
+		p.caisse *= 0.3; p.chaud = 25.0; p.clients *= 0.6; dire("Descente de police", "%s : %d doses saisies. Laisse le coin se calmer." % [P.n, int(perdu)], "bad")
 	if p.caisse > 9000 + 6000 * p.equipe and p.equipe < 3 and randf() < 0.05: var vol: float = roundf(p.caisse * 0.2); p.caisse -= vol; dire(P.n, "%s ont disparu de la caisse. Passe plus souvent." % Campagne.eur(vol), "bad")
 	if Progression.acces("livraison_auto") and temps() - p.passe > 24.0 and (p.caisse > 0 or p.equipe >= 3): _livraison(id)
 ## palier 3 : si personne ne passe de la journée, un homme porte la caisse à la planque, avec un petit risque. Un chef de coin revient en plus chargé.
@@ -208,6 +210,7 @@ func _club(id: String) -> void:   # le barman de confiance vend pour toi quand l
 # ───── commerces et blanchiment
 func ouvert(id: String) -> bool: var c: Dictionary = COMMERCES[id]; var h: float = V().heure; return h >= c.de and h < c.a or c.a > 24 and h < c.a - 24
 func vitesse(id: String) -> float: return COMMERCES[id].h * Progression.blanchir() * AMELIO[V().commerces[id].niv][2] * (1.5 if Progression.acces("blanchir_max") else 1.0)
+func benefice(id: String) -> float: return COMMERCES[id].gain * AMELIO[V().commerces[id].niv][2] ** 0.6   # ce qu’il gagne honnêtement en une journée
 func plafond(id: String) -> float: return COMMERCES[id].max * AMELIO[V().commerces[id].niv][2] * (1.5 if Progression.acces("blanchir_max") else 1.0)
 func a_moi() -> int: return V().commerces.values().filter(func(c): return c.a_moi).size()
 func bloque_commerce() -> String:
@@ -225,7 +228,7 @@ func deposer(id: String, x: float) -> float:
 	Campagne.C.argent -= n; c.sale += n; Campagne.garder(); return n
 func _commerce(id: String) -> void:
 	var c: Dictionary = V().commerces[id]; var C: Dictionary = COMMERCES[id]; if not c.a_moi or not ouvert(id): return
-	var n := minf(c.sale, vitesse(id)); c.sale -= n; var net = n * (1.0 - C.frais); c.blanchi += net; var g: float = C.gain * AMELIO[c.niv][2] ** 0.6 / maxf(1.0, C.a - C.de); c.gain += g; propre(net + g)
+	var n := minf(c.sale, vitesse(id)); c.sale -= n; var net = n * (1.0 - C.frais); c.blanchi += net; var g: float = benefice(id) / maxf(1.0, C.a - C.de); c.gain += g; propre(net + g)
 	V().fisc = minf(100, V().fisc + n / 60000.0); c.cycle = c.get("cycle", 0.0) + n
 	if c.cycle >= plafond(id) * 0.5: c.cycle = 0.0; Progression.gain("blanchiment"); dire(C.n, "Un cycle de blanchiment terminé : tout est propre.")   # un cycle : une demi-réserve passée à la caisse
 func _fisc() -> void:   # chaque matin : ce que tu montres, ce que tu déclares

@@ -22,7 +22,7 @@ static func _maison(k: String) -> Dictionary:
 		"mot": "Un client pose problème" if X.affaire != null else Nuits.ambiance(k), "mal": X.affaire != null or X.regard >= 55, "A": [["Prendre rendez-vous", "rdv:" + k]]}, true); return c
 static func _commerces() -> Dictionary:
 	var V := Empire.V(); var n := Empire.a_moi(); var s := 0.0; var h := 0.0; var g := 0.0
-	for k in V.commerces: if V.commerces[k].a_moi: s += V.commerces[k].sale; h += Empire.vitesse(k); g += Empire.COMMERCES[k].gain
+	for k in V.commerces: if V.commerces[k].a_moi: s += V.commerces[k].sale; h += Empire.vitesse(k); g += Empire.benefice(k)
 	return {"k": "commerces", "n": "Commerces", "coul": Color("5fa8d8"), "gros": Campagne.gros(V.propre), "sous": "d’argent propre", "L": [["À toi", "%d sur %d" % [n, V.commerces.size()]], ["En train d’être blanchi", Campagne.gros(s)], ["Par heure ouverte", Campagne.gros(h)], ["Gagné honnêtement", Campagne.gros(g) + " par jour"]],
 		"mot": "Le fisc te regarde de près" if V.fisc >= 60 else ("Aucun commerce pour l’instant" if n == 0 else ("Les caisses sont vides" if s < 1 else "Les comptes sont bons")), "mal": V.fisc >= 60 or n > 0 and s < 1, "A": [["Déposer de l’argent", "blanchir"]] if n else []}
 static func _rue() -> Dictionary:
