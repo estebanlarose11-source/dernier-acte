@@ -76,7 +76,7 @@ func _retour() -> void:
 func vider() -> void:
 	var x := Nuits.vider(S().k); if x >= 1: jv.sons.jouer("billets"); jv.dire("+ %s" % Campagne.eur(x), "or")
 	else: jv.dire("Rien à prendre pour l’instant" if Nuits.N(S().k).caisse < 1 else "Plus de place dans ton coffre-fort", "aide")
-func verre() -> void: jv.sons.jouer("verre"); jv.sorties.ivre += 1.0; jv.V.sante = minf(100.0, jv.V.sante + 6.0); jv.dire("La maison régale, patron", "or")
+func verre() -> void: jv.geste("trinque"); jv.sorties.ivre += 1.0; jv.V.sante = minf(100.0, jv.V.sante + 6.0); jv.dire("La maison régale, patron", "or")
 func objectif() -> Array:
 	var c := S(); var k := c.k; var X := Nuits.N(k); var n := Nuits.gens(k).size()
 	if c.salon_prive >= 0: return [Nocturne.TITRES[c.salon_prive], "Rejoins la porte pour retourner au Rubis"]

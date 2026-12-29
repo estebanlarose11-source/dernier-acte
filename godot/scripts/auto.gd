@@ -103,7 +103,7 @@ static func modeles(m: String) -> Dictionary:
 	for n: MeshInstance3D in s.find_children("*", "MeshInstance3D", true, false):
 		var me := n.mesh
 		for k in me.get_surface_count():
-			var nom := str(me.surface_get_material(k).resource_name).get_slice(".", 0); var a := ShaderMaterial.new(); a.shader = load("res://shaders/auto.gdshader"); a.set_shader_parameter("base", Vector3(b.r, b.g, b.b)); a.set_shader_parameter("imagee", nom != "plat"); a.set_shader_parameter("decoupe", J.jantes != ""); a.set_shader_parameter("tout", m == "duster"); a.set_shader_parameter("taille", o.t)
+			var nom := str(me.surface_get_material(k).resource_name).get_slice(".", 0); var a := ShaderMaterial.new(); a.shader = load("res://shaders/auto.gdshader"); a.set_shader_parameter("base", Vector3(b.r, b.g, b.b)); a.set_shader_parameter("imagee", nom != "plat"); a.set_shader_parameter("decoupe", J.jantes != ""); a.set_shader_parameter("tout", m == "duster"); a.set_shader_parameter("taille", o.t); if Portes.a(m): Portes.regler(a, m)
 			if nom != "plat": a.set_shader_parameter("image", load("res://assets/ville/autos/%s.webp" % nom))
 			me.surface_set_material(k, a)
 		o[str(n.name)] = me; o[str(n.name) + "_p"] = n.position
@@ -218,6 +218,8 @@ func _flammes() -> void:
 	for n in _fl: n.visible = pousse and nos > 0.0; n.scale = Vector3(1, randf_range(0.6, 1.25), 1)
 func repeindre(c: Color, o := true) -> void:
 	coul = c; repeinte = o; var l := c.srgb_to_linear(); for m in [caisse] + roues: (m as MeshInstance3D).set_instance_shader_parameter("peinture", Vector4(l.r, l.g, l.b, 1.0 if o and m == caisse else 0.0))
+var _po := {}                  # portières ouvertes (portes.gd)
+func portiere(cote: int, o: float) -> void: if Portes.a(modele): Portes.ouvrir(self, cote, o)
 func portes(o: float) -> void: _ouvrants.porte_g.rotation.y = -1.95 * smoothstep(0, 1, o); _ouvrants.porte_d.rotation.y = 1.95 * smoothstep(0, 1, o)
 func butin(o: bool) -> void:
 	_ouvrants.butin.visible = o; if o and not _ouvrants.has("lampe"): var l := OmniLight3D.new(); l.position = Vector3(0, 2.4, -1.6); l.omni_range = 5.0; l.light_energy = 1.6; l.light_color = Color(1, 0.96, 0.88); caisse.add_child(l); _ouvrants.lampe = l

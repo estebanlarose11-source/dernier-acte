@@ -277,15 +277,15 @@ func _sport() -> void:
 	pts.bancs = []
 	for i in 3:
 		var p := Vector3(-W / 2 + 2.6, 0, -5.6 + i * 2.7); pose("m:banc_muscu", p + Vector3(-0.08, 0, 0), PI / 2, 1.0, false); mur(p + Vector3(0, 0.3, 0), Vector3(1.2, 0.6, 0.35))
-		var n := Node3D.new(); add_child(n); var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var cy := func(z: float, r: float, h: float): var c := CylinderMesh.new(); c.top_radius = r; c.bottom_radius = r; c.height = h; c.radial_segments = 20; c.rings = 1; st.append_from(c, 0, Transform3D(Basis(Vector3.RIGHT, PI / 2), Vector3(0, 0, z)))
-		cy.call(0.0, 0.014, 2.1); for s in [-1.0, 1.0]: cy.call(s * 0.80, 0.22, 0.05); cy.call(s * 0.86, 0.22, 0.05); cy.call(s * 0.92, 0.16, 0.04)
-		var m := MeshInstance3D.new(); m.mesh = st.commit(); m.material_override = mat("", Color(0.16, 0.16, 0.18), 1, 0.35, 0.7); n.add_child(m); n.position = p + Vector3(-0.55, 1.10, 0); barres.append({"n": n, "p": n.position}); pts.bancs.append(p)
+		var n := Gestes.objet("barre"); n.rotation.y = PI / 2; add_child(n); for x: GeometryInstance3D in n.get_children(): x.layers = 1
+		n.position = p + Vector3(-0.55, 1.10, 0); barres.append({"n": n, "p": n.position}); pts.bancs.append(p)
 	# les tapis de course, face au mur du fond
 	pts.tapis = []
 	for i in 4:
 		var p := Vector3(0.8 + i * 1.5, 0, -L / 2 + 2.0); pose("m:tapis_course", p + Vector3(0, 0, 0.05), 0.0, 1.0, false)
 		mur(p + Vector3(0, 0.7, -0.65), Vector3(0.75, 1.4, 0.15)); pts.tapis.append(p + Vector3(0, 0.2, 0.05))
 	# au milieu : râteliers et bancs inclinés
+	pts.halt = [Vector3(-0.6, 0, -0.65), Vector3(2.0, 0, -2.55)]
 	for i in 2: pose("m:halteres", Vector3(-0.6 + i * 2.6, 0, -1.6), PI if i else 0.0); pose("m:incline", Vector3(-0.6 + i * 2.6, 0, 0.6 if i == 0 else -3.6), 0.35 if i else PI - 0.3)
 	# les sacs de frappe
 	pts.sacs = []
@@ -316,8 +316,8 @@ func _sport() -> void:
 
 ## le banc : où sont les pieds de celui qui s'y couche, la tête du côté de la barre
 func couche(i: int) -> Vector3: return (pts.bancs[i] as Vector3) + Vector3(1.05, 0, 0)
-func lever(i: int, a: float) -> void: barres[i].n.position = Vector3(barres[i].p.x + 0.17, 0.42 + lerpf(0.36, 0.72, a), barres[i].p.z)
-func reposer(i: int) -> void: barres[i].n.position = barres[i].p
+func lever(i: int, _a: float) -> void: barres[i].n.visible = false      # elle est dans les mains (perso.gd `_barre`)
+func reposer(i: int) -> void: barres[i].n.visible = true
 var _im := 0
 func _process(dt: float) -> void:
 	_miroirs()

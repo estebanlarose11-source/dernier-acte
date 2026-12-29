@@ -36,7 +36,7 @@ const G := {
 	"trinque": {"d": 2.8, "lent": true, "orbite": 2.0,
 		"R": [[0.0, Vector3(-0.18, 1.06, 0.42), Vector3(0.2, 0, 1), Y, VERRE], [0.5, Vector3(-0.10, 1.34, 0.42), Vector3(0.2, 0, 1), Y, VERRE], [0.95, Vector3(-0.035, 1.53, 0.275), Vector3(0.15, 0.45, 0.88), Vector3(0.08, 0.88, -0.45), VERRE], [1.9, Vector3(-0.03, 1.575, 0.265), Vector3(0.1, 0.92, 0.38), Vector3(0.08, 0.38, -0.92), VERRE], [2.3, Vector3(-0.18, 1.12, 0.42), Vector3(0.2, 0, 1), Y, VERRE], [2.8, Vector3(-0.22, 1.0, 0.36), Vector3(0.2, 0, 1), Y, OUVERT]],
 		"cam": [[0.0, Vector3.ZERO, 0.0, 0.0, 0.0, 0.0], [0.5, Vector3(0, -0.01, 0), -0.34, 0.0, 0.0, -2.0], [1.0, Vector3(0, 0.0, -0.02), 0.05, 0.0, 0.0, 0.0], [1.9, Vector3(0, 0.01, -0.05), 0.42, 0.0, 0.03, 2.0], [2.3, Vector3(0, -0.01, 0), -0.2, 0.0, 0.0, 0.0], [2.8, Vector3.ZERO, 0.0, 0.0, 0.0, 0.0]],
-		"obj": [["verre", "R", 0.0, 2.6, Vector3(0.0, -0.045, 0.0), Vector3.ZERO, [[0, 1.0]]]], "sons": [[1.05, "avale"], [1.5, "avale"], [2.35, "verre_pose"]], "dos": [[0, 0, 0], [1.0, -0.02, -0.12], [1.9, -0.08, -0.38], [2.5, 0, 0]]},
+		"obj": [["chose", "R", 0.0, 2.6, Vector3(0.0, -0.045, 0.0), Vector3.ZERO, [[0, 1.0]]]], "sons": [[1.05, "avale"], [1.5, "avale"], [2.35, "verre_pose"]], "dos": [[0, 0, 0], [1.0, -0.02, -0.12], [1.9, -0.08, -0.38], [2.5, 0, 0]]},
 	"mange": {"d": 4.6, "lent": true, "orbite": 2.2,
 		"R": [[0.0, PD, Z, Y, VERRE], [0.55, Vector3(-0.062, 1.33, 0.36), Vector3(0.25, 0.35, 0.9), Vector3(0.1, 0.9, -0.35), VERRE], [0.95, Vector3(-0.062, 1.495, 0.262), Vector3(0.25, 0.35, 0.9), Vector3(0.1, 0.9, -0.35), VERRE], [1.2, Vector3(-0.062, 1.495, 0.262), Vector3(0.25, 0.35, 0.9), Vector3(0.1, 0.9, -0.35), VERRE], [1.5, Vector3(-0.062, 1.36, 0.36), Vector3(0.25, 0.35, 0.9), Vector3(0.1, 0.9, -0.35), VERRE], [2.1, Vector3(-0.062, 1.36, 0.36), Vector3(0.25, 0.35, 0.9), Vector3(0.1, 0.9, -0.35), VERRE], [2.4, Vector3(-0.055, 1.495, 0.25), Vector3(0.25, 0.35, 0.9), Vector3(0.1, 0.9, -0.35), VERRE], [2.65, Vector3(-0.055, 1.495, 0.25), Vector3(0.25, 0.35, 0.9), Vector3(0.1, 0.9, -0.35), VERRE], [2.95, Vector3(-0.055, 1.37, 0.35), Vector3(0.25, 0.35, 0.9), Vector3(0.1, 0.9, -0.35), VERRE], [3.5, Vector3(-0.045, 1.37, 0.35), Vector3(0.25, 0.35, 0.9), Vector3(0.1, 0.9, -0.35), PINCE], [3.8, Vector3(-0.03, 1.51, 0.22), Vector3(0.25, 0.35, 0.9), Vector3(0.1, 0.9, -0.35), PINCE], [4.6, PD, Z, Y, OUVERT]], "miroir": true,
 		"cam": [[0.0, Vector3.ZERO, 0.0, 0.0, 0.0, 0.0], [0.6, Vector3(0, -0.01, 0), -0.44, 0.0, 0.0, -3.0], [1.05, Vector3(0, -0.03, 0.03), -0.26, 0.0, 0.0, -5.0], [1.5, Vector3(0, 0.0, 0), -0.34, 0.03, 0.02, -2.0], [1.8, Vector3(0, -0.008, 0), -0.36, 0.0, -0.01, -2.0], [2.1, Vector3(0, 0.0, 0), -0.34, 0.0, 0.01, -2.0], [2.5, Vector3(0, -0.03, 0.03), -0.26, 0.0, 0.0, -5.0], [3.0, Vector3(0, 0.0, 0), -0.32, -0.03, -0.02, -2.0], [3.8, Vector3(0, -0.02, 0.02), -0.16, 0.0, 0.0, -3.0], [4.6, Vector3.ZERO, 0.0, 0.0, 0.0, 0.0]],
@@ -166,7 +166,8 @@ static func faire(p: Perso, k: String, t: float, w := 1.0, yeux := false, ce := 
 	var bon := {}
 	for o in q.get("obj", []):
 		if t < o[2] or t > o[3] or w < 0.3: continue
-		var n: String = ce if o[0] in ["chose", "manger"] else o[0]; if o[0] == "manger" and n == "": n = "sandwich"
+		var n: String = ce if o[0] in ["chose", "manger"] else o[0]
+		if n == "": n = "sandwich" if o[0] == "manger" else ("verre" if k == "trinque" else "")
 		if n == "" or not (mains.has(o[1]) or o[1] == "M" and mains.has("R")): continue
 		var M: Transform3D = mains[o[1]] if o[1] != "M" else Transform3D((mains.R as Transform3D).basis, ((mains.R as Transform3D).origin + (mains.L as Transform3D).origin) / 2.0) if mains.has("L") else mains.R
 		var i: Node3D = p.objet(n); if i == null: continue
@@ -226,6 +227,7 @@ static func objet(n: String) -> Node3D:
 			var l := OmniLight3D.new(); l.light_color = Color(1, 0.65, 0.3); l.omni_range = 1.6; l.light_energy = 0.7; o.add_child(l)
 		"bouteille": modele.call("bout3", 1.0)
 		"verre": modele.call("verre_w", 1.0); cyl.call(0.036, 0.040, 0.045, Vector3(0, 0.032, 0), _m(Color(0.62, 0.32, 0.08), 0.1, 0.0, 0.75))
+		"eau": modele.call("verre_w", 1.0); cyl.call(0.036, 0.040, 0.055, Vector3(0, 0.037, 0), _m(Color(0.78, 0.88, 0.92), 0.05, 0.0, 0.35))
 		"cafe": cyl.call(0.030, 0.040, 0.095, Vector3(0, 0.045, 0), _m(Color("efe9dd"), 0.8)); cyl.call(0.0385, 0.0415, 0.035, Vector3(0, 0.05, 0), _m(Color("7a5233"), 0.9)); cyl.call(0.041, 0.041, 0.008, Vector3(0, 0.096, 0), _m(Color("2b2b2e"), 0.5))
 		"sandwich": modele.call("sandwich", 1.15, Basis(Vector3.RIGHT, PI / 2) * Basis(Vector3.UP, PI / 2), Vector3(0, 0.03, 0))
 		"burger", "gateau", "beignets", "gaufre", "frites": modele.call(n, 0.95, Basis.IDENTITY, Vector3(0, -0.01, 0))
@@ -247,6 +249,15 @@ static func objet(n: String) -> Node3D:
 		"paquet": bo.call(Vector3(0.10, 0.060, 0.05), Vector3.ZERO, _m(Color("8a6a45"), 0.9)); bo.call(Vector3(0.102, 0.016, 0.052), Vector3.ZERO, _m(Color("c2a77a"), 0.5))
 		"sac": bo.call(Vector3(0.20, 0.17, 0.10), Vector3(0, -0.12, 0), _m(Color("23262b"), 0.9)); bo.call(Vector3(0.10, 0.014, 0.02), Vector3(0, -0.012, 0), noir)
 		"colis": modele.call("colis", 0.8)
+		"haltere", "haltere_g":   # 14 kilos : poignée moletée, têtes en caoutchouc
+			var ca := _m(Color("17181b"), 0.72); cyl.call(0.0145, 0.0145, 0.135, Vector3.ZERO, acier, Basis.IDENTITY, 18)
+			for s in [-1.0, 1.0]: cyl.call(0.050, 0.062, 0.012, Vector3(0, s * 0.073, 0), ca, Basis(Vector3.RIGHT, 0.0 if s > 0 else PI), 24); cyl.call(0.062, 0.062, 0.052, Vector3(0, s * 0.105, 0), ca, Basis.IDENTITY, 24); cyl.call(0.062, 0.050, 0.012, Vector3(0, s * 0.137, 0), ca, Basis(Vector3.RIGHT, 0.0 if s > 0 else PI), 24); cyl.call(0.030, 0.030, 0.002, Vector3(0, s * 0.1435, 0), acier, Basis.IDENTITY, 20)
+		"barre":   # deux mètres, 60 kilos
+			var ca := _m(Color("15161a"), 0.6); cyl.call(0.014, 0.014, 1.32, Vector3.ZERO, acier, couche, 18)
+			for s in [-1.0, 1.0]:
+				cyl.call(0.025, 0.025, 0.40, Vector3(s * 0.86, 0, 0), acier, couche, 20); cyl.call(0.035, 0.035, 0.03, Vector3(s * 0.665, 0, 0), acier, couche, 20)
+				for q in [[0.705, 0.225, 0.045], [0.755, 0.225, 0.045], [0.80, 0.16, 0.035]]: cyl.call(q[1], q[1], q[2], Vector3(s * q[0], 0, 0), ca, couche, 36); cyl.call(q[1] * 0.80, q[1] * 0.80, q[2] + 0.004, Vector3(s * q[0], 0, 0), _m(Color("26282d"), 0.75), couche, 36); cyl.call(0.05, 0.05, q[2] + 0.008, Vector3(s * q[0], 0, 0), acier, couche, 20)
+				cyl.call(0.036, 0.036, 0.03, Vector3(s * 0.835, 0, 0), _m(Color("b3202a"), 0.4), couche, 20)
 		_:
 			if not Materiel.a(n): o.free(); return null
 			modele.call(n, 1.0)

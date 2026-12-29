@@ -13,6 +13,9 @@ var _corps := true
 var lum := OmniLight3D.new()
 var _plan := 0
 var _tp := 0.0
+var _seul := false
+var _rot := 0.0
+var _clip := ""
 func _init(v: JeuVille) -> void: jv = v; name = "Causerie"; lum.top_level = true; lum.omni_range = 3.2; lum.light_energy = 0.0; lum.shadow_enabled = false; add_child(lum)
 func active() -> bool: return n != null and is_instance_valid(n) and n.is_inside_tree()
 static func devant(jv_: JeuVille) -> Perso:   # la personne la plus en face
@@ -26,10 +29,13 @@ static func devant(jv_: JeuVille) -> Perso:   # la personne la plus en face
 func commencer() -> void:
 	if active() or jv.auto or jv.passe >= 0: return
 	n = devant(jv); if n == null: return
+	_seul = n.ap.callback_mode_process != AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL; _rot = n.rotation.y; _clip = n.ap.current_animation; if _seul: n.ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL   # il vivait sa vie tout seul
 	t = 0.0; _plan = 0; _tp = 0.0; _yaw = n.rotation.y; _k0 = jv.j.cam.global_transform; _fov0 = jv.j.cam.fov; _corps = jv.j.corps.visible if jv.j.corps else false; var d: Vector3 = n.global_position - jv.j.position; jv.j.lacet = atan2(d.x, d.z); jv.j.cap = jv.j.lacet
 	var r := Vector3(-d.z, 0, d.x).normalized(); _cote = 1.0; var q := PhysicsRayQueryParameters3D.create(tete(), tete() - d.normalized() * 1.5 + r * 1.0, 1 | 64); if n.get_world_3d().direct_space_state.intersect_ray(q): _cote = -1.0
 func finir() -> void:
 	if n == null: return
+	if active() and _seul:
+		n.ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE; n.rotation.y = _rot; n.etat = ""; n._fondu = 0.0; if _clip: n.ap.play(_clip); n.ap.speed_scale = 1.0
 	if active(): n.cause = {}; jv.j.revenir(_k0, _fov0)
 	if jv.j.corps: jv.j.corps.visible = _corps
 	n = null; lum.light_energy = 0.0
@@ -38,7 +44,7 @@ func tete() -> Vector3: return (n.sq.global_transform * n.sq.get_bone_global_pos
 func pas(dt: float, fige: bool) -> void:
 	if not active(): n = null; return
 	t += dt; _tp += dt; var moi: Vector3 = jv.j.position; var d: Vector3 = moi - n.global_position; d.y = 0; _yaw = lerp_angle(_yaw, atan2(d.x, d.z), 1 - exp(-dt * 5.0)); var parle: bool = jv.sons.parle > 0.05 or _tp < _lit
-	n.cause = {"yaw": _yaw, "an": "parle" if parle else "ecoute"}; if fige: n.vivre(n.vu.duplicate() if n.vu else {"x": n.position.x, "y": n.position.y, "z": n.position.z, "yaw": _yaw, "an": "idle", "mv": 0.0}, dt, false)
+	n.cause = {"yaw": _yaw, "an": "parle" if parle else "ecoute"}; if fige or _seul: n.vivre(n.vu.duplicate() if n.vu else {"x": n.position.x, "y": n.position.y, "z": n.position.z, "yaw": _yaw, "an": "idle", "mv": 0.0}, dt, false)
 	if jv.j.corps: jv.j.corps.visible = false
 	var f := d.normalized() if d.length() > 0.1 else Vector3(sin(_yaw), 0, cos(_yaw)); var r := Vector3(f.z, 0, -f.x) * _cote; var te := tete(); var P: Array = [[1.30, 0.52, 0.02, 36.0], [0.98, 0.34, -0.03, 34.0], [1.75, 0.80, 0.08, 38.0]][_plan % 3]; var u := 1.0 - exp(-_tp * 0.35)
 	var c: Vector3 = te + f * (P[0] - 0.14 * u) + r * (P[1] + 0.05 * u) + Vector3.UP * P[2]; var q := PhysicsRayQueryParameters3D.create(te, c, 1 | 64); var h := n.get_world_3d().direct_space_state.intersect_ray(q); if h: c = te.lerp(h.position, 0.85)

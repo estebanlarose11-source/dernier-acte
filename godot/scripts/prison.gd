@@ -14,6 +14,7 @@ const TROU := Vector3(0, 0, -80)
 var ouvertes := [MOI]
 signal claque(ou: Vector3)     # une porte de cellule qui roule
 var portes := {}               # cellule -> [porte, x fermé, x ouvert, collision]
+var barres: Array = []      # la barre de chaque banc : cachée quand quelqu'un l'a en main
 var pts := {}                  # repères : lit, wc, table, tele, tel, grille, chasse, matelas, souslit, cour, retour, mur…
 var mu: Material; var mb: Material; var so: Material; var fer: Material; var inox: Material; var porte_m: Material; var jaune: Material
 var ecran: StandardMaterial3D
@@ -271,7 +272,7 @@ func _cour() -> void:
 	for i in 2:
 		var c := cm + Vector3(-4.0 + i * 3.4, 0, 1.0); b(c + Vector3(0, 0.44, -0.55), Vector3(0.34, 0.09, 1.5), mat("cuir", Color(0.3, 0.1, 0.1))); for z in [-1.15, 0.1]: b(c + Vector3(0, 0.2, z), Vector3(0.30, 0.4, 0.06), fer)
 		for k in [-0.52, 0.52]: cyl(c + Vector3(k, 0.62, -1.42), 0.035, 1.24, fer); b(c + Vector3(k, 1.0, -1.36), Vector3(0.05, 0.05, 0.16), fer)
-		cyl(c + Vector3(0, 1.05, -1.36), 0.015, 2.0, inox, Basis(Vector3.BACK, PI / 2)); for s in [-1.0, 1.0]: for k in 2: cyl(c + Vector3(s * (0.80 + k * 0.05), 1.05, -1.36), 0.21 - k * 0.05, 0.045, noir, Basis(Vector3.BACK, PI / 2))
+		var ba := Gestes.objet("barre"); ba.position = c + Vector3(0, 1.05, -1.36); add_child(ba); barres.append(ba); for x: GeometryInstance3D in ba.get_children(): x.layers = 1; x.visibility_range_end = 40.0
 		mur(c + Vector3(0, 0.5, -0.7), Vector3(0.4, 1.0, 1.6)); pts.banc.append(c + Vector3(0.75, 0, -0.4)); pts["couche%d" % i] = c + Vector3(0, 0.36, 0.2)
 	var cs := cm + Vector3(4.6, 0, -1.0); for k in [-0.9, 0.9]: cyl(cs + Vector3(k, 1.35, -0.9), 0.05, 2.7, fer)
 	b(cs + Vector3(0, 2.7, -0.9), Vector3(1.9, 0.08, 0.08), fer); b(cs + Vector3(0, 2.7, -0.45), Vector3(0.08, 0.08, 1.0), fer)
@@ -279,6 +280,7 @@ func _cour() -> void:
 	mur(cs + Vector3(0, 1.4, 0), Vector3(0.3, 1.6, 0.3)); pts.sac = cs + Vector3(0, 0, 0.85)
 	b(cm + Vector3(3.6, 0.5, 4.8), Vector3(2.6, 0.06, 0.5), fer); b(cm + Vector3(3.6, 0.9, 4.95), Vector3(2.6, 0.06, 0.4), fer); mur(cm + Vector3(3.6, 0.5, 4.8), Vector3(2.6, 1.0, 0.5)); for k in 7: for s in [-0.08, 0.08]: cyl(cm + Vector3(2.5 + k * 0.36, 0.60, 4.8 + s), 0.05 + 0.006 * k, 0.09, noir, Basis(Vector3.RIGHT, PI / 2)); cyl(cm + Vector3(2.5 + k * 0.36, 1.0, 4.95 + s), 0.04 + 0.005 * k, 0.08, noir, Basis(Vector3.RIGHT, PI / 2))
 	pose("m:halteres", cm + Vector3(-4.6, 0, 5.0), PI); pose("m:incline", cm + Vector3(0.4, 0, 2.2), 2.6); pose("m:traction", cm + Vector3(-9.6, 0, -4.6), 0.0, 1.0, false).material_override = mat("peinture_usee", Color(0.46, 0.49, 0.50), 0.8, 0.5, 0.4); for k in 4: mur(cm + Vector3(-12.1 + k * 1.68, 1.2, -4.6), Vector3(0.12, 2.4, 0.12))
+	pts.halt = [cm + Vector3(-4.6, 0, 4.05), cm + Vector3(3.2, 0, 3.95)]; postes.cour.append([cm + Vector3(-3.6, 0, 3.9), 2.8, "curls"]); postes.cour.append([cm + Vector3(4.2, 0, 3.8), 3.6, "epaules"])
 	texte(cm + Vector3(0, 2.6, -5.95), 0.0, "", 0.2); postes.cour.append([cm + Vector3(-1.0, 0, 3.6), 2.4, "talk"]); postes.cour.append([cm + Vector3(-1.9, 0, 3.0), 0.9, "ecoute"]); postes.cour.append([cm + Vector3(5.6, 0, 0.4), -2.4, ""])
 	# le préau : tables, bancs, cartes, téléphones
 	var tole := mat("metal", Color(0.55, 0.60, 0.60), 0.6, 0.5, 0.4); b(Vector3(-14.0, 3.05, z0 + 2.7), Vector3(18.0, 0.08, 5.4), tole); b(Vector3(-14.0, 2.92, z0 + 5.35), Vector3(18.0, 0.22, 0.08), fer)

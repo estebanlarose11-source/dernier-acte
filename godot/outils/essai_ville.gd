@@ -1,7 +1,7 @@
 extends Node
 ## Le quartier test joué tout seul : --essaiville (contrôles, sans image) ou --jeuville=rue,volant,… --sortie=dossier (captures).
 var main: Node
-const INT := ["ci_tout", "te_tout", "mo_tout", "re_tout", "ar_tout", "nu_prive", "go_tout", "go_tout2", "ae_tout4", "ae_tout3", "ae_tout", "ae_tout2", "se_tout", "se_tout2", "se_feu2", "fo_tout", "nu_tout", "cas_neuf", "int_tout", "mont_tout", "mont_tout2", "cas_tout", "cas_tout2", "rixe", "courmuscu", "table", "couloir", "villa", "maison", "appart", "club", "techno", "velvet", "docks", "epaves", "vip", "descente", "danser", "bar", "cellule", "cour", "nef", "vente", "chezmoi", "stock", "repas", "coupe", "banc", "sac", "bureau", "bureaujour", "plateau", "relais", "acces", "zinc", "billard", "flech", "vol", "soin", "chemist", "geole", "geolenuit", "geolemur", "geolehaut"]
+const INT := ["sa_tout", "ci_tout", "te_tout", "mo_tout", "re_tout", "ar_tout", "nu_prive", "go_tout", "go_tout2", "ae_tout4", "ae_tout3", "ae_tout", "ae_tout2", "se_tout", "se_tout2", "se_feu2", "fo_tout", "nu_tout", "cas_neuf", "int_tout", "mont_tout", "mont_tout2", "cas_tout", "cas_tout2", "rixe", "courmuscu", "table", "couloir", "villa", "maison", "appart", "club", "techno", "velvet", "docks", "epaves", "vip", "descente", "danser", "bar", "cellule", "cour", "nef", "vente", "chezmoi", "stock", "repas", "coupe", "banc", "sac", "bureau", "bureaujour", "plateau", "relais", "acces", "zinc", "billard", "flech", "vol", "soin", "chemist", "geole", "geolenuit", "geolemur", "geolehaut"]
 var jv: JeuVille
 var bon := 0
 var rate := 0
@@ -81,7 +81,7 @@ func _ready() -> void:
 	else: await _essai()
 	get_tree().quit(1 if rate else 0)
 func _essai() -> void:
-	for q in [["guide", _guide_touches], ["aventure", _essai_aventure], ["antenne", _essai_antenne], ["physique", _essai_physique], ["defis", _essai_defis], ["ronds", _essai_ronds], ["fuite", _essai_fuite], ["rue", _marche], ["secours", _essai_secours], ["aeroport", _essai_aeroport], ["montagne", _essai_montagne], ["montees", _essai_montees], ["golf", _essai_golf], ["casse", _essai_casse], ["ciel", _essai_ciel], ["engins", _essai_engins], ["roue", _essai_roue], ["habits", _essai_habits], ["voix", _essai_voix], ["montres", _essai_montres], ["armurerie", _essai_armurerie], ["triche", _essai_triche], ["chocs", _essai_chocs], ["rencontres", _essai_rencontres], ["carte", _essai_carte], ["perso", _essai_perso], ["conso", _essai_conso], ["plateaux", _essai_plateaux], ["usine", _essai_usine], ["quartiers", _essai_quartiers], ["histoire", _essai_histoire], ["police", _police], ["prison", _prison], ["taule", _taule], ["combat", _combat], ["vols", _vols], ["debut", _debut], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["interieurs", _essai_interieurs], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans], ["motos", _motos], ["garages", _garages], ["casino", _essai_casino], ["nuits", _essai_nuits], ["fosse", _essai_fosse], ["dessous", _dessous]]:
+	for q in [["portieres", _essai_portieres], ["guide", _guide_touches], ["aventure", _essai_aventure], ["antenne", _essai_antenne], ["physique", _essai_physique], ["defis", _essai_defis], ["ronds", _essai_ronds], ["fuite", _essai_fuite], ["rue", _marche], ["secours", _essai_secours], ["aeroport", _essai_aeroport], ["montagne", _essai_montagne], ["montees", _essai_montees], ["golf", _essai_golf], ["casse", _essai_casse], ["ciel", _essai_ciel], ["engins", _essai_engins], ["roue", _essai_roue], ["habits", _essai_habits], ["voix", _essai_voix], ["montres", _essai_montres], ["armurerie", _essai_armurerie], ["triche", _essai_triche], ["chocs", _essai_chocs], ["rencontres", _essai_rencontres], ["carte", _essai_carte], ["perso", _essai_perso], ["conso", _essai_conso], ["plateaux", _essai_plateaux], ["usine", _essai_usine], ["quartiers", _essai_quartiers], ["histoire", _essai_histoire], ["police", _police], ["prison", _prison], ["taule", _taule], ["combat", _combat], ["vols", _vols], ["debut", _debut], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["interieurs", _essai_interieurs], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans], ["motos", _motos], ["garages", _garages], ["casino", _essai_casino], ["nuits", _essai_nuits], ["fosse", _essai_fosse], ["dessous", _dessous]]:
 		if part in ["", q[0]]: seed(5); await neuf({"ou": "planque", "V": {"heure": 15.0}}); await q[1].call()
 	print("BILAN ville : %d bons, %d ratés" % [bon, rate])
 ## l'engin garé le plus à l'écart de sa sorte
@@ -451,15 +451,17 @@ func _vue_nuits(n: String) -> void:
 	var k := "rubis" if n.begins_with("nu_r") else "hotel"; Campagne.C.argent = 90000.0; jv.V.heure = 23.4; var X := Nuits.N(k); if not X.a_moi: X.merge({"a_moi": true, "deco": 2, "secu": 1, "discr": 1, "caisse": 7450.0, "hier": 6210.0, "total": 48300.0, "regard": 34.0}, true); for z in 3: jv.V.jour += 1; for q in Nuits.candidats(k): if X.gens.size() < 7: X.gens[q.id] = q
 	X.affaire = {"id": X.gens.keys()[0], "jour": 1} if n == "nu_client" else null; if jv.menu.id: jv.fermer()
 	if jv.piece == null or not jv.piece is Nocturne or jv.piece.k != k: jv.soir._entree(k); await att(0.8)
-	await att(0.5); var S: Nocturne = jv.piece; var P: Array = {"nu_salon": [Vector3(-1.6, 0, 11.6), PI - 0.45], "nu_couloir": [Vector3(0, 0, 3.4), PI], "nu_irene": [Vector3(-4.6, 0, 9.0), -PI / 2], "nu_client": [Vector3(0.2, 0, 3.6), PI + 0.15], "nu_rentree": [Vector3(0, 0, 10.6), PI], "nu_rscene": [Vector3(-3.3, 0, 4.6), PI - 0.55], "nu_rbar": [Vector3(2.4, 0, 7.6), PI + 0.95], "nu_rgens": [Vector3(5.0, 0, 9.6), 0.8], "nu_rnadia": [Vector3(-3.3, 0, 4.6), PI - 0.55], "nu_ramen": [Vector3(2.0, 0, 8.4), PI + 0.2], "nu_rose": [Vector3(-1.2, 0, 10.2), PI - 0.1], "nu_rpres": [Vector3(0.6, 0, 4.0), PI]}[n]; jv.j.poser(S.o + P[0], P[1]); jv.j.lacet = P[1]
+	await att(0.5); var S: Nocturne = jv.piece; var P: Array = {"nu_salon": [Vector3(-1.6, 0, 11.6), PI - 0.45], "nu_couloir": [Vector3(0, 0, 3.4), PI], "nu_irene": [Vector3(-4.6, 0, 9.0), -PI / 2], "nu_rsandro": [Vector3(6.4, 0, 10.2), 0.1], "nu_rpart": [Vector3(6.4, 0, 10.2), 0.1], "nu_client": [Vector3(0.2, 0, 3.6), PI + 0.15], "nu_rentree": [Vector3(0, 0, 10.6), PI], "nu_rscene": [Vector3(-3.3, 0, 4.6), PI - 0.55], "nu_rbar": [Vector3(2.4, 0, 7.6), PI + 0.95], "nu_rgens": [Vector3(5.0, 0, 9.6), 0.8], "nu_rnadia": [Vector3(-3.3, 0, 4.6), PI - 0.55], "nu_ramen": [Vector3(2.0, 0, 8.4), PI + 0.2], "nu_rose": [Vector3(-1.2, 0, 10.2), PI - 0.1], "nu_rpres": [Vector3(0.6, 0, 4.0), PI]}[n]; jv.j.poser(S.o + P[0], P[1]); jv.j.lacet = P[1]
 	if n in ["nu_ramen", "nu_rose"]: X.amen = {"amb": 1 if n == "nu_ramen" else 2, "plaf": 1 if n == "nu_ramen" else 3, "sol": 2, "plus": [0, 1, 3] if n == "nu_ramen" else [0, 1, 2, 3], "eu": ["amb1", "plaf1", "sol2", "plus0"]}; jv.soir.rebatir()
 	if n == "nu_ramen": jv.ouvrir("nuit_amen", k)
 	elif n == "nu_rnadia": jv.ouvrir("telephone", "nadia")
 	elif n == "nu_irene": jv.ouvrir("nuits", k)
+	elif n == "nu_rsandro": jv.ouvrir("nuits", k)
+	elif n == "nu_rpart": jv.ouvrir("nuits", k); await att(1.0); jv.menu.pn._aller("part")
 	elif n == "nu_client": jv.ouvrir("nuit_client", k)
 	elif n == "nu_rgens": jv.ouvrir("nuit_gens", [k, X.gens.keys()[1]])
 	elif n == "nu_rprive": jv.j.poser(S.o + Nocturne.PRIVEE[1], 0); jv.soir._reserver(1, S)
-	await att(0.6)
+	await att(0.6); if jv.menu.causerie and jv.menu.causerie.active(): while jv.menu.causerie.t < 2.2: await get_tree().process_frame
 func _vue_casino(n: String) -> void:
 	var N := jv.jetons; Campagne.C.argent = 38400.0; if not jv.piece is Casino: N._entree()
 	if jv.menu.id: jv.fermer()
@@ -1897,13 +1899,14 @@ func _vue(n: String) -> void:
 				if z.begins_with("ph_"): await _vue_phys(z)
 				else: await _vue_temps(z)
 			get_tree().quit(); return
-		"cas_tout", "cas_tout2", "cas_neuf", "nu_tout", "nu_prive", "ar_tout", "re_tout", "fo_tout", "se_tout", "se_tout2", "se_feu2":   # plusieurs vues d'un seul lancement
-			for z in (["nu_rscene", "nu_rprive"] if n == "nu_prive" else ["re_rue", "re_parler", "re_prix"] if n == "re_tout" else ["ar_face", "ar_sac", "ar_une", "tr_menu"] if n == "ar_tout" else ["se_police", "se_bureaux", "se_cellules", "se_scelles", "se_costa", "se_hopital", "se_soins", "se_reserve", "se_caserne", "se_remise", "se_vestiaire"] if n == "se_tout" else ["se_feu", "se_ambu"] if n == "se_feu2" else ["se_rpolice", "se_rhopital", "se_rcaserne", "se_nuit", "se_feu", "se_ambu"] if n == "se_tout2" else ["fo_porte", "fo_entree", "fo_book", "fo_combat", "fo_pres", "fo_sol", "fo_fin", "fo_soin"] if n == "fo_tout" else ["nu_salon", "nu_couloir", "nu_rentree", "nu_rpres", "nu_rnadia", "nu_ramen", "nu_rose"] if n == "nu_tout" else ["cas_entree", "cas_barv", "cas_pk", "cas_salle"] if n == "cas_neuf" else ["cas_zeus", "cas_gains", "cas_grand", "cas_bj", "cas_rl"] if n == "cas_tout" else ["cas_slot", "cas_bille", "cas_pk", "cas_caisse", "cas_zinc", "cas_jour"]):
+		"sa_tout", "cas_tout", "cas_tout2", "cas_neuf", "nu_tout", "nu_prive", "ar_tout", "re_tout", "fo_tout", "se_tout", "se_tout2", "se_feu2":   # plusieurs vues d'un seul lancement
+			for z in (["nu_irene", "nu_rsandro", "nu_rpart", "em_"] if n == "sa_tout" else ["nu_rscene", "nu_rprive"] if n == "nu_prive" else ["re_rue", "re_parler", "re_prix"] if n == "re_tout" else ["ar_face", "ar_sac", "ar_une", "tr_menu"] if n == "ar_tout" else ["se_police", "se_bureaux", "se_cellules", "se_scelles", "se_costa", "se_hopital", "se_soins", "se_reserve", "se_caserne", "se_remise", "se_vestiaire"] if n == "se_tout" else ["se_feu", "se_ambu"] if n == "se_feu2" else ["se_rpolice", "se_rhopital", "se_rcaserne", "se_nuit", "se_feu", "se_ambu"] if n == "se_tout2" else ["fo_porte", "fo_entree", "fo_book", "fo_combat", "fo_pres", "fo_sol", "fo_fin", "fo_soin"] if n == "fo_tout" else ["nu_salon", "nu_couloir", "nu_rentree", "nu_rpres", "nu_rnadia", "nu_ramen", "nu_rose"] if n == "nu_tout" else ["cas_entree", "cas_barv", "cas_pk", "cas_salle"] if n == "cas_neuf" else ["cas_zeus", "cas_gains", "cas_grand", "cas_bj", "cas_rl"] if n == "cas_tout" else ["cas_slot", "cas_bille", "cas_pk", "cas_caisse", "cas_zinc", "cas_jour"]):
+				if z == "em_": await _vue_portes(dos); continue
 				if n.begins_with("se_"): await _vue_secours(z)
 				elif n == "fo_tout": await _vue_fosse(z)
 				elif n == "ar_tout": await _vue_armes(z)
 				elif n == "re_tout": await _vue_rencontres(z)
-				elif n in ["nu_tout", "nu_prive"]: await _vue_nuits(z)
+				elif n in ["sa_tout", "nu_tout", "nu_prive"]: await _vue_nuits(z)
 				else: await _vue_casino(z)
 				print("CAPTURE t ", Time.get_ticks_msec(), " ", int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576), " Mo, textures ", int(Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576)); await att(0.5); RenderingServer.render_loop_enabled = true; for i in 4: await RenderingServer.frame_post_draw; pass
 				get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dos, z]); print("CAPTURE ", z, " dessins ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)); RenderingServer.render_loop_enabled = false
@@ -1924,6 +1927,28 @@ func _vue(n: String) -> void:
 	if _fige_bagarre: var q := _fige_bagarre; jv.vie.calmer(); jv.bagarre.enrager(q); await att(0.1); q.n.position = jv.j.position + jv.j.avant() * 1.3; jv.j.lacet = atan2(q.n.position.x - jv.j.position.x, q.n.position.z - jv.j.position.z); jv.j.cap = jv.j.lacet; jv.j.terre = 0.0; q.cd = 9.0; jv.bagarre._cd = 0.0; jv.bagarre.cote = 0; jv.bagarre._n = 2; jv.bagarre._nT = 1.0; jv.bagarre.frapper(); jv.bagarre._file.clear(); q.ou = 0; q.sens = -1.0; jv.j.souffle = 0.8; jv.j.lacet += 0.85 if jv.j.tiers else 0.0; jv.j._coup = 0.235; q.choc = 0.8
 	RenderingServer.render_loop_enabled = true; for i in (5 if jv.piece else 3): await RenderingServer.frame_post_draw; pass
 	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dos, n]); print("CAPTURE ", n, " dessins ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+## monter en voiture et en descendre, image par image
+func _porte_prete(m: String, c: int) -> Auto:
+	if jv.menu.id: jv.fermer()
+	if jv.piece: jv.sortir(); await att(1.6)
+	jv.vie.calmer(); jv.vie.dens = 0.0; jv.V.heure = 14.0; jv.ville.regler_heure(14.0); var a := Auto.new(m, Color("7a1418")); jv.add_child(a); a.volee = true; jv.laissees.append(a); a.poser(Vie.carref(Vector2i(8, 6)) + Vector3(14, 0.02, Vie.VOIE), PI / 2); a.y = Ville.sol(a.position.x, a.position.z); a.position.y = a.y
+	jv.poser(a.position + Basis(Vector3.UP, a.cap) * Vector3(c * 2.1, 0, -1.9), a.cap - c * 1.2); jv.relF = true; await att(0.3); return a
+func _vue_portes(dos: String) -> void:
+	var a: Auto = await _porte_prete("clio", 1); jv.j.tiers = true; jv.robot = false; jv.hud.affiche = false; jv.portiere_de(a); var L := [0.12, 0.45, 0.70, 0.85, 1.0, 1.15, 1.35, 1.6]; var i := 0
+	for s in 2:
+		var t := 0.0
+		if s == 1: await att(0.8); jv.descendre(); L = [0.15, 0.35, 0.5, 0.65, 0.85, 1.0, 1.2]
+		for x in L:
+			while t < x: await get_tree().process_frame; t += 1.0 / 60
+			RenderingServer.render_loop_enabled = true; Engine.time_scale = 0.0001; for z in 3: await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png("%s/em_%02d.png" % [dos, i]); print("CAPTURE em_%02d" % i, " ", jv.emb.sens, " ", snappedf(jv.emb.t, 0.01), " ", jv.etat); RenderingServer.render_loop_enabled = false; Engine.time_scale = 1.0; i += 1
+func _essai_portieres() -> void:
+	for q in [["twingo2", 1], ["aventador", -1], ["cafe", 1], ["classeg", -1]]:
+		var a: Auto = await _porte_prete(q[0], q[1]); jv.robot = false; jv.portiere_de(a); v(jv.emb.occupe() and jv.auto == null, "%s : on va à la portière" % q[0]); var ou := false; var n := 0
+		while jv.auto == null and n < 200: n += 1; ou = ou or a._po.has(q[1]); await get_tree().process_frame
+		v(jv.auto == a and n < 130, "%s : au volant en %.2f s" % [q[0], n / 60.0]); v(ou or q[0] == "cafe", "%s : la portière s’est ouverte" % q[0]); await att(0.6); v(a._po.is_empty() and not jv.j.corps.visible, "%s : refermée" % q[0]); v(jv.camA.current, "%s : la caméra suit la voiture" % q[0])
+		jv.descendre(); v(jv.etat == "pied" and jv.emb.sens == -1, "%s : on descend" % q[0]); await att(1.4); v(jv.emb.sens == 0 and jv.j.cam.current and a._po.is_empty() and jv.j.position.distance_to(a.position) < 2.6, "%s : dehors, porte fermée" % q[0]); jv.robot = true; jv.laissees.erase(a); a.queue_free()
+	var a: Auto = await _porte_prete("golf", 1); jv.robot = false; jv.portiere_de(a); await att(0.3); jv.j.terre = 1.0; await att(0.1); v(not jv.emb.occupe() and jv.auto == null and a._po.is_empty(), "un coup reçu : on n’est pas monté"); jv.robot = true; jv.j.terre = 0.0
 func _vue_temps(z: String) -> void:
 	RenderingServer.render_loop_enabled = false; if jv.menu.id: jv.fermer()
 	var M := jv.meteo; var h: float = {"te_pluie": 15.0, "te_nuit": 22.6, "te_brume": 8.5, "te_orage": 18.0}.get(z, 15.0); jv.V.heure = h; M.force = {"te_pluie": "pluie", "te_nuit": "pluie", "te_brume": "brouillard", "te_orage": "orage"}.get(z, "clair"); jv.vie.dens = 0.8

@@ -91,6 +91,7 @@ func _oter(c: Dictionary) -> void: circ.erase(c); c.a.queue_free()
 ## feux invisibles : un axe passe, puis l'autre, décalés d'un carrefour à l'autre
 func feu(n: Vector2i, d: Vector2i) -> bool: var k := fposmod(t + (n.x * 5 + n.y * 7) % 18, 18.0); return k < 8.0 if d.x != 0 else (k > 9.0 and k < 17.0)
 func _rouler(c: Dictionary, dt: float) -> void:
+	if c.get("pris", 0.0) > 0.0: c.pris -= dt; c.a.suivre(c.a.position, c.a.cap, 0.0, dt); return
 	var a: Auto = c.a; var e := dist(a.position); if e > 250 or a.volee: circ.erase(c); if not a.volee: a.queue_free()
 	if not circ.has(c): return
 	if a.culbute() or a.renversee: a.laisser(dt); c.v = 0.0; c.arret += dt; if c.arret > 40.0 and e > 45.0 or e > 160.0: _oter(c)
@@ -402,7 +403,7 @@ func _descendre(f: Dictionary) -> void:
 	f.agents += 1; var n := Mines.perso(g.randi() % Mines.NB, true) if etoiles < 4 else Perso.new(["Police_Male_02", "Police_Female_01"][g.randi() % 2])   # quatre étoiles : les unités lourdes
 	add_child(n); if etoiles < 4: Mines.habiller(n)
 	else: n.equiper(null)
-	var a: Auto = f.a; var p := a.position + Basis(Vector3.UP, a.cap) * Vector3(1.5 * (1 if f.agents == 1 else -1), 0, 0.4); n.position = p; n.armer(decor, "xd"); agents.append({"n": n, "yaw": a.cap, "f": f, "bloc": 0.0, "der": p, "sens": 1.0})
+	var a: Auto = f.a; var p := a.position + Basis(Vector3.UP, a.cap) * Vector3(1.5 * (1 if f.agents == 1 else -1), 0, 0.4); n.position = p; n.armer(decor, "xd"); Embarque.battre(a, 1 if f.agents == 1 else -1, 0.7); agents.append({"n": n, "yaw": a.cap, "f": f, "bloc": 0.0, "der": p, "sens": 1.0})
 func _courir(q: Dictionary, dt: float) -> void:
 	var n: Perso = q.n; var p := n.position; var e := dist(p)
 	if e > 75 or auto and not q.f.has("fixe") and auto.vit.length() > 6.0 and e > 9: q.f.agents = maxi(0, q.f.agents - 1); n.queue_free(); agents.erase(q); return

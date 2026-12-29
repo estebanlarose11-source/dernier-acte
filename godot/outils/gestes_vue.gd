@@ -14,6 +14,15 @@ func _ready() -> void:
 	var j := Pieton.new(); add_child(j); j.habiller(mod); j.poser(Vector3.ZERO, 0.0); j.cam.make_current(); j.recul = 2.3; ta.visible = an0 != ""
 	j.sol = func(_x, _y, _z): return 0.0
 	for k in L:
+		if k in ["curls", "epaules", "developpe", "traction", "pompes"]:   # les exercices, par les yeux puis de côté
+			ta.visible = k == "developpe"; ta.position = Vector3(0, 0.80, -0.45); ta.scale = Vector3(0.25, 2.0, 2.2); ta.visible = false; j.an = k; j.cloue = true; j.pitch = 0.0; j.hausse = 0.36 if k == "developpe" else 0.0; j.oeil = 0.75 if k == "developpe" else 0.0
+			for tiers in [false, true]:
+				j.tiers = tiers
+				for i in 6:
+					j.lev = [0.0, 0.25, 0.5, 0.75, 1.0, 0.6][i]; for z in 8: j.image(0.05)
+					if tiers: j.cam.global_position = Vector3(1.9, 1.5, 1.5) if k != "developpe" else Vector3(1.6, 1.6, -0.2); j.cam.look_at(Vector3(0, 1.1, 0) if k != "developpe" else Vector3(0, 0.6, -0.9)); j.cam.fov = 50
+					await get_tree().process_frame; await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_png("%s/%s_%s%d.png" % [s, k, "t" if tiers else "y", i])
+			j.an = ""; j.cloue = false; j.hausse = 0; j.oeil = 0; continue
 		var d := Gestes.duree(k); var B: bool = Gestes.G[k].has("boucle")
 		for tiers in [false, true]:
 			j.tiers = tiers; j.fg = {}; j.an = an0; j.cloue = an0 != ""; j.oeil = 1.2 if an0 else 0.0; j.pitch = -0.08; for i in 20: j.image(0.05)

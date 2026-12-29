@@ -1,6 +1,7 @@
 shader_type spatial;
 // Carrosseries : la couleur est dans les sommets (alpha : 1 peinture, 0,8 mat, 0,6 chrome, 0,4 vitre, 0,2 phare, 0 feu arrière) ou dans une image qu'on repeint.
 #include "ville.gdshaderinc"
+#include "porte_auto.gdshaderinc"
 uniform sampler2D image : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform bool imagee = false;
 uniform bool tout = false;            // la peinture est aussi dans les parties mates (Duster)
@@ -50,6 +51,7 @@ void vertex() { lp = VERTEX; ab = 0.0;
 	if (casse.z > 0.35 && lp.y > taille.y * 0.45 && lp.y < taille.y * 0.76) { float z = (lp.z / taille.z - 0.31) / 0.055; dv.y += (casse.z - 0.35) * 0.26 * exp(-z * z) * smoothstep(0.46, 0.30, abs(lp.x) / taille.x); }   // le capot se plie
 	VERTEX += dv; ln = NORMAL; mp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; mn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz); }
 void fragment() {
+	if (jeter(lp)) discard;
 	if (casse.w > 0.5) { if ((int(casse.w + 0.5) & morceau(lp)) != 0) discard; } else if (casse.w < -0.5) { if (morceau(lp) != int(0.5 - casse.w)) discard; }
 	if (ab > 0.02) { vec3 fn = normalize(cross(dFdx(VERTEX), dFdy(VERTEX))); fn *= sign(dot(fn, NORMAL)); float r1 = br3(lp * 17.0) - 0.5; float r2 = br3(lp.zxy * 15.0 + 5.0) - 0.5; NORMAL = normalize(mix(NORMAL, fn, ab * 0.55) + vec3(r1, r2, 0.0) * ab * 1.1); }
 	float k = COLOR.a; vec3 c = pow(COLOR.rgb, vec3(2.2)); if (imagee) { vec4 t = texture(image, UV); if (decoupe && t.a < 0.5) discard; c *= t.rgb; } float ro = 0.6; float me = 0.0; float pe = 0.0;

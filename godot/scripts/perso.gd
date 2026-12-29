@@ -29,6 +29,9 @@ func _init(m: String) -> void:
 	modele = m; charger(); add_to_group("marcheurs")
 	var s: Node3D = scene(modele).instantiate(); add_child(s)
 	sq = s.find_children("*", "Skeleton3D", true, false)[0]; sq.name = "S"
+	for n in ["Head", "Pelvis"]: os[n] = sq.find_bone("Bip01 " + n)
+	for c in ["L", "R"]:
+		for n in ["UpperArm", "Forearm", "Hand", "Thigh", "Calf", "Foot"]: os[c + n] = sq.find_bone("Bip01 %s %s" % [c, n])
 	for mi: MeshInstance3D in s.find_children("*", "MeshInstance3D", true, false): mi.layers = 2
 	ap = AnimationPlayer.new(); add_child(ap); ap.root_node = ap.get_path_to(sq.get_parent()) if false else NodePath("../" + str(get_path_to(sq.get_parent())))
 	ap.add_animation_library("", biblio); ap.playback_default_blend_time = 0.22
@@ -68,9 +71,6 @@ func montre(k: String) -> void:
 	o.transform = Transform3D(Basis(Vector3.RIGHT, PI / 2).scaled(Vector3.ONE * 1.08 * u), Vector3(-0.002, 0.0, 0.0) * u); _mo.add_child(o)
 func equiper(decor: Node, k := "", m := "") -> Perso:
 	ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL; cadence = randf_range(0.92, 1.08)
-	for n in ["Head", "Pelvis"]: os[n] = sq.find_bone("Bip01 " + n)
-	for c in ["L", "R"]:
-		for n in ["UpperArm", "Forearm", "Hand", "Thigh", "Calf", "Foot"]: os[c + n] = sq.find_bone("Bip01 %s %s" % [c, n])
 	ap.play("idle_neutral_01"); ap.advance(0)
 	if k: armer(decor, k)
 	if m:
@@ -160,6 +160,9 @@ func _profil(a: float) -> void:
 const POING := 1.45
 const GESTES := ["fume", "sniffe", "boit", "avale", "salue", "levemains", "serre", "donne", "pouce", "croise", "assis_sol", "golf", "putt"] + Mimes.L + Gestes.L   # gestes qu'un ami voit aussi (l'ordre compte : il part sur le réseau)
 var _m0 := 0                   # début du geste en cours
+## la barre va d'une main à l'autre, où qu'elles soient
+func _barre(n: String) -> void:
+	var o := objet(n); var g := Gestes._prise(self, "L").origin; var d := Gestes._prise(self, "R").origin; var x := (g - d).normalized(); var z := x.cross(Vector3.UP).normalized(); o.visible = true; o.transform = Transform3D(Basis(x, z.cross(x), z), (g + d) / 2)
 var _objets := {}              # joint, bouteille : fabriqués la première fois
 const CLIPS := {"danse": "nuit_pas", "work": "work_mid", "table": "work_table", "phone": "cell_phone_talk_01", "crouch": "crouch_idle", "panic": "idle_nervous_01", "talk": "gestic_talk_angry_01", "ecoute": "gestic_listen_nervous_01"}
 var ombre := true
@@ -182,6 +185,22 @@ func relever(doux := true) -> void:
 	mou.queue_free(); mou = null; elan = Vector3.ZERO; chute = 0.0
 var cause := {}                        # on lui parle : {yaw, an} (causerie.gd)
 func _enter_tree() -> void: add_to_group("perso")
+var _av := {}
+var _fondu := 0.0
+var _fd := 0.24
+const SECS := ["lie", "boxe", "embarque", "aim", "aimwalk"]        # celles-là ont déjà leur propre mouvement
+const LENTES := ["assis", "assis_bas", "developpe", "pompes", "kneel", "traction", "assis_sol"]
+## où il regarde (e.vers : un point du monde) : la tête d'abord, un peu la nuque, jamais plus loin que l'épaule
+var _rx := 0.0
+var _ry := 0.0
+func _regarder(e: Dictionary, dt: float) -> void:
+	var x := 0.0; var y := 0.0
+	if e.get("vers") != null and not etat in ["lie", "boxe", "developpe", "pompes"]:
+		var d: Vector3 = to_local(e.vers) - Vector3(0, 1.58 if not etat.begins_with("assis") else 1.15, 0); y = atan2(d.x, d.z); x = -atan2(d.y, Vector2(d.x, d.z).length())
+		if absf(y) > 2.0: y = 0.0; x = 0.0
+		y = clampf(y, -1.05, 1.05); x = clampf(x, -0.5, 0.55)
+	var k := 1.0 - exp(-dt * 5.5); _rx = lerpf(_rx, x, k); _ry = lerpf(_ry, y, k); if absf(_rx) + absf(_ry) < 0.004: return
+	plier("Bip01 Neck", Vector3.UP, _ry * 0.40); plier("Bip01 Head", Vector3.UP, _ry * 0.55); plier("Bip01 Neck", Vector3.RIGHT, _rx * 0.35); plier("Bip01 Head", Vector3.RIGHT, _rx * 0.55)
 func vivre(e: Dictionary, dt: float, loin: bool) -> void:
 	if cause and not e.an in ["lie", "assis", "assis_bas", "kneel"]: e = e.duplicate(); e.an = cause.an; e.yaw = cause.yaw; e.mv = 0.0
 	if e.an == "lie" and mou == null and not loin and not etat in ["", "lie"]:
@@ -192,7 +211,22 @@ func vivre(e: Dictionary, dt: float, loin: bool) -> void:
 	if mou:
 		vu = e; etat = "lie"; chute = 0.0; get_child(0).rotation.x = 0.0; get_child(0).position.y = 0.0; rotation.x = 0.0; position = Vector3(e.x, e.y, e.z); if arme: arme.visible = false
 		mou.suivre(global_position, dt); return
+	# d'une pose à l'autre sans saut : on part de la pose d'avant et on glisse vers la nouvelle
+	var nu: String = e.an if e.an else "idle"
+	if not loin and nu != etat and etat != "" and _leve <= 0.0 and not nu in SECS and not etat in SECS and is_visible_in_tree():
+		_av = {"o": (get_child(0) as Node3D).transform}
+		for i in sq.get_bone_count(): _av[i] = sq.get_bone_pose_rotation(i)
+		_av.p = sq.get_bone_pose_position(os.Pelvis); _av.b = (sq.get_parent() as Node3D).position if sq.get_parent() != get_child(0) else Vector3.ZERO
+		_fd = 0.42 if nu in LENTES or etat in LENTES else 0.24; _fondu = _fd
 	_vivre(e, dt, loin)
+	if not loin: _regarder(e, dt)
+	if _fondu > 0.0:
+		_fondu -= dt; var k := smoothstep(0.0, 1.0, 1.0 - _fondu / _fd)
+		if k < 1.0 and not loin and _av.size() == sq.get_bone_count() + 3:
+			fige = 0
+			for i in sq.get_bone_count(): if i != os.Head or not (masque and masque.visible): sq.set_bone_pose_rotation(i, (_av[i] as Quaternion).slerp(sq.get_bone_pose_rotation(i), k))
+			sq.set_bone_pose_position(os.Pelvis, (_av.p as Vector3).lerp(sq.get_bone_pose_position(os.Pelvis), k)); var m0: Node3D = get_child(0); m0.transform = (_av.o as Transform3D).interpolate_with(m0.transform, k)
+			if sq.get_parent() != m0: (sq.get_parent() as Node3D).position = (_av.b as Vector3).lerp((sq.get_parent() as Node3D).position, k)
 	if not loin and e.get("fait", {}): var fa: Dictionary = e.fait; Gestes.faire(self, fa.k, fa.t, fa.w, e.get("yeux", false), fa.get("ce", ""), fa.get("but"))
 	if _leve > 0.0:   # il se relève : du sol à debout, sans saut
 		_leve -= dt; fige = 0; var k := smoothstep(0.0, 1.0, 1.0 - _leve / 0.75); var g := sq.global_transform.affine_inverse() * (_pli.p as Transform3D); var pa := sq.get_bone_parent(os.Pelvis); var l := (sq.get_bone_global_pose(pa).affine_inverse() if pa >= 0 else Transform3D.IDENTITY) * g
@@ -226,11 +260,26 @@ func _vivre(e: Dictionary, dt: float, loin: bool) -> void:
 	if a == "kneel":
 		var bp: Node3D = sq.get_parent(); bp.position.y *= 0.47 / 0.96
 		for s in [["L", 1.0], ["R", -1.0]]: ik(s[0] + "Thigh", s[0] + "Calf", s[0] + "Foot", Vector3(s[1] * 0.10, 0.10, -0.36), Vector3(s[1] * 0.1, -0.4, 1)); bras(s[0], Vector3(s[1] * 0.10, 1.17, -0.07), Vector3(s[1], 0.2, 0.15))
+	elif a == "embarque":   # monter en voiture ou en descendre (embarque.gd donne la place des pieds et des mains)
+		var bp: Node3D = sq.get_parent(); var ke: float = e.k; bp.position.y *= float(e.bassin) / 0.96; var pe := sin(clampf(ke * 1.15, 0, 1) * PI)
+		plier("Bip01 Spine", Vector3.RIGHT, 0.42 * pe - 0.16 * smoothstep(0.7, 1.0, ke)); plier("Bip01 Neck", Vector3.RIGHT, 0.30 * pe)
+		for s in [["L", 1.0], ["R", -1.0]]:
+			ik(s[0] + "Thigh", s[0] + "Calf", s[0] + "Foot", e["p" + s[0]], Vector3(s[1] * 0.15, 0.6, 1))
+			var re := Vector3(s[1] * 0.24, float(e.bassin) - 0.04, 0.12); bras(s[0], re.lerp(e["m" + s[0]], e["w" + s[0]]) if e.has("m" + s[0]) else re, Vector3(s[1], -0.6, -0.4))
 	elif a in ["assis", "assis_bas"]:   # sur une chaise, les mains sur la table ou sur les genoux
 		var bp: Node3D = sq.get_parent(); bp.position.y *= 0.57; var ta := a == "assis"
 		for s in [["L", 1.0], ["R", -1.0]]: ik(s[0] + "Thigh", s[0] + "Calf", s[0] + "Foot", Vector3(s[1] * 0.13, 0.09, 0.42), Vector3(s[1] * 0.12, 0.5, 1)); bras(s[0], Vector3(s[1] * 0.17, 0.79, 0.36) if ta else Vector3(s[1] * 0.17, 0.60, 0.30), Vector3(s[1], -0.5, -0.5))
 	elif a == "developpe":   # couché sur le banc, la barre monte et descend (« lev » de 0 à 1)
-		for s in [["L", 1.0], ["R", -1.0]]: ik(s[0] + "Thigh", s[0] + "Calf", s[0] + "Foot", Vector3(s[1] * 0.26, -0.33, -0.42), Vector3(s[1] * 0.3, 1, 0.6)); bras(s[0], Vector3(s[1] * 0.36, lerpf(0.36, 0.72, e.get("lev", 0.0)), -1.38), Vector3(s[1], -0.8, 0))
+		for s in [["L", 1.0], ["R", -1.0]]: ik(s[0] + "Thigh", s[0] + "Calf", s[0] + "Foot", Vector3(s[1] * 0.26, -0.33, -0.42), Vector3(s[1] * 0.3, 1, 0.6)); saisir(s[0], Vector3(s[1] * 0.36, lerpf(0.36, 0.72, e.get("lev", 0.0)), -1.38), Vector3(s[1] * -0.08, 0.80, -0.60), Vector3(0, 0.60, 0.80), Vector3(s[1], -0.8, 0))
+		poings(true); _barre("barre")
+	elif a in ["curls", "epaules"]:   # les haltères : « lev » de 0 à 1, « lev2 » pour la main gauche quand on alterne
+		var lv: float = e.get("lev", 0.0); var ef := maxf(lv, float(e.get("lev2", lv))); plier("Bip01 Spine", Vector3.RIGHT, -0.05 * sin(ef * PI)); plier("Bip01 Neck", Vector3.RIGHT, 0.10 - 0.10 * ef)
+		for s in [["L", 1.0], ["R", -1.0]]:
+			var u: float = e.get("lev2", lv) if s[0] == "L" else lv
+			if a == "curls": var an := lerpf(-1.42, 1.02, u); var dd := Vector3(0, sin(an), cos(an)); saisir(s[0], Vector3(s[1] * 0.235, 1.13 + 0.03 * u, 0.045 + 0.02 * u) + dd * 0.335, dd, Vector3(0, cos(an), -sin(an)), Vector3(s[1] * 0.25, -0.9, -0.5))
+			else: saisir(s[0], Vector3(s[1] * lerpf(0.29, 0.17, u), lerpf(1.46, 1.94, u), lerpf(0.18, 0.27, u)), Vector3(0, 0.9, -0.35), Vector3(0, 0.35, 0.9), Vector3(s[1], -0.7, 0.1))
+		poings(true)
+		for hh in ["L", "R"]: var hal := objet("haltere" + ("" if hh == "R" else "_g")); hal.visible = true; hal.transform = Gestes._prise(self, hh)
 	elif a == "dribble": var h := absf(sin(Time.get_ticks_msec() * 0.0058)); bras("R", Vector3(-0.30, 0.84 + 0.18 * h, 0.40), Vector3(-1, 0, -0.5))
 	elif a == "traction":   # suspendu à la barre, à 2,25 m ; « lev » de 0 à 1 : le menton passe au-dessus
 		var y: float = 2.23 - (0.10 + 0.42 * float(e.get("lev", 0.0))); m.position.y = 2.23 - y; for s in [["L", 1.0], ["R", -1.0]]: bras(s[0], Vector3(s[1] * 0.30, y, 0.04), Vector3(s[1], -0.6, -0.4)); ik(s[0] + "Thigh", s[0] + "Calf", s[0] + "Foot", Vector3(s[1] * 0.08, 0.20, -0.30), Vector3(s[1] * 0.1, 0, 1))

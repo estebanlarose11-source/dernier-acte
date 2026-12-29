@@ -106,6 +106,7 @@ func dedans(p: Vector3) -> Array:
 			var paye: bool = int(V().sport.jour) == int(V().jour)
 			if e < 1.8: A.call("comptoir", "La séance est payée. Au travail !" if paye else "Payer la séance : %s" % Campagne.eur(SEANCE), e, 0.3, payer_seance)
 			for i in 2: if q.distance_to(S.couche(i) + Vector3(0.1, 0, 0)) < 1.4: A.call("banc%d" % i, "Développé couché" if paye else "Paie d’abord la séance à l’accueil", 0.6, 0.4, _machine.bind("banc", i))
+			for i in 2: if q.distance_to(S.pts.halt[i]) < 1.3: A.call("halt%d" % i, ["Soulever les haltères", "Haltères : les épaules"][i] if paye else "Paie d’abord la séance à l’accueil", 0.5, 0.4, _machine.bind(["curls", "epaules"][i], i))
 			for i in [0, 2]: if q.distance_to(S.pts.tapis[i]) < 1.4: A.call("tapis%d" % i, "Courir sur le tapis" if paye else "Paie d’abord la séance à l’accueil", 0.6, 0.4, _machine.bind("tapis", i))
 			for i in 2: if q.distance_to(S.pts.sacs[i]) < 1.5: A.call("sac%d" % i, "Travailler au sac" if paye else "Paie d’abord la séance à l’accueil", 0.6, 0.4, _machine.bind("sac", i))
 		_: if e < 2.1: A.call("comptoir", "Commander", e, 0.3, func(): jv.ouvrir("manger"))
@@ -113,7 +114,7 @@ func dedans(p: Vector3) -> Array:
 static func _pres(a: Vector3, b: Vector3) -> float: return Vector2(a.x - b.x, a.z - b.z).length()
 func gestes() -> Array:
 	if mode == "travail": return [JeuVille._a("jauge", jv.ouvrage.mot(), 0.0, 0.0, valider), JeuVille._a("lever", "Arrêter", 9.0, 0.3, jv.ouvrage.arreter)] if jauge else []
-	if jauge: return [JeuVille._a("jauge", {"banc": "Pousser", "tapis": "Garder le rythme", "sac": "Frapper", "basket": "Tirer", "flech": "Lancer", "billard": "Jouer le coup"}.get(mode, "Maintenant"), 0.0, 0.0, valider)]
+	if jauge: return [JeuVille._a("jauge", {"banc": "Pousser", "curls": "Monter les haltères", "epaules": "Pousser vers le haut", "tapis": "Garder le rythme", "sac": "Frapper", "basket": "Tirer", "flech": "Lancer", "billard": "Jouer le coup"}.get(mode, "Maintenant"), 0.0, 0.0, valider)]
 	if mode == "assis": return [JeuVille._a("lever", "Se lever", 0.0, 0.3, lever)]
 	return []
 func _fixer(p: Vector3, cap: float, an := "", oeil := 0.0) -> void:
@@ -142,11 +143,18 @@ func commander(i: int, emporter := false) -> bool:
 	var P: Array = CARTES[S.type][i]; var x := 0.0 if V().commerces.has(S.k) and V().commerces[S.k].a_moi else float(P[1])
 	if x > 0 and not Empire.payer(x, false, "sale"): return false
 	var L := S.places.filter(func(q): return not q.pris); jv.fermer(); if L.is_empty(): _manger(P); return true
-	var p = jv.j.position - S.o; L.sort_custom(func(a, b): return a.p.distance_to(p) < b.p.distance_to(p)); _place = L[0]; _place.pris = true; _fixer(S.o + _place.p, _place.r, "assis", 1.22); mode = "assis"; _plat = P; fin = 5.0; jv.dire("%s. Bon appétit" % P[0], "aide"); return true
+	var p = jv.j.position - S.o; L.sort_custom(func(a, b): return a.p.distance_to(p) < b.p.distance_to(p)); _place = L[0]; _place.pris = true; _fixer(S.o + _place.p, _place.r, "assis", 1.22); mode = "assis"; _plat = P; fin = 9.6; jv.j.pitch = -0.25; _bouchees = 1; jv.geste(manche(P[0])[0], manche(P[0])[1]); jv.dire("%s. Bon appétit" % P[0], "aide"); return true
+## ce qu'on a dans les mains selon le plat
+const PLATS := {"Kebab": ["mange", "sandwich"], "Assiette": ["mange", "sandwich"], "Barquette": ["mange", "frites"], "Menu": ["mange", "burger"], "Milkshake": ["trinque", "cafe"], "Expresso": ["trinque", "cafe"], "Croque": ["mange", "sandwich"], "Tarte": ["mange", "gateau"], "Homard": ["trinque", "verre"], "Entrecôte": ["trinque", "verre"], "Casse": ["mange", "sandwich"], "Chez": ["mange", "sandwich"], "Café": ["trinque", "cafe"], "Bière": ["boit", ""], "Beignet": ["mange", "beignets"], "Gaufre": ["mange", "gaufre"], "Gâteau": ["mange", "gateau"]}
+static func manche(n: String) -> Array:
+	for k in PLATS: if n.begins_with(k): return PLATS[k]
+	return ["mange", "sandwich"]
+var _bouchees := 0
 func _manger(P: Array) -> void:
+	if mode != "assis": var M := manche(P[0]); jv.geste(M[0], M[1])
 	V().sante = minf(100.0, V().sante + P[2]); V().repas = minf(Empire.temps() + 16.0, maxf(Empire.temps(), float(V().repas)) + P[3]); jv.sons.jouer("ok"); jv.dire("+ %d santé. Tu tiendras mieux à la course pendant %d h" % [int(P[2]), roundi(float(V().repas) - Empire.temps())], "or"); Empire.stat("repas", 1); jv.garder()
 func encas() -> void:   # touche H
-	if int(V().trousse) > 0 and V().sante < 60.0: V().trousse = int(V().trousse) - 1; V().sante = minf(100.0, V().sante + 70.0); jv.sons.jouer("zip"); jv.dire("Bandages et désinfectant : + 70 santé", "or"); jv.garder(); return
+	if int(V().trousse) > 0 and V().sante < 60.0: V().trousse = int(V().trousse) - 1; V().sante = minf(100.0, V().sante + 70.0); jv.geste("bande"); jv.dire("Bandages et désinfectant : + 70 santé", "or"); jv.garder(); return
 	if int(V().encas) <= 0: jv.dire("Rien à manger sur toi. Les restaurants vendent à emporter", "aide"); return
 	V().encas = int(V().encas) - 1; _manger(["Casse-croûte", 9, 35, 3.0])
 ## au café, on paie à boire à tout le monde et quelqu'un parle
@@ -267,10 +275,10 @@ func avaler(n: String, s: float, h: float, prix: float) -> bool:
 	_manger([n, prix, s, h]); return true
 func boire() -> bool:
 	if ivre >= 3.0 or not Empire.payer(BIERE, false, "sale"): return false
-	ivre += 1.0; jv.sons.jouer("verre", null, -8); jv.dire(["Ça réchauffe", "Tu te sens plus fort", "Le sol bouge un peu"][clampi(int(ivre) - 1, 0, 2)], "aide"); return true
+	ivre += 1.0; jv.geste("trinque"); jv.dire(["Ça réchauffe", "Tu te sens plus fort", "Le sol bouge un peu"][clampi(int(ivre) - 1, 0, 2)], "aide"); return true
 func soigner() -> bool:
 	if V().sante >= 100.0 or not Empire.payer(SOIN, false, "sale"): return false
-	V().sante = minf(100.0, V().sante + 60.0); jv.sons.jouer("zip"); jv.garder(); return true
+	V().sante = minf(100.0, V().sante + 60.0); jv.geste("bande"); jv.garder(); return true
 func trousse() -> bool:
 	if int(V().trousse) >= TROUSSES or not Empire.payer(TROUSSE, false, "sale"): return false
 	V().trousse = int(V().trousse) + 1; jv.garder(); return true
@@ -364,16 +372,18 @@ func payer_seance() -> void:
 	if int(V().sport.jour) == int(V().jour): return
 	if not Empire.payer(SEANCE, false, "sale"): jv.dire("Il te faut %s" % Campagne.eur(SEANCE), "bad"); return
 	V().sport.jour = int(V().jour); jv.sons.jouer("billets"); jv.dire("« Banc et sac pour la force, tapis pour le souffle. Au travail ! »", "or")
+var _bon := true
 func _machine(m: String, i: int) -> void:
 	if int(V().sport.jour) != int(V().jour): jv.dire("Paie d’abord la séance à l’accueil : %s" % Campagne.eur(SEANCE), "aide"); return
-	var S := salle(); _i = i; _pts = 0.0; _tot = {"banc": 6, "tapis": 5, "sac": 9}[m]; _n = _tot; mode = m
+	var S := salle(); _i = i; _pts = 0.0; _tot = {"banc": 6, "tapis": 5, "sac": 9, "curls": 8, "epaules": 6}[m]; _n = _tot; mode = m
 	match m:
-		"banc": _fixer(S.o + S.couche(i), PI / 2, "developpe", 1.35); jv.j.hausse = 0.42; jv.j.lacet = PI / 2 + 2.2
+		"banc": _fixer(S.o + S.couche(i), PI / 2, "developpe", 1.35); jv.j.hausse = 0.42; jv.j.pitch = 0.0; jv.j.lacet = PI / 2 + (2.2 if jv.j.tiers else 0.0)
 		"tapis": _fixer(S.o + S.pts.tapis[i], PI, "tapis", 1.85)
+		"curls", "epaules": _fixer(S.o + S.pts.halt[i], PI if i == 0 else 0.0, m); jv.j.pitch = 0.0; jv.sons.jouer("clic")
 		"sac": _fixer(S.o + S.pts.sacs[i] + Vector3(0, 0, 0.74), PI); jv.j.garde = 60.0
 	jv.dire("Appuie sur E quand l’aiguille passe dans le vert", "aide"); _aiguille()
 func _aiguille() -> void:
-	var k := 1.0 - float(_n) / maxf(1, _tot); jauge = {"a": 0.0, "v": {"banc": 0.75, "tapis": 0.85, "sac": 1.35, "basket": 0.95, "flech": 1.05, "billard": 0.90}[mode] * Conso.jeux() * (1.0 + 0.16 * ivre) + 0.45 * k, "z": randf_range(0.35, 0.78), "t": "%d / %d" % [_tot - _n + 1, _tot]}
+	var k := 1.0 - float(_n) / maxf(1, _tot); jauge = {"a": 0.0, "v": {"banc": 0.75, "curls": 0.85, "epaules": 0.75, "tapis": 0.85, "sac": 1.35, "basket": 0.95, "flech": 1.05, "billard": 0.90}[mode] * Conso.jeux() * (1.0 + 0.16 * ivre) + 0.45 * k, "z": randf_range(0.35, 0.78), "t": "%d / %d" % [_tot - _n + 1, _tot]}
 func valider() -> void:
 	if mode == "travail": jv.ouvrage.valider(); return
 	var x := juste(jauge); jauge = null; jv.relache = false
@@ -382,7 +392,7 @@ func valider() -> void:
 	if mode == "billard": _coup(x); return
 	_pts += x; _n -= 1; jv.sons.jouer("coup" if mode == "sac" else ("ok" if x > 0.6 else "clic"), null, -4)
 	match mode:
-		"banc": _lev = 1.0; fin = 1.0
+		"banc", "curls", "epaules": _lev = 1.0; _bon = x > 0.45; fin = 1.55
 		"tapis": fin = 1.1
 		"sac": jv.j.boxer(_n % 2); jv.j.garde = 60.0; salle().sacs[_i].choc = 0.4 + 0.6 * x; fin = 0.42
 func _bilan() -> void:
@@ -540,8 +550,10 @@ func pas(dt: float) -> void:
 	if mode == "" or jv.etat != "pied": return
 	if j.terre > 0 or jv.piece == null and mode != "basket": lever(); j.cloue = false; j.an = ""; j.collision_mask = 17; mode = ""; return
 	if jauge: jauge.a += dt * jauge.v; if jauge.a > 1.0 or jauge.a < 0.0: jauge.v = -jauge.v; jauge.a = clampf(jauge.a, 0, 1)
-	if mode == "banc": _lev = maxf(0, _lev - dt); j.lev = sin(_lev * PI) if _lev > 0 else 0.0; salle().lever(_i, j.lev)
+	if mode in ["banc", "curls", "epaules"]:
+		_lev = maxf(0, _lev - dt / 1.5); j.lev = Detenu.effort(1.0 - _lev, _bon) if _lev > 0 else 0.0; if mode == "banc": salle().lever(_i, j.lev)
 	if mode == "basket": _suivre(dt)
+	if mode == "assis" and _plat and _bouchees > 0 and fin < 4.8 and j.fg.is_empty(): _bouchees -= 1; j.fait(manche(_plat[0])[0], manche(_plat[0])[1])   # une deuxième bouchée
 	if fin <= 0: return
 	fin -= dt; if fin > 0: return
 	match mode:
@@ -553,7 +565,7 @@ func pas(dt: float) -> void:
 		"basket":
 			if _n > 0: j.an = ""; _aiguille()
 			else: _fin_basket()
-		"banc", "tapis", "sac":
+		"banc", "tapis", "sac", "curls", "epaules":
 			if _n > 0: _aiguille()
 			else: _bilan()
 func _suivre(dt: float) -> void:

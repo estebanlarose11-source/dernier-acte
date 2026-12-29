@@ -129,12 +129,18 @@ func image(dt: float) -> void:
 	_choc = maxf(0, _choc - dt * 3.4); secoue = maxf(0, secoue - dt * 14.0); elan = maxf(0, elan - dt); pare_t = pare_t + dt if pare else 0.0
 	garde = maxf(0.2 if pare else 0.0, garde - dt); _coup = maxf(0, _coup - dt); var boxe := garde > 0 and terre <= 0 and an == "" and arme == ""; if boxe: a = "boxe"
 	if corps:
-		corps.visible = tiers or boxe or an in ["traction", "pompes"] or an in Perso.GESTES or gk != ""; if corps.visible and not tiers or _tete: _tete = corps.visible and not tiers; corps.sq.set_bone_pose_scale(corps.os.Head, Vector3.ONE * (0.01 if _tete else 1.0))
+		corps.visible = tiers or boxe or an in ["traction", "pompes", "developpe", "curls", "epaules"] or an in Perso.GESTES or gk != ""; if corps.visible and not tiers or _tete: _tete = corps.visible and not tiers; corps.sq.set_bone_pose_scale(corps.os.Head, Vector3.ONE * (0.01 if _tete else 1.0))
 		if arme: corps.armer(decor, arme)
 		if joue and arme and terre <= 0 and an == "" and not (bas and mv < 0.2): a = "aim"
 		var av := Vector3.ZERO if tiers else avant() * -0.10   # par les yeux : le corps un peu en arrière, sans tête, on voit ses poings
 		if corps.visible: corps.vivre({"x": position.x + av.x, "y": y + hausse + (0.0 if tiers else 0.02), "z": position.z + av.z, "yaw": cap, "an": "" if a == "tapis" else a, "mv": 3.4 if an == "tapis" else mv, "lev": lev, "geste_t": geste_t, "arme": arme, "pit": pitch, "coup": 1.0 - _coup / Coups.G[geste][0] if _coup > 0 else 0.0, "geste": geste, "main": _main, "pare": 1.0 if pare else 0.0, "choc": _choc, "ou": _ou, "sens": _sens, "sonne": 0.0, "fait": {} if gk == an or fg.is_empty() else {"k": fg.k, "t": fg.t, "w": fg.w, "ce": fg.ce, "but": corps.to_local(fg.but) if fg.but != null else null}, "yeux": not tiers}, dt, false)
 	haut += ((0.4 if terre > 0 else (oeil if oeil > 0 else (1.15 if bas else 1.62))) - haut) * minf(1, dt * 9); var o := position + Vector3(0, haut, 0); var b := Basis(Vector3.UP, lacet + PI) * Basis(Vector3.RIGHT, pitch) * Basis.from_euler(Vector3(_choc * (0.05 if _ou == 0 else -0.05), _choc * _sens * 0.03, _choc * _sens * 0.045))
+	if not tiers and corps and an in ["developpe", "curls", "epaules"]:   # à la muscu, les yeux suivent l'effort
+		var pe: float = clampf(pitch, -0.5, 0.5) + (lerpf(-0.98, -0.42, lev) if an == "curls" else lerpf(-0.10, 0.78, lev) if an == "epaules" else 1.12 - 0.10 * lev)
+		if an == "developpe": o = (corps.sq.global_transform * corps.sq.get_bone_global_pose(corps.os.Head)).origin + Vector3(0, 0.10, 0) + Vector3(sin(cap), 0, cos(cap)) * 0.02
+		elif an == "curls": o += Vector3(sin(cap) * 0.05, 0.05, cos(cap) * 0.05)
+		else: o -= Vector3(sin(cap), -0.2, cos(cap)) * 0.13
+		b = Basis(Vector3.UP, lacet + PI) * Basis(Vector3.RIGHT, clampf(pe, -1.3, 1.45))
 	zoom = 0.0; var orb := 0.0; var re := recul; var cot := 0.42
 	if gk:   # la caméra accompagne le geste : par les yeux elle est la tête, de dos elle vient le regarder faire
 		var G: Array = Gestes.camera(gk, fmod(gt, Gestes.duree(gk)))

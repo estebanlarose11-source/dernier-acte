@@ -3,7 +3,7 @@ class_name VilleReseau extends Node3D
 ## ils passent chez lui (« donne ») : on n'agit donc jamais que sur des gens qui sont à soi, et toutes les règles de la rue marchent à plusieurs.
 ## Chacun a sa propre police ; en voiture ensemble, c'est celle du conducteur. Les messages passent par GangReseau (toujours là).
 const MODS := Vie.GENS + ["Meshy_Male_Borgne", "Meshy_Male_Sacha", "Meshy_Female_Sorel", "Meshy_Male_Falco", "Police_Male_02", "Police_Female_01", "Police_Male_07", "Security_Male_01", "Security_Female_01", "Construction_Male_02", "Construction_Male_04", "Construction_Female_01", "Construction_Male_07"]
-const AN := ["", "lie", "panic", "phone", "idle", "talk", "ecoute", "boxe", "aim", "crouch", "assis", "assis_bas", "developpe", "tapis", "dribble", "tir", "skate", "filme", "saisie"]
+const AN := ["", "lie", "panic", "phone", "idle", "talk", "ecoute", "boxe", "aim", "crouch", "assis", "assis_bas", "developpe", "tapis", "dribble", "tir", "skate", "filme", "saisie", "curls", "epaules"]
 const VU := 165.0              # jusqu'où on montre ses voitures à un ami
 const VUG := 80.0              # et ses passants
 const OUBLI := 1.4             # secondes sans nouvelles avant d'effacer quelqu'un
@@ -116,7 +116,11 @@ func ami_ici(i: int, r: PackedFloat32Array) -> void:
 		A[i] = {"i": i, "p": Vector3(r[0], r[1], r[2]), "yaw": r[3], "corps": null, "nom": l, "auto": 0, "tenue": [], "pos": Vector3(r[0], r[1], r[2])}; _tenue = ""
 		for id in maisons: if maisons[id].jour == int(jv.V.jour): envoyer(i, "maison", [id, maisons[id]])
 	var a: Dictionary = A[i]; a.merge({"p": Vector3(r[0], r[1], r[2]), "yaw": r[3], "mv": r[4], "pit": r[5], "f": int(r[6]), "dans": int(r[7]), "etoiles": int(r[8]), "arme": Donnees.ARMES.keys()[int(r[9]) - 1] if r[9] > 0 and r[9] <= Donnees.ARMES.size() else "", "bord": int(r[10]), "coup": r[11], "main": int(r[12]), "age": 0.0}, true)
-	a.auto = 0; if r.size() >= 13 + L: a.auto = int(r[14]); _recevoir(i, r, 13)
+	var av: int = a.auto; a.auto = 0; if r.size() >= 13 + L: a.auto = int(r[14]); _recevoir(i, r, 13)
+	if (av > 0) != (a.auto > 0):
+		var pa := auto_de(i)
+		if pa == null and F.has(av) and F[av].auto and is_instance_valid(F[av].n): pa = F[av].n
+		if pa and pa.vit.length() < 2.0: Embarque.battre(pa, 1, 0.35)   # il ouvre sa portière
 func rue_de(i: int, r: PackedFloat32Array) -> void: for k in range(0, r.size() - L + 1, L): _recevoir(i, r, k)
 func _recevoir(i: int, r: PackedFloat32Array, k: int) -> void:
 	var id := int(r[k + 1]); var p := Vector3(r[k + 4], r[k + 5], r[k + 6]); if not p.is_finite() or _a_moi(id): return

@@ -74,7 +74,7 @@ func actions(p: Vector3) -> Array:
 func danser(o: bool) -> void: danse = o; jv.j.an = "danse" if o else ""
 func boire() -> bool:
 	if not Empire.payer(VERRE, false, "sale"): return false
-	mefiance = maxf(0.0, mefiance - 0.35); jv.V.sante = minf(100.0, jv.V.sante + 4.0); jv.sons.jouer("verre"); return true
+	mefiance = maxf(0.0, mefiance - 0.35); jv.V.sante = minf(100.0, jv.V.sante + 4.0); jv.geste("trinque"); return true
 func barman() -> void:
 	if C().tech: jv.dire("« Tiens. Et bouge un peu, on dirait un flic. »" if boire() else "Tu n’as pas de quoi payer", "aide")
 	else: jv.ouvrir("club", C().genre)
@@ -84,7 +84,7 @@ func payer_dj() -> void:
 func bouteille() -> void:
 	if not Progression.acces("club"): jv.dire(Progression.manque("club"), "bad"); return
 	if not Empire.payer(BOUTEILLE[C().genre], false, "sale"): jv.dire("Tu n’as pas de quoi payer", "bad"); return
-	vip = 3; jv.sons.jouer("verre"); jv.V.clubs[C().genre].rep = clampf(jv.V.clubs[C().genre].rep + 6.0, 0, 100); jv.dire("« Assieds-toi. On parle affaires ? »", "or")
+	vip = 3; jv.geste("boit"); jv.V.clubs[C().genre].rep = clampf(jv.V.clubs[C().genre].rep + 6.0, 0, 100); jv.dire("« Assieds-toi. On parle affaires ? »", "or")
 func vendre(f: Dictionary) -> void:
 	var c := C(); var V: Dictionary = jv.V; var T: Dictionary = Empire.techno().T if c.tech else Empire.CLUBS[c.genre]; var carre: bool = f.role == "vip"
 	var L: Array = V.sac.keys().filter(func(d): return V.sac[d].g >= 1 and T.gout.get(d, 0) >= 3); f.veut = false

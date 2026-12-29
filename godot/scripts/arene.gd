@@ -110,7 +110,7 @@ func actions(p: Vector3) -> Array:
 	return L
 func verre() -> void:
 	if not Empire.payer(10.0, false, ""): return
-	jv.sons.jouer("verre"); jv.sorties.ivre += 0.8; jv.V.sante = minf(100.0, jv.V.sante + 3.0); jv.dire("Tiède. Comme d’habitude", "aide")
+	jv.geste("boit"); jv.sorties.ivre += 0.8; jv.V.sante = minf(100.0, jv.V.sante + 3.0); jv.dire("Tiède. Comme d’habitude", "aide")
 func objectif() -> Array:
 	if file >= 0: return ["Descente !", "Sors par la porte verte, au fond à gauche"]
 	if ouverts(): return ["La Fosse", "Parie au guichet, à gauche. Le gong sonne dans %d s" % ceili(reste())]

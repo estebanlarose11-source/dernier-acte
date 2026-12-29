@@ -14,6 +14,7 @@ var der_moment := ""
 var _t := 0.0
 var rixe: Rixe
 var exo := {}                   # la séance en cours : {k, n, pts}
+var prom: Cour                 # qui fait quoi pendant la promenade
 var _pris := {}                # poste -> qui y est
 var _balle := {}
 var _choc := 0.0
@@ -21,7 +22,7 @@ var _der_zone := ""
 func _init(v: JeuVille, p: Prison) -> void: jv = v; P = p
 func _ready() -> void:
 	P.claque.connect(_claque); T = Taule.new(jv.V.prison); T.qui = Progression.moi(); T.evt.connect(_evt); P.montrer(T.P); position = Vector3.ZERO
-	rixe = Rixe.new(self); var vus := {}
+	rixe = Rixe.new(self); prom = Cour.new(self); var vus := {}
 	for q in Taule.GARS:
 		var n := Perso.new(q[1]); n.equiper(null); if vus.has(q[1]): _teinter(n, vus[q[1]])
 		vus[q[1]] = int(vus.get(q[1], 0)) + 1; P.add_child(n); var c := Prison.centre(q[5]); gars[q[0]] = {"nom": q[0], "n": n, "x": c.x, "y": c.y, "z": c.z, "yaw": randf() * TAU, "but": c, "t": randf() * 6.0, "c": q[5], "an": "", "vi": 1.0 + 0.3 * randf()}
@@ -74,7 +75,7 @@ func pas(dt: float, dh: float) -> void:
 		if z == "cachot" and T.P.cachot <= 0: jv.noir(func(): jv.j.poser(P.o + P.pts.arrivee, PI)); jv.hud.carte("Fin du cachot", "Retour en cellule", "On t’attendait"); jv.sons.jouer("barr")
 	var dehors_: bool = z == "cour"; jv.monde.environment = jv.ville.env if dehors_ else P.env; P.soleil.light_energy = 2.2 if dehors_ else 0.0; P.env.ambient_light_energy = {"nef": 0.42 if m != "nuit" else 0.22, "refec": 0.5, "cachot": 0.16}.get(z, 0.85)
 	if z != _der_zone: _der_zone = z; for q in gars.values(): q.t = minf(q.t, randf() * 2.0)
-	rixe.pas(dt); _ballon(dt)
+	rixe.pas(dt); _ballon(dt); prom.pas(dt)
 	for k in gars: _vivre(gars[k], dt, false, k)
 	for q in gardes: _vivre(q, dt, true, "")
 	if exo: _exercice(dt)
@@ -117,8 +118,10 @@ func _vivre(q: Dictionary, dt: float, garde: bool, nom: String) -> void:
 	var p := lieu(q); var b: Vector3 = q.but
 	# passer par la porte de sa cellule
 	if not garde and absf(q.z) < 12 and signf(p.z) == signf(b.z if absf(b.z) > 0.1 else p.z) and (absf(p.z) > 4.05) != (absf(b.z) > 4.05): var s := Prison.seuil(q.c); if absf(p.x - s.x) > 0.25: b = Vector3(s.x, p.y, p.z if absf(p.z) > 4.05 else s.z)
-	var d := b - p; d.y = 0; var l := d.length(); var mv := 0.0; var pose: String = "" if garde else q.an; var fixe: bool = pose in ["assis", "assis_bas", "traction", "pompes", "foot", "ping", "dribble"]; var pres := loin < 1.7 and not fixe and ici_z != "cachot"
-	if l > 0.22 and not pres:
+	var d := b - p; d.y = 0; var l := d.length(); var mv := 0.0; var pose: String = "" if garde else q.an; var fixe: bool = pose in ["assis", "assis_bas", "traction", "pompes", "foot", "ping", "dribble", "curls", "epaules", "developpe", "fume"]; var pres := loin < 1.7 and not fixe and ici_z != "cachot"
+	if fixe and l < 1.4 and l > 0.03 and q.n.visible and pose != "foot":   # les derniers pas : il se met en place, il ne saute pas
+		mv = 1.0; q.yaw = lerp_angle(q.yaw, atan2(d.x, d.z) if l > 0.5 else (q.cap if q.get("cap") != null else q.yaw), 1 - exp(-dt * 7)); var g0 := p.move_toward(Vector3(b.x, p.y, b.z), 1.0 * dt); q.x = g0.x; q.z = g0.z
+	elif l > 0.22 and not pres:
 		mv = 2.9 if q.get("fuit", 0.0) > 0 else 1.15 * q.get("vi", 1.0); q.yaw = lerp_angle(q.yaw, atan2(d.x, d.z), 1 - exp(-dt * 6)); var av := p; p = glisser(q, d / l * minf(mv * dt, l)) if q.n.visible and loin < 30 and absf(p.z) < 3.9 or p.z > 30 and q.n.visible and loin < 30 else p + d / l * minf(mv * dt, l)
 		q.x = p.x; q.z = p.z; if l < 1.0 and p.distance_to(av) < mv * dt * 0.3 or l < 0.7 and fixe: q.x = b.x; q.z = b.z   # il s'assoit, il attrape la barre
 	elif pres: q.yaw = lerp_angle(q.yaw, atan2(moi().x - q.x, moi().z - q.z), 1 - exp(-dt * 5))
@@ -127,7 +130,14 @@ func _vivre(q: Dictionary, dt: float, garde: bool, nom: String) -> void:
 	var an := pose if mv == 0 and (not pres or fixe) else ""; var x := {"x": q.x, "y": q.y, "z": q.z, "yaw": q.yaw, "an": an, "mv": mv}
 	if an == "foot": var o := P.foot.position; q.yaw = lerp_angle(q.yaw, atan2(o.x - q.x, o.z - q.z), 1 - exp(-dt * 6)); x.an = ""; x.yaw = q.yaw
 	elif an == "ping": x.an = "boxe"; x.coup = 0.22 + 0.10 * maxf(0.0, sin(_t * 5.0 + q.z * 3.0 + q.x)); x.main = 1
+	elif an == "developpe": x.lev = effort(fmod(_t * 0.40 + q.c, 1.0), true); x.y = q.y + 0.36
+	elif an == "fume": x.geste_t = fmod(_t + q.c * 1.7, 6.0)
 	elif an in ["traction", "pompes"]: x.lev = 0.5 - 0.5 * cos(_t * (1.9 if an == "traction" else 2.6) + q.c)
+	elif an == "curls": var u: float = _t * 0.62 + float(q.c); x.lev = effort(fmod(u, 1.0), true); x.lev2 = effort(fmod(u + 0.5, 1.0), true)
+	elif an == "epaules": x.lev = effort(fmod(_t * 0.42 + q.c, 1.0), true)
+	if q.get("vers") != null and not (pres and not fixe): x.vers = P.o + q.vers
+	elif pres: x.vers = jv.j.position + Vector3.UP * 1.6
+	if q.get("fait", {}): q.fait.t += dt; x.fait = {"k": q.fait.k, "t": q.fait.t, "w": Gestes.poids(q.fait.k, q.fait.t, q.fait.d)}; if q.fait.t > q.fait.d: q.fait = {}
 	q.n.vivre(x, dt, loin > 26)
 ## le ballon passe d'un joueur à l'autre
 func _ballon(dt: float) -> void:
@@ -139,19 +149,24 @@ func _ballon(dt: float) -> void:
 	if _balle.t > _balle.T + 0.45: var M: Array = L.filter(func(q): return not is_same(q, _balle.a)); _balle = {"a": M.pick_random(), "de": P.foot.position, "t": 0.0, "T": randf_range(0.8, 1.5)}
 
 # ───── la promenade : muscu, sac, basket, cartes, cantine
-const EXOS := {"traction": ["Faire des tractions", 6], "banc": ["Développé couché", 6], "sac": ["Frapper dans le sac", 8], "pompes": ["Faire des pompes", 6], "basket": ["Tirer au panier", 5]}
+const EXOS := {"traction": ["Faire des tractions", 6], "banc": ["Développé couché", 6], "sac": ["Frapper dans le sac", 8], "pompes": ["Faire des pompes", 6], "curls": ["Soulever les haltères", 8], "epaules": ["Haltères : les épaules", 6], "basket": ["Tirer au panier", 5]}
 func commencer(k: String, i := 0) -> void:
-	exo = {"k": k, "n": EXOS[k][1], "pts": 0.0, "i": i, "lev": 0.0, "co": 0.0, "bon": 0}; var j = jv.j; j.lev = 0.0
+	exo = {"k": k, "n": EXOS[k][1], "pts": 0.0, "i": i, "lev": 0.0, "co": 0.0, "bon": 0}; var j = jv.j; j.lev = 0.0; prom.ceder({"curls": "halt", "epaules": "halt"}.get(k, k), i)
 	match k:
 		"traction": j.poser(P.o + P.pts.traction[i], 0.0); j.cloue = true; j.an = "traction"
-		"banc": j.poser(P.o + P.pts["couche%d" % i], 0.0); j.cloue = true; j.an = "developpe"; j.hausse = 0.36; j.oeil = 0.75; j.collision_mask = 0
+		"banc": j.poser(P.o + P.pts["couche%d" % i], 0.0); j.cloue = true; j.an = "developpe"; j.pitch = 0.0; j.lacet = 2.2 if j.tiers else 0.0; j.hausse = 0.36; j.oeil = 0.75; j.collision_mask = 0; P.barres[i].visible = false
 		"pompes": j.cloue = true; j.an = "pompes"
+		"curls", "epaules": j.poser(P.o + P.pts.halt[i], 0.0); j.cloue = true; j.an = k; j.pitch = 0.0; jv.sons.jouer("clic")
 		"sac": j.poser(P.o + P.pts.sac, PI); j.cloue = true
 		"basket": j.poser(P.o + P.pts.basket, PI / 2); j.cloue = true; j.an = "dribble"
 	_aiguille()
+## une répétition : on pousse, ça tient en haut, ça redescend en se retenant ; ratée, ça tremble et ça ne monte pas
+const LENTS := ["banc", "curls", "epaules"]
+static func effort(k: float, ok: bool) -> float:
+	var y := smoothstep(0.0, 0.40, k) * (1.0 - smoothstep(0.52, 1.0, k)); return y if ok else y * 0.5 + 0.02 * sin(k * 60.0) * sin(k * PI)
 func _aiguille() -> void: jauge = {"exo": true, "a": 0.0, "v": 0.9 + 0.35 * randf(), "z": randf_range(0.35, 0.72)}
 func _rep() -> void:
-	var x := Sorties.juste(jauge); jauge = null; exo.pts += x; exo.n -= 1; exo.co = 0.9; exo.ok = x > 0.45; exo.x = x
+	var x := Sorties.juste(jauge); jauge = null; exo.pts += x; exo.n -= 1; exo.co = 1.5 if exo.k in LENTS else 0.9; exo.ok = x > 0.45; exo.x = x
 	match exo.k:
 		"sac": jv.j.boxer(exo.n % 2); _choc = x; jv.sons.jouer("coup")
 		"basket": jv.j.an = "tir"; exo.balle = P.foot.position; exo.but = P.pts.panier; exo.bon += int(x > 0.62)
@@ -159,7 +174,7 @@ func _rep() -> void:
 func _exercice(dt: float) -> void:
 	_choc = maxf(0, _choc - dt * 1.3); P.sac_.rotation.x = sin(_t * 7.0) * _choc * 0.35
 	if exo.co > 0:
-		exo.co -= dt; var k: float = 1.0 - exo.co / 0.9; if exo.k in ["traction", "banc", "pompes"]: jv.j.lev = sin(clampf(k, 0, 1) * PI) * (1.0 if exo.ok else 0.45)
+		exo.co -= dt; var k: float = 1.0 - exo.co / (1.5 if exo.k in LENTS else 0.9); if exo.k in ["traction", "pompes"] or exo.k in LENTS: jv.j.lev = effort(clampf(k, 0, 1), exo.ok)
 		if exo.k == "basket": var a: Vector3 = moi() + Vector3(0.3, 2.0, 0); var z: Vector3 = exo.but + (Vector3.ZERO if exo.x > 0.62 else Vector3(0.1, 0.1, 0.45 - exo.x)); P.foot.position = a.lerp(z, minf(1, k * 1.2)) + Vector3.UP * sin(minf(1, k * 1.2) * PI) * 1.3
 		if exo.co <= 0:
 			if exo.k == "basket": P.foot.position = exo.balle; jv.j.an = "dribble"
@@ -171,15 +186,15 @@ func _bilan(e: Dictionary) -> void:
 	else: jv.sorties.gagner("force", 0.25 + 0.35 * m)
 func _finir() -> void:
 	if exo.is_empty(): return
-	var j = jv.j; var c: Vector3 = j.position; if exo.k == "banc": c = P.o + P.pts.banc[exo.i]
+	var j = jv.j; var c: Vector3 = j.position; if exo.k == "banc": c = P.o + P.pts.banc[exo.i]; P.barres[exo.i].visible = true
 	exo = {}; jauge = null; j.cloue = false; j.an = ""; j.oeil = 0.0; j.hausse = 0.0; j.lev = 0.0; j.collision_mask = 17; j.poser(c, j.lacet)
 func _cartes() -> void:
 	if T.P.argent < 20: jv.dire("Il te faut 20 €", "bad"); return
-	jv.sons.jouer("clic"); if randf() < 0.47: T.P.argent += 20; jv.dire("Belle main : + 20 €", "or"); T.P.tension = minf(100, T.P.tension + 2)
+	jv.geste("donne", "billet"); if randf() < 0.47: T.P.argent += 20; jv.dire("Belle main : + 20 €", "or"); T.P.tension = minf(100, T.P.tension + 2)
 	else: T.P.argent -= 20; jv.dire("Perdu : − 20 €", "bad")
 func _manger(prix: float) -> void:
 	if T.P.argent < prix: jv.dire("Il te faut %s" % Campagne.eur(prix), "bad"); return
-	T.P.argent -= prix; jv.V.sante = minf(100, jv.V.sante + 40); jv.sons.jouer("ok"); jv.dire("Ça va mieux", "or")
+	T.P.argent -= prix; jv.V.sante = minf(100, jv.V.sante + 40); jv.geste("mange", "sandwich"); jv.dire("Ça va mieux", "or")
 func _vider(k: String) -> void:
 	var r := T.poches(k); jv.sons.jouer("zip"); jv.dire("+ %s%s" % [Campagne.eur(r[0]), ", %d pochons" % r[1] if r[1] else ""], "or")
 
@@ -217,11 +232,12 @@ func actions(p: Vector3) -> Array:
 		jv.complice.actions_dedans(q, L); jv.ciel.actions_dedans(q, L)
 		for i in 3: if q.distance_to(P.pts.traction[i]) < 1.3 and not _occupe(P.pts.traction[i]): L.append(A.call("ex_traction", EXOS.traction[0], 0.3, 0.3, commencer.bind("traction", i)))
 		for i in 2: if q.distance_to(P.pts.banc[i]) < 1.4: L.append(A.call("ex_banc", EXOS.banc[0], 0.3, 0.3, commencer.bind("banc", i)))
+		for i in 2: if q.distance_to(P.pts.halt[i]) < 1.3: var ke: String = ["curls", "epaules"][i]; L.append(A.call("ex_" + ke, EXOS[ke][0], 0.3, 0.3, commencer.bind(ke, i)))
 		if q.distance_to(P.pts.sac) < 1.3: L.append(A.call("ex_sac", EXOS.sac[0], 0.3, 0.3, commencer.bind("sac")))
 		if q.distance_to(P.pts.basket) < 1.8: L.append(A.call("ex_basket", EXOS.basket[0], 0.5, 0.3, commencer.bind("basket")))
 		if q.distance_to(P.pts.cartes) < 1.6: L.append(A.call("cartes", "Jouer aux cartes, 20 € la partie", 0.5, 1.4, _cartes))
 		if q.distance_to(P.pts.cantine) < 1.5: L.append(A.call("cantine", "Un sandwich et un café : 8 €", 0.4, 0.6, _manger.bind(8.0)))
-		if q.distance_to(P.pts.fontaine) < 1.2: L.append(A.call("lav", "Boire", 0.5, 0.6, func(): jv.sons.jouer("eau"); T.P.tension = maxf(0, T.P.tension - 2)))
+		if q.distance_to(P.pts.fontaine) < 1.2: L.append(A.call("lav", "Boire", 0.5, 0.6, func(): jv.sons.jouer("eau"); jv.geste("trinque", "eau"); T.P.tension = maxf(0, T.P.tension - 2)))
 	for k in gars:
 		var g: Dictionary = gars[k]; var d := lieu(g).distance_to(q); if d > 2.0 or not g.n.visible: continue
 		if g.get("sol", 0.0) > 0:

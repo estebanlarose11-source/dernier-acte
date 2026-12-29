@@ -157,7 +157,7 @@ func miser(d: int) -> void: mise = _cran(mise, d); if bandit and not bandit.occu
 func offert() -> bool: return C().du_jour >= 2000.0   # on gâte ceux qui jouent
 func boire(i: int) -> bool:
 	var v: Array = VERRES[i]; if jv.sorties.ivre >= 4.0 or not offert() and not Empire.payer(v[1], false, "sale"): return false
-	jv.sorties.ivre += 1.0; jv.V.sante = minf(100.0, jv.V.sante + v[2]); jv.sons.jouer("verre", null, -8); return true
+	jv.sorties.ivre += 1.0; jv.V.sante = minf(100.0, jv.V.sante + v[2]); jv.geste("trinque"); return true
 
 # ───── chaque image
 func _process(dt: float) -> void:
