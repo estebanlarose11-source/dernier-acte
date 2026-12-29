@@ -179,7 +179,7 @@ func _corps(i: int, a: Dictionary, dt: float) -> void:
 	if a.get("perche", false): a.perche = false; Portiere.rentrer(c)
 	if not c.visible: return
 	var an: String = Perso.GESTES[mini(a.f >> 8, Perso.GESTES.size()) - 1] if a.f >> 8 and a.f & 8 == 0 else "lie" if a.f & 8 else ("boxe" if a.f & 4 else ("aim" if a.f & 2 else ("crouch" if a.f & 1 and a.mv < 0.2 else ""))); if a.arme: c.armer(jv.armes, a.arme)
-	c.vivre({"x": o.x, "y": o.y, "z": o.z, "yaw": lerp_angle(c.rotation.y, a.yaw, 1 - exp(-dt * 14.0)), "an": an, "mv": a.mv if a.mv > 0.15 else 0.0, "arme": a.arme, "pit": a.pit, "coup": clampf(1.0 - a.coup / Coups.G[int(a.main) >> 1 & 7][0], 0, 1) if a.coup > 0 else 0.0, "main": int(a.main) & 1, "geste": int(a.main) >> 1 & 7, "pare": float(int(a.main) >> 4 & 1)}, dt, false)
+	c.vivre({"x": o.x, "y": o.y, "z": o.z, "yaw": lerp_angle(c.rotation.y, a.yaw, 1 - exp(-dt * 14.0)), "an": an, "mv": a.mv if a.mv > 0.15 else 0.0, "arme": a.arme, "pit": a.pit, "coup": clampf(1.0 - a.coup / Coups.G[int(a.main) >> 1 & 7][0], 0, 1) if a.coup > 0 else 0.0, "main": int(a.main) & 1, "geste": int(a.main) >> 1 & 7, "pare": float(int(a.main) >> 4 & 1), "lev": jv.parcours.amis[i].lev if jv.parcours.amis.has(i) else 0.0}, dt, false)
 func _place(i: int, bord: int) -> int:   # deux passagers : le premier devant, l'autre derrière
 	var n := 0
 	for k in A: if k < i and A[k].bord == bord: n += 1
@@ -247,6 +247,7 @@ func _auto_recue(id: int, f: Dictionary) -> Auto:
 # ───── les messages
 func recu(i: int, n: String, a: Array) -> void:
 	match n:
+		"balle": jv.parcours.vue(i, a)
 		"parc": if A.has(i) and a[0] is Array: A[i].parc = Garages.recu(a[0]); A[i].auto_i = int(a[1]); for e in F.values(): e.erase("tune")
 		"tenue": if A.has(i) and str(a[0]).is_valid_identifier() and ResourceLoader.exists("res://assets/persos/%s.glb" % a[0]): A[i].tenue = [str(a[0]), str(a[1]), str(a[2]) if a.size() > 2 else ""]; if A[i].corps: A[i].corps.queue_free(); A[i].corps = null
 		"gens":

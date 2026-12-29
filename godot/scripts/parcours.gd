@@ -78,13 +78,14 @@ func commencer(i: int, m := 0.0) -> bool:
 	if prix() > 0 and not Empire.payer(prix()): return false
 	if ec: finir(false)
 	mise = m; Campagne.C.argent -= m; marque = []; V().parties += 1; jv.fermer(); jv.armes.ranger(); _tiers = jv.j.tiers; jv.hud.pan.t = 0.0; ec = Control.new(); ec.set_anchors_preset(Control.PRESET_FULL_RECT); ec.mouse_filter = Control.MOUSE_FILTER_IGNORE; ec.draw.connect(_dessine); jv.hud.add_child(ec)
-	balle = MeshInstance3D.new(); var s := SphereMesh.new(); s.radius = R; s.height = R * 2; balle.mesh = s; var mt := StandardMaterial3D.new(); mt.albedo_color = Color.WHITE; mt.roughness = 0.4; mt.emission_enabled = true; mt.emission = Color.WHITE; mt.emission_energy_multiplier = 0.35; s.material = mt; add_child(balle)
+	balle = MeshInstance3D.new(); balle.mesh = _boule(); _dit = []; add_child(balle)
 	cible = MeshInstance3D.new(); var o := TorusMesh.new(); o.inner_radius = 0.90; o.outer_radius = 1.0; o.rings = 40; o.ring_segments = 6; cible.mesh = o; var mc := StandardMaterial3D.new(); mc.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; mc.albedo_color = Color(1.0, 0.86, 0.35, 0.9); mc.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; mc.no_depth_test = true; o.material = mc; add_child(cible)
 	trace = MeshInstance3D.new(); trace.mesh = ImmediateMesh.new(); var mr := StandardMaterial3D.new(); mr.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; mr.vertex_color_use_as_albedo = true; mr.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; trace.material_override = mr; add_child(trace)
 	_au_trou(i); _cam = jv.j.cam.global_transform.orthonormalized(); jv.camA.global_transform = _cam; jv.camA.make_current(); jv.sons.cam = jv.camA
 	if not jv.V.vu.has("golf_jeu"): jv.V.vu.golf_jeu = 1; jv.hud.conseil("Souris : viser. Molette : changer de club. Trois clics pour frapper : un pour lancer l’élan, un pour la force, un quand l’aiguille repasse dans le blanc. Clic droit : voir le drapeau.", 14.0)
 	if jv.coop.actif(): jv.coop.dit("golf", [n, 0])
 	return true
+static func _boule() -> SphereMesh: var s := SphereMesh.new(); s.radius = R; s.height = R * 2; var mt := StandardMaterial3D.new(); mt.albedo_color = Color.WHITE; mt.roughness = 0.4; mt.emission_enabled = true; mt.emission = Color.WHITE; mt.emission_energy_multiplier = 0.35; s.material = mt; return s
 func _au_trou(i: int) -> void:
 	n = i; coups = 0; b = Golf.depart(i); b.y += R; vent = Vector2.from_angle(randf() * TAU) * randf_range(0.0, 5.5); _viser(); a = float(Golf.D.trous[i].dep); jv.hud.carte("Trou %d" % (i + 1), "Par %d, %d mètres" % [Golf.par(i), int(Golf.D.trous[i].m)], "Partie contre %s" % RIVAL if mise > 0 else "")
 func _viser() -> void:   # devant la balle, prêt à taper
@@ -139,8 +140,11 @@ func avancer(dt: float) -> String:
 
 # ───── à chaque image
 func pas(dt: float) -> void:
-	_golfeurs(dt)
+	_golfeurs(dt); _des_amis(dt)
 	if not en_cours(): return
+	_env -= dt
+	if _env <= 0 and jv.coop.actif():   # mes amis voient ma balle et mon élan
+		_env = 0.1; var m := [b, snappedf(jv.j.lev, 0.02)]; if m != _dit: _dit = m; jv.coop.dit("balle", m)
 	if jv.piece != null or jv.auto != null or jv.vie.etoiles or jv.j.terre > 0: finir(false); return
 	ec.queue_redraw(); tm = maxf(0, tm - dt); var j = jv.j
 	match etat:
@@ -156,6 +160,21 @@ func pas(dt: float) -> void:
 		"attend": _t -= dt; if _t <= 0: etat = "noir"; jv.noir(_viser, 0.25)
 	if balle: balle.position = b; balle.scale = Vector3.ONE * clampf(b.distance_to(jv.camA.global_position) * 0.06, 1.0, 7.0); balle.visible = etat != "fini"
 	_camera(dt); _anneau()
+## la balle d'un ami qui joue : numéro -> {n, p, lev}
+var amis := {}
+var _env := 0.0
+var _dit := []
+func vue(i: int, m: Array) -> void:
+	if m.size() < 2 or not m[0] is Vector3:
+		if amis.has(i): amis[i].n.queue_free(); amis.erase(i)
+		return
+	if not amis.has(i): var o := MeshInstance3D.new(); o.mesh = _boule(); add_child(o); o.position = m[0]; amis[i] = {"n": o, "p": m[0], "lev": 0.0}
+	amis[i].p = m[0]; amis[i].lev = clampf(float(m[1]), -1, 1)
+func _des_amis(dt: float) -> void:
+	for i in amis.keys():
+		if not jv.coop.A.has(i): vue(i, []); continue
+		var e: Dictionary = amis[i]; var o: MeshInstance3D = e.n; o.position = e.p if o.position.distance_to(e.p) > 25.0 else o.position.lerp(e.p, 1 - exp(-dt * 11.0)); var c := get_viewport().get_camera_3d()
+		if c: o.scale = Vector3.ONE * clampf(o.position.distance_to(c.global_position) * 0.06, 1.0, 7.0)
 func _pose(f: String) -> void:
 	match f:
 		"trou":
@@ -179,6 +198,7 @@ func _rival(p: int) -> int: var h := randf(); return p + (-1 if h < 0.13 else 0 
 func finir(tout: bool) -> void:
 	if not en_cours(): return
 	etat = ""; ec.queue_free(); ec = null; for o in [balle, cible, trace]: o.queue_free()
+	if jv.coop.actif(): jv.coop.dit("balle", [])
 	balle = null; var j = jv.j; j.cloue = false; j.an = ""; j.lev = 0.0; j.oeil = 0.0; j.collision_mask = 17; j.tiers = _tiers
 	if jv.auto == null: j.cam.make_current(); jv.sons.cam = j.cam
 	if marque.is_empty():

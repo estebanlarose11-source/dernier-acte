@@ -174,6 +174,7 @@ func ville(hote_: bool) -> void:
 	if arg("suite") == "5": await complices_v(jv, hote_, o); return
 	if arg("suite") == "6": await autos_v(jv, hote_, o); return
 	if arg("suite") == "10": await aero_v(jv, hote_); return
+	if arg("suite") == "12": await golf_v(jv, hote_); return
 	if arg("suite") == "11": await ciel_v(jv, hote_); return
 	if arg("suite") == "9": await fosse_v(jv, hote_); return
 	if arg("suite") == "8": await nuits_v(jv, hote_); return
@@ -215,6 +216,14 @@ func ville(hote_: bool) -> void:
 	else:
 		await jusqua("je le vois à terre", func(): return B.call().f & 32 > 0, 8); await photo("terre"); if Reseau.moi_i == 1: var L := jv.actions().filter(func(x): return x.id == "relever0"); ok("je peux le relever", L.size() == 1); if L: L[0].f.call()
 	await etape(5); await att(1.0)
+## le golf à plusieurs : --suite=12 ; l'hôte frappe, l'ami voit la balle partir puis disparaître
+func golf_v(jv: JeuVille, hote_: bool) -> void:
+	var G := jv.parcours; jv.vie.dens = 0.0; jv.V.heure = 11.0; Campagne.C.propre = 1e6; Campagne.C.argent = 1e6; await etape(1); jv.j.poser(Golf.depart(0) + Vector3(0 if hote_ else 5, 0, 0), 0.0)
+	if hote_:
+		ok("la partie commence", G.commencer(0)); await att(1.5); await etape(2); G.force = 0.9; G.ecart = 0.0; G._frapper(); await jusqua("la balle est retombée", func(): return G.etat in ["vise", "attend"], 25); await etape(3); G.finir(false); await etape(4)
+	else:
+		await jusqua("je vois sa balle au départ", func(): return G.amis.size() == 1, 10); if G.amis.is_empty(): return
+		var i: int = G.amis.keys()[0]; var d: Vector3 = G.amis[i].p; await etape(2); await jusqua("son élan se voit", func(): return absf(G.amis[i].lev) > 0.1, 15); await jusqua("sa balle est partie loin", func(): return G.amis.has(i) and G.amis[i].n.position.distance_to(d) > 40.0, 25); await etape(3); await jusqua("elle disparaît à la fin", func(): return G.amis.is_empty(), 10); await etape(4)
 ## l'évasion en hélicoptère : --suite=11 ; l'hôte pilote, l'ami est en prison
 func ciel_v(jv: JeuVille, hote_: bool) -> void:
 	var X := jv.ciel; var g := jv.geole; jv.vie.dens = 0.0; jv.V.heure = 10.0; await etape(1)
