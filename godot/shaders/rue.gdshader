@@ -5,7 +5,7 @@ uniform sampler2D asphalte : source_color, filter_linear_mipmap_anisotropic, rep
 uniform sampler2D ecorce : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 void vertex() { mp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; mn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz); code = UV2; ident = floor(MODEL_MATRIX[3].x * 3.0) + floor(MODEL_MATRIX[3].z); }
 uniform sampler2D salles : source_color, filter_linear_mipmap;   // photos des vrais magasins du jeu (vitrines.webp, 6 x 5)
-const int CASE[6] = {2, 23, 19, 3, 6, 25};   // dans l'ordre des enseignes : épicerie, café, mode, tabac, pharmacie, brasserie
+const int CASE[6] = {25, 6, 3, 19, 23, 2};   // même ordre que les enseignes : brasserie, pharmacie, tabac, mode, café, épicerie
 vec3 piece(vec2 p, vec3 v, vec3 c, float num) {   // l'intérieur d'une boutique : la photo du fond, qui glisse un peu quand on passe devant
 	vec3 d = normalize(v); float k = 0.9 / max(0.35, abs(d.z)); vec2 q = p + d.xy * k * vec2(1.0, 0.5); int i = CASE[int(mod(floor(num + 0.01), 6.0))];
 	vec2 u = vec2(clamp(q.x / 6.4 + 0.5, 0.01, 0.99), clamp(1.0 - (q.y + 0.15) / 3.5, 0.02, 0.98));
