@@ -31,7 +31,7 @@ func _exit_tree() -> void: _rendre()
 func _rendre() -> void: if pris.get(place) == self: pris.erase(place)
 func _os(n: String) -> Transform3D: return sq.global_transform * sq.get_bone_global_pose(sq.find_bone("Bip01 " + n))
 func _naitre(elan: Vector3, vire: float) -> void:
-	var bit := 512 << place; sol = StaticBody3D.new(); sol.collision_layer = bit; sol.collision_mask = 0; var fs := CollisionShape3D.new(); var fb := BoxShape3D.new(); fb.size = Vector3(60, 2, 60); fs.shape = fb; fs.position.y = -1.0; sol.add_child(fs); add_child(sol); sol.global_position = p.global_position
+	var bit := 512 << place; sol = StaticBody3D.new(); sol.collision_layer = bit; sol.collision_mask = 0; var fs := CollisionShape3D.new(); var fb := BoxShape3D.new(); fb.size = Vector3(60, 2, 60); fs.shape = fb; fs.position.y = -1.0; sol.add_child(fs); add_child(sol); _plancher(p.global_position, p.global_position)
 	var ma := PhysicsMaterial.new(); ma.friction = 0.75; ma.bounce = 0.04; sol.physics_material_override = ma
 	var pivot := p.global_position + Vector3.UP * 0.9; var droite := p.global_basis.x.normalized()
 	for k in M:
@@ -51,10 +51,22 @@ func _lier(a: RigidBody3D, b: RigidBody3D, ou: Vector3, dir: Vector3, haut: Vect
 		var c := ConeTwistJoint3D.new(); c.swing_span = d[6]; c.twist_span = 0.5; j = c; add_child(j); var z := dir.cross(p.global_basis.z).normalized(); j.global_transform = Transform3D(Basis(dir, z.cross(dir), z), ou)
 	j.exclude_nodes_from_collision = true; j.node_a = j.get_path_to(a); j.node_b = j.get_path_to(b)
 func bassin() -> Vector3: return B.bassin[0].global_position if not pose else _os("Pelvis").origin
+## la hauteur du vrai sol à cet endroit (la ville est en pente) ; sur un lit, une estrade ou dans un casse : le niveau des pieds
+var _plat := false
+func _haut(x: float, y: float, z: float) -> float: return y if _plat or not Perso.terrain.is_valid() else float(Perso.terrain.call(x, y, z))
+## le sol du corps : penché comme la rue, juste sous le bassin. e : la place du jeu, c : où est le corps
+func _plancher(e: Vector3, c: Vector3) -> void:
+	_plat = false; _plat = absf(_haut(e.x, e.y, e.z) - e.y) > 0.35; var h := _haut(c.x, e.y, c.z); var r := 0.5; var dx := (_haut(c.x + r, e.y, c.z) - _haut(c.x - r, e.y, c.z)) / (2 * r); var dz := (_haut(c.x, e.y, c.z + r) - _haut(c.x, e.y, c.z - r)) / (2 * r)
+	var n := Vector3(-clampf(dx, -0.9, 0.9), 1, -clampf(dz, -0.9, 0.9)).normalized(); var x := Vector3(n.y, -n.x, 0).normalized(); sol.global_transform = Transform3D(Basis(x, n, x.cross(n)), Vector3(c.x, h, c.z))
+## filet de sécurité : un morceau passé sous le sol (voiture qui repasse, trottoir, image longue) remonte avec tout le corps
+func _remonter(e: Vector3) -> void:
+	var m := 0.0; for k in B: var o: Vector3 = B[k][0].global_position; m = maxf(m, _haut(o.x, e.y, o.z) + float(M[k][2]) * 0.4 - o.y)
+	if m < 0.06: return
+	for k in B: var r: RigidBody3D = B[k][0]; r.global_position.y += m; r.linear_velocity.y = maxf(0.0, r.linear_velocity.y)
 ## chaque image : le sol suit, les os suivent les morceaux
 func suivre(e: Vector3, dt: float) -> void:
 	if pose: return
-	age += dt; sol.global_position = Vector3(bassin().x, e.y, bassin().z)
+	age += dt; _plancher(e, bassin()); _remonter(e)
 	if age > 0.35: for k in B: B[k][0].collision_mask |= 16   # une voiture qui repasse le pousse
 	var v := 0.0
 	for k in B: v = maxf(v, B[k][0].linear_velocity.length())

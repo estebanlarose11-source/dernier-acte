@@ -179,10 +179,14 @@ func tomber(v: Vector3, vire := 0.0) -> bool:
 	mou = Corps.de(self, v, vire); if mou: ap.stop(true); _leve = 0.0
 	return mou != null
 func relever(doux := true) -> void:
-	if mou == null: return
+	if mou == null:
+		if not doux and _leve > 0.0: _leve = 0.0; _repos()   # rangé pendant qu'il se relevait
+		return
 	if doux: _leve = 0.75; _pli = {}; for i in sq.get_bone_count(): _pli[i] = sq.get_bone_pose_rotation(i)
 	if doux: _pli.p = sq.global_transform * sq.get_bone_global_pose(os.Pelvis)
-	mou.queue_free(); mou = null; elan = Vector3.ZERO; chute = 0.0
+	mou._rendre(); mou.queue_free(); mou = null; elan = Vector3.ZERO; chute = 0.0; _repos()
+## le bassin revient à sa place dans le squelette : la chute l'a déplacé, et aucune animation ne le remet (sinon le corps reste à moitié sous le sol)
+func _repos() -> void: fige = 0; _fondu = 0.0; _pi = {}; _pente.L = 0.0; _pente.R = 0.0; sq.set_bone_pose_position(os.Pelvis, sq.get_bone_rest(os.Pelvis).origin); rotation.x = 0.0; rotation.z = 0.0
 var cause := {}                        # on lui parle : {yaw, an} (causerie.gd)
 func _enter_tree() -> void: add_to_group("perso")
 # ───── la marche : le bas du corps va où l'on va, le buste reste où l'on regarde, et un pied posé ne glisse pas
@@ -286,6 +290,7 @@ func vivre(e: Dictionary, dt: float, loin: bool) -> void:
 		for i in sq.get_bone_count(): _av[i] = sq.get_bone_pose_rotation(i)
 		_av.p = sq.get_bone_pose_position(os.Pelvis); _av.b = (sq.get_parent() as Node3D).position if sq.get_parent() != get_child(0) else Vector3.ZERO
 		_fd = 0.42 if nu in LENTES or etat in LENTES else 0.24; _fondu = _fd
+	if _leve > 0.0: sq.set_bone_pose_position(os.Pelvis, sq.get_bone_rest(os.Pelvis).origin)   # l'image d'avant l'avait mélangé
 	_vivre(e, dt, loin)
 	if not loin: _regarder(e, dt); _chanceler(dt)
 	if _fondu > 0.0:
@@ -300,6 +305,8 @@ func vivre(e: Dictionary, dt: float, loin: bool) -> void:
 		_leve -= dt; fige = 0; var k := smoothstep(0.0, 1.0, 1.0 - _leve / 0.75); var g := sq.global_transform.affine_inverse() * (_pli.p as Transform3D); var pa := sq.get_bone_parent(os.Pelvis); var l := (sq.get_bone_global_pose(pa).affine_inverse() if pa >= 0 else Transform3D.IDENTITY) * g
 		for i in sq.get_bone_count(): if i != os.Pelvis: sq.set_bone_pose_rotation(i, (_pli[i] as Quaternion).slerp(sq.get_bone_pose_rotation(i), k))
 		sq.set_bone_pose_position(os.Pelvis, l.origin.lerp(sq.get_bone_pose_position(os.Pelvis), k)); sq.set_bone_pose_rotation(os.Pelvis, l.basis.get_rotation_quaternion().slerp(sq.get_bone_pose_rotation(os.Pelvis), k))
+		var ba := 0.0; for i: int in [os.LFoot, os.RFoot, os.LCalf, os.RCalf, os.LHand, os.RHand]: ba = minf(ba, (sq.global_transform * sq.get_bone_global_pose(i).origin).y - e.y)
+		if ba < -0.02: (get_child(0) as Node3D).position.y -= ba + 0.02   # jamais une jambe dans le sol pendant qu'il se redresse
 func _vivre(e: Dictionary, dt: float, loin: bool) -> void:
 	vu = e
 	var o: bool = not loin and e.y > -1.0 and (Carte.lieu != "banque" or e.z > 2.0); if o != ombre: _ombre(o)

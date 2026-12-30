@@ -64,7 +64,7 @@ func _partir(i: int) -> void:
 func _oter(id: int) -> void:
 	var e: Dictionary = F[id]; F.erase(id); if not is_instance_valid(e.n): return
 	if e.auto or not str(e.mod) in Vie.GENS or e.n.get_meta("flic", false) or e.n.has_meta("clan"): e.n.queue_free()
-	else: e.n.visible = false; e.n.chute = 0.0; vie._pool.append(e.n)
+	else: e.n.relever(false); e.n.chute = 0.0; e.n.visible = false; vie._pool.append(e.n)
 
 # ───── envoyer : où je suis, 20 fois par seconde
 func _moi() -> void:
@@ -168,7 +168,9 @@ func _derriere(a: Auto, i: int) -> void:
 func _gens(e: Dictionary, dt: float) -> void:
 	var n: Perso = e.n; var d := Vector3(sin(e.cap), 0, cos(e.cap)) * float(e.mv); if e.age < 0.35: e.p += d * dt
 	var p := n.position + d * dt; p = e.p if p.distance_to(e.p) > 5.0 else p.lerp(e.p, 1 - exp(-dt * 9.0)); e.yaw = lerp_angle(e.yaw, e.cap, 1 - exp(-dt * 10.0)); var l := vie.dist(p); var s := 3 if l > 45 else (2 if l > 24 else 1)
-	if (Engine.get_process_frames() + e.id) % s: n.position = p; return
+	if (Engine.get_process_frames() + e.id) % s and n.mou == null: n.position = p; return
+	p.y = maxf(p.y, Aerogare.y(e, p))   # entre deux envois il avance tout droit : la rue, elle, monte
+	if n.mou: s = 1
 	n.vivre({"x": p.x, "y": p.y, "z": p.z, "yaw": e.yaw, "an": e.an, "mv": e.mv, "arme": n.gk, "pit": 0.0, "coup": e.coup, "main": e.main, "geste": e.get("geste", 0)}, dt * s, l > 45)
 ## l'ami lui-même : son corps, son nom, et ses étoiles
 func _corps(i: int, a: Dictionary, dt: float) -> void:
@@ -177,7 +179,7 @@ func _corps(i: int, a: Dictionary, dt: float) -> void:
 		var f: bool = ami(i).get("f", false); var h: Array = a.tenue if a.tenue else ["Female_Adult_13" if f else "Male_Adult_05", ""]; a.corps = Perso.new(h[0]); a.corps.femme = "Female" in h[0]; a.corps.equiper(null); add_child(a.corps); Tenues.teindre(a.corps, h[0], h[1]); a.corps.montre(str(h[2]) if h.size() > 2 else ""); a.pos = a.p
 	var c: Perso = a.corps; c.visible = la and pied; a.nom.visible = la and a.bord < 0 and jv.passe != i
 	var d := Vector3(sin(a.yaw), 0, cos(a.yaw)) * float(a.mv); if a.age < 0.3 and pied: a.p += d * dt
-	a.pos = a.p if a.pos.distance_to(a.p) > 4.0 else (a.pos + d * dt).lerp(a.p, 1 - exp(-dt * 12.0)); var o: Vector3 = a.pos
+	a.pos = a.p if a.pos.distance_to(a.p) > 4.0 else (a.pos + d * dt).lerp(a.p, 1 - exp(-dt * 12.0)); var o: Vector3 = a.pos; if la and pied: o.y = maxf(o.y, jv._sol(o.x, o.y, o.z))   # jamais sous la rue, même en côte
 	if not pied: var n := auto_de(a.bord if a.bord >= 0 else i); if n: o = n.position
 	a.nom.position = o + Vector3.UP * (2.12 if pied and a.f & 40 == 0 else (1.0 if pied else 2.3)); a.nom.modulate = Color(1, 0.3, 0.2) if a.f & 32 else Reseau.COUL[i]; a.nom.text = nom(i) + ("\nà terre" if a.f & 32 else ("\n" + "★".repeat(a.etoiles) if a.etoiles else ""))
 	var au: Auto = auto_de(a.bord if a.bord >= 0 else i) if la and not pied and a.arme else null
