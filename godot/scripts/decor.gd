@@ -115,7 +115,9 @@ func _lumieres() -> void:
 		if l.y < 8 and maxf(l.c[0], l.c[2]) > 2.2 * l.c[1]: o.light_color = o.light_color.lerp(Color(1, 0.9, 0.8), 0.45); o.light_energy *= 0.35; o.omni_range = 4.0   # une enseigne colorée : un reflet, pas un visage tout rouge
 	soleil.visible = lieu != "planque" and not "--sans-soleil" in OS.get_cmdline_user_args()
 	var de: Dictionary = Carte.d.get("deco", {}); var nz: Array = de.get("neon", [])
-	if lieu != "planque" and lieu != "banque": for x in [-3.2, 3.2]: var o := OmniLight3D.new(); o.position = Vector3(x, 2.6, 2.3); o.light_color = Color(1, 0.8, 0.58); o.omni_range = 7.5; o.light_energy = 3.2; o.omni_attenuation = 0.9; o.light_specular = 0.12; if nz: o.light_color = Color(nz[0], nz[1], nz[2]); o.light_energy = 1.7; add_child(o)   # lampes sous le store, ou reflet des néons
+	if lieu != "planque" and lieu != "banque":
+		for x in [-3.2, 3.2]:   # lampes sous le store, ou reflet des néons
+			var o := OmniLight3D.new(); o.position = Vector3(x, 2.6, 2.3); o.light_color = Color(nz[0], nz[1], nz[2]) if nz else Color(1, 0.8, 0.58); o.omni_range = 7.5; o.light_energy = 1.7 if nz else 3.2; o.omni_attenuation = 0.9; o.light_specular = 0.12; add_child(o)
 	if lieu != "banque":
 		# de gros volumes invisibles arrêtent le soleil : les toits et les immeubles voisins
 		var om := []

@@ -49,6 +49,17 @@ Golf de Montrevel : joue le jour, vole le clubhouse la nuit ; les clés des voit
 Hélicoptère : à l'aéroport, au golf et sur le toit de l'hôpital. À plusieurs, pose-toi dans la cour de la prison pendant la promenade : ton ami monte.
 J : tes poches      B : la roue d'actions (molette : changer de page)      N (maintenu) : parler au micro à tes amis
 
+NOUVEAU DANS LA VERSION 30
+Grande chasse aux bugs : des robots ont joué des heures, seuls et à plusieurs, pour trouver ce qui casse.
+Une partie abîmée (coupure de courant, disque plein) est reprise toute seule de sa dernière copie.
+Meubles de tous les intérieurs revus : plus rien qui flotte ou qui se traverse.
+Haies pleines dans les virages. Gare et musée hors de la route.
+Braquages : lampes de façade rallumées devant douze lieux (épicerie, bijouterie, musée, train...).
+Policiers à pied : ils font vraiment leur ronde, sans s'asseoir ni téléphoner comme les passants.
+Pendant un braquage, les repères ne passent plus par-dessus les listes.
+À plusieurs : on peut inviter depuis le menu pause, et un ami qui part ne laisse plus rien de bloqué.
+Tous les joueurs doivent avoir cette version pour jouer ensemble.
+
 NOUVEAU DANS LA VERSION 29
 Entrer dans un lieu ne bloque plus l'image : tout est lu en avance.
 Gestes : l'objet va vraiment à la bouche, bandage autour de la main, billets comptés au comptoir, repas à table.

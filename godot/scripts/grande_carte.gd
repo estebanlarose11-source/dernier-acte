@@ -16,7 +16,7 @@ var dessus := Control.new()
 var fiche := VBoxContainer.new()
 var cadre: PanelContainer
 var liste := VBoxContainer.new()
-var trajet := VBoxContainer.new()
+var trajet: VBoxContainer
 var R: Array = []
 var sel = null                    # [position, nom, clé, couleur, icône]
 var sous = null

@@ -207,7 +207,7 @@ func _bilan() -> void:
 	var od := {}
 	for id in Node.get_orphan_node_ids():
 		var x = instance_from_id(id); if x == null or x.get_parent() != null: continue
-		var k: String = x.get_class() + "|" + (str(x.get_script().resource_path).get_file() if x.get_script() else "") + "|enf %d" % x.get_child_count() + ("|" + (x as MeshInstance3D).mesh.resource_path.get_file() if x is MeshInstance3D and x.mesh else "") + ("|" + str(x.text).left(30) if "text" in x else ""); od[k] = od.get(k, 0) + 1
+		var k: String = x.get_class() + "|" + (str(x.get_script().resource_path).get_file() if x.get_script() else "") + "|enf %d" % x.get_child_count() + ("|" + (x as MeshInstance3D).mesh.resource_path.get_file() if x is MeshInstance3D and x.mesh else "") + ("|%.1f" % x.omni_range if x is OmniLight3D else "") + ("|" + str(x.text).left(30) if "text" in x else ""); od[k] = od.get(k, 0) + 1
 	print("ORPHELINS ", od)
 	print("PAGES ", pages); print("GESTES ", actes.keys()); var L := lent.keys(); L.sort_custom(func(a, b): return lent[a] > lent[b]); for k in L.slice(0, 14): print("LENT %d ms après %s" % [lent[k], k])
 	get_tree().quit()
