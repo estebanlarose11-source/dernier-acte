@@ -1,7 +1,7 @@
 extends Node
 ## Le quartier test joué tout seul : --essaiville (contrôles, sans image) ou --jeuville=rue,volant,… --sortie=dossier (captures).
 var main: Node
-const INT := ["sa_tout", "tr_tout", "ci_tout", "te_tout", "mo_tout", "re_tout", "ar_tout", "nu_prive", "go_tout", "go_tout2", "ae_tout4", "ae_tout3", "ae_tout", "ae_tout2", "se_tout", "se_tout2", "se_feu2", "fo_tout", "nu_tout", "cas_neuf", "int_tout", "mont_tout", "mont_tout2", "cas_tout", "cas_tout2", "rixe", "courmuscu", "table", "couloir", "villa", "maison", "appart", "club", "techno", "velvet", "docks", "epaves", "vip", "descente", "danser", "bar", "cellule", "cour", "nef", "vente", "chezmoi", "stock", "repas", "coupe", "banc", "sac", "bureau", "bureaujour", "plateau", "relais", "acces", "zinc", "billard", "flech", "vol", "soin", "chemist", "geole", "geolenuit", "geolemur", "geolehaut"]
+const INT := ["gj_tout", "gj_soin", "sa_tout", "tr_tout", "ci_tout", "te_tout", "mo_tout", "re_tout", "ar_tout", "nu_prive", "go_tout", "go_tout2", "ae_tout4", "ae_tout3", "ae_tout", "ae_tout2", "se_tout", "se_tout2", "se_feu2", "fo_tout", "nu_tout", "cas_neuf", "int_tout", "mont_tout", "mont_tout2", "cas_tout", "cas_tout2", "rixe", "courmuscu", "table", "couloir", "villa", "maison", "appart", "club", "techno", "velvet", "docks", "epaves", "vip", "descente", "danser", "bar", "cellule", "cour", "nef", "vente", "chezmoi", "stock", "repas", "coupe", "banc", "sac", "bureau", "bureaujour", "plateau", "relais", "acces", "zinc", "billard", "flech", "vol", "soin", "chemist", "geole", "geolenuit", "geolemur", "geolehaut"]
 var jv: JeuVille
 var bon := 0
 var rate := 0
@@ -1774,6 +1774,23 @@ func _vue(n: String) -> void:
 				"carte3": var bq: Vector3 = jv.ici(); gc.c = Vector2(bq.x, bq.z); gc._vz = 5.0; gc.z = 5.0; jv.guide.aller(jv.place_de("garage")[0], "Garage Mirko"); gc._trajet(); gc.chercher("gar")
 				"carte4": gc.c = Vector2(0, 0); gc._vz = 0.33; gc.z = 0.33; jv.guide.aller(Vector3(Dehors.D.sites.ferme[0], 0, Dehors.D.sites.ferme[2]), "La ferme"); gc._trajet()
 			await att(0.6)
+		"gj_tout", "gj_soin":   # les gestes de tous les jours, dans la vraie partie : par les yeux, puis de dos
+			var o: Sorties = jv.sorties; Campagne.C.argent = 5000.0
+			var film := func(nom: String, T: Array) -> void:
+				var t := 0.0
+				for i in T.size():
+					await att(T[i] - t); t = T[i]; RenderingServer.render_loop_enabled = true; for z in 3: await RenderingServer.frame_post_draw; pass
+					get_viewport().get_texture().get_image().save_png("%s/gj_%s%d.png" % [dos, nom, i]); print("CAPTURE ", nom, i); RenderingServer.render_loop_enabled = false
+			if n == "gj_tout":
+				await _entrer("kebab"); jv.fermer(); jv.robot = false
+				for ti in [false, true]: jv.j.tiers = ti; jv.ouvrir("manger"); o.commander(0); jv.fermer(); await film.call("table" + str(int(ti)), [1.2, 1.9, 3.4]); o.lever(); await att(0.6)
+				for ti in [false, true]: jv.j.tiers = ti; jv.V.encas = 3; o.encas(); await film.call("encas" + str(int(ti)), [0.9, 1.4]); await att(4.0)
+				return
+			o._entree_magasin(jv.ville.magasins.filter(func(b): return b.salle == "s_pharma")[0], false); var S: Magasin = jv.piece; await att(0.4); jv.robot = false
+			for ti in [false, true]: jv.j.tiers = ti; jv.j.poser(S.o + S.pts.comptoir, PI); jv.V.sante = 30.0; jv.ouvrir("comptoir"); o.soigner(); jv.fermer(); await film.call("soin" + str(int(ti)), [1.3, 2.4]); await att(1.5)
+			for ti in [false, true]: jv.j.tiers = ti; jv.ouvrir("comptoir"); Empire.payer(12.0, false, "sale"); jv.fermer(); await film.call("paie" + str(int(ti)), [0.9, 1.75]); await att(1.5)
+			jv.robot = true; o._entree_magasin(jv.ville.magasins.filter(func(b): return b.salle == "s_bar")[0], false); S = jv.piece; await att(0.4); jv.robot = false
+			for ti in [false, true]: jv.j.tiers = ti; jv.j.poser(S.o + Vector3(0.4, 0, 1.6), PI + 0.35); o.boire(); await film.call("bar" + str(int(ti)), [1.4, 2.0]); await att(2.0)
 		"int_tout":   # la page des intérieurs, le jacuzzi, la piste
 			for z in ["int_achat", "int_mien", "int_bain", "int_piste", "int_aqua"]:
 				if jv.menu.id: jv.fermer()

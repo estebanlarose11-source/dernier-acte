@@ -152,7 +152,7 @@ static func bouche(p: Perso) -> Vector3:
 		var sk: Skin = D.skin; for i in sk.get_bind_count(): if sk.get_bind_name(i) == "Bip01 Head": b = sk.get_bind_pose(i) * b
 		_bouches[p.modele] = b
 	var T := p.global_transform.affine_inverse() * p.sq.global_transform * p.sq.get_bone_global_pose(p.os.Head); return T.origin + T.basis.orthonormalized() * (_bouches[p.modele] as Vector3) * 0.01   # les os comptent en centimètres
-static func _aux_levres(p: Perso, q: Dictionary, t: float, ce: String, mains: Dictionary) -> Vector3:
+static func _aux_levres(p: Perso, q: Dictionary, t: float, ce: String, mains: Dictionary, yeux := false) -> Vector3:
 	var w := 0.0; for f in q.levre[3]: w = maxf(w, smoothstep(f[0], f[1], t) * (1.0 - smoothstep(f[2], f[3], t)))
 	if w <= 0.0: return Vector3.ZERO
 	var o: Array = q.obj.filter(func(x): return x[0] == q.levre[0])[0]; if not (mains.has(o[1]) or o[1] == "M" and mains.has("R")): return Vector3.ZERO
@@ -160,7 +160,11 @@ static func _aux_levres(p: Perso, q: Dictionary, t: float, ce: String, mains: Di
 	if not i.has_meta("boite"):
 		var B := AABB(); var un := true; for c in i.get_children(): if c is MeshInstance3D and c.mesh: var x: AABB = c.transform * c.mesh.get_aabb(); B = x if un else B.merge(x); un = false
 		i.set_meta("boite", B)
-	var B: AABB = i.get_meta("boite"); var M := _porte(o[1], mains) * Transform3D(Basis.from_euler(o[5]), o[4]); var a := bouche(p); var m := B.get_center(); var ici: Vector3
+	var B: AABB = i.get_meta("boite"); var M := _porte(o[1], mains) * Transform3D(Basis.from_euler(o[5]), o[4]); var a := bouche(p); var m := B.get_center()
+	if yeux:   # par ses yeux : juste sous l'image, assez loin pour que les mains ne bouchent pas la vue
+		var k := p.get_viewport().get_camera_3d() if p.is_inside_tree() else null; if k == null: return Vector3.ZERO
+		var T := p.global_transform.affine_inverse() * k.global_transform; var d := -T.basis.z; d.y = 0.0; a = T.origin + d.normalized() * 0.22 + Vector3(0, -0.21, 0)
+	var ici: Vector3
 	match q.levre[2]:
 		"haut": ici = M * Vector3(m.x, B.end.y, m.z)
 		"bas": ici = M * Vector3(m.x, B.position.y + 0.006, m.z)
@@ -179,8 +183,8 @@ static func faire(p: Perso, k: String, t: float, w := 1.0, yeux := false, ce := 
 	var mains := {}; var P0 := {}; var vers := Vector3.ZERO
 	for passe in 2:   # la seconde fois : ce qu'on boit, mange ou fume va jusqu'aux lèvres, quel que soit le visage
 		if passe:
-			if yeux or not q.has("levre"): break
-			vers = _aux_levres(p, q, t, ce, mains); if vers.length() < 0.004: break
+			if not q.has("levre"): break
+			vers = _aux_levres(p, q, t, ce, mains, yeux); if vers.length() < 0.004: break
 		for c in ["R", "L"]:
 			var s := 1.0; var K = q.get(c); if K == null and q.get("miroir", false): K = q.R if c == "L" else null; s = -1.0
 			if K == null: continue

@@ -40,6 +40,35 @@ def col(nom,q,x,y,z,gr,lab,plein,pf,haut_t):
     if m=='Jade': lab[B&(gr<2)&(z<-.02)&(y>1.40)&(q[...,0]<.5)&(q[...,1]>q[...,0]*.72)]=4
     if m=='Irene': lab[(abs(x)>.085)&(y>1.49)&(gr<3)&(lab==1)]=4      # boucles d'oreilles
     if m=='Awa': lab[(gr!=3)&(z<-.03)&(y>1.18)&(abs(x)<.115)&(q.max(-1)<.27)]=4      # ses cheveux longs dans le dos
+def poignets(nom,q,pos,gr,doigt,lab,plein,pm,voir):
+    # le bout des manches : une coupe nette tout autour du poignet, là où la couleur passe du tissu à la main (sans dents de scie ni bord oublié)
+    vues=[]
+    for sg in (1,-1):
+        m=(gr==3)&(pos[...,0]*sg>0); 
+        if (m&plein&(doigt==1)).sum()<80: return
+        H=pos[m&plein&(doigt==1)].mean(0); X=pos[m&plein&(doigt==0)]; dd=np.linalg.norm(X-H,axis=1); F=X[(dd>.13)&(dd<.24)]
+        if len(F)<80: return
+        E=F.mean(0); ax=(H-E)/np.linalg.norm(H-E); s=((pos-H)@ax); C=E+(((F-E)@ax)[:,None]*ax).mean(0); u=np.cross(ax,[0,0,1.]); u/=np.linalg.norm(u); w=np.cross(ax,u); r=pos-H; an=((np.arctan2(r@u,r@w)/(2*np.pi)+.5)*20); k=an.astype(int)%20
+        z=m&(s>-.16)&(s<.03)&(doigt<2); main=q[m&plein&(doigt==1)&(s>.0)]; S=palette(main,4); b=z&(s<-.12)&plein
+        if b.sum()<40: return
+        T_=palette(q[b],4)
+        if np.mean(lab[b]==1)<.7: return          # manches courtes ou retroussées
+        cl=dist(q,T_)-dist(q,S); sombre=q.max(-1)<S.max(-1).min()*.62; cl=np.where(sombre,-.15,cl).clip(-.15,.15); pas=np.arange(-.12,.012,.003); Y=np.full(20,np.nan)
+        for i in range(20):
+            f=z&plein&(k==i)
+            if f.sum()<20: continue
+            Y[i]=pas[int(np.argmin([cl[f&(s<c)].clip(0).sum()+(-cl[f&(s>=c)]).clip(0).sum() for c in pas]))]
+        M=np.nanmedian(Y)
+        if np.isnan(M) or M<-.105: return
+        Y=np.where(np.isnan(Y),M,Y); Y=nd.median_filter(np.clip(Y,M-.014,M+.014),5,mode='wrap'); Y=nd.uniform_filter1d(Y,5,mode='wrap'); v=an-.5; i0=np.floor(v).astype(int); fr=v-i0; yc=Y[i0%20]*(1-fr)+Y[(i0+1)%20]*fr
+        lab[z&(s<yc)]=1; lab[z&(s>=yc)]=3; vues.append((z,s,an,yc))
+    if voir:
+        im=np.ones((180,2*520,3))
+        for n,(z,s,an,yc) in enumerate(vues):
+            f=z&plein; Xx=(((s[f]+.16)/.19)*250).astype(int).clip(0,249); Yy=(an[f]*9).astype(int).clip(0,179); C=np.array([[0,0,0],[.9,.2,.2],[.2,.8,.2],[.95,.75,.6],[.6,.3,.9],[.1,.1,.1]])
+            for dx in range(3):
+                for dy in range(3): im[(Yy+dy).clip(0,179),n*520+(Xx+dx).clip(0,249)]=q[f]; im[(Yy+dy).clip(0,179),n*520+260+(Xx+dx).clip(0,249)]=C[lab[f]]
+        Image.fromarray(np.uint8(im*255)).save('%s/%s_poignet.png'%(voir,nom))
 def un(nom,voir):
     bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=P+nom+'.glb'); o=[x for x in bpy.data.objects if x.type=='MESH' and len(x.vertex_groups)>10][0]; me=o.data; me.calc_loop_triangles()
     M=np.array(o.matrix_world); v=np.empty(len(me.vertices)*3); me.vertices.foreach_get('co',v); v=v.reshape(-1,3)@M[:3,:3].T+M[:3,3]; v=np.c_[v[:,0],v[:,2],-v[:,1]]      # x, hauteur, devant
@@ -99,6 +128,7 @@ def un(nom,voir):
     if nom.endswith('_Camel'): lab[(gr==3)&(doigt==0)&(lab==3)]=1
     if nom.endswith('_Awa'): lab[(doigt==1)&(lab==1)&(q[...,0]>q[...,2]*1.22)]=3
     if nom.endswith('_Awa'): lab[(lab==4)&(gr<=1)&(q.max(-1)>.36)]=3
+    if not gants: poignets(nom,q,pos,gr,doigt,lab,plein,pm,voir)
     im=np.zeros((T,T,4),np.uint8); im[...,3]=255; im[lab==1,0]=255; im[lab==2,1]=255; im[lab==3,2]=255; im[lab==4,3]=0; Image.fromarray(im).save(P+'zones/%s.png'%nom)      # en 1024 : ces images sont faites de tout petits morceaux
     moy=lambda k:[round(float(u),4) for u in (np.median(c[(lab==k)&plein],0) if ((lab==k)&plein).sum()>30 else (.05,.05,.05))]
     import fcntl; ve=open('/tmp/zones_meshy.verrou','w'); fcntl.flock(ve,fcntl.LOCK_EX)      # plusieurs à la fois
