@@ -25,8 +25,8 @@ func _ready() -> void:
 		if a.begins_with("--sortie="): dos = a.substr(9)
 		if a == "--jour": nuit = 0.0
 	DirAccess.make_dir_recursive_absolute(dos); var W := WorldEnvironment.new(); add_child(W); var c := Camera3D.new(); c.fov = 78; add_child(c); c.make_current(); var P: Node3D; var quoi := ""
-	for n: String in L:
-		var sa: String = n.get_slice("-", 0); var v: Array = ["golf", 0, 0, 0, 0, 0] if n.begins_with("gh_") else [n, 1.2, 1.65, Salle.LIEUX[sa].L / 2 - 0.7, 0.12, -0.08] if n.begins_with("a_") else V.get(n, [n, 1.2 if Salle.LIEUX.has(n) else 0.0, 1.65, Salle.LIEUX[n].L / 2 - 0.7, 0.12, -0.08] if Salle.LIEUX.has(n) else (_logis(n) if n.begins_with("b_") else ["_".join(n.split("_").slice(0, 2)), 0.0, 1.65, 0.0, 0.0, -0.1] if n.begins_with("s_") else [n.get_slice("_", 0) if Acces.BOITES.has(n.get_slice("_", 0)) else n, 0.0, 1.65, 0.0, 0.0, -0.1])); if quoi != v[0]:
+	for n: String in L:   # maison-7~2 : la pièce n° 2 de la maison 7, vue du coin de la porte
+		var sa: String = n.get_slice("-", 0); var v: Array = ["golf", 0, 0, 0, 0, 0] if n.begins_with("gh_") else [n, 1.2, 1.65, Salle.LIEUX[sa].L / 2 - 0.7, 0.12, -0.08] if n.begins_with("a_") else V.get(n, [n, 1.2 if Salle.LIEUX.has(n) else 0.0, 1.65, Salle.LIEUX[n].L / 2 - 0.7, 0.12, -0.08] if Salle.LIEUX.has(n) else (_logis(n) if n.begins_with("b_") else ["_".join(n.split("_").slice(0, 2)), 0.0, 1.65, 0.0, 0.0, -0.1] if n.begins_with("s_") else [n.get_slice("_", 0) if Acces.BOITES.has(n.get_slice("_", 0)) else n.get_slice("~", 0), 0.0, 1.65, 0.0, 0.0, -0.1])); if quoi != v[0]:
 			if P: P.queue_free()
 			quoi = v[0]
 			if quoi.begins_with("expo"): P = Expo.new(quoi)
@@ -57,7 +57,11 @@ func _ready() -> void:
 		if P is Magasin and not P is Boutique: var q: Array = VM[int(n.get_slice("_", 2)) if n.count("_") > 1 else 0]; c.position = P.o + Vector3(q[0] * P.W / 2, 1.65, q[1] * P.L / 2); c.rotation = Vector3(-0.12, q[2], 0)
 		if P is Locaux: var q: Array = VL[int(n.get_slice("_", 1)) if "_" in n else 0]; c.position = P.o + Vector3(q[0], 1.65, q[1]); c.rotation = Vector3(-0.1, q[2], 0)
 		elif P is Maison:
-			var h: float = 9.0 if P.W < 13 else 14.0; c.position = P.o + Vector3(0, 1.65, P.P / 2 - 0.6); c.rotation = Vector3(-0.05, 0, 0); print("BUTINS ", n, " ", P.butins.map(func(q): return q.n))
+			if "~" in n and int(n.get_slice("~", 1)) < P.pieces.size():
+				var pq: Array = P.pieces[int(n.get_slice("~", 1))]; var R: Rect2 = pq[1]; var gx := R.end.x if pq[2] == 0 else R.position.x; var dx := -1.0 if pq[2] == 0 else 1.0; var v0 := 1.0 if n.ends_with("b") else -1.0
+				c.position = P.o + Vector3(gx + dx * 0.25, 1.65, R.get_center().y - v0 * 0.25); c.look_at(P.o + Vector3(gx + dx * R.size.x * 0.62, 1.1, R.get_center().y + v0 * R.size.y * 0.32)); print("PIÈCE ", n, " ", pq[0], " ", R.size, " riche ", P.riche)
+			var h: float = 9.0 if P.W < 13 else 14.0
+			if not "~" in n: c.position = P.o + Vector3(0, 1.65, P.P / 2 - 0.6); c.rotation = Vector3(-0.05, 0, 0); print("BUTINS ", n, " ", P.butins.map(func(q): return q.n))
 			if "--dessus" in OS.get_cmdline_user_args(): c.position = P.o + Vector3(0, 2.62 if false else h, 0.1); c.rotation = Vector3(-PI / 2, 0, 0); c.near = h - 2.5; W.environment.ambient_light_energy = 1.0
 		if "--vignettes" in OS.get_cmdline_user_args() and P is Logis: c.fov = P.vue_fov(); c.global_transform = P.vue()
 		if P is Clubhouse: var q: Array = VG[n.get_slice("_", 1)]; c.position = P.o + Vector3(q[0], q[1], q[2]); c.rotation = Vector3(-0.10, q[3], 0)

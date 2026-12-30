@@ -43,6 +43,7 @@ const PROG := {
 const DORMEUR := {"appart": 1, "maison": 2, "villa": 2, "golf": 6}
 var bat := {}
 var genre := "appart"
+var pieces := []       # [nom, rectangle au sol, côté du couloir]
 var W := 11.0
 var P := 9.5
 var riche := 0         # 0 modeste, 1 aisé, 2 fortune
@@ -61,17 +62,22 @@ func _init(b0: Dictionary, n: float) -> void:
 	else: call("_" + genre)
 	b(Vector3(0, 1.05, P / 2 - 0.03), Vector3(0.95, 2.1, 0.06), mat("bois", Color(0.55, 0.42, 0.32), 0.6)); b(Vector3(0.36, 1.02, P / 2 - 0.09), Vector3(0.12, 0.03, 0.06), mat("", Color(0.8, 0.7, 0.45), 1, 0.25, 0.9))
 	if alarme: b(Vector3(0.9, 1.45, P / 2 - 0.1), Vector3(0.16, 0.22, 0.04), mat("", Color(0.9, 0.9, 0.88))); b(Vector3(0.9, 1.5, P / 2 - 0.125), Vector3(0.1, 0.05, 0.01), lum(Color(1, 0.2, 0.1), 3))
-	finir(); mur(Vector3(0, 1.3, P / 2 + 0.2), Vector3(W, 3, 0.4))
+	finir(); Echoppe._finir(self); mur(Vector3(0, 1.3, P / 2 + 0.2), Vector3(W, 3, 0.4))
 func _sol(x: float, z: float, w: float, p: float, m: Material, pl: Material, h := H) -> void: b(Vector3(x, -0.05, z), Vector3(w, 0.1, p), m); b(Vector3(x, h + 0.05, z), Vector3(w, 0.1, p), pl)
+## ce qu'on voit par la fenêtre : la rue, les toits, un jardin, la ville d'en haut, le golf
+func _dehors() -> String: return {"villa": "jardin", "bureau": "ville", "entrepot": "rue"}.get(genre, "toits" if bat.get("id", 0) % 2 else "rue") if not self is Clubhouse else "golf"
+static func paysage(n: String, nu: float) -> ShaderMaterial:
+	var a := ShaderMaterial.new(); a.shader = load("res://shaders/fenetre.gdshader"); a.set_shader_parameter("jour_t", load("res://assets/tex/%s_jour.webp" % n)); a.set_shader_parameter("nuit_t", load("res://assets/tex/%s_nuit.webp" % n)); a.set_shader_parameter("nuit_", smoothstep(0.35, 0.65, nu))
+	a.set_shader_parameter("bas", {"rue": 1.0, "toits": -1.2, "ville": -1.5, "jardin": 0.8, "golf": -1.1}[n]); return a
 func _fenetre(p: Vector3, r: float, w := 1.3, h := 1.3) -> void:   # le ciel derrière les carreaux, des rideaux
-	var B := Basis(Vector3.UP, r); var c := Color(0.62, 0.78, 1.0).lerp(Color(0.05, 0.07, 0.16), nuit); b(p, Vector3(w, h, 0.03), lum(c, lerpf(1.6, 0.5, nuit)), false, r); var bl := mat("", Color(0.92, 0.91, 0.88), 1, 0.5)
+	var B := Basis(Vector3.UP, r); var v := MeshInstance3D.new(); var qm := QuadMesh.new(); qm.size = Vector2(w, h); v.mesh = qm; v.material_override = paysage(_dehors(), nuit); v.transform = Transform3D(B, p + B * Vector3(0, 0, 0.018)); v.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(v); var bl := mat("", Color(0.92, 0.91, 0.88), 1, 0.5)
 	for q in [[0, h / 2, w + 0.14, 0.09], [0, -h / 2, w + 0.2, 0.09], [0, 0, 0.05, h], [-w / 2, 0, 0.08, h], [w / 2, 0, 0.08, h], [0, 0, w, 0.04]]: b(p + B * Vector3(q[0], q[1], 0.05), Vector3(q[2], q[3], 0.09), bl, false, r)
-	var ri := mat("rideau", [Color(0.7, 0.62, 0.52), Color(0.42, 0.5, 0.6), Color(0.62, 0.34, 0.3), Color(0.5, 0.56, 0.42)][int(absf(p.x * 3 + p.z)) % 4], 0.8, 1.0); for s in [-1.0, 1.0]: b(p + B * Vector3(s * (w / 2 + 0.16), -0.12, 0.14), Vector3(0.36, h + 0.6, 0.07), ri, false, r)
-	b(p + B * Vector3(0, h / 2 + 0.24, 0.15), Vector3(w + 0.9, 0.03, 0.03), mat("", Color(0.3, 0.22, 0.14), 1, 0.4), false, r)
+	var ri := Demeure.rideau([Color(0.7, 0.62, 0.52), Color(0.42, 0.5, 0.6), Color(0.62, 0.34, 0.3), Color(0.5, 0.56, 0.42)][int(absf(p.x * 3 + p.z)) % 4]); for s in [-1.0, 1.0]: _drape(p + B * Vector3(s * (w / 2 + 0.14), -0.10, 0.17), 0.46, h + 0.62, r, ri)
+	b(p + B * Vector3(0, h / 2 + 0.23, 0.17), Vector3(w + 0.9, 0.03, 0.03), mat("", Color(0.3, 0.22, 0.14), 1, 0.4), false, r)
 	if nuit < 0.6: var l := lampe(o * 0 + p + B * Vector3(0, 0, 0.8), Color(0.8, 0.88, 1.0), 1.1 * (1.0 - nuit), 5.0)
 func _logement() -> void:
-	var mu: Array = [[mat("papier_peint", [Color(0.86, 0.8, 0.68), Color(0.72, 0.78, 0.74), Color(0.85, 0.72, 0.66), Color(0.7, 0.74, 0.82)][g.randi() % 4], 0.5)], [mat("platre", [Color(0.88, 0.85, 0.78), Color(0.8, 0.84, 0.86)][g.randi() % 2], 0.4)], [mat("boiserie", Color(0.86, 0.82, 0.74), 0.4), mat("platre", Color(0.9, 0.88, 0.84), 0.4)]][riche]; var m: Material = mu[g.randi() % mu.size()]; if genre == "bureau": m = mat("platre", Color(0.86, 0.88, 0.9), 0.4)
-	var pl := mat("plafond", Color(0.94, 0.93, 0.9), 0.3); var pa := mat("parquet", [Color(0.9, 0.85, 0.8), Color(0.75, 0.68, 0.62)][g.randi() % 2], 0.45, 0.45); var c := 0.85 if genre != "villa" else 1.3
+	var mu: Array = [[mat("papier_peint", [Color(0.86, 0.8, 0.68), Color(0.72, 0.78, 0.74), Color(0.85, 0.72, 0.66), Color(0.7, 0.74, 0.82)][g.randi() % 4], 0.5)], [mat("platre", [Color(0.88, 0.85, 0.78), Color(0.8, 0.84, 0.86)][g.randi() % 2], 0.4)], [mat("platre", Color(0.93, 0.91, 0.86), 0.4), mat("platre", Color(0.74, 0.78, 0.72), 0.4), mat("platre", Color(0.80, 0.75, 0.68), 0.4)]][riche]; var m: Material = mu[g.randi() % mu.size()]; if genre == "bureau": m = mat("platre", Color(0.86, 0.88, 0.9), 0.4)
+	var pl := mat("plafond", Color(0.94, 0.93, 0.9), 0.3); var pa := mat(["parquet", "parquet_clair"][absi(int(bat.id)) / 2 % 2], [Color(0.9, 0.85, 0.8), Color(0.75, 0.68, 0.62)][g.randi() % 2] if absi(int(bat.id)) / 2 % 2 == 0 else Color(0.95, 0.90, 0.84), 0.45, 0.45); var c := 0.85 if genre != "villa" else 1.3
 	if genre == "bureau": pa = mat("moquette", Color(0.5, 0.55, 0.62), 0.5, 1.0)
 	_sol(0, 0, c * 2, P, pa if genre != "villa" else mat("marbre", Color(0.9, 0.88, 0.84), 0.35, 0.18), pl)
 	cloison(Vector2(-c, -P / 2), Vector2(c, -P / 2), 0, H, m); cloison(Vector2(-c, P / 2), Vector2(c, P / 2), 0, H, m); _tableau(Vector3(0, 1.6, -P / 2 + 0.09), 0)
@@ -80,27 +86,47 @@ func _logement() -> void:
 	b(Vector3(0, 0.012, -0.2), Vector3(c * 0.95, 0.02, P - 2.6), mat("moquette", [Color(1.0, 0.30, 0.28), Color(0.36, 0.55, 0.90), Color(0.45, 0.75, 0.50), Color(0.95, 0.75, 0.50)][absi(int(bat.id)) % 4], 0.7, 1.0))
 	for i in int(P / 5.0): for q in [-1.0, 1.0]: applique(Vector3(q * (c - 0.06), 1.78, P / 2 - 1.15 - i * 5.0), Vector3(-q, 0, 0))
 	if genre == "villa": var cc := _dos("side_table_01", Vector3(-0.5, 0, -P / 2 + 0.1), 0.0); pose("ceramic_vase_01", cc.p + Vector3(0, cc.h, 0), 0, 1, false)
-	var plan: Array = PROG[genre][absi(hash("plan-%d" % int(bat.id))) % PROG[genre].size()]
+	var pcs := []; var plan: Array = PROG[genre][absi(hash("plan-%d" % int(bat.id))) % PROG[genre].size()]
 	for s in 2:
 		var L: Array = plan[s]; var x0 := -W / 2 if s == 0 else c; var x1 := -c if s == 0 else W / 2; var po := []; var tot := 0.0; for n in L: tot += _part(n)
 		var z := P / 2; var tr := []
 		for n in L:
 			var d: float = P * _part(n) / tot; var za := z - d; var cz := (z + za) / 2; tr.append([P / 2 - cz, 0.95, 2.12]); po.append([n, x0, x1, za, z, cz]); z = za
-		cloison(Vector2(-c if s == 0 else c, P / 2), Vector2(-c if s == 0 else c, -P / 2), 0, H, m, tr)
+		cloison(Vector2(-c if s == 0 else c, P / 2), Vector2(-c if s == 0 else c, -P / 2), 0, H, m, tr); pcs.append(po.map(func(q): return q[5]))
 		for q in po:
 			var sg := -1.0 if s == 0 else 1.0; for k in [-1.0, 1.0]: b(Vector3(sg * c, 1.06, q[5] + k * 0.5), Vector3(0.18, 2.12, 0.07), mat("bois", Color(0.85, 0.78, 0.7), 0.6)); 
 			b(Vector3(sg * c, 2.15, q[5]), Vector3(0.18, 0.08, 1.07), mat("bois", Color(0.85, 0.78, 0.7), 0.6)); Porte.poser(self, Vector3(sg * c, 0, q[5]), sg * PI / 2, 0.95, 2.12, Color(0.80, 0.68, 0.56) if riche else Color(0.72, 0.71, 0.68), "bois" if riche else "", sg < 0)
 			_piece(q[0], Rect2(q[1], q[3], q[2] - q[1], q[4] - q[3]), s, m, pl, pa)
+	_orner(c, pcs)
+## le décor : ce qu'on ne vole pas. Son hasard à lui, pour ne pas changer le butin
+func _orner(c: float, pcs: Array) -> void:
+	var g0 := g; g = RandomNumberGenerator.new(); g.seed = hash("decor-%d-%s" % [int(bat.id), genre]); if genre != "bureau": Demeure.couloir(self, c, pcs)
+	for q in pieces:
+		var R: Rect2 = q[1]; var sg := -1.0 if q[2] == 0 else 1.0; var N := R.position.y + 0.12; var S := R.end.y - 0.12
+		match q[0]:
+			"cuisine": Demeure.cuisine(self, R, q[2])
+			"salon", "grand_salon": Demeure.salon(self, R, sg, N, S, q[0] == "grand_salon")
+			"chambre", "maitre": Demeure.chambre(self, R, sg, N, S)
+			"enfant": Demeure.enfant(self, R, sg, N, S)
+			"jeux": plafonnier(Vector3(R.get_center().x, H, R.get_center().y), 0.20); for i in 2: Demeure.affiche(self, Vector3(R.get_center().x - sg * (1.2 + i * 0.7), 1.65, S - 0.012), PI, i * 3 + 1)
+			"bain": Demeure.bain(self, R, sg, N, S)
+			"buanderie": Demeure.buanderie(self, R, sg, N, S)
+			"dressing": Demeure.dressing(self, R, sg)
+			"sport": Demeure.sport(self, R, sg, S)
+			"bureau", "direction": Demeure.bureau(self, R, sg)
+	g = g0
 func _glace_mur(p: Vector3, t: Vector2) -> void: b(p, Vector3(t.x, t.y, 0.02), mat("", Color(0.75, 0.80, 0.84), 1, 0.04, 1.0))
 func _part(n: String) -> float: return {"salon": 1.35, "grand_salon": 1.6, "bain": 0.62, "buanderie": 0.55, "dressing": 0.62, "sport": 0.95, "enfant": 0.85, "archives": 0.6, "serveurs": 0.6, "openspace": 1.5}.get(n, 1.0)
 ## une pièce : R = rectangle au sol, s = 0 à gauche du couloir (la porte est à droite), 1 à droite
 func _piece(n: String, R: Rect2, s: int, m: Material, pl: Material, pa: Material) -> void:
+	pieces.append([n, R, s])
 	var c := R.get_center(); var w := R.size.x; var p := R.size.y; var sg := -1.0 if s == 0 else 1.0; var xm := R.position.x if s == 0 else R.end.x   # mur du fond, celui de la fenêtre
-	if n == "bain": m = mat("metro", Color(0.92, 0.95, 0.96), 0.6, 0.2)
+	if n == "bain": m = mat("metro", Color(0.92, 0.95, 0.96), 1.25, 0.2)
+	elif n == "buanderie": m = mat("platre", Color(0.90, 0.91, 0.90), 0.5)
 	elif n in ["chambre", "enfant", "maitre"]: m = mat("papier_peint", [Color(0.78, 0.82, 0.9), Color(0.9, 0.8, 0.8), Color(0.82, 0.86, 0.76)][g.randi() % 3], 0.5)
 	_sol(c.x, c.y, w, p, {"cuisine": mat("damier", Color.WHITE, 0.5, 0.3), "bain": mat("carrelage", Color(0.9, 0.95, 1), 0.7, 0.25), "buanderie": mat("carrelage", Color(0.78, 0.76, 0.72), 0.7, 0.4), "sport": mat("lino", Color(0.45, 0.48, 0.52), 0.5, 0.7), "archives": mat("lino", Color.WHITE, 0.5, 0.5), "serveurs": mat("lino", Color(0.7, 0.75, 0.8), 0.5, 0.4)}.get(n, pa), pl)
 	cloison(Vector2(xm, R.position.y), Vector2(xm, R.end.y), 0, H, m); cloison(Vector2(R.position.x, R.position.y + 0.02), Vector2(R.end.x, R.position.y + 0.02), 0, H, m); cloison(Vector2(R.position.x, R.end.y - 0.02), Vector2(R.end.x, R.end.y - 0.02), 0, H, m)
-	var fr := sg * -PI / 2; if n not in ["bain", "serveurs", "archives", "buanderie", "dressing"]: _fenetre(Vector3(xm - sg * 0.09, 1.5, c.y), fr, minf(1.9, p * 0.4))
+	var fr := sg * -PI / 2; if n not in ["bain", "serveurs", "archives", "buanderie", "dressing"]: _fenetre(Vector3(xm - sg * 0.09, 1.5, c.y), fr, minf(1.9 if riche < 2 else 2.6, p * 0.4), 1.3 if riche < 2 else 1.8)
 	lampe(Vector3(c.x, H - 0.55, c.y), Color(1, 0.86, 0.68) if n != "bain" else Color(0.95, 0.97, 1), 1.7 if nuit > 0.3 else 1.0, 6.5, n in ["salon", "grand_salon"])
 	for z in [R.position.y + 0.09, R.end.y - 0.09]: b(Vector3(c.x, 0.05, z), Vector3(w, 0.1, 0.03), mat("", Color(0.9, 0.89, 0.86), 1, 0.5))
 	var N := R.position.y + 0.12; var S := R.end.y - 0.12; var fo := xm - sg * 0.12   # les trois murs où l'on pose des meubles
@@ -108,19 +134,14 @@ func _piece(n: String, R: Rect2, s: int, m: Material, pl: Material, pa: Material
 		"salon", "grand_salon":
 			var gr := n == "grand_salon"; var so: String = ["sofa_03", "Sofa_01", "sofa_02"][g.randi() % 3] if not gr else "sofa_03"; _dos(so, Vector3(c.x + sg * 0.2, 0, S), PI); assis.append([Vector3(c.x + sg * 0.2, 0, S - 1.3), PI]); pose("CoffeeTable_01" if not gr else "modern_coffee_table_01", Vector3(c.x + sg * 0.2, 0, S - 1.75), PI / 2 if gr else 0.0, 1, true); _tapis(Vector3(c.x + sg * 0.2, 0, S - 1.8), Vector2(2.8, 2.0))
 			var me := _dos("modern_wooden_cabinet", Vector3(c.x + sg * 0.2, 0, N), 0.0); _tele(Vector3(c.x + sg * 0.2, 0.68, N + 0.28), 0.0, riche); _tiroir(me, "Fouiller le meuble", "salon"); _objet("boombox", Vector3(c.x + sg * 0.2 - 0.95, 0.68, N + 0.26), 0, "Chaîne stéréo", {"casque": 1}, 0) if g.randf() < 0.5 else null
-			var bi := _dos("wooden_bookshelf_worn" if not gr else "GothicCabinet_01", Vector3(fo - sg * 0.0, 0, S - 0.9 if not gr else c.y - p * 0.36), fr); _tiroir(bi, "Fouiller la bibliothèque", "salon"); pose("ArmChair_01", Vector3(c.x + sg * 0.2 - sg * 1.75, 0, S - 1.9), -fr + 0.4 * sg) if w > 5.2 else null; pose("potted_plant_04", Vector3(fo - sg * 0.35, 0, N + 0.4), 0, 2.6, false)
+			var bi := Demeure.etagere(self, Vector3(fo, 0, S - 0.9), fr, 1.30, 2.05, ["livres", "livres", "vases", "livres", "disques"], Demeure._bois(self)) if not gr else _dos("GothicCabinet_01", Vector3(fo, 0, c.y - p * 0.36), fr); _tiroir(bi, "Fouiller la bibliothèque", "salon"); pose("ArmChair_01", Vector3(c.x + sg * 0.2 - sg * 1.75, 0, S - 1.9), -fr + 0.4 * sg) if w > 5.2 else null;
 			if riche: _objet("marble_bust_01" if riche == 2 else "brass_vase_01", Vector3(c.x - sg * 0.75, 0.68, N + 0.26), 0, "Buste en marbre" if riche == 2 else "Vase ancien", {"toile": 1} if riche == 2 and g.randf() < 0.3 else {"sac_luxe": 1}, 0)
 			if gr: pose("vintage_grandfather_clock_01", Vector3(fo - sg * 0.3, 0, N + 0.5), fr); var ta := _dos("dining_table", Vector3(c.x, 0, c.y - 0.2), 0.0, false); for k in [-1.0, 1.0]: for q in [-0.6, 0.6]: pose("dining_chair_02", Vector3(c.x + q, 0, c.y + 0.5 + k * 1.0), PI if k > 0 else 0.0, 1, false)
 			if gr: pose("Chandelier_01", Vector3(c.x, H - 0.85, c.y + 0.4), 0, 1, false)
 			_tableau(Vector3(c.x + sg * (0.2 if not gr else -1.9), 1.75, S - 0.03), PI, riche); if g.randf() < 0.45 + 0.3 * riche: _objet("classic_laptop", Vector3(c.x + sg * 0.2, 0.40 if gr else 0.52, S - 1.75), PI, "Ordinateur portable", {"ordinateur": 1}, 0)
 			if g.randf() < 0.4: _objet("gaming_console", Vector3(c.x + sg * 0.2 + 0.75, 0.68, N + 0.3), 0, "Console de jeux", {"console": 1}, 0)
 		"cuisine":
-			var x0 := R.position.x + 0.15; var x1 := R.end.x - 0.15; var L := x1 - x0; var pt := mat("bois", Color(0.62, 0.5, 0.4) if riche else Color(0.85, 0.84, 0.8), 0.6); var pla := mat("marbre_noir" if riche else "", Color(0.7, 0.7, 0.7), 0.5, 0.2)
-			b(Vector3((x0 + x1) / 2 , 0.43, N + 0.3), Vector3(L, 0.86, 0.6), pt, true); b(Vector3((x0 + x1) / 2, 0.88, N + 0.31), Vector3(L, 0.04, 0.66), pla); b(Vector3((x0 + x1) / 2, 1.85, N + 0.17), Vector3(L * 0.8, 0.7, 0.34), pt)
-			for i in int(L / 0.6): b(Vector3(x0 + 0.3 + i * 0.6, 0.45, N + 0.607), Vector3(0.56, 0.74, 0.015), mat("bois", Color(0.72, 0.6, 0.5) if riche else Color(0.92, 0.91, 0.88), 0.5)); b(Vector3(x0 + 0.5 + i * 0.6, 0.72, N + 0.625), Vector3(0.12, 0.015, 0.02), mat("", Color(0.8, 0.8, 0.8), 1, 0.25, 0.9))
-			b(Vector3(x0 + 0.9, 0.905, N + 0.32), Vector3(0.5, 0.02, 0.4), mat("", Color(0.75, 0.77, 0.79), 1, 0.2, 0.9)); cyl(Vector3(x0 + 0.9, 1.05, N + 0.12), 0.015, 0.3, mat("", Color(0.8, 0.8, 0.82), 1, 0.15, 1.0)); pose("electric_stove", Vector3(x1 - 0.5, 0.02, N + 0.36), 0, 1.05, false); pose("vintage_microwave", Vector3(x0 + 1.7, 0.9, N + 0.3), 0, 0.5, false)
-			var fg := Vector3(x1 - 0.4 if s == 0 else x0 + 0.4, 0.95, S - 0.4); b(fg, Vector3(0.7, 1.9, 0.66), mat("", Color(0.9, 0.91, 0.92), 1, 0.25, 0.2), true); b(fg + Vector3(0, 0.25, -0.335), Vector3(0.69, 0.015, 0.01), mat("", Color(0.3, 0.3, 0.3))); b(fg + Vector3(-0.27, 0.45, -0.36), Vector3(0.03, 0.35, 0.03), mat("", Color(0.75, 0.75, 0.77), 1, 0.2, 1.0))
-			pose("WoodenTable_03", Vector3(c.x, 0, c.y + 0.5), 0); for k in [-1.0, 1.0]: pose("dining_chair_02", Vector3(c.x + k * 0.35, 0, c.y + 0.5 + k * 0.75), PI if k > 0 else 0.0, 1, false)
+			var x0 := R.position.x + 0.15; var x1 := R.end.x - 0.15   # les meubles : Demeure.cuisine
 			butins.append({"p": Vector3(x0 + 1.4, 0.9, N + 0.6), "n": "Fouiller les tiroirs de la cuisine", "obj": _tirage("cuisine"), "cash": _sous(20, 90), "dur": 2.2, "bruit": 9, "type": "tiroir"}); if riche: butins.append({"p": Vector3(x1 - 1.4, 1.7, N + 0.4), "n": "Vider la cave à vin", "obj": {"grand_cru": 1 + g.randi() % 3} if riche == 2 else {"whisky": 2}, "cash": 0, "dur": 1.8, "bruit": 6, "type": "tiroir"})
 		"chambre", "enfant", "maitre":
 			var lit := "GothicBed_01" if n != "enfant" else "vintage_day_bed"; 
@@ -129,28 +150,25 @@ func _piece(n: String, R: Rect2, s: int, m: Material, pl: Material, pa: Material
 				for k in [-1.0, 1.0]:
 					var nu := _dos("ClassicNightstand_01" if riche else "painted_wooden_nightstand", Vector3(fo, 0, c.y + p * 0.18 + k * 1.15), fr) if absf(c.y + p * 0.18 + k * 1.15 - c.y) < p / 2 - 0.35 else {}
 					if nu: _tiroir(nu, "Fouiller la table de nuit", "nuit"); pose("desk_lamp_arm_01", nu.p + Vector3(0, 0.66, 0), fr, 0.5, false)
-			else: _dos(lit, Vector3(c.x + sg * 0.6, 0, S), PI); lits.append([Vector3(c.x + sg * 0.6, 0.5, S - 0.42), PI / 2]); _objet("gaming_console", Vector3(c.x, 0.56, N + 0.35), 0, "Console de jeux", {"console": 1}, 0); pose("WoodenTable_01", Vector3(c.x, 0, N + 0.4), 0); _dos("Shelf_01", Vector3(fo, 0, N + 0.7), fr)
+			else: _dos(lit, Vector3(c.x + sg * 0.6, 0, S), PI); lits.append([Vector3(c.x + sg * 0.6, 0.5, S - 0.42), PI / 2]); _objet("gaming_console", Vector3(c.x, 0.56, N + 0.35), 0, "Console de jeux", {"console": 1}, 0); pose("WoodenTable_01", Vector3(c.x, 0, N + 0.4), 0); Demeure.etagere(self, Vector3(fo, 0, N + 0.62), fr, 0.95, 1.75, ["jouets", "livres", "jouets", "livres"], mat("", Color(0.90, 0.89, 0.86), 1, 0.4), 0.32)
 			var ar := _dos({"chambre": "drawer_cabinet", "enfant": "chinese_cabinet", "maitre": "GothicCabinet_01"}[n], Vector3(c.x - sg * 0.6, 0, N if n != "enfant" else S), 0.0 if n != "enfant" else PI) if n != "enfant" else {}; if ar: _tiroir(ar, "Fouiller l’armoire", "vetements")
 			if n != "enfant": var co := _dos("GothicCommode_01" if riche else "GothicCommode_01", Vector3(c.x + sg * 0.9, 0, N), 0.0); _tiroir(co, "Fouiller la commode", "bijoux"); _belle(n, co.p + Vector3(0.42 * sg, 1.21, 0.02)); pose("ornate_mirror_01", Vector3(c.x + sg * 0.9, 1.75, N + 0.04), 0, 1.2, false); if riche and g.randf() < 0.6: _objet("treasure_chest", co.p + Vector3(0, 1.21, 0), 0, "Coffret à bijoux", {"collier": 1, "bague": 1 + g.randi() % 2} if riche == 1 else {"collier_rubis": 1, "bague_saphir": 1, "montre_or": 1}, 1, 0.35)
 			_tableau(Vector3(c.x - sg * 0.2, 1.7, S - 0.03), PI, riche); if n == "maitre" or riche == 2 and n == "chambre": _coffre(Vector3(c.x - sg * 1.5, 0.0, S - 0.3), PI)
 		"buanderie":
 			var bla := mat("", Color(0.90, 0.91, 0.92), 1, 0.25, 0.1); var no := mat("", Color(0.06, 0.07, 0.08), 1, 0.12, 0.3); var chr := mat("", Color(0.75, 0.76, 0.78), 1, 0.2, 0.9)
 			for i in 2: var q := Vector3(fo - sg * (0.45 + i * 0.68), 0.43, N + 0.32); b(q, Vector3(0.62, 0.86, 0.60), bla, true); cyl(q + Vector3(0, -0.03, 0.31), 0.20, 0.03, chr, Basis(Vector3.RIGHT, PI / 2)); cyl(q + Vector3(0, -0.03, 0.325), 0.155, 0.03, no, Basis(Vector3.RIGHT, PI / 2)); b(q + Vector3(0, 0.36, 0.305), Vector3(0.56, 0.09, 0.012), no)
-			b(Vector3(fo - sg * 0.8, 1.45, N + 0.17), Vector3(1.5, 0.03, 0.32), mat("bois", Color(0.8, 0.7, 0.6), 0.6)); for i in 4: b(Vector3(fo - sg * (0.25 + i * 0.36), 1.56, N + 0.17), Vector3(0.12, 0.20, 0.12), mat("", [Color(0.2, 0.45, 0.8), Color(0.9, 0.55, 0.15), Color(0.85, 0.85, 0.85), Color(0.3, 0.65, 0.35)][i], 1, 0.4))
+			b(Vector3(fo - sg * 0.8, 1.45, N + 0.17), Vector3(1.5, 0.03, 0.32), mat("bois", Color(0.8, 0.7, 0.6), 0.6))
 			var ou := _dos("metal_tool_chest", Vector3(c.x - sg * 0.6, 0, S), PI); _tiroir(ou, "Fouiller la caisse à outils", "outils"); pose("cardboard_box_01", Vector3(fo - sg * 0.4, 0, S - 0.35), 0.3, 1, false)
 		"dressing":
-			var tr2 := mat("", Color(0.7, 0.6, 0.4), 1, 0.3, 0.9); var bo2 := mat("bois", Color(0.42, 0.30, 0.22), 0.6); var lo := w - 1.2
-			for z: float in [N, S]: var d := 1.0 if z == N else -1.0; b(Vector3(c.x, 2.05, z + d * 0.28), Vector3(lo, 0.04, 0.56), bo2); b(Vector3(c.x, 1.88, z + d * 0.28), Vector3(lo, 0.03, 0.03), tr2); for i in int(lo / 0.13): b(Vector3(c.x - lo / 2 + 0.08 + i * 0.13, 1.38 + 0.06 * (i % 3), z + d * 0.28), Vector3(0.055, 0.92 - 0.12 * (i % 3), 0.42), mat("moquette", Color.from_hsv(fposmod(i * 0.137 + d * 0.2, 1.0), 0.28, 0.25 + 0.12 * (i % 5)), 1.0, 1.0))
-			mur(Vector3(c.x, 1, N + 0.2), Vector3(lo, 2, 0.4)); mur(Vector3(c.x, 1, S - 0.2), Vector3(lo, 2, 0.4)); pose("ornate_mirror_01", Vector3(fo, 1.5, c.y), fr, 1.5, false)
+			var lo := w - 1.2
+			mur(Vector3(c.x, 1, N + 0.27), Vector3(lo, 2, 0.54)); mur(Vector3(c.x, 1, S - 0.27), Vector3(lo, 2, 0.54)); pose("ornate_mirror_01", Vector3(fo, 1.5, c.y), fr, 1.5, false)
 			for z: float in [N + 0.6, S - 0.6]: butins.append({"p": Vector3(c.x, 1.3, z), "n": "Fouiller la penderie", "obj": {"sac_luxe": 1} if z > c.y else _tirage("vetements"), "cash": 0.0, "dur": 2.0, "bruit": 5, "type": "tiroir"})
 		"sport":
-			var ac := mat("", Color(0.10, 0.10, 0.11), 1, 0.4, 0.5); var tap := mat("moquette", Color(0.16, 0.26, 0.42), 0.6, 1.0); b(Vector3(c.x - sg * 0.3, 0.015, S - 1.0), Vector3(1.9, 0.03, 0.9), tap); pose("painted_wooden_bench", Vector3(fo - sg * 1.1, 0, c.y), fr)
-			b(Vector3(c.x, 0.42, N + 0.22), Vector3(1.8, 0.05, 0.36), ac); b(Vector3(c.x, 0.82, N + 0.22), Vector3(1.8, 0.05, 0.36), ac); for x: float in [-0.88, 0.88]: b(Vector3(c.x + x, 0.45, N + 0.22), Vector3(0.05, 0.9, 0.4), ac)
-			for i in 5: for y: float in [0.51, 0.91]: for k: float in [-0.1, 0.1]: cyl(Vector3(c.x - 0.66 + i * 0.33, y, N + 0.22 + k), 0.045 + i * 0.008, 0.07, ac, Basis(Vector3.RIGHT, PI / 2))
-			mur(Vector3(c.x, 0.5, N + 0.22), Vector3(1.8, 1, 0.4)); _glace_mur(Vector3(c.x, 1.65, N + 0.02), Vector2(2.2, 1.2)); butins.append({"p": Vector3(c.x, 0.9, N + 0.5), "n": "Fouiller le sac de sport", "obj": {"montre_or": 1} if g.randf() < 0.5 else {"baskets": 1}, "cash": _sous(20, 80), "dur": 1.6, "bruit": 5, "type": "tiroir"}); pose("boombox", Vector3(fo - sg * 0.4, 0, S - 0.5), PI, 1.2, false)
+			pose("m:halteres", Vector3(c.x, 0, N + 0.34), 0.0, 1.15, false)
+			mur(Vector3(c.x, 0.5, N + 0.22), Vector3(1.8, 1, 0.4)); _glace_mur(Vector3(c.x, 1.65, N + 0.02), Vector2(2.2, 1.2)); butins.append({"p": Vector3(c.x, 0.9, N + 0.5), "n": "Fouiller le sac de sport", "obj": {"montre_or": 1} if g.randf() < 0.5 else {"baskets": 1}, "cash": _sous(20, 80), "dur": 1.6, "bruit": 5, "type": "tiroir"})
 		"jeux":
 			_dos("sofa_02", Vector3(c.x, 0, S), PI); assis.append([Vector3(c.x, 0, S - 1.3), PI]); _tapis(Vector3(c.x, 0, c.y), Vector2(2.2, 1.6)); var mj := _dos("modern_wooden_cabinet", Vector3(c.x, 0, N), 0.0); _tele(Vector3(c.x, 0.68, N + 0.28), 0.0, 1); _tiroir(mj, "Fouiller le meuble", "salon")
-			_objet("gaming_console", Vector3(c.x + 0.75, 0.68, N + 0.3), 0, "Console de jeux", {"console": 1}, 0); _objet("boombox", Vector3(c.x - 0.8, 0.68, N + 0.26), 0, "Chaîne stéréo", {"casque": 1}, 0); _dos("Shelf_01", Vector3(fo, 0, N + 0.7), fr); _tableau(Vector3(c.x, 1.7, S - 0.03), PI)
+			_objet("gaming_console", Vector3(c.x + 0.75, 0.68, N + 0.3), 0, "Console de jeux", {"console": 1}, 0); _objet("boombox", Vector3(c.x - 0.8, 0.68, N + 0.26), 0, "Chaîne stéréo", {"casque": 1}, 0); Demeure.etagere(self, Vector3(fo, 0, N + 0.70), fr, 1.0, 1.9, ["disques", "boites", "livres", "livres"], Demeure._bois(self), 0.32); _tableau(Vector3(c.x, 1.7, S - 0.03), PI)
 		"bain":
 			var bl := mat("", Color(0.95, 0.95, 0.94), 1, 0.12); pose("douche", Vector3(fo - sg * 1.0, 0, N + 0.55), 0.0); _wc(Vector3(c.x - sg * 0.1, 0, N + 0.05), 0.0, bl); _lavabo(Vector3(c.x, 0, S - 0.02), PI, bl); pose("ornate_mirror_01", Vector3(c.x, 1.6, S - 0.03), PI, 1.1, false); butins.append({"p": Vector3(c.x, 1.0, S - 0.35), "n": "Ouvrir l’armoire à pharmacie", "obj": _tirage("bain"), "cash": 0, "dur": 1.2, "bruit": 5, "type": "tiroir"})
 		"bureau", "direction":
@@ -192,7 +210,7 @@ func _tableau(p: Vector3, r: float, ri := -1) -> void:
 	var n: String = ["fancy_picture_frame_01", "hanging_picture_frame_01"][g.randi() % 2]; var v := ri == 2 and g.randf() < 0.5; var m := pose(n, p, r, 1.5 if v else 1.15, false); if v: butins.append({"p": p, "n": "Décrocher le tableau de maître", "obj": {"toile": 1}, "cash": 0.0, "dur": 3.0, "bruit": 6, "type": "objet", "noeud": m})
 func _tapis(p: Vector3, t: Vector2) -> void: carpette(self, p + Vector3(0, 0.004, 0), t, int(absf(p.x * 3.0 + W)) % 2)
 func _tele(p: Vector3, r: float, ri: int) -> void:
-	var B := Basis(Vector3.UP, r); var w := 0.95 + ri * 0.35; var h := w * 0.57; b(p + Vector3(0, h / 2 + 0.08, 0), Vector3(w, h, 0.05), mat("", Color(0.03, 0.03, 0.035), 1, 0.15), false, r); b(p + B * Vector3(0, h / 2 + 0.08, 0.027), Vector3(w - 0.05, h - 0.05, 0.006), lum(Color(0.1, 0.14, 0.24), 0.6), false, r); b(p + Vector3(0, 0.03, 0), Vector3(0.35, 0.05, 0.2), mat("", Color(0.05, 0.05, 0.05)))
+	var B := Basis(Vector3.UP, r); var w := 0.95 + ri * 0.35; var h := w * 0.57; b(p + Vector3(0, h / 2 + 0.08, 0), Vector3(w, h, 0.05), mat("", Color(0.03, 0.03, 0.035), 1, 0.15), false, r); b(p + B * Vector3(0, h / 2 + 0.08, 0.027), Vector3(w - 0.05, h - 0.05, 0.006), mat("", Color(0.012, 0.014, 0.02), 1, 0.06), false, r); b(p + Vector3(0, 0.03, 0), Vector3(0.35, 0.05, 0.2), mat("", Color(0.05, 0.05, 0.05)))
 func _wc(p: Vector3, r: float, m: Material) -> void: var B := Basis(Vector3.UP, r); b(p + B * Vector3(0, 0.62, 0.1), Vector3(0.38, 0.42, 0.18), m, false, r); cyl(p + B * Vector3(0, 0.2, 0.36), 0.15, 0.4, m, Basis.IDENTITY, 0.2); cyl(p + B * Vector3(0, 0.42, 0.4), 0.21, 0.04, m); mur(p + B * Vector3(0, 0.4, 0.3), Vector3(0.45, 0.8, 0.6), r)
 func _lavabo(p: Vector3, r: float, m: Material) -> void:
 	var B := Basis(Vector3.UP, r); var ch := mat("", Color(0.8, 0.81, 0.83), 1, 0.12, 1.0); b(p + B * Vector3(0, 0.82, 0.24), Vector3(0.58, 0.14, 0.44), m, false, r); b(p + B * Vector3(0, 0.892, 0.25), Vector3(0.42, 0.01, 0.28), mat("", Color(0.7, 0.72, 0.73), 1, 0.2), false, r); cyl(p + B * Vector3(0, 0.4, 0.2), 0.09, 0.8, m); cyl(p + B * Vector3(0, 0.98, 0.08), 0.014, 0.18, ch); b(p + B * Vector3(0, 1.06, 0.14), Vector3(0.025, 0.02, 0.14), ch, false, r); mur(p + B * Vector3(0, 0.5, 0.24), Vector3(0.58, 1, 0.46), r)

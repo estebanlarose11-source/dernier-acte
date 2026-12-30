@@ -302,6 +302,6 @@ func _process(dt: float) -> void:
 	if agent: agent.vivre({"x": agent.position.x, "y": 0.0, "z": agent.position.z, "yaw": 0.35, "an": "talk", "mv": 0.0}, dt, false)
 ## l'endroit d'où le logement se montre le mieux : photos du menu et caméra pendant qu'on choisit
 func vue() -> Transform3D:
-	var v: Array = {"b_loft": [2.3, 2.1, 0.55, 0.42, -0.24], "b_bourg": [1.0, 2.05, 0.5, 0.14, -0.2], "b_deux": [1.6, 1.75, 4.0, 0.50, -0.12]}.get(k, [W * 0.13, 1.75, 2.6 if W > 9 else 1.4, 0.16 if W > 9 else 0.34, -0.12])
+	var v: Array = {"b_loft": [2.3, 2.1, 0.55, 0.42, -0.24], "b_bourg": [1.0, 2.05, 0.5, 0.14, -0.2], "b_deux": [3.0, 1.75, 5.1, 0.62, -0.12]}.get(k, [W * 0.13, 1.75, 2.6 if W > 9 else 1.4, 0.16 if W > 9 else 0.34, -0.12])
 	return Transform3D(Basis.from_euler(Vector3(v[4], v[3], 0)), o + Vector3(v[0], v[1], self.L / 2 - v[2]))
 func vue_fov() -> float: return 74.0 if W > 9 else 80.0
