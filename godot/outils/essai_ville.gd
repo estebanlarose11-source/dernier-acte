@@ -217,7 +217,7 @@ func _essai_roue() -> void:
 	R.page = 1; R._remplir(); R.choisir(0); await att(0.3); v(jv.j.an == "doigt" and jv.etat == "pied" and jv.j.tiers, "le doigt, et on se voit"); var cap: float = jv.j.cap; jv.j.lacet += 1.0; await att(0.4); v(absf(jv.j.cap - cap) < 0.01, "la caméra tourne autour, pas lui"); await att(2.4); v(jv.j.an == "" and not jv.j.tiers, "le geste finit seul et la vue revient")
 	for k in Mimes.L: C.faire(k); await att(0.12); v(jv.j.corps.etat == k, "geste joué : " + k) if jv.j.corps.etat != k else null; C.arreter(); await att(0.05)
 	C.faire("floss"); await att(1.0); jv.j.bouge = Vector2(0, 1); await att(0.2); jv.j.bouge = Vector2.ZERO; v(jv.j.an == "", "marcher arrête la danse")
-	jv.vie.dens = 1.0; for i in 20: jv.vie._passant()
+	jv.vie.dens = 1.0; for i in 600: if jv.vie.gens.is_empty(): jv.vie._passant()
 	jv.vie.dens = 0.0; await att(0.1); v(jv.vie.gens.size() > 0, "un passant dans la rue"); if jv.vie.gens.is_empty(): return
 	var q: Dictionary = jv.vie.gens[0]; q.n.position = jv.j.position + Vector3(sin(jv.j.cap), 0, cos(jv.j.cap)) * 2.5; q.cran = 0.9; C.faire("honneur"); await att(0.2); v(q.get("rage", 0.0) > 0.0, "un costaud vexé vient se battre"); C.arreter(); jv.vie.gens.erase(q); q.n.queue_free()
 	Empire.melanger(V.sac, "herbe", 5.0, 0.6); jv.j.garde = 0.0; await att(0.6); jv.ouvrir("gestes"); await att(0.1); R = jv.menu.racine.get_children().filter(func(x): return x is Roue)[-1]; R.page = 4; R._remplir(); v(R.L.size() >= 1, "ce qu’on a sur soi est dans la roue"); var g: float = V.sac.herbe.g; R.choisir(0); await att(0.3); v(V.sac.herbe.g < g and not jv.conso.en.is_empty(), "et on le consomme")

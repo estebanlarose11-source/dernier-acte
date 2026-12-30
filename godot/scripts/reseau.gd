@@ -3,7 +3,7 @@ extends Node
 ## demandent leurs gestes à l'hôte et recopient ce qu'il leur envoie : positions 20 fois par seconde, changements d'état et événements par la voie sûre.
 const PORT := 47664
 const PORTD := 47665
-const VERSION := 28
+const VERSION := 29
 const INVITES := 2
 const COUL := [Color("d9a653"), Color("7fb2ea"), Color("9fd89f")]
 signal trouvees            # la liste des parties ouvertes a changé
@@ -38,7 +38,7 @@ var _muette := ""
 
 func _ready() -> void:
 	add_child(gang); add_child(voix); _brancher_passage(); process_mode = Node.PROCESS_MODE_ALWAYS; process_priority = -10; Progression.change.connect(func(): _prog = true)
-	multiplayer.peer_connected.connect(func(_p): pass); multiplayer.peer_disconnected.connect(_perdu); multiplayer.connected_to_server.connect(_connecte); multiplayer.connection_failed.connect(func(): _rate(_muette)); multiplayer.server_disconnected.connect(func(): if role == "invite": fermer("L’hôte a quitté la partie."))
+	multiplayer.peer_connected.connect(_patient); multiplayer.peer_disconnected.connect(_perdu); multiplayer.connected_to_server.connect(_connecte); multiplayer.connection_failed.connect(func(): _rate(_muette)); multiplayer.server_disconnected.connect(func(): if role == "invite": fermer("L’hôte a quitté la partie."))
 func actif() -> bool: return role != ""
 func a_plusieurs() -> bool: return role == "invite" or role == "hote" and not amis.is_empty()
 func nom_de(i: int) -> String:
@@ -185,6 +185,9 @@ func fermer(why := "") -> void:
 func allure(i: int) -> String:   # le personnage d'un ami
 	for a in amis.values(): if int(a.i) == i: return str(a.get("al", ""))
 	return ""
+## un PC lent peut se taire plusieurs secondes en chargeant un lieu : on ne le croit pas parti pour autant (qui quitte prévient, lui, tout de suite)
+func _patient(p: int) -> void:
+	if _enet and _enet.get_peer(p): _enet.get_peer(p).set_timeout(32, 20000, 60000)
 func _connecte() -> void: _essai = 0.0; bonjour.rpc_id(1, {"v": VERSION, "n": Reglages.pseudo().left(16), "f": Reglages.v.femme, "al": Allure.moi(), "tal": Campagne.C.talents, "conso": Campagne.C.conso})
 func _perdu(p: int) -> void:
 	if role != "hote" or not amis.has(p): return

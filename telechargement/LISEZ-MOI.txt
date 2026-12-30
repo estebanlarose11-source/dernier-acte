@@ -49,6 +49,18 @@ Golf de Montrevel : joue le jour, vole le clubhouse la nuit ; les clés des voit
 Hélicoptère : à l'aéroport, au golf et sur le toit de l'hôpital. À plusieurs, pose-toi dans la cour de la prison pendant la promenade : ton ami monte.
 J : tes poches      B : la roue d'actions (molette : changer de page)      N (maintenu) : parler au micro à tes amis
 
+NOUVEAU DANS LA VERSION 29
+Entrer dans un lieu ne bloque plus l'image : tout est lu en avance.
+Gestes : l'objet va vraiment à la bouche, bandage autour de la main, billets comptés au comptoir, repas à table.
+Pieds posés sur les marches et les pentes, sans les traverser.
+On se bouscule aussi à l'intérieur : boîtes, bars, magasins. Les gens te regardent, râlent et reviennent à leur place.
+Passants assis sur les bancs et aux terrasses, arrêts devant les vitrines, courses.
+Appartements, maisons à cambrioler et suites du golf remeublés : cuisines, dressings, salles de bains, vraie vue par les fenêtres.
+Bureau du patron, parking de luxe et Rubis refaits. Haies, herbe et vitrines plus réelles.
+Garage : photo, vitesse et état de chaque voiture. Téléphone : toutes les applications d'un coup d'oeil.
+À plusieurs : un ordinateur lent ne coupe plus la partie de ses amis.
+Tous les joueurs doivent avoir cette version pour jouer ensemble.
+
 NOUVEAU DANS LA VERSION 28
 Tout se voit : tes mains, l'objet et la caméra bougent quand tu sniffes, bois, voles, perces, ouvres ou soulèves des haltères.
 Parler à quelqu'un devient une vraie scène : caméra sur la personne, elle parle avec une voix naturelle, tu choisis pendant ce temps.
@@ -62,4 +74,3 @@ Braquages : de vraies boutiques voisines dans toutes les rues, éclairage et mur
 Mode menu (F10) refait : effets, amis, six modes de jeu pour s'amuser.
 Menus, écritures et consignes à l'écran entièrement modernisés.
 Beaucoup moins de saccades, et le jeu se ferme toujours proprement.
-Tous les joueurs doivent avoir cette version pour jouer ensemble.

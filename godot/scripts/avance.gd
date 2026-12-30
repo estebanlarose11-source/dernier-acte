@@ -41,8 +41,14 @@ static func montrer(v: Node3D, cam: Camera3D, image: Callable) -> void:
 
 ## tout le code du jeu, lu une fois derrière l'écran noir : sinon chaque lieu et chaque page arrête l'image la première fois
 static var codes := []
-static func code() -> void:
+static func code(image := Callable()) -> void:   # avec « image » : petit à petit, l'écran et le réseau continuent de vivre
 	if codes: return
+	if image.is_valid():
+		var t := Time.get_ticks_msec(); var L: Array[Resource] = []
+		for f in ResourceLoader.list_directory("res://scripts"):
+			if f.ends_with(".gd"): L.append(load("res://scripts/" + f))
+			if Time.get_ticks_msec() - t > 60: await image.call(); t = Time.get_ticks_msec()
+		codes = L; return
 	for f in ResourceLoader.list_directory("res://scripts"): if f.ends_with(".gd"): codes.append(load("res://scripts/" + f))
 ## ───── lire en arrière-plan, sans jamais arrêter l'image : deux fichiers à la fois, gardés en mémoire
 static var _file: Array = []
