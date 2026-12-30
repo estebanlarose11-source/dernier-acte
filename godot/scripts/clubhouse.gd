@@ -236,6 +236,10 @@ func _suite(i: int) -> void:
 	else: var ar := _dos("drawer_cabinet", pt.call(6.88, 5.9), -PI / 2); _tiroir(ar, "Fouiller l’armoire", "vetements")
 	fauteuil(pt.call(5.9, L - 1.0), ro + 0.5 * s); pose("side_table_01", pt.call(4.9, L - 0.8), 0); sac_clubs(pt.call(0.45, 0.9), PI / 2, [Color(0.50, 0.08, 0.10), Color(0.07, 0.10, 0.22), Color(0.10, 0.24, 0.15), Color(0.80, 0.78, 0.72), Color(0.08, 0.08, 0.09), Color(0.45, 0.30, 0.18)][i], i % 2 == 0)
 	b(pt.call(1.9, 0.75, 0.24), Vector3(0.72, 0.26, 0.46), _cuir([Color(0.34, 0.20, 0.12), Color(0.10, 0.12, 0.18)][i % 2]), true, 0.2); prendre_a(pt.call(1.9, 0.9, 0.5), "Fouiller la valise", {"sac_luxe": 1, "devises": 1} if i % 2 else {"blouson": 1, "tablette": 1}, 200.0, 1.8, 5)
+	# le coin salon au milieu, des plantes, et un soubassement de bois tout autour
+	carpette(self, pt.call(4.2, 4.5, 0.004), Vector2(2.4, 2.8), 0); pose("m:chester", pt.call(3.6, 4.5), PI / 2); pose("m:modern_coffee_table_02", pt.call(4.62, 4.5), PI / 2, 0.65); poser("lieux", "champagne", pt.call(4.58, 4.4, Materiel.mesh("modern_coffee_table_02").get_aabb().end.y * 0.65), 0.4); for k in 2: poser("lieux", "gobelet", pt.call(4.66, 4.52 + k * 0.12, Materiel.mesh("modern_coffee_table_02").get_aabb().end.y * 0.65))
+	pose("m:pachira_aquatica_01", pt.call(0.5, L - 0.55, 0.28), i * 1.3, 1.0, false); cyl(pt.call(0.5, L - 0.55, 0.18), 0.17, 0.36, mat("platre", Color(0.90, 0.88, 0.84), 1.2, 0.6), Basis.IDENTITY, 0.23)
+	for q in [[x0 + 0.095, PI / 2, L / 2, L], [x1 - 0.095, -PI / 2, (L + bd) / 2, L - bd]]: b(Vector3(q[0], 0.55, z0 + s * q[2]), Vector3(q[3], 0.80, 0.025), mat("boiserie", Color(0.92, 0.89, 0.82), 0.9, 0.5), false, q[1]); b(Vector3(q[0], 0.97, z0 + s * q[2]), Vector3(q[3], 0.045, 0.05), _bois(Color(0.90, 0.87, 0.80)), false, q[1])
 	lampe(pt.call(3.4, L * 0.55, 2.7), Color(1, 0.84, 0.64), lerpf(0.9, 0.25, nuit), 6.0); plafonnier(pt.call(3.4, L * 0.55, HC), 0.24)
 
 # ───── marcher : une grille pour que le gardien contourne les meubles

@@ -349,7 +349,7 @@ func ville2(jv: JeuVille, hote_: bool, o: Vector3) -> void:
 	else: await jusqua("je vois ses tirs", func(): return C.tirs > 0, 10)
 	await etape(8); jv.vie.calmer()
 	# l'hôte rentre : l'heure continue dehors
-	if hote_: jv.fourgon.balise = 0.0; jv.V.fonds = []; jv.V.balise = false; jv.entrer_planque(); await jusqua("au QG", func(): return jeu() and jeu().s is Repaire and not main.occupe, 40); await att(8.0); jeu().bureau("ville"); await jusqua("je ressors", func(): return V_() != null and not main.occupe, 40); jv = V_(); jv.robot = true; await att(1.5); jv.coop.dit("essai", [9])
+	if hote_: jv.fourgon.balise = 0.0; jv.V.fonds = []; jv.V.balise = false; jv.entrer_planque(); await jusqua("au QG", func(): return jeu() and jeu().s is Repaire and not main.occupe, 40); await att(8.0); jeu().bureau("ville"); await jusqua("je ressors", func(): return V_() != null and not main.occupe, 40); jv = V_(); jv.robot = true; C = jv.coop; await jusqua("je revois mon ami", func(): return C.A.has(1), 15); await att(1.5); C.dit("essai", [9])
 	else: await jusqua("il n’est plus dans la rue", func(): return not C.A.has(0), 12); await att(2.0); var h: float = jv.V.heure; await att(4.0); ok("l’heure avance", jv.V.heure > h + 0.01, jv.V.heure - h); await jusqua("il revient", func(): return C.A.has(0) and C.essais.get(0, 0) >= 9, 40)
 	await etape(9)
 	if hote_: Campagne.C.cible = "epicerie"; jv.braquer("epicerie")

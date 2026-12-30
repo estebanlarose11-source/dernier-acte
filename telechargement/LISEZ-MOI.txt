@@ -49,13 +49,17 @@ Golf de Montrevel : joue le jour, vole le clubhouse la nuit ; les clés des voit
 Hélicoptère : à l'aéroport, au golf et sur le toit de l'hôpital. À plusieurs, pose-toi dans la cour de la prison pendant la promenade : ton ami monte.
 J : tes poches      B : la roue d'actions (molette : changer de page)      N (maintenu) : parler au micro à tes amis
 
-NOUVEAU DANS LA VERSION 27
-Ton personnage : homme ou femme, avec de vrais vêtements à choisir dès le début (haut, bas, chaussures, chapeau, lunettes, couleurs). Le reste s'achète en ville.
-La ville n'est plus plate ni carrée : collines, rues qui tournent, ronds-points décorés.
-Histoire : des missions à lancer quand tu veux, avec des cinématiques parlées, des choix et plusieurs fins.
-Braquages imprévisibles : rien n'est jamais au même endroit. La fuite aussi : barrages, herses, hélicoptère.
-La ville réagit : la radio et la télé parlent de vos coups, on entend la radio de la police quand elle est proche. Pluie, brouillard, orage.
-Voitures : vrai poids, glisse, tonneaux. Tout ce qui traîne dans la rue se renverse.
-Boîtes : frenchcore et hardtechno au techno, rap américain au Rubis, tubes de club ailleurs. Artistes et public refaits.
-À plusieurs : un rôle chacun pendant les coups (guetteur, perceur, meneur) et des défis entre amis.
+NOUVEAU DANS LA VERSION 28
+Tout se voit : tes mains, l'objet et la caméra bougent quand tu sniffes, bois, voles, perces, ouvres ou soulèves des haltères.
+Parler à quelqu'un devient une vraie scène : caméra sur la personne, elle parle avec une voix naturelle, tu choisis pendant ce temps.
+Les gens ont une vie : ils marchent à deux ou en famille, regardent les vitrines, discutent. En prison, la promenade a ses groupes.
+On se bouscule pour de vrai : épaule, chute, réaction.
+Portières : elles s'ouvrent, tu montes, tu t'assois, tu refermes. Les voitures se salissent, le lavage les rend propres.
+Vêtements : plus de trous, plus de visage caché, plus de taches de couleur.
+Ville : plus de maison, de lampadaire ni d'arbre sur la route. Avions et véhicules bien droits.
+Quartiers : seize sortes de boutiques où entrer par effraction (librairie, vélos, musique, antiquités...), église refaite.
+Braquages : de vraies boutiques voisines dans toutes les rues, éclairage et murs refaits.
+Mode menu (F10) refait : effets, amis, six modes de jeu pour s'amuser.
+Menus, écritures et consignes à l'écran entièrement modernisés.
+Beaucoup moins de saccades, et le jeu se ferme toujours proprement.
 Tous les joueurs doivent avoir cette version pour jouer ensemble.

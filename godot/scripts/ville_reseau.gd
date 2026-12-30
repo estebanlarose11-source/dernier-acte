@@ -221,6 +221,15 @@ func proprietaire(a: Auto) -> int:   # la voiture personnelle d'un ami, garée
 	return -1
 
 # ───── à qui sont les gens : au plus proche
+## ce qu'on peut envoyer d'une fiche : ni objet, ni une autre personne (deux passants qui marchent ensemble se tiennent l'un l'autre : l'envoi ne finissait jamais)
+func _sans_lien(q: Dictionary) -> Dictionary:
+	var d := {}
+	for k in q: if not k in ["avec", "gr"] and _envoyable(q[k], 0): d[k] = q[k]
+	return d
+func _envoyable(v: Variant, prof: int) -> bool:
+	if v is Object or v is Callable or v is Signal or prof > 4: return false
+	if v is Array: return v.all(func(x): return _envoyable(x, prof + 1))
+	return not v is Dictionary or v.values().all(func(x): return _envoyable(x, prof + 1))
 func _donner() -> void:
 	var D := dehors(); if D.is_empty(): return
 	var mieux := func(p: Vector3, loin: float, marge: float) -> int:
@@ -230,12 +239,12 @@ func _donner() -> void:
 	for q in vie.gens.duplicate():
 		if q.get("rage", 0.0) > 0 or q.get("mains", 0.0) > 0 or q.has("appel") or vie.controle.get("q") == q or not q.n.modele in MODS: continue
 		var i: int = mieux.call(q.n.position, 24.0, 4.0); if i < 0: continue
-		vie.gens.erase(q); var d := {}; for k in q: if not (q[k] is Object or q[k] is Callable): d[k] = q[k]
+		vie.gens.erase(q); var d := _sans_lien(q)
 		envoyer(i, "gens", [q.id, q.n.modele, q.n.position, d, q.n.get_meta("mine", -1), q.n.get_meta("flic", false)]); F[q.id] = {"n": q.n, "id": q.id, "auto": false, "mod": q.n.modele, "yaw": q.yaw, "cap": q.yaw, "p": q.n.position, "mv": q.n.vu.get("mv", 0.0), "an": str(q.n.vu.get("an", "")), "coup": 0.0, "main": 0, "i": i, "age": 0.0, "fant": true, "terre": q.terre, "flic": q.has("ronde")}
 	for c in vie.circ.duplicate():
 		if c.has("plan") or c.a.volee: continue
 		var i: int = mieux.call(c.a.position, 34.0, 5.0); if i < 0: continue
-		vie.circ.erase(c); var d = c.duplicate(); d.erase("a"); _ceder(i, "circ", c.a, d)
+		vie.circ.erase(c); _ceder(i, "circ", c.a, _sans_lien(c))
 	for a in jv.laissees.duplicate():
 		if not is_instance_valid(a) or a == jv.auto or a.vit.length() > 1.0: continue
 		var i: int = mieux.call(a.position, 4.0, 0.6); if i < 0: continue

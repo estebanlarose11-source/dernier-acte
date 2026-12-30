@@ -161,3 +161,6 @@ Messages coupés à l'envoi : fin de « Braquages », branche « Business, Auto 
 - (Fait, 29 décembre) **Ville pliée** : collines, rues qui tournent, ronds-points décorés.
 - (Fait, 29 décembre) **Création du personnage** : homme ou femme, vrais vêtements au choix dès le début (haut, bas, chaussures, chapeau, lunettes) avec leurs couleurs ; ils restent dans la garde-robe. Le reste s'achète en ville.
 - (Fait, 29 décembre) **Objets trop simples remplacés** : salle de sport, kebab, cellule, atelier mécanique.
+- (Fait, 30 décembre) **Contrôle complet de tout le jeu** (« tu repasses tout point par point ») : vingt lieux à braquer, tous les intérieurs, tous les menus et tous les essais revus ; joueur fou (`--singe`) et visiteur (`--tour`) qui essaient chaque geste.
+- (Fait, 30 décembre) **Boutiques de quartier** : seize métiers avec leurs rayons remplis ; église Saint-Aubin refaite.
+- (Fait, 30 décembre) **Mode menu façon salon en ligne**, menus et écritures modernisés, vêtements sans trou, gestes visibles partout, bousculades, portières, passants à plusieurs avec un but, voix naturelles.
