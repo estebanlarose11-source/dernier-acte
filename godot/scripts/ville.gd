@@ -484,15 +484,25 @@ func _haie(p: Vector3, t: Vector3, r: float) -> void:
 		var n := ceili(maxf(t.x, t.z) / 5.5); var ax := t.x >= t.z
 		for i in n: var u := ((i + 0.5) / n - 0.5); _haie(p + Basis(Vector3.UP, r) * (Vector3(u * t.x, 0, 0) if ax else Vector3(0, 0, u * t.z)), Vector3(t.x / n + 0.15, t.y, t.z) if ax else Vector3(t.x, t.y, t.z / n + 0.15), r)
 		return
-	if not _buis: _buis = _feuillu(false); RUE["buisson"] = _touffe(); var bo := BoxMesh.new(); bo.material = _buis; RUE["haie"] = bo
-	_ranger("haie", fr(p) * Transform3D(Basis(Vector3.UP, r) * Basis.from_scale(t * Vector3(0.99, 0.86, 0.6) if t.x >= t.z else t * Vector3(0.6, 0.86, 0.99)), p + Vector3(0, t.y * 0.43, 0)))      # toutes les haies d'un quartier en un seul dessin
+	if not _buis: _buis = _feuillu(false); RUE["buisson"] = _touffe(); RUE["haie"] = _coeur(_buis)
+	_ranger("haie", fr(p) * Transform3D(Basis(Vector3.UP, r) * Basis.from_scale(Vector3(t.x - 0.22, t.y * 0.74, t.z * 0.44) if t.x >= t.z else Vector3(t.x * 0.44, t.y * 0.74, t.z - 0.22)), p + Vector3(0, t.y * 0.37, 0)))      # toutes les haies d'un quartier en un seul dessin
 	mur(p + Vector3(0, 1.2, 0), Vector3(t.x, 2.4, t.z), r)
 	# les touffes : en rangs, sans toucher au hasard commun de la ville (à plusieurs, elle doit rester la même)
-	var h := RandomNumberGenerator.new(); h.seed = hash(p); var long := maxf(t.x, t.z); var ep := minf(t.x, t.z); var nx := maxi(1, roundi(long / 0.36)); var ny := maxi(1, roundi(t.y / 0.62)); var B := Basis(Vector3.UP, r)
+	var h := RandomNumberGenerator.new(); h.seed = hash(p); var long := maxf(t.x, t.z); var ep := minf(t.x, t.z); var nx := maxi(1, roundi(long / 0.30)); var ny := maxi(1, roundi(t.y / 0.62)); var B := Basis(Vector3.UP, r)
 	for i in nx:
 		for k in ny:
-			var u := ((i + 0.5) / nx - 0.5) * (long - 0.3) + h.randf_range(-0.12, 0.12); var y := (k + 0.62) / ny * t.y + h.randf_range(-0.16, 0.08); var w := (ep * 0.24 if (i + k) % 2 else -ep * 0.24) + h.randf_range(-0.05, 0.05)
+			var u := (float(i) / maxi(1, nx - 1) - 0.5) * (long - 0.10) + h.randf_range(-0.08, 0.08); var y := (k + 0.62) / ny * t.y + h.randf_range(-0.16, 0.08); var w := (ep * 0.24 if (i + k) % 2 else -ep * 0.24) + h.randf_range(-0.05, 0.05)
 			semer("buisson", p + B * (Vector3(u, y, w) if t.x >= t.z else Vector3(w, y, u)), h.randf() * TAU, clampf(ep, 0.7, 0.95) * h.randf_range(1.0, 1.2))
+## le cœur d'une haie : un volume d'un mètre aux bords arrondis, jamais un bloc
+static func _coeur(m: Material) -> ArrayMesh:
+	var s := SurfaceTool.new(); s.begin(Mesh.PRIMITIVE_TRIANGLES); const Q := 5
+	for f in 6:
+		var n := Vector3.ZERO; n[f / 2] = 1.0 if f % 2 else -1.0; var u := Vector3.ZERO; u[(f / 2 + 1) % 3] = 1.0; var v := n.cross(u)
+		for j in Q: for i in Q:
+			for w: Vector2 in [Vector2(0, 0), Vector2(1, 1), Vector2(1, 0), Vector2(0, 0), Vector2(0, 1), Vector2(1, 1)]:
+				var c := n + u * sin(((i + w.x) / Q - 0.5) * PI) + v * sin(((j + w.y) / Q - 0.5) * PI); var k := pow(pow(absf(c.x), 6) + pow(absf(c.y), 6) + pow(absf(c.z), 6), 1.0 / 6.0); var p := c / k
+				s.set_normal(Vector3(pow(p.x, 5), pow(p.y, 5), pow(p.z, 5)).normalized()); s.set_color(Color(f / 2 * 0.5, 0, 0)); s.set_uv(Vector2(p[(f / 2 + 1) % 3], p[(f / 2 + 2) % 3]) * 0.5); s.add_vertex(p * 0.5)
+	s.set_material(m); return s.commit()
 static func _feuillu(touffe: bool) -> ShaderMaterial:
 	var m := ShaderMaterial.new(); m.shader = load("res://shaders/haie.gdshader"); m.set_shader_parameter("feuille", load("res://assets/tex/rue_feuilles.webp")); m.set_shader_parameter("touffe", touffe); return m
 ## une touffe d'un mètre : huit rameaux tournés dans tous les sens, ombrés comme une boule

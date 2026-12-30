@@ -333,7 +333,7 @@ func _agence() -> void:
 	var v := _page("Valmère Immobilier", "Du studio au penthouse. Comptant ou à crédit, sans question. Chaque logement se visite avant.", [["Retour au téléphone", func(): ouvrir("telephone")]])
 	var g := _grille(v, 2); var w := (L - 32.0) / 2
 	for k in Immo.BIENS:
-		var C: Dictionary = Immo.BIENS[k]; var a: bool = Immo.B(k).a_moi; var p: Vector3 = jv.place_de(k)[0]; var b := _fiche(g, Images.logement(k), w, C.n, C.d, a, 0.52); var h := _ligne(b); _etire(_txt(h, "%s, à %d m" % [Ville.quartier(p.x, p.z), int(p.distance_to(jv.ici()))], 18, null, Color(Hud.IVOIRE, 0.55))); _txt(h, "À toi" if a else Campagne.eur(C.prix), 27, Hud.T2, Hud.OR)
+		var C: Dictionary = Immo.BIENS[k]; var a: bool = Immo.B(k).a_moi; var p: Vector3 = jv.place_de(k)[0]; var b := _fiche(g, Images.logement(k), w, C.n, C.d, a, 0.52); var h := _ligne(b); _etire(_txt(h, "%s, %s" % [Ville.quartier(p.x, p.z), "juste ici" if p.distance_to(jv.ici()) < 25.0 else "à %d m" % int(p.distance_to(jv.ici()))], 18, null, Color(Hud.IVOIRE, 0.55))); _txt(h, "À toi" if a else Campagne.eur(C.prix), 27, Hud.T2, Hud.OR)
 		h = _ligne(b); h.add_theme_constant_override("separation", 8); if a: _b(h, "Gérer", func(): ouvrir("bien", k), true, 20)
 		_b(h, "Itinéraire", func(): jv.gps = p; jv.fermer(), jv.piece == null, 20); _b(h, "Taxi  %s" % Campagne.eur(jv.prix_taxi(p)), func(): jv.taxi(p, C.n), jv.vie.etoiles == 0 and jv.piece == null and Empire.peut(jv.prix_taxi(p)), 20)
 var _sur := ""                 # vendre demande un second clic

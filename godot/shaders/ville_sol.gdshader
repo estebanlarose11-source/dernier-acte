@@ -43,7 +43,7 @@ void fragment() {
 				float lo = e.x < e.y ? p.y : p.x; vec2 gp = (mn.y < 0.5 ? vec2(lo, pl.y) : p) * 62.0; float gn = hz(floor(gp)) * 0.5 + hz(floor(gp * 0.43)) * 0.5; float jt = smoothstep(0.0, 0.012, abs(fract(lo) - 0.5)); c = mix(vec3(0.27, 0.265, 0.26), vec3(0.50, 0.49, 0.475), gn) * mix(0.82, 1.08, g) * mix(0.38, 1.0, jt) * mix(0.9, 1.08, hz(vec2(floor(lo + 0.5), 3.0)));
 				if (mn.y >= 0.5) c = mix(c * 1.22, c, smoothstep(0.0, 0.035, bd)); if (mn.y >= 0.5) c *= mix(0.45, 1.0, smoothstep(0.0, 0.015, abs(bd - 0.272))); else c *= mix(0.55, 1.05, smoothstep(0.0, 0.11, pl.y)); nm = vec3(0.5, 0.5, 1.0); r = 0.72; } }
 		else if (sorte < 1.5 || sorte > 4.5) { c = texture(paves, p / 2.6).rgb * mix(0.55, 0.95, g); nm = texture(paves_n, p / 2.6).rgb; dn = 1.2; }
-		else if (sorte < 2.5 || sorte > 3.5) { c = texture(herbe, p / 3.0).rgb * mix(vec3(0.42, 0.62, 0.30), vec3(0.62, 0.78, 0.40), g); nm = texture(herbe_n, p / 3.0).rgb; r = 1.0; dn = 1.3;
+		else if (sorte < 2.5 || sorte > 3.5) { c = texture(herbe, p / 3.0).rgb * mix(vec3(0.24, 0.53, 0.24), vec3(0.38, 0.68, 0.33), g) * (0.86 + 0.28 * bruit(p * 7.0)); nm = texture(herbe_n, p / 3.0).rgb; r = 1.0; dn = 1.3;
 			if (sorte > 3.5) { vec2 o = q; float al = min(min(abs(length(o) - 11.0), abs(o.x / 33.0 - o.y / 22.0) * 18.0 + step(length(o), 11.0) * 9.0), 9.0); al = min(al, max(o.x, 0.0) * 1.0 + step(length(o), 11.0) * 9.0); float k = 1.0 - smoothstep(1.3, 1.7, al + bruit(p * 2.0) * 0.4); c = mix(c, texture(gravier, p / 2.0).rgb * 0.8, k); } }
 		else { c = texture(goudron, p / 4.0).rgb * mix(0.8, 1.3, g); nm = texture(goudron_n, p / 4.0).rgb; }
 	}

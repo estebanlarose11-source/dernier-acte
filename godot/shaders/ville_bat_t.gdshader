@@ -28,6 +28,6 @@ void fragment() {
 		float la; pc = piece(mp, normalize(mp - CAMERA_POSITION_WORLD), normalize(vec3(n.x, 0.0, n.z)), id, la); pl = (1.0 - smoothstep(45.0, 70.0, dv)) * v; c = mix(c, pc * 0.26, pl * 0.92); lum = mix(lum, pc * la * 0.65, pl);
 	}
 	ALBEDO = mix(c, c * 0.6, v); ROUGHNESS = mix(rugosite, 0.08, v); METALLIC = mix(metal, 0.0, v); SPECULAR = mix(0.35, 0.9, v);
-	EMISSION = c * reverberes(mp, n) * (1.0 - 0.5 * v) + v * on * jour * (0.35 * (1.0 - 0.75 * pl) + 1.2 * lum) * 1.25 + pc * pl * 0.05 * (1.0 - nuit);
+	EMISSION = c * reverberes(mp, n) * (1.0 - 0.5 * v) + v * on * jour * (0.35 * (1.0 - 0.75 * pl) + 1.2 * lum) * 1.25 + pc * pl * 0.13 * (1.0 - nuit);
 	if (tour == 2) { ALBEDO = a.rgb * 0.5; EMISSION = a.rgb * a.rgb * (0.15 + 3.2 * nuit); }
 }

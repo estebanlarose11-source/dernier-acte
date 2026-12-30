@@ -21,10 +21,10 @@ func _ready() -> void:
 
 # ───── l'écran d'accueil
 func _accueil() -> void:
-	var f := _Fond.new(); f.nuit = Empire.nuit(); f.size = ecran.size; ecran.add_child(f); var v := VBoxContainer.new(); v.position = Vector2(20, 74); v.size = Vector2(W, 0); v.add_theme_constant_override("separation", 0); ecran.add_child(v)
-	_t(v, jv.heure_txt().replace(" h ", ":"), 92, Hud.T1, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER); _t(v, Empire.jour_nom().capitalize() + "  ·  " + Ville.quartier(jv.ici().x, jv.ici().z), 21, Hud.T3, Color(1, 1, 1, 0.85), HORIZONTAL_ALIGNMENT_CENTER); _vide(v, 18)
-	var w := _carte(v, Color(0.04, 0.07, 0.12, 0.62)); var o: Array = jv.objectif(); _t(w, "Pixel", 19, Hud.T2, Hud.OR); _t(w, o[1], 21, Hud.T3, Color.WHITE); _vide(v, 26)
-	var g := GridContainer.new(); g.columns = 4; g.add_theme_constant_override("h_separation", 22); g.add_theme_constant_override("v_separation", 20); v.add_child(g); for a in APPS: if a[0] != "amis" or Reseau.actif(): _icone(g, a)
+	var f := _Fond.new(); f.nuit = Empire.nuit(); f.size = ecran.size; ecran.add_child(f); var v := VBoxContainer.new(); v.position = Vector2(20, 58); v.size = Vector2(W, 0); v.add_theme_constant_override("separation", 0); ecran.add_child(v)
+	_t(v, jv.heure_txt().replace(" h ", ":"), 78, Hud.T1, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER); _t(v, Empire.jour_nom().capitalize() + "  ·  " + Ville.quartier(jv.ici().x, jv.ici().z), 21, Hud.T3, Color(1, 1, 1, 0.85), HORIZONTAL_ALIGNMENT_CENTER); _vide(v, 12)
+	var w := _carte(v, Color(0.04, 0.07, 0.12, 0.62)); var o: Array = jv.objectif(); _t(w, "Pixel", 19, Hud.T2, Hud.OR); _t(w, o[1], 21, Hud.T3, Color.WHITE); _vide(v, 18)
+	var g := GridContainer.new(); g.columns = 4; g.add_theme_constant_override("h_separation", 22); g.add_theme_constant_override("v_separation", 11); v.add_child(g); for a in APPS: if a[0] != "amis" or Reseau.actif(): _icone(g, a)
 	_barre()
 func badge(k: String) -> int:
 	match k:
@@ -34,11 +34,11 @@ func badge(k: String) -> int:
 		"acces": return Acces.SORTES.keys().reduce(func(n, q): return n + Acces.nb(q), 0)
 	return 0
 func _icone(p: Node, a: Array) -> void:
-	var c := VBoxContainer.new(); c.add_theme_constant_override("separation", 5); c.custom_minimum_size.x = 88; p.add_child(c); var b := Button.new(); b.custom_minimum_size = Vector2(84, 84); b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; b.tooltip_text = ""; c.add_child(b); b.set_meta("app", a[0])
+	var c := VBoxContainer.new(); c.add_theme_constant_override("separation", 5); c.custom_minimum_size.x = 88; p.add_child(c); var b := Button.new(); b.custom_minimum_size = Vector2(78, 78); b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; b.tooltip_text = ""; c.add_child(b); b.set_meta("app", a[0])
 	for q in [["normal", 0.0], ["hover", 0.18], ["pressed", -0.15], ["focus", 0.0]]: var s := st((Color(a[3]) as Color).lerp(Color(a[4]), 0.35).lightened(maxf(0, q[1])).darkened(maxf(0, -q[1])), 23); s.border_color = Color(1, 1, 1, 0.9 if q[0] in ["hover", "focus"] else 0.16); s.set_border_width_all(3 if q[0] in ["hover", "focus"] else 1); s.draw_center = q[0] != "focus"; b.add_theme_stylebox_override(q[0], s)
-	var d := _Dessin.new(); d.n = a[2]; d.size = Vector2(84, 84); d.mouse_filter = MOUSE_FILTER_IGNORE; b.add_child(d); b.pressed.connect(func(): jv.sons.jouer("clic"); ouvrir(a[0]))
-	_t(c, a[1], 17, Hud.T3, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER); var n := badge(a[0]); if n <= 0: return
-	var r := Label.new(); r.text = str(n); r.add_theme_font_override("font", Hud.T2); r.add_theme_font_size_override("font_size", 17); r.add_theme_stylebox_override("normal", st(Color("ff3b30"), 14, 8, 1)); r.position = Vector2(62, -9); r.mouse_filter = MOUSE_FILTER_IGNORE; b.add_child(r)
+	var d := _Dessin.new(); d.n = a[2]; d.size = Vector2(78, 78); d.mouse_filter = MOUSE_FILTER_IGNORE; b.add_child(d); b.pressed.connect(func(): jv.sons.jouer("clic"); ouvrir(a[0]))
+	_t(c, a[1], 18, Hud.T3, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER); var n := badge(a[0]); if n <= 0: return
+	var r := Label.new(); r.text = str(n); r.add_theme_font_override("font", Hud.T2); r.add_theme_font_size_override("font_size", 17); r.add_theme_stylebox_override("normal", st(Color("ff3b30"), 14, 8, 1)); r.position = Vector2(57, -8); r.mouse_filter = MOUSE_FILTER_IGNORE; b.add_child(r)
 func ouvrir(k: String) -> void:
 	match k:
 		"carte": m.ouvrir("carte")
