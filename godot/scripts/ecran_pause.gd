@@ -8,8 +8,8 @@ var but: Array = []                # le guide : [titre, comment]
 var sons: Sons
 var gauche: VBoxContainer
 var _carte: Control
-var _fond := Node2D.new()
-var _des := Control.new()
+var _fond: Node2D
+var _des: Control
 var _t := 0.0
 func _init(s: Sons, x: String) -> void: sons = s; sous = x; process_mode = PROCESS_MODE_ALWAYS
 func _ready() -> void:
@@ -40,7 +40,7 @@ static func sauver(b: Button) -> void: Reseau.sauver(); b.text = "Sauvegardé, %
 # ───── la carte en direct
 func _plan(d: Node) -> void:
 	PlanRues.batir(jv.ville); var b := Button.new(); b.size_flags_vertical = SIZE_EXPAND_FILL; b.custom_minimum_size.y = 260; d.add_child(b); b.pressed.connect(func(): sons.jouer("clic"); jv.ouvrir("carte")); _carte = Control.new(); _carte.clip_contents = true; _carte.mouse_filter = MOUSE_FILTER_IGNORE; b.add_child(_carte); _carte.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE, 3)
-	_carte.add_child(_fond); _carte.add_child(_des); _des.mouse_filter = MOUSE_FILTER_IGNORE; _des.set_anchors_and_offsets_preset(PRESET_FULL_RECT); _fond.draw.connect(func(): PlanRues.dessiner(_fond)); _des.draw.connect(_marques)
+	_fond = Node2D.new(); _des = Control.new(); _carte.add_child(_fond); _carte.add_child(_des); _des.mouse_filter = MOUSE_FILTER_IGNORE; _des.set_anchors_and_offsets_preset(PRESET_FULL_RECT); _fond.draw.connect(func(): PlanRues.dessiner(_fond)); _des.draw.connect(_marques)
 func _process(dt: float) -> void:
 	if _carte == null: return
 	_t += dt; var p := jv.ici(); _fond.scale = Vector2.ONE * 2.3; _fond.position = _carte.size / 2 - Vector2(p.x, p.z) * 2.3; _des.queue_redraw()

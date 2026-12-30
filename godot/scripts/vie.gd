@@ -285,10 +285,12 @@ func _installer(q: Dictionary) -> bool:
 	return true
 ## deux agents à pied, dans un quartier chaud
 func _ronde() -> void:
-	var a := gens.size(); _passant(); if gens.size() == a: return
-	var q: Dictionary = gens[-1]; var p: Vector3 = q.n.position; _ranger(q)
+	var a := gens.size(); for i in 10: if gens.size() == a: _passant()
+	if gens.size() == a: return
+	var q: Dictionary = gens[a]; var p: Vector3 = q.n.position; var o := {}; for k in ["b", "k", "s", "terre", "fuit", "yaw"]: o[k] = q[k]      # le chemin d'un passant, rien de ses habitudes (banc, téléphone, amis)
+	while gens.size() > a: _ranger(gens[-1])
 	for i in 2:
-		var n := Mines.perso(g.randi() % Mines.AGENTS, true); add_child(n); Mines.habiller(n); n.position = p + Vector3(0.45 - i * 0.9, 0, 0.45 - i * 0.9); var r := q.duplicate(); r.n = n; r.v = 1.25; r.dec = 0.45 - i * 0.9; r.ronde = true; r.erase("pose"); r.mains = 0.0; r.id = neuf(); gens.append(r)
+		var n := Mines.perso(g.randi() % Mines.AGENTS, true); add_child(n); Mines.habiller(n); n.position = p + Vector3(0.45 - i * 0.9, 0, 0.45 - i * 0.9); var r := o.duplicate(); r.n = n; r.v = 1.25; r.dec = 0.45 - i * 0.9; r.ronde = true; r.id = neuf(); gens.append(r)
 var contact: Contact
 var gare: Aerogare                     # les voyageurs de l’aéroport
 var gangs: Gangs                       # les bandes rivales

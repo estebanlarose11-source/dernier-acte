@@ -77,7 +77,7 @@ func _traduire(noms: Array, g: int, t := 3.0) -> Array:   # noms -> [ip, port], 
 	while g == _gen and Time.get_ticks_msec() < fin and ids.any(func(i): return i >= 0 and IP.get_resolve_item_status(i) == IP.RESOLVER_STATUS_WAITING): await get_tree().process_frame
 	var r := []
 	for i in noms.size():
-		var a: String = noms[i][0] if ids[i] < 0 else IP.get_resolve_item_address(ids[i]); if ids[i] >= 0: IP.erase_resolve_item(ids[i])
+		var a: String = noms[i][0] if ids[i] < 0 else (IP.get_resolve_item_address(ids[i]) if IP.get_resolve_item_status(ids[i]) == IP.RESOLVER_STATUS_DONE else ""); if ids[i] >= 0: IP.erase_resolve_item(ids[i])
 		if a.is_valid_ip_address(): r.append([a, noms[i][1]])
 	return r
 ## toutes les façons de me joindre par ce port : chez moi, en direct (IPv6), et vu d'Internet

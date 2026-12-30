@@ -45,14 +45,13 @@ func petit() -> bool: return Carte.lieu != "banque"
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS; add_to_group("partie")
 	monde = MondeLieu.new(decor) if petit() else Monde.new(decor); add_child(monde); monde.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(sons)
-	var c := CanvasLayer.new(); c.layer = 1; add_child(c); c.add_child(hud); hud.process_mode = Node.PROCESS_MODE_PAUSABLE; menus = Menus.new(self); menus.layer = 5; add_child(menus); filtre = Conso.Filtre.new(); add_child(filtre); add_child(camT); camT.fov = 46; camT.far = 200
+	var c := CanvasLayer.new(); c.layer = 1; add_child(c); c.add_child(hud); hud.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(rampe); menus = Menus.new(self); menus.layer = 5; add_child(menus); filtre = Conso.Filtre.new(); add_child(filtre); add_child(camT); camT.fov = 46; camT.far = 200
 	Reglages.change.connect(_regle); Reseau.jeu = self
 	if Reseau.role == "invite" and mode in ["casse", "banque"]: etat = "attente"; hud.affiche = false; _projos_non(); Reseau.je_suis_la(Carte.lieu); return
 	match mode:
 		"titre": titre_planque(); return
 		"planque": planque(garde0); return
 		"casse": casse(garde0); return
-	add_child(rampe)
 	for q in [[-0.6, 6.2, 11.6, -0.4, 1.0, 15.2, 9.0, 34.0, Color(1, 0.86, 0.68)], [4.6, 5.0, 12.6, 1.6, 1.2, 15.4, 5.0, 30.0, Color(1, 0.62, 0.36)], [-5.6, 5.0, 12.4, -2.4, 1.2, 15.2, 4.0, 30.0, Color(0.5, 0.66, 1)]]:
 		var l := SpotLight3D.new(); rampe.add_child(l); l.look_at_from_position(Vector3(q[0], q[1], q[2]), Vector3(q[3], q[4], q[5])); l.light_energy = q[6]; l.spot_angle = q[7]; l.light_color = q[8]; l.spot_range = 14; l.spot_attenuation = 0.7; l.shadow_enabled = true; l.light_volumetric_fog_energy = 3.0
 	if mode == "banque": _projos(false); partie(garde0)

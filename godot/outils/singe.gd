@@ -17,7 +17,7 @@ func _ready() -> void:
 	while main.occupe: await get_tree().process_frame
 	if d == "ville": main.aller("ville", "ville", {"ou": "planque"})
 	elif d == "qg": main.aller("planque", "planque", {})
-	elif d.begins_with("casse:"): Campagne.C.cible = d.get_slice(":", 1); var oo := Campagne.options(); Campagne.partir(); main.aller(Campagne.C.cible, "casse", oo)
+	elif d.begins_with("casse:"): Campagne.C.cible = d.get_slice(":", 1); var oo := Campagne.options(); Campagne.partir(); var bq: bool = oo.lieu == "banque"; oo.merge({"court": true, "camp": true} if bq else {}, true); main.aller(oo.lieu, "banque" if bq else "casse", {"opt": oo} if bq else oo)
 func dit(x: String) -> void: print("SINGE %5.1f  %s" % [t, x])
 func defaut(k: String, x: String) -> void:
 	defauts[k] = defauts.get(k, 0) + 1; if defauts[k] <= 3: print("DÉFAUT %5.1f  %s : %s   (après : %s)" % [t, k, x, dern])
@@ -204,5 +204,10 @@ func _jeu(j: Jeu, dt: float) -> void:
 var _tv := 0.0; var _dans := 0.0
 func _bilan() -> void:
 	lacher(); set_process(false); print("BILAN SINGE : %d pages, %d gestes différents, %d portes, %d sortes de défauts, en %d s" % [pages.size(), actes.size(), sauts, defauts.size(), (Time.get_ticks_msec() - t0) / 1000])
+	var od := {}
+	for id in Node.get_orphan_node_ids():
+		var x = instance_from_id(id); if x == null or x.get_parent() != null: continue
+		var k: String = x.get_class() + "|" + (str(x.get_script().resource_path).get_file() if x.get_script() else "") + "|enf %d" % x.get_child_count() + ("|" + (x as MeshInstance3D).mesh.resource_path.get_file() if x is MeshInstance3D and x.mesh else "") + ("|" + str(x.text).left(30) if "text" in x else ""); od[k] = od.get(k, 0) + 1
+	print("ORPHELINS ", od)
 	print("PAGES ", pages); print("GESTES ", actes.keys()); var L := lent.keys(); L.sort_custom(func(a, b): return lent[a] > lent[b]); for k in L.slice(0, 14): print("LENT %d ms après %s" % [lent[k], k])
 	get_tree().quit()
