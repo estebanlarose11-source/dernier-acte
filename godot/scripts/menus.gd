@@ -67,10 +67,10 @@ func titre() -> void:
 		var n := _bouton(d, "Nouvelle carrière", nouvelle, 31 if not b else 27)
 		if g: _bouton(d, "Reprendre la banque   (acte %s, %s)" % [Hud.ACT[g.S.act], Hud.mmss(g.S.t)], func(): jeu.voyage.emit("banque", "banque", g))
 		_bouton(d, "Jouer à 2 ou 3", func(): plusieurs(), 29)
-		_bouton(d, "Partie libre : la banque", prepare); _bouton(d, "Mon personnage", func(): personnage(titre, titre)); _bouton(d, "Réglages", func(): reglages(titre)); _bouton(d, "Commandes", func(): reglages(titre, "touches")); _bouton(d, "Crédits", credits); _bouton(d, "Quitter", func(): get_tree().quit()); _premier(b if b else n)
+		_bouton(d, "Partie libre : la banque", prepare); _bouton(d, "Mon personnage", func(): personnage(titre, titre)); _bouton(d, "Réglages", func(): reglages(titre)); _bouton(d, "Commandes", func(): reglages(titre, "touches")); _bouton(d, "Crédits", credits); _bouton(d, "Quitter", func(): Reglages.partir()); _premier(b if b else n)
 	else:
 		if g: b = _bouton(d, "Reprendre   (acte %s, %s)" % [Hud.ACT[g.S.act], Hud.mmss(g.S.t)], func(): jeu.partie(g), 31)
-		var n := _bouton(d, "Préparer le braquage", prepare, 31); _bouton(d, "Réglages", func(): reglages(titre)); _bouton(d, "Commandes", func(): reglages(titre, "touches")); _bouton(d, "Quitter", func(): get_tree().quit()); _premier(b if b else n)
+		var n := _bouton(d, "Préparer le braquage", prepare, 31); _bouton(d, "Réglages", func(): reglages(titre)); _bouton(d, "Commandes", func(): reglages(titre, "touches")); _bouton(d, "Quitter", func(): Reglages.partir()); _premier(b if b else n)
 	for x in d.get_children(): if x is Button: libre(x, 40 if x == b or b == null and x.get_index() == 0 else 31)
 	d.add_theme_constant_override("separation", 2)
 	if jeu.petit(): _journal()

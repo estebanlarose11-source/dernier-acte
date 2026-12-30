@@ -297,7 +297,7 @@ func _cour() -> void:
 	postes.cour.append([Vector3(8.6, 0, z0 + 1.9), PI, ""]); postes.cour.append([Vector3(8.4, 0, z0 + 2.8), PI, "ecoute"])
 	# au milieu : les jardinières et les bancs, la fontaine, les poubelles, les flaques
 	for q in [Vector3(-1.5, 0, 63.5), Vector3(-1.5, 0, 68.5), Vector3(0.6, 0, 54.0)]: pose("planter_box_01", q, 0.0, 1.0)
-	for q in [[Vector3(-3.4, 0, 66.0), PI / 2], [Vector3(-1.2, 0, 71.2), PI], [Vector3(-14.0, 0, 77.6), PI], [Vector3(-19.0, 0, 77.6), PI], [Vector3(-7.0, 0, 77.6), PI], [Vector3(1.0, 0, 48.6), 0.0]]: pose("painted_wooden_bench", q[0], q[1], 1.25)
+	for q in [[Vector3(-3.4, 0, 66.0), PI / 2], [Vector3(-1.2, 0, 71.2), PI], [Vector3(-14.0, 0, 77.6), PI], [Vector3(-19.0, 0, 77.6), PI], [Vector3(-7.0, 0, 77.6), PI], [Vector3(1.0, 0, 48.6), 0.0]]: _banc(q[0], q[1])
 	for q in [[Vector3(-14.4, 0, 77.4), PI, "assis_bas"], [Vector3(-13.6, 0, 77.4), PI, "assis_bas"], [Vector3(-19.2, 0, 77.4), PI, "assis_bas"], [Vector3(-7.4, 0, 76.0), 0.3, "talk"], [Vector3(-6.6, 0, 76.9), -2.6, "ecoute"], [Vector3(-3.0, 0, 73.2), 1.0, "talk"], [Vector3(-2.0, 0, 73.6), -2.0, "ecoute"], [Vector3(-20.5, 0, 69.0), 1.6, "pompes"], [Vector3(-18.8, 0, 70.0), 1.6, "pompes"], [Vector3(20.2, 0, 58.5), -1.6, ""], [Vector3(3.0, 0, 62.0), 0.4, "phone"]]: postes.cour.append(q)
 	cyl(Vector3(-4.6, 0.45, z0 + 0.5), 0.16, 0.9, inox); cyl(Vector3(-4.6, 0.93, z0 + 0.5), 0.24, 0.08, inox); pts.fontaine = Vector3(-4.6, 0, z0 + 1.2)
 	for q in [Vector3(3.6, 0, z0 + 0.7), Vector3(-9.5, 0, 77.7), Vector3(7.2, 0, 59.2)]: pose("metal_trash_can", q)
@@ -333,3 +333,10 @@ func _cachot() -> void:
 	b(c + Vector3(0.3, 2.1, -1.78), Vector3(0.7, 0.16, 0.05), lum(Color(0.75, 0.86, 1.0), 2.4)); b(c + Vector3(0.45, 1.05, 1.78), Vector3(0.95, 2.1, 0.08), porte_m); b(c + Vector3(0.45, 1.5, 1.73), Vector3(0.34, 0.12, 0.05), fer); b(c + Vector3(0.45, 0.95, 1.73), Vector3(0.42, 0.10, 0.05), fer)
 	for i in 23: b(c + Vector3(1.29, 1.3 + 0.16 * (i / 10), -0.6 + (i % 10) * 0.06 + 0.05 * ((i % 10) / 5)), Vector3(0.004, 0.11, 0.010), mat("", Color(0.85, 0.85, 0.82)))   # les jours comptés au mur
 	b(c + Vector3(0, 2.58, 0.6), Vector3(0.24, 0.05, 0.24), lum(Color(1.0, 0.86, 0.6), 1.8)); lampe(c + Vector3(0, 2.3, 0.5), Color(1.0, 0.86, 0.62), 0.7, 4.0, true); pts.cachot = c + Vector3(0.35, 0, 0.7)
+## un banc de cour : deux blocs de béton scellés, trois lattes d'acier peint et un dossier bas
+func _banc(p: Vector3, r: float) -> void:
+	var B := Basis(Vector3.UP, r); var be := mat("banche", Color(0.62, 0.61, 0.58), 0.6); var ac := mat("peinture_usee", Color(0.16, 0.30, 0.33), 1.4)
+	for x in [-0.72, 0.72]: b(p + B * Vector3(x, 0.21, 0), Vector3(0.18, 0.42, 0.44), be, false, r); b(p + B * Vector3(x, 0.62, -0.23), Vector3(0.06, 0.42, 0.05), ac, false, r)
+	for k in 3: b(p + B * Vector3(0, 0.445, -0.15 + k * 0.15), Vector3(1.84, 0.045, 0.125), ac, false, r)
+	for k in 2: b(p + B * Vector3(0, 0.66 + k * 0.15, -0.20), Vector3(1.84, 0.10, 0.035), ac, false, r)
+	mur(p + Vector3.UP * 0.23, Vector3(1.86, 0.46, 0.44), r)

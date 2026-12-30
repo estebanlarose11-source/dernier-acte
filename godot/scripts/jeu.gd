@@ -43,7 +43,7 @@ func vers_titre() -> void:
 	else: voyage.emit("planque", "titre", {})
 func petit() -> bool: return Carte.lieu != "banque"
 func _ready() -> void:
-	process_mode = Node.PROCESS_MODE_ALWAYS
+	process_mode = Node.PROCESS_MODE_ALWAYS; add_to_group("partie")
 	monde = MondeLieu.new(decor) if petit() else Monde.new(decor); add_child(monde); monde.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(sons)
 	var c := CanvasLayer.new(); c.layer = 1; add_child(c); c.add_child(hud); hud.process_mode = Node.PROCESS_MODE_PAUSABLE; menus = Menus.new(self); menus.layer = 5; add_child(menus); filtre = Conso.Filtre.new(); add_child(filtre); add_child(camT); camT.fov = 46; camT.far = 200
 	Reglages.change.connect(_regle); Reseau.jeu = self
@@ -289,7 +289,6 @@ func plan(o: bool) -> void:
 	else: menus.fermer()
 func _notification(n: int) -> void:
 	if n == NOTIFICATION_APPLICATION_FOCUS_OUT and etat == "jeu" and s and S.fin == null and not robot: pause(true)
-	if n == NOTIFICATION_WM_CLOSE_REQUEST: garder()
 
 # ───── tir
 func _peut() -> bool: return etat == "jeu" and _libre() and S.fin == null and S.pl.down <= 0 and S.pl.sac <= 0 and j.bloc <= 0

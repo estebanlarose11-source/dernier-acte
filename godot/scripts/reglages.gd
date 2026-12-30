@@ -11,7 +11,14 @@ var v := {"q": -1, "souris": 1.0, "musique": 0.6, "sons": 0.9, "fov": 78.0, "ple
 const F := "user://reglages.cfg"
 
 func pseudo() -> String: return v.pseudo if v.pseudo != "" else "Joueur"
+## Fermer le jeu : la partie est gardée, les amis prévenus, puis on ferme net (le moteur pouvait rester coincé à la fermeture, fenêtre figée).
+func partir() -> void:
+	for n in get_tree().get_nodes_in_group("partie"): if n.is_inside_tree() and not n.is_queued_for_deletion(): n.garder()
+	Reseau.fermer(); for i in 4: await get_tree().process_frame
+	OS.kill(OS.get_process_id())
+func _notification(n: int) -> void: if n == NOTIFICATION_WM_CLOSE_REQUEST: partir()
 func _ready() -> void:
+	get_tree().auto_accept_quit = false; process_mode = Node.PROCESS_MODE_ALWAYS
 	var c := ConfigFile.new()
 	if c.load(F) == OK:
 		for k in v: v[k] = c.get_value("r", k, v[k])

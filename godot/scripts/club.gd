@@ -26,8 +26,8 @@ var fete := 0.0                # le DJ fait monter la salle, en secondes
 var fuite := false             # tout le monde sort
 var t := 0.0
 const COUL := {"fosse": [Color(1.0, 0.22, 0.14), Color(1.0, 0.72, 0.42)], "neon": [Color(1.0, 0.10, 0.58), Color(0.08, 0.62, 1.0)], "velvet": [Color(1.0, 0.16, 0.20), Color(1.0, 0.60, 0.20)], "techno": [Color(0.30, 1.0, 0.45), Color(0.62, 0.30, 1.0)], "port": [Color(0.10, 0.75, 1.0), Color(1.0, 0.35, 0.10)], "casse": [Color(1.0, 0.42, 0.08), Color(1.0, 0.08, 0.35)], "hotel": [Color(1.0, 0.78, 0.55), Color(0.55, 0.35, 0.95)], "rubis": [Color(1.0, 0.10, 0.22), Color(1.0, 0.62, 0.30)]}
-const GENS := ["Female_Adult_01", "Male_Adult_05", "Female_Adult_04", "Male_Adult_13", "Female_Adult_08", "Sports_Male_02", "Female_Adult_11", "Male_Adult_01", "Female_Adult_15", "Male_Adult_18", "Business_Female_03", "Male_Adult_04", "Female_Adult_09", "Business_Male_02", "Female_Adult_13", "Male_Adult_10"]
-const CHIC := ["Business_Female_03", "Business_Male_02", "Female_Adult_05", "Business_Male_05", "Business_Female_04", "Female_Adult_11", "Business_Male_07", "Female_Adult_08", "Male_Adult_05", "Female_Adult_01"]
+const GENS := ["Female_Adult_01", "Meshy_Male_Leo", "Meshy_Female_Chloe", "Male_Adult_13", "Female_Adult_08", "Meshy_Male_Hugo", "Meshy_Female_Lina", "Female_Adult_11", "Meshy_Male_Malik", "Female_Adult_15", "Male_Adult_18", "Business_Female_03", "Male_Adult_04", "Female_Adult_09", "Business_Male_02", "Female_Adult_13", "Male_Adult_10"]
+const CHIC := ["Business_Female_03", "Business_Male_02", "Female_Adult_05", "Business_Male_05", "Business_Female_04", "Female_Adult_11", "Meshy_Male_Smoking", "Meshy_Female_Tailleur", "Meshy_Male_Camel", "Female_Adult_08", "Meshy_Male_Malik", "Meshy_Female_Jade", "Business_Male_07"]
 var C: Array
 var noir: StandardMaterial3D
 var chrome: StandardMaterial3D
