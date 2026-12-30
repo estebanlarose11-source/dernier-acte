@@ -107,7 +107,8 @@ func _butin(v: Node) -> void:
 		if not Campagne.vendable(F[0]): _t(b, "« Je ne reprends rien à des inconnus. »", 20, Hud.T4, Hud.ROUGE.lightened(0.35)); _t(b, Progression.manque("receleur"), 19, Hud.T3, Color(1, 1, 1, 0.6)); continue
 		if n == 0: _t(b, "Rien à lui proposer", 20, Hud.T3, Color(1, 1, 1, 0.55)); continue
 		for f in F: if Campagne.combien(f): var co: float = Campagne.C.cours[f]; _paire(b, "%s × %d" % [Campagne.FAM[f], Campagne.combien(f)], "%s %s" % ["▲" if co >= 1 else "▼", Campagne.eur(Campagne.valeur(f))], Color("9fd8a4") if co >= 1 else Hud.ROUGE.lightened(0.35))
-		_or(b, "Tout vendre", tot, func(): m.vendre_tout(q[0]), true)
+		var pl := Campagne.place(); _or(b, "Tout vendre", tot, func(): m.vendre_tout(q[0]), pl >= 1.0)
+		if pl < tot: _t(b, "Plus de place pour les billets : dépense, ou agrandis ton coffre." if pl < 1.0 else "Il te manque de la place : tu ne vendras qu’une partie.", 19, Hud.T3, Hud.ROUGE.lightened(0.35))
 func _banque(v: Node) -> void:
 	var V: Dictionary = jv.V; var b := _carte(v, Color("17352f")); _t(b, "Billets cachés", 20, Hud.T3, Color(1, 1, 1, 0.7)); _t(b, Campagne.eur(Campagne.C.argent), 46, Hud.T1, Hud.OR); _jauge(b, Campagne.C.argent / Campagne.coffre()); _t(b, "Place totale : %s" % Campagne.eur(Campagne.coffre()), 19, Hud.T3, Color(1, 1, 1, 0.65))
 	b = _carte(v, Color("152c42")); _t(b, "Compte en banque", 20, Hud.T3, Color(1, 1, 1, 0.7)); _t(b, Campagne.eur(V.propre), 46, Hud.T1, Color("8fd0ff")); _t(b, "Argent propre : personne ne demande d’où il vient", 19, Hud.T3, Color(1, 1, 1, 0.65))

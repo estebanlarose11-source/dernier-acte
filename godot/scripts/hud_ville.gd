@@ -86,7 +86,7 @@ func _draw() -> void:
 	# l'action sous la main, et la voiture
 	var yy := H * 0.66; if jv.sorties.jauge: _aiguille(W / 2 - 220, H * 0.56, jv.sorties.jauge)
 	if jv.piece == null and jv.auto == null and jv.sorties.vu() > 0.05: _tx(T2, W / 2, H * 0.30, "Le mirador t’éclaire" if jv.geole.soupcon > 0.05 else "Un gardien regarde vers toi", 24, Hud.IVOIRE, 1); _barre(W / 2 - 110, H * 0.30 + 12, 220, 7, jv.sorties.vu(), Hud.ROUGE)
-	if jv.act and jv.parcours.etat in ["", "fini"]: var tx: String = jv.act.t; _touche(W / 2, yy, "E", tx, jv.tenu / jv.act.dur if jv.act.dur > 0 else 0.0); yy += 56
+	if jv.act and jv.parcours.etat in ["", "fini"] and (jv.tenu > 0 or jv.j.fg.is_empty() or jv.j.fg.d > 1e8): var tx: String = jv.act.t; _touche(W / 2, yy, "E", tx, jv.tenu / jv.act.dur if jv.act.dur > 0 else 0.0); yy += 56
 	if jv.auto == null and jv.piece == null and jv.passe < 0 and jv.bord >= 0: _touche(W / 2, yy, "F", "Monter avec " + jv.coop.nom(jv.bord), 0.0)
 	elif jv.auto == null and jv.piece == null and jv.passe < 0 and is_instance_valid(jv.cible) and jv.cible and jv.cible != jv.fourgon.a: _touche(W / 2, yy, "F", ("Monter : " if jv.a_soi(jv.cible) else "Prendre : ") + Auto.CAT[jv.cible.modele][0], jv.vole / jv.duree_serrure(jv.cible) if jv.vole > 0 else 0.0)
 	y = maxf(150.0, _guide() + 44.0); if PanneauHote.visible: y = 700.0
