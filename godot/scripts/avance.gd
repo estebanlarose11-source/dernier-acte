@@ -39,6 +39,11 @@ static func montrer(v: Node3D, cam: Camera3D, image: Callable) -> void:
 	for k in 3: await image.call()
 	n.queue_free()
 
+## tout le code du jeu, lu une fois derrière l'écran noir : sinon chaque lieu et chaque page arrête l'image la première fois
+static var codes := []
+static func code() -> void:
+	if codes: return
+	for f in ResourceLoader.list_directory("res://scripts"): if f.ends_with(".gd"): codes.append(load("res://scripts/" + f))
 ## ───── lire en arrière-plan, sans jamais arrêter l'image : deux fichiers à la fois, gardés en mémoire
 static var _file: Array = []
 static var _cours: Array = []
@@ -61,6 +66,13 @@ static func habits(M: Array) -> Array:
 	return L
 ## une fois en ville : les meubles des intérieurs et les photos des pages, pour que la première porte et la première page s'ouvrent d'un coup
 static func fond() -> void:
-	var L := ["res://assets/ville/meubles.glb", "res://assets/ville/nuit.glb", "res://assets/ville/pro.glb", "res://assets/ville/materiel.glb", "res://assets/ville/brut.glb"]
+	var L := ["res://assets/decor/commerces.glb", "res://assets/decor/lieux.glb", "res://assets/decor/objets.glb", "res://assets/ville/musee.glb", "res://shaders/fenetre.gdshader", "res://shaders/ville_bat_t.gdshader", "res://assets/ville/meubles.glb", "res://assets/ville/nuit.glb", "res://assets/ville/pro.glb", "res://assets/ville/materiel.glb", "res://assets/ville/brut.glb", "res://assets/ville/vie.glb", "res://assets/tex/carpette0.webp", "res://assets/tex/carpette1.webp"]
+	for n in ["fin_lisse", "fin_lisse_n", "fin_lisse_r", "fin_mat", "fin_mat_n", "fin_mat_r", "fin_metal", "fin_metal_n", "fin_metal_r", "lino", "pierre", "pierre_n", "papier_peint", "parquet", "parquet_n", "parquet_clair", "platre", "platre_n", "plafond", "damier", "damier_n", "metro", "metro_n", "carrelage", "carrelage_n", "moquette", "moquette_n", "rideau", "rideau_n", "bois", "bois_n", "marbre", "marbre_noir", "laiton", "produits", "tableaux"]: L.append("res://assets/tex/%s.webp" % n)
+	for n in ["rue", "toits", "ville", "jardin"]: for h in ["jour", "nuit"]: L.append("res://assets/tex/%s_%s.webp" % [n, h])
 	for p in Images.PAGES.values() + Images.QG.values(): var f := "res://assets/ui/lieux/%s.webp" % p; if not f in L: L.append(f)
-	doucement(L)
+	doucement(L); _chauffer()
+## puis ce qui se calcule une fois pour toutes (meubles, formes des vêtements), une chose par image
+static func _chauffer() -> void:
+	var a: SceneTree = Engine.get_main_loop(); while _file or _cours: await a.process_frame
+	for f in ["commerces", "lieux", "objets"]: Piece.bibelot(f, ""); await a.process_frame
+	Materiel.mesh(""); for k in ["habit", "plie", "boule", "rond", "fleur"]: await a.process_frame; Echoppe.forme(k)

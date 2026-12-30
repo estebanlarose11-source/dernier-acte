@@ -39,6 +39,11 @@ static func forme(k: String) -> Mesh:
 	match k:
 		"cube": var x := BoxMesh.new(); x.material = _vif(); _mes[k] = x; return x
 		"rond", "verre", "metal": var x := CylinderMesh.new(); x.top_radius = 1.0; x.bottom_radius = 1.0; x.height = 1.0; x.radial_segments = 18; x.rings = 1; x.material = _vif({"rond": 0.6, "verre": 0.06, "metal": 0.3}[k], 0.8 if k == "metal" else 0.0); _mes[k] = x; return x
+		"habit":   # un vêtement sur son cintre, vu de profil : le corps, deux manches qui tombent, l'épaule ; l'origine est au crochet
+			var s := _st(); s.append_from(Piece.coussin(Vector3(0.060, 0.74, 0.34), 0.012, 6), 0, Transform3D(Basis.IDENTITY, Vector3(0, -0.46, 0))); s.append_from(Piece.coussin(Vector3(0.045, 0.10, 0.26), 0.004, 4), 0, Transform3D(Basis.IDENTITY, Vector3(0, -0.10, 0)))
+			for z in [-1.0, 1.0]: s.append_from(Piece.coussin(Vector3(0.056, 0.56, 0.095), 0.010, 5), 0, Transform3D(Basis(Vector3.RIGHT, -z * 0.10), Vector3(0.004 * z, -0.40, z * 0.185)))
+			_poser_en(m, s, _vif(1.0))
+		"plie": var s := _st(); s.append_from(Piece.coussin(Vector3(0.30, 0.056, 0.27), 0.006, 5), 0, Transform3D.IDENTITY); _poser_en(m, s, _vif(1.0))
 		"boule": var x := SphereMesh.new(); x.radius = 1.0; x.height = 2.0; x.radial_segments = 16; x.rings = 8; x.material = _vif(0.35); _mes[k] = x; return x
 		"fleur":   # six pétales creusés et un cœur, sur une tige avec deux feuilles
 			var s := _st(); var t := _st()

@@ -31,7 +31,7 @@ func _faire(p: Perso) -> void:
 	for z in 4: for k in R + 1: for a in S: if G[k][a] < 0.01: G[k][a] = maxf(maxf(G[k][(a + 1) % S], G[k][(a + S - 1) % S]), maxf(G[mini(k + 1, R)][a], G[maxi(k - 1, 0)][a]))
 	for k in R + 1: var Z := Array(G[k]); Z.sort(); var m: float = Z[S / 2]; for a in S: G[k][a] = clampf(G[k][a], m * 0.86, m * 1.10)      # un pli de manche ne déforme pas la bande
 	for z in 2: for k in R + 1: var C: PackedFloat32Array = G[k].duplicate(); for a in S: G[k][a] = C[a] * 0.5 + (C[(a + 1) % S] + C[(a + S - 1) % S]) * 0.25
-	var mat := StandardMaterial3D.new(); mat.albedo_color = Color(0.80, 0.78, 0.74); mat.albedo_texture = load("res://assets/tex/gaze.webp"); mat.roughness = 0.95; mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var mat := StandardMaterial3D.new(); mat.albedo_color = Color(0.80, 0.78, 0.74); mat.albedo_texture = Piece.img("gaze"); mat.roughness = 0.95; mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var ray := func(x: float, a: int) -> float: var f := clampf((x - x0) / (x1 - x0) * R, 0, R); var k := mini(int(f), R - 1); var i := posmod(a, S); return maxf(0.026, lerpf(G[k][i], G[k + 1][i], f - k) * 0.6 + (G[k][(i + 1) % S] + G[k][(i + S - 1) % S]) * 0.2)
 	const LA := 0.034
 	for t in TOURS:

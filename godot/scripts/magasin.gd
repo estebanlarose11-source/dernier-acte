@@ -27,7 +27,7 @@ static func joli(n: String) -> String:
 # ───── les produits : un seul dessin pour tous les emballages d'une planche
 static func _sh(code: String, t: String) -> ShaderMaterial:
 	var k := code.left(60) + str(code.length()) + t
-	if not _ms.has(k): var a := ShaderMaterial.new(); a.shader = Shader.new(); a.shader.code = code; a.set_shader_parameter("tex", load("res://assets/tex/%s.webp" % t)); _ms[k] = a
+	if not _ms.has(k): var a := ShaderMaterial.new(); a.shader = Shader.new(); a.shader.code = code; a.set_shader_parameter("tex", Piece.img("%s" % t)); _ms[k] = a
 	return _ms[k]
 static func _bouteille() -> ArrayMesh:   # tournée d'après son profil, haute de 1
 	if _ms.has("bout"): return _ms.bout

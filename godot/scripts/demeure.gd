@@ -85,11 +85,12 @@ static func cuisine(M: Maison, R: Rect2, s: int) -> void:
 static func pendre(M: Maison, c: Vector3, l: float, n: int, r := 0.0) -> void:
 	var B := Basis(Vector3.UP, r); M.cyl(c, 0.013, l, _acier(), B * Basis(Vector3.BACK, PI / 2)); var T := [Color("23262e"), Color("4b5563"), Color("b9b2a4"), Color("6b2f2c"), Color("2f4a3f"), Color("8a6a48"), Color("e6e1d6"), Color("36476a"), Color("7a7f86")]
 	for i in n:
-		var x := -l / 2 + l * (i + 0.5) / n; var k := M.g.randi(); var h := [0.72, 0.80, 1.02, 0.66][k % 4] as float; var e := [0.045, 0.06, 0.075][k % 3] as float; var t := Piece.mat("rideau", T[(k / 7) % T.size()], 1.6, 1.0); var q := c + B * Vector3(x, 0, 0); var a := r + M.g.randf_range(-0.10, 0.10)
-		M.cyl(q - Vector3(0, 0.03, 0), 0.0035, 0.07, _acier()); M.mou(q - Vector3(0, 0.10 + h / 2, 0), Vector3(e, h, 0.40), t, a, 0.016); M.mou(q - Vector3(0, 0.09, 0), Vector3(e * 0.8, 0.07, 0.24), t, a, 0.006)   # l'épaule tombe
+		var q := c + B * Vector3(-l / 2 + l * (i + 0.5) / n, 0, 0); var k := M.g.randi(); habit(M, q, r + M.g.randf_range(-0.10, 0.10), T[(k / 7) % T.size()], [0.9, 1.0, 1.28, 0.82][k % 4], [0.8, 1.0, 1.25][k % 3])
+static func habit(_M: Maison, p: Vector3, r: float, c: Color, h := 1.0, e := 1.0) -> void: Echoppe._n("habit", Transform3D(Basis(Vector3.UP, r) * Basis.from_scale(Vector3(e, h, 1.0)), p), c); Echoppe._n("metal", Transform3D(Basis.from_scale(Vector3(0.0035, 0.07, 0.0035)), p - Vector3(0, 0.03, 0)), Color(0.75, 0.75, 0.77))
+static func plie(p: Vector3, r: float, l: float, c: Color) -> void: Echoppe._n("plie", Transform3D(Basis(Vector3.UP, r) * Basis.from_scale(Vector3(l / 0.30, 1, 1)), p), c)
 static func piles(M: Maison, p: Vector3, r: float, l: float, n: int) -> void:   # des piles de linge plié
 	var B := Basis(Vector3.UP, r); var T := [Color(0.90, 0.88, 0.83), Color(0.52, 0.60, 0.68), Color(0.66, 0.50, 0.44), Color(0.36, 0.40, 0.44), Color(0.78, 0.74, 0.60)]
-	for i in n: for k in 2 + M.g.randi() % 3: M.mou(p + B * Vector3(-l / 2 + l * (i + 0.5) / n, 0.028 + k * 0.052, 0), Vector3(l / n * 0.82, 0.056, 0.27), Piece.mat("rideau", T[M.g.randi() % 5], 1.4, 1.0), r + M.g.randf_range(-0.04, 0.04), 0.006)
+	for i in n: for k in 2 + M.g.randi() % 3: plie(p + B * Vector3(-l / 2 + l * (i + 0.5) / n, 0.028 + k * 0.052, 0), r + M.g.randf_range(-0.04, 0.04), l / n * 0.82, T[M.g.randi() % 5])
 static func dressing(M: Maison, R: Rect2, sg: float) -> void:
 	var bo := _bois(M); var c := R.get_center(); var lo := R.size.x - 1.2
 	for d in [1.0, -1.0]:
@@ -104,7 +105,7 @@ static func dressing(M: Maison, R: Rect2, sg: float) -> void:
 static func sport(M: Maison, R: Rect2, sg: float, S: float) -> void:
 	var c := R.get_center(); var fo := (R.end.x if sg > 0 else R.position.x) - sg * 0.12; M.pose("m:tapis_course", Vector3(fo - sg * 0.75, 0, c.y + 0.2), sg * PI / 2 + PI); M.pose("m:banc_muscu", Vector3(c.x + sg * 0.1, 0, S - 1.05), PI / 2)
 	M.b(Vector3(c.x - sg * 1.9, 0.012, S - 1.0), Vector3(1.8, 0.024, 0.7), Piece.mat("caoutchouc", Color(0.42, 0.52, 0.60), 1.0, 0.9)); M.pose("m:sac_frappe", Vector3(c.x - sg * 1.6, Maison.H - 1.75, c.y - 0.5), 0, 1, false); M.cyl(Vector3(c.x - sg * 1.6, Maison.H - 0.13, c.y - 0.5), 0.01, 0.26, _acier()); M.mur(Vector3(c.x - sg * 1.6, 1.2, c.y - 0.5), Vector3(0.36, 1.4, 0.36))
-	for i in 3: M.mou(Vector3(fo - sg * 0.25, 0.06 + i * 0.07, S - 0.4), Vector3(0.34, 0.07, 0.26), Piece.mat("rideau", Color(0.90, 0.90, 0.88), 1.4, 1.0), 0.05 * i, 0.006)
+	for i in 3: plie(Vector3(fo - sg * 0.25, 0.03 + i * 0.055, S - 0.4), 0.05 * i, 0.34, Color(0.90, 0.90, 0.88))
 static func bain(M: Maison, R: Rect2, sg: float, N: float, S: float) -> void:
 	var c := R.get_center(); var fo := (R.end.x if sg > 0 else R.position.x) - sg * 0.12; var bl := Piece.mat("", Color(0.95, 0.95, 0.94), 1, 0.12); var ch := _acier(); var se := Piece.mat("rideau", [Color(0.50, 0.62, 0.66), Color(0.86, 0.80, 0.70), Color(0.60, 0.36, 0.32), Color(0.40, 0.48, 0.42)][absi(int(M.bat.id)) % 4], 1.6, 1.0)
 	M.b(Vector3(c.x, 1.90, S - 0.03), Vector3(0.50, 0.03, 0.05), ch); M.b(Vector3(c.x, 1.88, S - 0.06), Vector3(0.44, 0.014, 0.02), M.lum(Color(1.0, 0.96, 0.88), 4.0)); M.mou(Vector3(c.x, 0.016, S - 0.85), Vector3(0.85, 0.03, 0.55), se, 0.0, 0.004)
@@ -118,7 +119,7 @@ static func bain(M: Maison, R: Rect2, sg: float, N: float, S: float) -> void:
 	M.plafonnier(Vector3(c.x, Maison.H, c.y), 0.17)
 static func buanderie(M: Maison, R: Rect2, sg: float, N: float, S: float) -> void:
 	var c := R.get_center(); var fo := (R.end.x if sg > 0 else R.position.x) - sg * 0.12; var bl := Piece.mat("", Color(0.91, 0.92, 0.93), 1, 0.25)
-	piles(M, Vector3(fo - sg * 1.75, 0.0, N + 0.25), 0.0, 0.01, 0); Echoppe.garnir(M, Vector3(fo - sg * 0.8, 1.465, N - 0.04), Basis.IDENTITY, 1.4, 0.30, "boites"); M.mou(Vector3(fo - sg * 0.45, 0.90, N + 0.32), Vector3(0.40, 0.08, 0.30), Piece.mat("rideau", Color(0.55, 0.66, 0.74), 1.4, 1.0), 0.1, 0.014)
+	Echoppe.garnir(M, Vector3(fo - sg * 0.8, 1.465, N - 0.04), Basis.IDENTITY, 1.4, 0.30, "boites"); M.mou(Vector3(fo - sg * 0.45, 0.90, N + 0.32), Vector3(0.40, 0.08, 0.30), Piece.mat("rideau", Color(0.55, 0.66, 0.74), 1.4, 1.0), 0.1, 0.014)
 	var e := Vector3(c.x - sg * 0.95, 0, N + 0.42); for x in [-0.45, 0.45]: for k in [-1.0, 1.0]: M.cyl(e + Vector3(x, 0.48, k * 0.12), 0.009, 0.98, bl, Basis(Vector3.RIGHT, k * 0.24))   # l'étendoir et le linge qui sèche
 	for i in 5: M.cyl(e + Vector3(0, 0.96, -0.22 + i * 0.11), 0.005, 0.95, bl, Basis(Vector3.BACK, PI / 2))
 	for i in 3: M.mou(e + Vector3(-0.28 + i * 0.27, 0.72, -0.11 + i * 0.11), Vector3(0.23, 0.48, 0.022), Piece.mat("rideau", [Color(0.88, 0.86, 0.80), Color(0.34, 0.44, 0.58), Color(0.70, 0.38, 0.34)][i], 1.4, 1.0), 0.0, 0.010)
@@ -129,7 +130,7 @@ static func enfant(M: Maison, R: Rect2, sg: float, N: float, S: float) -> void:
 	for i in 2: affiche(M, Vector3(c.x - sg * (0.2 + i * 0.75), 1.65, N + 0.012), 0.0, 4 + (absi(int(M.bat.id)) + i * 3) % 4)
 	M.plafonnier(Vector3(c.x, Maison.H, c.y), 0.20); if R.size.y > 3.6: etagere(M, Vector3(bx, 0, S - 0.62), sg * PI / 2, 0.80, 1.05, ["jouets", "livres"], Piece.mat("", Color(0.90, 0.89, 0.86), 1, 0.4), 0.32)
 static func affiche(M: Maison, p: Vector3, r: float, i: int) -> void:   # une affiche punaisée
-	var q := MeshInstance3D.new(); var m := QuadMesh.new(); m.size = Vector2(0.50, 0.70); q.mesh = m; var a := StandardMaterial3D.new(); a.albedo_texture = load("res://assets/tex/tableaux.webp"); a.uv1_scale = Vector3(0.242, 0.492, 1); a.uv1_offset = Vector3(i % 4 / 4.0 + 0.004, i / 4 / 2.0 + 0.004, 0); a.roughness = 0.8; q.material_override = a; q.transform = Transform3D(Basis(Vector3.UP, r), p); M.add_child(q)
+	var q := MeshInstance3D.new(); var m := QuadMesh.new(); m.size = Vector2(0.50, 0.70); q.mesh = m; var a := StandardMaterial3D.new(); a.albedo_texture = Piece.img("tableaux"); a.uv1_scale = Vector3(0.242, 0.492, 1); a.uv1_offset = Vector3(i % 4 / 4.0 + 0.004, i / 4 / 2.0 + 0.004, 0); a.roughness = 0.8; q.material_override = a; q.transform = Transform3D(Basis(Vector3.UP, r), p); M.add_child(q)
 static func salon(M: Maison, R: Rect2, sg: float, N: float, S: float, gr: bool) -> void:
 	var c := R.get_center(); var bx := (R.position.x if sg > 0 else R.end.x) + sg * 0.12; var fo := (R.end.x if sg > 0 else R.position.x) - sg * 0.12; var r := sg * PI / 2
 	lampadaire(M, Vector3(bx + sg * 0.32, 0, S - 0.35)); plante(M, Vector3(fo - sg * 0.36, 0, N + 0.42), 1.05, 0); var i := absi(int(M.bat.id))
@@ -140,7 +141,7 @@ static func salon(M: Maison, R: Rect2, sg: float, N: float, S: float, gr: bool) 
 static func chambre(M: Maison, R: Rect2, sg: float, N: float, S: float) -> void:
 	var c := R.get_center(); var bx := (R.position.x if sg > 0 else R.end.x) + sg * 0.12; var i := absi(int(M.bat.id)); M.plafonnier(Vector3(c.x, Maison.H, c.y), 0.20)
 	var z := R.end.y - 0.62; var p := Vector3(bx, 0, z); M.b(p + Vector3(sg * 0.02, 1.62, 0), Vector3(0.03, 0.10, 0.80), _bois(M))   # la patère de la porte, un pull et une veste
-	for k in 3: M.cyl(p + Vector3(sg * 0.06, 1.61, -0.28 + k * 0.28), 0.008, 0.07, _acier(), Basis(Vector3.BACK, PI / 2)); if k != 1: M.mou(p + Vector3(sg * 0.09, 1.20, -0.28 + k * 0.28), Vector3(0.11, 0.78, 0.30), Piece.mat("rideau", [Color(0.24, 0.28, 0.36), Color.WHITE, Color(0.55, 0.42, 0.30)][k], 1.4, 1.0), 0.0, 0.022)
+	for k in 3: M.cyl(p + Vector3(sg * 0.06, 1.61, -0.28 + k * 0.28), 0.008, 0.07, _acier(), Basis(Vector3.BACK, PI / 2)); if k != 1: habit(M, p + Vector3(sg * 0.09, 1.61, -0.28 + k * 0.28), 0.06 * (k - 1), [Color("3a4458"), Color.WHITE, Color("8a6a4c")][k], 1.0, 1.5)
 	if R.size.x > 5.5: M.pose("ArmChair_01", Vector3(bx + sg * 1.5, 0, S - 0.75), PI - 0.4 * sg); lampadaire(M, Vector3(bx + sg * 2.25, 0, S - 0.35)); murs(M, Vector3(c.x - sg * 1.6, 1.65, N - 0.02), 0.0, i)
 static func bureau(M: Maison, R: Rect2, sg: float) -> void: var c := R.get_center(); var bx := (R.position.x if sg > 0 else R.end.x) + sg * 0.12; M.plafonnier(Vector3(c.x, Maison.H, c.y), 0.20); Piece.carpette(M, Vector3(c.x + sg * 0.5, 0.004, c.y), Vector2(1.9, 2.6), 0); lampadaire(M, Vector3(bx + sg * 0.3, 0, R.position.y + 0.42))
 ## le couloir : portemanteau et chaussures à l'entrée, paillasson, cadres entre les portes
@@ -150,7 +151,7 @@ static func couloir(M: Maison, c: float, portes: Array) -> void:
 		var sg := -1.0 if s == 0 else 1.0; var x := sg * (c - 0.075); var D: Array = portes[s]; var r := -sg * PI / 2   # D : les milieux des portes, du plus près de l'entrée au plus loin
 		if not mis and z1 - D[0] > 1.55:
 			mis = true; var z := z1 - 0.62; M.b(Vector3(x - sg * 0.01, 1.66, z), Vector3(0.03, 0.12, 0.78), _bois(M)); M.b(Vector3(x - sg * 0.12, 1.86, z), Vector3(0.24, 0.022, 0.80), _bois(M)); M.mou(Vector3(x - sg * 0.13, 1.93, z + 0.2), Vector3(0.20, 0.10, 0.22), Piece.mat("rideau", Color(0.30, 0.26, 0.24), 1.6, 1.0), 0.2, 0.01)
-			for k in 4: M.cyl(Vector3(x - sg * 0.05, 1.63, z - 0.29 + k * 0.19), 0.008, 0.07, _or(), Basis(Vector3.BACK, PI / 2)); if k != 2: M.mou(Vector3(x - sg * 0.085, 1.19, z - 0.29 + k * 0.19), Vector3(0.12, 0.84, 0.22), Piece.mat("rideau", [Color("2b3444"), Color("7a5a3a"), Color.WHITE, Color("4a5a48")][k], 1.6, 1.0), 0.0, 0.022)
+			for k in 4: M.cyl(Vector3(x - sg * 0.05, 1.63, z - 0.29 + k * 0.19), 0.008, 0.07, _or(), Basis(Vector3.BACK, PI / 2)); if k != 2: habit(M, Vector3(x - sg * 0.085, 1.63, z - 0.29 + k * 0.19), 0.05 * (k - 1), [Color("2b3444"), Color("7a5a3a"), Color.WHITE, Color("4a5a48")][k], 1.1, 1.5)
 			for k in 3: M.poser("commerces", "baskets", Vector3(x - sg * 0.18, 0.025, z - 0.28 + k * 0.28), r + 0.1 * (k - 1), 1.0)
 		for k in D.size() - 1:
 			var zm: float = (D[k] + D[k + 1]) / 2; if absf(D[k] - D[k + 1]) > 1.9: murs(M, Vector3(x + sg * 0.005, 1.68, zm), r, 0 if (k + s) % 2 == 0 else (1 if s else 3)) if absf(D[k] - D[k + 1]) > 2.4 else M.pose("hanging_picture_frame_01", Vector3(x + sg * 0.005, 1.40, zm), r, 1.0, false)

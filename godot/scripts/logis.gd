@@ -92,7 +92,7 @@ func _fenetres(C: Dictionary) -> void:
 			var y := H - 0.14; b(Vector3(f[0], y, z + 0.16), Vector3(w + 1.0, 0.03, 0.03), _or() if deco == 2 else cadre); var bas = 0.05 if f[3] < 0.5 or deco == 2 else f[3] - 0.25
 			for s in [-1.0, 1.0]: for i in 5: b(Vector3(f[0] + s * (w / 2 + 0.02 + i * 0.075), (y + bas) / 2, z + 0.16 + (0.03 if i % 2 else 0.0)), Vector3(0.08, y - bas, 0.05), _m("tissu"))
 		if nuit < 0.8: var l := lampe(Vector3(f[0], minf(c.y, 2.0), z + 1.0), Color(0.86, 0.92, 1.0), 1.7 * (1.0 - nuit) * minf(1.6, w / 2.0), 6.5 + w * 0.5); l.light_specular = 0.1
-	var m := MeshInstance3D.new(); var q := QuadMesh.new(); var pr: bool = C.vue == "ville"; q.size = Vector2(32, 18) if pr else Vector2(46, 25.9); m.mesh = q; var a := StandardMaterial3D.new(); a.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; a.albedo_texture = load("res://assets/tex/%s_%s.webp" % [C.vue, "nuit" if nuit > 0.5 else "jour"]); a.albedo_color = Color.WHITE * (1.35 if nuit > 0.5 else 1.35); m.material_override = a
+	var m := MeshInstance3D.new(); var q := QuadMesh.new(); var pr: bool = C.vue == "ville"; q.size = Vector2(32, 18) if pr else Vector2(46, 25.9); m.mesh = q; var a := StandardMaterial3D.new(); a.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; a.albedo_texture = Piece.img("%s_%s" % [C.vue, "nuit" if nuit > 0.5 else "jour"]); a.albedo_color = Color.WHITE * (1.35 if nuit > 0.5 else 1.35); m.material_override = a
 	m.position = Vector3(0, {"rue": 3.4, "toits": 0.9, "jardin": 2.6, "ville": 0.9}[C.vue], z - (7.0 if pr else 11.0)); m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(m)
 static func verre() -> StandardMaterial3D:
 	if not mats.has("vitre_l"): var a := StandardMaterial3D.new(); a.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; a.albedo_color = Color(0.02, 0.03, 0.04, 0.10); a.roughness = 0.06; a.metallic_specular = 0.35; a.cull_mode = BaseMaterial3D.CULL_DISABLED; mats.vitre_l = a
@@ -135,7 +135,7 @@ func _canape(p: Vector3, l: float) -> void:   # tourné vers l'ouest, vers la t�
 	for s in [-1.0, 1.0]: for q in [-0.38, 0.38]: b(p + Vector3(q, 0.04, s * (l / 2 - 0.12)), Vector3(0.05, 0.08, 0.05), _noir())
 	mur(p + Vector3(0, 0.4, 0), Vector3(0.95, 0.8, l))
 func _tele(p: Vector3, w: float) -> void:
-	b(p, Vector3(0.05, w * 0.57, w), _noir()); var m := MeshInstance3D.new(); var q := QuadMesh.new(); q.size = Vector2(w - 0.05, w * 0.57 - 0.05); m.mesh = q; var a := StandardMaterial3D.new(); a.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; a.albedo_texture = load("res://assets/tex/ville_jour.webp"); a.albedo_color = Color(0.75, 0.80, 0.95); m.material_override = a; m.position = p + Vector3(0.028, 0, 0); m.rotation.y = PI / 2; add_child(m); lampe(p + Vector3(0.6, 0, 0), Color(0.6, 0.72, 1.0), 0.5, 2.6)
+	b(p, Vector3(0.05, w * 0.57, w), _noir()); var m := MeshInstance3D.new(); var q := QuadMesh.new(); q.size = Vector2(w - 0.05, w * 0.57 - 0.05); m.mesh = q; var a := StandardMaterial3D.new(); a.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; a.albedo_texture = Piece.img("ville_jour"); a.albedo_color = Color(0.75, 0.80, 0.95); m.material_override = a; m.position = p + Vector3(0.028, 0, 0); m.rotation.y = PI / 2; add_child(m); lampe(p + Vector3(0.6, 0, 0), Color(0.6, 0.72, 1.0), 0.5, 2.6)
 
 # ───── la cuisine : le long du mur est
 func _cuisine(l: float) -> void:

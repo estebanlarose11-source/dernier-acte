@@ -87,7 +87,7 @@ func _boite() -> void:
 
 ## six affiches de combats, collées de travers sur les murs
 func _affiches() -> void:
-	var m := StandardMaterial3D.new(); m.albedo_texture = load("res://assets/tex/affiches_fosse.webp"); m.roughness = 0.9
+	var m := StandardMaterial3D.new(); m.albedo_texture = Piece.img("affiches_fosse"); m.roughness = 0.9
 	for q in [[-W / 2 + 0.13, 2.45, -5.2, PI / 2, 0], [-W / 2 + 0.13, 2.38, -4.2, PI / 2, 1], [-W / 2 + 0.13, 2.5, 2.4, PI / 2, 4], [W / 2 - 0.13, 2.45, -6.2, -PI / 2, 2], [W / 2 - 0.13, 2.4, 7.4, -PI / 2, 5], [W / 2 - 0.13, 2.5, 8.4, -PI / 2, 3], [-6.4, 2.45, L / 2 - 0.13, PI, 3], [-5.4, 2.5, L / 2 - 0.13, PI, 0], [4.2, 2.45, L / 2 - 0.13, PI, 2], [5.2, 2.36, L / 2 - 0.13, PI, 4], [-6.2, 2.4, -L / 2 + 0.13, 0.0, 5], [6.3, 2.45, -L / 2 + 0.13, 0.0, 1]]:
 		var i := MeshInstance3D.new(); var g0 := QuadMesh.new(); g0.size = Vector2(0.86, 1.28); i.mesh = g0; var x := m.duplicate() as StandardMaterial3D; x.uv1_scale = Vector3(1 / 3.0, 0.5, 1); x.uv1_offset = Vector3((q[4] % 3) / 3.0, (q[4] / 3) * 0.5, 0); i.material_override = x; i.position = Vector3(q[0], q[1], q[2]); i.rotation = Vector3(0, q[3], 0.03 * (q[4] % 3 - 1)); add_child(i)
 
@@ -95,7 +95,7 @@ func _affiches() -> void:
 static var _g0: StandardMaterial3D
 static func fil() -> StandardMaterial3D:
 	if _g0: return _g0
-	var a := StandardMaterial3D.new(); a.albedo_texture = load("res://assets/tex/grille_cage.webp"); a.normal_enabled = true; a.normal_texture = load("res://assets/tex/grille_cage_n.webp"); a.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR; a.alpha_scissor_threshold = 0.35; a.alpha_antialiasing_mode = BaseMaterial3D.ALPHA_ANTIALIASING_ALPHA_TO_COVERAGE; a.alpha_antialiasing_edge = 0.3; a.cull_mode = BaseMaterial3D.CULL_DISABLED; a.roughness = 0.45; a.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC; _g0 = a; return a
+	var a := StandardMaterial3D.new(); a.albedo_texture = Piece.img("grille_cage"); a.normal_enabled = true; a.normal_texture = Piece.img("grille_cage_n"); a.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR; a.alpha_scissor_threshold = 0.35; a.alpha_antialiasing_mode = BaseMaterial3D.ALPHA_ANTIALIASING_ALPHA_TO_COVERAGE; a.alpha_antialiasing_edge = 0.3; a.cull_mode = BaseMaterial3D.CULL_DISABLED; a.roughness = 0.45; a.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC; _g0 = a; return a
 func _grille(a: Vector3, z: Vector3, h: float) -> void:
 	var l := Vector2(z.x - a.x, z.z - a.z).length(); var n := (z - a).cross(Vector3.UP).normalized(); var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for q in [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]: st.set_normal(n); st.set_tangent(Plane((z - a).normalized(), 1)); st.set_uv(Vector2(q[0] * l, -q[1] * h) / 0.30); st.add_vertex(a.lerp(z, q[0]) + Vector3(0, q[1] * h, 0))
@@ -138,7 +138,7 @@ func _octogone(fer: Material, relief: Material, gal: Material) -> void:
 ## la toile : tissu, coutures, nom imprimé et vieilles taches brunes qui ne partent plus (tools/art/textures_fosse.py)
 static var _t0: StandardMaterial3D
 static func _toile_() -> StandardMaterial3D:
-	if _t0 == null: _t0 = StandardMaterial3D.new(); _t0.albedo_texture = load("res://assets/tex/toile_cage.webp"); _t0.albedo_color = Color(0.46, 0.45, 0.43); _t0.roughness = 0.82; _t0.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	if _t0 == null: _t0 = StandardMaterial3D.new(); _t0.albedo_texture = Piece.img("toile_cage"); _t0.albedo_color = Color(0.46, 0.45, 0.43); _t0.roughness = 0.82; _t0.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	return _t0
 ## une éclaboussure : une goutte, des bras, des petites autour. Quatre dessins dans la même image
 static var _e0: Texture2D

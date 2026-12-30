@@ -272,7 +272,7 @@ static func casse(id: String, mot: String, dur: float) -> Array:
 	return ["fouille" if dur > 1.0 else "", "" if dur > 1.0 else "pousse", ""]
 
 # ───── les objets tenus
-static func _tex(n: String, e := Vector3.ONE) -> StandardMaterial3D: var m := StandardMaterial3D.new(); m.albedo_texture = load("res://assets/tex/%s.webp" % n); m.uv1_scale = e; m.roughness = 0.92; m.cull_mode = BaseMaterial3D.CULL_DISABLED; return m
+static func _tex(n: String, e := Vector3.ONE) -> StandardMaterial3D: var m := StandardMaterial3D.new(); m.albedo_texture = Piece.img("%s" % n); m.uv1_scale = e; m.roughness = 0.92; m.cull_mode = BaseMaterial3D.CULL_DISABLED; return m
 ## un billet, un peu bombé quand il est seul
 static func _billet(bombe: float) -> ArrayMesh:
 	var s := SurfaceTool.new(); s.begin(Mesh.PRIMITIVE_TRIANGLES); const N := 10; var n := N if bombe else 1

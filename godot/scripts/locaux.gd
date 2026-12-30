@@ -22,7 +22,7 @@ static func creer(b0: Dictionary, n: float) -> Maison: return Locaux.new(b0, n) 
 func _bureau() -> void:   # appelé par Maison._init
 	k = bat.get("boite", "lormeau"); S = Acces.BOITES[k]; riche = S.riche; W = A * 2; P = B * 2; entree = Vector3(0, 0, B - 1.0); sortie = Vector3(0, 0, B - 0.1); alarme = true
 	env.ambient_light_energy = lerpf(0.60, 0.30, nuit); env.ambient_light_color = Color(0.95, 0.96, 1.0).lerp(Color(0.62, 0.74, 1.0), nuit); env.tonemap_exposure = 1.05
-	_ecr.begin(Mesh.PRIMITIVE_TRIANGLES); _mecr = StandardMaterial3D.new(); _mecr.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; _mecr.albedo_texture = load("res://assets/tex/bureaux.webp"); _mecr.albedo_color = Color.WHITE * lerpf(1.0, 0.72, nuit)
+	_ecr.begin(Mesh.PRIMITIVE_TRIANGLES); _mecr = StandardMaterial3D.new(); _mecr.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; _mecr.albedo_texture = Piece.img("bureaux"); _mecr.albedo_color = Color.WHITE * lerpf(1.0, 0.72, nuit)
 	_murs(); _accueil(); _plateau(); _reunion(); _pause(); _direction(); _fermee(); _lumieres(); lots[_mecr] = _ecr
 
 # ───── matières et petits outils
@@ -91,7 +91,7 @@ func _murs() -> void:
 	for x in tr: _baie(Vector3(x[0] - A, 1.675, -B), 0, x[1])
 	for z in to: _baie(Vector3(-A, 1.675, z[0] - B), PI / 2, z[1])
 	for q in [[Vector3(-1, 3.4, -B - 16.0), 0.0], [Vector3(-A - 16.0, 3.4, -2), PI / 2]]:
-		var i := MeshInstance3D.new(); var v := QuadMesh.new(); v.size = Vector2(76, 42.8); i.mesh = v; var a := StandardMaterial3D.new(); a.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; a.albedo_texture = load("res://assets/tex/%s_%s.webp" % ["toits" if q[1] else "ville", "nuit" if nuit > 0.5 else "jour"]); a.albedo_color = Color.WHITE * 1.3; i.material_override = a; i.position = q[0]; i.rotation.y = q[1]; i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(i)
+		var i := MeshInstance3D.new(); var v := QuadMesh.new(); v.size = Vector2(76, 42.8); i.mesh = v; var a := StandardMaterial3D.new(); a.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; a.albedo_texture = Piece.img("%s_%s" % ["toits" if q[1] else "ville", "nuit" if nuit > 0.5 else "jour"]); a.albedo_color = Color.WHITE * 1.3; i.material_override = a; i.position = q[0]; i.rotation.y = q[1]; i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(i)
 	# les cloisons intérieures
 	cloison(Vector2(-4, ZR), Vector2(4, ZR), 0, HB, m, [[4.0, 2.4, 2.4]]); vitree(Vector2(-A, ZR), Vector2(-4, ZR), [[4.9, 1.0, 2.12]]); cloison(Vector2(-4, ZR), Vector2(-4, B), 0, HB, m)
 	cloison(Vector2(4, ZR), Vector2(4, B), 0, HB, m, [[1.3, 1.0, 2.12]]); cloison(Vector2(4, ZR), Vector2(A, ZR), 0, HB, m); cloison(Vector2(XD, -2.8), Vector2(A, -2.8), 0, HB, m)

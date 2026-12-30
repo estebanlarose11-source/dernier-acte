@@ -33,6 +33,11 @@ static var _blocs := {}
 static func _tri(I: PackedInt32Array, V: PackedVector3Array, a: int, c: int, d: int) -> void:   # tourne le triangle vers l'extérieur
 	var n := (V[c] - V[a]).cross(V[d] - V[a]); if n.dot(V[a] + V[c] + V[d]) > 0: var z := c; c = d; d = z
 	I.append(a); I.append(c); I.append(d)
+## une image gardée en mémoire : sans ça, elle est relue sur le disque à chaque fois qu'on entre quelque part
+static var _tx := {}
+static func img(n: String) -> Texture2D:
+	if not _tx.has(n): _tx[n] = load("res://assets/tex/%s.webp" % n)
+	return _tx[n]
 static func bloc(t: Vector3) -> Mesh:
 	t = t.abs(); var k := Vector3i((t * 1000.0).round()); if _blocs.has(k): return _blocs[k]
 	var mi := minf(t.x, minf(t.y, t.z)); var ma := maxf(t.x, maxf(t.y, t.z)); if mi < 0.012 or t.x * t.y * t.z > 12.0 or ma > 9.0 and mi < 0.25: var x := BoxMesh.new(); x.size = t; _blocs[k] = x; return x
@@ -67,9 +72,9 @@ func mou(c: Vector3, t: Vector3, m: Material, r := 0.0, pli := 0.012) -> void:
 	if not lots.has(m): var s := SurfaceTool.new(); s.begin(Mesh.PRIMITIVE_TRIANGLES); lots[m] = s
 	(lots[m] as SurfaceTool).append_from(coussin(t, pli), 0, Transform3D(Basis(Vector3.UP, r), c))
 static var _mous := {}
-static func coussin(t: Vector3, pli := 0.012) -> Mesh:
-	t = t.abs(); var k := "%.3f/%.3f/%.3f/%.4f" % [t.x, t.y, t.z, pli]; if _mous.has(k): return _mous[k]
-	var h := t / 2; var e := minf(h.x, minf(h.y, h.z)) * 0.92; var dd := h - Vector3.ONE * e; var V := PackedVector3Array(); var N := PackedVector3Array(); var U := PackedVector2Array(); var I := PackedInt32Array(); const Q := 14
+static func coussin(t: Vector3, pli := 0.012, Q := 14) -> Mesh:
+	t = t.abs(); var k := "%.3f/%.3f/%.3f/%.4f/%d" % [t.x, t.y, t.z, pli, Q]; if _mous.has(k): return _mous[k]
+	var h := t / 2; var e := minf(h.x, minf(h.y, h.z)) * 0.92; var dd := h - Vector3.ONE * e; var V := PackedVector3Array(); var N := PackedVector3Array(); var U := PackedVector2Array(); var I := PackedInt32Array()
 	for f in 6:
 		var ax := f / 2; var sg := 1.0 if f % 2 else -1.0; var n := Vector3.ZERO; n[ax] = sg; var u := Vector3.ZERO; u[(ax + 1) % 3] = 1.0; var v := n.cross(u); var i0 := V.size()
 		for j in Q + 1:
@@ -87,7 +92,7 @@ func cyl(c: Vector3, ray: float, h: float, m: Material, bas := Basis.IDENTITY, h
 func mur(c: Vector3, t: Vector3, r := 0.0) -> CollisionShape3D: var s := CollisionShape3D.new(); var x := BoxShape3D.new(); x.size = t; s.shape = x; s.transform = Transform3D(Basis(Vector3.UP, r), c); corps.add_child(s); return s
 ## un vrai tapis posé au sol : k = 0 persan, 1 moderne
 static func carpette(ou: Node3D, p: Vector3, t: Vector2, k := 0, c := Color.WHITE) -> void:
-	var long := t.x < t.y; var g := t if not long else Vector2(t.y, t.x); var m := StandardMaterial3D.new(); m.albedo_texture = load("res://assets/tex/carpette%d.webp" % k); m.albedo_color = c; m.roughness = 1.0; m.metallic_specular = 0.1; m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	var long := t.x < t.y; var g := t if not long else Vector2(t.y, t.x); var m := StandardMaterial3D.new(); m.albedo_texture = img("carpette%d" % k); m.albedo_color = c; m.roughness = 1.0; m.metallic_specular = 0.1; m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	var x := minf(1.0, g.x / g.y / 1.5); var y := minf(1.0, 1.5 / (g.x / g.y)); if k == 0: x = 1.0; y = 1.0   # le moderne se recoupe, le persan garde ses bordures
 	m.uv1_scale = Vector3(x, y, 1); var q := BoxMesh.new(); q.size = Vector3(g.x + 0.02, 0.014, g.y + 0.02); var bd := StandardMaterial3D.new(); bd.albedo_color = Color(0.20, 0.13, 0.10) if k == 0 else Color(0.62, 0.59, 0.54) * c; bd.roughness = 1.0; q.material = bd
 	var f := QuadMesh.new(); f.size = g; f.orientation = PlaneMesh.FACE_Y; f.material = m; for i in 2: var n := MeshInstance3D.new(); n.mesh = [q, f][i]; n.position = p + Vector3(0, 0.007 + i * 0.0085, 0); n.rotation.y = PI / 2 if long else 0.0; n.layers = 2; n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; ou.add_child(n)

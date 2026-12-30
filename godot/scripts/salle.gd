@@ -107,7 +107,7 @@ func _facade() -> void:
 	if nuit < 0.6: var s := lampe(Vector3(0, 1.9, z - 0.5), Color(0.86, 0.93, 1.0), 2.4 * (1.0 - nuit), 7.0); s.light_specular = 0.1
 ## dehors : une photo de la rue, floue comme derrière une vitre
 func _rue(z: float) -> void:
-	var m := MeshInstance3D.new(); var q := QuadMesh.new(); q.size = Vector2(32, 18); m.mesh = q; var a := StandardMaterial3D.new(); a.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; a.albedo_texture = load("res://assets/tex/rue_%s.webp" % ("nuit" if nuit > 0.5 else "jour")); a.albedo_color = Color.WHITE * (1.25 if nuit > 0.5 else 1.5); m.material_override = a; m.position = Vector3(0, 2.6, z + 7.5); m.rotation.y = PI; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(m)
+	var m := MeshInstance3D.new(); var q := QuadMesh.new(); q.size = Vector2(32, 18); m.mesh = q; var a := StandardMaterial3D.new(); a.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; a.albedo_texture = Piece.img("rue_%s" % ("nuit" if nuit > 0.5 else "jour")); a.albedo_color = Color.WHITE * (1.25 if nuit > 0.5 else 1.5); m.material_override = a; m.position = Vector3(0, 2.6, z + 7.5); m.rotation.y = PI; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(m)
 	for s in [-1.0, 1.0]: b(Vector3(s * (0.62 + (W / 2 - 0.62) / 2), 1.4, z + 0.06), Vector3(W / 2 - 0.62, 1.8, 0.01), _verre_mat())
 func _personne(mod: String, p: Vector3, r: float, an: String, role := "", mv := 0.0) -> Dictionary:
 	var q := Perso.new(mod); add_child(q); q.equiper(null); q.variante = g.randi() % 3; q.position = p; q.rotation.y = r
@@ -165,7 +165,7 @@ func _kebab() -> void:
 	# deux broches qui tournent devant le gril
 	for i in 2:
 		var p := Vector3(-2.0 + i * 0.95, 1.0, -L / 2 + 0.55); b(p + Vector3(0, -0.52, 0), Vector3(0.9, 0.96, 0.7), inox, true); b(p + Vector3(0, 0.45, -0.32), Vector3(0.62, 0.95, 0.10), inox); for y in 4: b(p + Vector3(0, 0.14 + y * 0.21, -0.25), Vector3(0.48, 0.13, 0.03), lum(Color(1.0, 0.30, 0.06), 3.4))
-		var m := MeshInstance3D.new(); var c := CylinderMesh.new(); c.bottom_radius = 0.10; c.top_radius = 0.185 - i * 0.03; c.height = 0.74; c.radial_segments = 11; c.rings = 8; m.mesh = c; var a := StandardMaterial3D.new(); a.albedo_color = [Color(0.46, 0.22, 0.10), Color(0.66, 0.42, 0.18)][i]; a.roughness = 0.45; a.normal_enabled = true; a.normal_texture = load("res://assets/tex/pierre_n.webp"); a.normal_scale = 1.6; a.uv1_scale = Vector3(2, 2, 1); m.material_override = a; m.position = p + Vector3(0, 0.46, 0); add_child(m); tourne.append(m)
+		var m := MeshInstance3D.new(); var c := CylinderMesh.new(); c.bottom_radius = 0.10; c.top_radius = 0.185 - i * 0.03; c.height = 0.74; c.radial_segments = 11; c.rings = 8; m.mesh = c; var a := StandardMaterial3D.new(); a.albedo_color = [Color(0.46, 0.22, 0.10), Color(0.66, 0.42, 0.18)][i]; a.roughness = 0.45; a.normal_enabled = true; a.normal_texture = Piece.img("pierre_n"); a.normal_scale = 1.6; a.uv1_scale = Vector3(2, 2, 1); m.material_override = a; m.position = p + Vector3(0, 0.46, 0); add_child(m); tourne.append(m)
 		cyl(p + Vector3(0, 0.46, 0), 0.012, 0.98, inox); cyl(p + Vector3(0, 0.05, 0), 0.24, 0.04, inox)
 	lampe(Vector3(-1.5, 1.5, -L / 2 + 1.0), Color(1.0, 0.45, 0.15), 1.5, 3.2)
 	b(Vector3(1.4, 0.46, -L / 2 + 0.4), Vector3(2.6, 0.92, 0.7), inox, true); for i in 2: b(Vector3(0.7 + i * 0.6, 0.95, -L / 2 + 0.4), Vector3(0.45, 0.06, 0.5), mat("", Color(0.65, 0.45, 0.10), 1, 0.1)); 

@@ -66,8 +66,10 @@ func _init(b0: Dictionary, n: float) -> void:
 func _sol(x: float, z: float, w: float, p: float, m: Material, pl: Material, h := H) -> void: b(Vector3(x, -0.05, z), Vector3(w, 0.1, p), m); b(Vector3(x, h + 0.05, z), Vector3(w, 0.1, p), pl)
 ## ce qu'on voit par la fenêtre : la rue, les toits, un jardin, la ville d'en haut, le golf
 func _dehors() -> String: return {"villa": "jardin", "bureau": "ville", "entrepot": "rue"}.get(genre, "toits" if bat.get("id", 0) % 2 else "rue") if not self is Clubhouse else "golf"
+static var _pay: Shader
 static func paysage(n: String, nu: float) -> ShaderMaterial:
-	var a := ShaderMaterial.new(); a.shader = load("res://shaders/fenetre.gdshader"); a.set_shader_parameter("jour_t", load("res://assets/tex/%s_jour.webp" % n)); a.set_shader_parameter("nuit_t", load("res://assets/tex/%s_nuit.webp" % n)); a.set_shader_parameter("nuit_", smoothstep(0.35, 0.65, nu))
+	if _pay == null: _pay = load("res://shaders/fenetre.gdshader")
+	var a := ShaderMaterial.new(); a.shader = _pay; a.set_shader_parameter("jour_t", Piece.img(n + "_jour")); a.set_shader_parameter("nuit_t", Piece.img(n + "_nuit")); a.set_shader_parameter("nuit_", smoothstep(0.35, 0.65, nu))
 	a.set_shader_parameter("bas", {"rue": 1.0, "toits": -1.2, "ville": -1.5, "jardin": 0.8, "golf": -1.1}[n]); return a
 func _fenetre(p: Vector3, r: float, w := 1.3, h := 1.3) -> void:   # le ciel derrière les carreaux, des rideaux
 	var B := Basis(Vector3.UP, r); var v := MeshInstance3D.new(); var qm := QuadMesh.new(); qm.size = Vector2(w, h); v.mesh = qm; v.material_override = paysage(_dehors(), nuit); v.transform = Transform3D(B, p + B * Vector3(0, 0, 0.018)); v.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(v); var bl := mat("", Color(0.92, 0.91, 0.88), 1, 0.5)

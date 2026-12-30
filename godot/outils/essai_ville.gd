@@ -2232,6 +2232,7 @@ func _duree(n: String, f: Callable, max_: float) -> void:
 	await get_tree().process_frame; var t0 := Time.get_ticks_usec(); f.call(); var a := (Time.get_ticks_usec() - t0) / 1000.0; t0 = Time.get_ticks_usec(); await get_tree().process_frame; var b := (Time.get_ticks_usec() - t0) / 1000.0
 	print("DURÉE %6.1f + %5.1f  %s" % [a, b, n]); v(a + b < max_, "%s : %.0f ms" % [n, a + b])
 func _essai_blocages() -> void:
+	Avance.fond(); await fin(func(): return Avance._file.is_empty() and Avance._cours.is_empty(), 900); await att(0.5)   # comme en vrai : le jeu lit la suite pendant qu’on marche
 	var c := Createur.new(); c.neuf = true; jv.menu.racine.add_child(c); await att(0.3)
 	for f in [false, true]:
 		await _duree("genre %s" % f, c.genre.bind(f), 80)

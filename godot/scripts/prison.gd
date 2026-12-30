@@ -125,9 +125,9 @@ static var _aff := {}
 func affiche(p: Vector3, r: float, t: Vector2, n: int) -> void:
 	n = posmod(n, 11)
 	if not _aff.has(n):
-		var a := StandardMaterial3D.new(); a.roughness = 0.75; a.cull_mode = BaseMaterial3D.CULL_DISABLED; a.normal_enabled = true; a.normal_texture = load("res://assets/tex/fin_mat_n.webp"); a.normal_scale = 0.4
-		if n < 3: a.albedo_texture = load("res://assets/tex/affiches.webp"); a.uv1_scale = Vector3(1 / 3.0, 1, 1); a.uv1_offset = Vector3(n / 3.0, 0, 0)
-		else: a.albedo_texture = load("res://assets/tex/tableaux.webp"); a.uv1_scale = Vector3(0.242, 0.492, 1); a.uv1_offset = Vector3((n - 3) % 4 / 4.0 + 0.004, (n - 3) / 4 / 2.0 + 0.004, 0)
+		var a := StandardMaterial3D.new(); a.roughness = 0.75; a.cull_mode = BaseMaterial3D.CULL_DISABLED; a.normal_enabled = true; a.normal_texture = Piece.img("fin_mat_n"); a.normal_scale = 0.4
+		if n < 3: a.albedo_texture = Piece.img("affiches"); a.uv1_scale = Vector3(1 / 3.0, 1, 1); a.uv1_offset = Vector3(n / 3.0, 0, 0)
+		else: a.albedo_texture = Piece.img("tableaux"); a.uv1_scale = Vector3(0.242, 0.492, 1); a.uv1_offset = Vector3((n - 3) % 4 / 4.0 + 0.004, (n - 3) / 4 / 2.0 + 0.004, 0)
 		_aff[n] = a
 	var q := MeshInstance3D.new(); var s := QuadMesh.new(); s.size = t; q.mesh = s; q.material_override = _aff[n]; q.transform = Transform3D(Basis(Vector3.UP, r) * Basis(Vector3.BACK, sin(n * 5.0) * 0.05), p); q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; q.visibility_range_end = 25.0; add_child(q)
 static var _grille: StandardMaterial3D
@@ -193,7 +193,7 @@ func _table(W: Callable, B: Basis, i: int) -> void:
 	cyl(W.call(Vector3(1.52, 0.83, -0.72)), 0.035, 0.09, mat("", Color(0.8, 0.3, 0.2)))
 ## ta cellule : télévision, téléphone mural, grille d'aération, balance, carnet, chaussures
 func _chez_moi(W: Callable, B: Basis, c: Vector3) -> void:
-	var noir := mat("", Color(0.05, 0.05, 0.055), 1, 0.3); ecran = StandardMaterial3D.new(); ecran.albedo_color = Color.BLACK; ecran.emission_enabled = true; ecran.emission_texture = load("res://assets/tex/ecrans.webp"); ecran.emission_energy_multiplier = 0.0; ecran.uv1_scale = Vector3(1.5, 1.0, 1)
+	var noir := mat("", Color(0.05, 0.05, 0.055), 1, 0.3); ecran = StandardMaterial3D.new(); ecran.albedo_color = Color.BLACK; ecran.emission_enabled = true; ecran.emission_texture = Piece.img("ecrans"); ecran.emission_energy_multiplier = 0.0; ecran.uv1_scale = Vector3(1.5, 1.0, 1)
 	b(W.call(Vector3(1.72, 2.02, -1.62)), Vector3(0.36, 0.03, 0.62), fer); pose("television_02", W.call(Vector3(1.72, 2.035, -1.62)), B.get_euler().y - PI / 2, 1.15, false)
 	var e := MeshInstance3D.new(); var q := QuadMesh.new(); q.size = Vector2(0.30, 0.24); e.mesh = q; e.material_override = ecran; e.position = W.call(Vector3(1.565, 2.27, -1.62)); e.rotation.y = -PI / 2; add_child(e)
 	b(W.call(Vector3(1.88, 1.42, 0.12)), Vector3(0.07, 0.32, 0.22), noir); b(W.call(Vector3(1.82, 1.44, 0.17)), Vector3(0.07, 0.24, 0.06), mat("", Color(0.15, 0.15, 0.16), 1, 0.25)); for k in 9: b(W.call(Vector3(1.84, 1.38 + 0.035 * (k / 3), 0.04 + 0.03 * (k % 3))), Vector3(0.01, 0.02, 0.02), inox)
