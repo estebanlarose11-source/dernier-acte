@@ -68,7 +68,7 @@ static func pancarte(v: Ville, o: Dictionary, p: Vector3, r: float, haut: String
 	for q in [[haut, 1.42, 78, Color(0.95, 0.88, 0.70)], [bas, 0.88, 38, Color(0.86, 0.84, 0.78)]]: for f in [0.0, PI]: var t := Label3D.new(); t.text = q[0]; t.font = Hud.T2; t.font_size = q[2]; t.pixel_size = 0.0046; t.outline_size = 0; t.shaded = false; t.modulate = q[3]; t.position = Vector3(0, q[1], 0.066 if f == 0.0 else -0.066); t.rotation.y = f; t.visibility_range_end = 110.0; t.width = 860.0; n.add_child(t)
 ## derrière la gare : les voies, le quai et le postal de nuit
 static func voie(v: Ville, C: Vector3, fond: float) -> void:
-	var z: float = fond - C.z - 6.6; var y := 0.13; var L := Lot.new(); var pi := Piece.mat("pierre", Color(0.80, 0.78, 0.74), 0.5, 0.9); var fer := _peinture(Color(0.34, 0.31, 0.29), 0.4, 0.8); var bois := Piece.mat("bois", Color(0.30, 0.24, 0.20), 0.8, 0.9); var ver := _peinture(Color(0.05, 0.16, 0.13), 0.4, 0.4); var bal := Piece.mat("beton", Color(0.42, 0.39, 0.36), 0.7, 1.0)
+	var z: float = fond - C.z - 5.9; var y := 0.13; var L := Lot.new(); var pi := Piece.mat("pierre", Color(0.80, 0.78, 0.74), 0.5, 0.9); var fer := _peinture(Color(0.34, 0.31, 0.29), 0.4, 0.8); var bois := Piece.mat("bois", Color(0.30, 0.24, 0.20), 0.8, 0.9); var ver := _peinture(Color(0.05, 0.16, 0.13), 0.4, 0.4); var bal := Piece.mat("beton", Color(0.42, 0.39, 0.36), 0.7, 1.0)
 	L.b(Vector3(0, 0.03, z), Vector3(66, 0.08, 4.4), bal); for s in [-0.75, 0.75]: L.b(Vector3(0, 0.17, z + s), Vector3(66, 0.14, 0.08), fer)
 	for k in 88: L.b(Vector3(-32.6 + k * 0.75, 0.08, z), Vector3(0.24, 0.08, 2.5), bois)
 	L.b(Vector3(0, 0.42, z + 3.75), Vector3(56, 0.84, 3.6), pi); L.b(Vector3(0, 0.845, z + 2.15), Vector3(56, 0.012, 0.12), _peinture(Color(0.9, 0.86, 0.76), 0.7))

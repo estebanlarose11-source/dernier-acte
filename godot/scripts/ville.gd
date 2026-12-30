@@ -438,10 +438,10 @@ func _ilot(c: int, r: int, k: String) -> void:
 			var X := Palace.batir(self, C, Vector2i(c, r)); var i := Places.pose(self, X.mesh, C + Vector3(0, 0.13, 0), 0.0, 1100.0)
 			_num += 1; var o := {"id": _num, "m": "palais", "p": C + Vector3(0, 0.13, X.zf), "r": 0.0, "t": X.t, "genre": "musee", "nom": "LE CASINO DU LAC", "porte": C + Palace.PORTE, "dir": Vector3(0, 0, 1), "noeud": i, "lieu": "casino"}; ancrer(o); bats.append(o); lieux["casino"] = o
 		"M":
-			var o := batir("couvent" if T.has("couvent") else "palais", C + Vector3(0, 0.13, 17), 0, "musee"); o.nom = "GALERIE MONTCLAR"; Places.pancarte(self, o, o.porte + o.dir * 3.6 - o.dir.cross(Vector3.UP) * 6.5, o.r, "GALERIE MONTCLAR", "Musée des beaux-arts", Color("1c1f26")); o.lieu = "galerie"; lieux["galerie"] = o
+			var o := batir("couvent" if T.has("couvent") else "palais", C + Vector3(0, 0.13, 17), 0, "musee"); o.nom = "GALERIE MONTCLAR"; Places.pancarte(self, o, o.porte + o.dir * 3.0 - o.dir.cross(Vector3.UP) * 6.5, o.r, "GALERIE MONTCLAR", "Musée des beaux-arts", Color("1c1f26")); o.lieu = "galerie"; lieux["galerie"] = o
 			for x in [-30.0, 30.0]: for z in [-14.0, 0.0, 14.0]: arbre(C + Vector3(x, 0.13, z))
 		"G":
-			var o := batir("gare1", C + Vector3(0, 0.13, 8), 0, "musee", 1.0, 0.95, 0.9); o.nom = "GARE DE VALMÈRE"; Places.pancarte(self, o, o.porte + o.dir * 5.0 - o.dir.cross(Vector3.UP) * 5.5, o.r, "GARE DE VALMÈRE", "Grandes lignes, train postal", Color("16324a")); o.lieu = "train"; lieux["train"] = o; Places.voie(self, C, C.z + 8.0 - o.t.z)
+			var o := batir("gare1", C + Vector3(0, 0.13, 8), 0, "musee", 1.0, 0.95, 0.9); o.nom = "GARE DE VALMÈRE"; Places.pancarte(self, o, o.porte + o.dir * 4.2 - o.dir.cross(Vector3.UP) * 5.5, o.r, "GARE DE VALMÈRE", "Grandes lignes, train postal", Color("16324a")); o.lieu = "train"; lieux["train"] = o; Places.voie(self, C, C.z + 8.0 - o.t.z)
 			for x in [-28.0, -20.0, 14.0, 22.0, 30.0]: arbre(C + Vector3(x, 0.13, 18))
 func _vieille(c: int, r: int, C: Vector3) -> void:
 	var pi := (c * 7 + r * 5) % 3 != 0; var K: Array = COINP if pi else COINV; var M: Array = PIERRE if pi else VIEUX; var co := []; var ici := ""
