@@ -292,3 +292,69 @@ static func _cagette(M: Maison, p: Vector3, i: int, bo: Material) -> void:
 		while z < 0.39: _n("boule", Transform3D(Basis(Vector3(g.randf(), 1, g.randf()).normalized(), g.randf() * 6) * Basis.from_scale(Vector3(r, r * 0.92, r)), p + Vector3(x + g.randf_range(-0.006, 0.006), 0.03 + r + g.randf_range(0, 0.035), z)), c.lerp(Color(minf(c.r * 1.25, 1), c.g * 0.8, c.b), g.randf()).lightened(g.randf() * 0.1)); z += r * 2.05
 		x += r * 2.05
 	M.b(p + Vector3(0.245, 0.09, 0), Vector3(0.006, 0.09, 0.16), M.mat("", Color(0.10, 0.10, 0.11), 1, 0.8)); M.texte(p + Vector3(0.25, 0.09, 0), PI / 2, ["2 €", "3 €", "2 €", "4 €", "5 €", "2 €", "1 €", "3 €"][i], 0.06, Color(0.96, 0.94, 0.88))
+
+# ───── l'église Saint-Aubin (appelée par Maison._eglise)
+const VITRAIL := "shader_type spatial; render_mode cull_disabled; uniform float jour; uniform vec3 teinte : source_color; vec2 h2(vec2 p){ return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)))) * 43758.5453); } void fragment(){ vec2 u = (UV - 0.5) * vec2(1.2, 3.2); float y = -u.y; float arc = y > 0.7 ? length(vec2(abs(u.x) + 0.6, y - 0.7)) - 1.2 : abs(u.x) - 0.6; if (arc > 0.0) discard; vec2 g = u * 7.0; vec2 n = floor(g); float a = 9.0; float b = 9.0; vec2 id = vec2(0.0); for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) { vec2 c = n + vec2(float(i), float(j)); vec2 o = c + 0.15 + 0.7 * h2(c); float d = length(g - o); if (d < a) { b = a; a = d; id = c; } else if (d < b) b = d; } float r = h2(id).x; vec3 c = r < 0.3 ? vec3(0.05, 0.12, 0.62) : (r < 0.5 ? vec3(0.62, 0.04, 0.05) : (r < 0.68 ? vec3(0.85, 0.52, 0.06) : (r < 0.82 ? vec3(0.06, 0.40, 0.16) : teinte))); float ro = length(u - vec2(0.0, -0.75)); if (ro < 0.34) c = mix(vec3(0.95, 0.72, 0.2), vec3(0.65, 0.06, 0.10), step(0.5, fract(atan(u.x, u.y + 0.75) * 1.909 + ro * 2.0))); float pl = smoothstep(0.03, 0.09, b - a) * smoothstep(0.0, 0.03, -arc) * smoothstep(0.0, 0.012, abs(ro - 0.34)) * smoothstep(0.0, 0.012, abs(fract(y * 1.25) - 0.5) - 0.006); c *= 0.75 + 0.5 * h2(id + 3.0).y; ALBEDO = c * 0.25 * pl; EMISSION = c * pl * mix(0.10, 1.9, jour); ROUGHNESS = 0.15; }"
+static func eglise(M: Maison) -> void:
+	var W := M.W; var P := M.P; var H := 8.5; var pi := M.mat("pierre", Color(0.90, 0.86, 0.78), 0.28, 0.85); var ner := M.mat("pierre", Color(0.97, 0.93, 0.85), 0.5, 0.8); var bo := M.mat("bois", Color(0.42, 0.29, 0.19), 0.7, 0.5); var orr := M.mat("", Color(0.80, 0.60, 0.26), 1, 0.28, 0.95); var g := M.g
+	M._sol(0, 0, W, P, M.mat("marbre", Color(0.80, 0.74, 0.64), 0.5, 0.35), pi, H)
+	for q in [[Vector2(-W / 2, -P / 2), Vector2(W / 2, -P / 2)], [Vector2(-W / 2, P / 2), Vector2(W / 2, P / 2)], [Vector2(-W / 2, -P / 2), Vector2(-W / 2, P / 2)], [Vector2(W / 2, -P / 2), Vector2(W / 2, P / 2)]]: M.cloison(q[0], q[1], 0, H, pi)
+	var tr := 5; var pas := (P - 3.0) / tr; var z0 := P / 2 - 1.5; var xc := W * 0.36
+	for i in tr + 1:   # les colonnes en faisceau, leurs chapiteaux, et les arcs brisés qui partent dessus
+		var z := z0 - i * pas
+		for s in [-1.0, 1.0]:
+			var p := Vector3(s * xc, 0, z); M.cyl(p + Vector3(0, 2.3, 0), 0.24, 4.6, ner); for k in 4: var a := k * PI / 2 + PI / 4; M.cyl(p + Vector3(cos(a) * 0.23, 2.3, sin(a) * 0.23), 0.075, 4.6, ner)
+			M.b(p + Vector3(0, 0.16, 0), Vector3(0.78, 0.32, 0.78), ner); M.cyl(p + Vector3(0, 0.38, 0), 0.36, 0.12, ner); M.cyl(p + Vector3(0, 4.68, 0), 0.30, 0.30, ner, Basis.IDENTITY, 0.44); M.b(p + Vector3(0, 4.88, 0), Vector3(0.94, 0.12, 0.94), ner); M.mur(p + Vector3(0, 2, 0), Vector3(0.75, 4, 0.75))
+			_arc(M, p + Vector3(0, 4.94, 0), Vector3(-s * xc, 4.94, z), 3.2, 0.26, ner, true); _arc(M, p + Vector3(0, 4.94, 0), Vector3(s * W / 2, 4.94, z), 1.0, 0.20, ner, true)
+			if i < tr: _arc(M, p + Vector3(0, 4.94, 0), Vector3(s * xc, 4.94, z - pas), 1.9, 0.24, ner, false); _arc(M, p + Vector3(0, 4.94, 0), Vector3(-s * xc, 4.94, z - pas), 3.3, 0.15, ner, true)
+	var sh := Shader.new(); sh.code = VITRAIL
+	for i in tr:   # les vitraux entre les colonnes
+		for s in [-1.0, 1.0]:
+			var p := Vector3(s * (W / 2 - 0.07), 3.6, z0 - (i + 0.5) * pas); _verriere(M, sh, p, -s * PI / 2, 1.5, 3.6, [Color(0.5, 0.75, 0.95), Color(0.9, 0.85, 0.6), Color(0.55, 0.2, 0.6)][i % 3], ner)
+			if M.nuit < 0.6: M.lampe(p + Vector3(-s * 1.4, -0.8, 0), [Color(0.75, 0.80, 1.0), Color(1.0, 0.85, 0.65), Color(0.95, 0.75, 0.95)][i % 3], 1.3 * (1.0 - M.nuit), 5.0)
+	var zf := -P / 2; _verriere(M, sh, Vector3(0, 4.9, zf + 0.07), 0.0, 2.6, 5.4, Color(0.55, 0.75, 0.95), ner)
+	# les bancs, l'allée et son tapis
+	for s in [-1.0, 1.0]:
+		for i in 7:
+			var p := Vector3(s * 2.15, 0, P * 0.26 - i * 1.25); M.b(p + Vector3(0, 0.45, 0), Vector3(2.6, 0.045, 0.38), bo); M.b(p + Vector3(0, 0.74, 0.20), Vector3(2.6, 0.50, 0.035), bo); M.b(p + Vector3(0, 1.0, 0.20), Vector3(2.6, 0.05, 0.07), bo); M.b(p + Vector3(0, 0.80, 0.29), Vector3(2.5, 0.03, 0.16), bo); M.b(p + Vector3(0, 0.14, 0.50), Vector3(2.5, 0.05, 0.16), bo)
+			for e in [-1.32, 1.32]: M.b(p + Vector3(e, 0.50, 0.05), Vector3(0.06, 1.0, 0.50), bo); M.b(p + Vector3(e, 1.02, 0.05), Vector3(0.08, 0.05, 0.54), bo)
+			M.mur(p + Vector3(0, 0.5, 0.05), Vector3(2.7, 1.0, 0.5))
+	M.b(Vector3(0, 0.008, 0.6), Vector3(1.3, 0.016, P - 4.5), M.mat("moquette", Color(1.0, 0.16, 0.18), 0.7, 0.95))
+	# le chœur : deux marches, l'autel nappé, la croix dorée, le retable, les cierges
+	var za := zf + 2.6; for k in 2: M.b(Vector3(0, 0.08 + k * 0.16, zf + 2.0 - k * 0.2), Vector3(7.0 - k * 1.0, 0.16, 4.0 - k * 0.8), ner)
+	M.b(Vector3(0, 0.80, za - 0.7), Vector3(2.4, 0.96, 0.85), M.mat("marbre", Color(0.96, 0.95, 0.92), 0.5, 0.2), true); M.b(Vector3(0, 1.30, za - 0.7), Vector3(2.62, 0.05, 1.0), M.mat("marbre", Color(0.96, 0.95, 0.92), 0.5, 0.2)); M.b(Vector3(0, 1.333, za - 0.7), Vector3(2.3, 0.012, 1.02), M.mat("rideau", Color(0.95, 0.94, 0.90), 1.2, 0.95)); for s in [-1.0, 1.0]: M.b(Vector3(0, 1.20, za - 0.7 + s * 0.512), Vector3(2.3, 0.26, 0.012), M.mat("rideau", Color(0.95, 0.94, 0.90), 1.2, 0.95))
+	M.b(Vector3(0, 2.05, zf + 0.75), Vector3(0.09, 1.55, 0.06), orr); M.b(Vector3(0, 2.38, zf + 0.75), Vector3(0.80, 0.09, 0.06), orr); M.b(Vector3(0, 0.80, zf + 0.55), Vector3(3.4, 1.0, 0.5), bo, true); M.b(Vector3(0, 1.32, zf + 0.55), Vector3(3.6, 0.06, 0.62), orr)
+	for x in [-1.35, -1.0, 1.0, 1.35]: _cierge(M, Vector3(x, 1.35, zf + 0.60), 0.30 + 0.08 * (2.0 - absf(x)), orr)
+	for x in [-0.95, 0.95]: _cierge(M, Vector3(x, 1.34, za - 0.7), 0.22, orr)
+	for s in [-1.0, 1.0]:   # les brûloirs à cierges, le long des bas-côtés
+		var p := Vector3(s * (W / 2 - 0.55), 0, zf + 5.0); M.cyl(p + Vector3(0, 0.45, 0), 0.03, 0.9, orr); M.cyl(p + Vector3(0, 0.02, 0), 0.22, 0.04, orr); for k in 3: M.b(p + Vector3(0, 0.88 + k * 0.10, 0), Vector3(0.24 - k * 0.07, 0.02, 0.9 - k * 0.15), orr)
+		for k in 9: var q := p + Vector3(s * -0.08, 0.89, -0.40 + k * 0.10); M.cyl(q + Vector3(0, 0.05, 0), 0.012, 0.10, M.mat("", Color(0.94, 0.90, 0.80), 1, 0.6)); if k % 3 != 1: _flamme(M, q + Vector3(0, 0.115, 0))
+		M.lampe(p + Vector3(-s * 0.3, 1.3, 0), Color(1.0, 0.66, 0.32), 1.5, 4.5); M.mur(p + Vector3(0, 0.6, 0), Vector3(0.3, 1.2, 0.9))
+	# le confessionnal, le bénitier, la chaire
+	var cf := Vector3(-W / 2 + 0.62, 0, P / 2 - 2.6); M.b(cf + Vector3(0, 1.15, 0), Vector3(1.0, 2.3, 2.6), bo, true); M.b(cf + Vector3(0, 2.36, 0), Vector3(1.16, 0.12, 2.8), bo); for k in 3: M._drape(cf + Vector3(0.52, 1.10, (k - 1) * 0.84), 0.66, 1.7, PI / 2, _pourpre(M))
+	for k in 4: M.b(cf + Vector3(0.53, 1.12, -1.26 + k * 0.84), Vector3(0.08, 2.2, 0.10), bo)
+	var be := Vector3(1.6, 0, P / 2 - 1.3); M.cyl(be + Vector3(0, 0.42, 0), 0.13, 0.84, ner); M.cyl(be + Vector3(0, 0.92, 0), 0.20, 0.20, ner, Basis.IDENTITY, 0.36); M.cyl(be + Vector3(0, 1.0, 0), 0.29, 0.02, M.mat("", Color(0.16, 0.22, 0.24), 1, 0.03)); M.mur(be + Vector3(0, 0.5, 0), Vector3(0.6, 1.0, 0.6))
+	for i in 3: M._tableau(Vector3(W / 2 - 0.10, 1.35, z0 - (i + 0.5) * pas), -PI / 2, 1)
+	for i in 3: var l := Vector3(0, 5.2, P * 0.27 - i * P * 0.26); M.pose("Chandelier_01", l - Vector3(0, Maison.mesh("Chandelier_01").get_aabb().end.y, 0), 0, 1.0, false); M.b(l + Vector3(0, 1.5, 0), Vector3(0.015, 3.0, 0.015), orr); M.lampe(l - Vector3(0, 0.9, 0), Color(1, 0.82, 0.58), 3.0, 9.5, i == 1)
+	M.lampe(Vector3(0, 3.0, zf + 2.6), Color(1.0, 0.76, 0.46), 2.4, 6.5)
+	for x in [-0.6, 0.6]: M._objet("brass_vase_01", Vector3(x, 1.34, za - 0.75), 0, "Vase en vermeil", {"pieces_or": 1}, 0)
+	M._objet("brass_vase_01", Vector3(1.9, 0.33, zf + 1.4), 0, "Chandelier d’argent", {"pieces_or": 1}, 0, 1.4)
+	var tc := Vector3(-1.6, 0, P / 2 - 1.2); M.b(tc + Vector3(0, 0.5, 0), Vector3(0.34, 1.0, 0.34), bo, true); M.b(tc + Vector3(0, 1.02, 0), Vector3(0.40, 0.05, 0.40), orr); M.b(tc + Vector3(0, 1.048, 0), Vector3(0.12, 0.006, 0.02), M.mat("", Color(0.02, 0.02, 0.02))); M.butins.append({"p": tc + Vector3(0, 1.0, 0), "n": "Vider le tronc", "obj": {"monnaie": 1}, "cash": 60.0, "dur": 2.5, "bruit": 10, "type": "tiroir"})
+static func _pourpre(M: Maison) -> StandardMaterial3D:
+	var m := Piece.mat("rideau", Color(0.301, 0.05, 0.09), 1.0, 0.9); if not m.has_meta("v"): m.set_meta("v", true); M._velouter(m, Color(0.36, 0.05, 0.10))
+	return m
+## un arc brisé entre deux appuis ; f sa flèche ; moitie : jusqu'à la clef seulement (l'autre côté fait le reste)
+static func _arc(M: Maison, a: Vector3, z: Vector3, f: float, e: float, m: Material, moitie: bool) -> void:
+	var n := 9 if moitie else 16; var pr := a
+	for i in n:
+		var t := float(i + 1) / 9.0 * 0.5 if moitie else float(i + 1) / 16.0; var u := 1.0 - absf(1.0 - 2.0 * t); var q := a.lerp(z, t) + Vector3(0, f * sqrt(maxf(0.0, 1.0 - pow(1.0 - u, 2.2))), 0)
+		var d := q - pr; var B := Basis.looking_at(d.normalized(), Vector3.UP if absf(d.normalized().y) < 0.98 else Vector3.RIGHT); M.cyl((pr + q) / 2, e / 2, d.length() + 0.05, m, B * Basis(Vector3.RIGHT, PI / 2)); pr = q
+static func _verriere(M: Maison, sh: Shader, p: Vector3, r: float, l: float, h: float, c: Color, ner: Material) -> void:
+	var n := MeshInstance3D.new(); var q := QuadMesh.new(); q.size = Vector2(l, h); n.mesh = q; var a := ShaderMaterial.new(); a.shader = sh; a.set_shader_parameter("jour", 1.0 - M.nuit); a.set_shader_parameter("teinte", c); n.material_override = a; n.position = p; n.rotation.y = r; n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; M.add_child(n)
+	var B := Basis(Vector3.UP, r); var kx := l / 1.2; var ky := h / 3.2; M.b(p + B * Vector3(0, -h / 2 - 0.05, 0.08), Vector3(l + 0.34, 0.14, 0.30), ner, false, r)
+	for s in [-1.0, 1.0]:
+		M.b(p + B * Vector3(s * (l / 2 + 0.05), (-1.6 + 0.7) / 2 * ky, 0.05), Vector3(0.16, 2.3 * ky, 0.16), ner, false, r)
+		var pr := Vector3(s * 0.6 * kx, 0.7 * ky, 0.05)
+		for i in 7: var an := (i + 1) / 7.0 * PI / 3; var z := Vector3(s * (cos(an) * 1.2 - 0.6) * kx, (0.7 + sin(an) * 1.2) * ky, 0.05); var d := z - pr; M.cyl(p + B * ((pr + z) / 2), 0.085, d.length() + 0.05, ner, B * Basis(Vector3.BACK, atan2(-d.x, d.y))); pr = z
+static func _flamme(M: Maison, p: Vector3) -> void: M.cyl(p, 0.007, 0.026, M.lum(Color(1.0, 0.70, 0.28), 7.0), Basis.IDENTITY, 0.001)
+static func _cierge(M: Maison, p: Vector3, h: float, orr: Material) -> void: M.cyl(p + Vector3(0, 0.02, 0), 0.07, 0.04, orr); M.cyl(p + Vector3(0, 0.13, 0), 0.016, 0.2, orr); M.cyl(p + Vector3(0, 0.235, 0), 0.05, 0.015, orr); M.cyl(p + Vector3(0, 0.24 + h / 2, 0), 0.018, h, M.mat("", Color(0.94, 0.90, 0.80), 1, 0.6)); _flamme(M, p + Vector3(0, 0.255 + h, 0))

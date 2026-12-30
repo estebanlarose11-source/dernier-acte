@@ -213,9 +213,4 @@ func _musee() -> void:
 	for i in 6: var a := i * TAU / 6; var p := Vector3(cos(a) * W * 0.27, 0, sin(a) * P * 0.27); b(p + Vector3(0, 0.5, 0), Vector3(0.6, 1.0, 0.6), so, true); _objet(["marble_bust_01", "horse_statue_01", "brass_vase_01", "ceramic_vase_01"][i % 4], p + Vector3(0, 1.0, 0), -a, ["Buste antique", "Cheval de bronze", "Vase Empire", "Porcelaine"][i % 4], [{"collier_rubis": 1}, {"diamants": 1}, {"pieces_or": 1}, {"montre_or": 1}][i % 4], 0, 1.3)
 	for k in [-1.0, 1.0]: for i in 4: _tableau(Vector3(k * (W / 2 - 0.09), 1.9, -P * 0.36 + i * P * 0.24), -k * PI / 2, 2)
 	for i in 2: pose("painted_wooden_bench", Vector3(0, 0, -2 + i * 4), 0)
-func _eglise() -> void:
-	riche = 1; alarme = false; _halle(8.5, mat("pierre", Color(0.8, 0.77, 0.72), 0.3, 0.7), mat("pierre", Color(0.9, 0.86, 0.78), 0.25), mat("platre", Color(0.85, 0.82, 0.76), 0.3))
-	for s in [-1.0, 1.0]: for i in 6: pose("painted_wooden_bench", Vector3(s * 2.4, 0, P * 0.28 - i * 1.7), PI, 1.5)
-	for s in [-1.0, 1.0]: for i in 4: cyl(Vector3(s * W * 0.38, 4.2, P * 0.3 - i * 4.6), 0.38, 8.4, mat("pierre", Color(0.95, 0.9, 0.82), 0.4)); mur(Vector3(s * W * 0.38, 2, P * 0.3 - i * 4.6), Vector3(0.7, 4, 0.7)); b(Vector3(s * (W / 2 - 0.08), 4.6, P * 0.3 - i * 4.6), Vector3(0.05, 3.0, 1.2), lum([Color(0.7, 0.2, 0.2), Color(0.2, 0.35, 0.8), Color(0.8, 0.6, 0.2), Color(0.25, 0.6, 0.35)][i], 1.5 - nuit))
-	b(Vector3(0, 0.5, -P * 0.36), Vector3(2.4, 1.0, 0.9), mat("marbre", Color.WHITE, 0.4, 0.2), true); for x in [-0.8, 0.8]: _objet("brass_vase_01", Vector3(x, 1.0, -P * 0.36), 0, "Vase en vermeil", {"pieces_or": 1}, 0); 
-	b(Vector3(0, 3.6, -P / 2 + 0.1), Vector3(0.18, 2.6, 0.1), mat("bois", Color(0.5, 0.35, 0.22), 0.6)); b(Vector3(0, 4.2, -P / 2 + 0.1), Vector3(1.5, 0.18, 0.1), mat("bois", Color(0.5, 0.35, 0.22), 0.6)); butins.append({"p": Vector3(3.4, 1.0, P / 2 - 1.2), "n": "Vider le tronc", "obj": {"monnaie": 1}, "cash": 60.0, "dur": 2.5, "bruit": 10, "type": "tiroir"}); b(Vector3(3.4, 0.5, P / 2 - 1.2), Vector3(0.3, 1.0, 0.3), mat("bois", Color(0.4, 0.28, 0.18), 0.6), true)
+func _eglise() -> void: riche = 1; alarme = false; Echoppe.eglise(self)

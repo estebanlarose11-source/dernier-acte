@@ -67,7 +67,7 @@ func _ready() -> void:
 		if att > 0: await get_tree().create_timer(att, true, true).timeout
 		for i in 6: await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dos, n]); print("CAPTURE ", n, " dessins ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
-	get_tree().quit()
+	OS.kill(OS.get_process_id())
 ## un logement : b_loft-2 (état des travaux), b_loft-1-cache, b_loft-1-atelier, et -s ou -c à la fin pour regarder vers la porte ou vers la cuisine
 func _logis(n: String) -> Array:
 	var C: Dictionary = Logis.PLANS[n.get_slice("-", 0)]; var q := n.trim_suffix("-s").trim_suffix("-c").trim_suffix("-m")
