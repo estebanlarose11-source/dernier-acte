@@ -82,7 +82,7 @@ class Vu extends Control:
 	var v: Voix
 	func _draw() -> void:
 		var y := size.y * 0.46; if v.parle: _un(y, "Tu parles", Color("9fe0a8")); y += 40
-		for i in v.gens: if v.gens[i].t > 0: _un(y, "%s%s" % [Reseau.amis.values().filter(func(a): return a.i == i).map(func(a): return a.n)[0], ", à la radio" if v.gens[i].radio else ""], Reseau.COUL[i]); y += 40
+		for i in v.gens: if v.gens[i].t > 0: _un(y, "%s%s" % [(Reseau.amis.values().filter(func(a): return a.i == i).map(func(a): return a.n) + ["Un ami"])[0], ", à la radio" if v.gens[i].radio else ""], Reseau.COUL[i]); y += 40
 	func _un(y: float, t: String, c: Color) -> void:
 		var l := Hud.T2.get_string_size(t, 0, -1, 22).x; draw_style_box(Mobile.st(Color(0.05, 0.08, 0.13, 0.78), 10), Rect2(40, y, l + 58, 34)); for k in 3: var h := 6.0 + 7.0 * absf(sin(Time.get_ticks_msec() * 0.011 + k * 1.3)); draw_rect(Rect2(52 + k * 7, y + 17 - h / 2, 4, h), c)
 		draw_string(Hud.T2, Vector2(82, y + 25), t, 0, -1, 22, Hud.IVOIRE)

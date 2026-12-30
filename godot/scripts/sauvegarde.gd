@@ -15,12 +15,28 @@ var _t := 0.0
 
 func _ready() -> void:
 	process_mode = PROCESS_MODE_ALWAYS; Empire.nouvelle.connect(func(t: String, x: String, _g): noter(t + " : " + x)); Progression.palier_gagne.connect(func(n: int): noter("Le gang passe au palier %d, « %s »" % [n + 1, Progression.titre(n)]))
-	if not Campagne.essai: copier("campagne.dat", "solo")
+	if Campagne.essai: return
+	var d = sauver("campagne.dat", "solo", solo_juste); if d == null: return   # jamais de copie d'un fichier abîmé
+	if repris: Campagne.C = Campagne.reprendre(d)
+	copier("campagne.dat", "solo")
 
 # ───── lire et écrire sans jamais abîmer un fichier
 func ecrire(n: String, d: Variant) -> bool:   # d'abord à côté, puis on remplace : une coupure de courant ne perd rien
 	var f := FileAccess.open(dos + n + ".tmp", FileAccess.WRITE); if f == null: return false
-	f.store_var(d); f.close(); return DirAccess.rename_absolute(dos + n + ".tmp", dos + n) == OK
+	var bien := f.store_var(d); f.flush(); bien = bien and f.get_error() == OK; f.close()
+	if not bien: DirAccess.remove_absolute(dos + n + ".tmp"); return false   # disque plein : l'ancien fichier reste
+	return DirAccess.rename_absolute(dos + n + ".tmp", dos + n) == OK
+## un fichier abîmé (PC éteint en pleine écriture, disque malade) : la plus récente de ses copies qui se lit encore ; l'abîmé est mis de côté
+func sauver(n: String, nom: String, juge: Callable) -> Variant:
+	if not FileAccess.file_exists(dos + n): return null
+	var d = lire(n); if juge.call(d): return d
+	var L := Array(DirAccess.get_files_at(dos + "copies")).filter(func(z): return z.begins_with(nom + "_")); L.sort(); L.reverse()
+	for c in L:
+		d = lire("copies/" + c)
+		if juge.call(d): DirAccess.rename_absolute(dos + n, dos + n + ".abime"); ecrire(n, d); repris = c; return d
+	DirAccess.rename_absolute(dos + n, dos + n + ".abime"); return null
+var repris := ""   # la copie qui vient de servir, pour le dire au joueur
+static func solo_juste(d: Variant) -> bool: return d is Dictionary and d.get("v", 0) == 1
 func lire(n: String) -> Variant:
 	if not FileAccess.file_exists(dos + n): return null
 	var f := FileAccess.open(dos + n, FileAccess.READ); return f.get_var() if f and f.get_length() > 4 else null
@@ -37,7 +53,7 @@ static func date(t: float) -> String: var d := Time.get_datetime_dict_from_unix_
 func moi() -> String:   # l'identifiant de ce PC, tiré au sort une fois
 	if Reglages.v.id == "": Reglages.v.id = "%08x%08x" % [randi(), randi()]; if not Campagne.essai: Reglages.garder()
 	return Reglages.v.id
-func en_gang() -> Variant: var d = lire("gang.dat"); return d if juste(d) else null
+func en_gang() -> Variant: return sauver("gang.dat", "gang", juste)
 func copie() -> Variant: var d = lire("gang_copie.dat"); return d if juste(d) else null
 ## ouvrir la campagne du gang chez l'hôte : "suite", "neuve", "solo" (départ avec une copie de sa carrière) ou "copie" (reprendre celle d'un ami absent)
 func ouvrir_gang(quoi := "suite") -> void:
@@ -57,7 +73,7 @@ func entrer_chez(id: String, chez_lui: Variant) -> void:
 func revenir_solo() -> void:   # la carrière solo est exactement comme on l'avait laissée
 	if slot == "solo": return
 	garder(); if slot == "gang": exporter(false)
-	slot = "solo"; gang = {}; Campagne.C = Campagne.neuve(); var d = lire("campagne.dat") if not Campagne.essai or dos != "user://" else null; if d is Dictionary and d.get("v", 0) == 1: Campagne.C = Campagne.reprendre(d)
+	slot = "solo"; gang = {}; Campagne.C = Campagne.neuve(); var d = sauver("campagne.dat", "solo", solo_juste) if not Campagne.essai or dos != "user://" else null; if d != null: Campagne.C = Campagne.reprendre(d)
 	Campagne.change.emit()
 func ma_part() -> Dictionary:
 	var c := Campagne.C.duplicate(true); for k in A_MOI: c.erase(k)

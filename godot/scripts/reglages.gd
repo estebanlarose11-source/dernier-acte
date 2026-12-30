@@ -44,7 +44,8 @@ func fenetre() -> void: if DisplayServer.get_name() != "headless": DisplayServer
 func garder() -> void:
 	var c := ConfigFile.new()
 	for k in v: c.set_value("r", k, v[k])
-	c.save(F); change.emit()
+	if c.save(F + ".tmp") == OK: DirAccess.rename_absolute(F + ".tmp", F)   # jamais un fichier à moitié écrit
+	change.emit()
 
 ## Fluidité : quand la carte graphique dépasse le temps d'une image à 60 par seconde, les effets les plus lourds se coupent d'abord, puis la résolution interne
 ## baisse (jamais l'interface), sans descendre assez pour que l'image devienne floue. Ça ne remonte qu'au lieu suivant : pas de va-et-vient.

@@ -486,14 +486,18 @@ func _haie(p: Vector3, t: Vector3, r: float) -> void:
 		for i in n: var u := ((i + 0.5) / n - 0.5); _haie(p + Basis(Vector3.UP, r) * (Vector3(u * t.x, 0, 0) if ax else Vector3(0, 0, u * t.z)), Vector3(t.x / n + 0.15, t.y, t.z) if ax else Vector3(t.x, t.y, t.z / n + 0.15), r)
 		return
 	if not _buis: _buis = _feuillu(false); RUE["buisson"] = _touffe(); RUE["haie"] = _coeur(_buis)
-	_ranger("haie", fr(p) * Transform3D(Basis(Vector3.UP, r) * Basis.from_scale(Vector3(t.x - 0.22, t.y * 0.74, t.z * 0.44) if t.x >= t.z else Vector3(t.x * 0.44, t.y * 0.74, t.z - 0.22)), p + Vector3(0, t.y * 0.37, 0)))      # toutes les haies d'un quartier en un seul dessin
+	var ax_ := t.x >= t.z; var lo := maxf(t.x, t.z) - 0.52; var nc := maxi(1, roundi(lo / 1.1)) if _pl and _bloc == null else 1; var lc := lo / nc + (0.25 if nc > 1 else 0.0)
+	for i in nc:   # le cœur, en petits morceaux là où la rue tourne ; toutes les haies d'un quartier en un seul dessin
+		var u := ((i + 0.5) / nc - 0.5) * lo; var pc := p + Basis(Vector3.UP, r) * (Vector3(u, 0, 0) if ax_ else Vector3(0, 0, u)) + Vector3(0, t.y * 0.33, 0)
+		_ranger("haie", fr(pc) * Transform3D(Basis(Vector3.UP, r) * Basis.from_scale(Vector3(lc, t.y * 0.66, t.z * 0.30) if ax_ else Vector3(t.x * 0.30, t.y * 0.66, lc)), pc))
 	mur(p + Vector3(0, 1.2, 0), Vector3(t.x, 2.4, t.z), r)
 	# les touffes : en rangs, sans toucher au hasard commun de la ville (à plusieurs, elle doit rester la même)
-	var h := RandomNumberGenerator.new(); h.seed = hash(p); var long := maxf(t.x, t.z); var ep := minf(t.x, t.z); var nx := maxi(1, roundi(long / 0.30)); var ny := maxi(1, roundi(t.y / 0.62)); var B := Basis(Vector3.UP, r)
+	var h := RandomNumberGenerator.new(); h.seed = hash(p); var long := maxf(t.x, t.z); var ep := minf(t.x, t.z); var bas := t.y < 1.0; var nx := maxi(1, roundi(long / (0.30 if not bas else 0.38))); var ny := maxi(1, roundi(t.y / 0.62)); var B := Basis(Vector3.UP, r)
 	for i in nx:
 		for k in ny:
 			var u := (float(i) / maxi(1, nx - 1) - 0.5) * (long - 0.10) + h.randf_range(-0.08, 0.08); var y := (k + 0.62) / ny * t.y + h.randf_range(-0.16, 0.08); var w := (ep * 0.24 if (i + k) % 2 else -ep * 0.24) + h.randf_range(-0.05, 0.05)
 			semer("buisson", p + B * (Vector3(u, y, w) if t.x >= t.z else Vector3(w, y, u)), h.randf() * TAU, clampf(ep, 0.7, 0.95) * h.randf_range(1.0, 1.2))
+			if bas or i == 0 or i == nx - 1: semer("buisson", p + B * (Vector3(u, y - 0.12, -w) if t.x >= t.z else Vector3(-w, y - 0.12, u)), h.randf() * TAU, clampf(ep, 0.7, 0.95) * h.randf_range(0.95, 1.1))   # le bout d’une haie, et toute haie basse : garnis des deux côtés
 ## le cœur d'une haie : un volume d'un mètre aux bords arrondis, jamais un bloc
 static func _coeur(m: Material) -> ArrayMesh:
 	var s := SurfaceTool.new(); s.begin(Mesh.PRIMITIVE_TRIANGLES); const Q := 5

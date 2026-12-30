@@ -71,6 +71,7 @@ func titre() -> void:
 	else:
 		if g: b = _bouton(d, "Reprendre   (acte %s, %s)" % [Hud.ACT[g.S.act], Hud.mmss(g.S.t)], func(): jeu.partie(g), 31)
 		var n := _bouton(d, "Préparer le braquage", prepare, 31); _bouton(d, "Réglages", func(): reglages(titre)); _bouton(d, "Commandes", func(): reglages(titre, "touches")); _bouton(d, "Quitter", func(): Reglages.partir()); _premier(b if b else n)
+	if Sauvegarde.repris: _txt(d, "Ton dernier fichier de partie était abîmé : la copie la plus récente a été reprise.", 19, Hud.T3, Hud.OR)
 	for x in d.get_children(): if x is Button: libre(x, 40 if x == b or b == null and x.get_index() == 0 else 31)
 	d.add_theme_constant_override("separation", 2)
 	if jeu.petit(): _journal()
