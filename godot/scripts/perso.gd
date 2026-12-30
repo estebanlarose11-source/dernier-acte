@@ -211,7 +211,13 @@ func _demarche(e: Dictionary, dt: float) -> void:
 	var x := clampf(float(e.mv) / 3.0, 0.0, 1.2); m.rotation.z = clampf(-_al.tour * x * 0.030, -0.13, 0.13); plier("Bip01 Spine1", Vector3.RIGHT, clampf(_al.acc * 0.018, -0.10, 0.12) + (0.05 if e.mv > 2.8 else 0.0))
 	if _pres and not e.get("yeux", false): _pieds(e, dt)
 	elif _pi: _pi = {}
+## la hauteur du sol sous un point (x, y du corps, z), donnée par la ville ou le lieu : les pieds suivent la pente et les marches
+static var terrain := Callable()
+var _pente := {"L": 0.0, "R": 0.0}
 func _pieds(e: Dictionary, dt: float) -> void:
+	var pente := terrain.is_valid() and is_inside_tree()
+	if pente and absf(float(terrain.call(global_position.x, global_position.y, global_position.z)) - global_position.y) > 0.17: pente = false; _pente.L = 0.0; _pente.R = 0.0      # sur une estrade, un lit, une caisse…
+	if pente: (get_child(0) as Node3D).position.y += minf(0.0, minf(_pente.L, _pente.R))   # un pied plus bas que l'autre : le bassin descend
 	var T := sq.global_transform; var bouge: bool = e.mv > 0.2; var inv := global_transform.affine_inverse(); var autre := {"L": "R", "R": "L"}
 	for c in ["L", "R"]:
 		var g := T * sq.get_bone_global_pose(os[c + "Foot"]); var n := g.origin; var h := (inv * n).y
@@ -228,7 +234,9 @@ func _pieds(e: Dictionary, dt: float) -> void:
 		else:
 			q.o = ((q.o as Vector3) - de).limit_length(0.34)
 			if (q.o as Vector3).length() > 0.15 and _pi.has(autre[c]) and _pi[autre[c]].lev >= 1.0: q.lev = 0.0
-		if (q.o as Vector3).length_squared() < 0.00006 and leve < 0.004: continue
+		if pente:
+			var gp := global_position; var de_ := clampf(float(terrain.call(n.x + q.o.x, gp.y, n.z + q.o.z)) - gp.y, -0.20, 0.24); _pente[c] = lerpf(_pente[c], de_, 1.0 - exp(-dt * 14.0)); leve += _pente[c]
+		if (q.o as Vector3).length_squared() < 0.00006 and absf(leve) < 0.004: continue
 		var ge := (T * sq.get_bone_global_pose(os[c + "Calf"])).origin; var ha := (T * sq.get_bone_global_pose(os[c + "Thigh"])).origin; var pole := inv.basis * (ge - (ha + n) / 2.0); if pole.length() < 0.02: pole = Vector3(0, 0, 1)
 		ik(c + "Thigh", c + "Calf", c + "Foot", inv * (n + (q.o as Vector3) + Vector3(0, leve, 0)), pole + Vector3(0, 0, 0.05))
 		var i: int = os[c + "Foot"]; var pr := sq.get_bone_global_pose(sq.get_bone_parent(i)).basis.get_rotation_quaternion(); sq.set_bone_pose_rotation(i, (pr.inverse() * (T.basis.orthonormalized().inverse() * g.basis.orthonormalized()).get_rotation_quaternion()).normalized())
@@ -259,7 +267,8 @@ func _regarder(e: Dictionary, dt: float) -> void:
 	var k := 1.0 - exp(-dt * 5.5); _rx = lerpf(_rx, x, k); _ry = lerpf(_ry, y, k); if absf(_rx) + absf(_ry) < 0.004: return
 	plier("Bip01 Neck", Vector3.UP, _ry * 0.40); plier("Bip01 Head", Vector3.UP, _ry * 0.55); plier("Bip01 Neck", Vector3.RIGHT, _rx * 0.35); plier("Bip01 Head", Vector3.RIGHT, _rx * 0.55)
 func vivre(e: Dictionary, dt: float, loin: bool) -> void:
-	if cause and not e.an in ["lie", "assis", "assis_bas", "kneel"]: e = e.duplicate(); e.an = cause.an; e.yaw = cause.yaw; e.mv = 0.0
+	if cause and not e.an in ["lie", "assis", "assis_bas", "kneel"]: e = e.duplicate(); e.an = cause.an; e.yaw = cause.yaw; e.mv = 0.0; e.vers = cause.get("vers")
+	elif cause and e.an in ["assis", "assis_bas"]: e = e.duplicate(); e.vers = cause.get("vers")   # assis : il tourne la tête vers toi
 	if e.an == "lie" and mou == null and not loin and not etat in ["", "lie"]:
 		if elan == Vector3.ZERO: elan = -Vector3(sin(e.yaw), 0, cos(e.yaw)) * randf_range(0.6, 1.5) + Vector3(randf_range(-0.4, 0.4), 0, randf_range(-0.4, 0.4))
 		tomber(elan)

@@ -201,6 +201,7 @@ func _passant() -> void:
 	var n := _quelqu_un()
 	n.visible = true; n.position = p; gens.append({"n": n, "b": b, "k": (k + s + 4) % 4, "s": s, "v": g.randf_range(1.05, 1.5), "terre": 0.0, "fuit": 0.0, "yaw": 0.0, "dec": g.randf_range(-0.6, 0.6), "id": neuf(), "mod": n.get_meta("mod")})
 	var x := g.randf()
+	if x < 0.24 and _installer(gens[-1]): return
 	if x < 0.2: _pose(gens[-1])
 	elif x < 0.52: _a_plusieurs(gens[-1], 1 if x < 0.44 else 2)
 	elif x < 0.62: gens[-1].air = "phone"
@@ -221,6 +222,7 @@ func _converse(q: Dictionary, dt: float) -> Array:      # [pose, regard]
 var _portes_mag := {}
 ## une course à faire : s'arrêter devant une vitrine, ou entrer dans un magasin
 func _course(q: Dictionary, dt: float) -> bool:
+	if q.has("siege"): return _assis(q, dt)
 	if q.has("vit"):
 		var z: Dictionary = q.vit; var p: Vector3 = q.n.position; var d: Vector3 = z.p - p; d.y = 0; z.t -= dt; if z.t < 0: q.erase("vit"); return false
 		if d.length() > 0.5 and not z.la:
@@ -228,16 +230,59 @@ func _course(q: Dictionary, dt: float) -> bool:
 		if not z.la: z.la = true; z.t = g.randf_range(4.0, 11.0)
 		if z.entre: _ranger(q); return true
 		q.yaw = lerp_angle(q.yaw, atan2(-z.d.x, -z.d.z), 1 - exp(-dt * 5)); q.n.vivre({"x": p.x, "y": p.y, "z": p.z, "yaw": q.yaw, "an": "", "mv": 0.0, "vers": z.p - z.d * 2.0 + Vector3.UP * (1.2 + 0.4 * sin(z.t * 0.7))}, dt, dist(p) > 45); return true
-	q.env = q.get("env", g.randf_range(6, 40)) - dt; if q.env > 0 or q.has("gr"): return false
-	q.env = g.randf_range(20, 60); if v.heure < 7.5 or v.heure > 22.0: return false
+	q.env = q.get("env", g.randf_range(3, 30)) - dt; if q.env > 0 or q.has("gr") and not is_same(q.gr.m[0], q): return false      # à plusieurs, c'est le premier qui décide
+	q.env = 4.0; if v.heure < 7.5 or v.heure > 22.0: q.env = 30.0; return false
+	if not q.has("gr") and g.randf() < 0.45 and _chercher_siege(q): q.env = g.randf_range(40, 90); return true
 	if _portes_mag.is_empty():   # toutes les portes de magasin, rangées par pâté de maisons
 		for o in v.lieux.values() + v.bats.filter(func(b): return b.genre == "boutique"): if o.has("porte") and o.has("dir"): var c0 := Ville.case(o.porte); if not _portes_mag.has(c0): _portes_mag[c0] = []
 		for o in v.lieux.values() + v.bats.filter(func(b): return b.genre == "boutique"): if o.has("porte") and o.has("dir"): _portes_mag[Ville.case(o.porte)].append(o)
 	var ici: Array = _portes_mag.get(q.b, []); var d0 := g.randi() % maxi(ici.size(), 1)
 	for i in ici.size():
 		var o: Dictionary = ici[(i + d0) % ici.size()]; if Vector2(o.porte.x - q.n.position.x, o.porte.z - q.n.position.z).length() > 14.0 or Ville.case(o.porte) != q.b: continue
-		var en: bool = g.randf() < 0.5 and dist(q.n.position) > 6.0; var c := Vector3(-o.dir.z, 0, o.dir.x) * (0.0 if en else g.randf_range(1.2, 2.2) * (1 if g.randf() < 0.5 else -1)); q.vit = {"p": o.porte + o.dir * (0.3 if en else 1.1) + c, "d": o.dir, "t": 30.0, "entre": en, "la": false}; return true
+		q.env = g.randf_range(25, 70); var en: bool = not q.has("gr") and g.randf() < 0.5 and dist(q.n.position) > 6.0; var c := Vector3(-o.dir.z, 0, o.dir.x) * (0.0 if en else g.randf_range(1.2, 2.2) * (1 if g.randf() < 0.5 else -1)); q.vit = {"p": o.porte + o.dir * (0.3 if en else 1.1) + c, "d": o.dir, "t": 30.0, "entre": en, "la": false}; return true
 	return false
+## un banc, une terrasse : on s'assoit un moment, on regarde passer les gens ou on discute avec celui d'en face
+const SIEGES := {"banc": [-0.42, 0.42], "bistrot": [0.0], "plastic_monobloc_chair_01": [0.0]}
+const ASSIS := 9               # pas plus à la fois
+func _place(o: Dictionary, x: float) -> Vector3: return (o.T as Transform3D) * (Vector3(x, 0, 0.04) / (o.T as Transform3D).basis.get_scale().x)
+func _siege(p: Vector3, r: float) -> Dictionary:      # une place libre par ici
+	if brume < 0.9 or gens.filter(func(z): return z.has("siege")).size() >= ASSIS: return {}
+	for o in v.bouscule.autour(p):
+		if not SIEGES.has(o.k) or o.r != null or absf(o.T.origin.y - p.y) > 1.5 or o.T.origin.distance_to(p) > r: continue
+		for x in SIEGES[o.k]:
+			if not gens.any(func(z): return z.has("siege") and is_same(z.siege.o, o) and z.siege.x == x): return {"o": o, "x": x, "k": 0.0, "t": g.randf_range(20.0, 75.0), "la": false, "max": 25.0}
+	return {}
+func _chercher_siege(q: Dictionary) -> bool:
+	var S := _siege(q.n.position, 13.0); if S.is_empty(): return false
+	q.siege = S; return true
+func _assis(q: Dictionary, dt: float) -> bool:
+	var S: Dictionary = q.siege; var o: Dictionary = S.o; var n: Perso = q.n; var p := n.position; var P := _place(o, S.x); var f: Vector3 = (o.T as Transform3D).basis.z.normalized(); var dv := P + f * 0.52; if o.k != "banc": S.cote = S.get("cote", signf((p - P).dot(Vector3(f.z, 0, -f.x)) + 0.001)); dv = P + Vector3(f.z, 0, -f.x) * 0.50 * S.cote + f * 0.04
+	var loin := dist(p) > 45
+	if o.r != null and S.k <= 0.0: q.erase("siege"); return false      # quelqu'un a renversé la chaise
+	if not S.la:
+		var d := dv - p; d.y = 0; S.max -= dt; if S.max < 0: q.erase("siege"); return false
+		if d.length() > 0.14:
+			var u := d.normalized(); q.yaw = lerp_angle(q.yaw, atan2(u.x, u.z), 1 - exp(-dt * 7)); p += u * minf(1.15 * dt, d.length()); n.vivre({"x": p.x, "y": lerpf(p.y, Ville.sol(p.x, p.z), 0.3), "z": p.z, "yaw": q.yaw, "an": "", "mv": 1.15}, dt, loin); return true
+		S.la = true
+	var yf := atan2(f.x, f.z); q.yaw = lerp_angle(q.yaw, yf, 1 - exp(-dt * 7)); S.t -= dt; var part: bool = S.t <= 0 or o.r != null
+	if part:
+		S.k = maxf(0.0, S.k - dt / 0.8)
+		if S.k <= 0.0: q.erase("siege"); return false
+	elif absf(wrapf(q.yaw - yf, -PI, PI)) < 0.35: S.k = minf(1.0, S.k + dt / 0.8)
+	var k := smoothstep(0.0, 1.0, S.k); p = dv.lerp(P, k); p.y = lerpf(Ville.sol(p.x, p.z), P.y, k); var X := {"x": p.x, "y": p.y, "z": p.z, "yaw": q.yaw, "an": "" if S.k < 0.25 or part and S.k < 0.6 else ("assis_bas" if o.k == "banc" else "assis"), "mv": 0.0}
+	var a = q.get("face"); if a != null and is_instance_valid(a) and a.visible and a.position.distance_to(P) < 2.0: X.vers = a.position + Vector3.UP * 1.2
+	elif dist(p) < 5.0 and auto == null and q.id % 3: X.vers = moi + Vector3.UP * 1.6
+	n.vivre(X, dt, loin); return true
+## il est déjà installé quand on arrive ; en terrasse, souvent avec quelqu'un en face
+func _installer(q: Dictionary) -> bool:
+	var S := _siege(q.n.position, 30.0); if S.is_empty() or v.heure < 8.0 or v.heure > 22.5: return false
+	var P := _place(S.o, S.x); if dist(P) < (22.0 if t > 3 else 4.0) or _sous_les_yeux(P, 24.0): return false
+	S.la = true; S.k = 1.0; q.siege = S; q.n.position = P; q.b = Ville.case(P); var f: Vector3 = S.o.T.basis.z; q.yaw = atan2(f.x, f.z)
+	if S.o.k == "banc" or g.randf() < 0.3: return true
+	for o in v.bouscule.autour(P):
+		if o.k == S.o.k and not is_same(o, S.o) and o.r == null and o.T.origin.distance_to(P) < 1.5 and o.T.basis.z.dot(f) < 0 and not gens.any(func(z): return z.has("siege") and is_same(z.siege.o, o)):
+			var n := _quelqu_un(); n.visible = true; var r := q.duplicate(); r.n = n; r.id = neuf(); r.mod = n.get_meta("mod"); r.siege = {"o": o, "x": 0.0, "k": 1.0, "t": S.t, "la": true, "max": 25.0}; n.position = _place(o, 0.0); r.yaw = q.yaw + PI; r.face = q.n; q.face = n; gens.append(r); break
+	return true
 ## deux agents à pied, dans un quartier chaud
 func _ronde() -> void:
 	var a := gens.size(); _passant(); if gens.size() == a: return
@@ -333,11 +378,11 @@ func _marcher(q: Dictionary, dt: float) -> void:
 		q.yaw = lerp_angle(q.yaw, a.yaw if la < 0.9 else atan2(da.x, da.z), 1 - exp(-dt * 5)); var K := _converse(q, dt); var vv: float = a.v if va > 0.3 else 0.0
 		n.vivre({"x": p.x, "y": lerpf(n.position.y, Ville.sol(p.x, p.z), 0.3), "z": p.z, "yaw": q.yaw, "an": K[0], "mv": vv, "vers": K[1]}, dt, e > 45); return
 	if q.fuit <= 0 and _course(q, dt): return
-	if q.fuit > 0: q.erase("vit")
+	if q.fuit > 0: q.erase("vit"); q.erase("siege")
 	var but := _vers_coin(n.position, _coinp(q.b, q.k) + Vector3(q.dec, 0, q.dec)); var vm: float = q.v
 	if q.fuit > 0: q.fuit -= dt; vm = 4.4
 	var d := Vector3(but.x - p.x, 0, but.z - p.z); if d.length() < 0.7: q.k = (q.k + q.s + 4) % 4; return
-	d = d.normalized(); q.yaw = lerp_angle(q.yaw, atan2(d.x, d.z), 1 - exp(-dt * 6)); p += Vector3(sin(q.yaw), 0, cos(q.yaw)) * vm * dt
+	d = d.normalized(); q.yaw = lerp_angle(q.yaw, atan2(d.x, d.z), 1 - exp(-dt * 6)); vm = lerpf(minf(q.get("va", vm), float(n.vu.get("mv", vm)) + 0.25), vm, 1 - exp(-dt * 4.0)); q.va = vm; p += Vector3(sin(q.yaw), 0, cos(q.yaw)) * vm * dt   # il prend de l'élan, il ne part pas d'un coup
 	if e < 2.2 and gare: p += contact.ecart(p, d) * dt * vm if contact else Vector3.ZERO
 	if auto and e < 9 and auto.vit.length() > 3.0:
 		var r := p - auto.position; var f := auto.avant(); var z := r.dot(f); var l := r.x * f.z - r.z * f.x

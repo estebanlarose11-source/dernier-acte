@@ -1,7 +1,7 @@
 extends Node
 ## Le quartier test joué tout seul : --essaiville (contrôles, sans image) ou --jeuville=rue,volant,… --sortie=dossier (captures).
 var main: Node
-const INT := ["gj_tout", "gj_soin", "sa_tout", "tr_tout", "ci_tout", "te_tout", "mo_tout", "re_tout", "ar_tout", "nu_prive", "go_tout", "go_tout2", "ae_tout4", "ae_tout3", "ae_tout", "ae_tout2", "se_tout", "se_tout2", "se_feu2", "fo_tout", "nu_tout", "cas_neuf", "int_tout", "mont_tout", "mont_tout2", "cas_tout", "cas_tout2", "rixe", "courmuscu", "table", "couloir", "villa", "maison", "appart", "club", "techno", "velvet", "docks", "epaves", "vip", "descente", "danser", "bar", "cellule", "cour", "nef", "vente", "chezmoi", "stock", "repas", "coupe", "banc", "sac", "bureau", "bureaujour", "plateau", "relais", "acces", "zinc", "billard", "flech", "vol", "soin", "chemist", "geole", "geolenuit", "geolemur", "geolehaut"]
+const INT := ["gj_tout", "gj_rue", "gj_soin", "sa_tout", "tr_tout", "ci_tout", "te_tout", "mo_tout", "re_tout", "ar_tout", "nu_prive", "go_tout", "go_tout2", "ae_tout4", "ae_tout3", "ae_tout", "ae_tout2", "se_tout", "se_tout2", "se_feu2", "fo_tout", "nu_tout", "cas_neuf", "int_tout", "mont_tout", "mont_tout2", "cas_tout", "cas_tout2", "rixe", "courmuscu", "table", "couloir", "villa", "maison", "appart", "club", "techno", "velvet", "docks", "epaves", "vip", "descente", "danser", "bar", "cellule", "cour", "nef", "vente", "chezmoi", "stock", "repas", "coupe", "banc", "sac", "bureau", "bureaujour", "plateau", "relais", "acces", "zinc", "billard", "flech", "vol", "soin", "chemist", "geole", "geolenuit", "geolemur", "geolehaut"]
 var jv: JeuVille
 var bon := 0
 var rate := 0
@@ -1776,6 +1776,19 @@ func _vue(n: String) -> void:
 				"carte3": var bq: Vector3 = jv.ici(); gc.c = Vector2(bq.x, bq.z); gc._vz = 5.0; gc.z = 5.0; jv.guide.aller(jv.place_de("garage")[0], "Garage Mirko"); gc._trajet(); gc.chercher("gar")
 				"carte4": gc.c = Vector2(0, 0); gc._vz = 0.33; gc.z = 0.33; jv.guide.aller(Vector3(Dehors.D.sites.ferme[0], 0, Dehors.D.sites.ferme[2]), "La ferme"); gc._trajet()
 			await att(0.6)
+		"gj_rue":   # des gens assis dehors : le banc d'une place, la terrasse d'un café
+			jv.V.heure = 14.0; jv.ville.regler_heure(14.0); var B := jv.ville.bouscule; var nb := 0
+			for k in ["bistrot", "plastic_monobloc_chair_01", "banc"]:
+				var L := []
+				for c in B.cases.values(): for z in c: if z.k == k: L.append(z)
+				L = L.filter(func(z): return jv.ville.lieux.has("bijouterie") and z.T.origin.y > -5.0); var o: Dictionary = L[int(L.size() * 0.45)]; var f: Vector3 = o.T.basis.z.normalized(); var w := Vector3(f.z, 0, -f.x); var P: Vector3 = o.T.origin
+				jv.j.tiers = false; jv.poser(P + (w * 2.0 + f * 2.0 if k == "banc" else w * 2.0 + f * 1.6), 0.0); await att(1.0)
+				jv.vie.gens.append({"n": jv.vie._quelqu_un(), "b": Ville.case(P), "k": 0, "s": 1, "v": 1.2, "terre": 0.0, "fuit": 0.0, "yaw": 0.0, "dec": 0.0, "id": jv.vie.neuf(), "mod": ""}); var q: Dictionary = jv.vie.gens[-1]; q.n.visible = true; q.mod = q.n.get_meta("mod"); q.n.position = P + f * 2.0; q.siege = {"o": o, "x": Vie.SIEGES[k][0], "k": 0.0, "t": 99.0, "la": false, "max": 25.0}
+				for i in 3:
+					RenderingServer.render_loop_enabled = false; await att([0.9, 1.3, 3.0][i]); RenderingServer.render_loop_enabled = true; var de: Vector3 = P - jv.j.position; jv.j.lacet = atan2(de.x, de.z); jv.j.pitch = -0.22; for z in 3: await RenderingServer.frame_post_draw; pass
+					get_viewport().get_texture().get_image().save_png("%s/gj_rue%d%d.png" % [dos, nb, i]); print("CAPTURE rue", nb, i)
+				nb += 1
+			return
 		"gj_tout", "gj_soin":   # les gestes de tous les jours, dans la vraie partie : par les yeux, puis de dos
 			var o: Sorties = jv.sorties; Campagne.C.argent = 5000.0
 			var film := func(nom: String, T: Array) -> void:
@@ -2032,8 +2045,16 @@ func _essai_contact() -> void:
 	jv.V.heure = 15.0; jv.poser(jv.place_de("planque")[0], 0); for z in vie.gens.duplicate(): vie._ranger(z)
 	await att(6.0); var G := vie.gens.filter(func(z): return z.has("avec")); v(G.size() >= 3, "%d marchent avec quelqu’un, sur %d" % [G.size(), vie.gens.size()])
 	var pres := G.filter(func(z): return z.has("avec") and is_instance_valid(z.avec.n) and z.n.position.distance_to(z.avec.n.position) < 1.6); v(pres.size() >= G.size() * 0.7, "%d restent côte à côte" % pres.size()); v(vie.gens.any(func(z): return z.n.vu.get("an", "") == "parle"), "ils se parlent en marchant")
-	var x := 0
-	for i in 40: await att(1.0); x = maxi(x, vie.gens.filter(func(z): return z.has("vit")).size())
+	var x := 0; var y := 0; var va := 0
+	for i in 40: await att(1.0); x = maxi(x, vie.gens.filter(func(z): return z.has("vit")).size()); y = maxi(y, vie.gens.filter(func(z): return z.has("siege") and z.siege.k >= 1.0).size()); va = maxi(va, vie.gens.filter(func(z): return z.has("siege") and not z.siege.la).size())
+	var o: Dictionary = {}
+	for c in jv.ville.bouscule.cases.values(): for z in c: if z.k == "bistrot" and o.is_empty(): o = z
+	for z in vie.gens.duplicate(): vie._ranger(z)
+	vie.dens = 0.0; var fz: Vector3 = o.T.basis.z.normalized(); jv.poser(o.T.origin + fz * 3.0, 0.0); await att(0.5); vie._passant(); var N := vie._quelqu_un(); N.visible = true; N.position = o.T.origin + fz * 2.5 + Vector3(fz.z, 0, -fz.x)
+	var A := {"n": N, "b": Ville.case(N.position), "k": 0, "s": 1, "v": 1.2, "terre": 0.0, "fuit": 0.0, "yaw": 0.0, "dec": 0.0, "id": vie.neuf(), "mod": N.get_meta("mod")}; vie.gens.append(A); A.siege = {"o": o, "x": 0.0, "k": 0.0, "t": 4.0, "la": false, "max": 25.0}; var tps := 0.0
+	while A.has("siege") and A.siege.k < 1.0 and tps < 12.0: await att(0.1); tps += 0.1
+	v(A.has("siege") and N.etat == "assis" and N.position.distance_to(o.T.origin) < 0.1, "il s’assoit en terrasse en %.1f s" % tps); await att(6.0); v(not A.has("siege") and N.etat != "assis", "puis il repart"); vie.dens = 1.0
+	v(y > 0, "assis dehors (bancs, terrasses) : %d à la fois, %d en route" % [y, va])
 	v(x > 0, "des gens s’arrêtent aux vitrines ou entrent : %d à la fois" % x)
 	await _dedans_seul()
 func _essai_portieres() -> void:
