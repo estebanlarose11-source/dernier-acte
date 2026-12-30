@@ -1,12 +1,13 @@
 extends Node
 ## Planche des gestes : par les yeux et de dos, à plusieurs moments. --gestes=sniffe,fume|tout [--assis] [--arme] --sortie=dossier
 func _ready() -> void:
-	var L := []; var s := "/tmp/cap/ge"; var mod := "Meshy_Male_Falco"; var an0 := ""
+	var L := []; var s := "/tmp/cap/ge"; var mod := "Meshy_Male_Falco"; var an0 := ""; var ce := ""
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--gestes="): L = a.get_slice("=", 1).split(",")
 		if a.begins_with("--sortie="): s = a.get_slice("=", 1)
 		if a.begins_with("--qui="): mod = a.get_slice("=", 1)
 		if a == "--assis": an0 = "assis"
+		if a.begins_with("--ce="): ce = a.get_slice("=", 1)
 	if L[0] == "tout": L = Gestes.G.keys()
 	DirAccess.make_dir_recursive_absolute(s); var w := WorldEnvironment.new(); var e := Environment.new(); e.background_mode = Environment.BG_COLOR; e.background_color = Color(0.42, 0.44, 0.47); e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(0.75, 0.78, 0.85); e.ambient_light_energy = 0.7; e.tonemap_mode = Environment.TONE_MAPPER_ACES; w.environment = e; add_child(w)
 	var l := DirectionalLight3D.new(); l.rotation = Vector3(-0.9, 0.6, 0); l.light_energy = 1.4; l.light_cull_mask = 0xFFFFF; add_child(l); var so := MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = Vector2(12, 12); so.mesh = pm; so.material_override = Plateau._m(Color(0.30, 0.27, 0.24), 0.9); add_child(so)
@@ -27,7 +28,7 @@ func _ready() -> void:
 		for tiers in [false, true]:
 			j.tiers = tiers; j.fg = {}; j.an = an0; j.cloue = an0 != ""; j.oeil = 1.2 if an0 else 0.0; j.pitch = -0.08; for i in 20: j.image(0.05)
 			if B: j.tient(k, "paquet")
-			else: j.fait(k, "liasse" if k == "donne" else "burger" if k == "mange" and an0 else "paquet")
+			else: j.fait(k, ce if ce else "liasse" if k == "donne" else "burger" if k == "mange" and an0 else "" if k in ["mange", "trinque"] else "paquet")
 			var t := 0.0; var n := 0
 			for u in [0.14, 0.30, 0.45, 0.60, 0.78, 0.92]:
 				var but: float = d * u + (d if B else 0.0)

@@ -52,6 +52,7 @@ func _appli() -> void:
 	var A: Array = APPS.filter(func(a): return a[0] == app)[0]; var h := HBoxContainer.new(); h.position = Vector2(12, 54); h.size = Vector2(W + 16, 56); h.add_theme_constant_override("separation", 8); ecran.add_child(h)
 	var r := _bouton(h, "‹", func(): m.ouvrir("telephone"), true, Color(1, 1, 1, 0.10)); r.add_theme_font_size_override("font_size", 34); r.custom_minimum_size = Vector2(54, 50); var t := _t(h, A[1], 32, Hud.T1, Color.WHITE); t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var sc := ScrollContainer.new(); sc.position = Vector2(20, 122); sc.size = Vector2(W + 8, ecran.size.y - 122 - 34); sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; ecran.add_child(sc); var v := VBoxContainer.new(); v.custom_minimum_size.x = W; v.add_theme_constant_override("separation", 12); sc.add_child(v)
+	if app in ["immo", "cartel", "acces", "carte", "reglages"]: ouvrir.call_deferred(app); return
 	if m.mot: _t(_carte(v, Color(Hud.OR, 0.16)), m.mot, 21, Hud.T4, Hud.OR)
 	call("_" + app, v); _barre()
 func _barre() -> void: var b := Panel.new(); b.add_theme_stylebox_override("panel", st(Color(1, 1, 1, 0.75), 3)); b.position = Vector2(ecran.size.x / 2 - 72, ecran.size.y - 15); b.size = Vector2(144, 5); b.mouse_filter = MOUSE_FILTER_IGNORE; ecran.add_child(b)

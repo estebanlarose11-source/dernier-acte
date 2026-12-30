@@ -38,3 +38,29 @@ static func montrer(v: Node3D, cam: Camera3D, image: Callable) -> void:
 	for m in scenes(): var p := Perso.new(m); p.equiper(null); n.add_child(p); p.position = Vector3(-9 + (i % 18) * 1.05, -2.6 + (i / 18) * 2.0, -12); i += 1
 	for k in 3: await image.call()
 	n.queue_free()
+
+## ───── lire en arrière-plan, sans jamais arrêter l'image : deux fichiers à la fois, gardés en mémoire
+static var _file: Array = []
+static var _cours: Array = []
+static var garde := {}
+static func doucement(L: Array, devant := false) -> void:
+	var N := L.filter(func(f): return not garde.has(f) and not f in _cours and ResourceLoader.exists(f))
+	if devant: _file = N + _file.filter(func(f): return not f in N)
+	else: _file.append_array(N.filter(func(f): return not f in _file))
+	if (_file or _cours) and Engine.get_main_loop() is SceneTree and not Engine.get_main_loop().process_frame.is_connected(_avancer): Engine.get_main_loop().process_frame.connect(_avancer)
+static func _avancer() -> void:
+	for f in _cours.duplicate():
+		if ResourceLoader.load_threaded_get_status(f) == ResourceLoader.THREAD_LOAD_IN_PROGRESS: continue
+		garde[f] = ResourceLoader.load_threaded_get(f); _cours.erase(f)
+	while _file and _cours.size() < 2:
+		var f: String = _file.pop_front(); if ResourceLoader.load_threaded_request(f) == OK: _cours.append(f)
+	if _file.is_empty() and _cours.is_empty(): Engine.get_main_loop().process_frame.disconnect(_avancer)
+## tout ce qu'un personnage habillé demande : son modèle et l'image de ses zones
+static func habits(M: Array) -> Array:
+	var L := []; for m in M: var n: String = m.trim_prefix("f:"); if n: for f in ["res://assets/persos/%s.glb" % n, "res://assets/persos/zones/%s.png" % n]: if not f in L: L.append(f)
+	return L
+## une fois en ville : les meubles des intérieurs et les photos des pages, pour que la première porte et la première page s'ouvrent d'un coup
+static func fond() -> void:
+	var L := ["res://assets/ville/meubles.glb", "res://assets/ville/nuit.glb", "res://assets/ville/pro.glb", "res://assets/ville/materiel.glb", "res://assets/ville/brut.glb"]
+	for p in Images.PAGES.values() + Images.QG.values(): var f := "res://assets/ui/lieux/%s.webp" % p; if not f in L: L.append(f)
+	doucement(L)

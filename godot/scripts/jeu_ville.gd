@@ -728,7 +728,8 @@ func noir(f: Callable, d := 0.35) -> void:
 	if robot:
 		f.call(); if etat == "noir": etat = _debout()
 		return
-	await hud.voile(1.0, d); f.call(); await get_tree().process_frame; if etat == "noir": etat = _debout()
+	await hud.voile(1.0, d); f.call(); for i in 3: await get_tree().process_frame   # la première image d'un lieu neuf est longue : elle passe dans le noir
+	if etat == "noir": etat = _debout()
 	capturer(etat != "menu"); await hud.voile(0.0, d)
 
 # ───── voitures : vendre, garer, sortir

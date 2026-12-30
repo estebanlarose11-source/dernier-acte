@@ -22,7 +22,12 @@ func _ready() -> void:
 	var f := ColorRect.new(); f.color = Color("0a121b"); f.mouse_filter = MOUSE_FILTER_IGNORE; add_child(f); f.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	var c := SubViewportContainer.new(); c.stretch = true; c.mouse_filter = MOUSE_FILTER_IGNORE; add_child(c); c.set_anchors_and_offsets_preset(PRESET_FULL_RECT); c.anchor_left = 0.46; c.add_child(_scene); _scene.own_world_3d = true; _scene.msaa_3d = Viewport.MSAA_4X; _decor()
 	var sc := ScrollContainer.new(); add_child(sc); sc.set_anchors_and_offsets_preset(PRESET_FULL_RECT); sc.anchor_right = 0.5; sc.offset_left = 80; sc.offset_top = 44; sc.offset_bottom = -30; sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_v = VBoxContainer.new(); _v.add_theme_constant_override("separation", 14); _v.custom_minimum_size.x = 800; sc.add_child(_v); _page(); _habiller()
+	_v = VBoxContainer.new(); _v.add_theme_constant_override("separation", 14); _v.custom_minimum_size.x = 800; sc.add_child(_v); _page(); _habiller(); _prevoir()
+## les têtes et les vêtements qu'on peut choisir ici se lisent en arrière-plan : la flèche ne fige pas l'image
+func _prevoir() -> void:
+	var M := []; for F in ["Female" in a, not "Female" in a]:
+		M.append_array(Allure.TETES[F]); for i in 3: for k in Habits.DEPART[i]: if Habits.va(i, k, F): M.append(Habits.modele(i, k, F))
+	Avance.doucement(["res://assets/habit.gdshader"] + Avance.habits(M), true)
 func _decor() -> void:
 	var e := WorldEnvironment.new(); var x := Environment.new(); x.background_mode = Environment.BG_COLOR; x.background_color = Color("121d29"); x.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; x.ambient_light_color = Color("a9bdd4"); x.ambient_light_energy = 0.55; x.tonemap_mode = Environment.TONE_MAPPER_AGX; x.tonemap_exposure = 1.25; e.environment = x; _scene.add_child(e)
 	for q in [[Vector3(1.6, 2.6, 2.2), Color("ffe6c8"), 5.0], [Vector3(-2.2, 1.9, 1.2), Color("8fb8ff"), 2.4], [Vector3(-0.6, 2.4, -2.2), Color("ffb870"), 5.0]]: var l := SpotLight3D.new(); l.light_color = q[1]; l.light_energy = q[2]; l.spot_range = 9; l.spot_angle = 42; l.shadow_enabled = q[2] == 5.0; _scene.add_child(l); l.look_at_from_position(q[0], Vector3(0, 1.0, 0))

@@ -15,6 +15,8 @@ func _init(s: Sons = null, t := "", maison := false, r := 1.0, ray := "") -> voi
 	super._init(s); chez = maison; remise = r; if t: titre = t
 	if ray: rayon = ray
 	_dep = a
+func _prevoir() -> void: _lire(rayon)
+func _lire(r: String) -> void: var F := femme_de(a); Avance.doucement(Avance.habits(contenu(r).filter(func(x): return x[0] < 3).map(func(x): return Habits.modele(x[0], x[1], F))), true)
 static func femme_de(x: String) -> bool: return "Female" in x
 func q() -> Array: return Habits.lire(a)
 ## ce qu'un rayon contient pour ce corps : [[sorte, clé]…]
@@ -36,7 +38,7 @@ func _page() -> void:
 	_grille = GridContainer.new(); _grille.columns = 3; _grille.add_theme_constant_override("h_separation", 8); _grille.add_theme_constant_override("v_separation", 8); _v.add_child(_grille); _coul = VBoxContainer.new(); _coul.add_theme_constant_override("separation", 8); _v.add_child(_coul); _pied = VBoxContainer.new(); _pied.add_theme_constant_override("separation", 10); _v.add_child(_pied); _tout()
 func _tout() -> void: _articles(); _couleurs(); _addition()
 func aller(r: String) -> void:
-	rayon = r; for k in _onglets: _onglets[k].set_pressed_no_signal(k == r)
+	rayon = r; _lire(r); for k in _onglets: _onglets[k].set_pressed_no_signal(k == r)
 	_vers = 1.0 if r in ["chapeaux", "lunettes"] else 0.0; _tout()
 func _vider(n: Node) -> void: for c in n.get_children(): n.remove_child(c); c.queue_free()
 func _articles() -> void:

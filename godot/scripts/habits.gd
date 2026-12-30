@@ -13,6 +13,28 @@ static var _d := {}            # modèle -> découpe
 static var _m := {}            # pièce assemblée -> maillage
 static var _z := {}
 static var _sh: Shader
+static var calcul := false       # outils/decoupes.gd : recalculer au lieu de lire data/decoupes.bin
+const PRE := "res://data/decoupes.bin"
+static var _pre := {}             # modèle -> [points, classe de chaque triangle, touche() de chaque point]
+## pour chaque point : 1, il touche la tête (il garde sa place ; le reste du cou peut rentrer dans un col) ; 2, il n'est pas que de la peau du cou (gorge)
+static func touche(D: Dictionary) -> PackedByteArray:
+	if D.has("T"): return D.T
+	var V: PackedVector3Array = D.A[Mesh.ARRAY_VERTEX]; var I: PackedInt32Array = D.A[Mesh.ARRAY_INDEX]; var menton := {}; var gorge := {}
+	for t in D.C.size():
+		if D.C[t] == TETE or D.C[t] == POIL: for j in 3: menton[V[I[t * 3 + j]]] = true
+		if D.C[t] != COU: for j in 3: gorge[V[I[t * 3 + j]]] = true
+	var T := PackedByteArray(); T.resize(V.size()); for i in V.size(): T[i] = int(menton.has(V[i])) | int(gorge.has(V[i])) << 1
+	D.T = T; return T
+## les points des triangles d'une classe, à la suite
+static func _tri(D: Dictionary, c: int) -> PackedInt32Array:
+	if not D.has("P"):
+		var P := {}; for k in [TETE, HAUT, BAS, PIEDS, COU, POIL, MIXTE]: P[k] = PackedInt32Array()
+		var I: PackedInt32Array = D.A[Mesh.ARRAY_INDEX]; var C: PackedByteArray = D.C; var t := 0; var n := C.size()
+		while t < n:   # les triangles voisins sont presque toujours de la même classe : on copie par paquets
+			var z := t; var k := C[t]; while z < n and C[z] == k: z += 1
+			P[k].append_array(I.slice(t * 3, z * 3)); t = z
+		D.P = P
+	return D.P[c]
 static var trous := false        # essai : l'envers du tissu en rose (outils/essayages.gd)
 static func groupe(n: String) -> int:   # 0 tête, 1 cou, 2 buste, 3 bras, 4 jambes, 5 pieds
 	if "Head" in n or "Eye" in n or "Jaw" in n or "Lip" in n or "Nose" in n or "Cheek" in n or "Tongue" in n or "Pony" in n: return 0
@@ -33,6 +55,10 @@ static func de(mod: String) -> Dictionary:   # la découpe d'un modèle, faite u
 	if _d.has(mod): return _d[mod]
 	if mod.begins_with("f:"): return _pour_elle(mod)
 	var s: Node3D = Perso.scene(mod).instantiate(); var mi: MeshInstance3D = s.find_children("*", "MeshInstance3D", true, false)[0]; var A := mi.mesh.surface_get_arrays(0); var V: PackedVector3Array = A[Mesh.ARRAY_VERTEX]; var U: PackedVector2Array = A[Mesh.ARRAY_TEX_UV]; var I: PackedInt32Array = A[Mesh.ARRAY_INDEX]; var B: PackedInt32Array = A[Mesh.ARRAY_BONES]; var W: PackedFloat32Array = A[Mesh.ARRAY_WEIGHTS]
+	var ma := mi.get_active_material(0) as BaseMaterial3D
+	if _pre.is_empty() and not calcul and FileAccess.file_exists(PRE): _pre = bytes_to_var(FileAccess.get_file_as_bytes(PRE).decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP))
+	if not calcul and _pre.has(mod) and _pre[mod][0] == V.size() and _pre[mod][1].size() == I.size() / 3:
+		_d[mod] = {"A": A, "C": _pre[mod][1], "T": _pre[mod][2], "skin": mi.skin, "tex": ma.albedo_texture, "nor": ma.normal_texture, "coupe": 0.5 if ma.transparency else 0.0, "bord": {}}; s.free(); return _d[mod]
 	var im: Image = (load("res://assets/persos/zones/%s.png" % mod) as Texture2D).get_image(); if im.is_compressed(): im.decompress()
 	var w := im.get_width(); var h := im.get_height(); var G := PackedByteArray(); for i in mi.skin.get_bind_count(): G.append(groupe(mi.skin.get_bind_name(i)))
 	var nw := W.size() / V.size(); var gv := PackedByteArray(); gv.resize(V.size())
@@ -44,9 +70,9 @@ static func de(mod: String) -> Dictionary:   # la découpe d'un modèle, faite u
 	for t in I.size() / 3:
 		var ra := _racine(il, I[t * 3]); il[_racine(il, I[t * 3 + 1])] = ra; il[_racine(il, I[t * 3 + 2])] = ra
 	var bas := {}; var haut := {}; for i in V.size(): var ra := _racine(il, i); bas[ra] = minf(bas.get(ra, 9.0), V[i].y); haut[ra] = maxf(haut.get(ra, 0.0), V[i].y)
-	var maille := mod.begins_with("Meshy_"); var n := I.size() / 3; var C := PackedByteArray(); C.resize(n); var Y := PackedFloat32Array(); Y.resize(n)
+	var maille := mod.begins_with("Meshy_"); var n := I.size() / 3; var C := PackedByteArray(); C.resize(n)
 	for t in n:
-		var a := I[t * 3]; var b := I[t * 3 + 1]; var c := I[t * 3 + 2]; var u := (U[a] + U[b] + U[c]) / 3.0; var p := (V[a] + V[b] + V[c]) / 3.0; var z := im.get_pixel(clampi(int(fposmod(u.x, 1.0) * w), 0, w - 1), clampi(int(fposmod(u.y, 1.0) * h), 0, h - 1)); Y[t] = p.y
+		var a := I[t * 3]; var b := I[t * 3 + 1]; var c := I[t * 3 + 2]; var u := (U[a] + U[b] + U[c]) / 3.0; var p := (V[a] + V[b] + V[c]) / 3.0; var z := im.get_pixel(clampi(int(fposmod(u.x, 1.0) * w), 0, w - 1), clampi(int(fposmod(u.y, 1.0) * h), 0, h - 1))
 		var g := gv[a] if gv[a] == gv[b] or gv[a] == gv[c] else gv[b]; var ha := z.r > 0.5; var ba := z.g > 0.5; var pe := z.b > 0.5
 		if z.a < 0.5 and p.y > 1.2: C[t] = POIL
 		elif g == 0: C[t] = TETE
@@ -61,8 +87,7 @@ static func de(mod: String) -> Dictionary:   # la découpe d'un modèle, faite u
 		elif pe: C[t] = (COU if p.y > 1.45 else HAUT) if p.y > 1.0 else BAS
 		elif p.y < 0.55: C[t] = PIEDS
 		else: C[t] = BAS if p.y < 1.08 else HAUT
-	var a := mi.get_active_material(0) as BaseMaterial3D
-	_d[mod] = {"A": A, "C": C, "Y": Y, "skin": mi.skin, "tex": a.albedo_texture, "nor": a.normal_texture, "coupe": 0.5 if a.transparency else 0.0, "bord": {}}; s.free(); return _d[mod]
+	_d[mod] = {"A": A, "C": C, "skin": mi.skin, "tex": ma.albedo_texture, "nor": ma.normal_texture, "coupe": 0.5 if ma.transparency else 0.0, "bord": {}}; s.free(); return _d[mod]
 ## une coupe d'homme mise à la taille d'une femme : chaque point suit ses os d'un squelette à l'autre
 static func _pour_elle(cle: String) -> Dictionary:
 	var D := de(cle.substr(2)); var F := de("Female_Adult_13"); var s0: Skin = D.skin; var s1: Skin = F.skin; var N := {}; for i in s1.get_bind_count(): N[s1.get_bind_name(i)] = i
@@ -72,36 +97,40 @@ static func _pour_elle(cle: String) -> Dictionary:
 		var p := Vector3.ZERO; for k in nw: var w := W[i * nw + k]; if w > 0.0: p += (T[B[i * nw + k]] as Transform3D) * V[i] * w
 		V[i] = p
 	for i in B.size(): B[i] = K[B[i]]
-	A[Mesh.ARRAY_VERTEX] = V; A[Mesh.ARRAY_BONES] = B; _d[cle] = D.merged({"A": A, "skin": s1, "bord": {}}, true); return _d[cle]
+	A[Mesh.ARRAY_VERTEX] = V; A[Mesh.ARRAY_BONES] = B; _d[cle] = {"A": A, "C": D.C, "T": touche(D), "tex": D.tex, "nor": D.nor, "coupe": D.coupe, "skin": s1, "bord": {}}; return _d[cle]
 static func _sec(p: Vector3, jambe: bool) -> int:
 	var x := p.x - (signf(p.x) * 0.10 if jambe else 0.0); var i := int(floorf((atan2(x, p.z) / TAU + 0.5) * SECT)) % SECT; return i + (SECT if jambe and p.x > 0 else 0)
 ## jusqu'où va une pièce, par secteur autour du corps : le plus bas (sens -1) ou le plus haut (sens 1) ; bornes : la bande où l'on regarde
 static func bord(mod: String, cl: Array, sens: int, y0: float, y1: float, jambe := false) -> PackedFloat32Array:
 	var k := str([cl, sens, y0, jambe]); var D := de(mod); if D.bord.has(k): return D.bord[k]
-	var r := PackedFloat32Array(); r.resize(SECT * 2 if jambe else SECT); r.fill(NAN); var V: PackedVector3Array = D.A[Mesh.ARRAY_VERTEX]; var I: PackedInt32Array = D.A[Mesh.ARRAY_INDEX]
-	for t in D.C.size():
-		if not D.C[t] in cl: continue
-		for j in 3:
-			var p := V[I[t * 3 + j]]; if p.y < y0 or p.y > y1 or absf(p.x) > 0.27: continue
+	var r := PackedFloat32Array(); r.resize(SECT * 2 if jambe else SECT); r.fill(NAN); var V: PackedVector3Array = D.A[Mesh.ARRAY_VERTEX]
+	for c in cl:
+		for i in _tri(D, c):
+			var p := V[i]; if p.y < y0 or p.y > y1 or absf(p.x) > 0.27: continue
 			var s := _sec(p, jambe); if is_nan(r[s]) or (p.y < r[s] if sens < 0 else p.y > r[s]): r[s] = p.y
 	for q in 4: for i in r.size(): if is_nan(r[i]): var o := i / SECT * SECT; var a := r[o + (i + 1) % SECT]; r[i] = a if not is_nan(a) else r[o + (i + SECT - 1) % SECT]
 	D.bord[k] = r; return r
-static func _assembler(mod: String, garder: Callable, tete_ := false) -> ArrayMesh:   # garder(t, p, classe) -> -1 : non ; sinon la sorte de raccord
-	var D := de(mod); var A: Array = D.A; var V: PackedVector3Array = A[Mesh.ARRAY_VERTEX]; var N: PackedVector3Array = A[Mesh.ARRAY_NORMAL]; var I: PackedInt32Array = A[Mesh.ARRAY_INDEX]; var J := [PackedInt32Array(), PackedInt32Array(), PackedInt32Array(), PackedInt32Array()]
-	for t in D.C.size():
-		var a := I[t * 3]; var b := I[t * 3 + 1]; var c := I[t * 3 + 2]; var q: int = garder.call(D.C[t], (V[a] + V[b] + V[c]) / 3.0); if q >= 0: J[q].append_array([a, b, c])
-	var uv2 := PackedVector2Array(); uv2.resize(V.size()); for i in V.size(): uv2[i] = Vector2(V[i].x, V[i].y)
-	var menton := {}      # ce qui touche la tête garde sa place ; le reste du cou peut rentrer dans un col
-	for t in D.C.size():
-		if D.C[t] == TETE or D.C[t] == POIL: for j in 3: menton[V[I[t * 3 + j]]] = true
-	var gorge := {}      # la peau du cou, et rien d'autre : jamais teinte comme le tissu
-	for t in D.C.size(): if D.C[t] != COU: for j in 3: gorge[V[I[t * 3 + j]]] = true
+## entiers : {classe: raccord}, pris d'un bloc ; tries : les classes où garder(classe, milieu) choisit (-1 : non ; sinon la sorte de raccord)
+static func _assembler(mod: String, entiers: Dictionary, tries: Array, garder: Callable, tete_ := false) -> ArrayMesh:
+	var D := de(mod); var A: Array = D.A; var V: PackedVector3Array = A[Mesh.ARRAY_VERTEX]; var J := [PackedInt32Array(), PackedInt32Array(), PackedInt32Array(), PackedInt32Array()]
+	for c in entiers: J[entiers[c]].append_array(_tri(D, c))
+	for cl in tries:
+		var L := _tri(D, cl); for t in L.size() / 3:
+			var a := L[t * 3]; var b := L[t * 3 + 1]; var c := L[t * 3 + 2]; var q: int = garder.call(cl, (V[a] + V[b] + V[c]) / 3.0)
+			if q >= 0: J[q].append(a); J[q].append(b); J[q].append(c)
+	var ck := "K1" if tete_ else "K0"
+	if not D.has("U"): var uv2 := PackedVector2Array(); uv2.resize(V.size()); for i in V.size(): uv2[i] = Vector2(V[i].x, V[i].y); D.U = uv2
+	if not D.has(ck):
+		var T := touche(D); var N: PackedVector3Array = A[Mesh.ARRAY_NORMAL]; var K := PackedColorArray(); K.resize(V.size())
+		for i in V.size(): K[i] = Color(0.0, N[i].z * 0.5 + 0.5 if not tete_ else clampf(0.5 + V[i].z * 4.0, 0.0, 1.0), 0.0 if T[i] & 1 else 1.0, 0.0 if T[i] & 2 else 1.0)
+		D[ck] = K
 	var m := ArrayMesh.new()
 	for q in 4:
 		if J[q].is_empty(): continue
-		var K := PackedColorArray(); K.resize(V.size()); for i in V.size(): K[i] = Color(q * 0.25, N[i].z * 0.5 + 0.5 if not tete_ else clampf(0.5 + V[i].z * 4.0, 0.0, 1.0), 0.0 if menton.has(V[i]) else 1.0, 0.0 if gorge.has(V[i]) else 1.0)
+		var K: PackedColorArray = D[ck]
+		if q: K = K.duplicate(); for i in J[q]: K[i].r = q * 0.25
 		var B := []; B.resize(Mesh.ARRAY_MAX); for x in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_TANGENT, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_BONES, Mesh.ARRAY_WEIGHTS]: B[x] = A[x]
-		B[Mesh.ARRAY_TEX_UV2] = uv2; B[Mesh.ARRAY_COLOR] = K; B[Mesh.ARRAY_INDEX] = J[q]; m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, B)
+		B[Mesh.ARRAY_TEX_UV2] = D.U; B[Mesh.ARRAY_COLOR] = K; B[Mesh.ARRAY_INDEX] = J[q]; m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, B)
 	return m
 ## un manchon à la forme du corps, entre deux hauteurs : la doublure d'un pantalon sous un haut, la gorge sous un col. Il suit les mêmes os que les points voisins
 static func _boyau(m: ArrayMesh, mod: String, cl: Array, r0: float, r1: float, y0: float, y1: float, marge: float) -> void:
@@ -109,7 +138,7 @@ static func _boyau(m: ArrayMesh, mod: String, cl: Array, r0: float, r1: float, y
 	var D := de(mod); var cle := "b%s%.2f%.2f%.3f" % [cl, y0, y1, marge]
 	if not D.bord.has(cle):
 		var A: Array = D.A; var V: PackedVector3Array = A[Mesh.ARRAY_VERTEX]; var I: PackedInt32Array = A[Mesh.ARRAY_INDEX]; var B: PackedInt32Array = A[Mesh.ARRAY_BONES]; var W: PackedFloat32Array = A[Mesh.ARRAY_WEIGHTS]; var nw := W.size() / V.size(); var P := {}
-		for t in D.C.size(): if D.C[t] in cl: for j in 3: var i := I[t * 3 + j]; if V[i].y > r0 and V[i].y < r1 and absf(V[i].x) < 0.27: P[i] = true
+		for z in cl: for i in _tri(D, z): if V[i].y > r0 and V[i].y < r1 and absf(V[i].x) < 0.27: P[i] = true
 		if P.size() < 8: D.bord[cle] = []
 		else:
 			var a := Vector3(9, 9, 9); var b := -a; for i in P: a = a.min(V[i]); b = b.max(V[i])
@@ -118,10 +147,12 @@ static func _boyau(m: ArrayMesh, mod: String, cl: Array, r0: float, r1: float, y
 			var Q := PackedFloat32Array(); for q in S: q.sort(); Q.append(q[q.size() / 2] if q else NAN)
 			for k in N: for i in N: if is_nan(Q[i]): var u := Q[(i + 1) % N]; var v := Q[(i + N - 1) % N]; Q[i] = v if is_nan(u) else (u if is_nan(v) else (u + v) / 2.0)
 			var pres := PackedInt32Array(); for i in V.size(): if V[i].y > y0 - 0.05 and V[i].y < y1 + 0.05 and absf(V[i].x) < 0.27: pres.append(i)
+			var parts := []; for i in N: parts.append(PackedInt32Array())   # rangés par direction : on ne cherche le point le plus proche que de ce côté-là
+			for i in pres: var d := V[i] - c; var o := int(floorf((atan2(d.x, d.z) / TAU + 0.5) * N)); for e in [-2, -1, 0, 1, 2]: parts[posmod(o + e, N)].append(i)
 			var X := [PackedVector3Array(), PackedVector3Array(), PackedVector2Array(), PackedColorArray(), PackedInt32Array(), PackedFloat32Array(), PackedInt32Array(), PackedFloat32Array(), PackedVector2Array()]
 			for k in K: for i in N + 1:
-				var an := ((i % N + 0.5) / N - 0.5) * TAU; var n := Vector3(sin(an), 0, cos(an)); var r := (Q[(i + N - 1) % N] + Q[i % N] * 2.0 + Q[(i + 1) % N]) / 4.0 - marge; var p := Vector3(c.x, lerpf(y0, y1, k / (K - 1.0)), c.z) + n * r; var best := pres[0]; var bd := 9.0
-				for j in pres: var e := V[j].distance_squared_to(p); if e < bd: bd = e; best = j
+				var an := ((i % N + 0.5) / N - 0.5) * TAU; var n := Vector3(sin(an), 0, cos(an)); var r := (Q[(i + N - 1) % N] + Q[i % N] * 2.0 + Q[(i + 1) % N]) / 4.0 - marge; var p := Vector3(c.x, lerpf(y0, y1, k / (K - 1.0)), c.z) + n * r; var cote: PackedInt32Array = parts[i % N] if parts[i % N].size() > 7 else pres; var best := cote[0]; var bd := 9.0
+				for j in cote: var e := V[j].distance_squared_to(p); if e < bd: bd = e; best = j
 				X[0].append(p); X[1].append((n * 1.001).slerp(D.A[Mesh.ARRAY_NORMAL][best].normalized(), 0.0 if D.A[Mesh.ARRAY_NORMAL][best].dot(n) < 0.3 else k / (K - 1.0)).normalized()); X[2].append(Vector2(p.x, p.y)); X[3].append(Color(0.25, n.z * 0.5 + 0.5, 1.0, 1.0)); X[7].append_array([n.z, 0.0, -n.x, 1.0]); X[8].append(Vector2.ZERO); for w in nw: X[4].append(B[best * nw + w]); X[5].append(W[best * nw + w])
 			for k in K - 1: for i in N: var o := k * (N + 1) + i; X[6].append_array([o, o + N + 1, o + 1, o + 1, o + N + 1, o + N + 2])
 			D.bord[cle] = X
@@ -136,26 +167,23 @@ static func mailles(tete: String, haut: String, bas: String, pieds: String, coif
 	var neuf := "Meshy_" in haut and haut != bas; var ouvert: bool = haut.trim_prefix("f:") in OUVERTS and haut != bas
 	var R := []
 	var bc := 0.06 if "Female" in tete else 0.0; var front := 1.735 if not "Female" in tete else 1.665
-	R.append(_assembler(tete, func(c, p): return 0 if c == TETE or c == POIL and not (coiffe and p.y > front) or c == COU and p.y > (1.38 if haut == tete else 1.485 - bc) else -1, true))
+	R.append(_assembler(tete, {TETE: 0} if coiffe else {TETE: 0, POIL: 0}, [POIL, COU] if coiffe else [COU], func(c, p): return 0 if c == TETE or c == POIL and not (coiffe and p.y > front) or c == COU and p.y > (1.38 if haut == tete else 1.485 - bc) else -1, true))
 	if haut != tete: _boyau(R[0], tete, [COU], 1.47 - bc, 1.54 - bc, 1.35 - bc, 1.615 - bc, 0.004)      # la gorge continue sous le col
-	R.append(_assembler(haut, func(c, p):
+	R.append(_assembler(haut, {HAUT: 0, MIXTE: 2}, [BAS, COU] + ([TETE, POIL] if "Meshy_" in haut and haut != tete else []), func(c, p):
 		var s := _sec(p, false)
-		if c == HAUT: return 0
-		if c == MIXTE: return 2
 		if "Meshy_" in haut and haut != tete and c in [COU, TETE, POIL]: return 0 if p.y < 1.72 else -1      # le shader garde le tissu (capuche, col, casque) et jette le reste, au point près
 		if c == COU: return 0 if p.y < maxf(NUQUE, cou[s]) + 0.012 else -1
 		if ouvert and c == BAS: return 1 if p.y > taille[s] - 0.06 else -1
 		if c == BAS and (rentre or ourlet[s] > taille[s] - 0.015) and p.y > taille[s] - 0.06 and p.y < 1.25 and absf(p.x) < 0.27: return 1
 		return -1))
-	R.append(_assembler(bas, func(c, p):
+	R.append(_assembler(bas, {BAS: 0, MIXTE: 2} if ouvert else {}, [PIEDS] if ouvert else [BAS, MIXTE, PIEDS], func(c, p):
 		var s := _sec(p, false)
-		if ouvert and (c == BAS or c == MIXTE): return 0 if c == BAS else 2
 		if c == BAS: return 0 if p.y < 0.7 or p.y < ourlet[s] + 0.05 else -1
 		if c == MIXTE: return 2 if not neuf or p.y < ourlet[s] + 0.03 else -1
 		if c == PIEDS and p.y > tige[_sec(p, true)] - 0.012: return 3
 		return -1))
 	if haut != bas and (not rentre or "Meshy_" in bas): var tl := Array(taille); tl.sort(); var ol := Array(ourlet); ol.sort(); _boyau(R[2], bas, [BAS], tl[3] - 0.09, tl[12] + 0.01, tl[0] - 0.05, maxf(ol[-2], tl[-1]) + (0.10 if not rentre else 0.0), 0.004)      # la doublure : le pantalon monte sous le haut, jamais de jour à la taille
-	R.append(_assembler(pieds, func(c, p): return 0 if c == PIEDS and p.y < maxf(bout[_sec(p, true)], 0.05) + 0.035 else -1))
+	R.append(_assembler(pieds, {}, [PIEDS], func(c, p): return 0 if c == PIEDS and p.y < maxf(bout[_sec(p, true)], 0.05) + 0.035 else -1))
 	_m[cle] = R; return R
 
 # ───── le catalogue. Clé : [nom, prix, modèle homme, modèle femme (« f: » : coupe homme ajustée ; vide : pas pour elle ou lui), rayon, réglages]
@@ -232,7 +260,7 @@ static func matiere(piece: int, mod: String, peau: Vector4, t: int, motif: int, 
 ## jusqu'où descendent les cheveux de cette tête (cheveux longs : sous 1,48 m)
 static func _poil_bas(mod: String) -> float:
 	var D := de(mod); if D.has("poil"): return D.poil
-	var V: PackedVector3Array = D.A[Mesh.ARRAY_VERTEX]; var I: PackedInt32Array = D.A[Mesh.ARRAY_INDEX]; var L := []; for t in D.C.size(): if D.C[t] == POIL: L.append((V[I[t * 3]].y + V[I[t * 3 + 1]].y + V[I[t * 3 + 2]].y) / 3.0)
+	var V: PackedVector3Array = D.A[Mesh.ARRAY_VERTEX]; var Q := _tri(D, POIL); var L := []; for t in Q.size() / 3: L.append((V[Q[t * 3]].y + V[Q[t * 3 + 1]].y + V[Q[t * 3 + 2]].y) / 3.0)
 	L.sort(); D.poil = L[L.size() / 50] if L else 2.0; return D.poil
 static func vetir(p: Node, mod: String, coul: String) -> void:
 	var q := lire(coul); var a := Allure.lire(coul); var mi: MeshInstance3D; for x: MeshInstance3D in p.find_children("*", "MeshInstance3D", true, false): if x.skin != null: mi = x; break

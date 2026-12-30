@@ -81,7 +81,7 @@ func _ready() -> void:
 	else: await _essai()
 	get_tree().quit(1 if rate else 0)
 func _essai() -> void:
-	for q in [["fluide", _essai_fluide], ["portieres", _essai_portieres], ["contact", _essai_contact], ["menu", _essai_menu], ["guide", _guide_touches], ["aventure", _essai_aventure], ["antenne", _essai_antenne], ["physique", _essai_physique], ["defis", _essai_defis], ["ronds", _essai_ronds], ["fuite", _essai_fuite], ["rue", _marche], ["secours", _essai_secours], ["aeroport", _essai_aeroport], ["montagne", _essai_montagne], ["montees", _essai_montees], ["golf", _essai_golf], ["casse", _essai_casse], ["ciel", _essai_ciel], ["engins", _essai_engins], ["roue", _essai_roue], ["habits", _essai_habits], ["voix", _essai_voix], ["montres", _essai_montres], ["armurerie", _essai_armurerie], ["triche", _essai_triche], ["chocs", _essai_chocs], ["rencontres", _essai_rencontres], ["carte", _essai_carte], ["perso", _essai_perso], ["conso", _essai_conso], ["plateaux", _essai_plateaux], ["usine", _essai_usine], ["quartiers", _essai_quartiers], ["histoire", _essai_histoire], ["police", _police], ["prison", _prison], ["taule", _taule], ["combat", _combat], ["vols", _vols], ["debut", _debut], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["interieurs", _essai_interieurs], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans], ["motos", _motos], ["garages", _garages], ["casino", _essai_casino], ["nuits", _essai_nuits], ["fosse", _essai_fosse], ["dessous", _dessous]]:
+	for q in [["blocages", _essai_blocages], ["fluide", _essai_fluide], ["portieres", _essai_portieres], ["contact", _essai_contact], ["menu", _essai_menu], ["guide", _guide_touches], ["aventure", _essai_aventure], ["antenne", _essai_antenne], ["physique", _essai_physique], ["defis", _essai_defis], ["ronds", _essai_ronds], ["fuite", _essai_fuite], ["rue", _marche], ["secours", _essai_secours], ["aeroport", _essai_aeroport], ["montagne", _essai_montagne], ["montees", _essai_montees], ["golf", _essai_golf], ["casse", _essai_casse], ["ciel", _essai_ciel], ["engins", _essai_engins], ["roue", _essai_roue], ["habits", _essai_habits], ["voix", _essai_voix], ["montres", _essai_montres], ["armurerie", _essai_armurerie], ["triche", _essai_triche], ["chocs", _essai_chocs], ["rencontres", _essai_rencontres], ["carte", _essai_carte], ["perso", _essai_perso], ["conso", _essai_conso], ["plateaux", _essai_plateaux], ["usine", _essai_usine], ["quartiers", _essai_quartiers], ["histoire", _essai_histoire], ["police", _police], ["prison", _prison], ["taule", _taule], ["combat", _combat], ["vols", _vols], ["debut", _debut], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["interieurs", _essai_interieurs], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans], ["motos", _motos], ["garages", _garages], ["casino", _essai_casino], ["nuits", _essai_nuits], ["fosse", _essai_fosse], ["dessous", _dessous]]:
 		if part in ["", q[0]]: seed(5); await neuf({"ou": "planque", "V": {"heure": 15.0}}); await q[1].call()
 	print("BILAN ville : %d bons, %d ratés" % [bon, rate])
 ## l'engin garé le plus à l'écart de sa sorte
@@ -2161,6 +2161,24 @@ func _essai_defis() -> void:
 			v(not D.en_cours(), "les pilotes finissent la course sans toi (%.0f s)" % t0); v(is_equal_approx(Campagne.C.argent, 6000.0), "la mise est perdue")
 		a.poser(Vie.carref(Vector2i(8, 6)) + Vector3(20, 0.02, Vie.VOIE), PI / 2)
 ## rien ne doit arrêter l'image : ni un passant, ni une voiture qui apparaît (temps de calcul seul)
+## les arrêts de l'image en jouant : habiller, entrer quelque part, ouvrir une page. On compte le temps de calcul, puis l'image d'après
+func _duree(n: String, f: Callable, max_: float) -> void:
+	await get_tree().process_frame; var t0 := Time.get_ticks_usec(); f.call(); var a := (Time.get_ticks_usec() - t0) / 1000.0; t0 = Time.get_ticks_usec(); await get_tree().process_frame; var b := (Time.get_ticks_usec() - t0) / 1000.0
+	print("DURÉE %6.1f + %5.1f  %s" % [a, b, n]); v(a + b < max_, "%s : %.0f ms" % [n, a + b])
+func _essai_blocages() -> void:
+	var c := Createur.new(); c.neuf = true; jv.menu.racine.add_child(c); await att(0.3)
+	for f in [false, true]:
+		await _duree("genre %s" % f, c.genre.bind(f), 80)
+		for i in 7: await _duree("tête " + c.a.get_slice("|", 0), c.tete.bind(1), 80)
+		for i in 3: for k in 6: await _duree("pièce %d %s" % [i, Habits.lire(c.a)[i][0]], c.piece.bind(i, 1), 80)
+	c.queue_free(); await att(0.3)
+	for a in [""] + Mobile.APPS.map(func(q): return q[0]): await _duree("téléphone " + a, jv.ouvrir.bind("telephone", a), 60); await att(0.1); jv.fermer()
+	for a in ["carte", "poche", "gestes", "pause", "registre", "patron"]: await _duree("page " + a, jv.ouvrir.bind(a), 60); await att(0.1); jv.fermer()
+	var vus := {}
+	for o in jv.ville.bats:
+		if o.get("lieu", "") != "": continue
+		var k: String = o.genre + (str(Echoppe.metier(o)) if o.genre == "boutique" else ""); if vus.get(k, 0) >= (1 if o.genre == "boutique" else 2): continue
+		vus[k] = vus.get(k, 0) + 1; await _duree("entrer %s %d" % [k, o.id], func(): Locaux.creer(o, 1.0).queue_free(), 120)
 func _essai_fluide() -> void:
 	await Avance.lire(func(_x): pass, func(): await get_tree().process_frame); jv.vie.dens = 1.0; await att(10.0); jv.monter(jv.mienne if jv.mienne else jv.laissees[0]); await att(2.0); var a: Auto = jv.auto
 	for k in 3:
