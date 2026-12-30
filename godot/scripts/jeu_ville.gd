@@ -1004,5 +1004,5 @@ func liberer(paye: bool) -> void:
 	Empire.sale(V.prison.argent); V.prison = null; noir(func(): detenu.queue_free(); detenu = null; _dehors(geole.porte()); habit(); hud.carte("Libre", Empire.jour_nom().capitalize() + ", " + heure_txt(), "La ville est à l’est. Un taxi peut venir te chercher : T, téléphone"); garder(), 0.7)
 func quitter() -> void: garder(); Reseau.fermer(); get_tree().paused = false; voyage.emit("planque", "titre", {})
 func _exit_tree() -> void:
-	fourgon.confier(true); if Reseau.rue == coop: Reseau.rue = null
+	membres.free(); fourgon.confier(true); if Reseau.rue == coop: Reseau.rue = null
 	if Empire.nouvelle.is_connected(_nouvelle): Empire.nouvelle.disconnect(_nouvelle)

@@ -10,7 +10,7 @@ func _init(x: Menus) -> void: m = x
 func ouvrir(k: String, x = null) -> void:
 	if k == "telephone" and id != k:   # ça sonne, puis il décroche
 		var mots := "Monsieur Anselme, bijoutier. J’aurais bien racheté ces bijoux… Qu’est-ce que tu me proposes ?" if Campagne.pieces() else "Monsieur Anselme, bijoutier. Rappelle-moi quand tu auras quelque chose qui brille."
-		m.jeu.sons.jouer("sonnerie"); m.get_tree().create_timer(1.2).timeout.connect(func(): if id == "telephone" and m.jeu.ouvre == "telephone": m.jeu.sons.dire("Monsieur Anselme", mots))
+		m.jeu.sons.jouer("sonnerie"); m.get_tree().create_timer(1.2).timeout.connect(func(): if is_instance_valid(m) and id == "telephone" and m.jeu.ouvre == "telephone": m.jeu.sons.dire("Monsieur Anselme", mots))
 	if ":" in k: x = k.get_slice(":", 1); k = k.get_slice(":", 0)
 	var neuve := id != k or m.ou != "bureau"; id = k; if x != null: arg = x
 	call("_" + k); if neuve: Images.entrer(m.racine)

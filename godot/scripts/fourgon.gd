@@ -94,7 +94,7 @@ func _servi() -> void:
 
 func pas(dt: float) -> void:
 	var h: float = jv.V.jour * 24.0 + jv.V.heure; var dh := h - _h if _h >= 0 else 0.0; _h = h
-	if not Reseau.a_plusieurs(): chef = Reseau.moi_i
+	if not Reseau.a_plusieurs() and chef != Reseau.moi_i: _reprendre()   # seul, ou mes amis viennent de partir avec le leur
 	if not a_moi():
 		_copie(dt); if jv.V.fonds or jv.V.get("balise", false): _balise(dt)
 		return
@@ -371,7 +371,7 @@ func prendre_main(d: Dictionary) -> void:
 	elif a: a.queue_free(); a = null
 	var L := gardes; gardes = []
 	for x in d.g:
-		var g := {}; for y in L: if y.id == x.id: g = y
+		var g := {}; for y in L: if y.get("id", 0) == x.id: g = y
 		var n: Perso = g.n if g else _corps(x.m); L.erase(g); var vis: bool = x.vis; if not g: n.position = x.p
 		x.erase("p"); x.erase("m"); x.erase("vis"); x.erase("fant"); x.erase("i"); x.n = n; n.visible = vis; gardes.append(x)
 	for y in L: y.n.queue_free()
@@ -383,12 +383,15 @@ func recopier(i: int, d: Dictionary) -> void:
 	chef = i; _vu = 0.0; _des = d; etat = d.etat; k = d.k; charge = d.charge; sacs = d.sacs; cle = d.cle; meche = d.meche; pris = d.pris; ta = d.ta; c = d.c
 	if d.attaque and not attaque: jv.sons.jouer("sting")
 	attaque = d.attaque
+func _reprendre() -> void:   # celui d'un ami n'était qu'une image : on repart d'une tournée neuve
+	chef = Reseau.moi_i; _des = {}; if etat == "absent" and a == null and gardes.is_empty(): return
+	if is_instance_valid(a) and a: jv.vie.circ.erase(c); a.queue_free()
+	a = null; _renvoyer(); etat = "absent"; attaque = false; c = {}
 func _copie(dt: float) -> void:
 	_vu += dt; _dem -= dt; preparer()
 	if chef < 0 or not jv.coop.A.has(chef) or _vu > 6.0:   # plus personne ne s'en occupe : le premier de la liste le reprend
 		if _vu > 2.5 and jv.coop.A.keys().all(func(i): return i > Reseau.moi_i):
-			chef = Reseau.moi_i; _des = {}; if a: a.queue_free(); a = null
-			_renvoyer(); etat = "absent"; attaque = false; c = {}
+			_reprendre()
 		return
 	var d := _des; var la: bool = d.has("p") and jv.piece == null and jv.vie.dist(d.p) < 240.0
 	if not la:
@@ -404,11 +407,11 @@ func _copie(dt: float) -> void:
 	else: jv.sons.boucle("perceuse", 0.0, null, dt)
 	var vus := []
 	for x in d.g:
-		var g := {}; for y in gardes: if y.id == x[0]: g = y
+		var g := {}; for y in gardes: if y.get("id", 0) == x[0]: g = y
 		if not g: g = {"n": _corps(x[8]), "id": x[0], "garde": true, "yaw": x[4], "mains": 0.0, "pv": 130.0}; g.n.position = x[3]; gardes.append(g)
 		g.merge({"fant": true, "i": chef, "role": x[1], "etat": x[2], "terre": 9.0 if x[2] in ["terre", "mort"] else 0.0}, true); g.n.visible = x[7]; vus.append(x[0])
 		var q: Vector3 = g.n.position.lerp(x[3], 1 - exp(-dt * 9.0)); g.yaw = lerp_angle(g.yaw, x[4], 1 - exp(-dt * 10.0)); g.n.vivre({"x": q.x, "y": q.y, "z": q.z, "yaw": g.yaw, "an": x[5], "mv": x[6], "arme": "xd", "pit": 0.0}, dt, false)
-	for y in gardes.duplicate(): if not y.id in vus: gardes.erase(y); y.n.queue_free()
+	for y in gardes.duplicate(): if not y.get("id", 0) in vus: gardes.erase(y); y.n.queue_free()
 	jv.vie.gardes = gardes
 ## un ami me demande un geste sur le fourgon que je tiens
 func demande(i: int, n: String, x: Array) -> void:

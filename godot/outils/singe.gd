@@ -11,6 +11,7 @@ static func opt(k: String, d: String) -> String:
 func _ready() -> void:
 	g.seed = int(opt("graine", "1")); seed(g.seed); fin = float(opt("min", "6")) * 60.0; t0 = Time.get_ticks_msec(); var d := opt("depuis", "titre")
 	for i in 3: await get_tree().process_frame
+	if opt("reseau", ""): await _reseau(); return
 	if d == "titre": return
 	Campagne.C = Campagne.neuve(); Campagne.C.argent = 900000.0; Campagne.C.xp = 9000.0; Reglages.v.pseudo = "Singe"; Empire.V()["planque"] = true
 	while main.occupe: await get_tree().process_frame
@@ -28,6 +29,39 @@ func touche(k: int, b: bool) -> void:
 func lacher() -> void: for k in bas.keys(): touche(k, false)
 var _tapes: Array = []
 func tape(k: int, d := 0.12) -> void: touche(k, true); _tapes.append([k, t + d])
+## --reseau=hote|invite : deux (ou trois) joueurs fous dans la même partie
+var coupe := 0.0; var pret := opt("reseau", "") == ""; const INTERDITS := ["quitter", "titre", "fermer la partie", "finir la soirée"]
+func _reseau() -> void:
+	var h := opt("reseau", "") == "hote"; Reglages.v.pseudo = "Fou" + opt("graine", "1"); while main.occupe: await get_tree().process_frame
+	if h:
+		Reglages.v.internet = false; if not Reseau.ouvrir("solo"): defaut("réseau", "partie pas ouverte"); return
+		Campagne.C.argent = 900000.0; Campagne.C.xp = 9000.0; Empire.V()["planque"] = true; main.aller("planque", "planque", {}); pret = true
+	else:
+		for i in 240: await get_tree().process_frame
+		Reseau.chercher(true); for i in 600: await get_tree().process_frame; if Reseau.parties: break
+		Reseau.rejoindre("127.0.0.1"); pret = true
+func _lien(dt: float) -> void:
+	if t < 60.0 or opt("reseau", "") == "": return
+	coupe = coupe + dt if not Reseau.actif() or opt("reseau", "") == "hote" and Reseau.amis.is_empty() else 0.0
+	if coupe > 1.0 and coupe - dt <= 1.0: defaut("liaison coupée", "rôle « %s », amis %s" % [Reseau.role, Reseau.amis.size()])
+	if coupe > 25.0 and opt("reseau", "") == "invite": coupe = 0.0; dit("je reviens"); Reseau.rejoindre("127.0.0.1")
+## la mémoire et le nombre d'objets, chaque minute : ce qui grandit sans fin
+var mem: Array = []; var _tm := 45.0
+func _memoire() -> void:
+	var q := [int(t), int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)), int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)), int(Performance.get_monitor(Performance.OBJECT_COUNT)), int(OS.get_static_memory_usage() / 1048576), scene_]
+	mem.append(q); print("MEM ", q)
+## partir n'importe quand, n'importe où : titre, QG, rue, braquage ; relire sa sauvegarde
+var _tva := 90.0
+func _voyage(s: Node) -> void:
+	_tva = g.randf_range(50, 170); var et := str(s.etat); Campagne.garder(); var av: Dictionary = Campagne.C.duplicate(true); var arg: float = av.argent
+	if Reseau.actif(): return
+	Campagne.charger()
+	for k in av: if not Campagne.C.has(k) or var_to_str(Campagne.C[k]) != var_to_str(av[k]): defaut("sauvegarde " + str(k), "%s → %s" % [str(av[k]).left(120), str(Campagne.C.get(k)).left(120)])
+	var ou: Array = [["planque", "planque", {}], ["ville", "ville", {}], ["ville", "ville", {"ou": "planque"}], ["planque", "titre", {}], ["casse"], ["ville", "ville", {}], ["ville", "ville", {}], ["casse"]][g.randi() % 8]
+	if ou[0] == "casse":
+		var L: Array = Casse.REG.keys(); Campagne.C.cible = L[g.randi() % L.size()]; if Campagne.C.argent < Campagne.avance(): Campagne.C.argent = 200000.0
+		var oo := Campagne.options(); Campagne.partir(); ou = [Campagne.C.cible, "casse", oo]
+	lacher(); get_tree().paused = false; dern = "voyage %s depuis %s" % [ou[0] + "/" + ou[1], et]; dit(dern); main.aller(ou[0], ou[1], ou[2])
 func scene() -> Node:
 	if main.boite: for c in main.boite.get_children(): if c is JeuVille or c is Jeu: return c
 	return null
@@ -42,12 +76,15 @@ func _process(dt: float) -> void:
 	_us = us; t += dt; depuis += dt
 	for q in _tapes.duplicate(): if t >= q[1]: touche(q[0], false); _tapes.erase(q)
 	if t > fin: _bilan(); return
+	_lien(dt); _tm -= dt; if _tm <= 0: _tm = 60.0; _memoire()
 	var s := scene(); var nom := "rien" if s == null else ("ville" if s is JeuVille else "jeu:" + str(Carte.lieu) + ":" + str(s.etat))
 	if main.occupe or s == null:
 		noir += dt; if noir > 90.0: defaut("chargement", "plus rien depuis 90 s"); noir = 0.0
 		lacher(); depuis = 0.0; return
 	_tv -= dt; if _tv <= 0: _tv = 20.0; dit("… %s état %s but %s à %s, %d boutons, après %s" % [nom, s.etat, but, s.ici() if s is JeuVille else (s.j.position if s.j else ""), boutons(s).size(), dern])
+	if "--va" in OS.get_cmdline_user_args(): _tva -= dt; if _tva <= 0: _voyage(s); return
 	noir = 0.0; if nom != scene_: dit("→ " + nom); scene_ = nom; but = ""
+	if not pret or Reseau.role == "" and opt("reseau", ""): return
 	att -= dt; if s is JeuVille: _ville(s, dt)
 	else: _jeu(s, dt)
 func _fini(x: Variant) -> bool: return x is float and is_finite(x) or x is int
@@ -91,7 +128,7 @@ func _ville(j: JeuVille, dt: float) -> void:
 	bloque = 0.0
 	if j.etat == "menu": _menu(j.menu, j.menu.id, dt, j.menu.fermable); return
 	clics = 0; tb -= dt
-	if tb <= 0: _choisir(j)
+	if tb <= 0: _coince(j); _choisir(j)
 	match but:
 		"marche", "auto":
 			if att <= 0: att = g.randf_range(0.3, 1.4); touche(KEY_W, g.randf() < 0.85); touche(KEY_SHIFT, g.randf() < 0.5); touche(KEY_A, g.randf() < 0.22); touche(KEY_D, g.randf() < 0.22); touche(KEY_S, g.randf() < 0.08); if j.auto == null: j.j.regarder(Vector2(g.randf_range(-500, 500), g.randf_range(-60, 60)))
@@ -99,6 +136,10 @@ func _ville(j: JeuVille, dt: float) -> void:
 		"touches": if att <= 0: att = g.randf_range(0.2, 1.2); var k: int = TOUCHES[g.randi() % TOUCHES.size()]; dern = "touche " + OS.get_keycode_string(k); tape(k, g.randf_range(0.05, 0.5))
 func _note(id: String, x: String) -> void:
 	dern = "geste %s (%s)" % [id, x]; if not actes.has(id): actes[id] = 1; dit(dern)
+var _cp := Vector3.ZERO; var _cn := 0
+func _coince(j: JeuVille) -> void:
+	if but == "marche" and j.etat == "pied" and j.auto == null and tb > -1.0: _cn = _cn + 1 if j.ici().distance_to(_cp) < 0.35 else 0; if _cn >= 4: _cn = 0; defaut("coincé", "%s, pièce %s, geste %s" % [j.ici(), j.piece.name if j.piece else "rue", j.j.fg.get("k", "")])
+	_cp = j.ici()
 func _choisir(j: JeuVille) -> void:
 	lacher(); tb = g.randf_range(3.0, 9.0); var r := g.randf(); _dans = _dans + tb if j.piece or j.detenu else 0.0
 	if "--libre" in OS.get_cmdline_user_args() and j.vie.etoiles and g.randf() < 0.5: j.vie.calmer()   # sinon il passe sa vie en prison
@@ -128,6 +169,7 @@ func _menu(n: Node, id: String, dt: float, ferme: bool) -> void:
 	tb = 0.0; if not pages.has(id): pages[id] = 0; dit("page " + id)
 	if att > 0: return
 	att = g.randf_range(0.12, 0.7); var B := boutons(n); B = B.filter(func(b): return not texte(b).to_lower().strip_edges() in ["quitter", "quitter le jeu"])
+	if opt("reseau", ""): B = B.filter(func(b): var x := texte(b).to_lower(); return not INTERDITS.any(func(z): return z in x))
 	if B.is_empty():
 		bloque += 1; if bloque > 25 and not ferme: defaut("page sans issue", id); bloque = 0
 		if ferme and clics > 3: tape(KEY_ESCAPE)

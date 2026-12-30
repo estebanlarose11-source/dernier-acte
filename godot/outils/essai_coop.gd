@@ -151,7 +151,9 @@ func soiree_i() -> void:
 func V_() -> JeuVille: return Reseau.rue.jv if is_instance_valid(Reseau.rue) and Reseau.rue else null
 func etape(n: int) -> void:   # on s'attend les uns les autres
 	var jv := V_(); if jv == null: return
-	jv.coop.dit("essai", [n]); await jusqua("étape %d" % n, func(): return not jv.coop.A.is_empty() and jv.coop.A.keys().all(func(i): return jv.coop.essais.get(i, 0) >= n), 90)
+	await jusqua("étape %d" % n, func(): _redire(jv, n); return not jv.coop.A.is_empty() and jv.coop.A.keys().all(func(i): return jv.coop.essais.get(i, -1) >= n), 90)
+var _red := 0
+func _redire(jv: JeuVille, n: int) -> void: if Time.get_ticks_msec() - _red > 500: _red = Time.get_ticks_msec(); jv.coop.dit("essai", [n])   # redit : le plus lent n'était peut-être pas encore là
 var entendu := {}
 func ville(hote_: bool) -> void:
 	Empire.nouvelle.connect(func(_a, _b, _c): entendu.nouvelle = 1); Reglages.v.tiers_ville = true
@@ -164,7 +166,7 @@ func ville(hote_: bool) -> void:
 	var autre: int = 1 if hote_ else 0; var B = func() -> Dictionary: return C.A.get(autre, {})
 	var o := jv.place_de("planque")[0] as Vector3
 	jv.poser(o + Vector3(1.6 * Reseau.moi_i, 0, 0), 0.0); await att(2.0); ok("il est là où il se tient", Vector2(B.call().p.x - o.x - 1.6 * autre, B.call().p.z - o.z).length() < 0.6, B.call().p - o)
-	jv.coop.dit("essai", [0]); await jusqua("tout le monde a regardé", func(): return not jv.coop.A.is_empty() and jv.coop.A.keys().all(func(i): return jv.coop.essais.get(i, -1) >= 0), 60)   # sinon le plus rapide part à la suite avant que l’autre ait vu
+	await jusqua("tout le monde a regardé", func(): _redire(jv, 0); return not jv.coop.A.is_empty() and jv.coop.A.keys().all(func(i): return jv.coop.essais.get(i, -1) >= 0), 60)   # sinon le plus rapide part à la suite avant que l’autre ait vu
 	ok("sa tenue", B.call().tenue.size() == 3, B.call().tenue); ok("l’heure est la même", true, "%.2f" % V.heure); await photo("rue")
 	ok("il y a du monde des deux côtés", jv.vie.gens.size() + jv.vie.fant.size() > 8, "%d à moi, %d à eux ; voitures %d et %d" % [jv.vie.gens.size(), jv.vie.fant.size(), jv.vie.circ.size(), jv.vie.fant_autos]); var N := {}; var dbl := 0
 	for q in jv.vie.gens: if C.F.has(q.id): dbl += 1
@@ -181,6 +183,7 @@ func ville(hote_: bool) -> void:
 	if arg("suite") == "11": await ciel_v(jv, hote_); return
 	if arg("suite") == "9": await fosse_v(jv, hote_); return
 	if arg("suite") == "8": await nuits_v(jv, hote_); return
+	if arg("suite") == "14": await bizarre_v(jv, hote_, o); return
 	if arg("suite") == "7": await equipe_v(jv, hote_); return
 	if arg("suite"): await ville2(jv, hote_, o); return
 	# les comptes du gang : les deux y touchent en même temps
@@ -468,3 +471,41 @@ func ville_image(jv: JeuVille, hote_: bool, o: Vector3) -> void:
 	await att(4.0); await photo("passager"); await etape(4)
 	if m: jv.debarquer(); jv.ouvrir("telephone"); await att(4.0); await photo("telephone"); jv.fermer(); jv.ouvrir("carte"); await att(3.0); await photo("carte")
 	await etape(5)
+
+## les situations bizarres : --suite=14 ; arrêté, assommé, parti ou vendu pendant qu'un ami est dans la voiture ; partir en plein milieu et revenir ; l'hôte s'en va
+func entier(jv: JeuVille, n: String) -> void:   # debout, dehors, sur le sol, la caméra avec soi
+	await att(0.6); var p := jv.ici(); var c := get_viewport().get_camera_3d()
+	ok(n, jv.etat == "pied" and jv.passe < 0 and jv.auto == null and p.is_finite() and absf(p.y - Ville.sol(p.x, p.z)) < 1.5 and c and c.global_position.distance_to(p) < 12.0 and jv.j.visible and jv.j.collision_mask != 0, "%s passe %d y %.1f sol %.1f cam %.1f masque %d" % [jv.etat, jv.passe, p.y, Ville.sol(p.x, p.z), c.global_position.distance_to(p) if c else -1.0, jv.j.collision_mask])
+func _conduire(jv: JeuVille, o: Vector3) -> void:
+	jv.vie.calmer(); jv.monter(jv.mienne); jv.auto.poser(Vie.carref(Vie.pres(o)) + Vector3(12, 0.02, Vie.VOIE), PI / 2); jv.auto.vit = Vector2.ZERO
+	await jusqua("un ami est monté avec moi", func(): return jv.coop.A.values().any(func(a): return a.bord == Reseau.moi_i), 25); await att(1.0)
+func _monter_avec(jv: JeuVille, i: int) -> void:
+	await jusqua("il est au volant", func(): return jv.coop.auto_de(i) != null, 25); await att(1.2); var a := jv.coop.auto_de(i); if a == null: return
+	jv.vie.calmer(); jv.poser(a.position + Basis(Vector3.UP, a.cap) * Vector3(1.9, 0, 0), 0.0); await att(0.4); jv.embarquer(i); await att(0.6); ok("à bord", jv.passe == i, jv.etat)
+func bizarre_v(jv: JeuVille, hote_: bool, o: Vector3) -> void:
+	jv.vie.dens = 0.0; await etape(1); var C := jv.coop
+	# 1 : le conducteur se fait arrêter
+	if hote_: await _conduire(jv, o); jv._arrete(3); await att(1.5); ok("page de l’arrestation", jv.menu.id == "arrete"); jv.fermer(); jv.payer_amende(3); await jusqua("relâché", func(): return jv.etat == "pied", 15); await att(1.0); await entier(jv, "relâché debout")
+	else: await _monter_avec(jv, 0); await jusqua("le conducteur est arrêté : je suis dehors", func(): return jv.passe < 0, 10); await entier(jv, "je suis debout (arrêté)"); jv.vie.calmer()
+	await etape(2)
+	# 2 : le conducteur tombe, l'ami le relève
+	if hote_:
+		if jv.mienne == null or not is_instance_valid(jv.mienne): Campagne.C.argent = 90000.0; var a0 := Auto.new("clio"); jv.ville.add_child(a0); a0.poser(o + Vector3(4, 0, 0), 0.0); jv.mienne = a0
+		await _conduire(jv, o); jv.V.gilet = 0.0; jv.blesser(500.0); await att(1.0); ok("à terre à côté de la voiture", jv.a_terre and jv.auto == null, jv.etat); await jusqua("relevé", func(): return not jv.a_terre, 30); await entier(jv, "debout (relevé)")
+	else:
+		await _monter_avec(jv, 0); await jusqua("il est à terre : je suis dehors", func(): return jv.passe < 0, 10); await entier(jv, "je suis debout (assommé)"); jv.poser(C.A[0].p + Vector3(1, 0, 0), 0.0); await att(1.0); var L := jv.actions().filter(func(x): return x.id == "relever0"); ok("je peux le relever", L.size() == 1); if L: L[0].f.call()
+	await etape(3)
+	# 3 : la voiture disparaît (vendue, coulée) sous nos pieds
+	if hote_: await _conduire(jv, o); var a := jv.auto; jv._descendre(); a.queue_free(); jv.mienne = null; await entier(jv, "voiture vendue, debout")
+	else: await _monter_avec(jv, 0); await jusqua("plus de voiture : je suis dehors", func(): return jv.passe < 0, 10); await entier(jv, "je suis debout (vendue)")
+	await etape(4)
+	# 4 : l'ami conduit, l'hôte est passager, l'ami coupe net puis revient
+	if hote_:
+		await _monter_avec(jv, 1); await jusqua("il a coupé : je suis dehors", func(): return jv.passe < 0, 40); await entier(jv, "je suis debout (coupé)"); ok("plus personne à côté", C.A.is_empty(), C.A.keys())
+		await jusqua("il est revenu dans la partie", func(): return Reseau.amis.size() == nb - 1, 60); await jusqua("il est revenu dans la rue", func(): return C.A.size() == nb - 1 and C.A.values().all(func(q): return q.corps != null), 60); await att(6.0)
+		ok("fini proprement", true); Reseau.fermer(); jv.quitter(); await jusqua("hôte au titre", func(): return jeu() and jeu().etat == "titre" and not main.occupe, 40)
+	else:
+		jv.vie.calmer(); if jv.mienne == null: ok("ma voiture", false); return
+		await _conduire(jv, o); await att(1.0); jv.quitter(); await jusqua("au titre", func(): return jeu() and jeu().etat == "titre" and not main.occupe, 40); await att(2.0); Reseau.rejoindre("127.0.0.1"); await jusqua("revenu au QG", func(): return Reseau.role == "invite" and jeu() and jeu().s is Repaire and jeu().etat != "titre" and not main.occupe, 50)
+		await att(1.0); jeu().bureau("ville"); await jusqua("revenu dans la rue", func(): return V_() != null and not main.occupe and V_().vie.t > 0.2, 60); var j2 := V_(); if j2 == null: return
+		j2.robot = true; await jusqua("je revois l’hôte", func(): return j2.coop.A.size() == nb - 1, 20); await entier(j2, "debout au retour"); await jusqua("l’hôte ferme : je suis prévenu, au titre", func(): return Reseau.role == "" and jeu() and jeu().etat == "titre" and not main.occupe, 60)

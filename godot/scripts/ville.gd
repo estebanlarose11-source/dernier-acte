@@ -263,7 +263,8 @@ func batir(m: String, p: Vector3, r: float, genre: String, sx := 1.0, sy := 1.0,
 	i.set_instance_shader_parameter("genre", Vector4(c.r * l, c.g * l, c.b * l, h)); i.set_instance_shader_parameter("eclairees", {"bureau": 0.25, "entrepot": 0.05, "eglise": 0.0}.get(genre, 0.5)); i.visibility_range_end = 900.0; var pl_ := _pl; _pl = false; _aj(i)
 	_num += 1; var o := {"id": _num, "m": m, "p": p, "r": r, "t": t, "genre": genre, "nom": "", "porte": p + b * Vector3(q.porte * sx, 0.0, 0.0), "dir": b * Vector3(0, 0, 1), "noeud": i}
 	bats.append(o); if plein: _mur_biais(p, b.x * t.x, pro, minf(t.y, 14.0))
-	var oc := OccluderInstance3D.new(); var bo := BoxOccluder3D.new(); bo.size = Vector3(t.x - 0.4, t.y * 0.62, t.z * 0.7); oc.occluder = bo; oc.transform = Transform3D(Basis(b.x, Vector3.UP, pro / t.z), p - pro / 2 + Vector3(0, t.y * 0.31, 0)); if t.x * t.y > 60 and m not in ["halle", "galerie", "entrepot1"]: _aj(oc)
+	if t.x * t.y > 60 and m not in ["halle", "galerie", "entrepot1"]:   # cache ce qui est derrière
+		var oc := OccluderInstance3D.new(); var bo := BoxOccluder3D.new(); bo.size = Vector3(t.x - 0.4, t.y * 0.62, t.z * 0.7); oc.occluder = bo; oc.transform = Transform3D(Basis(b.x, Vector3.UP, pro / t.z), p - pro / 2 + Vector3(0, t.y * 0.31, 0)); _aj(oc)
 	_pl = pl_; return o
 ## le mur invisible d'un bâtiment dont les côtés suivent la rue (un losange)
 func _mur_biais(p: Vector3, u: Vector3, v: Vector3, h: float) -> void:

@@ -125,7 +125,7 @@ func plusieurs(mot := "") -> void:
 		for a in Reseau.parties: var q: Dictionary = Reseau.parties[a]; var x := _bouton(L, "Partie de %s   (%d sur 3)%s" % [q.n, q.nj, "" if q.v == Reseau.VERSION else "   autre version du jeu"], func(): aller_chez(a, att), 27); x.disabled = q.nj >= 3 or q.v != Reseau.VERSION
 		if Reseau.role == "" and Reseau.passage.mode == "": att.text = "Recherche des parties ouvertes sur ton réseau…" if Reseau.parties.is_empty() else ""
 	var h3 := HBoxContainer.new(); h3.add_theme_constant_override("separation", 14); v.add_child(h3); _txt(h3, "Son code", 25, Hud.T2, Hud.OR).custom_minimum_size.x = 170; var ad := _champ(h3, R.hote, "8 lettres", 300); ad.max_length = 21; _bouton(h3, "Rejoindre", func(): R.hote = ad.text.strip_edges(); aller_chez(ad.text, att), 24)
-	_vide(v, 8); var re := _bouton(v, "Retour", func(): Reseau.chercher(false); Reseau.fermer(); Reglages.garder(); titre()); re.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_vide(v, 8); var re := _bouton(v, "Retour", func(): Reseau.chercher(false); Reseau.fermer(); Reglages.garder(); pause() if jeu.etat == "pause" else titre()); re.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	for q in [[Reseau.trouvees, liste], [Reseau.echec, func(w: String): if ou == "plusieurs": plusieurs(w)], [Reseau.suivi, func(t: String): if ou == "plusieurs" and is_instance_valid(att): att.text = t]]:
 		for c in q[0].get_connections(): q[0].disconnect(c.callable)
 		q[0].connect(q[1])
@@ -137,8 +137,7 @@ func _sur_neuve(quoi: String) -> void:   # l'ancienne campagne part dans les cop
 func heberger(quoi := "suite") -> void:
 	Reglages.garder(); Reseau.chercher(false); if not Reseau.ouvrir(quoi): plusieurs("Impossible d’ouvrir la partie : le jeu est peut-être déjà ouvert deux fois sur ce PC."); return
 	if not Campagne.commencee(): Campagne.lancer()
-	if jeu.s is Repaire and jeu.etat != "titre": Reseau.ou = {"lieu": "planque", "mode": "planque", "x": {}}; jeu.pause(false)
-	else: jeu.voyage.emit("planque", "planque", {})
+	jeu.voyage.emit("planque", "planque", {})   # même depuis le QG : c'est celui du gang qu'il faut montrer
 func _champ(p: Node, t: String, vide: String, w: float) -> LineEdit:
 	var e := LineEdit.new(); e.text = t; e.placeholder_text = vide; e.custom_minimum_size.x = w; e.add_theme_font_size_override("font_size", 25); var s := StyleBoxFlat.new(); s.bg_color = Color(1, 0.95, 0.85, 0.10); s.set_content_margin_all(9); s.content_margin_left = 16; e.add_theme_stylebox_override("normal", s); p.add_child(e); return e
 
@@ -157,7 +156,7 @@ func pause() -> void:
 	elif not cs: L.append(["Le plan de la banque", func(): jeu.pause(false); jeu.plan(true)])
 	L.append(["Réglages", func(): reglages(pause)]); L.append(["Changer les touches", func(): reglages(pause, "touches")])
 	if Reseau.role == "hote": L.append(["Sauvegarder la campagne", EcranPause.sauver])
-	if qg and not Reseau.actif(): L.append(["Jouer avec des amis", heberger])
+	if qg and not Reseau.actif(): L.append(["Jouer avec des amis", func(): get_tree().paused = false; plusieurs()])
 	if qg and Reseau.role != "invite": L.append(["Finir la soirée", func(): jeu.pause(false); jeu.finir_soiree()])
 	if cs and not Reseau.a_plusieurs(): L.append(["Abandonner, rentrer au QG", func(): get_tree().paused = false; jeu.s.finir("arrete" if S.masque else "rate", "Tu as abandonné en plein casse." if S.masque else "Tu as préféré repartir."); jeu.rentrer(jeu.s.resultat())])
 	if cs and Reseau.role == "hote" and Reseau.a_plusieurs(): L.append(["Abandonner : tout le monde rentre", func(): jeu.pause(false); jeu.s.finir("arrete" if S.masque else "rate", "Le coup est abandonné.")])
