@@ -505,11 +505,11 @@ Modèles repris de Sketchfab (allégés, textures réduites) :
 
 **Matières** : béton, brique, métal, tôle et rideau de fer : Poly Haven (CC0), https://polyhaven.com. Feuilles des arbres : ambientCG (CC0), https://ambientcg.com. Les autres (marbre, bois, cuir, tapis, tableaux…) sont dessinées par le jeu.
 
-**Voix** : synthèse vocale Supertonic 3 (Supertone Inc., code MIT, modèle OpenRAIL-M) avec sherpa-onnx (Apache 2.0), voix mélangées et retravaillées. Ce sont des voix de synthèse, pas des acteurs. Contrôle : Parakeet TDT 0.6b v3 (NVIDIA, CC BY 4.0).
+**Voix** : synthèse vocale Supertonic 3 (Supertone Inc., code MIT, modèle OpenRAIL-M) avec sherpa-onnx (Apache 2.0), voix mélangées et retravaillées ; personnages principaux joués avec Chatterbox multilingue (Resemble AI, licence MIT) à partir de ces voix inventées. Ce sont des voix de synthèse, pas des acteurs. Contrôle : Parakeet TDT 0.6b v3 (NVIDIA, CC BY 4.0).
 
 **Voitures de la rue** : « Generic passenger car pack » (https://sketchfab.com/models/20f9af9b8a404d5cb022ac6fe87f21f5) et « Generic civil service vehicles pack » (https://sketchfab.com/models/8ff2a13f30914932a70c7950cfa58465), Comrade1280 (CC BY 4.0), modifiées : police aux couleurs françaises, tailles réduites.
 
-**Polices** : Bodoni Moda et Barlow Semi Condensed (SIL Open Font License)
+**Polices** : Sofia Sans, Bodoni Moda et Barlow Semi Condensed (SIL Open Font License)
 
 **Moteur** : Godot Engine 4.8 (licence MIT), https://godotengine.org
 

@@ -55,7 +55,7 @@ func hote() -> void:
 	ok("joueurs", S.pls.size() == nb, S.pls.size()); ok("coffres en plus", S.surs.size() == Casse.REG[lieu].coffres.size() + nb - 1, S.surs.size()); await att(2.5)
 	ok("les amis ont bougé chez moi", S.pls.slice(1).all(func(p): return p.mv >= 0 and Vector2(p.x - Carte.d.points.devant[0], p.z - Carte.d.points.devant[2]).length() < 3.5), S.pls.slice(1).map(func(p): return [snappedf(p.x, .1), snappedf(p.z, .1)]))
 	var A1: Dictionary = s.joueur("pl1")
-	await photo("dedans"); await jusqua("un ami met le masque", func(): return S.masque, 20); await att(1.0); await photo("masque")
+	await photo("dedans"); await jusqua("un ami met le masque", func(): return S.masque, 20); await jusqua("je vois son geste", func(): return Reseau.geste_de(A1).get("k", "") == "fouille", 12); await att(1.0); await photo("masque")
 	for o in S.ot: o.st = "sol"; o.w = 900.0
 	await jusqua("un ami a pris du butin", func(): return A1.sacP > 0 or not S.but.any(func(b): return b.vit < 0), 20)
 	var ij := -1; for i in S.surs.size(): if S.surs[i].t == "jumele": ij = i
@@ -82,7 +82,8 @@ func invite() -> void:
 	var s := jeu().s; var S := jeu().S; if not s is Casse: return
 	ok("miroir", s.miroir); ok("mon joueur", S.pl.i == Reseau.moi_i, S.pl.id); ok("autant de gens", S.ot.size() > 1, S.ot.size()); await va(Carte.d.points.devant[0] + 0.9 * (Reseau.moi_i - 1), Carte.d.points.devant[2], atan2(Carte.d.points.caissier[0] - Carte.d.points.devant[0], Carte.d.points.caissier[2] - Carte.d.points.devant[2])); await att(5.0)
 	if Reseau.moi_i == 1: Reseau.agir(s, "masquer", [false])
-	await jusqua("masques", func(): return S.masque and S.pl.arme, 20); await att(0.3); Reseau.agir(s, "crier"); await att(1.0); await photo("masque"); jeu()._feu(); await jusqua("mon tir compte", func(): return S.stat.tirs > 0, 6)
+	await jusqua("masques", func(): return S.masque and S.pl.arme, 20); await att(0.3); if Reseau.moi_i == 1: jeu().j.fait("fouille"); await att(1.0)
+	Reseau.agir(s, "crier"); await att(1.0); await photo("masque"); jeu()._feu(); await jusqua("mon tir compte", func(): return S.stat.tirs > 0, 6)
 	if Reseau.moi_i == 1:
 		var cp := -1; for i in S.but.size(): if not S.but[i].p and S.but[i].vit < 0 and Campagne.OBJ[S.but[i].k].p < 5: cp = i; break
 		if cp >= 0: var b: Dictionary = S.but[cp]; S.pl.x = b.x; S.pl.z = b.z; jeu().j.position = Vector3(b.x, 0, b.z); await att(0.4); Reseau.agir(s, "faire", ["prendre:%d" % cp]); await jusqua("butin pris", func(): return S.but[cp].p and S.pl.sacP > 0, 4)
@@ -150,7 +151,7 @@ func soiree_i() -> void:
 func V_() -> JeuVille: return Reseau.rue.jv if is_instance_valid(Reseau.rue) and Reseau.rue else null
 func etape(n: int) -> void:   # on s'attend les uns les autres
 	var jv := V_(); if jv == null: return
-	jv.coop.dit("essai", [n]); await jusqua("étape %d" % n, func(): return jv.coop.A.keys().all(func(i): return jv.coop.essais.get(i, 0) >= n), 90)
+	jv.coop.dit("essai", [n]); await jusqua("étape %d" % n, func(): return not jv.coop.A.is_empty() and jv.coop.A.keys().all(func(i): return jv.coop.essais.get(i, 0) >= n), 90)
 var entendu := {}
 func ville(hote_: bool) -> void:
 	Empire.nouvelle.connect(func(_a, _b, _c): entendu.nouvelle = 1); Reglages.v.tiers_ville = true
@@ -163,7 +164,7 @@ func ville(hote_: bool) -> void:
 	var autre: int = 1 if hote_ else 0; var B = func() -> Dictionary: return C.A.get(autre, {})
 	var o := jv.place_de("planque")[0] as Vector3
 	jv.poser(o + Vector3(1.6 * Reseau.moi_i, 0, 0), 0.0); await att(2.0); ok("il est là où il se tient", Vector2(B.call().p.x - o.x - 1.6 * autre, B.call().p.z - o.z).length() < 0.6, B.call().p - o)
-	jv.coop.dit("essai", [0]); await jusqua("tout le monde a regardé", func(): return jv.coop.A.keys().all(func(i): return jv.coop.essais.get(i, -1) >= 0), 60)   # sinon le plus rapide part à la suite avant que l’autre ait vu
+	jv.coop.dit("essai", [0]); await jusqua("tout le monde a regardé", func(): return not jv.coop.A.is_empty() and jv.coop.A.keys().all(func(i): return jv.coop.essais.get(i, -1) >= 0), 60)   # sinon le plus rapide part à la suite avant que l’autre ait vu
 	ok("sa tenue", B.call().tenue.size() == 3, B.call().tenue); ok("l’heure est la même", true, "%.2f" % V.heure); await photo("rue")
 	ok("il y a du monde des deux côtés", jv.vie.gens.size() + jv.vie.fant.size() > 8, "%d à moi, %d à eux ; voitures %d et %d" % [jv.vie.gens.size(), jv.vie.fant.size(), jv.vie.circ.size(), jv.vie.fant_autos]); var N := {}; var dbl := 0
 	for q in jv.vie.gens: if C.F.has(q.id): dbl += 1

@@ -278,7 +278,7 @@ func _glisse(e: Dictionary, b: Array, dt: float) -> void:
 
 ## où je suis, ce que je tiens
 func _presence() -> void:
-	var p: Dictionary = jeu.S.pl; var j: Joueur = jeu.j; var f := int(p.crouch) | int(p.arme) << 1 | int(j.vise) << 2 | int(j.bloc > 0.3) << 3 | int(jeu.etat == "bureau") << 4; var a := PackedFloat32Array([p.x, p.y, p.z, p.yaw, p.mv, j.pitch, f])
+	var p: Dictionary = jeu.S.pl; var j: Joueur = jeu.j; var f := int(p.crouch) | int(p.arme) << 1 | int(j.vise) << 2 | int(j.bloc > 0.3) << 3 | int(jeu.etat == "bureau") << 4; var a := PackedFloat32Array([p.x, p.y, p.z, p.yaw, p.mv, j.pitch, f, Gestes.G.keys().find(j.fg.k) + 1 + 100 * (j.nfg % 9) if j.fg and j.fg.w > 0.05 else 0])
 	if role == "invite": je_bouge.rpc_id(1, Carte.lieu, a, j.arme)
 	elif jeu.s is Repaire: for q in amis: il_bouge.rpc_id(q, 0, Carte.lieu, a, j.arme)
 @rpc("any_peer", "unreliable_ordered", "call_remote", 1) func je_bouge(lieu: String, a: PackedFloat32Array, arme: String) -> void:
@@ -294,7 +294,15 @@ func _presence() -> void:
 func _ici(m: Dictionary, a: PackedFloat32Array, arme: String) -> void:
 	if not m.has("x"): m.merge({"x": a[0], "y": a[1], "z": a[2], "yaw": a[3], "down": 0.0, "sac": 0.0}, true)
 	m.but = [a[0], a[1], a[2], a[3]]; _flags(m, a, arme)
-func _flags(q: Dictionary, a: PackedFloat32Array, arme: String) -> void: var f := int(a[6]); q.mv = a[4]; q.pit = a[5]; q.crouch = f & 1 > 0; q.arme = f & 2 > 0; q.vise = f & 4 > 0; q.work = f & 24 > 0; q.k = arme if Donnees.ARMES.has(arme) else "p38"
+func _flags(q: Dictionary, a: PackedFloat32Array, arme: String) -> void: var f := int(a[6]); q.mv = a[4]; q.pit = a[5]; q.crouch = f & 1 > 0; q.arme = f & 2 > 0; q.vise = f & 4 > 0; q.work = f & 24 > 0; q.k = arme if Donnees.ARMES.has(arme) else "p38"; q.ge = int(a[7]) if a.size() > 7 else 0
+## le geste qu'un ami est en train de faire (percer, forcer, prendre, sniffer…) : seul son numéro voyage, la durée se compte ici
+var _ges := {}
+func geste_de(q: Dictionary) -> Dictionary:
+	var n := int(q.get("ge", 0)); var g: Dictionary = _ges.get_or_add(q.i, {"n": 0, "k": "", "t0": 0, "w": 0.0, "der": 0}); var m := Time.get_ticks_msec(); var dt: float = clampf((m - g.der) * 0.001, 0.0, 0.1); g.der = m
+	if n != g.n:
+		g.n = n; if n % 100 > 0 and n % 100 <= Gestes.G.size(): g.k = Gestes.G.keys()[n % 100 - 1]; g.t0 = m
+	g.w = move_toward(g.w, 1.0 if n % 100 > 0 else 0.0, dt * 5.5)
+	return {"k": g.k, "t": (m - g.t0) * 0.001, "w": g.w} if g.w > 0.0 and g.k else {}
 
 ## les autres joueurs à dessiner
 func autres(S: Dictionary) -> Array:
@@ -359,7 +367,7 @@ func _maj() -> void:
 	for p in amis: var a: Dictionary = amis[p]; if a.pret and (D or L or a.q): maj.rpc_id(p, S.t, D, L, a.q); a.q = []
 
 # ───── l'invité recopie
-const MIENS := {"x": 1, "y": 1, "z": 1, "yaw": 1, "mv": 1, "crouch": 1, "arme": 1, "k": 1, "pit": 1, "vise": 1, "work": 1, "an": 1, "tal": 1}
+const MIENS := {"x": 1, "y": 1, "z": 1, "yaw": 1, "mv": 1, "crouch": 1, "arme": 1, "k": 1, "pit": 1, "vise": 1, "work": 1, "ge": 1, "an": 1, "tal": 1}
 func _miroir() -> bool: return role == "invite" and _sim() and jeu.s.miroir
 @rpc("authority", "unreliable_ordered", "call_remote", 2) func flux(t: float, A: PackedFloat32Array) -> void:
 	if not _miroir(): return

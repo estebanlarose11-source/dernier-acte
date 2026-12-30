@@ -57,8 +57,9 @@ signal pied(court: bool)
 # ───── le geste en cours (gestes.gd) : l'arme descend, on voit ses mains faire, puis l'arme remonte
 signal bruit(n: String)
 var _bt := -1.0
+var nfg := 0   # combien de gestes depuis le début : un ami voit ainsi recommencer le même
 var fg := {}   # {k, t, w, d, ce, but, tenu}
-func fait(k: String, ce := "", but = null, depuis := 0.0, fin := Callable()) -> void: fg = {"k": k, "t": depuis, "w": fg.get("w", 0.0), "d": Gestes.duree(k), "ce": ce, "but": but, "tenu": 0.0, "fin": fin}; _bt = -1.0
+func fait(k: String, ce := "", but = null, depuis := 0.0, fin := Callable()) -> void: nfg += 1; fg = {"k": k, "t": depuis, "w": fg.get("w", 0.0), "d": Gestes.duree(k), "ce": ce, "but": but, "tenu": 0.0, "fin": fin}; _bt = -1.0
 func tient(k: String, but = null) -> void:
 	if fg.is_empty() or fg.k != k: fait(k, "", but); fg.d = 1e9
 	fg.tenu = 0.12

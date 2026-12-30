@@ -145,7 +145,7 @@ func _evt(n: String, d: Variant) -> void:
 
 static func corps(q: Dictionary) -> Dictionary:   # ce qu’un autre joueur montre
 	var chez: bool = Carte.lieu == "planque"; var arme: bool = q.get("arme", false) and q.get("sac", 0.0) <= 0 and not chez
-	return {"x": q.x, "y": q.y, "z": q.z, "yaw": q.yaw, "mv": q.get("mv", 0.0), "an": "lie" if q.down > 0 else ("work" if q.get("work", false) else ("crouch" if q.get("crouch", false) and q.get("mv", 0.0) < 0.3 else ("aim" if arme and (q.get("vise", false) or Reseau.tirs.get(q.i, 9.0) < 0.5) else "idle"))), "arme": q.get("k", "p38") if arme else "", "k": q.get("k", "p38"), "masque": not chez and Reseau.jeu.S.get("masque", false), "port": 1 if q.get("sac", 0.0) > 0 else 0, "pit": q.get("pit", 0.0)}
+	return {"x": q.x, "y": q.y, "z": q.z, "yaw": q.yaw, "mv": q.get("mv", 0.0), "an": "lie" if q.down > 0 else ("work" if q.get("work", false) else ("crouch" if q.get("crouch", false) and q.get("mv", 0.0) < 0.3 else ("aim" if arme and (q.get("vise", false) or Reseau.tirs.get(q.i, 9.0) < 0.5) else "idle"))), "arme": q.get("k", "p38") if arme else "", "k": q.get("k", "p38"), "masque": not chez and Reseau.jeu.S.get("masque", false), "port": 1 if q.get("sac", 0.0) > 0 else 0, "pit": q.get("pit", 0.0), "fait": Reseau.geste_de(q) if q.has("i") else {}}
 func _ami(q: Dictionary, k: String) -> Perso:
 	var f: bool = q.get("f", false); var p: Perso
 	var al := Reseau.allure(q.i)
