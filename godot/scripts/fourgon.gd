@@ -36,6 +36,7 @@ var _ouvre := 0.0
 var _force := false            # essais : il sort même un dimanche
 
 # à plusieurs, un seul joueur fait vivre le fourgon : le plus proche. Les autres en voient la copie et lui demandent leurs gestes.
+var image := false                # vrai : celui que je vois est tenu par un ami
 var chef := -1
 var _vu := 0.0                 # depuis quand on n'a rien reçu de lui
 var _envoi := 0.0
@@ -94,7 +95,7 @@ func _servi() -> void:
 
 func pas(dt: float) -> void:
 	var h: float = jv.V.jour * 24.0 + jv.V.heure; var dh := h - _h if _h >= 0 else 0.0; _h = h
-	if not Reseau.a_plusieurs() and chef != Reseau.moi_i: _reprendre()   # seul, ou mes amis viennent de partir avec le leur
+	if not Reseau.a_plusieurs() and (image or chef != Reseau.moi_i): _reprendre()   # seul, ou mes amis viennent de partir avec le leur
 	if not a_moi():
 		_copie(dt); if jv.V.fonds or jv.V.get("balise", false): _balise(dt)
 		return
@@ -360,10 +361,10 @@ func confier(tout := false) -> void:
 	for g in gardes:
 		var x := {}; for z in g: if not g[z] is Object: x[z] = g[z]
 		x.id = _id(g); x.p = g.n.position; x.m = g.n.modele; x.vis = g.n.visible; d.g.append(x)
-	jv.coop.envoyer(i, "fourgon_a_toi", [d]); chef = i; _vu = 0.0; if tout: return
+	jv.coop.envoyer(i, "fourgon_a_toi", [d]); chef = i; image = true; _vu = 0.0; if tout: return
 	jv.vie.circ.erase(c); c = {}; for g in gardes: g.fant = true; g.i = i
 func prendre_main(d: Dictionary) -> void:
-	chef = Reseau.moi_i; etat = d.etat; for z in CLES: set(z, d[z])
+	chef = Reseau.moi_i; image = false; etat = d.etat; for z in CLES: set(z, d[z])
 	c = d.c; c.plan = self; c.a = null; _envoi = 0.0; _choix = 1.5
 	if d.has("p"):
 		if a == null: a = Auto.new("fourgon"); jv.vie.add_child(a); a.poser(d.p, d.cap)
@@ -380,11 +381,11 @@ func _corps(m: String) -> Perso: var n := Perso.new(m if m.begins_with("Security
 func recopier(i: int, d: Dictionary) -> void:
 	if a_moi() and i > Reseau.moi_i and chef >= 0: return   # deux joueurs croient le tenir : le premier de la liste le garde
 	if a_moi(): jv.vie.circ.erase(c)
-	chef = i; _vu = 0.0; _des = d; etat = d.etat; k = d.k; charge = d.charge; sacs = d.sacs; cle = d.cle; meche = d.meche; pris = d.pris; ta = d.ta; c = d.c
+	chef = i; image = true; _vu = 0.0; _des = d; etat = d.etat; k = d.k; charge = d.charge; sacs = d.sacs; cle = d.cle; meche = d.meche; pris = d.pris; ta = d.ta; c = d.c
 	if d.attaque and not attaque: jv.sons.jouer("sting")
 	attaque = d.attaque
 func _reprendre() -> void:   # celui d'un ami n'était qu'une image : on repart d'une tournée neuve
-	chef = Reseau.moi_i; _des = {}; if etat == "absent" and a == null and gardes.is_empty(): return
+	chef = Reseau.moi_i; image = false; _des = {}; if etat == "absent" and a == null and gardes.is_empty(): return
 	if is_instance_valid(a) and a: jv.vie.circ.erase(c); a.queue_free()
 	a = null; _renvoyer(); etat = "absent"; attaque = false; c = {}
 func _copie(dt: float) -> void:

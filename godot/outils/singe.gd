@@ -169,7 +169,7 @@ func _menu(n: Node, id: String, dt: float, ferme: bool) -> void:
 	tb = 0.0; if not pages.has(id): pages[id] = 0; dit("page " + id)
 	if att > 0: return
 	att = g.randf_range(0.12, 0.7); var B := boutons(n); B = B.filter(func(b): return not texte(b).to_lower().strip_edges() in ["quitter", "quitter le jeu"])
-	if opt("reseau", ""): B = B.filter(func(b): var x := texte(b).to_lower(); return not INTERDITS.any(func(z): return z in x))
+	if opt("reseau", "") or opt("depuis", "titre") != "titre": B = B.filter(func(b): var x := texte(b).to_lower(); return not INTERDITS.any(func(z): return z in x))
 	if B.is_empty():
 		bloque += 1; if bloque > 25 and not ferme: defaut("page sans issue", id); bloque = 0
 		if ferme and clics > 3: tape(KEY_ESCAPE)
@@ -188,6 +188,7 @@ func _jeu(j: Jeu, dt: float) -> void:
 		if j.j and j.j.position.y < -8: defaut("sous le sol", "%s %s" % [Carte.lieu, j.j.position])
 		if get_tree().paused and j.etat == "jeu" and boutons(j.menus).is_empty() and not PanneauHote.visible: bloque += 0.5; if bloque > 15: defaut("pause sans menu", j.etat); bloque = 0
 	if j.etat in ["titre", "bureau", "fin"] or get_tree().paused or boutons(j.menus).size() and j.etat != "jeu": _menu(j.menus, Carte.lieu + ":" + str(j.etat) + (":" + str(j.ouvre) if j.etat == "bureau" else ""), dt, j.etat == "bureau"); return
+	if opt("reseau", "") and Carte.lieu == "planque" and depuis > 30.0 and j.etat == "jeu": depuis = 0; dern = "sortir en ville"; dit(dern); j.bureau("ville"); return
 	clics = 0; tb -= dt
 	if tb <= 0:
 		lacher(); tb = g.randf_range(2.5, 8.0); var r := g.randf(); but = "agir" if r < 0.5 else "marche" if r < 0.8 else "touches"
