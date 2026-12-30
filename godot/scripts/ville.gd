@@ -145,7 +145,8 @@ func _charger() -> void:
 static func matieres(J: Dictionary) -> Dictionary:
 	var r := {}
 	for n in J:
-		var q: Dictionary = J[n]; var m := ShaderMaterial.new(); m.shader = load("res://shaders/ville_bat%s.gdshader" % ("_t" if q.trou else "")); m.set_shader_parameter("image", load("res://assets/ville/tex/%s.webp" % n)); m.set_shader_parameter("rugosite", q.r); m.set_shader_parameter("metal", q.m)
+		var q: Dictionary = J[n]; var m := ShaderMaterial.new(); m.shader = load("res://shaders/ville_bat%s.gdshader" % ("_t" if q.trou else "")); m.set_shader_parameter("image", load("res://assets/ville/tex/%s.webp" % n)); if n.begins_with("tour2"): m.set_shader_parameter("tour", 2 if n == "tour2_0" else 1)
+		m.set_shader_parameter("rugosite", q.r); m.set_shader_parameter("metal", q.m)
 		if q.n: m.set_shader_parameter("relief", load("res://assets/ville/tex/%s_n.webp" % n)); m.set_shader_parameter("relief_k", 0.9)
 		r[n] = m
 	return r
