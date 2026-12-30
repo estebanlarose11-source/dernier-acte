@@ -24,7 +24,7 @@ func _init(id: String, nb: int, n: int) -> void:
 	pont = Vector3(-3.0, 0, L / 2 - 4.2); pts = {"entree": Vector3(1.0, 0, L / 2 - 1.8), "sortie": Vector3(1.0, 0, L / 2 - 0.7), "pont": pont, "etabli": Vector3(7.0, 0, L / 2 - 3.6), "portail": Vector3(0, 0, -L / 2 + 0.8)}
 	add_child(autos); _murs(); _atelier(); _lumieres(); finir(); _pont_leve(0.0)
 func _murs() -> void:
-	var m: Material = [mat("brique", Color(0.96, 0.92, 0.88), 0.42), mat("", Color(0.86, 0.87, 0.88), 1, 0.7), mat("beton", Color(0.36, 0.36, 0.38), 0.3, 0.55)][niv - 1]; var s: Material = [mat("beton_sol", Color(0.92, 0.92, 0.92), 0.28, 0.5), mat("damier", Color(0.96, 0.96, 0.96), 0.55, 0.16), mat("marbre_noir", Color(0.92, 0.92, 0.95), 0.25, 0.08)][niv - 1]
+	var m: Material = [mat("brique", Color(0.96, 0.92, 0.88), 0.42), mat("", Color(0.86, 0.87, 0.88), 1, 0.7), mat("beton", Color(0.36, 0.36, 0.38), 0.3, 0.55)][niv - 1]; var s: Material = [mat("beton_sol", Color(0.92, 0.92, 0.92), 0.28, 0.5), mat("damier", Color(0.96, 0.96, 0.96), 0.55, 0.16), mat("beton_sol", Color(0.34, 0.35, 0.38), 0.22, 0.10)][niv - 1]
 	b(Vector3(0, -0.05, 0), Vector3(W, 0.1, L), s); b(Vector3(0, H + 0.05, 0), Vector3(W, 0.1, L), [mat("rideau_fer", Color(0.50, 0.52, 0.54), 0.5, 0.7), mat("", Color(0.14, 0.15, 0.17), 1, 0.8), mat("", Color(0.05, 0.05, 0.06), 1, 0.5)][niv - 1])
 	for x in [-1.0, 1.0]: cloison(Vector2(x * W / 2, -L / 2), Vector2(x * W / 2, L / 2), 0, H, m)
 	cloison(Vector2(-W / 2, L / 2), Vector2(W / 2, L / 2), 0, H, m); cloison(Vector2(-W / 2, -L / 2), Vector2(W / 2, -L / 2), 0, H, m)

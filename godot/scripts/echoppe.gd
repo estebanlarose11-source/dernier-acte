@@ -74,7 +74,7 @@ static func forme(k: String) -> Mesh:
 			_poser_en(m, pn, _uni(Color(0.035, 0.035, 0.04), 0.75)); _poser_en(m, f, _uni(Color(0.72, 0.73, 0.75), 0.25, 0.9)); _poser_en(m, c, _vif(0.22))
 		_: _mes[k] = Piece.bibelot(k.get_slice("/", 0), k.get_slice("/", 1)); return _mes[k]
 	_mes[k] = m; return m
-static func _finir(M: Maison) -> void:
+static func _finir(M: Piece) -> void:
 	for k: String in _lots:
 		var A: Array = _lots[k]; var u := MultiMesh.new(); u.transform_format = MultiMesh.TRANSFORM_3D; var im := k.begins_with("img:"); u.use_colors = not im; u.use_custom_data = im
 		if im: var bm := BoxMesh.new(); u.mesh = bm
@@ -92,7 +92,7 @@ static func _finir(M: Maison) -> void:
 static func _hz(g: RandomNumberGenerator, L: Array) -> Variant: return L[g.randi() % L.size()]
 static func _teinte(g: RandomNumberGenerator, s := 0.55, v := 0.6) -> Color: return Color.from_hsv(g.randf(), s * g.randf_range(0.5, 1.2), v * g.randf_range(0.55, 1.25))
 ## une planche garnie : o le milieu du bord arrière, B le repère (z vers la salle), l sa longueur, h la place en hauteur
-static func garnir(M: Maison, o: Vector3, B: Basis, l: float, h: float, quoi: String) -> void:
+static func garnir(M: Piece, o: Vector3, B: Basis, l: float, h: float, quoi: String) -> void:
 	var g := M.g; var x := -l / 2 + 0.03; var fin := l / 2 - 0.03
 	while x < fin:
 		var w := 0.1; var p := func(dx: float, y: float, z: float) -> Vector3: return o + B * Vector3(x + dx, y, z)
@@ -171,7 +171,7 @@ static func garnir(M: Maison, o: Vector3, B: Basis, l: float, h: float, quoi: St
 				w = g.randf_range(0.10, 0.18); if x + w > fin: break
 				var hh := minf(h - 0.06, g.randf_range(0.17, 0.29)); _n("img:produits", Transform3D(B * Basis.from_scale(Vector3(w * 0.94, hh, 0.22)), p.call(w / 2, hh / 2, 0.21)), Color8(g.randi() % 64, 0, 0))
 		x += w
-static func bouquet(M: Maison, p: Vector3, n: int, r: float, h: float, c := Color(0, 0, 0, 0)) -> void:
+static func bouquet(M: Piece, p: Vector3, n: int, r: float, h: float, c := Color(0, 0, 0, 0)) -> void:
 	var g := M.g; var co: Color = c if c.a > 0 else _hz(g, [Color("c81e34"), Color("f0c23a"), Color("f3eef0"), Color("d8609a"), Color("8a56b8"), Color("e8742a")])
 	for i in n: var a := i * 2.4; var d := r * sqrt((i + 0.5) / n); var B := Basis(Vector3(-sin(a), 0, cos(a)).normalized(), -d * 3.4) * Basis(Vector3.UP, a); _n("fleur", Transform3D(B.scaled(Vector3.ONE * g.randf_range(1.0, 1.35)), p + Vector3(cos(a) * d, h * (1.1 - d / r * 0.35) + g.randf_range(-0.01, 0.02), sin(a) * d)), co.lerp(Color.WHITE, g.randf() * 0.2))
 ## un meuble de rayonnage contre un mur : montants, fond, planches, corniche et titre

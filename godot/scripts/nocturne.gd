@@ -80,7 +80,7 @@ func _rubis() -> void:
 		b(Vector3(s * 5.6, 1.42, L / 2 - 0.15), Vector3(8.6, 2.0, 0.10), capi); b(Vector3(s * 5.6, 0.20, L / 2 - 0.15), Vector3(8.6, 0.40, 0.13), noyer); b(Vector3(s * 5.6, 2.45, L / 2 - 0.15), Vector3(8.6, 0.07, 0.16), ch); b(Vector3(s * 5.6, 3.75, L / 2 - 0.15), Vector3(8.6, 2.46, 0.08), noyer); _drape(Vector3(s * 1.55, 1.75, L / 2 - 0.30), 0.95, 3.5, PI, velours)
 	b(Vector3(0, 1.1, L / 2 - 0.13), Vector3(1.9, 2.3, 0.06), noyer); for s in [-1.0, 1.0]: cyl(Vector3(s * 0.12, 1.1, L / 2 - 0.21), 0.018, 0.7, ch); b(Vector3(0, 1.1, L / 2 - 0.10), Vector3(0.02, 2.2, 0.08), noir)
 	b(Vector3(0, 3.55, L / 2 - 0.27), Vector3(4.3, 0.16, 0.22), ch); b(Vector3(0, 2.5, L / 2 - 0.15), Vector3(0.8, 0.24, 0.05), lum(Color(0.1, 1.0, 0.35), 2.0)); texte(Vector3(0, 4.15, L / 2 - 0.20), PI, "LE RUBIS", 0.8, C[0].lightened(0.5))
-	for s in [-1.0, 1.0]: for i in 2: _objet("m:cordon", Vector3(s * 1.35, 0, 11.3 - i * 1.95), PI / 2, Color(0.42, 0.40, 0.40), false); if i == 0: mur(Vector3(s * 1.35, 0.5, 10.3), Vector3(0.3, 1.0, 3.8))
+	for s in [-1.0, 1.0]: for i in 2: _objet("m:cordon", Vector3(s * 1.35, 0, 11.3 - i * 1.95), PI / 2, Color(0.34, 0.22, 0.10), false); if i == 0: mur(Vector3(s * 1.35, 0.5, 10.3), Vector3(0.3, 1.0, 3.8))
 	for s in [-1.0, 1.0]: _pot(Vector3(s * 2.45, 0, 13.2), laque, ch)
 	# la scène : laque noire usée par les talons, bandeau capitonné, filets de lumière, trois barres
 	var pl := mat("", Color(0.035, 0.035, 0.045), 1, 0.05, 0.25)
@@ -112,12 +112,12 @@ func _rubis() -> void:
 		3: for i in 210: var a := i * 2.399; var d := sqrt(i / 210.0); var h := 0.3 + 0.75 * (0.5 + 0.5 * sin(d * 9.0)); var p := Vector3(cos(a) * d * 8.4, H - h, 3.0 + sin(a) * d * 8.4); b(p + Vector3(0, h / 2, 0), Vector3(0.006, h, 0.006), ch); b(p, Vector3(0.05, 0.13, 0.05), [bl, c0, c1][i % 3])
 	# les tables basses et leurs fauteuils de velours, tournés vers la scène
 	var T := _tables(); for i in T.size():
-		var q: Vector3 = T[i]; _objet("m:coffee_table_round_01", q, i * 0.9, Color(0.30, 0.28, 0.32), false, 0.62); mur(q + Vector3(0, 0.25, 0), Vector3(0.55, 0.5, 0.55)); _verres(q + Vector3(0, 0.31, 0), i); cyl(q + Vector3(0, 0.345, 0), 0.04, 0.07, lum(Color(1.0, 0.55, 0.22), 3.5))
+		var q: Vector3 = T[i]; _objet("m:coffee_table_round_01", q, i * 0.9, Color(0.12, 0.10, 0.11), false, 0.62); mur(q + Vector3(0, 0.25, 0), Vector3(0.55, 0.5, 0.55)); _verres(q + Vector3(0, 0.31, 0), i); cyl(q + Vector3(0, 0.345, 0), 0.04, 0.07, lum(Color(1.0, 0.55, 0.22), 3.5))
 		for s in [-1.0, 1.0]: var f := _place(i, s); _objet("ArmChair_01", f[0], f[1], ton * 1.0)
 	# les alcôves de droite : canapés capitonnés, rideaux entre deux, champagne sur la table
 	for i in 3:
 		var z := -4.6 + i * 3.4; b(Vector3(W / 2 - 1.45, 0.06, z), Vector3(2.7, 0.12, 3.3), tap, true); b(Vector3(W / 2 - 2.81, 0.10, z), Vector3(0.03, 0.05, 3.3), c0); _objet("m:chester", Vector3(W / 2 - 0.72, 0.12, z), -PI / 2, ton.lightened(0.05) * 6.0, true, 1.08)
-		_objet("m:coffee_table_round_01", Vector3(W / 2 - 2.12, 0.12, z), 0.4, Color(0.34, 0.32, 0.36), false, 0.66); mur(Vector3(W / 2 - 2.12, 0.35, z), Vector3(0.6, 0.5, 0.6)); _seau(Vector3(W / 2 - 2.12, 0.445, z), ch); _verres(Vector3(W / 2 - 2.12, 0.445, z), i + 2)
+		_objet("m:coffee_table_round_01", Vector3(W / 2 - 2.12, 0.12, z), 0.4, Color(0.13, 0.11, 0.12), false, 0.66); mur(Vector3(W / 2 - 2.12, 0.35, z), Vector3(0.6, 0.5, 0.6)); _seau(Vector3(W / 2 - 2.12, 0.445, z), ch); _verres(Vector3(W / 2 - 2.12, 0.445, z), i + 2)
 		b(Vector3(W / 2 - 1.15, 0.66, z + 1.68), Vector3(2.0, 1.10, 0.14), capn, true); b(Vector3(W / 2 - 1.15, 1.23, z + 1.68), Vector3(2.06, 0.05, 0.18), ch); _drape(Vector3(W / 2 - 0.62, 2.3, z + 1.68), 0.85, 4.4, 0.0, velours); cyl(Vector3(W / 2 - 1.95, 3.4, z), 0.008, 3.0, noir); cyl(Vector3(W / 2 - 1.95, 1.98, z), 0.17, 0.20, ch, Basis.IDENTITY, 0.05); cyl(Vector3(W / 2 - 1.95, 1.90, z), 0.07, 0.07, bl)
 	b(Vector3(W / 2 - 1.15, 0.66, -6.32), Vector3(2.0, 1.10, 0.14), capn, true); b(Vector3(W / 2 - 1.15, 1.23, -6.32), Vector3(2.06, 0.05, 0.18), ch); _drape(Vector3(W / 2 - 0.62, 2.3, -6.32), 0.85, 4.4, 0.0, velours)
 	# le bar : façade capitonnée, plateau de marbre, repose-pied, miroir et vraies bouteilles

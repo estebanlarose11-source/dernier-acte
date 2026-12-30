@@ -14,21 +14,21 @@ static func _bois(f := 0.0) -> Material: return mat("bois", [Color(0.66, 0.50, 0
 
 func _init(n: Dictionary) -> void:
 	super._init(); Maison.charger(); o = Vector3(0, -1000, 0); position = o; g.seed = 31; env.ambient_light_energy = 0.62; env.ambient_light_color = Color(1.0, 0.95, 0.89)
-	_murs(); _couloir(); _dortoir(int(n.dortoir)); _labo(int(n.labo)); _bureau(int(n.bureau)); _trophees(); finir()
+	_murs(); _couloir(); _dortoir(int(n.dortoir)); _labo(int(n.labo)); _bureau(int(n.bureau)); _trophees(); finir(); Echoppe._finir(self)
 func _murs() -> void:
 	var br := mat("brique", Color(0.62, 0.74, 0.80), 0.42); var pi := mat("pierre", Color(0.86, 0.82, 0.76), 0.35)
 	b(Vector3(0, -0.05, -7), Vector3(26, 0.1, 34), mat("tomettes", Color(0.52, 0.62, 0.68), 0.5, 0.55)); b(Vector3(0, H + 0.05, -2), Vector3(26, 0.1, 22.4), mat("beton", Color(0.62, 0.58, 0.54), 0.3))
 	cloison(Vector2(-1.9, -13), Vector2(-1.9, 9), 0, H, br, [[6.8, 1.3, 2.3], [18.0, 1.3, 2.3]], 0.3); huis(Vector2(-1.9, -13), Vector2(-1.9, 9), 6.8, 1.3, 2.3, Color(0.46, 0.36, 0.28), "bois", false, 0.3); huis(Vector2(-1.9, -13), Vector2(-1.9, 9), 18.0, 1.3, 2.3, Color(0.46, 0.36, 0.28), "bois", false, 0.3); cloison(Vector2(1.9, -13), Vector2(1.9, 9), 0, H, br, [[9.0, 2.6, 2.7]], 0.3)
 	cloison(Vector2(-1.9, 9), Vector2(1.9, 9), 0, H, br); cloison(Vector2(-12, -13), Vector2(12, -13), 0, H, br, [[12.0, 1.6, 2.5]], 0.3)
 	for x in [-12.0, 12.0]: cloison(Vector2(x, -13), Vector2(x, 9), 0, H, br)
-	for x in [-1.0, 1.0]: cloison(Vector2(x * 1.9, 9), Vector2(x * 12, 9), 0, H, br); cloison(Vector2(x * 7, -23.6), Vector2(x * 7, -13), 0, 4.0, mat("lambris", Color(0.78, 0.60, 0.46), 0.5, 0.5) if Domaine.niv("bureau") > 1 else br)
-	cloison(Vector2(-7, -23.6), Vector2(7, -23.6), 0, 4.0, mat("lambris", Color(0.78, 0.60, 0.46), 0.5, 0.5) if Domaine.niv("bureau") > 1 else br); b(Vector3(0, 4.05, -18.3), Vector3(14.2, 0.1, 10.8), mat("plafond", Color(0.90, 0.86, 0.80), 0.3)); b(Vector3(0, 3.75, -13.05), Vector3(14, 0.5, 0.2), br)
+	for x in [-1.0, 1.0]: cloison(Vector2(x * 1.9, 9), Vector2(x * 12, 9), 0, H, br); cloison(Vector2(x * 7, -23.6), Vector2(x * 7, -13), 0, 4.0, mat("platre", Color(0.20, 0.27, 0.24), 0.6, 0.9) if Domaine.niv("bureau") > 1 else br)
+	cloison(Vector2(-7, -23.6), Vector2(7, -23.6), 0, 4.0, mat("platre", Color(0.20, 0.27, 0.24), 0.6, 0.9) if Domaine.niv("bureau") > 1 else br); b(Vector3(0, 4.05, -18.3), Vector3(14.2, 0.1, 10.8), mat("plafond", Color(0.90, 0.86, 0.80), 0.3)); b(Vector3(0, 3.75, -13.05), Vector3(14, 0.5, 0.2), br)
 	cloison(Vector2(-12, 0), Vector2(-1.9, 0), 0, H, br, [], 0.25); cloison(Vector2(1.9, 1.6), Vector2(12, 1.6), 0, H, br, [], 0.25)
 	for q in [[-1.9, -6.2, 1.3, 2.3], [-1.9, 5.0, 1.3, 2.3], [1.9, -4.0, 2.6, 2.7]]:   # encadrements de pierre
-		for s in [-1.0, 1.0]: b(Vector3(q[0], q[3] / 2, q[1] + s * (q[2] / 2 + 0.09)), Vector3(0.42, q[3], 0.18), pi)
-		b(Vector3(q[0], q[3] + 0.11, q[1]), Vector3(0.44, 0.22, q[2] + 0.5), pi)
-	for s in [-0.9, 0.9]: b(Vector3(s, 1.25, -13), Vector3(0.18, 2.5, 0.42), pi)
-	b(Vector3(0, 2.61, -13), Vector3(2.1, 0.22, 0.44), pi)
+		for s in [-1.0, 1.0]: b(Vector3(q[0], q[3] / 2, q[1] + s * (q[2] / 2 + 0.075)), Vector3(0.42, q[3], 0.18), pi)
+		b(Vector3(q[0], q[3] + 0.095, q[1]), Vector3(0.44, 0.22, q[2] + 0.5), pi)
+	for s in [-0.885, 0.885]: b(Vector3(s, 1.25, -13), Vector3(0.18, 2.5, 0.42), pi)
+	b(Vector3(0, 2.595, -13), Vector3(2.1, 0.22, 0.44), pi)
 func _couloir() -> void:
 	var pi := mat("pierre", Color(0.80, 0.76, 0.70), 0.35); var tu := mat("", Color(0.42, 0.24, 0.15), 1, 0.45, 0.6)
 	for z in [-11.4, -8.4, -1.4, 2.2, 7.6]:   # les arcs
@@ -123,26 +123,53 @@ func _bureau(n: int) -> void:
 		pose("wooden_crate_01", Vector3(-5.9, 0, -22.6), 0.2); pose("covered_car" if false else "barrel_03", Vector3(5.9, 0, -22.4), 0.5); pose("dining_chair_02", Vector3(0.4, 0, -20.6), 0.4); pose("cardboard_box_01", Vector3(-4.6, 0, -22.6), 0.7); lampe(Vector3(0, 3.0, -18.4), Color(1.0, 0.82, 0.6), 1.5, 8.0); return
 	b(Vector3(0, 0.01, -18.3), Vector3(13.8, 0.02, 10.4), mat("parquet", [Color(0.80, 0.68, 0.56), Color(0.70, 0.52, 0.40), Color(0.50, 0.34, 0.25)][n - 1], 0.5, 0.3)); var c := Vector3(0, 0, -20.4)
 	carpette(self, c + Vector3(0, 0.02, 1.0), Vector2(6.0, 4.4), int(n < 2))
+	if n == 1:   # on commence simple : étagères de récup, tableau de liège, lampadaire, canapé fatigué
+		for x in [-5.2, -3.9, 3.9, 5.2]: Demeure.etagere(self, Vector3(x, 0, z0 + 0.08), 0.0, 1.25, 1.95, [["boites", "livres", "pots", "boites"], ["livres", "bocaux", "boites", "livres"]][int(x > 0)], _bois(1), 0.36)
+		b(Vector3(0, 1.75, z0 + 0.09), Vector3(2.0, 1.2, 0.03), mat("", Color(0.60, 0.44, 0.28), 1, 0.95)); b(Vector3(0, 1.75, z0 + 0.08), Vector3(2.1, 1.3, 0.03), _bois(1)); for i in 9: b(Vector3(-0.8 + (i % 5) * 0.4, 2.05 - (i / 5) * 0.55 + 0.05 * (i % 2), z0 + 0.11), Vector3(0.24, 0.32, 0.004), mat("", [Color(0.94, 0.92, 0.86), Color(0.86, 0.80, 0.62), Color(0.80, 0.86, 0.90)][i % 3], 1, 0.9))
+		pose("sofa_03", Vector3(-6.2, 0, -16.6), PI / 2); pose("wooden_crate_01", Vector3(-4.9, 0, -16.6), 0.1, 0.8); Demeure.lampadaire(self, Vector3(-6.3, 0, -18.2)); lampe(Vector3(-6.1, 1.6, -18.0), Color(1.0, 0.80, 0.55), 1.0, 3.2); Demeure.plante(self, Vector3(6.2, 0, -14.2), 1.4)
 	if n == 1: pose("WoodenTable_03", c, 0.0); pose("dining_chair_02", c + Vector3(0, 0, -1.0), 0.0); pts.fauteuil = c + Vector3(0, 0, -0.95)
 	else:   # un bureau massif
 		var bo := _bois(1); var L := 2.6 if n == 2 else 3.4; b(c + Vector3(0, 0.76, 0), Vector3(L, 0.07, 1.15), bo); b(c + Vector3(0, 0.798, 0), Vector3(L - 0.5, 0.008, 0.8), mat("cuir", Color(0.10, 0.22, 0.16), 1.0, 0.5)); mur(c + Vector3(0, 0.4, 0), Vector3(L, 0.8, 1.15)); b(c + Vector3(0, 0.42, 0.48), Vector3(L - 0.2, 0.62, 0.05), bo)
 		for s in [-1.0, 1.0]: b(c + Vector3(s * (L / 2 - 0.32), 0.37, 0), Vector3(0.56, 0.74, 1.02), bo); for y in 3: b(c + Vector3(s * (L / 2 - 0.32), 0.16 + y * 0.23, -0.52), Vector3(0.48, 0.19, 0.02), bo); cyl(c + Vector3(s * (L / 2 - 0.32), 0.16 + y * 0.23, -0.54), 0.018, 0.03, _or(), Basis(Vector3.RIGHT, PI / 2))
 		if n == 3: for s in [-1.0, 1.0]: b(c + Vector3(s * (L / 2 - 0.02), 0.78, 0), Vector3(0.05, 0.05, 1.17), _or()); b(c + Vector3(s * (L / 4), 0.42, 0.51), Vector3(L / 2 - 0.4, 0.46, 0.012), _or())
 		_fauteuil(c + Vector3(0, 0, -1.05), n); pts.fauteuil = c + Vector3(0, 0, -1.0)
-	poser("lieux", "telephone", c + Vector3(0.85, 0.80, -0.05), PI, 1.0); pose("desk_lamp_arm_01", c + Vector3(-0.95, 0.80, -0.15), 0.5, 0.8, false); poser("lieux", "champagne", c + Vector3(0.45, 0.80, 0.25), 0.0); for i in n * 2: poser("objets", "liasse", c + Vector3(-0.45 + 0.17 * (i % 3), 0.81 + 0.03 * (i / 3), 0.15), 0.2 * i, 1.0)
+	poser("lieux", "telephone", c + Vector3(0.85, 0.80, -0.05), PI, 1.0); pose("desk_lamp_arm_01", c + Vector3(-0.95, 0.80, -0.15), 0.5, 0.8, false); pose("m:champagne", c + Vector3(0.45, 0.80, 0.25), 0.0, 1.0, false); pose("m:bout2", c + Vector3(0.62, 0.80, 0.10), 0.0, 1.0, false); Demeure.coupe(self, c + Vector3(-0.45, 0.80, 0.42)); for i in n * 2: poser("objets", "liasse", c + Vector3(-0.45 + 0.17 * (i % 3), 0.81 + 0.03 * (i / 3), 0.15), 0.2 * i, 1.0)
 	for s in [-1.0, 1.0]: pose("dining_chair_02" if n == 1 else ("ArmChair_01" if n == 3 else "modern_arm_chair_01"), c + Vector3(s * 1.0, 0, 2.0), PI + s * 0.25)
 	pts.bureau = c + Vector3(0, 0, 1.5)
 	if n >= 2:
-		for x in [-5.4, -4.5, 4.5, 5.4]: pose("biblio", Vector3(x, 0, z0 + 0.25), 0.0)
+		_boiseries(z0, n)
 		pose("Sofa_01" if n == 3 else "sofa_03", Vector3(-6.2, 0, -16.6), PI / 2); pose("CoffeeTable_01", Vector3(-4.9, 0, -16.6), PI / 2); for q in [["cocaine", 0.12], ["ecstasy", -0.36]]: Plateau.servir(self, q[0], Vector3(-4.9, Maison.mesh("CoffeeTable_01").get_aabb().end.y, -16.6 + q[1]), PI / 2)
-		pose("chinese_cabinet" if n == 3 else "modern_wooden_cabinet", Vector3(6.5, 0, -17.2), -PI / 2); poser("commerces", "whisky", Vector3(6.4, Maison.mesh("chinese_cabinet" if n == 3 else "modern_wooden_cabinet").get_aabb().end.y, -17.0), -1.2)
+		pose("chinese_cabinet" if n == 3 else "modern_wooden_cabinet", Vector3(6.5, 0, -17.2), -PI / 2)
 		b(Vector3(0, 2.35, z0 + 0.09), Vector3(2.3, 1.7, 0.06), _or()); b(Vector3(0, 2.35, z0 + 0.12), Vector3(2.1, 1.5, 0.05), mat("", Blason.coul(), 1, 0.8)); var lo := Sprite3D.new(); lo.texture = HudVille.icone(Blason.B().logo); lo.pixel_size = 1.0 / 96.0; lo.modulate = Color(0.96, 0.88, 0.66); lo.shaded = true; lo.position = Vector3(0, 2.36, z0 + 0.16); add_child(lo)
 		b(Vector3(0, 3.32, z0 + 0.2), Vector3(1.0, 0.04, 0.10), _or()); lampe(Vector3(0, 3.1, z0 + 0.7), Color(1.0, 0.82, 0.55), 1.4, 3.0); pose("vintage_grandfather_clock_01", Vector3(6.6, 0, -14.6), -PI / 2)
 	if n == 3:
-		for x in [-2.6, 2.6]: pose("marble_bust_01", _socle_(Vector3(x, 0, z0 + 0.6)), 0.0, 1.1, false); pose("fancy_picture_frame_01", Vector3(x * 1.1 * 0 + (-6.92 if x < 0 else 6.92), 2.0, -20.4), PI / 2 if x < 0 else -PI / 2, 2.2, false); pose("potted_plant_04", Vector3(x * 2.4, 0, -13.7), 0.4, 3.6, false)
+		for x in [-2.6, 2.6]: pose("marble_bust_01", _socle_(Vector3(x, 0, z0 + 0.6)), 0.0, 1.1, false); pose("fancy_picture_frame_01", Vector3(x * 1.1 * 0 + (-6.92 if x < 0 else 6.92), 2.12, -19.6), PI / 2 if x < 0 else -PI / 2, 1.75, false); pose("potted_plant_04", Vector3(x * 2.4, 0, -13.7), 0.4, 3.6, false)
 		var co := Vector3(-6.1, 0, -20.6); poser("lieux", "coffre3", co, PI / 2); poser("lieux", "coffre3_porte", co, PI / 2); mur(co + Vector3(0, 0.8, 0), Vector3(0.9, 1.6, 0.9)); pose("Chandelier_01", Vector3(0, 4.0 - Maison.mesh("Chandelier_01").get_aabb().end.y * 1.3, -17.6), 0, 1.3, false)
 		_homme("Business_Male_03", Vector3(-1.9, 0, -13.8), 0.0, "croise"); _homme("Business_Male_06", Vector3(1.9, 0, -13.8), 0.0, "croise")
 	lampe(Vector3(0, 3.0, -17.8), Color(1.0, 0.80, 0.54), 2.4, 8.0, true); lampe(c + Vector3(-0.9, 1.3, 0), Color(1.0, 0.76, 0.46), 1.0, 2.6)
+## les murs du patron : lambris bas, moulures, bibliothèque pleine de chaque côté du blason, coin salon et bar
+func _boiseries(z0: float, n: int) -> void:
+	var bo := mat("boiserie", Color(0.46, 0.31, 0.21) if n == 3 else Color(0.62, 0.46, 0.34), 0.9, 0.42); var li := _bois(1); var X := 6.94; var zf := -13.15; var zc := (z0 + zf) / 2
+	for s in [-1.0, 1.0]:
+		b(Vector3(s * (X - 0.02), 0.58, zc), Vector3(0.04, 0.96, zf - z0), bo); b(Vector3(s * (X - 0.03), 1.08, zc), Vector3(0.07, 0.05, zf - z0), li); b(Vector3(s * (X - 0.03), 0.07, zc), Vector3(0.06, 0.14, zf - z0), li); b(Vector3(s * (X - 0.04), 3.90, zc), Vector3(0.10, 0.14, zf - z0), li)
+		for q in [[-22.4, 1.3], [-19.6, 1.3], [-17.2, 1.3]]:   # les panneaux de moulure, puis leur tableau
+			for y in [1.36, 3.56]: b(Vector3(s * (X - 0.012), y, q[0]), Vector3(0.024, 0.03, q[1] * 1.5), _or())
+			for z in [-0.5, 0.5]: b(Vector3(s * (X - 0.012), 2.46, q[0] + z * q[1] * 1.5), Vector3(0.024, 2.2, 0.03), _or())
+		for k in 3:   # la bibliothèque : trois travées, corniche et lumière sous la tablette haute
+			var x: float = s * (2.24 + k * 1.52); var qs := [["boites", "livres", "livres", "livres", "vases", "livres"], ["livres", "disques", "flacons", "livres", "livres", "livres"], ["boites", "livres", "vases", "livres", "livres", "livres"]]
+			Demeure.etagere(self, Vector3(x, 0, z0 + 0.06), 0.0, 1.48, 3.30, qs[(k + int(s > 0)) % 3], li, 0.36); b(Vector3(x, 3.24, z0 + 0.40), Vector3(1.36, 0.012, 0.02), lum(Color(1.0, 0.82, 0.56), 2.6))
+		b(Vector3(s * 3.76, 3.42, z0 + 0.24), Vector3(4.70, 0.16, 0.48), li); b(Vector3(s * 3.76, 3.90, z0 + 0.05), Vector3(6.3, 0.14, 0.10), li); lampe(Vector3(s * 3.8, 2.6, z0 + 1.5), Color(1.0, 0.80, 0.55), 0.9, 3.6)
+	b(Vector3(0, 0.58, z0 + 0.04), Vector3(2.9, 0.96, 0.04), bo); b(Vector3(0, 1.08, z0 + 0.05), Vector3(2.9, 0.05, 0.07), li)
+	# le coin salon : tapis, fauteuils face au canapé, lampadaire
+	carpette(self, Vector3(-4.9, 0.02, -16.6), Vector2(3.0, 3.4), 1); for i in 2: _objet_(Vector3(-3.55, 0, -17.25 + i * 1.3), -PI / 2 + (0.12 - 0.24 * i), n)
+	Demeure.lampadaire(self, Vector3(-6.45, 0, -18.25)); lampe(Vector3(-6.2, 1.6, -18.1), Color(1.0, 0.80, 0.55), 1.0, 3.2)
+	# le bar : comptoir bas de marbre, bouteilles, verres, deux tabourets
+	var c := Vector3(5.2, 0, -16.6); b(c + Vector3(0, 0.54, 0), Vector3(0.56, 1.06, 2.5), bo, true); b(c + Vector3(0, 1.09, 0), Vector3(0.72, 0.05, 2.66), mat("marbre_noir", Color(0.62, 0.60, 0.60), 0.8, 0.12)); b(c + Vector3(-0.29, 0.10, 0), Vector3(0.02, 0.05, 2.4), _or())
+	for i in 7: pose("m:bout%d" % i, c + Vector3(0.14 - 0.08 * (i % 2), 1.115, -1.05 + i * 0.16), i * 0.9, 1.0, false); Materiel.semer(self, "verre_w", range(8).map(func(i): return Transform3D(Basis.IDENTITY, c + Vector3(0.10 - 0.10 * (i % 2), 1.115, 0.45 + (i / 2) * 0.11))))
+	for i in 2: var q := c + Vector3(-0.72, 0, -0.55 + i * 1.1); cyl(q + Vector3(0, 0.02, 0), 0.20, 0.03, _or()); cyl(q + Vector3(0, 0.38, 0), 0.025, 0.72, _or()); cyl(q + Vector3(0, 0.28, 0), 0.15, 0.02, _or()); cyl(q + Vector3(0, 0.77, 0), 0.19, 0.09, mat("cuir", Color(0.30, 0.08, 0.06), 1.0, 0.4)); mur(q + Vector3(0, 0.4, 0), Vector3(0.36, 0.8, 0.36))
+	for i in 2: cyl(c + Vector3(-0.05, 3.1, -0.6 + i * 1.2), 0.006, 1.7, _noir()); cyl(c + Vector3(-0.05, 2.22, -0.6 + i * 1.2), 0.14, 0.18, _noir(), Basis.IDENTITY, 0.05); cyl(c + Vector3(-0.05, 2.14, -0.6 + i * 1.2), 0.10, 0.01, lum(Color(1.0, 0.80, 0.54), 4.0))
+	lampe(c + Vector3(-0.1, 1.95, 0), Color(1.0, 0.80, 0.54), 1.1, 3.4)
+func _objet_(p: Vector3, r: float, n: int) -> void: pose("ArmChair_01" if n == 3 else "modern_arm_chair_01", p, r)
 func _socle_(p: Vector3) -> Vector3: b(p + Vector3(0, 0.5, 0), Vector3(0.38, 1.0, 0.38), mat("marbre_noir", Color(0.9, 0.9, 0.9), 0.6, 0.15), true); return p + Vector3(0, 1.0, 0)
 func _fauteuil(p: Vector3, n: int) -> void:   # il regarde vers la porte (+z)
 	var cu := mat("cuir", Color(0.34, 0.08, 0.06) if n == 3 else Color(0.12, 0.09, 0.08), 1.0, 0.35); b(p + Vector3(0, 0.44, 0), Vector3(0.66, 0.16, 0.62), cu); b(p + Vector3(0, 0.92, -0.30), Vector3(0.70, 0.95, 0.16), cu); for s in [-0.36, 0.36]: b(p + Vector3(s, 0.66, 0), Vector3(0.10, 0.10, 0.56), cu); b(p + Vector3(s, 0.55, 0.2), Vector3(0.05, 0.2, 0.05), _or())

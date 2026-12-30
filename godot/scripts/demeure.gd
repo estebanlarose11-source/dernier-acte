@@ -23,11 +23,11 @@ static func table(M: Maison, p: Vector3, t: Vector3, couverts: int) -> void:
 		var s := 1.0 if i % 2 else -1.0; var q := p + Vector3(s * t.x * 0.24, y, (0.5 - (i / 2)) * t.z * 0.5 * (1.0 if couverts > 2 else 0.4)); M.cyl(q + Vector3(0, 0.006, 0), 0.085, 0.012, bl, Basis.IDENTITY, 0.125); M.cyl(q + Vector3(0, 0.0125, 0), 0.08, 0.002, bl)
 		M.b(q + Vector3(0, 0.003, 0.16), Vector3(0.022, 0.004, 0.19), _acier()); M.b(q + Vector3(0, 0.003, -0.16), Vector3(0.018, 0.004, 0.20), _acier()); M.semis["verre_w"] = M.semis.get("verre_w", []) + [Transform3D(Basis.IDENTITY, q + Vector3(-s * 0.17, 0, -0.10))]
 	coupe(M, p + Vector3(0, y, 0))
-static func coupe(M: Maison, p: Vector3) -> void:   # une coupe de fruits
-	M.cyl(p + Vector3(0, 0.035, 0), 0.06, 0.07, Piece.mat("", gout(M).ac, 1, 0.25), Basis.IDENTITY, 0.15)
+static func coupe(M: Piece, p: Vector3) -> void:   # une coupe de fruits
+	M.cyl(p + Vector3(0, 0.035, 0), 0.06, 0.07, Piece.mat("", gout(M).ac if M is Maison else Color(0.86, 0.85, 0.82), 1, 0.25), Basis.IDENTITY, 0.15)
 	for i in 7: var a := i * TAU / 6.0; var r := 0.075 if i < 6 else 0.0; Echoppe._n("boule", Transform3D(Basis.from_scale(Vector3(0.037, 0.034, 0.037)), p + Vector3(cos(a) * r, 0.085 if i < 6 else 0.125, sin(a) * r)), [Color("c8301e"), Color("e0902a"), Color("8aa62c")][i % 3])
 ## une étagère ouverte dont chaque planche est pleine : quoi = ce qu'on y range, de bas en haut (voir Echoppe.garnir)
-static func etagere(M: Maison, p: Vector3, r: float, l: float, h: float, quoi: Array, bo: Material, d := 0.34) -> Dictionary:
+static func etagere(M: Piece, p: Vector3, r: float, l: float, h: float, quoi: Array, bo: Material, d := 0.34) -> Dictionary:
 	var B := Basis(Vector3.UP, r); var n := quoi.size(); var pas := (h - 0.12) / n; M.b(p + B * Vector3(0, h / 2, 0.012), Vector3(l, h, 0.024), bo, false, r)
 	for s in [-1.0, 1.0]: M.b(p + B * Vector3(s * (l / 2 - 0.0125), h / 2, d / 2), Vector3(0.025, h, d), bo, false, r)
 	M.b(p + B * Vector3(0, h - 0.0125, d / 2), Vector3(l + 0.03, 0.028, d + 0.02), bo, false, r); M.b(p + B * Vector3(0, 0.04, d / 2 - 0.01), Vector3(l - 0.03, 0.08, d - 0.03), bo, false, r)
@@ -42,8 +42,8 @@ static func murs(M: Maison, p: Vector3, r: float, i: int) -> void:
 		1: M.cyl(p + B * Vector3(0, 0.25, 0.02), 0.17, 0.035, _noir(), B * Basis(Vector3.RIGHT, PI / 2)); M.cyl(p + B * Vector3(0, 0.25, 0.036), 0.155, 0.006, Piece.mat("", Color(0.94, 0.93, 0.89), 1, 0.3), B * Basis(Vector3.RIGHT, PI / 2)); M.b(p + B * Vector3(0, 0.295, 0.044), Vector3(0.012, 0.10, 0.003), _noir(), false, r); M.b(p + B * Vector3(0.045, 0.25, 0.046), Vector3(0.11, 0.009, 0.003), _noir(), false, r)
 		2: M.b(p + B * Vector3(0, 0, 0.11), Vector3(1.0, 0.03, 0.22), _bois(M), false, r); Echoppe.garnir(M, p + B * Vector3(-0.20, 0.015, -0.03), B, 0.52, 0.30, "livres"); M.pose("ceramic_vase_01", p + B * Vector3(0.18, 0.015, 0.11), 0, 0.55, false); M.pose("standing_picture_frame_01", p + B * Vector3(0.36, 0.015, 0.11), r - 0.3, 0.8, false)
 		3: M.pose("ornate_mirror_01", p + B * Vector3(0, 0, 0.0), r, 1.25, false)
-static func lampadaire(M: Maison, p: Vector3) -> void: M.cyl(p + Vector3(0, 0.015, 0), 0.14, 0.03, _noir()); M.cyl(p + Vector3(0, 0.78, 0), 0.012, 1.5, _noir()); M.cyl(p + Vector3(0, 1.56, 0), 0.19, 0.24, M.lum(Color(1.0, 0.84, 0.62), 1.3), Basis.IDENTITY, 0.13)
-static func plante(M: Maison, p: Vector3, h: float, t := 0) -> void: M.cyl(p + Vector3(0, 0.16, 0), 0.13, 0.32, Piece.mat("platre", Color(0.88, 0.85, 0.79), 1.2, 0.7), Basis.IDENTITY, 0.17); M.pose(["m:pachira_aquatica_01", "m:calathea_orbifolia_01"][t % 2], p + Vector3(0, 0.26, 0), p.x * 2.0, h, false)
+static func lampadaire(M: Piece, p: Vector3) -> void: M.cyl(p + Vector3(0, 0.015, 0), 0.14, 0.03, _noir()); M.cyl(p + Vector3(0, 0.78, 0), 0.012, 1.5, _noir()); M.cyl(p + Vector3(0, 1.56, 0), 0.19, 0.24, M.lum(Color(1.0, 0.84, 0.62), 1.3), Basis.IDENTITY, 0.13)
+static func plante(M: Piece, p: Vector3, h: float, t := 0) -> void: M.cyl(p + Vector3(0, 0.16, 0), 0.13, 0.32, Piece.mat("platre", Color(0.88, 0.85, 0.79), 1.2, 0.7), Basis.IDENTITY, 0.17); M.pose(["m:pachira_aquatica_01", "m:calathea_orbifolia_01"][t % 2], p + Vector3(0, 0.26, 0), p.x * 2.0, h, false)
 
 ## la cuisine le long du mur nord : meubles bas et hauts, crédence, évier, plaque et hotte, frigo ; une table ou un îlot
 static func cuisine(M: Maison, R: Rect2, s: int) -> void:
