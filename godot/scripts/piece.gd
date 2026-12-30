@@ -119,8 +119,13 @@ static var _toiles := {}
 func _toile(m: MeshInstance3D, i: int) -> void:
 	if not _toiles.has(i): var x := StandardMaterial3D.new(); x.albedo_texture = load("res://assets/tex/tableaux.webp"); x.uv1_scale = Vector3(0.242, 0.492, 1); x.uv1_offset = Vector3(i % 4 / 4.0 + 0.004, i / 4 / 2.0 + 0.004, 0); x.roughness = 0.5; _toiles[i] = x
 	var a := m.mesh.get_aabb(); var q := MeshInstance3D.new(); var s := QuadMesh.new(); s.size = Vector2(a.size.x * 0.80, a.size.y * 0.72); q.mesh = s; q.material_override = _toiles[i]; q.position = a.get_center(); q.position.z = a.end.z + 0.003; q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.add_child(q)
+## un pneu couché à plat (le modèle est debout) : k = son rang dans la pile
+static func a_plat(p: Vector3, k := 0, r := 0.0, e := 1.0) -> Transform3D: var B := Basis(Vector3.UP, r) * Basis(Vector3.RIGHT, PI / 2) * Basis.from_scale(Vector3.ONE * e); return Transform3D(B, p + Vector3(0, (0.082 + k * 0.164) * e, 0) - B * Vector3(0, 0.3, 0))
+func pneu(p: Vector3, k := 0, r := 0.0, e := 1.0) -> void: var i := pose("old_tyre", p, 0.0, e, false); i.transform = a_plat(p, k, r, e)
+static var noter := false   # l'essai --percent veut savoir quel objet est où
 func pose(n: String, p: Vector3, r := 0.0, e := 1.0, plein := true) -> MeshInstance3D:
 	var i := MeshInstance3D.new(); i.mesh = Dehors.MES[n] if Dehors.MES.has(n) else (Materiel.mesh(n.substr(2)) if n.begins_with("m:") else Maison.mesh(n)); i.transform = Transform3D(Basis(Vector3.UP, r).scaled(Vector3.ONE * e), p); add_child(i)
+	if noter: i.set_meta("objet", n)
 	if n == "hanging_picture_frame_01": _toile(i, absi(int(p.x * 7.0 + p.z * 13.0)) % 8)   # le cadre du modèle est vide
 	if plein: var a := i.mesh.get_aabb(); mur(p + Basis(Vector3.UP, r) * a.get_center() * e, a.size * e * Vector3(0.94, 1, 0.94), r)
 	return i
@@ -166,7 +171,9 @@ static func bibelot(f: String, n: String) -> Mesh:
 		_objets[f] = {}; var s: Node = load("res://assets/decor/%s.glb" % f).instantiate(); for c in s.find_children("*", "MeshInstance3D", true, false): _objets[f][str(c.name)] = (c as MeshInstance3D).mesh
 		s.free()
 	return _objets[f].get(n)
-func poser(f: String, n: String, p: Vector3, r := 0.0, e := 1.0, bas := Basis.IDENTITY) -> MeshInstance3D: var m := MeshInstance3D.new(); m.mesh = Piece.bibelot(f, n); m.transform = Transform3D((Basis(Vector3.UP, r) * bas).scaled(Vector3.ONE * e), p); add_child(m); return m
+func poser(f: String, n: String, p: Vector3, r := 0.0, e := 1.0, bas := Basis.IDENTITY) -> MeshInstance3D:
+	var m := MeshInstance3D.new(); m.mesh = Piece.bibelot(f, n); m.transform = Transform3D((Basis(Vector3.UP, r) * bas).scaled(Vector3.ONE * e), p); add_child(m); if noter: m.set_meta("objet", n)
+	return m
 func sonde(c: Vector3, t: Vector3, a: Color, f := 0.4) -> void: var r := ReflectionProbe.new(); r.size = t; r.position = c; r.interior = true; r.box_projection = true; r.update_mode = ReflectionProbe.UPDATE_ONCE; r.ambient_mode = ReflectionProbe.AMBIENT_COLOR; r.ambient_color = a; r.ambient_color_energy = f; add_child(r)
 # ───── velours : la matière et le rideau aux vrais plis
 func _velouter(m: StandardMaterial3D, c: Color) -> void:

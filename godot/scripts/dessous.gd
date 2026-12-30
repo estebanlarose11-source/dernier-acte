@@ -66,7 +66,8 @@ func _dortoir(n: int) -> void:   # x de -12 à -2, z de 0 à 9
 	var sol := Vector3(-8.4, 0, 6.0); carpette(self, sol + Vector3(0, 0.004, 0), Vector2(4.4, 3.0), int(n < 3), Color(0.8, 0.78, 0.74) if n < 2 else Color.WHITE)
 	if n < 3: pose("WoodenTable_01", sol, 0.0); for q in [[-0.7, 0.9, PI], [0.7, 0.9, PI], [-0.6, -0.9, 0.0], [0.7, -0.9, 0.0]]: pose("dining_chair_02", sol + Vector3(q[0], 0, q[1]), q[2])
 	if n < 3: for q in [["herbe", -0.55, 0.12], ["cocaine", 0.62, 0.05]]: Plateau.servir(self, q[0], sol + Vector3(q[1], Maison.mesh("WoodenTable_01").get_aabb().end.y, q[2]))
-	if n < 3: for i in 3: poser("lieux", "bouteille", sol + Vector3(-0.4 + i * 0.35, 0.78, 0.1 * (i % 2)), i, 1.0); poser("lieux", "gobelet", sol + Vector3(-0.2 + i * 0.3, 0.78, -0.2), i)
+	var ht: float = Maison.mesh("WoodenTable_01").get_aabb().end.y
+	if n < 3: for i in 3: poser("lieux", "bouteille", sol + Vector3(-0.22 + i * 0.22, ht, 0.12 * (i % 2)), i, 1.0); poser("lieux", "gobelet", sol + Vector3(-0.2 + i * 0.24, ht, -0.2), i)
 	if n == 3:   # le billard, le jukebox, le flipper
 		pose("m:billard", sol, 0.0); boules(sol + Vector3(0, 0.835, 0)); for s in [-0.6, 0.6]: cyl(sol + Vector3(0, 2.02, s), 0.20, 0.16, mat("", Color(0.05, 0.22, 0.13), 1, 0.3), Basis.IDENTITY, 0.05); cyl(sol + Vector3(0, 1.945, s), 0.17, 0.01, lum(Color(1.0, 0.86, 0.62), 4.0)); cyl(sol + Vector3(0, 2.75, s), 0.008, 1.4, _noir())
 		pose("m:jukebox", Vector3(-11.45, 0, 6.2), PI / 2); pose("m:flipper", Vector3(-11.05, 0, 4.2), PI / 2); lampe(sol + Vector3(0, 1.8, 0), Color(1.0, 0.84, 0.58), 2.0, 4.5)
@@ -133,7 +134,8 @@ func _bureau(n: int) -> void:
 		for s in [-1.0, 1.0]: b(c + Vector3(s * (L / 2 - 0.32), 0.37, 0), Vector3(0.56, 0.74, 1.02), bo); for y in 3: b(c + Vector3(s * (L / 2 - 0.32), 0.16 + y * 0.23, -0.52), Vector3(0.48, 0.19, 0.02), bo); cyl(c + Vector3(s * (L / 2 - 0.32), 0.16 + y * 0.23, -0.54), 0.018, 0.03, _or(), Basis(Vector3.RIGHT, PI / 2))
 		if n == 3: for s in [-1.0, 1.0]: b(c + Vector3(s * (L / 2 - 0.02), 0.78, 0), Vector3(0.05, 0.05, 1.17), _or()); b(c + Vector3(s * (L / 4), 0.42, 0.51), Vector3(L / 2 - 0.4, 0.46, 0.012), _or())
 		_fauteuil(c + Vector3(0, 0, -1.05), n); pts.fauteuil = c + Vector3(0, 0, -1.0)
-	poser("lieux", "telephone", c + Vector3(0.85, 0.80, -0.05), PI, 1.0); pose("desk_lamp_arm_01", c + Vector3(-0.95, 0.80, -0.15), 0.5, 0.8, false); pose("m:champagne", c + Vector3(0.45, 0.80, 0.25), 0.0, 1.0, false); pose("m:bout2", c + Vector3(0.62, 0.80, 0.10), 0.0, 1.0, false); Demeure.coupe(self, c + Vector3(-0.45, 0.80, 0.42)); for i in n * 2: poser("objets", "liasse", c + Vector3(-0.45 + 0.17 * (i % 3), 0.81 + 0.03 * (i / 3), 0.15), 0.2 * i, 1.0)
+	var tx := 0.52 if n < 2 else 0.95; var ty := 0.832 if n < 2 else 0.80   # la petite table du début, puis le bureau massif
+	poser("lieux", "telephone", c + Vector3(tx - 0.1 if n >= 2 else 0.24, ty, -0.05), PI, 1.0); pose("desk_lamp_arm_01", c + Vector3(-tx, ty, -0.12), 0.5, 0.8, false); pose("m:champagne", c + Vector3(0.45, ty, 0.25 if n >= 2 else 0.18), 0.0, 1.0, false); pose("m:bout2", c + Vector3(0.62 if n >= 2 else 0.58, ty, 0.10), 0.0, 1.0, false); Demeure.coupe(self, c + Vector3(-0.45, 0.80, 0.42)); for i in n * 2: poser("objets", "liasse", c + Vector3(-0.45 + 0.17 * (i % 3), (0.84 if n < 2 else 0.81) + 0.03 * (i / 3), 0.15), 0.2 * i, 1.0)
 	for s in [-1.0, 1.0]: pose("dining_chair_02" if n == 1 else ("ArmChair_01" if n == 3 else "modern_arm_chair_01"), c + Vector3(s * 1.0, 0, 2.0), PI + s * 0.25)
 	pts.bureau = c + Vector3(0, 0, 1.5)
 	if n >= 2:

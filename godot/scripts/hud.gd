@@ -95,7 +95,10 @@ func _draw() -> void:
 	if S.sniper > 0.3: _tx(T2, W / 2, H * 0.36, "SNIPER : quitte la fenêtre", 30, ROUGE.lerp(Color.WHITE, 0.5 + 0.5 * sin(t * 20)), 1)
 	for r in reperes:
 		var v := Vector3(r.x, r.y, r.z); if j.cam.is_position_behind(v): continue
-		var q := j.cam.unproject_position(v); q = q.clamp(Vector2(40, 120), Vector2(W - 40, H - 200)); if q.y < 235 and (absf(q.x - W / 2) < 290 or q.x < 460): q.y = 235   # jamais par-dessus les panneaux du haut
+		var q := j.cam.unproject_position(v); q = q.clamp(Vector2(40, 120), Vector2(W - 40, H - 200)); var lw := T2.get_string_size(r.t, 0, -1, 18).x / 2 + 12
+		if q.y < 235 and absf(q.x - W / 2) < 210 + lw: q.y = 235   # jamais par-dessus les panneaux du haut
+		if q.x - lw < pan_g.x and q.y < pan_g.y + 40: q.y = pan_g.y + 40
+		if q.x + lw > W - 330 and q.y < pan_d + 40: q.y = pan_d + 40
 		var cc: Color = r.c; draw_colored_polygon([q + Vector2(0, -8), q + Vector2(7, 0), q + Vector2(0, 8), q + Vector2(-7, 0)], cc); _tx(T2, q.x, q.y - 16, r.t, 18, cc, 1); _tx(T3, q.x, q.y + 26, "%d m" % roundi(r.d), 16, Color(cc, 0.8), 1)
 	# messages, paroles
 	y = H * 0.30
@@ -121,10 +124,11 @@ func _amis(W: float, M: float, y: float) -> float:
 		_tx(T2, W - M, y, q.n, 21, c, 2); _tx(T3, W - M - 158, y, t2, 18, Color(c, c.a * 0.85), 2); if not q.pris: _barre(W - M - 130, y + 6, 130, 4, q.hp / 100.0, c)
 		y += 33
 	return y + 6
+var pan_g := Vector2.ZERO; var pan_d := 0.0   # jusqu’où descendent la liste de gauche et celle de droite
 func _panneau_objectifs(M: float, t0: String) -> void:   # en haut à gauche : où l'on est, ce qu'il reste à faire
 	var h := 0.0; var w := T1.get_string_size(t0, 0, -1, 28).x
 	for o in s.objectifs(): if not (o.sec and o.ok): h += 27.0 if o.sec else 31.0; w = maxf(w, 24 + (T3 if o.sec else T2).get_string_size(o.t, 0, -1, 19 if o.sec else 22).x)
-	Cadre.fondu(self, Rect2(M - 18, 28, w + 190, 54 + h), -1); draw_rect(Rect2(M - 18, 28, 3, 54 + h), OR); _tx(T1, M, 62, t0.to_upper(), 32, IVOIRE); _objectifs(M, 98)
+	pan_g = Vector2(M + w + 20, 82 + h); Cadre.fondu(self, Rect2(M - 18, 28, w + 190, 54 + h), -1); draw_rect(Rect2(M - 18, 28, 3, 54 + h), OR); _tx(T1, M, 62, t0.to_upper(), 32, IVOIRE); _objectifs(M, 98)
 func _objectifs(M: float, y: float) -> float:
 	for o in s.objectifs():
 		if o.sec and o.ok: continue
@@ -146,7 +150,7 @@ func _banque(W: float, H: float, M: float) -> void:
 	if S.act == 1 and S.susp > 1: _tx(T2, W / 2, 142, "On t’observe" if S.vu > 0 else "Soupçons", 20, ROUGE if S.vu > 0 else IVOIRE, 1); _barre(W / 2 - 110, 152, 220, 7, S.susp / 100, ROUGE if S.susp > 60 else OR)
 	if S.sonneOn and S.dlg == null: _tx(T2, W / 2, 146, "Le téléphone sonne  ·  T pour décrocher", 23, OR.lerp(Color.WHITE, 0.5 + 0.5 * sin(t * 12)), 1)
 	# la Troupe et les perceuses
-	y = _amis(W, M, 66.0)
+	y = _amis(W, M, 66.0); pan_d = y if y > 81.0 else 0.0
 	if S.masque or S.act > 1:
 		_bloc(W - M - 262, y - 28, 280, 27 * S.crew.size() + 18)
 		for c in S.crew:
@@ -213,6 +217,7 @@ func _casse(W: float, H: float, M: float) -> void:
 	y += 14
 	for d in S.drills: if d.st in ["run", "panne"]: var mal: bool = d.st == "panne"; var cc := ROUGE.lerp(Color.WHITE, 0.3 + 0.3 * sin(t * 8)) if mal else IVOIRE; _tx(T2, W - M - 250, y, "Perceuse", 18, cc); _tx(T3, W - M, y, "Bloquée" if mal else "%d %%" % int(s.avance(d) * 100), 18, cc, 2); _barre(W - M - 250, y + 6, 250, 5, s.avance(d), ROUGE if mal else OR); y += 38
 	for q in S.hacks: _tx(T2, W - M - 250, y, "Pixel pirate " + {"chambre": "la grille", "caisse": "la caisse"}.get(q.k, "le coffre"), 18, Color("a9d2ff")); _tx(T3, W - M, y, mmss(q.t), 18, IVOIRE, 2); _barre(W - M - 250, y + 6, 250, 5, 1 - q.t / q.d, Color("7fb2ea")); y += 38
+	pan_d = y if y > 81.0 else 0.0
 	# le sac
 	var k0 := M
 	for q in [["fumigene", "X", "fumigène"], ["brouilleur", "B", "brouilleur"], ["explosif", "E", "charge"]]: var n: int = S.pl.conso.get(q[0], 0); if n > 0: Cadre.touche(self, k0, H - M - 132, Touches.nom(q[1].unicode_at(0)), 28); _tx(T3, k0 + 36, H - M - 112, "%d %s%s" % [n, q[2], "s" if n > 1 else ""], 19, Color(IVOIRE, 0.85)); k0 += 175

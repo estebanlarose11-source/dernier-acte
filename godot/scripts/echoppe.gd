@@ -213,7 +213,7 @@ static func batir(M: Maison) -> void:
 	# le comptoir, au fond à droite
 	var cp := Vector3(W * 0.24, 0, zb + 1.45); M.b(cp + Vector3(0, 0.5, 0), Vector3(2.5, 1.0, 0.6), bo, true); for i in 4: M.b(cp + Vector3(-0.93 + i * 0.62, 0.5, 0.305), Vector3(0.54, 0.76, 0.02), M.mat("bois", Color(d[3]).lightened(0.24), 0.8, 0.5))
 	M.b(cp + Vector3(0, 1.02, 0), Vector3(2.62, 0.045, 0.72), M.mat("marbre", Color.WHITE, 0.6, 0.2)); M.poser("lieux", "caisse_enr", cp + Vector3(0.75, 1.04, -0.02), PI); M.butins.append({"p": cp + Vector3(0.75, 1.1, 0), "n": "Forcer la caisse", "obj": {}, "cash": float(int(g.randf_range(12, 60)) * 10), "dur": 3.5, "bruit": 14, "type": "coffre_petit"})
-	M.poser("lieux", "telephone", cp + Vector3(1.05, 1.04, 0.05), PI - 0.4); M.poser("lieux", "carnet", cp + Vector3(0.1, 1.045, 0.05), 0.2); M.pose("m:bar_chair_round_01", cp + Vector3(0.5, 0, -0.75), 0.4, 1.0, false); bouquet(M, cp + Vector3(-0.95, 1.18, 0.02), 9, 0.09, 0.12); M.cyl(cp + Vector3(-0.95, 1.12, 0.02), 0.04, 0.17, M.mat("", Color(0.75, 0.82, 0.84), 1, 0.05), Basis.IDENTITY, 0.055)
+	M.poser("lieux", "telephone", cp + Vector3(1.14, 1.04, 0.05), PI - 0.4); M.poser("lieux", "carnet", cp + Vector3(0.42, 1.045, 0.05), 0.2); M.pose("m:bar_chair_round_01", cp + Vector3(0.5, 0, -0.75), 0.4, 1.0, false); bouquet(M, cp + Vector3(-0.95, 1.18, 0.02), 9, 0.09, 0.12); M.cyl(cp + Vector3(-0.95, 1.12, 0.02), 0.04, 0.17, M.mat("", Color(0.75, 0.82, 0.84), 1, 0.05), Basis.IDENTITY, 0.055)
 	for i in 3: var q := cp + Vector3(-0.8 + i * 0.8, 0, 0); M.b(q + Vector3(0, 2.55, 0), Vector3(0.012, 0.9, 0.012), fer); M.cyl(q + Vector3(0, 2.05, 0), 0.14, 0.14, M.mat("", mu.darkened(0.45), 1, 0.35), Basis.IDENTITY, 0.05); M.cyl(q + Vector3(0, 1.975, 0), 0.05, 0.03, M.lum(Color(1, 0.88, 0.66), 4.0))
 	_milieu(M, k, bo, fer, zb, av, W)
 	# l'arrière-boutique
@@ -271,8 +271,8 @@ static func _milieu(M: Maison, k: String, bo: Material, fer: Material, zb: float
 			M.pose("GothicCommode_01", Vector3(-0.3, 0, zb + 0.45), 0.0); M.pose("vintage_grandfather_clock_01", Vector3(-W * 0.39, 0, zb + 0.35), 0.0); M.pose("Chandelier_01", c + Vector3(0, 3.0 - Maison.mesh("Chandelier_01").get_aabb().end.y, 0), 0, 1.0, false); for i in 2: M._tableau(Vector3(-0.7 + i * 0.85, 1.95, zb + 0.08), 0.0)
 		"CRÊPERIE", "TRAITEUR":
 			for i in 3:
-				var p := Vector3(-W / 2 + 1.75 + (i % 2) * 1.9, 0, zb + 1.6 + i * 1.75); M.pose("m:bistrot", p, 0.0, 1.0, false); M.mur(p + Vector3(0, 0.4, 0), Vector3(0.6, 0.8, 0.6)); for s in [-1.0, 1.0]: M.pose("m:tolix", p + Vector3(0, 0, s * 0.62), 0.0 if s < 0 else PI, 1.0, false)
-				M.poser("lieux", "gobelet", p + Vector3(0.12, Materiel.mesh("bistrot").get_aabb().end.y, 0.1)); M.pose("m:gateau" if k == "TRAITEUR" else "m:gaufre", p + Vector3(-0.08, Materiel.mesh("bistrot").get_aabb().end.y, -0.05), 0.3, 1.0, false)
+				var p := Vector3(-W / 2 + 1.75 + (i % 2) * 1.9, 0, zb + 1.6 + i * 1.75); M.cyl(p + Vector3(0, 0.735, 0), 0.34, 0.03, M.mat("marbre", Color(0.95, 0.94, 0.92), 0.7, 0.2)); M.cyl(p + Vector3(0, 0.37, 0), 0.028, 0.72, fer); M.cyl(p + Vector3(0, 0.012, 0), 0.22, 0.024, fer); M.mur(p + Vector3(0, 0.4, 0), Vector3(0.6, 0.8, 0.6)); for s in [-1.0, 1.0]: M.pose("m:tolix", p + Vector3(0, 0, s * 0.62), 0.0 if s < 0 else PI, 1.0, false)
+				M.poser("lieux", "gobelet", p + Vector3(0.12, 0.75, 0.1)); M.pose("m:gateau" if k == "TRAITEUR" else "m:gaufre", p + Vector3(-0.08, 0.75, -0.05), 0.3, 1.0, false)
 			for i in 2: M.poser("commerces", ["patisseries", "croissants"][i], Vector3(W * 0.24 - 0.55 + i * 0.62 - 0.2, 1.045, zb + 1.5), PI)
 		"CHAUSSURES":
 			M._tapis(c, Vector2(2.6, 1.8)); M.mou(c + Vector3(0, 0.34, 0.25), Vector3(1.6, 0.16, 0.5), M.mat("cuir", Color(0.45, 0.26, 0.18), 1.0, 0.45)); M.b(c + Vector3(0, 0.20, 0.25), Vector3(1.5, 0.14, 0.42), bo); for x in [-0.65, 0.65]: M.b(c + Vector3(x, 0.07, 0.25), Vector3(0.06, 0.14, 0.36), fer)

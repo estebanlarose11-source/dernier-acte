@@ -36,7 +36,7 @@ func _halle() -> void:
 	b(Vector3(0.6, 2.42, L / 2 - 0.1), Vector3(0.7, 0.22, 0.06), lum(Color(0.25, 0.9, 0.45), 1.6)); texte(Vector3(0.6, 2.42, L / 2 - 0.14), PI, "SORTIE", 0.13, Color(0.02, 0.12, 0.05))
 	b(Vector3(5.6, 1.8, L / 2 - 0.09), Vector3(3.8, 3.6, 0.06), mat("rideau_fer", Color(0.72, 0.73, 0.74), 0.8, 0.5, 0.3))
 	for i in 4: pose("m:wooden_crate_0%d" % (1 + i % 2), Vector3(8.9, 0.0 if i < 3 else Maison.mesh("wooden_crate_01").get_aabb().size.y * 1.2, 10.9 - (i % 3) * 1.05), 0.1 + i * 0.3, 1.2, i < 3)
-	_passage(); pose("hand_truck", Vector3(3.4, 0, 10.9), 0.5); for i in 4: pose("cardboard_box_01", Vector3(7.4 + (i % 2) * 0.5, 0.42 * (i / 2), 11.4), i * 0.25, 1.15, i < 2)
+	_passage(); pose("hand_truck", Vector3(2.85, 0, 10.9), 0.5); for i in 4: pose("cardboard_box_01", Vector3(7.36 + (i % 2) * 0.60, 0.392 * (i / 2), 11.36), (i % 2) * 0.16 - (i / 2) * 0.08, 1.15, i < 2)
 
 ## le long de l'allée : palettes chargées, fûts, extincteurs, chasse-roues, vestiaires, affiches
 func _palette(p: Vector3, r: float) -> void:

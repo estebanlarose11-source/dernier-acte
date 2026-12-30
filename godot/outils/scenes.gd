@@ -109,6 +109,11 @@ func _casse(j: Jeu, v: String) -> void:
 		for o in S.ot: o.st = "sol"; o.w = 99.0
 		for p in S.pls: p.arme = true; p.k = ["p38", "ak74", "spas12"][p.i]
 		var q: Dictionary = Carte.d.surs[-2 if k.begins_with("coopcle") else -1]; var w := s.devant(S.surs[S.surs.size() - (2 if k.begins_with("coopcle") else 1)], 1.7); var pose := func(p, x, z, l): p.x = x; p.z = z; p.yaw = l
+		if k.begins_with("coopge-"):   # l'ami en plein geste, vu de côté : coopge-perce, coopge-fouille… (au coffre)
+			var ge := k.get_slice("-", 1); for p in [A, B]: p.arme = false
+			var w9 := s.devant(S.surs[-1], 0.95); pose.call(A, w9.x, w9.z, q.r + PI); pose.call(B, P.devant[0], P.devant[2], 0.0); A.ge = 101 + Gestes.G.keys().find(ge); _va(j, w9.x + cos(q.r) * -1.5 + sin(q.r) * 0.9, w9.z + sin(q.r) * 1.5 + cos(q.r) * 0.9, q.r + PI + (-0.9), -0.12)
+			var t9 := Time.get_ticks_msec(); while Time.get_ticks_msec() - t9 < 900: await get_tree().process_frame
+			return
 		if k == "coopcle": var c: Array = q.cle; pose.call(A, c[0] + sin(c[3]) * 0.6, c[2] + cos(c[3]) * 0.6, c[3] + PI); A.work = true; pose.call(B, P.devant[0], P.devant[2], 0.0); _va(j, w.x, w.z, q.r + PI, -0.1); S.pl.arme = false; j.hud.affiche = true
 		elif k == "coopclef": var c: Array = q.cle; for p in [A, B]: pose.call(p, P.devant[0], P.devant[2], 0.0)
 		elif k == "cooppercer": s._pose(S.surs.size() - 1, ""); pose.call(A, w.x + 0.9, w.z, q.r + PI); pose.call(B, P.devant[0], P.devant[2], 0.0); _va(j, w.x, w.z, q.r + PI, -0.1)

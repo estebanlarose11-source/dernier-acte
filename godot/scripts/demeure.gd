@@ -38,7 +38,7 @@ static func etagere(M: Piece, p: Vector3, r: float, l: float, h: float, quoi: Ar
 static func murs(M: Maison, p: Vector3, r: float, i: int) -> void:
 	var B := Basis(Vector3.UP, r)
 	match i % 4:
-		0: for q in [[-0.42, 0.0, 1.0], [0.18, 0.20, 0.72], [0.20, -0.26, 0.72]]: M.pose("hanging_picture_frame_01" if q[2] == 1.0 else "fancy_picture_frame_01", p + B * Vector3(q[0], q[1] - 0.35, 0), r, q[2], false)
+		0: for q in [[-0.42, 0.0, 1.0], [0.18, 0.20, 0.72], [0.20, -0.26, 0.72]]: M.pose("hanging_picture_frame_01" if q[2] == 1.0 else "fancy_picture_frame_01", p + B * Vector3(q[0], q[1] - 0.35, 0 if q[2] == 1.0 else -0.018), r, q[2], false)
 		1: M.cyl(p + B * Vector3(0, 0.25, 0.02), 0.17, 0.035, _noir(), B * Basis(Vector3.RIGHT, PI / 2)); M.cyl(p + B * Vector3(0, 0.25, 0.036), 0.155, 0.006, Piece.mat("", Color(0.94, 0.93, 0.89), 1, 0.3), B * Basis(Vector3.RIGHT, PI / 2)); M.b(p + B * Vector3(0, 0.295, 0.044), Vector3(0.012, 0.10, 0.003), _noir(), false, r); M.b(p + B * Vector3(0.045, 0.25, 0.046), Vector3(0.11, 0.009, 0.003), _noir(), false, r)
 		2: M.b(p + B * Vector3(0, 0, 0.11), Vector3(1.0, 0.03, 0.22), _bois(M), false, r); Echoppe.garnir(M, p + B * Vector3(-0.20, 0.015, -0.03), B, 0.52, 0.30, "livres"); M.pose("ceramic_vase_01", p + B * Vector3(0.18, 0.015, 0.11), 0, 0.55, false); M.pose("standing_picture_frame_01", p + B * Vector3(0.36, 0.015, 0.11), r - 0.3, 0.8, false)
 		3: M.pose("ornate_mirror_01", p + B * Vector3(0, 0, 0.0), r, 1.25, false)
@@ -133,7 +133,7 @@ static func affiche(M: Maison, p: Vector3, r: float, i: int) -> void:   # une af
 	var q := MeshInstance3D.new(); var m := QuadMesh.new(); m.size = Vector2(0.50, 0.70); q.mesh = m; var a := StandardMaterial3D.new(); a.albedo_texture = Piece.img("tableaux"); a.uv1_scale = Vector3(0.242, 0.492, 1); a.uv1_offset = Vector3(i % 4 / 4.0 + 0.004, i / 4 / 2.0 + 0.004, 0); a.roughness = 0.8; q.material_override = a; q.transform = Transform3D(Basis(Vector3.UP, r), p); M.add_child(q)
 static func salon(M: Maison, R: Rect2, sg: float, N: float, S: float, gr: bool) -> void:
 	var c := R.get_center(); var bx := (R.position.x if sg > 0 else R.end.x) + sg * 0.12; var fo := (R.end.x if sg > 0 else R.position.x) - sg * 0.12; var r := sg * PI / 2
-	lampadaire(M, Vector3(bx + sg * 0.32, 0, S - 0.35)); plante(M, Vector3(fo - sg * 0.36, 0, N + 0.42), 1.05, 0); var i := absi(int(M.bat.id))
+	lampadaire(M, Vector3(bx + sg * 0.32, 0, S - 0.35)); plante(M, Vector3(fo - sg * 0.36, 0, N + 0.42 if not gr else S - 1.15), 1.05 if not gr else 0.85, 0); var i := absi(int(M.bat.id))
 	if R.size.y > 4.6: var z := R.position.y + R.size.y * 0.18; etagere(M, Vector3(bx, 0, z), r, minf(1.5, R.size.y * 0.24), 0.95, ["disques", "livres"], _bois(M), 0.32); M.pose("boombox" if i % 2 else "ceramic_vase_01", Vector3(bx + sg * 0.17, 0.95, z), r, 0.7, false); murs(M, Vector3(bx - sg * 0.02, 1.62, z), r, i % 3)
 	if not gr: M.plafonnier(Vector3(c.x, Maison.H, c.y), 0.22)
 	else: for q in [[-0.4, -0.30], [0.3, 0.30]]: M.lampe(Vector3(c.x + sg * q[0], 2.2, c.y + R.size.y * q[1]), Color(1.0, 0.86, 0.68), 1.5 if M.nuit > 0.3 else 1.0, 6.5)
@@ -142,7 +142,7 @@ static func chambre(M: Maison, R: Rect2, sg: float, N: float, S: float) -> void:
 	var c := R.get_center(); var bx := (R.position.x if sg > 0 else R.end.x) + sg * 0.12; var i := absi(int(M.bat.id)); M.plafonnier(Vector3(c.x, Maison.H, c.y), 0.20)
 	var z := R.end.y - 0.62; var p := Vector3(bx, 0, z); M.b(p + Vector3(sg * 0.02, 1.62, 0), Vector3(0.03, 0.10, 0.80), _bois(M))   # la patère de la porte, un pull et une veste
 	for k in 3: M.cyl(p + Vector3(sg * 0.06, 1.61, -0.28 + k * 0.28), 0.008, 0.07, _acier(), Basis(Vector3.BACK, PI / 2)); if k != 1: habit(M, p + Vector3(sg * 0.09, 1.61, -0.28 + k * 0.28), 0.06 * (k - 1), [Color("3a4458"), Color.WHITE, Color("8a6a4c")][k], 1.0, 1.5)
-	if R.size.x > 5.5: M.pose("ArmChair_01", Vector3(bx + sg * 1.5, 0, S - 0.75), PI - 0.4 * sg); lampadaire(M, Vector3(bx + sg * 2.25, 0, S - 0.35)); murs(M, Vector3(c.x - sg * 1.6, 1.65, N - 0.02), 0.0, i)
+	if R.size.x > 5.5: M.pose("ArmChair_01", Vector3(bx + sg * 1.5, 0, S - 0.75), PI - 0.4 * sg); lampadaire(M, Vector3(bx + sg * 2.25, 0, S - 0.35)); murs(M, Vector3(c.x - sg * 2.05, 1.65, N - 0.065), 0.0, i)
 static func bureau(M: Maison, R: Rect2, sg: float) -> void: var c := R.get_center(); var bx := (R.position.x if sg > 0 else R.end.x) + sg * 0.12; M.plafonnier(Vector3(c.x, Maison.H, c.y), 0.20); Piece.carpette(M, Vector3(c.x + sg * 0.5, 0.004, c.y), Vector2(1.9, 2.6), 0); lampadaire(M, Vector3(bx + sg * 0.3, 0, R.position.y + 0.42))
 ## le couloir : portemanteau et chaussures à l'entrée, paillasson, cadres entre les portes
 static func couloir(M: Maison, c: float, portes: Array) -> void:
@@ -152,7 +152,7 @@ static func couloir(M: Maison, c: float, portes: Array) -> void:
 		if not mis and z1 - D[0] > 1.55:
 			mis = true; var z := z1 - 0.62; M.b(Vector3(x - sg * 0.01, 1.66, z), Vector3(0.03, 0.12, 0.78), _bois(M)); M.b(Vector3(x - sg * 0.12, 1.86, z), Vector3(0.24, 0.022, 0.80), _bois(M)); M.mou(Vector3(x - sg * 0.13, 1.93, z + 0.2), Vector3(0.20, 0.10, 0.22), Piece.mat("rideau", Color(0.30, 0.26, 0.24), 1.6, 1.0), 0.2, 0.01)
 			for k in 4: M.cyl(Vector3(x - sg * 0.05, 1.63, z - 0.29 + k * 0.19), 0.008, 0.07, _or(), Basis(Vector3.BACK, PI / 2)); if k != 2: habit(M, Vector3(x - sg * 0.085, 1.63, z - 0.29 + k * 0.19), 0.05 * (k - 1), [Color("2b3444"), Color("7a5a3a"), Color.WHITE, Color("4a5a48")][k], 1.1, 1.5)
-			for k in 3: M.poser("commerces", "baskets", Vector3(x - sg * 0.18, 0.025, z - 0.28 + k * 0.28), r + 0.1 * (k - 1), 1.0)
+			for k in 3: M.poser("commerces", "baskets", Vector3(x - sg * 0.18, 0.025, z - 0.34 + k * 0.34), r + 0.1 * (k - 1), 1.0)
 		for k in D.size() - 1:
 			var zm: float = (D[k] + D[k + 1]) / 2; if absf(D[k] - D[k + 1]) > 1.9: murs(M, Vector3(x + sg * 0.005, 1.68, zm), r, 0 if (k + s) % 2 == 0 else (1 if s else 3)) if absf(D[k] - D[k + 1]) > 2.4 else M.pose("hanging_picture_frame_01", Vector3(x + sg * 0.005, 1.40, zm), r, 1.0, false)
 	if M.genre != "villa": plante(M, Vector3(c - 0.32, 0, -M.P / 2 + 0.32), 0.9, 0)

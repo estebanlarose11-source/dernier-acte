@@ -152,7 +152,7 @@ static func fourriere(v: Ville, C: Vector3) -> void:
 	for k in 4: pose(v, _cache.grillage, C + Vector3(5.0 + k * 6.0, 0.13, 21.0), 0, 220.0, false)
 	v.mur(C + Vector3(14.0, 1.5, 21.0), Vector3(24.0, 3.0, 0.2)); for k in 2: pose(v, _cache.grillage, C + Vector3(26.0, 0.13, 18.0 - k * 6.0), PI / 2, 220.0, false)
 	v.mur(C + Vector3(26.0, 1.5, 15.0), Vector3(0.2, 3.0, 12.0)); for k in 3: v.semer("covered_car", C + Vector3(7.6 + k * 2.8 + (2.8 if k == 2 else 0.0), 0.13, 16.0), 0.04 * k); v.mur(C + Vector3(7.6 + k * 2.8 + (2.8 if k == 2 else 0.0), 0.9, 16.0), Vector3(1.8, 1.5, 4.3))
-	for k in 6: v.semer("old_tyre", C + Vector3(4.4 + 0.25 * (k % 2), 0.13 + 0.17 * k, 19.6), k * 0.8)
+	for k in 6: var pp: Transform3D = v.fr(C) * Piece.a_plat(C + Vector3(4.4 + 0.72 * (k % 2), 0.13, 19.6), k / 2, k * 0.8); v._ranger("old_tyre", pp)
 
 # ───── le terrain de basket et le skatepark, à côté de la planque
 const R := 2.6            # rayon des rampes

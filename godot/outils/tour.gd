@@ -20,7 +20,7 @@ func _menus() -> void:
 	for a in [""] + Mobile.APPS.map(func(q): return q[0]):
 		if not await _calme(): await _retour()
 		j.ouvrir("telephone", a); await _attendre(4); dit("application " + a); await _page()
-	for a in ["carte", "poche", "gestes", "pause", "depart", "blason", "domaine", "patron", "registre", "histoire"]:
+	for a in ["carte", "poche", "gestes", "pause", "depart", "blason", "patron", "registre", "histoire"]:
 		if not await _calme(): await _retour()
 		if j.menu.has_method("_" + a): j.ouvrir(a); await _attendre(4); await _page()
 	for i in 250:   # deux cent cinquante passants, chaque geste possible
@@ -56,7 +56,9 @@ func _garde() -> void:
 	_chiffres(Campagne.C, "C")
 func _la() -> bool: return is_instance_valid(j) and not main.occupe and scene() == j
 func _attendre(n: int) -> void: for i in n: await get_tree().process_frame
-func _remplir() -> void: Campagne.C.argent = 9e6; Campagne.C.xp = 9000.0; Empire.V().sale = 9e5; Empire.V().sante = 100.0
+func _remplir() -> void:
+	if "--pauvre" in OS.get_cmdline_user_args(): Campagne.C.argent = float(g.randi() % 60); Campagne.C.xp = 9000.0; Empire.V().sale = 0.0; Empire.V().sante = 100.0; return   # rien ne doit s'acheter à crédit
+	Campagne.C.argent = 9e6; Campagne.C.xp = 9000.0; Empire.V().sale = 9e5; Empire.V().sante = 100.0
 func _calme() -> bool:   # revenir à pied, dans la rue, sans menu
 	for i in 1500:
 		if not _la(): return false

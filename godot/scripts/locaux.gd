@@ -161,7 +161,7 @@ func _fermee() -> void:   # ce que la société cache : baies, archives, mur d'�
 	if k == "lormeau":
 		for z in [-2.3, 3.7]: for i in 5: pose("biblio", Vector3(6.0 + i * 1.0, 0, z - (0.25 if z < 0 else -0.25)), 0.0 if z < 0 else PI)
 		for i in 4: pose("biblio", Vector3(7.0 + i * 0.96, 0, 0.55), 0.0); b(Vector3(8.44, 0.95, 0.36), Vector3(3.9, 1.9, 0.03), mat("", Color(0.35, 0.36, 0.38)))
-		for i in 7: pose("cardboard_box_01", Vector3(5.1 + (i % 2) * 0.55, (i / 4) * 0.42, 3.75 - (i % 4) * 0.12 - (0.4 if i > 1 else 0.0)), g.randf() * 0.5, 0.9, false)
+		for i in 7: pose("cardboard_box_01", Vector3(5.1 + (i % 2) * 0.55, (i / 4) * 0.307, 3.42 - ((i % 4) / 2) * 0.56), g.randf() * 0.14, 0.9, false)
 	else:
 		for z in [-2.35, 3.75]: for i in 7: objet("baie", Vector3(6.2 + i * 0.66, 0, z), 0.0 if z < 0 else PI, 1.0); n += 1
 		for z in [-2.02, 3.42]: for i in 34: b(Vector3(5.98 + (i % 7) * 0.66 + (i * 7 % 5) * 0.05, 0.4 + (i / 7) * 0.31, z), Vector3(0.03, 0.014, 0.01), lum([Color(0.2, 1, 0.4), Color(0.3, 0.6, 1), Color(1, 0.6, 0.1)][(i * 5) % 3], 3.0))

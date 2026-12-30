@@ -42,6 +42,7 @@ func _ready() -> void:
 	if arg.call("--ouverture="): add_child(load("res://outils/film.gd").new(self)); return
 	if "--mesure" in OS.get_cmdline_user_args(): Campagne.essai = true; add_child(load("res://outils/mesure.gd").new(self)); return
 	if arg.call("--photos="): add_child(load("res://outils/photos.gd").new(self)); return
+	if arg.call("--percent"): Campagne.essai = true; add_child(load("res://outils/percent.gd").new(self)); return
 	if arg.call("--vueint="): add_child(load("res://outils/vue_int.gd").new(self)); return
 	if arg.call("--vueville="): add_child(load("res://outils/vue_ville.gd").new(self)); return
 	if arg.call("--decoupes"): Campagne.essai = true; add_child(load("res://outils/decoupes.gd").new()); return
