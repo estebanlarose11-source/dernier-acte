@@ -628,9 +628,9 @@ func _agir(dt: float) -> void:
 	if o and act and relache:
 		if tenu == 0 and act.dur > 1.0: sons.jouer("serrure" if act.id in ["maison", "lieu"] else "zip")
 		tenu += dt * Conso.vif(); if act.id == "maison" and vie.temoin(j.position, 18.0) and tenu > 1.0: vie.chercher(1); dire("Un passant t’a vu forcer la porte", "bad"); relache = false; tenu = 0; return
-		var ge := Gestes.pour(act.id, act.t, act.dur); if ge[0] and act.dur > 0.45 and not j.tiers or ge[0] and act.dur > 1.0: j.tient(ge[0])
+		var ge := Gestes.pour(act.id, act.t, act.dur); if etat == "pied" and ge[0] and act.dur > (1.0 if j.tiers else 0.45): j.tient(ge[0])
 		if tenu >= act.dur:
-			var f: Callable = act.f; tenu = 0; relache = false; act = null; _ta = 0; if ge[1] and not robot and not appui and not j.cloue and j.an == "": var ici_ := piece; j.fait(ge[1], ge[2], null, func(): if etat == "pied" and piece == ici_: f.call(), Gestes.QUAND.get(ge[1], 0.3))
+			var f: Callable = act.f; tenu = 0; relache = false; act = null; _ta = 0; if ge[1] and etat == "pied" and not robot and not appui and not j.cloue and j.an == "": var ici_ := piece; j.fait(ge[1], ge[2], null, func(): if etat == "pied" and piece == ici_: f.call(), Gestes.QUAND.get(ge[1], 0.3))
 			else: f.call()
 	# F : monter, forcer une portière
 	if auto == null and piece == null:

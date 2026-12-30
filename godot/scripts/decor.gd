@@ -84,6 +84,7 @@ func matiere(n: String, lum: Texture2D, dir: Texture2D) -> ShaderMaterial:
 	if q.size() > 5: m.set_shader_parameter("teinte", q[5])
 	var te: Dictionary = Carte.d.get("teintes", {})
 	if te.has(n): m.set_shader_parameter("teinte", Color(te[n][0], te[n][1], te[n][2]))
+	if n == "brique" and lieu != "banque": m.set_shader_parameter("echelle", 1.8)   # une brique : 22 cm
 	if n == "immeuble": m.set_shader_parameter("fenetres", 0.5)
 	if n in ["asphalte", "pierre", "granit", "bande", "buis"] : m.set_shader_parameter("ciel", Vector3(0.20, 0.27, 0.46)); m.set_shader_parameter("dehors", 20.0 if lieu == "banque" else 0.24)   # dehors, la lueur du ciel
 	if n in ["feuille", "buis"]: m.set_shader_parameter("translucide", 0.35)
@@ -111,6 +112,7 @@ func _lumieres() -> void:
 	# les lampes du plafond éclairent en direct tout ce qui bouge ; sur le décor, leur lumière est déjà calculée
 	for l in Carte.d.lamps:
 		var o := OmniLight3D.new(); o.light_cull_mask = 2 | 4; o.position = Vector3(l.x, l.y - 0.4, l.z); o.light_color = Color(l.c[0], l.c[1], l.c[2]).linear_to_srgb(); o.omni_range = 13.0 if l.y > 8 else 7.5; o.light_energy = clampf(l.e * (0.016 if l.y > 8 else 0.02), 0.4, 5.0); o.omni_attenuation = 1.1; o.light_volumetric_fog_energy = 0.5; o.light_specular = 0.7; o.distance_fade_enabled = true; o.distance_fade_begin = 26; o.distance_fade_length = 8; add_child(o)
+		if l.y < 8 and maxf(l.c[0], l.c[2]) > 2.2 * l.c[1]: o.light_color = o.light_color.lerp(Color(1, 0.9, 0.8), 0.45); o.light_energy *= 0.35; o.omni_range = 4.0   # une enseigne colorée : un reflet, pas un visage tout rouge
 	soleil.visible = lieu != "planque" and not "--sans-soleil" in OS.get_cmdline_user_args()
 	var de: Dictionary = Carte.d.get("deco", {}); var nz: Array = de.get("neon", [])
 	if lieu != "planque" and lieu != "banque": for x in [-3.2, 3.2]: var o := OmniLight3D.new(); o.position = Vector3(x, 2.6, 2.3); o.light_color = Color(1, 0.8, 0.58); o.omni_range = 7.5; o.light_energy = 3.2; o.omni_attenuation = 0.9; o.light_specular = 0.12; if nz: o.light_color = Color(nz[0], nz[1], nz[2]); add_child(o)   # lampes sous le store, ou reflet des néons

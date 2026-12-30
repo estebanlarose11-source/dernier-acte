@@ -4,13 +4,12 @@ render_mode unshaded, cull_back;
 uniform sampler2D asphalte : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D ecorce : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 void vertex() { mp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; mn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz); code = UV2; ident = floor(MODEL_MATRIX[3].x * 3.0) + floor(MODEL_MATRIX[3].z); }
-vec3 piece(vec2 p, vec3 v, vec3 c, float num) {   // l'intérieur d'une boutique : fond, étagères, articles, sol, plafonnier
-	vec3 d = normalize(v); float k = 1.6 / max(0.2, abs(d.z)); vec2 q = p + d.xy * k; float t = floor(num * 7.0);
-	vec3 r = c * mix(0.30, 0.62, smoothstep(0.0, 2.8, q.y));
-	float e = floor(q.y / 0.48); float f = fract(q.y / 0.48); float la = 0.12 + 0.16 * h2(vec2(e, t)); float i = floor(q.x / la); float g = fract(q.x / la); float a = h2(vec2(i, e + t));
-	if (q.y < 0.05) r = c * 0.16; else if (q.y < 2.1) { if (f > 0.08 && f < 0.40 + 0.45 * a && g > 0.10 && g < 0.90) r = mix(vec3(0.42, 0.12, 0.08), mix(vec3(0.10, 0.22, 0.30), vec3(0.70, 0.62, 0.44), step(0.6, a)), step(0.3, a)) * (0.45 + 0.45 * f); if (f < 0.07) r = c * 0.10; }
-	r += c * 1.6 * smoothstep(0.16, 0.0, abs(q.y - 2.75)) * step(0.35, fract(q.x * 0.55));
-	return r;
+uniform sampler2D salles : source_color, filter_linear_mipmap;   // photos des vrais magasins du jeu (vitrines.webp, 6 x 5)
+const int CASE[6] = {2, 23, 19, 3, 6, 25};   // dans l'ordre des enseignes : épicerie, café, mode, tabac, pharmacie, brasserie
+vec3 piece(vec2 p, vec3 v, vec3 c, float num) {   // l'intérieur d'une boutique : la photo du fond, qui glisse un peu quand on passe devant
+	vec3 d = normalize(v); float k = 0.9 / max(0.35, abs(d.z)); vec2 q = p + d.xy * k * vec2(1.0, 0.5); int i = CASE[int(mod(floor(num + 0.01), 6.0))];
+	vec2 u = vec2(clamp(q.x / 6.4 + 0.5, 0.01, 0.99), clamp(1.0 - (q.y + 0.15) / 3.5, 0.02, 0.98));
+	return textureLod(salles, (u + vec2(float(i % 6), float(i / 6))) / vec2(6.0, 5.0), 0.6).rgb * mix(vec3(1.0), c, 0.35) * 1.25;
 }
 void fragment() {
 	vec3 n = normalize(mn); vec3 vue = normalize(mp - CAMERA_POSITION_WORLD); float ao = COLOR.a; float t = code.x; vec3 c = COLOR.rgb; vec3 r;
@@ -27,7 +26,7 @@ void fragment() {
 	} else if (t < 3.5) {   // peinture
 		r = c * lumiere(n, ao) + ciel_vers(reflect(vue, n)) * (0.025 + 0.25 * pow(1.0 - abs(dot(vue, n)), 5.0)) * ao;
 	} else if (t < 4.5) {   // vitrine
-		vec3 x = normalize(vec3(n.z, 0.0, -n.x) + 1e-4); r = piece(UV, vec3(dot(vue, x), vue.y, dot(vue, -n)), COLOR.rgb, code.y + ident) * 1.15 + ciel_vers(reflect(vue, n)) * (0.05 + 0.5 * pow(1.0 - abs(dot(vue, n)), 4.0));
+		vec3 x = normalize(vec3(n.z, 0.0, -n.x) + 1e-4); r = piece(UV, vec3(dot(vue, x), vue.y, dot(vue, -n)), COLOR.rgb, code.y) * 1.15 + ciel_vers(reflect(vue, n)) * (0.05 + 0.5 * pow(1.0 - abs(dot(vue, n)), 4.0));
 	} else if (t < 6.5) { c = texture(brique, UV * 0.55).rgb * (code.y > 0.4 ? vec3(1.0, 0.92, 0.84) : vec3(0.95, 0.70, 0.60)); r = c * lumiere(n, ao);
 	} else if (t < 7.5) { r = COLOR.rgb * 4.2;
 	} else if (t > 9.5) {   // chaussée, dalles du trottoir

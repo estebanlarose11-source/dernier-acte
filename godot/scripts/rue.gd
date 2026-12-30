@@ -22,6 +22,7 @@ func _ready() -> void:
 func _mat(n: String) -> ShaderMaterial:
 	var m := ShaderMaterial.new(); m.shader = load("res://shaders/%s.gdshader" % n)
 	for q in [["pierre", "pierre"], ["brique", "brique"], ["enseignes", "rue_ens"], ["affiches", "affiches"], ["feuille", "rue_feuilles"], ["asphalte", "asphalte"], ["ecorce", "ecorce"]]: m.set_shader_parameter(q[0], load("res://assets/tex/%s.webp" % q[1]))
+	if n == "rue": m.set_shader_parameter("salles", load("res://assets/ville/tex/vitrines.webp"))
 	if decor.lieu != "banque": m.set_shader_parameter("ombre_h", 15.0)
 	return m
 func _serie(n: String, T: Array) -> void:
@@ -109,5 +110,7 @@ func _commerce() -> void:
 	for x in [-21.5, -15.4, -9.2, 9.4, 15.6, 21.8]:
 		if (g / (n + 3)) % 4: voiture(V[(g + n * 5) % 6], x, 10.35, PI / 2)
 		n += 1
+	var vo := 0
+	for x in Carte.d.get("voisins", []): met("bout%d" % ([0, 3, 1, 6, 2, 5, 8, 4, 7][(g + vo * 2) % 9]), x, 0.31); vo += 1   # les magasins d’à côté
 	if ou != "": return
 	met("corbeille", 8.8, 3.6); solide(8.8, 3.6, 0.56, 1.1, 0.56); met("panneau_p", -8.4, 3.75); solide(-8.4, 3.75, 0.5, 2.5, 0.16)

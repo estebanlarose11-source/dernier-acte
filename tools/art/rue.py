@@ -63,16 +63,16 @@ def corniche(x0,x1,y,z,p,c,s=1.):   # moulure en profil, avec retours aux bouts
     for (a,b),(d,e) in zip(P,P[1:]): quad([(x0,b,a),(x1,b,a),(x1,e,d),(x0,e,d)],c,PI)
     for x,o in((x0,1),(x1,-1)):
         for (a,b),(d,e) in zip(P,P[1:]): q=[(x,b,z),(x,b,a),(x,e,d),(x,e,z)]; quad(q if o>0 else q[::-1],c,PI)
-def boutique(x0,x1,h,r,k,num):   # devanture en bois peint, vitrine éclairée, enseigne, store
+def boutique(x0,x1,h,r,k,num,rec=.5,etat=None):   # devanture en bois peint, vitrine éclairée, enseigne, store
     c=STORES[k%6]; cl=tuple(min(1,q*1.5+.01) for q in c); z=0.; L=x1-x0; cube(x0,0,z,x0+.22,h-.35,z+.14,c,PE); cube(x1-.22,0,z,x1,h-.35,z+.14,c,PE); cube(x0,h-.95,z,x1,h-.30,z+.20,c,PE); corniche(x0,x1,h-.28,z+.14,.5,c,.5); [cube(x0+q+.05,.2,z+.14,x0+q+.17,h-1.1,z+.155,cl,PE,'nd') for q in(0,L-.22)]
     ye=h-.88; le=min(L-.8,3.6); xm=(x0+x1)/2; quad([(xm-le/2,ye,z+.205),(xm+le/2,ye,z+.205),(xm+le/2,ye+.45,z+.205),(xm-le/2,ye+.45,z+.205)],(1,1,1),EN,uv=[(0,1-(1+num%6)/8),(1,1-(1+num%6)/8),(1,1-(2+num%6)/8),(0,1-(2+num%6)/8)][::1],num=1. if num%5 else .0)
-    a,b=x0+.22,x1-.22; xd=(a+b)/2; ou=r.random()<.72; dp=.9
+    a,b=x0+.22,x1-.22; xd=(a+b)/2; ou=r.random()<.72; ou=ou if etat is None else etat; dp=.9
     for u,v in((a,xd-dp/2),(xd+dp/2,b)):
         cube(u,0,z-.05,v,.55,z+.08,c,PE,'n'); cube(u+.08,.10,z+.08,v-.08,.45,z+.095,cl,PE,'n')
-        quad([(u,.55,z),(v,.55,z),(v,h-.95,z),(u,h-.95,z)],(1,.80,.52) if ou else (.02,.025,.03),BO if ou else VI,uv=[(u,.55),(v,.55),(v,h-.95),(u,h-.95)],num=num+.3)
+        quad([(u,.55,z),(v,.55,z),(v,h-.95,z),(u,h-.95,z)],(1,.80,.52) if ou else (.02,.025,.03),BO if ou else VI,uv=[(u-xm,.55),(v-xm,.55),(v-xm,h-.95),(u-xm,h-.95)],num=num+.3)
         for q in(u,v-.05,(u+v)/2-.02): cube(q,.55,z,q+.05,h-.95,z+.05,c,PE,'nud')
         cube(u,h-1.5,z,v,h-1.45,z+.045,c,PE,'noe')
-    zr=z-.5; [quad(q,c,PE) for q in([(xd-dp/2,0,z),(xd-dp/2,0,zr),(xd-dp/2,h-.95,zr),(xd-dp/2,h-.95,z)][::-1],[(xd+dp/2,0,zr),(xd+dp/2,0,z),(xd+dp/2,h-.95,z),(xd+dp/2,h-.95,zr)][::-1])]; quad([(xd-dp/2,0,zr),(xd+dp/2,0,zr),(xd+dp/2,h-.95,zr),(xd-dp/2,h-.95,zr)],(1,.80,.52) if ou else (.02,.025,.03),BO if ou else VI,uv=[(xd-dp/2,0),(xd+dp/2,0),(xd+dp/2,h-.95),(xd-dp/2,h-.95)],num=num+.6)
+    zr=z-rec; [quad(q,c,PE) for q in([(xd-dp/2,0,z),(xd-dp/2,0,zr),(xd-dp/2,h-.95,zr),(xd-dp/2,h-.95,z)][::-1],[(xd+dp/2,0,zr),(xd+dp/2,0,z),(xd+dp/2,h-.95,z),(xd+dp/2,h-.95,zr)][::-1])]; quad([(xd-dp/2,0,zr),(xd+dp/2,0,zr),(xd+dp/2,h-.95,zr),(xd-dp/2,h-.95,zr)],(1,.80,.52) if ou else (.02,.025,.03),BO if ou else VI,uv=[(xd-dp/2-xm,0),(xd+dp/2-xm,0),(xd+dp/2-xm,h-.95),(xd-dp/2-xm,h-.95)],num=num+.6)
     for q in(xd-dp/2,xd+dp/2-.08): cube(q,0,zr,q+.08,h-.95,zr+.05,c,PE,'nud')
     cube(xd-dp/2,0,zr,xd+dp/2,.3,zr+.045,c,PE,'n'); cube(xd-dp/2,2.2,zr,xd+dp/2,2.28,zr+.045,c,PE,'n')
     if not ou:   # rideau de fer baissé
@@ -144,6 +144,8 @@ def immeuble(nm,W,et,graine,teinte,rdc):
     return y0+hm+2.6
 MURS=[LIN(x) for x in('d9cdb4','cfc2a8','e0d7c4','c9bca6','d6c6a6','ded2bd')]
 HT=[immeuble(f'imm{i}',W,et,11+i*3,MURS[i],True) for i,(W,et) in enumerate(((16.5,5),(13.75,5),(19.25,4),(11,5),(16.5,4),(13.75,6)))]
+# les magasins voisins d'un petit commerce, plaqués sur le mur (rue.gd _voisins) : six ouverts, trois fermés
+for i in range(9): objet(f'bout{i}'); boutique(-1.78,1.78,4.0,np.random.default_rng(3 if i%2 else 5),[0,1,2,3,4,5,1,3,5][i],i+1 if i<6 else 31+i,rec=0,etat=i<6)
 # ───── mobilier
 NOIR=(.020,.024,.024); VERT=LIN('17352a')
 objet('lampadaire'); tour((0,0,0),[(.20,0),(.20,.12),(.13,.2),(.12,.55),(.07,.65),(.055,.8),(.045,3.4),(.07,3.45),(.05,3.55)],NOIR,PE,12)
@@ -159,7 +161,7 @@ for j in range(20): a,b=2*pi*j/20,2*pi*(j+1)/20; f=lambda q,y:(.6*cos(q),y,.6*si
 tour((0,3.1,0),[(.60,0),(.80,.05),(.82,.16),(.70,.22),(.68,.42),(.55,.75),(.30,1.05),(.10,1.18),(.06,1.3),(.09,1.36),(0,1.5)],VERT,PE,20)
 objet('kiosque'); [cube(-1.5,0,-1.1,1.5,.12,1.1,VERT,PE,'')]; cube(-1.45,.12,-1.05,1.45,2.4,-.95,VERT,PE,''); [cube(x0,.12,-1.05,x1,2.4,.9,VERT,PE,'') for x0,x1 in((-1.45,-1.35),(1.35,1.45))]; cube(-1.45,.12,.75,1.45,.95,.9,VERT,PE,'')
 quad([(-1.35,.95,-.2),(1.35,.95,-.2),(1.35,2.4,-.2),(-1.35,2.4,-.2)],(1,.86,.62),BO,num=3.3); quad([(-1.35,2.38,-.2),(-1.35,2.38,.9),(1.35,2.38,.9),(1.35,2.38,-.2)],(1,.85,.6),LU); quad([(-1.35,.95,.9),(1.35,.95,.9),(1.35,.95,-.2),(-1.35,.95,-.2)],(.5,.35,.2),PE)
-for x in(-1,-.35,.3,.95): quad([(x-.28,.97,.70),(x+.28,.97,.70),(x+.28,1.25,.25),(x-.28,1.25,.25)],(.8,.75,.65),BO,num=7+x)
+for x in(-1,-.35,.3,.95): quad([(x-.28,.97,.70),(x+.28,.97,.70),(x+.28,1.25,.25),(x-.28,1.25,.25)],(.8,.75,.65),BO,num=3.3)
 cube(-1.7,2.4,-1.25,1.7,2.62,1.35,VERT,PE,''); quad([(-1.2,2.44,1.36),(1.2,2.44,1.36),(1.2,2.60,1.36),(-1.2,2.60,1.36)],(1,1,1),EN,uv=[(0,1),(1,1),(1,.875),(0,.875)],num=1.)
 for a,b,y,z in((1.7,1.3,2.62,.95),(.7,.5,3.0,.6)): P=lambda q,h:[(-q,h,q*.72),(q,h,q*.72),(q,h,-q*.72),(-q,h,-q*.72)]; A,B=P(a,y),P(a*.42,y+.38); [quad([A[i],A[(i+1)%4],B[(i+1)%4],B[i]],VERT,PE) for i in range(4)]
 tour((0,3.35,0),[(.12,0),(.05,.2),(.09,.28),(0,.42)],LIN('b08a35'),ME,8)
@@ -219,7 +221,7 @@ def occlusion(L,n):
 from PIL import Image,ImageDraw,ImageFont; import io; from fontTools.ttLib import TTFont
 def police(f,t): q=TTFont(f'godot/assets/polices/{f}.woff2'); q.flavor=None; b=io.BytesIO(); q.save(b); b.seek(0); return ImageFont.truetype(b,t)
 A=Image.new('RGBA',(1024,1024),(226,190,120,0)); d=ImageDraw.Draw(A)
-for i,(x,f,c) in enumerate((('MÉTRO','barlow-semi-condensed-latin-700-normal',(255,214,110)),('Librairie des Quais','bodoni-moda-latin-700-normal',(236,214,168)),('Café de la Place','bodoni-moda-latin-500-italic',(246,226,190)),('Fleurs Colette','bodoni-moda-latin-500-italic',(240,220,190)),('BOUCHERIE MOREL','barlow-semi-condensed-latin-700-normal',(240,232,215)),('OPTICIEN','barlow-semi-condensed-latin-600-normal',(235,240,245)),('Brasserie Valmère','bodoni-moda-latin-700-normal',(238,206,130)),('PRESSE · JOURNAUX','barlow-semi-condensed-latin-700-normal',(245,238,220)))):
+for i,(x,f,c) in enumerate((('MÉTRO','barlow-semi-condensed-latin-700-normal',(255,214,110)),('Épicerie des Quais','bodoni-moda-latin-700-normal',(236,214,168)),('Café de la Place','bodoni-moda-latin-500-italic',(246,226,190)),('Mode Colette','bodoni-moda-latin-500-italic',(240,220,190)),('TABAC MOREL','barlow-semi-condensed-latin-700-normal',(240,232,215)),('PHARMACIE','barlow-semi-condensed-latin-600-normal',(235,240,245)),('Brasserie Valmère','bodoni-moda-latin-700-normal',(238,206,130)),('PRESSE · JOURNAUX','barlow-semi-condensed-latin-700-normal',(245,238,220)))):
     p=police(f,92); w=d.textlength(x,font=p); d.text((512-w/2,i*128+8),x,font=p,fill=c+(255,))
 n=np.array(A); n[...,:3][n[...,3]==0]=(230,205,150); Image.fromarray(n).save('godot/assets/tex/rue_ens.webp',quality=92,exact=True)
 # ───── écriture du .glb

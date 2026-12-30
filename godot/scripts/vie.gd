@@ -212,6 +212,7 @@ func _a_plusieurs(q: Dictionary, nb: int) -> void:
 		var n := _quelqu_un(); n.visible = true; n.position = q.n.position + Vector3(0.7 * (i + 1), 0, 0.2); var r := q.duplicate(); r.n = n; r.id = neuf(); r.mod = n.get_meta("mod"); r.avec = q; r.cote = 0.72 * (1 if i == 0 else -1); C.m.append(r); gens.append(r)
 ## qui parle dans le groupe, et qui regarde qui
 func _converse(q: Dictionary, dt: float) -> Array:      # [pose, regard]
+	if not q.has("gr"): return ["", null]   # il finit le chemin sans rien dire
 	var C: Dictionary = q.gr; C.m = C.m.filter(func(z): return is_instance_valid(z.n) and z.get("gr") == C and gens.has(z)) if g.randf() < 0.02 else C.m; var n: int = C.m.size(); if n < 2: q.erase("gr"); return ["", null]
 	C.t -= dt / n; if C.t <= 0: C.t = g.randf_range(2.4, 6.5); C.dit = (int(C.dit) + 1 + g.randi() % (n - 1)) % n
 	var o: Dictionary = C.m[int(C.dit) % n]; var moi_ := is_same(o, q); if moi_: o = C.m[(int(C.dit) + 1) % n]
