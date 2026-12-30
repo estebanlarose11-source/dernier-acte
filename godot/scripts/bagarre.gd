@@ -29,7 +29,7 @@ func bulle(q: Dictionary, x: String, qui := "") -> void:
 	var l: Label3D = q.n.get_node_or_null("bulle")
 	if l == null:
 		l = Label3D.new(); l.name = "bulle"; l.billboard = BaseMaterial3D.BILLBOARD_ENABLED; l.font = Hud.T2; l.font_size = 40; l.pixel_size = 0.0036; l.outline_size = 12; l.outline_modulate = Color(0, 0, 0, 0.8); l.position.y = 2.02; l.no_depth_test = true; l.render_priority = 5; l.outline_render_priority = 4; q.n.add_child(l)
-	l.text = x; l.visible = true; q.bulle = maxf(3.2, jv.sons.parler(x, qui, q.n.position + Vector3.UP * 1.6, Causeur.femme(q), Causeur.graine(q)) + 0.3)
+	l.text = x; l.visible = true; q.bulle = maxf(3.2, jv.sons.parler(x, qui, q.n.global_position + Vector3.UP * 1.6, Causeur.femme(q), Causeur.graine(q)) + 0.3)
 
 # ───── ce qu'on peut faire avec la personne d'en face
 func proche(r := 2.0) -> Dictionary:

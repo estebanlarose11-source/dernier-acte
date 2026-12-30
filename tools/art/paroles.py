@@ -14,7 +14,8 @@ R={'f1':({0:.6,3:.4},1.08,0),'f2':({1:.7,2:.3},1.04,0),'f3':({4:.5,3:.5},1.02,0)
 GENS={'sacha':'Sacha','vasseur':'Vasseur','sorel':'Madame Sorel','keller':'Keller','borgne':'Le Borgne','fennec':'Fennec','lina':'Lina','tarek':'Tarek'}
 # fichier -> voix par défaut, puis exceptions (début de phrase -> voix) ; [] : personne ne la dit
 FIC={'arene':(['vigile'],{'Finis':['h3','h1'],'Debout':['h3','f1'],'J’ai misé':['h2'],'Au foie':['h3'],'Trop tard':['h4']}),
- 'bagarre':(T,{}),'gangs':(['h3','h4'],{}),'rixe':(['h3','h4'],{'On se sé':['agent'],'Contre le':['agent'],'Ça suffit':['agent'],'La proch':['agent']}),
+ 'bagarre':(T,{}),'contact':(['h3','h4'],{'Recule':['agent'],'Pas de contact':['agent'],'Encore une':['agent'],'Pardon':T,'Eh, faites':T,'Vous m’avez':T,'Ça va, je':T,'Oh, mon pied':T}),
+ 'bureaux':(['f3'],{'J’ai rendez':[]}),'gangs':(['h3','h4'],{}),'rixe':(['h3','h4'],{'On se sé':['agent'],'Contre le':['agent'],'Ça suffit':['agent'],'La proch':['agent']}),
  'jetons':(['croupier'],{'C’est lui':['vigile'],'Pas de po':['vigile'],'Le coffre':[]}),
  'jeu_ville':(['agent'],{'Pas avec':['Mirko'],'Je t’ai':['Pixel'],'Vole une':['Pixel'],'Et quand':['Pixel']}),
  'menu_ville':(['h4'],{'On n’aime':['Mirko'],'Dégagez.':[],'On ne se':['h3'],'Tu as du':['h3'],'Donne-moi':['h3'],'C’est bon…':['h3'],'T’es sér':['h3'],'D’accord. Mais':['horloger'],'Amène-moi':['Mirko'],'Excellent':['Hugo'],'Change de':['Lison'],'Vide ta':[],'Qu’est-ce que je te':['Le barman'],

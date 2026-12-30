@@ -191,13 +191,17 @@
 "f1",
 "f2",
 "h1",
-"h2"
+"h2",
+"h3",
+"h4"
 ],
 "Aïe ! Doucement !": [
 "f1",
 "f2",
 "h1",
-"h2"
+"h2",
+"h3",
+"h4"
 ],
 "Lâche-le !": [
 "f1",
@@ -234,6 +238,74 @@
 "f2",
 "h1",
 "h2"
+],
+"Recule.": [
+"agent"
+],
+"Pas de contact avec le personnel !": [
+"agent"
+],
+"Encore une fois et c’est le cachot.": [
+"agent"
+],
+"Oh, regarde où tu marches !": [
+"h3",
+"h4"
+],
+"Doucement !": [
+"h3",
+"h4"
+],
+"T’as un problème ?": [
+"h3",
+"h4"
+],
+"Pousse-toi.": [
+"h3",
+"h4"
+],
+"Refais ça, pour voir.": [
+"h3",
+"h4"
+],
+"Eh, faites attention !": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Vous m’avez marché dessus.": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Pardon, vous voulez passer ?": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Oh, mon pied !": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Ça va, je ne vous dérange pas ?": [
+"f1",
+"f2",
+"h1",
+"h2"
+],
+"Je peux vous aider ?": [
+"f3"
+],
+"Bien sûr, on vous attend au fond.": [
+"f3"
+],
+"Je ne trouve pas votre nom… Asseyez-vous.": [
+"f3"
 ],
 "T’as rien à faire ici.": [
 "h3",

@@ -249,8 +249,9 @@ func _chanceler(dt: float) -> void:
 ## où il regarde (e.vers : un point du monde) : la tête d'abord, un peu la nuque, jamais plus loin que l'épaule
 var _rx := 0.0
 var _ry := 0.0
+var attire = null              # quelqu'un vient de le bousculer : il tourne la tête vers ce point du monde
 func _regarder(e: Dictionary, dt: float) -> void:
-	var x := 0.0; var y := 0.0
+	var x := 0.0; var y := 0.0; if attire != null: e = {"vers": attire}
 	if e.get("vers") != null and not etat in ["lie", "boxe", "developpe", "pompes"]:
 		var d: Vector3 = to_local(e.vers) - Vector3(0, 1.58 if not etat.begins_with("assis") else 1.15, 0); y = atan2(d.x, d.z); x = -atan2(d.y, Vector2(d.x, d.z).length())
 		if absf(y) > 2.0: y = 0.0; x = 0.0

@@ -1107,7 +1107,9 @@ func _reperage() -> void:
 	jv.vie.calmer(); jv.V.heure = 14.0; jv.ville.regler_heure(14.0); jv.V.reperes = {}; jv.V.butin = {}
 	var o: Dictionary = jv.ville.bats.filter(func(b): return b.genre == "villa" and b.get("lieu", "") == "")[8]; var d0: float = jv.duree_porte(o); jv.poser(o.porte + o.dir * 6.0, atan2(-o.dir.x, -o.dir.z)); await att(0.2)
 	v(action("repere").is_valid(), "observer une villa depuis la rue"); await faire("repere"); v(jv.repere(o).size() > 0 and jv.duree_porte(o) < d0, "repérée : " + JeuVille._fiche(jv.repere(o))); v(not action("repere").is_valid() or jv.repere(o).size() > 0, "une seule fois")
-	var R := jv.repere(o); jv.entrer_maison(o); await att(0.1); v(jv.dormeurs.size() == R.jo and (jv.piece as Maison).alarme == R.al, "ce qu’on a vu est vrai"); var M := jv.piece as Maison; M.riche = 2; M.butins = [{"p": Vector3.ZERO, "n": "x", "obj": {"montre_or": 2, "champagne": 1}, "cash": 0.0, "dur": 1.0, "bruit": 0, "type": "tiroir"}]; jv.prendre(M.butins[0]); jv.sortir(); await att(1.5)
+	var R := jv.repere(o); jv.entrer_maison(o); await att(0.1); v(jv.dormeurs.size() == R.jo and (jv.piece as Maison).alarme == R.al, "ce qu’on a vu est vrai"); var M := jv.piece as Maison; M.riche = 2; M.butins = [{"p": Vector3.ZERO, "n": "x", "obj": {"montre_or": 2, "champagne": 1}, "cash": 0.0, "dur": 1.0, "bruit": 0, "type": "tiroir"}]; jv.prendre(M.butins[0]); jv.sortir(); await att(1.0)
+	while jv.piece != null or jv.etat == "noir": await get_tree().process_frame
+	await att(0.5)
 	v(jv.V.butin_chaud.get("montre_or", 0) == 2, "montres d’une grande maison : signalées"); jv._casser(); v(not jv.V.butin.has("champagne"), "un choc casse le champagne"); Campagne.C.stock = {}; Campagne.C.traces = {}; Campagne.C.xp = 1600.0; Campagne.C.argent = 9000.0; jv.ranger(); v(Campagne.signales() == 2, "deux pièces recherchées au QG")
 	v(is_equal_approx(Campagne.revente("montre_or"), Campagne.cote("montre_or") * 0.65), "un tiers de moins"); v(Campagne.demonter() and Campagne.signales() == 0 and Campagne.C.argent < 9000.0, "démontées : plus de trace"); Campagne.tracer("montre_or", 2); jv.V.jour += 5; v(Campagne.signales() == 0, "cinq jours plus tard : oubliées"); Campagne.tracer("montre_or", 2); jv.V.chaleur = {}; Campagne.C.niv.coffre = 3; Campagne.vendre("montres"); v(not Campagne.C.traces.has("montre_or") and Empire.chaleur(Ville.quartier_de("planque")) > 0, "vendues chaudes : la police approche")
 	var b: Dictionary = jv.ville.bats.filter(func(x): return x.genre == "bureau" and x.get("lieu", "") == "")[2]; jv.V.badges = 1; jv.V.heure = 2.0; jv.entrer_maison(b); M = jv.piece; jv.j.poser(M.o + Vector3(0.9, 0, M.P / 2 - 1.0), 0); await att(0.1); v(action("badge").is_valid(), "le badge volé devant le boîtier"); await faire("badge"); v(jv.alerte < 0 and jv.V.badges == 0, "l’alarme des bureaux est coupée")
@@ -1993,7 +1995,32 @@ func _essai_menu() -> void:      # le mode menu : les effets et les modes de jeu
 	if jv.auto: jv._descendre()
 	v(Folies.records().size() >= 4, "les records restent"); v(B.folies.lancer("loup") != "" and B.folies.k == "", "le loup demande un ami")
 func V_ok() -> bool: return jv.V.sante > 0
+## à l'intérieur : quelqu'un debout recule, te regarde, le dit, et revient à sa place
+func _choc_dedans(nom: String) -> void:
+	await att(0.6); jv.fermer(); jv.robot = true; var L := get_tree().get_nodes_in_group("perso").filter(func(n): return n != jv.j.corps and jv.piece.is_ancestor_of(n) and n.is_visible_in_tree() and jv.contact._debout(n) and absf(n.global_position.y - jv.j.position.y) < 0.3)
+	v(L.size() > 0, "%s : %d personnes debout" % [nom, L.size()]); if L.is_empty(): return
+	var bon := 0; var rev := 0; var parle := 0; var nb := 0; var pire := 9.0
+	for n: Perso in L:
+		if nb >= 5: break
+		var p0 := n.global_position; var c := Vector3.ZERO; var S := jv.j.get_world_3d().direct_space_state
+		for k in 12:   # d'où peut-on arriver sur lui, avec de la place derrière ?
+			var z := Vector3.BACK.rotated(Vector3.UP, k * PI / 6); if [0.3, 0.6, 0.9, 1.3].all(func(h): return [-0.2, 0.0, 0.2].all(func(x): var a: Vector3 = p0 + Vector3.UP * h + z.cross(Vector3.UP) * x; return S.intersect_ray(PhysicsRayQueryParameters3D.create(a + z * 1.15, a - z * 0.55, 1)).is_empty())): c = z; break
+		if c == Vector3.ZERO: continue
+		jv.j.position = p0 + c * 0.9; jv.j.lacet = atan2(-c.x, -c.z); jv.j.cap = jv.j.lacet; await att(0.15); p0 = n.global_position; jv.j.position = Vector3(p0.x, jv.j.position.y, p0.z) + c * 0.9
+		nb += 1; jv.j.court = true; jv.j.bouge = Vector2(0, 1); var m := 0.0; var pr := 9.0
+		for i in 40: await get_tree().process_frame; m = maxf(m, Vector2(n.global_position.x - p0.x, n.global_position.z - p0.z).length()); var e: Vector3 = n.global_position - jv.j.position; e.y = 0; pr = minf(pr, e.length())
+		if pr > 0.52: nb -= 1; jv.j.bouge = Vector2.ZERO; jv.j.court = false; continue   # il y a un comptoir ou une table entre nous
+		pire = minf(pire, pr)
+		jv.j.bouge = Vector2.ZERO; jv.j.court = false; bon += int(m > 0.05); parle += int(n.get_node_or_null("bulle") != null and n.get_node("bulle").visible); jv.j.position = Vector3(p0.x, jv.j.position.y, p0.z) + c * 1.6; await att(2.6)
+		var q := n.global_position; rev += int(Vector2(q.x - p0.x, q.z - p0.z).length() < 0.12 or n.vu.get("mv", 0.0) > 0)
+	v(nb == 0 and nom != "boîte de nuit" or nb > 0 and bon >= ceili(nb * 0.6), "%s : %d poussés sur %d" % [nom, bon, nb]); v(nb == 0 or pire > 0.28, "%s : on ne se traverse pas (%.2f m)" % [nom, pire]); v(nb == 0 or parle > 0, "%s : %d le disent" % [nom, parle]); v(rev >= nb - 1, "%s : %d revenus à leur place" % [nom, rev])
+func _dedans_seul() -> void:
+	jv.sorties._entree_magasin(jv.ville.magasins.filter(func(b): return b.salle == "s_pharma")[0], false); await _choc_dedans("pharmacie"); jv.sortir(); await att(1.0)
+	while jv.piece != null or jv.etat == "noir": await get_tree().process_frame
+	await att(0.5); jv.V.heure = 23.9; jv.V.jour = 3
+	jv.bat = jv.ville.lieux.neon; var c := Club.new("neon"); jv._dedans(c, c.pts.entree, PI); await _choc_dedans("boîte de nuit")
 func _essai_contact() -> void:
+	if OS.has_environment("DD"): await _dedans_seul(); return
 	var vie: Vie = jv.vie; await att(1.0); jv.j.lacet += PI / 2; var q: Dictionary = vie.gens[0]
 	for z in vie.gens: if not is_same(z, q): z.n.position += Vector3(0, 0, 60)
 	for c in ["avec", "gr", "pose", "vit", "air", "ronde", "clan"]: q.erase(c)
@@ -2008,6 +2035,7 @@ func _essai_contact() -> void:
 	var x := 0
 	for i in 40: await att(1.0); x = maxi(x, vie.gens.filter(func(z): return z.has("vit")).size())
 	v(x > 0, "des gens s’arrêtent aux vitrines ou entrent : %d à la fois" % x)
+	await _dedans_seul()
 func _essai_portieres() -> void:
 	for q in [["twingo2", 1], ["aventador", -1], ["cafe", 1], ["classeg", -1]]:
 		var a: Auto = await _porte_prete(q[0], q[1]); jv.robot = false; jv.portiere_de(a); v(jv.emb.occupe() and jv.auto == null, "%s : on va à la portière" % q[0]); var ou := false; var n := 0
