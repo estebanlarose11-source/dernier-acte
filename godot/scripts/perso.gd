@@ -235,7 +235,9 @@ func _pieds(e: Dictionary, dt: float) -> void:
 			q.o = ((q.o as Vector3) - de).limit_length(0.34)
 			if (q.o as Vector3).length() > 0.15 and _pi.has(autre[c]) and _pi[autre[c]].lev >= 1.0: q.lev = 0.0
 		if pente:
-			var gp := global_position; var de_ := clampf(float(terrain.call(n.x + q.o.x, gp.y, n.z + q.o.z)) - gp.y, -0.20, 0.24); _pente[c] = lerpf(_pente[c], de_, 1.0 - exp(-dt * 14.0)); leve += _pente[c]
+			var gp := global_position; var av := global_basis.z.normalized() * 0.17; var de_ := clampf(maxf(float(terrain.call(n.x + q.o.x, gp.y, n.z + q.o.z)), float(terrain.call(n.x + q.o.x + av.x, gp.y, n.z + q.o.z + av.z))) - gp.y, -0.20, 0.26)   # le talon et la pointe : le plus haut des deux
+			if de_ > 0.0: de_ = maxf(0.0, de_ - maxf(0.0, h - q.bas) * 0.9)   # déjà en l'air : inutile de le lever deux fois
+			_pente[c] = lerpf(_pente[c], de_, 1.0 - exp(-dt * (34.0 if de_ > _pente[c] else 12.0))); leve += _pente[c]
 		if (q.o as Vector3).length_squared() < 0.00006 and absf(leve) < 0.004: continue
 		var ge := (T * sq.get_bone_global_pose(os[c + "Calf"])).origin; var ha := (T * sq.get_bone_global_pose(os[c + "Thigh"])).origin; var pole := inv.basis * (ge - (ha + n) / 2.0); if pole.length() < 0.02: pole = Vector3(0, 0, 1)
 		ik(c + "Thigh", c + "Calf", c + "Foot", inv * (n + (q.o as Vector3) + Vector3(0, leve, 0)), pole + Vector3(0, 0, 0.05))
