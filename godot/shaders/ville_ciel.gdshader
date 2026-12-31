@@ -7,7 +7,7 @@ uniform vec3 soleil = vec3(0.0, 1.0, 0.0);
 uniform float etoiles = 0.0;
 uniform float couvert = 0.45;
 uniform float derive = 0.0;
-float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5); }
+float h2(vec2 p) { uvec2 q = uvec2(ivec2(floor(p + 0.5))) * uvec2(1597334673u, 3812015801u); return float((q.x ^ q.y) * 1597334673u) / 4294967295.0; }   // en entiers : avec sin(), deux cases voisines ne tombaient pas d'accord sur une vraie carte graphique, et on voyait des carrés
 float b(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }
 float fbm(vec2 p) { float a = 0.5; float s = 0.0; for (int i = 0; i < 5; i++) { s += a * b(p); p = p * 2.03 + 17.3; a *= 0.5; } return s; }
 void sky() {

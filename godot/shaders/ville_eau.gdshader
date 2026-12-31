@@ -1,7 +1,8 @@
 shader_type spatial;
 #include "ville.gdshaderinc"
 varying vec3 mp;
-float b(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f); vec4 h = fract(sin(vec4(dot(i, vec2(127.1, 311.7)), dot(i + vec2(1, 0), vec2(127.1, 311.7)), dot(i + vec2(0, 1), vec2(127.1, 311.7)), dot(i + vec2(1, 1), vec2(127.1, 311.7)))) * 43758.5); return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y); }
+float hc(vec2 p) { uvec2 q = uvec2(ivec2(floor(p + 0.5))) * uvec2(1597334673u, 3812015801u); return float((q.x ^ q.y) * 1597334673u) / 4294967295.0; }   // en entiers : avec sin(), deux cases voisines ne tombaient pas d'accord sur une vraie carte graphique, et on voyait des carrés
+float b(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f); vec4 h = vec4(hc(i), hc(i + vec2(1, 0)), hc(i + vec2(0, 1)), hc(i + vec2(1, 1))); return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y); }
 float vague(vec2 p) { return b(p * 0.55 + vec2(TIME * 0.35, TIME * 0.1)) * 0.5 + b(p * 1.3 - vec2(TIME * 0.25, -TIME * 0.2)) * 0.3 + b(p * 3.1 + TIME * 0.5) * 0.2; }
 void vertex() { mp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {

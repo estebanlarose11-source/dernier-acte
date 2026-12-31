@@ -3,7 +3,7 @@ class_name Graphismes extends RefCounted
 ## Le profil choisi est dans Reglages.v.q (menu Réglages, ou F4 en jeu). F3 : images par seconde, profil, mémoire (Compteur, en bas du fichier).
 ## Trois sortes d'endroits (« genre ») n'ont pas le même éclairage, donc pas les mêmes effets :
 ##   lieu   : les braquages et le QG. Leur lumière indirecte est calculée d'avance (Blender, l'équivalent d'un LightmapGI) : gratuite, et plus juste que SDFGI. Jamais les deux, elle compterait double.
-##   ville  : la ville, la campagne, la montagne. Le soleil bouge : rien n'est calculé d'avance, SDFGI y a sa place (Ultra).
+##   ville  : la ville, la campagne, la montagne. Le soleil bouge : rien n'est calculé d'avance, la lumière indirecte vient du ciel (et de SSIL en Ultra).
 ##   piece  : les intérieurs de la ville, éclairés en direct, avec une sonde de reflets par salle.
 const P := [
 	# Bas : GTX 960, 1050 Ti (2 à 4 Go). Tout ce qui coûte par pixel est coupé, l'image est calculée à 77 % puis agrandie
@@ -63,8 +63,8 @@ static func ambiance(e: Environment, genre: String) -> void:
 			e.ssao_radius = 0.6; e.ssao_intensity = 1.6; e.ssao_light_affect = 0.15; e.volumetric_fog_enabled = false; e.sdfgi_enabled = false
 			e.ssr_fade_in = 0.1; e.ssr_fade_out = 1.6; e.ssr_depth_tolerance = 0.25
 		_: e.volumetric_fog_enabled = p.fog; e.sdfgi_enabled = false
-## SDFGI : seulement en Ultra, si le réglage est allumé, et sur une vraie carte graphique (calculé par le processeur, il ne donne que du noir : vérifié sur une scène vide)
-static func gi() -> bool: return q().sdfgi and Reglages.v.get("gi", true) and RenderingServer.get_video_adapter_type() != RenderingDevice.DEVICE_TYPE_CPU
+## SDFGI : jamais dans le jeu. Chez le propriétaire (vraie carte graphique), il rendait noires toutes les façades à l'ombre. « --gi » le rallume pour un essai
+static func gi() -> bool: return q().sdfgi and "--gi" in OS.get_cmdline_user_args()
 static func expo() -> float: return ACES_EXPO if q().aces else 1.0
 static func soleil(s: DirectionalLight3D) -> void:
 	var p := q(); if not s.has_meta("loin"): s.set_meta("loin", s.directional_shadow_max_distance)

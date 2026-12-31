@@ -13,7 +13,8 @@ uniform sampler2D herbe_n : hint_normal, filter_linear_mipmap_anisotropic, repea
 uniform sampler2D gravier : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 instance uniform float sorte = 0.0;   // 0 chaussée, 1 îlot : cour pavée, 2 îlot : jardin, 3 îlot : bitume, 4 parc, 5 quai
 varying vec3 mp; varying vec3 mn;
-float bruit(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f); vec4 h = fract(sin(vec4(dot(i, vec2(127.1, 311.7)), dot(i + vec2(1, 0), vec2(127.1, 311.7)), dot(i + vec2(0, 1), vec2(127.1, 311.7)), dot(i + vec2(1, 1), vec2(127.1, 311.7)))) * 43758.5); return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y); }
+float hc(vec2 p) { uvec2 q = uvec2(ivec2(floor(p + 0.5))) * uvec2(1597334673u, 3812015801u); return float((q.x ^ q.y) * 1597334673u) / 4294967295.0; }   // en entiers : avec sin(), deux cases voisines ne tombaient pas d'accord sur une vraie carte graphique, et on voyait des carrés
+float bruit(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f); vec4 h = vec4(hc(i), hc(i + vec2(1, 0)), hc(i + vec2(0, 1)), hc(i + vec2(1, 1))); return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y); }
 float hz(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
 // une plaque d'égout en fonte (o : du centre, en mètres) : x = dedans, y = creux du dessin
 vec2 plaque(vec2 o) { float l = length(o); float d = 1.0 - smoothstep(0.33, 0.345, l); vec2 k = abs(fract(o / 0.075) - 0.5); float m = smoothstep(0.20, 0.30, max(k.x, k.y)); return vec2(d, max(m * step(l, 0.27), smoothstep(0.012, 0.0, abs(l - 0.29)))); }

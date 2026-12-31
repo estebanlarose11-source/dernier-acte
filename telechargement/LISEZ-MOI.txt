@@ -60,7 +60,6 @@ Carte par quartiers : tes objectifs d'abord, le reste s'allume à la demande. La
 Campagne et montagne : fermes, plantations et dépôts cachés, chasse, pêche dans la rivière. Golf : Échap pour arrêter.
 Débuter : premiers pas guidés, et un bouton « ? » sur chaque page.
 Graphismes : quatre profils. F3 : images par seconde et profil. F4 : profil suivant, tout de suite.
-   Ultra trop sombre ou trop lent en ville : Réglages, « Lumière indirecte en direct », Non.
 Tous les joueurs doivent avoir cette version pour jouer ensemble.
 
 NOUVEAU DANS LA VERSION 30

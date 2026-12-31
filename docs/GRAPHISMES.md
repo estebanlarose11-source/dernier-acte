@@ -12,21 +12,21 @@ En jeu : **F3** montre ou cache l'affichage (images par seconde, profil, mémoir
 | Ombres | 2048, 2 zones | 2048, 2 zones, portée 80 % | 4096, 4 zones | 4096, 4 zones, portée 125 %, plus douces |
 | Ombres de contact (SSAO) | non | légères, demi-taille | moyennes | hautes, pleine taille |
 | Lumière indirecte dans les braquages et au QG | calculée d'avance | calculée d'avance | calculée d'avance | calculée d'avance + SSIL |
-| Lumière indirecte en ville | ciel | ciel | ciel | **SDFGI** + SSIL |
+| Lumière indirecte en ville | ciel | ciel | ciel | ciel + SSIL |
 | Reflets à l'écran (SSR) | non | non | demi-taille | pleine taille |
 | Brume en volume | non | intérieurs | intérieurs | intérieurs et ville |
 | Anisotrope | 4x | 8x | 16x | 16x |
 | Lissage des bords | temporel | temporel | temporel ou MSAA 4x | temporel ou MSAA 4x |
 | Rendu des couleurs | AgX | AgX | AgX | **ACES** |
 
-Le moteur est déjà en Forward+ pour les quatre. La « Fluidité automatique » reste : si une image dépasse 15 ms, elle coupe SDFGI et SSIL, puis SSR, puis la brume, puis les ombres de contact, puis baisse les ombres.
+Le moteur est déjà en Forward+ pour les quatre. La « Fluidité automatique » reste : si une image dépasse 15 ms, elle coupe SSIL, puis SSR, puis la brume, puis les ombres de contact, puis baisse les ombres.
 
 Choix faits, et pourquoi :
 - **Pas de SDFGI dans les braquages ni au QG** : leur lumière est déjà calculée avec Blender (l'équivalent d'un LightmapGI, et gratuite à l'affichage). Les deux ensemble compteraient la lumière deux fois. **Pas de VoxelGI** : il faut le calculer d'avance pour chaque endroit, impossible pour une ville de cette taille fabriquée au lancement.
 - **Temporel par défaut plutôt que MSAA 4x** : MSAA lisse les contours mais pas les feuilles ni les reflets, et coûte plus de mémoire. Les deux sont dans Réglages, Image.
 
 ### Ce qui n'a pas pu être vérifié ici
-La machine de fabrication n'a **pas de carte graphique** : les images par seconde réelles sont à lire chez le propriétaire avec F3. **SDFGI n'a jamais été vu en marche** : calculé par le processeur, il donne du noir même sur une scène vide, donc il s'éteint tout seul dans ce cas. Réglage pour le couper : « Lumière indirecte en direct ».
+La machine de fabrication n'a **pas de carte graphique** : les images par seconde réelles sont à lire chez le propriétaire avec F3. **SDFGI est retiré** : chez le propriétaire, les façades à l'ombre devenaient toutes noires (même image ici en le forçant avec `--gi`). La ville est éclairée par le ciel, comme avant.
 
 ## 2. L'audit
 
