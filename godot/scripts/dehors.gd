@@ -76,7 +76,7 @@ static func _grille(n: int) -> ArrayMesh:
 func _terrain() -> void:
 	var im := Image.create_from_data(NX, NZ, false, Image.FORMAT_RF, H.to_byte_array()); var th := ImageTexture.create_from_image(im); msol.shader = load("res://shaders/campagne_sol.gdshader"); var tc: Texture2D = load("res://assets/ville/tex/campagne_sol.webp")
 	for q in [["hauteurs", th], ["couleur", tc], ["herbe", load("res://assets/ville/tex/s_herbe.webp")], ["herbe_n", load("res://assets/ville/tex/s_herbe_n.webp")], ["gravier", load("res://assets/ville/tex/s_gravier.webp")], ["dalle", load("res://assets/tex/beton_sol.webp")], ["cours", _cours(0)], ["cours_t", _cours(1)], ["golf", load("res://assets/ville/tex/golf_sol.png")], ["routes", load("res://assets/ville/tex/routes.png")]]: msol.set_shader_parameter(q[0], q[1])
-	msol.set_shader_parameter("roche", load("res://assets/ville/tex/m_roche.webp")); msol.set_shader_parameter("roche_n", load("res://assets/ville/tex/m_roche_n.webp")); var fin := _grille(32); var gros := _grille(8)
+	msol.set_shader_parameter("roche", load("res://assets/ville/tex/m_roche.webp")); msol.set_shader_parameter("paroi", load("res://assets/ville/tex/m_paroi.webp")); msol.set_shader_parameter("paroi_n", load("res://assets/ville/tex/m_paroi_n.webp")); msol.set_shader_parameter("roche_n", load("res://assets/ville/tex/m_roche_n.webp")); var fin := _grille(32); var gros := _grille(8)
 	for i in (NX - 1) / 32: for j in (NZ - 1) / 32:
 		var c := Vector3(X0 + 128 + i * 256, 0, Z0 + 128 + j * 256); if _sous_ville(c): continue
 		var lo := 1e9; var hi := -1e9

@@ -11,6 +11,8 @@ uniform vec4 cours[12];        // cours des lieux : centre x, z, demi-largeurs ;
 uniform vec4 cours_t[12];      // couleur, et 1 si c'est une dalle de béton
 uniform sampler2D roche : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D roche_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D paroi : source_color, filter_linear_mipmap_anisotropic, repeat_enable;   // la vraie falaise des pentes raides
+uniform sampler2D paroi_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D golf : filter_linear_mipmap_anisotropic, repeat_disable;   // le golf (tools/art/golf.py) : rouge allée, vert green, bleu sable, rouge et bleu goudron
 uniform vec4 golf_r = vec4(-648.0, -1088.0, 1256.0, 456.0);
 uniform sampler2D routes : filter_linear, repeat_disable;
@@ -51,9 +53,9 @@ void fragment() {
 	// la montagne : la roche perce dans les pentes, la neige tient sur les hauteurs
 	float haut = smoothstep(26.0, 60.0, mp.y);
 	if (haut > 0.0) {
-		vec3 n = normalize(nw); vec2 r1 = abs(n.x) > abs(n.z) ? mp.zy : mp.xy; float w = smoothstep(0.80, 0.66, n.y); vec3 ra = texture(roche, mp.xz / 13.0).rgb; vec3 rb = texture(roche, r1 / vec2(15.0, 19.0)).rgb; vec3 rc = texture(roche, r1.yx / vec2(53.0, 41.0) + 0.37).rgb; rb = mix(rb, rc * 1.05, smoothstep(0.30, 0.46, texture(roche, r1 / 173.0).g) * 0.75) * (0.62 + rc.g * 1.15); vec3 rl = texture(roche, mp.xz / 97.0).rgb;
+		vec3 n = normalize(nw); vec2 r1 = abs(n.x) > abs(n.z) ? mp.zy : mp.xy; float w = smoothstep(0.80, 0.66, n.y); vec3 ra = texture(roche, mp.xz / 13.0).rgb; vec2 rp = r1 + (texture(roche, r1 / 211.0).rg - 0.3) * 9.0; vec3 rb = texture(paroi, rp / vec2(17.0, 21.0)).rgb; vec3 rc = texture(paroi, rp.yx / vec2(61.0, 47.0) + 0.37).rgb; rb = mix(rb, texture(paroi, rp * vec2(-1.0, 1.0) / vec2(29.0, 26.0) + 0.2).rgb, smoothstep(0.24, 0.40, texture(roche, r1 / 173.0).g)) * (0.66 + rc.g * 0.90); vec3 rl = texture(roche, mp.xz / 97.0).rgb;
 		vec3 ro = mix(ra, rb, w) * (0.55 + rl.g * 1.1); float br = dot(ro, vec3(0.33)); float pente = 1.0 - n.y; float rk = smoothstep(0.13, 0.27, pente + (br - 0.30) * 0.30 + (rl.r - 0.35) * 0.22 + smoothstep(210.0, 330.0, mp.y) * 0.05) * haut * (1.0 - dur);
-		ALBEDO = mix(ALBEDO, mix(vec3(br), ro, 0.62) * vec3(0.98, 0.98, 1.02) * 1.02, rk); nn = mix(nn, texture(roche_n, w > 0.5 ? r1 / vec2(15.0, 19.0) : mp.xz / 13.0).rgb, rk); nk = mix(nk, 1.5, rk);
+		ALBEDO = mix(ALBEDO, mix(vec3(br), ro, 0.62) * vec3(0.98, 0.98, 1.02) * 1.02, rk); nn = mix(nn, w > 0.5 ? texture(paroi_n, rp / vec2(17.0, 21.0)).rgb : texture(roche_n, mp.xz / 13.0).rgb, rk); nk = mix(nk, 1.5, rk);
 		float ne = smoothstep(268.0, 318.0, mp.y + (rl.g - 0.35) * 70.0 + (br - 0.3) * 40.0 - pente * 105.0); ALBEDO = mix(ALBEDO, vec3(0.60, 0.655, 0.735) * (0.80 + 0.16 * l2 + 0.10 * texture(gravier, mp.xz / 9.0).g), ne); nk = mix(nk, 0.35, ne); ROUGHNESS = mix(1.0, 0.72, ne); SPECULAR = mix(0.1, 0.35, ne);
 	}
 	NORMAL_MAP = nn; NORMAL_MAP_DEPTH = nk;
