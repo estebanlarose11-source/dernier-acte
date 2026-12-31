@@ -37,3 +37,18 @@ if 'ciel' in quoi:   # rouge : lumière des nuages, vert : où il y en a, bleu :
     l=a@np.array([.3,.5,.2],'f4'); L=np.log2(np.maximum(l,.02)); q=np.clip((L-np.log2(.30))/(np.log2(1.9)-np.log2(.30)),0,1)
     b=hdr(f'{D}/overcast_soil_puresky.hdr')@np.array([.3,.5,.2],'f4'); B=np.log2(np.maximum(b,.02)); lo,hi=np.percentile(B,[1,99]); B=np.clip((B-lo)/(hi-lo),0,1)
     Image.fromarray((np.dstack([q,k,B])*255).astype('u1')).save(X+'nuages.webp',quality=92,method=6); print('nuages',H,W,k.mean())
+if 'dedans' in quoi:   # les intérieurs : une vraie photo prend la place du dessin, à la même teinte moyenne (l'éclairage déjà calculé reste juste)
+    def vieux(n):
+        import subprocess,io
+        return np.asarray(Image.open(io.BytesIO(subprocess.run(['git','show',f'{BASE}:{X}{n}.webp'],capture_output=True).stdout)).convert('RGB')).astype('f4')/255
+    BASE='7c62644'   # la dernière version dessinée
+    def ecris(n,c=None,nm=None,r=None):
+        if c is not None: Image.fromarray((c.clip(0,1)*255).astype('u1')).save(X+n+'.webp',quality=88,method=5)
+        if nm is not None: Image.fromarray((nm*255).astype('u1')).save(X+n+'_n.webp',quality=88,method=5)
+        if r is not None: r=r/r.mean()*.88; Image.fromarray((np.dstack([r]*3).clip(.05,1)*255).astype('u1')).save(X+n+'_r.webp',quality=82,method=5)
+    for n,(src,force) in dict(parquet_clair=('laminate_floor_03',.9),parquet=('wood_floor',1.15),bois_clair=('oak_veneer_01',1.0),brique=('red_brick_03',1.0),brique_claire=('red_brick_03',.9),platre=('painted_plaster_wall',1.0),plafond=('ceiling_interior',.8),lambris=('white_planks_clean',1.0)).items():
+        o=vieux(n).reshape(-1,3).mean(0); c=im(src,'c',t=1024); a=im(src,'a','L',1024); c=c*(1-.6*(1-a[...,None])) if a is not None else c; nn=im(src,'n',t=1024); nn=np.array([.5,.5,1],'f4')+(nn-np.array([.5,.5,1],'f4'))*(.4 if n=='plafond' else 1); ecris(n,o*(c/c.reshape(-1,3).mean(0))**force,nn,im(src,'r','L',1024)); print(n,src)
+    # les dessins gardés : la brillance se déduit des joints (mats) et de traces de passage prises sur un vrai enduit
+    tr=im('painted_concrete','r','L',1024); tr=nd.gaussian_filter(tr,2,mode='wrap'); tr=(tr-tr.mean())/tr.std()
+    for n,j in dict(carrelage=.5,damier=.35,metro=.6,tomettes=.4,lino=.0,pierre=.1,beton=.1,beton_sol=.1,marbre_mur=.0,marbre_noir=.0).items():
+        g=np.asarray(Image.fromarray((vieux(n).mean(-1)*255).astype('u1')).resize((1024,1024),Image.LANCZOS)).astype('f4')/255; f=nd.median_filter(g[::2,::2],15,mode='wrap').repeat(2,0).repeat(2,1); jo=np.clip((f-g)/.12,0,1); ecris(n,r=np.clip(.62+.075*tr+j*jo,.3,1.4)); print(n)

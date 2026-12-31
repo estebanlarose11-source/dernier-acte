@@ -503,6 +503,8 @@ Modèles repris de Sketchfab (allégés, textures réduites) :
 
 **Personnages et animations** : Microsoft Rocketbox Avatar Library, Microsoft (licence MIT), https://github.com/microsoft/Microsoft-Rocketbox
 
+**Ciels, sols, falaises, parquets, briques et plâtres** : photos de Poly Haven, https://polyhaven.com (CC0) : Kloofendal 48d Partly Cloudy, Overcast Soil, Asphalt 02, Concrete Pavement 02, Cobblestone Floor 04, Leafy Grass, Marble Cliff 01, Laminate Floor 03, Wood Floor, Oak Veneer 01, Red Brick 03, Painted Plaster Wall, Ceiling Interior, White Planks Clean
+
 **Matières** : béton, brique, métal, tôle et rideau de fer : Poly Haven (CC0), https://polyhaven.com. Feuilles des arbres : ambientCG (CC0), https://ambientcg.com. Les autres (marbre, bois, cuir, tapis, tableaux…) sont dessinées par le jeu.
 
 **Voix** : synthèse vocale Supertonic 3 (Supertone Inc., code MIT, modèle OpenRAIL-M) avec sherpa-onnx (Apache 2.0), voix mélangées et retravaillées ; personnages principaux joués avec Chatterbox multilingue (Resemble AI, licence MIT) à partir de ces voix inventées. Ce sont des voix de synthèse, pas des acteurs. Contrôle : Parakeet TDT 0.6b v3 (NVIDIA, CC BY 4.0).

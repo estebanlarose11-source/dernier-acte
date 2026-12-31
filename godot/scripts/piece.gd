@@ -18,7 +18,8 @@ static func mat(t: String, c := Color.WHITE, e := 0.5, r := 0.85, m := 0.0) -> S
 	var a := StandardMaterial3D.new(); a.albedo_color = c; a.roughness = r; a.metallic = m
 	if t:
 		e *= {"brique": 1.9, "brique_claire": 1.7, "cuir": 1.6}.get(t, 1.0)   # la vraie taille d’une brique, d’un grain de cuir
-		a.albedo_texture = load("res://assets/tex/%s.webp" % t); a.uv1_triplanar = true; a.uv1_world_triplanar = true; a.uv1_scale = Vector3.ONE * e; var tn := t.trim_suffix("_clair"); if ResourceLoader.exists("res://assets/tex/%s_n.webp" % tn): a.normal_enabled = true; a.normal_texture = load("res://assets/tex/%s_n.webp" % tn); a.normal_scale = 0.7
+		a.albedo_texture = load("res://assets/tex/%s.webp" % t); a.uv1_triplanar = true; a.uv1_world_triplanar = true; a.uv1_scale = Vector3.ONE * e; var tn := t if ResourceLoader.exists("res://assets/tex/%s_n.webp" % t) else t.trim_suffix("_clair"); if ResourceLoader.exists("res://assets/tex/%s_n.webp" % tn): a.normal_enabled = true; a.normal_texture = load("res://assets/tex/%s_n.webp" % tn); a.normal_scale = 0.7
+		if not t in BRUT and m < 0.5 and ResourceLoader.exists("res://assets/tex/%s_r.webp" % t): a.roughness = minf(1.0, r * 1.12); a.roughness_texture = load("res://assets/tex/%s_r.webp" % t); a.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
 		if t in BRUT: a.normal_scale = 1.0; a.roughness_texture = load("res://assets/tex/%s_r.webp" % t); a.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
 	elif c.a >= 1.0:   # une couleur unie a quand même un grain : traces sur la laque, peau d'orange sur la peinture, brossage sur le métal
 		var n := "fin_metal" if m > 0.5 else ("fin_lisse" if r < 0.42 else "fin_mat"); a.albedo_texture = load("res://assets/tex/%s.webp" % n); a.uv1_triplanar = true; a.uv1_world_triplanar = true; a.uv1_scale = Vector3.ONE * (0.9 if m <= 0.5 else 1.4)

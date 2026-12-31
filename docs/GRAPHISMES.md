@@ -40,6 +40,7 @@ La machine de fabrication n'a **pas de carte graphique** : les images par second
 5. **Aucun décalque (Decal)** : pas de taches, de coulures, d'affiches abîmées posées sur les murs.
 6. **Meubles** : 4 matières sur 82 ont un relief.
 7. **Objets trop lourds : fait.** Douze modèles allégés avec `tools/art/alleger.mjs` (scooter, custom, naked, sport, Twingo, hélicoptère, six montres), les lettres « BANQUE » en relief retirées des immeubles (3 355 triangles chacun).
+9. **Fait le 31 décembre, vraies photos (Poly Haven, CC0)** : ciels et nuages photographiés, falaises, sols en 2K avec leur brillance, parquets, briques, plâtre, plafonds, lambris des intérieurs. Les listes A, B et C plus bas ne sont donc plus à fournir (restent, si tu veux aller plus loin : velours, chrome usé, cuir usé, marbre).
 8. **Fait le 31 décembre, dessiné ici** : tags, vieilles réclames, affiches déchirées, traces de pneus, coulures sous les fenêtres et les toits, pieds de murs sales, rues d'âges différents, cours en pavés moussus, reflets des réverbères sur la chaussée mouillée, chaussée éclairée la nuit.
 
 ## 3. Les fichiers à ajouter

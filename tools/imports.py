@@ -5,7 +5,7 @@ D={'n':par('godot/assets/tex/bois_n.webp.import'),'c':par('godot/assets/tex/bois
 for f in glob.glob('godot/assets/tex/*.webp')+glob.glob('godot/assets/decor/*_lum.webp')+glob.glob('godot/assets/decor/*_dir.webp')+glob.glob('godot/assets/ville/tex/*.webp'):
     b=os.path.basename(f)[:-5]; k='lum' if b.endswith('_lum') else 'dir' if b.endswith('_dir') else 'n' if b.endswith('_n') else 'c'; q=f+'.import'
     if os.path.exists(q) and par(q)==D[k]: continue
-    if os.path.exists(q) and '/ville/' not in f and not any(x in b for x in('_lum','_dir','parquet','brique_claire','carrelage','liege','rideau_fer','produits','affiches','tableau_','plan_ville','ens_','ecrans_pixel')): continue
+    if os.path.exists(q) and '/ville/' not in f and not (b.endswith(('_n','_r')) and 'compress/mode=0' in open(q).read()) and not any(x in b for x in('_lum','_dir','parquet','brique_claire','carrelage','liege','rideau_fer','produits','affiches','tableau_','plan_ville','ens_','ecrans_pixel')): continue
     open(q,'w').write('[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n[deps]\n\nsource_file="res://%s"\n\n[params]%s'%(f[6:],D[k])); print('import',b)
 # images sorties des modèles (armes, masques, objets, personnages) : compressées elles aussi, 4 fois moins de mémoire vidéo
 n=0
@@ -19,3 +19,6 @@ print(n,'images de modèles compressées')
 for f in glob.glob('godot/assets/casino/*.webp'):
     q=f+'.import'
     if os.path.exists(q): s=open(q).read(); open(q,'w').write(s.replace('compress/mode=0','compress/mode=2').replace('compress/high_quality=false','compress/high_quality=true').replace('mipmaps/generate=false','mipmaps/generate=true'))
+# les nuages : compressés en haute qualité, sans tailles réduites (le ciel est toujours vu à la même échelle)
+q='godot/assets/tex/nuages.webp.import'
+if os.path.exists(q): s=open(q).read(); open(q,'w').write(s.replace('compress/mode=0','compress/mode=2').replace('compress/high_quality=false','compress/high_quality=true'))
