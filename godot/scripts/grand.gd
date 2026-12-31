@@ -114,9 +114,9 @@ func _palettes(L: Array, pot: float) -> float:
 	if C_.is_empty(): return 0.0
 	C_.sort_custom(func(a, b): return a.z > b.z or a.z == b.z and a.x < b.x); var mis := 0.0; var petite: Vector3 = C_.pop_back() if C_.size() > 1 else C_[0]
 	for f in [["lingot", C_, Vector3(0.262, 0.0455, 0.092), 0.85], ["lingotin", [petite], Vector3(0.072, 0.0225, 0.122), 1.0]]:
-		var c := Campagne.cote(f[0]); var n := int((pot * f[3] - mis) / c); var nx := 3 if f[0] == "lingot" else 9; var nz := 6 if f[0] == "lingot" else 4; var t: Vector3 = f[2]
-		for i in mini(n, f[1].size() * nx * nz * 8):
-			var o: Vector3 = f[1][i % f[1].size()]; var k: int = i / f[1].size(); var e := k / (nx * nz); var r := k % (nx * nz)
+		var c := Campagne.cote(f[0]); var n := int((pot * f[3] - mis) / c); var nx := 2 if f[0] == "lingot" else 5; var nz := 4 if f[0] == "lingot" else 3; var t: Vector3 = f[2]; var L_: Array = f[1].slice(0, clampi(ceili(n / 16.0), 1, f[1].size()))      # peu d'or : une belle pile plutôt que des miettes partout
+		for i in mini(n, L_.size() * nx * nz * 14):
+			var o: Vector3 = L_[i % L_.size()]; var k: int = i / L_.size(); var e := k / (nx * nz); var r := k % (nx * nz)
 			S.but.append({"k": f[0], "x": o.x + (r % nx - (nx - 1) / 2.0) * t.x, "y": o.y + e * t.y, "z": o.z + (r / nx - (nz - 1) / 2.0) * t.z, "r": 0.0, "i": 0, "vit": -1, "v": 0.0, "s": -1, "p": false}); mis += c
 	return mis
 func _en_or(argent: float, B: Array, objets: float) -> void:

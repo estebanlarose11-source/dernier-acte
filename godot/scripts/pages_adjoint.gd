@@ -5,7 +5,7 @@ func _alerte(v: Node) -> void:
 	var a := Alertes.E(); if a.is_empty(): return
 	var D: Array = Alertes.T[a.t]; var b := _c(v, Color(0.45, 0.13, 0.10, 0.80)); _t(b, "ALERTE ORGANISATION", 18, Hud.T2, ROUGE); _t(b, D[0], 34, Hud.T1); _paire(b, "Concerne", str(a.n)); _paire(b, "Niveau de menace", Alertes.danger(), Hud.OR if a.sev < 3 else ROUGE)
 	if a.g: _paire(b, "Derrière", Bandes.GANGS[a.g].n, Color(Bandes.GANGS[a.g].coul).lightened(0.3))
-	_paire(b, "Temps disponible", "%d minutes" % Alertes.reste(), Hud.OR); _t(b, "Si on laisse faire : %s." % str(D[6]).left(1).to_lower() + str(D[6]).substr(1), 19, null, Color(1, 1, 1, 0.85))
+	_paire(b, "Temps disponible", "%d minutes" % Alertes.reste(), Hud.OR); _t(b, "Si on laisse faire : %s." % (str(D[6]).left(1).to_lower() + str(D[6]).substr(1)), 19, null, Color(1, 1, 1, 0.85))
 	if a.mode in ["adj", "pnj"]: _t(b, "%s est sur place. Réponse dans %d minutes." % [Adjoint.nom() if a.mode == "adj" else "L’équipe", Alertes.minutes(float(a.res) - Empire.temps())], 21, Hud.T2, Hud.OR); return
 	if a.mode == "moi": _t(b, "%s y va. Tout le monde peut venir." % a.par, 21, Hud.T2, Hud.OR)
 	var g := _grille(b, 2); _b(g, "J’y vais" + (" avec mes amis" if Reseau.a_plusieurs() else ""), func(): Alertes.y_aller(); sons.jouer("ok"); mot = "En route."; (partir.call() if partir.is_valid() else refaire.call()), true, Color("2c6a3c"))
