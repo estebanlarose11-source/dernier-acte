@@ -1597,6 +1597,13 @@ func _essai_carte() -> void:
 		if q[1] == 1: var mm := InputEventMouseMotion.new(); mm.relative = Vector2(120, 40); mm.position = Vector2(820, 440); C._gui_input(mm)
 		var b := InputEventMouseButton.new(); b.button_index = MOUSE_BUTTON_LEFT; b.pressed = q[0]; b.position = Vector2(900, 500); C._gui_input(b)
 	v(C.c.x < c0.x - 1.0 and C.sel == null, "glisser déplace la carte sans rien choisir")
+	# par défaut : les objectifs et ce qui est à moi ; le reste s'allume, et on s'en souvient
+	var garde: Array = Reglages.v.carte; Reglages.v.carte = ["chez"]; C._vz = 0.8; C.z = 0.8; C._grz = -1.0; var peu := C._montres(); v(peu.size() < 25 and peu.all(func(q): return CarteVille.famille(q) in ["but", "chez"] or q[1] == "moi"), "au départ, seulement l’utile : %d points" % peu.size())
+	C.tout(true); var bcp := C._montres(); v(C.R.all(func(q): return CarteVille.famille(q) == "but" or CarteVille.famille(q) in GrandeCarte.FILTRES.map(func(f): return f[0])), "chaque endroit a son bouton"); var serres := 0; for q in bcp: if q[4] == "groupe": serres += int(q[5])
+	v(bcp.size() < C.R.size() * 0.6 and serres > 100, "tout allumé de loin : %d ronds pour %d endroits" % [bcp.size(), C.R.size()]); C.z = 4.0; C._vz = 4.0; v(C._montres().size() >= C.R.size() - 12 or C._montres().filter(func(q): return q[4] == "groupe").size() < 12, "de près, chacun est là : %d" % C._montres().size())
+	C.tout(false); v(Reglages.v.carte.is_empty() and C._montres().size() <= C.O.size() + jv.V.points_moi.size() + 6, "tout éteint : il reste les objectifs"); Reglages.v.carte = garde; Reglages.garder()
+	jv.V.voies[Progression.moi()] = "auto"; var ob := jv.hud.mini.objectifs(); v(ob.any(func(q): return q[4] == "guide") or Conseils.lieu(jv, Conseils.maintenant()) == null, "l’étape du guide est un objectif : %d" % ob.size()); jv.V.voies[Progression.moi()] = "drogue"; v(jv.hud.mini.objectifs().any(func(q): return q[4] == "guide"), "et elle a sa place sur la carte")
+	v(PlanRues.limites.size() == 9 and Pli.monde(Vector3(0, 0, 0)).distance_to(Vector3.ZERO) >= 0.0, "neuf quartiers bien délimités")
 	for o in [true, false]: var b := InputEventMouseButton.new(); b.button_index = MOUSE_BUTTON_LEFT; b.pressed = o; b.position = Vector2(931, 517); C._gui_input(b)
 	v(C.sel != null and C.cadre.visible, "un clic choisit un point"); var ici := jv.ici(); C.garder(); v(jv.V.points_moi.size() == 1 and C._montres().any(func(q): return q[4] == "moi_0"), "garder un point à soi")
 	C.chercher("mirko"); v(C.liste.get_child_count() >= 1, "chercher un endroit"); var g: Vector3 = jv.place_de("garage")[0]; var q2: Vector3 = jv.place_de("port")[0]; C.aller(g, "Garage"); jv.guide.ajouter(q2, "Port"); C._trajet()
@@ -1881,7 +1888,7 @@ func _vue(n: String) -> void:
 		"carte1", "carte2", "carte3", "carte4", "carte5":
 			jv.V.points.halles.equipe = 2; jv.V.reperes = {}; jv.ouvrir("carte"); await att(0.1); var gc: GrandeCarte = jv.menu.racine.get_child(0)
 			match n:
-				"carte1": gc.c = Vector2(-180, 62); gc._vz = 0.78; gc.z = 0.78; jv.guide.aller(jv.place_de("port")[0], "Les docks"); jv.guide.ajouter(jv.place_de("garage")[0], "Garage Mirko"); gc._trajet()
+				"carte1": gc.tout("tout" in dos); gc.c = Vector2(-180, 62); gc._vz = 0.78; gc.z = 0.78; jv.guide.aller(jv.place_de("port")[0], "Les docks"); jv.guide.ajouter(jv.place_de("garage")[0], "Garage Mirko"); gc._trajet()
 				"carte5": jv.fermer(); jv.j.poser(Vector3(Montee.depart("sommet").x + 6, Montee.depart("sommet").y + 0.3, Montee.depart("sommet").z), 0.0); await att(0.8); await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_png(dos + "/radar_mont.png"); jv.ouvrir("carte"); await att(0.1); gc = jv.menu.racine.get_child(0); gc.c = Vector2(-250, -1700); gc._vz = 0.62; gc.z = 0.62
 				"carte2": var bq: Vector3 = jv.place_de("banque")[0]; gc.c = Vector2(bq.x, bq.z); gc._vz = 2.1; gc.z = 2.1; for q in gc.R: if q[4] == "banque": gc.choisir(q)
 				"carte3": var bq: Vector3 = jv.ici(); gc.c = Vector2(bq.x, bq.z); gc._vz = 5.0; gc.z = 5.0; jv.guide.aller(jv.place_de("garage")[0], "Garage Mirko"); gc._trajet(); gc.chercher("gar")

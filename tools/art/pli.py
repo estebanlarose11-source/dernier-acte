@@ -20,11 +20,15 @@ u = np.arange(NU) * PAS; v = np.arange(NV) * PAS; U, V = np.meshgrid(u, v, index
 def bruit(l, a):      # l : longueur d'onde en mètres
     b = gaussian_filter(rng.standard_normal((NU, NV)), l / PAS / 2.6, mode='reflect'); return b / b.std() * a
 zr = (RIV + .5) * PZ
-E = mou((np.minimum(U, NX * PX - U) - 10) / 150) * mou((np.minimum(V, NZ * PZ - V) - 10) / 120) * mou((np.abs(V - zr) - 40) / 95)
-E *= 1 - (1 - mou((U - 8.3 * PX) / 120)) * mou((V - (RIV + .5) * PZ) / 30) * (1 - mou((V - 12.3 * PZ) / 110))      # le port
-DX = (bruit(300, 17) + bruit(620, 13)) * E; DZ = (bruit(300, 14) + bruit(700, 15)) * E
-for i in (0, 1):
-    D = (DX, DZ)[i]; m = 33; D[:] = m * np.tanh(D / m)
+# de grands tourbillons : chaque quartier est tourné dans son sens, les boulevards passent de l'un à l'autre en courbe.
+# [centre x, z, angle au milieu, demi-largeur, demi-hauteur] : réglés par recherche pour tourner le plus possible sans écraser les pâtés de maisons (étirement 0,7 à 1,4)
+TOURS = [(254, 254, 17, 188, 132), (773, 333, -20, 190, 130), (1383, 317, 19, 200, 125), (1860, 258, -20, 150, 138), (424, 976, 15, 184, 191), (1109, 1007, -18, 151, 137), (1512, 946, 14, 154, 152), (1904, 929, -13.5, 165, 140)]
+E = mou((np.minimum(U, NX * PX - U) - 10) / 154) * mou((np.minimum(V, NZ * PZ - V) - 10) / 119) * mou((np.abs(V - zr) - 40) / 98)
+E *= 1 - (1 - mou((U - 8.3 * PX) / 170)) * mou((V - (RIV + .5) * PZ) / 30) * (1 - mou((V - 12.3 * PZ) / 140))      # le port
+DX = bruit(300, 4) + bruit(620, 2); DZ = bruit(300, 4) + bruit(700, 2)
+for cu, cv, an, su, sv in TOURS:
+    x, z = U - cu, V - cv; g = np.exp(-(x / su) ** 2 / 2 - (z / sv) ** 2 / 2) * np.tan(np.radians(an)); DX -= z * g; DZ += x * g
+DX *= E; DZ *= E
 # les ronds-points écartent la rue
 for c, r in RONDS:
     x, z = U - c * PX, V - r * PZ; d = np.hypot(x, z) + 1e-6; f = np.where(d < 9, d / 9, 1 - mou((d - 9) / 40)); DX += x / d * AGR * f; DZ += z / d * AGR * f

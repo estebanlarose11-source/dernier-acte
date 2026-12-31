@@ -19,7 +19,7 @@ func _process(dt: float) -> void:
 	var v: float = jv.auto.vit.length() if jv.auto else 0.0; ech = lerpf(ech, clampf(0.95 - v * 0.016, 0.42, 0.95) if jv.auto else 1.05, 1.0 - exp(-dt * 1.6))
 	var i := jv.ici(); var c := Vector2(i.x, i.z); _fond.scale = Vector2.ONE * ech; _fond.position = size / 2 - c * ech; _mf.set_shader_parameter("centre", c); _mf.set_shader_parameter("ech", ech); queue_redraw()
 ## chaque lettre de repère : son dessin et sa famille (les filtres de la grande carte)
-const SIGNES := {"1": ["barreaux", "police"], "2": ["croix", "police"], "3": ["alerte", "police"], "P": ["etoile", "chez"], "L": ["maison", "chez"], "U": ["usine", "chez"], "K": ["voiture", "chez"], "G": ["voiture", "boutiques"], "A": ["voiture", "boutiques"], "T": ["chemise", "boutiques"], "F": ["balance", "boutiques"], "€": ["boutique", "boutiques"], "M": ["panier", "boutiques"], "+": ["croix", "boutiques"], "✂": ["ciseaux", "boutiques"],
+const SIGNES := {"➤": ["epingle", "but"], "★": ["etoile", "but"], "v": ["maison", "coups"], "◐": ["masque", "but"], "✕": ["barreaux", "but"], "◷": ["chrono", "boutiques"], "1": ["barreaux", "police"], "2": ["croix", "police"], "3": ["alerte", "police"], "P": ["etoile", "chez"], "L": ["maison", "chez"], "U": ["usine", "chez"], "K": ["voiture", "chez"], "G": ["voiture", "boutiques"], "A": ["voiture", "boutiques"], "T": ["chemise", "boutiques"], "F": ["balance", "boutiques"], "€": ["boutique", "boutiques"], "M": ["panier", "boutiques"], "+": ["croix", "boutiques"], "✂": ["ciseaux", "boutiques"],
 	"O": ["golf", "sorties"], "✈": ["avion", "sorties"], "h": ["helico", "sorties"], "♥": ["club", "sorties"], "J": ["jeton", "sorties"], "W": ["chrono", "sorties"], "N": ["club", "sorties"], "V": ["club", "sorties"], "H": ["club", "sorties"], "♪": ["onde", "sorties"], "R": ["resto", "sorties"], "Y": ["verre", "sorties"], "S": ["haltere", "sorties"], "D": ["feuille", "trafic"], "C": ["feuille", "trafic"], "B": ["bijou", "coups"], "·": ["crochet", "coups"], "Q": ["ancre", "coups"], "X": ["barreaux", "police"], "!": ["alerte", "police"]}
 static func signe(q: Array) -> Array:
 	if q[4] == "fourriere": return ["voiture", "police"]
@@ -31,6 +31,33 @@ static func signe(q: Array) -> Array:
 static func pastille(c: CanvasItem, p: Vector2, z: float, im: String, coul: Color, clair := 0.0) -> void:
 	c.draw_circle(p + Vector2(0, z * 0.12), z * 1.1, Color(0, 0, 0, 0.35), true, -1, true); c.draw_circle(p, z, coul.darkened(0.62).lerp(coul, clair), true, -1, true); c.draw_arc(p, z, 0, TAU, 32, coul.lightened(0.15 + clair * 0.6), maxf(1.5, z * 0.14), true)
 	c.draw_texture_rect(HudVille.icone(im), Rect2(p - Vector2(z, z) * 0.62, Vector2(z, z) * 1.24), false, coul.lightened(0.55))
+## les familles de la carte : les objectifs sont toujours là, le reste s'allume si on veut (touche M) et on s'en souvient (Reglages.v.carte)
+static func voir(f: String) -> bool: return f == "but" or f in Reglages.v.carte
+static func montrer(f: String, oui: bool) -> void:
+	var L: Array = Reglages.v.carte.duplicate(); L.erase(f); if oui: L.append(f)
+	Reglages.v.carte = L; Reglages.garder()
+static func a_moi(k: String) -> bool:
+	if k == "planque": return Empire.abri()
+	if k in ["p_hangar", "p_siege"]: return Usine.a_moi(k.trim_prefix("p_"))
+	if k.begins_with("p_"): return Empire.V().points[k.trim_prefix("p_")].equipe > 0
+	return k == "h_mien" or k == "usine" and Usine.a_moi() or k == "rubis" and Nuits.a_moi(k) or Garages.G.has(k) and Garages.a_moi(k) or Immo.BIENS.has(k) and Immo.B(k).a_moi or Empire.COMMERCES.has(k) and Empire.V().commerces[k].a_moi
+static func famille(q: Array) -> String:
+	var k: String = q[4]; if k in ["histoire", "guide", "coup"] or k.begins_with("vol_") or k.begins_with("cache_") or q[1] == "✕" or k.begins_with("g_") and not q[1] in ["♪", "K"]: return "but"
+	if a_moi(k): return "chez"
+	return "vendre" if k in ["planque", "usine", "rubis", "p_hangar", "p_siege"] or Garages.G.has(k) or Immo.BIENS.has(k) or Empire.COMMERCES.has(k) else signe(q)[1]
+## ce qu'on a à faire maintenant : la mission, ce qui presse, l'étape du guide, et le prochain endroit à braquer. [où, lettre, couleur, nom, clé, une phrase]
+func objectifs() -> Array:
+	var L := []; for q in jv.aventure.reperes(): L.append([q[0], q[1], q[2], q[3], q[4], jv.aventure.mot])
+	for q in jv.gangs.reperes(): L.append([q[0], q[3], q[2], q[1], "g_" + q[1], "À ne pas laisser traîner"])
+	for q in jv.gare.reperes(): if q[4].begins_with("vol_"): L.append([q[0], q[1], q[2], q[3], q[4], "Va la chercher"])
+	if jv.detenu or jv.V.prison: return L
+	var e := Conseils.maintenant() if Conseils.actif() else ""; var o = Conseils.lieu(jv, e) if e else null; if o != null: L.append([o, "➤", Color(Conseils.D[Conseils.voie()].coul), Conseils.E[e][0], "guide", Conseils.D[Conseils.voie()].n])
+	if Empire.abri(): for k in Campagne.LIEUX: if not Campagne.LIEUX[k].has("bientot") and jv.ville.lieux.has(k) and int(Campagne.LIEUX[k].rang) <= Campagne.palier() and int(Campagne.C.faits.get(k, 0)) == 0: L.append([jv.ville.lieux[k].porte, "➤", Color("e6c98a"), "Braque : " + nom(k), "coup", "À voler : %s" % Campagne.LIEUX[k].but]); break
+	return L
+var _buts := []; var _tb := -1e9
+func buts() -> Array:      # les mêmes, recalculés trois fois par seconde : pour l'écran
+	var n := Time.get_ticks_msec() / 1000.0; if n - _tb > 0.33: _tb = n; _buts = objectifs()
+	return _buts
 func reperes(tout := false) -> Array:
 	var L := []; for k in jv.ville.lieux: var i: Array = ICONES.get(k, ["€" if Empire.COMMERCES.has(k) else "·", "7fbf8a" if Empire.COMMERCES.has(k) else "c8b48a"]); L.append([jv.ville.lieux[k].porte, i[0], Color("7fd08a") if Foyer.est(k) and Immo.B(k).a_moi or k == "usine" and Usine.a_moi() or k == "rubis" and Nuits.a_moi(k) or Garages.a_moi(k) and k != "planque" else Color(i[1]), nom(k), k])
 	for k in Empire.POINTS: L.append([jv.point(k), "D", Color("7fbf5a") if jv.V.points[k].equipe else Color("8a9a78"), Empire.POINTS[k].n + (" (à toi)" if jv.V.points[k].equipe else (" (%s)" % Bandes.GANGS[Bandes.de(k)].n if Bandes.tient(k) else "")), "p_" + k, Color(Bandes.GANGS[Bandes.de(k)].coul) if Bandes.tient(k) else Color("e2473d")])
@@ -40,7 +67,7 @@ func reperes(tout := false) -> Array:
 	L.append([jv.geole.porte().porte, "X", Color("8fa3b8"), "Maison d’arrêt", "prison"])
 	L.append_array(jv.gare.reperes()); L.append_array(jv.ciel.reperes()); if jv.traque: L.append_array(jv.traque.reperes()); L.append_array(jv.aventure.reperes())
 	if jv.montee: L.append_array(jv.montee.reperes())
-	for q in jv.gangs.reperes(): L.append([q[0], q[3], q[2], q[1], "g_" + q[1]])
+	for q in (objectifs() if tout else buts()): if q[4] in ["guide", "coup"] or q[4].begins_with("g_"): L.append(q)
 	for i in jv.fourgon.A.size(): var z: Dictionary = jv.fourgon.A[i]; if jv.fourgon.connu(z.k): L.append([z.p, str(i + 1), Color("e8b030"), "Arrêt %d du fourgon : %s" % [i + 1, nom(z.k)], "f_" + z.k])
 	for o in jv.ville.magasins: var z: Array = {"s_bar": ["Y", "c08ae0"], "s_pharma": ["+", "3fd070"], "s_market": ["M", "f0a040"], "a_salon": ["✂", "c08ae0"], "s_montre": ["◷", "f0d080"], "s_arme": ["A", "d0523a"], "s_mode": ["T", "a4508a"]}.get(o.salle, ["R", "e07040"]); if tout or o.porte.distance_to(jv.ici()) < 320.0: L.append([o.porte, z[0], Color(z[1]), Magasin.joli(o.nom), "m_%d" % o.id])
 	if tout: for o in jv.ville.bats: if jv.V.reperes.has(str(o.id)): L.append([o.porte, "v", Color("c8b48a"), "Adresse repérée, " + PlanRues.rue(o.porte), "v_%d" % o.id])
@@ -51,9 +78,9 @@ func _draw() -> void:
 	var L := jv.guide.voie; if jv.gps != null and L.size() > 1:
 		var K := PackedVector2Array(); for q in L: K.append(pos(Vector3(q.x, 0, q.y)))
 		draw_polyline(K, Color(0.03, 0.05, 0.09, 0.8), 9.0); draw_polyline(K, Hud.OR, 5.0)
-	var R := reperes()
+	var R := reperes().filter(func(q): return voir(famille(q)))
 	for q in R:
-		var p := pos(q[0]); var hors: bool = p.distance_to(size / 2) > size.x / 2 - 16; if hors and not (q[4] == "planque" and Empire.abri() or q[4].begins_with("g_") and q[1] != "K" or q[4] == Immo.chez()): continue
+		var p := pos(q[0]); var hors: bool = p.distance_to(size / 2) > size.x / 2 - 16; if hors and not (q[4] == "planque" and Empire.abri() or q[4] in ["histoire", "guide", "coup"] or q[4].begins_with("g_") and not q[1] in ["K", "♪"] or q[4] == Immo.chez()): continue
 		if hors: p = size / 2 + (p - size / 2).normalized() * (size.x / 2 - 18)
 		var c: Color = q[2]
 		if q[1] == "D": c = Color("7fd06a") if q[2] == Color("7fbf5a") else q[5]

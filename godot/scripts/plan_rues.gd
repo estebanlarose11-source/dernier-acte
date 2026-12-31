@@ -4,15 +4,19 @@ const VERT := ["Quai Ouest", "Rue des Forges", "Rue du Lavoir", "Rue des Peuplie
 const HORI := ["Boulevard Nord", "Rue des Acacias", "Rue du Belvédère", "Rue des Lilas", "Rue Jules-Ferry", "Rue de l’Église", "Rue Haute", "Rue des Marchands", "Grande Rue", "Rue Basse", "Quai de la Rive Nord", "Quai de la Rive Sud", "Rue du Canal", "Rue des Docks", "Rue des Tanneurs", "Rue de la Gare", "Rue des Vignes", "Rue Victor-Hugo", "Rue du Stade", "Rue des Peintres", "Boulevard Sud"]
 const DEHORS := {"ouest": "Route de l’Ouest", "est": "Route de l’Est", "sud": "Route du Sud", "ceinture_o": "Autoroute", "ceinture_e": "Autoroute", "nord": "Route du Nord", "cote": "Route de la Côte", "aeroport": "Route de l’Aéroport", "aerogare1": "Accès Terminal 1", "aerogare2": "Accès Terminal 2", "golf": "Allée du Golf", "phare": "Route du Phare", "col": "Route du Col", "sommet": "Route du Sommet", "corniche": "La Corniche"}
 const EAU := Color("1b4a68")
-const RUE := Color("56667a")
-const AXE := Color("7c8ea3")          # les boulevards
-const ILOT := {"P": "2b6140", "V": "33473d", "T": "343f58", "I": "3d3b3a", "N": "42304f", "L": "36413c", "R": "34463c", "K": "4a3a28", "G": "3f4048"}
+const PARC := Color("2c5a3c")
+const RUE := Color("232a33")
+const AXE := Color("b9c0c4")          # les boulevards
 const BAT := {"appart": "7f8a94", "maison": "8d8374", "villa": "a08f72", "bureau": "7f9cc0", "entrepot": "83796c", "eglise": "b8a884", "musee": "b8a884", "lieu": "c89a4e"}
-const GRANDS := [[9, 12, 15, 18, 21], [0, 8, 10, 11, 20]]   # les rues plus larges, verticales et horizontales
+const GRANDS := [[9, 12, 15, 18, 21], [4, 8, 10, 11, 15]]   # les rues plus larges, verticales et horizontales
 static var fond: ArrayMesh
 static var relief: Texture2D
 static var ile: Texture2D             # l’aéroport
 static var quartiers := []            # [nom, centre]
+## une couleur par quartier : le sol des pâtés de maisons
+const TEINTE := {"Cité des Peupliers": "3d5f80", "Les Acacias": "5a7038", "Vieille ville": "86493c", "Centre d’affaires": "4650a0", "Les Hauts": "8a7032", "Zone industrielle": "595a60", "Rive sud": "8a5a30", "Les Jardins": "2f7466", "Quartier de la nuit": "8c2f72"}
+static var cases := {}                # pâté de maisons -> son contour plié (rues comprises)
+static var limites := {}              # quartier -> les bouts de rue qui le bordent
 static var reseau: AStar2D
 static var _pts := []
 static var _noms := {}                # nœud -> route
@@ -23,6 +27,9 @@ static func batir(v: Ville) -> void:
 	relief = load("res://assets/ui/terrain.webp"); ile = load("res://assets/ui/aeroport.webp"); var P := PackedVector2Array(); var C := PackedColorArray()
 	var q := func(a: Vector2, b: Vector2, c: Vector2, d: Vector2, k: Color) -> void: for x in [a, b, c, a, c, d]: P.append(x); C.append(k)
 	var r := func(x: float, z: float, w: float, h: float, k: Color) -> void: q.call(Vector2(x, z), Vector2(x + w, z), Vector2(x + w, z + h), Vector2(x, z + h), k)
+	# autour : la campagne vient toucher les maisons, sans bord droit
+	r.call(-Ville.HX - 62, Ville.OZ - 62, Ville.HX * 2 + 124, Ville.ZS - Ville.OZ + 124, Color("263a2c"))
+	for i in 420: var h := hash(Vector2i(i, 77)); var u := (i + (h % 100) / 100.0) / 420.0 * 4.0; var k := int(u); u -= k; var e := 26.0 + (h / 100 % 48); var X0 := -Ville.HX - e; var Z0 := Ville.OZ - e; var a: Vector2 = [Vector2(X0, Z0), Vector2(-X0, Z0), Vector2(-X0, Ville.ZS + e), Vector2(X0, Ville.ZS + e)][k]; var b: Vector2 = [Vector2(-X0, Z0), Vector2(-X0, Ville.ZS + e), Vector2(X0, Ville.ZS + e), Vector2(X0, Z0)][k]; var p := a.lerp(b, u); if absf(p.y - 93.0) > 50.0: _disque(P, C, p, 9.0 + h % 13, [Color("263a2c"), Color("2f5a3a"), Color("2a4a32")][h % 3])
 	# les routes de campagne : un liseré sombre, puis la chaussée
 	for tour in 2:
 		for n in Dehors.D.routes:
@@ -33,22 +40,37 @@ static func batir(v: Ville) -> void:
 				if av.size(): q.call(av[0], av[1], o + t, o - t, k)
 				av = PackedVector2Array([o - t, o + t])
 	_golf(P, C); var debut := P.size()
-	# la ville : la chaussée partout, le fleuve, les ponts, les îlots
-	r.call(-Ville.HX - 16, Ville.OZ - 16, Ville.HX * 2 + 32, Ville.ZS - Ville.OZ + 32, RUE)
+	# la ville : le fleuve, puis chaque bout de rue, les ponts, les pâtés de maisons
 	var rz := Ville.OZ + Ville.RIV * Ville.PZ; r.call(-Ville.HX - 60, rz + 9, Ville.HX * 2 + 120, Ville.PZ - 18, EAU); r.call(-Ville.HX - 60, rz + 9, Ville.HX * 2 + 120, 2.0, Color("9fb7c0")); r.call(-Ville.HX - 60, rz + Ville.PZ - 11, Ville.HX * 2 + 120, 2.0, Color("9fb7c0"))
 	for i in Ville.PONTS: r.call(Ville.OX + i * Ville.PX - 9.5, rz + 4, 19, Ville.PZ - 8, Color("a7b2bd")); r.call(Ville.OX + i * Ville.PX - 7, rz + 2, 14, Ville.PZ - 4, AXE)
-	for i in GRANDS[0]: r.call(Ville.OX + i * Ville.PX - 5.5, Ville.OZ - 12, 11, Ville.RIV * Ville.PZ + 14, AXE); r.call(Ville.OX + i * Ville.PX - 5.5, rz + Ville.PZ - 4, 11, Ville.ZS - rz - Ville.PZ + 16, AXE)
-	for i in GRANDS[1]: r.call(-Ville.HX - 12, Ville.OZ + i * Ville.PZ - 5.5, Ville.HX * 2 + 24, 11, AXE)
-	var som := {}
+	var som := {}; var qu := {}
+	for z in Ville.NZ: for x in Ville.NX: if z != Ville.RIV: var w := Ville.centre(x, z); var n := Ville.quartier(w.x, w.z); qu[Vector2i(x, z)] = n; som[n] = som.get(n, []); som[n].append(Vector2(w.x, w.z)); cases[Vector2i(x, z)] = _case(x, z)
 	for z in Ville.NZ: for x in Ville.NX:
 		var o := Ville._c(x, z); var k: String = Ville.PLAN[z][x]; if k == "~": continue
-		r.call(o.x - Ville.BX - 3.2, o.z - Ville.BZ - 3.2, Ville.BX * 2 + 6.4, Ville.BZ * 2 + 6.4, Color("8b97a4").darkened(0.42)); r.call(o.x - Ville.BX, o.z - Ville.BZ, Ville.BX * 2, Ville.BZ * 2, Color(ILOT.get(k, "3a4048") if not Services.de(x, z) else "464c55"))
-		if k == "P" and not Services.de(x, z): for i in 16: var h := hash(Vector3i(x, z, i)); var c := o + Vector3((h % 100) / 100.0 - 0.5, 0, (h / 100 % 100) / 100.0 - 0.5) * Vector3(58, 0, 36); _disque(P, C, Vector2(c.x, c.z), 2.6 + (h % 7) * 0.35, Color("3f8a55"))
-		var w_ := Pli.monde(o); var n := Ville.quartier(w_.x, w_.z); if not som.has(n): som[n] = []
-		som[n].append(Vector2(w_.x, w_.z))
+		var sol := Color(TEINTE[qu[Vector2i(x, z)]]).darkened(0.10); if k == "P" and not Services.de(x, z): sol = PARC
+		if k == "P" and Services.de(x, z) == "": r.call(o.x - 42, o.z - 31, 84, 62, PARC)
+		r.call(o.x - Ville.BX - 3.5, o.z - Ville.BZ - 3.5, Ville.BX * 2 + 7, Ville.BZ * 2 + 7, sol)
+	for tour in 2:      # les petites rues, puis les boulevards par-dessus
+		for z in Ville.NZ + 1: for x in Ville.NX + 1:
+			var o := Vie.noeud(Vector2i(x, z))
+			for s in 2:      # 0 : vers l'est ; 1 : vers le sud
+				if (x if s == 0 else z) >= (Ville.NX if s == 0 else Ville.NZ) or s == 1 and z == Ville.RIV: continue
+				var gr: bool = (z if s == 0 else x) in GRANDS[1 - s]; var bois := _bois(x, z - 1 if s == 0 else z) and _bois(x if s == 0 else x - 1, z); if bois: gr = false
+				if gr != (tour == 1): continue
+				var e := 2.6 if bois else (7.0 if gr else 5.2); var ca := Color("6d8a68") if bois else (AXE if gr else RUE)
+				if s == 0: r.call(o.x - e, o.z - e, Ville.PX + e * 2, e * 2, ca)
+				else: r.call(o.x - e, o.z - e, e * 2, Ville.PZ + e * 2, ca)
+	for z in Ville.NZ: for x in Ville.NX: if _bois(x, z): for i in 22: var h := hash(Vector3i(x, z, i)); var c := Ville._c(x, z) + Vector3((h % 100) / 100.0 - 0.5, 0, (h / 100 % 100) / 100.0 - 0.5) * Vector3(66, 0, 45); _disque(P, C, Vector2(c.x, c.z), 3.2 + (h % 7) * 0.5, Color("3a7a4c").darkened((h % 5) * 0.06))
+	# où un quartier s'arrête : un pointillé clair au milieu de la rue
+	for k in qu: for s in 2:
+		var l: Vector2i = k + (Vector2i(1, 0) if s == 0 else Vector2i(0, 1)); if not qu.has(l) or qu[l] == qu[k]: continue
+		var o := Vie.noeud(Vector2i(l.x, l.y)); var d := Vector3(0, 0, Ville.PZ) if s == 0 else Vector3(Ville.PX, 0, 0); var n := 6 if s == 0 else 8; var av := PackedVector2Array(); for i in 7: var w := Pli.monde(o + d * i / 6.0); av.append(Vector2(w.x, w.z))
+		for z in [qu[k], qu[l]]: limites[z] = limites.get(z, []); limites[z].append(av)
+		for i in n: var p := o + d * (i + 0.18) / n; var g := d * 0.60 / n; r.call(p.x - (1.7 if s == 0 else 0.0), p.z - (0.0 if s == 0 else 1.7), 3.4 if s == 0 else g.x, g.z if s == 0 else 3.4, Color("fff2d0"))
 	_plier(P, C, debut)
 	for b in v.bats:
-		var B := Basis(Vector3.UP, b.r); var c := Color(BAT.get("lieu" if b.get("lieu", "") != "" else b.genre, "7f8a94")); c = c.lightened(clampf(b.t.y / 90.0, 0.0, 0.32)); var e := []
+		var B := Basis(Vector3.UP, b.r); var ca := Ville.case(b.p).clamp(Vector2i.ZERO, Vector2i(Ville.NX - 1, Ville.NZ - 1)); var c := Color(TEINTE.get(qu.get(ca, ""), "6a7078")).lightened(0.30); if b.get("lieu", "") != "" or b.genre in ["eglise", "musee"]: c = Color(BAT.get("lieu" if b.get("lieu", "") != "" else b.genre)).lerp(c, 0.3)
+		c = c.lightened(clampf(b.t.y / 90.0, 0.0, 0.32)); var e := []
 		for u in [[-0.5, 0.0], [0.5, 0.0], [0.5, -1.0], [-0.5, -1.0]]: var w: Vector3 = b.p + B * Vector3(u[0] * b.t.x, 0, u[1] * b.t.z); e.append(Vector2(w.x, w.z))
 		var om := Vector2(1.5, 1.8); q.call(e[0] + om, e[1] + om, e[2] + om, e[3] + om, Color(0.05, 0.07, 0.10, 0.55)); q.call(e[0], e[1], e[2], e[3], c)
 		var m: Vector2 = (e[0] + e[2]) / 2.0; q.call(m + (e[0] - m) * 0.72, m + (e[1] - m) * 0.72, m + (e[2] - m) * 0.72, m + (e[3] - m) * 0.72, c.lightened(0.10))
@@ -61,6 +83,12 @@ static func batir(v: Ville) -> void:
 		quartiers.append([n, m])
 	quartiers.append(["Aéroport", Vector2(4100, 600)]); quartiers.append(["Golf de Montrevel", Vector2(-20, -880)])
 	var A := []; A.resize(Mesh.ARRAY_MAX); A[Mesh.ARRAY_VERTEX] = P; A[Mesh.ARRAY_COLOR] = C; fond = ArrayMesh.new(); fond.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A)
+## un parc du bord ou du dehors : la rue qui le longe n'est qu'une petite allée
+static func _bois(x: int, z: int) -> bool: return x < 0 or z < 0 or x >= Ville.NX or z >= Ville.NZ or Ville.PLAN[z][x] == "P" and Services.de(x, z) == ""
+static func _case(x: int, z: int) -> PackedVector2Array:
+	var K := [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1), Vector2(0, 0)]; var r := PackedVector2Array(); var o := Vie.noeud(Vector2i(x, z))
+	for i in 4: for j in 4: var p: Vector2 = K[i].lerp(K[i + 1], j / 4.0); var w := Pli.monde(o + Vector3(p.x * Ville.PX, 0, p.y * Ville.PZ)); r.append(Vector2(w.x, w.z))
+	return r
 ## ce qui est dessiné à plat suit la forme de la ville ; les grandes pièces sont d'abord coupées
 static func _plier(P: PackedVector2Array, C: PackedColorArray, de: int) -> void:
 	var F := []; for i in range(de, P.size(), 3): F.append([P[i], P[i + 1], P[i + 2], C[i]])

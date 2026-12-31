@@ -97,6 +97,8 @@ Les rues tournent et montent, mais les règles continuent de compter sur un plan
 - Rien ne bouge aux bords de la ville, sur les quais ni au port : les routes de campagne se raccordent toutes seules.
 - Les grands lieux d'un seul tenant (gare, hôpital, casino, usines, parcs) sont posés d'un bloc et à plat (`Ville.rigide`).
 - La circulation raisonne à plat (carrefour, direction, distance restante) et se place dans le monde ; les 11 ronds-points se prennent dans le sens contraire des aiguilles (`Vie._anneau`), sans feux. La police et les gangs les contournent (`Pli.contourner`).
+- La forme vient surtout de `TOURS` (dans `pli.py`) : huit grands tourbillons doux, un par morceau de ville, réglés par recherche pour tourner jusqu'à 20° sans écraser les pâtés de maisons. Le bord du plan ne bouge pas : la campagne s'y raccorde.
+- Une vieille partie se rouvre bien : position gardée refusée si elle tombe dans une maison (`Ville.dans_un_mur`), adresses du racket relues.
 - À plusieurs, rien ne passe sur le réseau pour ça : chacun a le même fichier `data/pli.bin`.
 
 ## Ateliers, livraisons, visions et mode menu à plusieurs

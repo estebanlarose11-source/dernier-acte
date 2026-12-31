@@ -20,7 +20,6 @@ var _montre := 0.0
 var _vu_arg := -1.0      # la somme affichée à l'image d'avant : ce qui change passe à côté, « + 300 € »
 var _gain := 0.0
 var _gt := 0.0
-var _lg := 45.0          # la légende du radar s'efface une fois qu'on l'a lue
 var _obj := ""
 var _to := 2.0
 var _calme := 0.0
@@ -46,7 +45,7 @@ func activite(d := 9.0) -> void:
 	if not jv.parcours.etat in ["", "fini"]: return
 	var o = jv.objectif(); pan = {"mode": o[0], "x": o[1], "t": d, "d": d}; _obj = o[1]; _calme = 0.0
 func _process(dt: float) -> void:
-	t += dt; antenne[2] = maxf(0.0, antenne[2] - dt); secousse = maxf(0, secousse - dt * 2); etoile = maxf(0, etoile - dt); carton.t = maxf(0, carton.t - dt); pan.t = maxf(0, pan.t - dt); _gt = maxf(0, _gt - dt); if visible and jv.piece == null: _lg = maxf(0, _lg - dt)
+	t += dt; antenne[2] = maxf(0.0, antenne[2] - dt); secousse = maxf(0, secousse - dt * 2); etoile = maxf(0, etoile - dt); carton.t = maxf(0, carton.t - dt); pan.t = maxf(0, pan.t - dt); _gt = maxf(0, _gt - dt)
 	for i in infos: i.l -= dt
 	infos = infos.filter(func(i): return i.l > 0); var m = jv.etat != "menu" and affiche; visible = m; mini.visible = m and jv.piece == null; queue_redraw(); if not m or jv.etat == "noir": return
 	# un nouvel objectif, ou une minute et demie de silence : le panneau revient
@@ -147,12 +146,10 @@ func _radar(H: float) -> void:
 	draw_arc(c, R, 0, TAU, 96, h, 2.5, true)
 	for i in 72: var a := i * TAU / 72; var d := Vector2(sin(a), -cos(a)); draw_line(c + d * (R - (12 if i % 9 == 0 else 6)), c + d * (R - 2), Color(0.8, 0.9, 1.0, 0.75 if i % 9 == 0 else 0.35), 2.0 if i % 9 == 0 else 1.0)
 	for q in [["N", Vector2(0, -R - 2)], ["S", Vector2(0, R + 16)], ["O", Vector2(-R - 6, 9)], ["E", Vector2(R + 8, 9)]]: _tx(Hud.T2, c.x + q[1].x, c.y + q[1].y, q[0], 25, Color("dfe8f0"), 1)
-	var y := H - 316.0; var L := [["etoile", "QG", Color("f5a23a"), 146.0], ["boutique", "Commerces", Color("4a86e0"), 166.0], ["", "Points de deal", SALE, 180.0], ["club", "Boîtes de nuit", Color("3fd0e0"), 188.0], ["gyro", "Police", Color("ff4a3a"), 190.0]]
-	var al := clampf(_lg / 2.0, 0, 1); for q in L:
-		if al <= 0.0: break
-		if q[0] != "": _icone(q[0], c.x + q[3], y - 21, 25, Color(q[2], al))
-		else: draw_circle(Vector2(c.x + q[3] + 12, y - 8), 8, Color(q[2], al), true, -1, true)
-		_tx(Hud.T3, c.x + q[3] + 34, y, q[1], 21, Color(Color("e9eef2"), al)); y += 31
+	var y := H - 300.0; var ici := jv.ici(); var n := 0      # à côté du radar : tes objectifs, et à combien ils sont
+	if jv.piece == null: for q in mini.buts().slice(0, 3):
+		var x: float = c.x + [150.0, 172.0, 186.0][n]; n += 1; CarteVille.pastille(self, Vector2(x + 13, y - 7), 13, CarteVille.signe(q)[0], q[2], 0.2)
+		_tx(Hud.T2, x + 36, y - 6, q[3], 20, Hud.IVOIRE, 0, 330.0); _tx(Hud.T3, x + 36, y + 13, Guide.dist(Vector2(q[0].x - ici.x, q[0].z - ici.z).length()), 17, Color(q[2]).lightened(0.4)); y += 44
 	_jauges(c.x + 116, H - 148)
 func _jauges(x: float, y: float) -> void:
 	var k := 0; for q in [["coeur", jv.V.sante / 100.0, SALE], ["gilet", jv.V.get("gilet", 0.0) / 100.0, Cadre.GILET], ["course", jv.j.souffle, Color("f5c063")]]:

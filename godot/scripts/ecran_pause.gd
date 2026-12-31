@@ -46,7 +46,7 @@ func _process(dt: float) -> void:
 	_t += dt; var p := jv.ici(); _fond.scale = Vector2.ONE * 2.3; _fond.position = _carte.size / 2 - Vector2(p.x, p.z) * 2.3; _des.queue_redraw()
 func _marques() -> void:
 	var p := jv.ici(); var o := _carte.size / 2; var E := Rect2(Vector2.ZERO, _carte.size); var F := func(v) -> Vector2: return o + Vector2(v.x - p.x, v.z - p.z) * 2.3
-	for q in jv.hud.mini.reperes(true):
+	for q in jv.hud.mini.reperes(true).filter(func(x): return CarteVille.voir(CarteVille.famille(x))):
 		var a: Vector2 = F.call(q[0]); if not E.has_point(a): continue
 		var m: bool = str(q[4]).begins_with("m_"); CarteVille.pastille(_des, a, 11.0 if m else 17.0, CarteVille.signe(q)[0], q[2], 0.0)
 		if not m: var n := str(q[3]).get_slice(" (", 0).get_slice(", ", 0); var w := Hud.T2.get_string_size(n, 0, -1, 19).x; _des.draw_string_outline(Hud.T2, a + Vector2(-w / 2, 37), n, 0, -1, 19, 7, Color(0, 0, 0, 0.75)); _des.draw_string(Hud.T2, a + Vector2(-w / 2, 37), n, 0, -1, 19, Color(q[2]).lightened(0.5))

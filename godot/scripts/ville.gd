@@ -14,14 +14,14 @@ const BZ := 22.0
 const TR := 3.5        # trottoir
 const RIV := 10         # la rangée du fleuve
 const PONTS := [2, 6, 9, 12, 15, 18, 21, 24]
-## R pavillons, V villas, H vieille ville, T tours, L grands ensembles, P parc, I usines et entrepôts, K casino, M musée, C église, G gare, N quartier de la nuit
-const PLAN := ["LLLRRRRRRRRRRRRRRRRRVVVVVV",
-	"LPLLRRRRRRPRRRRRRRRRVVVPVV",
-	"LLLLRRCRRRRRRRHHRRRRVVVVVV",
+## les parcs au bord (coins et milieux) cassent le grand rectangle. R pavillons, V villas, H vieille ville, T tours, L grands ensembles, P parc, I usines et entrepôts, K casino, M musée, C église, G gare, N quartier de la nuit
+const PLAN := ["PPLRRRRPPRRRRRRPRRRRPVVVPP",
+	"PPLLRRRRRRPRRRRRRRRRVVVPVP",
+	"LLLLRRCRRRRRRRHHRRRRVVVVVP",
 	"LLPLLRRRRRRRRRRVVVVVVVVVVV",
 	"LLLLLLRRMHHHHHHHVVPVVVPVVV",
 	"LCLLHLRLHHPHHTHHHHVVTTHVVV",
-	"LLLLHHLLHHHHHTTHPHHVTTTHHV",
+	"PLLLHHLLHHHHHTTHPHHVTTTHHV",
 	"LLHHHHLPHHCHHTHHHHHHTTPTHH",
 	"LPHHHHHHHHHHPHHHHPHHTTTTHH",
 	"HHHHHHHHHHHHHHHHHHHHHTTHHH",
@@ -29,12 +29,12 @@ const PLAN := ["LLLRRRRRRRRRRRRRRRRRVVVVVV",
 	"IIIIIIIIKHHPHHHHHHHHHHNNHH",
 	"IIIIIIIIHHHHHHLHHHHGHNNNHH",
 	"IIIIIIIIHHHHLHHHLHHLLHNNLL",
-	"IIIIIIIIIIRRRRRRRRRRRRLLLL",
+	"IIIIIIIIIIRRRRRRRRRRRRLLLP",
 	"IIIIIIIIRRRRRRLLRRRRRRLPLL",
 	"IIIIIIILLLRRRRPRRRRRRLLLLL",
-	"IIIIIPILLPLRRRRRRRRRRRLCLL",
-	"IIIIIIILLLLRRRRRRCRRRRLLLL",
-	"IIIIIIIRRRRRRRRRRRRRRRRRRR"]
+	"IIIIIPILLPLRRRRRRRRRRRLCLP",
+	"PIIIIIILLLLRRRRRRCRRRRLLLP",
+	"PPIIIIIRRRPPRRRRRRPRRRRRPP"]
 const LIEUX := {"laverie": [8, 6], "boulangerie": [11, 4], "epicerie": [8, 8], "tabac": [8, 13], "friperie": [11, 6], "station": [18, 11], "pharmacie": [14, 5], "bar": [11, 13], "caviste": [14, 7], "telephonie": [14, 13], "preteur": [14, 11], "change": [17, 5], "agence": [10, 9], "faubourg": [13, 12], "boreale": [19, 8], "delorme": [18, 6], "bijouterie": [17, 7], "banque": [17, 12], "planque": [13, 8], "garage": [7, 12], "tailleur": [15, 8], "concession": [16, 9], "neon": [22, 11], "velvet": [22, 12], "c_comptoir": [20, 11], "c_lavage": [3, 12], "c_resto": [11, 8], "c_salon": [9, 8], "c_auto": [4, 13], "c_mode": [18, 9], "c_jeux": [21, 13], "c_hotel": [24, 8], "hangar": [3, 16], "avocat": [19, 7],
 	"kebab": [10, 8], "burger": [14, 8], "cafe": [12, 7], "sport": [14, 9], "port": [4, 11], "fourriere": [5, 12]}
 const ENS := {"laverie": ["LAVOMATIQUE", "2f6f9a"], "boulangerie": ["AU BON LEVAIN", "8a4b1d"], "epicerie": ["ÉPICERIE DES HALLES", "2d6a3c"], "tabac": ["TABAC DU PORT", "9c2a22"], "friperie": ["DEUXIÈME MAIN", "7a3f78"], "station": ["STATION DE L’EST", "b0441c"], "pharmacie": ["PHARMACIE ROYALE", "1f7a4d"], "bar": ["LE ZINC", "3a2f28"], "caviste": ["LA CAVE DU PALAIS", "5b1626"], "telephonie": ["PHONÉO", "1c3f8f"], "preteur": ["CRÉDIT DU PONT", "6b5a1e"], "change": ["CHANGE ROYAL", "123a5c"], "agence": ["CRÉDIT VALMÈRE", "0e3b30"], "faubourg": ["CAISSE DU FAUBOURG", "6b2a1c"], "boreale": ["BANQUE BORÉALE", "0a3a66"], "delorme": ["MAISON DELORME", "17130f"], "bijouterie": ["AURÈLE & FILS", "14202e"], "banque": ["BANQUE CENTRALE", "20242c"], "planque": ["ATELIER FERMÉ", "33363b"], "garage": ["GARAGE MIRKO", "c0721c"], "tailleur": ["CHEZ LISON, TAILLEUR", "5a2446"], "concession": ["PRESTIGE AUTOMOBILES", "101418"],
@@ -124,8 +124,11 @@ func _societes() -> void:
 		ou = blocs[Vector2i(int(o.id - 1) / 100 % NX, int(o.id - 1) / 100 / NX)].n; var nom: String = o.nom; var x: Vector3 = Basis(Vector3.UP, -o.r) * (o.porte - o.p); enseigne(o, (S.n as String).to_upper(), S.coul, x.x + 1.75, 2.15, 1.7, 0.42, 0.10); if nom: o.nom = nom
 static func quartier(x: float, z: float) -> String:
 	if not Dehors.dedans(x, z): return ("Golf de Montrevel" if Golf.dans(x, z) else "La campagne") if not Aeroport.dans(x, z) else "Aéroport"
-	var e := case(Vector3(x, 0, z)); var r := e.y; var c := e.x; var k := ilot(x, z); if k == "P" and c > 0: k = PLAN[r][c - 1]   # un parc suit ses voisins
-	return "Le fleuve" if r == RIV else ("Quartier de la nuit" if k == "N" else ("Zone industrielle" if k == "I" else ("Les Hauts" if k == "V" else ("Centre d’affaires" if k == "T" or c >= 20 and r in [5, 6, 7, 8, 9] else ("Cité des Peupliers" if c < 6 and r < 10 else ("Les Acacias" if r < 4 else ("Vieille ville" if r < 10 else ("Rive sud" if r < 15 else "Les Jardins"))))))))
+	var e := case(Vector3(x, 0, z)); var r := e.y; var c := e.x; var k := ilot(x, z); if k == "P":   # un parc suit ses voisins
+		var i := c; while i > 0 and PLAN[r][i] == "P": i -= 1
+		while i < NX - 1 and PLAN[r][i] == "P": i += 1
+		k = PLAN[r][i]
+	return "Le fleuve" if r == RIV else ("Quartier de la nuit" if k == "N" else ("Zone industrielle" if k == "I" else ("Les Hauts" if k == "V" else ("Centre d’affaires" if k == "T" and c > 16 or c >= 20 and r in [5, 6, 7, 8, 9] else ("Cité des Peupliers" if c < 6 and r < 10 else ("Les Acacias" if r < 4 else ("Vieille ville" if r < 10 else ("Rive sud" if r < 15 else "Les Jardins"))))))))
 static func quartier_de(lieu: String) -> String:
 	if not LIEUX.has(lieu): return ""
 	var c: Vector3 = centre(LIEUX[lieu][0], LIEUX[lieu][1]); return quartier(c.x, c.z)
@@ -581,17 +584,26 @@ func _fontaine(C: Vector3) -> void:
 	for q in [[4.0, 4.2, 0.6, 0.3, pi], [3.6, 3.6, 0.62, 0.32, e], [0.5, 0.8, 1.7, 0.85, pi], [1.7, 1.0, 0.25, 1.8, pi], [1.5, 1.5, 0.05, 1.93, e], [0.25, 0.4, 1.0, 2.4, pi], [0.7, 0.3, 0.16, 2.9, pi]]:
 		var m := MeshInstance3D.new(); var y := CylinderMesh.new(); y.top_radius = q[0]; y.bottom_radius = q[1]; y.height = q[2]; m.mesh = y; m.position = C + Vector3(0, 0.13 + q[3], 0); m.material_override = q[4]; _aj(m)
 	mur(C + Vector3.UP, Vector3(7.4, 2, 7.4))
+## une vieille partie peut se rouvrir là où il y a maintenant une maison
+func dans_un_mur(p: Vector3) -> bool:
+	return bats.any(func(o): var q: Vector3 = Basis(Vector3.UP, -o.r) * (p - o.p); return absf(q.x) < o.t.x / 2 + 0.3 and q.z < 0.3 and q.z > -o.t.z - 0.3)
 ## les rangées de maisons qui ferment la ville
 func _pourtour() -> void:
 	for q in [[0, 0.0, -1.0], [2, 0.0, 1.0], [1, -1.0, 0.0], [3, 1.0, 0.0]]:
 		var r: float = q[0] * PI / 2; var B := Basis(Vector3.UP, r); var L := HX if q[0] % 2 == 0 else (ZS - OZ) / 2; var F: float = [-OZ, HX, ZS, HX][q[0]] + 9.0; var dec := Vector3(0, 0, (OZ + ZS) / 2) if q[0] % 2 else Vector3.ZERO; var x := -L - 6.0; ou = Node3D.new(); add_child(ou); blocs["bord%d" % q[0]] = {"n": ou, "c": Vector3.ZERO, "loin": 9e9}; _num = 60000 + q[0] * 1000
 		while x < L + 6.0:
 			var m: String = (VIEUX + PIERRE)[g.randi() % 21]; var w: float = T[m].t[0]; var p := B * Vector3(x + w / 2, 0.13, -F) + dec
-			if (rang(p.z) == RIV and absf(p.z - 93.0) < 32.0 or absf(p.z + 62.0) < w / 2 + 8.0) and q[0] % 2 or q[0] == 2 and absf(p.x) < w / 2 + 8.0: x += 1.0; continue
+			if (rang(p.z) == RIV and absf(p.z - 93.0) < 32.0 or absf(p.z + 62.0) < w / 2 + 8.0) and q[0] % 2 or q[0] == 2 and absf(p.x) < w / 2 + 8.0 or PLAN[clampi(rang(p.z), 0, NZ - 1)][clampi(col(p.x), 0, NX - 1)] == "P": x += 1.0; continue
 			var o := batir(m, p, r, "appart"); if m in FASCIA: _nommer(o)
 			x += w
 		var Z := [[-HX - 44, HX + 44]] if q[0] == 0 else ([[-HX - 44, -6.5], [6.5, HX + 44]] if q[0] == 2 else [[OZ - 20, -68.5], [-55.5, 67.0], [119.0, ZS + 20]])
 		for z in Z: var c: float = (z[0] + z[1]) / 2; _boite(Vector3(c, 0.03, q[2] * (F + 8.0)) if q[0] % 2 == 0 else Vector3(q[1] * (F + 8.0), 0.03, c), Vector3(z[1] - z[0], 0.2, 23) if q[0] % 2 == 0 else Vector3(23, 0.2, z[1] - z[0]), _msol, 1.0)
+		for i in (NX if q[0] % 2 == 0 else NZ): if PLAN[[0, i, NZ - 1, i][q[0]]][[i, 0, i, NX - 1][q[0]]] == "P": _lisiere(q[0], i)
+## devant un parc du bord, pas de maisons : de l'herbe et des arbres, la ville s'ouvre sur la campagne
+func _lisiere(k: int, i: int) -> void:
+	var o := _c([i, 0, i, NX - 1][k], [0, i, NZ - 1, i][k]); var n := Vector3([0, -1, 0, 1][k], 0, [-1, 0, 1, 0][k]); var u := Vector3(absf(n.z), 0, absf(n.x)); var l := BX if k % 2 == 0 else BZ; o += n * ((PZ if k % 2 == 0 else PX) / 2 + 22.0)
+	_boite(Vector3(o.x, 0.045, o.z), (u * l * 2.0 + n.abs() * 19.0) + Vector3(0, 0.2, 0), _msol, 2.0)
+	for j in 7: arbre(o + u * (l * (j / 3.0 - 1.0) * 0.92) + n * (5.0 if j % 2 else -4.0) + Vector3(0, 0.145, 0), g.randf_range(0.95, 1.4))
 
 # ───── ciel et heure
 const HEURES := [  # heure, zénith, horizon, côté soleil, nuages, soleil (couleur, force), ambiance, nuit

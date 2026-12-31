@@ -105,7 +105,8 @@ func _ready() -> void:
 	if AudioServer.get_bus_index("Mur") < 0: var n := AudioServer.bus_count; AudioServer.add_bus(); AudioServer.set_bus_name(n, "Mur"); AudioServer.set_bus_send(n, "Musique"); var f := AudioEffectLowPassFilter.new(); f.cutoff_hz = 210; AudioServer.add_bus_effect(n, f)
 	basse.bus = "Mur"; basse.max_distance = 75; basse.unit_size = 16; add_child(basse)
 	if DisplayServer.get_name() != "headless": Reglages.appliquer(ville.env, ville.soleil, get_viewport())
-	vie.dens = 1.0; ville.regler_heure(V.heure); var p := place_de("planque" if Empire.abri() else Immo.chez()); if _x.get("ou", "") == "" and V.pos.size() == 4: p = [Vector3(V.pos[0], 0, V.pos[2]), V.pos[3]]
+	for n in V.rackets: if V.rackets[n].has("x"): for o in ville.bats: if o.nom == n: V.rackets[n].x = o.porte.x; V.rackets[n].z = o.porte.z; break      # la ville a pu changer de forme depuis
+	vie.dens = 1.0; ville.regler_heure(V.heure); var p := place_de("planque" if Empire.abri() else Immo.chez()); if _x.get("ou", "") == "" and V.pos.size() == 4 and not ville.dans_un_mur(Vector3(V.pos[0], 0, V.pos[2])): p = [Vector3(V.pos[0], 0, V.pos[2]), V.pos[3]]
 	if _x.get("ou", "") != "" and ville.lieux.has(_x.ou): p = place_de(_x.ou)
 	if Reseau.a_plusieurs(): p = [p[0] + Vector3(cos(p[1]), 0, -sin(p[1])) * (Reseau.moi_i * 1.3), p[1]]   # chacun sa place sur le trottoir
 	poser(p[0], p[1]); j.cam.make_current(); vie.fuite = Progression.fuite()
