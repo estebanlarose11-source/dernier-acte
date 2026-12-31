@@ -149,9 +149,11 @@ func _sondes() -> void:
 func _objets() -> void:
 	var s: Node3D = load("res://assets/decor/objets.glb").instantiate()
 	for c in s.get_children(): objets[str(c.name)] = [[(c as MeshInstance3D).mesh, Transform3D.IDENTITY]] if c is MeshInstance3D else []
-	s.free(); s = load("res://assets/decor/armes.glb").instantiate()
-	for c in s.get_children(): if c is MeshInstance3D: objets[str(c.name)] = [[(c as MeshInstance3D).mesh, Transform3D.IDENTITY]]
 	s.free()
+	for f in ["armes", "juxta"]:
+		s = load("res://assets/decor/%s.glb" % f).instantiate()
+		for c in s.get_children(): if c is MeshInstance3D: objets[str(c.name)] = [[(c as MeshInstance3D).mesh, Transform3D.IDENTITY]]
+		s.free()
 	if lieu != "banque":
 		for f in ["lieux", "commerces"]:
 			s = load("res://assets/decor/%s.glb" % f).instantiate()

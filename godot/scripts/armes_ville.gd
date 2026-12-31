@@ -24,12 +24,12 @@ var it := 0
 var marques: MultiMesh
 var im := 0
 static var objets := {}
-const FICHIERS := ["res://assets/decor/armes.glb", "res://assets/decor/objets.glb"]
+const FICHIERS := ["res://assets/decor/armes.glb", "res://assets/decor/objets.glb", "res://assets/decor/juxta.glb"]
 
 func _init(j: JeuVille) -> void: jv = j
 func _ready() -> void:
 	for f in FICHIERS: if objets.is_empty(): ResourceLoader.load_threaded_request(f)
-	for a in liste(): ResourceLoader.load_threaded_request("res://assets/armes/%s.glb" % ("xd" if a == "p38" else a))
+	for a in liste(): ResourceLoader.load_threaded_request("res://assets/armes/%s.glb" % Joueur.VM[a].get("de", a))
 	for q in [feu, fumee]: q.noeud.custom_aabb = AABB(Vector3(-4000, -100, -4000), Vector3(8000, 400, 8000)); add_child(q.noeud)
 	eclair.light_color = Color(1, 0.78, 0.5); eclair.omni_range = 14; eclair.light_energy = 0; add_child(eclair)
 	var tm := StandardMaterial3D.new(); tm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; tm.albedo_color = Color(6, 4, 1.8, 0.8); tm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; tm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD; var bm := BoxMesh.new(); bm.size = Vector3(0.014, 0.014, 1); bm.material = tm
@@ -51,7 +51,7 @@ func objet(n: String) -> Node3D:
 func neuves() -> void:
 	ranger(); if jr: jr.queue_free(); jr = null
 	Donnees.mienne = {}; for k in Campagne.C.armes: Donnees.mienne[k] = Campagne.arme(k)
-	for a in liste(): ResourceLoader.load_threaded_request("res://assets/armes/%s.glb" % ("xd" if a == "p38" else a))
+	for a in liste(): ResourceLoader.load_threaded_request("res://assets/armes/%s.glb" % Joueur.VM[a].get("de", a))
 func liste() -> Array: var L: Array = Campagne.C.get("prises", []).duplicate(); L.append(Campagne.C.poche); return L   # la même chose que dans un braquage
 func arme() -> String: return jr.arme if jr else str(Campagne.C.poche)
 func chiffres() -> Dictionary: return Donnees.arme(arme())

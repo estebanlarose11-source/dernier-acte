@@ -4,6 +4,7 @@ const VM := {
 	"xd": {"k": 1.0, "eye": [0.08, 0.205, 0.035], "fov": 58, "rear": [-0.045, 0.147, 0.335], "front": [-0.045, 0.148, 0.50], "back": 0.36, "muzzle": [-0.045, 0.118, 0.52], "c": {"idle": "FPS_Pistol_Idle", "walk": "FPS_Pistol_Walk", "run": "FPS_Pistol_Run", "fire": "FPS_Pistol_Fire", "reload": "FPS_Pistol_Reload_easy", "empty": "FPS_Pistol_Reload_full"}},
 	"scorpion": {"k": 1.0, "eye": [0.03, 1.63, 0.05], "fov": 58, "rear": [-0.036, 1.582, 0.256], "front": [-0.036, 1.588, 0.506], "back": 0.28, "muzzle": [-0.03, 1.537, 0.64], "c": {"idle": "Idle", "walk": "Walk", "run": "Run", "fire": "Fire", "reload": "Reload", "empty": "Reload_Empty", "draw": "Equip"}},
 	"spas12": {"k": 0.4, "eye": [-0.06, 3.74, 0.30], "fov": 50, "rear": [-0.252, 3.606, 0.85], "front": [-0.232, 3.539, 1.953], "back": 0.95, "muzzle": [-0.215, 3.43, 2.15], "c": {"idle": "Comando_Idle", "walk": "Comando_Walk", "run": "Comando_Run", "fire": ["Comando_Fire", 0, 1], "reload": "Comando_ReloadSeq", "empty": "Comando_ReloadSeq", "draw": "Comando_Equip"}},
+	"juxta": {"de": "spas12", "k": 0.4, "eye": [-0.06, 3.74, 0.30], "fov": 50, "rear": [-0.252, 3.606, 0.85], "front": [-0.232, 3.539, 1.953], "back": 0.95, "muzzle": [-0.215, 3.43, 2.45], "c": {"idle": "Comando_Idle", "walk": "Comando_Walk", "run": "Comando_Run", "fire": ["Comando_Fire", 0, 0.45], "reload": "Comando_ReloadSeq", "empty": "Comando_ReloadSeq", "draw": "Comando_Equip"}},
 	"m4a1": {"k": 1.0, "eye": [0.07, 1.58, -0.22], "fov": 58, "rear": [-0.05, 1.513, 0.05], "front": [-0.05, 1.522, 0.43], "back": 0.22, "muzzle": [-0.05, 1.475, 0.63], "c": {"idle": ["Fire", 0, 0.02], "fire": ["Fire", 7.5, 8.33], "reload": "Reload", "empty": ["Reload_Empty", 3.45, 7.5], "draw": ["Draw", 8.75, 10]}},
 	"ak74": {"k": 0.342, "eye": [0.17, 0.52, -0.55], "fov": 58, "rear": [-0.045, 0.468, 0.66], "front": [-0.045, 0.49, 1.72], "back": 0.85, "muzzle": [-0.045, 0.32, 1.98], "c": {"idle": "_Idle", "walk": "_Walk", "run": "_Run", "fire": "_Shot", "reload": "_Reload", "empty": "_Reload_full", "draw": "_Draw"}},
 	"p38": {"de": "xd", "k": 1.0, "eye": [0.08, 0.205, 0.035], "fov": 58, "rear": [-0.045, 0.143, 0.335], "front": [-0.045, 0.143, 0.52], "back": 0.36, "muzzle": [-0.045, 0.126, 0.54], "c": {"idle": "FPS_Pistol_Idle", "walk": "FPS_Pistol_Walk", "run": "FPS_Pistol_Run", "fire": "FPS_Pistol_Fire", "reload": "FPS_Pistol_Reload_easy", "empty": "FPS_Pistol_Reload_full"}},
@@ -13,7 +14,7 @@ const VM := {
 	"sniper": {"k": 1.0, "eye": [0.05, 0.30, -0.1], "fov": 58, "rear": [-0.05, 0.257, 0.07], "front": [-0.05, 0.257, 0.25], "back": 0.08, "muzzle": [-0.05, 0.19, 0.69], "lunette": 1, "c": {"idle": "_Idle", "walk": "_Walk", "run": "_Run", "fire": "Shot_nosight", "reload": "_Reload", "empty": "_Reload_Full", "draw": "_Draw"}}}
 ## Organes de visée, relevés sur chaque modèle : maillage et os de l'arme, cran arrière, guidon (repère de l'arme : +z vers le canon), recul de l'œil derrière le cran.
 const MIRE := {
-	"xd": ["Object_91", "PBody_058", [0, 0.0764, -0.082], [0, 0.0764, 0.081], 0.36], "p38": ["", "", [0, 0.0850, 0.043], [-0.0006, 0.0842, -0.128], 0.36],
+	"xd": ["Object_91", "PBody_058", [0, 0.0764, -0.082], [0, 0.0764, 0.081], 0.36], "p38": ["", "", [0, 0.0850, 0.043], [-0.0006, 0.0842, -0.128], 0.36], "juxta": ["", "", [0, 0.2100, -0.60], [0, 0.2120, 1.142], 0.95],
 	"scorpion": ["Object_11", "Weapon_0725", [-0.002, 0.1378, 0.127], [-0.002, 0.1349, 0.369], 0.26], "spas12": ["Object_124", "Root_0106", [0, 0.2400, -0.28], [0, 0.2293, 0.814], 0.95],
 	"m4a1": ["Main_M4_D_0", "", [0.0034, 0.1134, -0.145], [0.0034, 0.1133, 0.263], 0.2], "ak74": ["Object_97", "PBody_058", [0.0272, 0.3800, 0.046], [0.0273, 0.3738, 1.117], 0.85],
 	"deagle": ["Object_1082", "Weapon_0726", [0.0017, 0.0826, -0.074], [0.0015, 0.0805, 0.137], 0.32], "kdw": ["Object_93", "PBody_058", [-0.0269, 0.3905, -0.252], [-0.0270, 0.3901, 0.246], 0.6],
@@ -87,13 +88,14 @@ func _ready() -> void:
 	for a in sorties: charger(a)
 	prendre(sorties[-1])
 
-## le P38 prend la place du pistolet dans les mains : mêmes gestes, autre arme, accrochée au même os
-func _p38(g: Node3D) -> Node3D:
-	for m: Node3D in g.find_children("Object_9?", "MeshInstance3D", true, false): m.visible = false
-	var sk: Skeleton3D = g.find_children("*", "Skeleton3D", true, false)[0]; var b := BoneAttachment3D.new(); sk.add_child(b); b.bone_name = "PBody_058"; var c: Node3D = load("res://assets/armes/p38_corps.glb").instantiate(); b.add_child(c); return c
+## le P38 prend la place du pistolet dans les mains, le fusil de chasse celle du SPAS : mêmes gestes, autre arme, accrochée au même os
+const GREFFES := {"p38": ["Object_9?", "PBody_058", "Object_91", "p38_corps"], "juxta": ["Object_12?", "Root_0106", "Object_124", "juxta"]}   # ce qu'on cache, l'os, le maillage de repère, le modèle
+func _greffe(g: Node3D, id: String) -> Node3D:
+	for m: Node3D in g.find_children(GREFFES[id][0], "MeshInstance3D", true, false): m.visible = str(m.name).length() < 10 and id == "juxta"   # Object_12 et 13 : les bras
+	var sk: Skeleton3D = g.find_children("*", "Skeleton3D", true, false)[0]; var b := BoneAttachment3D.new(); sk.add_child(b); b.bone_name = GREFFES[id][1]; var c: Node3D = load("res://assets/armes/%s.glb" % GREFFES[id][3]).instantiate(); b.add_child(c); return c
 func charger(id: String) -> void:
 	if W.has(id): return
-	var C: Dictionary = VM[id]; var g: Node3D = load("res://assets/armes/%s.glb" % C.get("de", id)).instantiate(); var corps: Node3D = null; if id == "p38": corps = _p38(g)
+	var C: Dictionary = VM[id]; var g: Node3D = load("res://assets/armes/%s.glb" % C.get("de", id)).instantiate(); var corps: Node3D = null; if GREFFES.has(id): corps = _greffe(g, id)
 	var h := Node3D.new(); h.add_child(g); cam.add_child(h); h.visible = false
 	for m: MeshInstance3D in g.find_children("*", "MeshInstance3D", true, false):
 		m.layers = 4; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.extra_cull_margin = 4
@@ -115,9 +117,9 @@ func charger(id: String) -> void:
 	if corps:   # posé là où se trouvait l'autre, au repos
 		ap.play(A.idle[0]); ap.seek(0, true); var sk: Skeleton3D = g.find_children("*", "Skeleton3D", true, false)[0]; var t := Transform3D.IDENTITY; var p: Node = sk
 		while p != g: t = (p as Node3D).transform * t; p = p.get_parent()
-		var os := sk.find_bone("PBody_058"); var m: MeshInstance3D = g.find_children("Object_91", "MeshInstance3D", true, false)[0]; var po := t * sk.get_bone_global_pose(os); var pose := Transform3D.IDENTITY
-		for i in m.skin.get_bind_count(): if m.skin.get_bind_bone(i) == os or m.skin.get_bind_name(i) == "PBody_058": pose = m.skin.get_bind_pose(i)
-		corps.transform = po.affine_inverse() * _droit(po * pose) * Transform3D(Basis(Vector3.UP, PI), Vector3(0, -0.009, -0.0215))
+		var os := sk.find_bone(GREFFES[id][1]); var m: MeshInstance3D = g.find_children(GREFFES[id][2], "MeshInstance3D", true, false)[0]; var po := t * sk.get_bone_global_pose(os); var pose := Transform3D.IDENTITY
+		for i in m.skin.get_bind_count(): if m.skin.get_bind_bone(i) == os or m.skin.get_bind_name(i) == GREFFES[id][1]: pose = m.skin.get_bind_pose(i)
+		corps.transform = po.affine_inverse() * _droit(po * pose) * (Transform3D(Basis(Vector3.UP, PI), Vector3(0, -0.009, -0.0215)) if id == "p38" else Transform3D.IDENTITY)
 	var v := func(q: Array) -> Vector3: return Vector3(q[0], q[1], q[2])
 	var qh := Quaternion(Vector3.RIGHT, deg_to_rad(-3)) * Quaternion(Vector3.UP, PI); var r: Vector3 = v.call(C.rear); var f: Vector3 = v.call(C.front); var dd := (f - r).normalized(); var qy := Quaternion(Vector3.UP, PI); var qa := Quaternion(qy * dd, Vector3.FORWARD) * qy; var ea: Vector3 = r - dd * float(C.back)
 	W[id] = {"id": id, "h": h, "ap": ap, "A": A, "qh": qh, "qa": qa, "ph": qh * v.call(C.eye) * -float(C.k), "pa": qa * ea * -float(C.k), "k": C.k, "bout": v.call(C.muzzle), "nom": ""}
@@ -204,6 +206,7 @@ func image(dt: float, secousse: float) -> void:
 	if cur.is_empty(): return
 	cur.h.visible = not tiers and not lunette() and pl.down <= 0 and dehors() and pl.sac <= 0 and float(fg.get("w", 0.0)) < 0.55; if not cur.h.visible: return
 	if recharge <= 0 and pret <= 0 and not (cur.nom == "fire" and cur.ap.is_playing()): jouer("run" if pl.mv > 4.4 else ("walk" if pl.mv > 0.6 and not vise and cur.A.has("walk") else "idle"))
+	if arme == "juxta": _casser(cur.corps)
 	var qa: Quaternion = cur.qa; var pa: Vector3 = cur.pa
 	if e > 0 and cur.has("g"):   # la ligne cran → guidon passe par le centre de l'écran, l'arme bien droite
 		var t := _arme_en_main(); var r := t * (cur.cran as Vector3); var d := (t * (cur.guidon as Vector3) - r).normalized(); var x := t.basis.y.cross(d).normalized(); var B := Basis(x, d.cross(x), d)
@@ -213,6 +216,9 @@ func image(dt: float, secousse: float) -> void:
 	if fg: var des := smoothstep(0.0, 0.55, float(fg.w)); p.y -= des * 0.42; rq = rq * Basis.from_euler(Vector3(-0.7 * des, 0, 0))   # l'arme descend, une main se libère
 	cur.h.transform = Transform3D((rq * Basis(q)).scaled_local(Vector3.ONE * cur.k), p)
 
+## le fusil de chasse se casse en deux pour recharger : les canons basculent sur la charnière, puis se referment
+func _casser(c: Node3D) -> void:
+	var p := 1.0 - recharge / float(Donnees.arme(arme).rel) if recharge > 0 else 1.0; var o := smoothstep(0.06, 0.20, p) * (1.0 - smoothstep(0.78, 0.86, p)); var n: Node3D = c.get_node("canons"); var h := Vector3(0, 0.05, -0.62); var B := Basis(Vector3.RIGHT, o * 0.55); n.transform = Transform3D(B, h - B * h)
 func bout() -> Vector3:
 	return cam.global_transform * Vector3(0.35, -0.2, -1.2) if tiers or cur.is_empty() else cam.global_transform * (cur.h.transform * cur.bout)
 

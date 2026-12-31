@@ -2,8 +2,8 @@ class_name GangReseau extends Node
 ## Ce que tout le gang partage pendant une partie à plusieurs : l'heure, les stocks, les coins de vente, les commerces, la chaleur des quartiers…
 ## L'hôte tient les comptes. Un ami change les choses chez lui tout de suite, envoie la différence (« 800 € de moins dans cette caisse ») et l'hôte l'applique :
 ## deux amis peuvent agir en même temps sans s'effacer l'un l'autre. Ce nœud est toujours là ; les messages de la rue passent par lui jusqu'à VilleReseau.
-const PARTAGE := ["flash", "renom", "palmares", "propre", "declare", "fisc", "luxe", "drogue", "reserve", "points", "clubs", "nuits", "techno", "commerces", "biens", "montres", "rackets", "vides", "rayons", "scenes", "rep", "cartel", "gangs", "attaque", "convoi", "commande", "fourn", "nadir", "tuyaux", "vip", "fourgon", "chaleur", "arrose", "dab", "sacs_planque", "reperes", "acces", "chantages", "usine", "labo", "qg", "hangar", "siege", "palier", "livre", "voies", "fait", "enquete", "territoire", "roles", "coup", "coup_j", "histoire", "memoire", "rencontre", "recents", "temoin_j", "fouille_j", "mandat", "blason", "domaine", "garages"]
-const ABSOLU := {"part": 1, "ferme": 1, "repos": 1, "jour": 1, "der": 1, "libre": 1, "arrose": 1, "fin": 1, "vides": 1, "rayons": 1, "nadir": 1, "garde_j": 1, "apero_j": 1, "achat_j": 1, "treve": 1, "dit": 1, "coup_j": 1, "cartel_j": 1, "recents": 1, "temoin_j": 1, "fouille_j": 1, "mandat": 1, "ch": 1, "etp": 1, "reste": 1, "qz": 1, "att": 1, "mal": 1, "paye": 1, "eau": 1}      # des dates : on les remplace, on ne les additionne pas
+const PARTAGE := ["flash", "renom", "palmares", "propre", "declare", "fisc", "luxe", "drogue", "reserve", "points", "clubs", "nuits", "techno", "commerces", "biens", "montres", "rackets", "vides", "rayons", "scenes", "rep", "cartel", "gangs", "attaque", "convoi", "commande", "fourn", "nadir", "tuyaux", "vip", "fourgon", "chaleur", "arrose", "dab", "sacs_planque", "reperes", "acces", "chantages", "usine", "labo", "qg", "hangar", "siege", "palier", "livre", "voies", "fait", "enquete", "territoire", "roles", "coup", "coup_j", "histoire", "memoire", "rencontre", "recents", "temoin_j", "fouille_j", "mandat", "blason", "domaine", "garages", "trouves", "op", "ops", "vitrine", "caisse", "props", "salaries", "services"]
+const ABSOLU := {"part": 1, "ferme": 1, "repos": 1, "jour": 1, "der": 1, "libre": 1, "arrose": 1, "fin": 1, "vides": 1, "rayons": 1, "nadir": 1, "garde_j": 1, "apero_j": 1, "achat_j": 1, "treve": 1, "dit": 1, "coup_j": 1, "cartel_j": 1, "recents": 1, "temoin_j": 1, "fouille_j": 1, "mandat": 1, "ch": 1, "etp": 1, "reste": 1, "qz": 1, "att": 1, "mal": 1, "paye": 1, "eau": 1, "op": 1, "vitrine": 1, "hist": 1, "services": 1, "ops": 1, "jd": 1, "loy": 1}      # des dates : on les remplace, on ne les additionne pas
 var ref := {}              # ami : l'état du gang tel qu'on l'a envoyé ou reçu la dernière fois
 var attente: Array = []    # ami : [numéro, différences] pas encore confirmées
 var num := 0
@@ -60,18 +60,22 @@ static func appliquer(V: Dictionary, R: Array) -> void:
 func _process(dt: float) -> void:
 	if Reseau.role == "": if ref or _lu: vider()
 	if not Reseau.a_plusieurs(): return
-	_t += dt; _th += dt; var hote: bool = Reseau.role == "hote"
+	_retours(); _t += dt; _th += dt; var hote: bool = Reseau.role == "hote"
 	if hote and not dehors(0) and not Reseau._sim() and Reseau.amis.values().any(func(a): return a.lieu == "ville"): Empire.avancer(dt * 24.0 / JeuVille.JOUR)   # l'hôte est dans la planque, ses amis sont dehors : le temps passe quand même
 	if _t < 0.25: return
 	_t = 0.0
 	if not hote: pousser(); if _sauf != Triche.invincible: _sauf = Triche.invincible; envoyer(0, "sauf", [_sauf])
 	if not hote: return
-	var S := photo(); var h := S.hash(); var V := Empire.V()
+	Tresor.exposer(); Comptes.tic(); var S := photo(); var h := S.hash(); var V := Empire.V()
 	for p in Reseau.amis:
 		var a: Dictionary = Reseau.amis[p]; var n: int = _lu.get(p, 0)
 		if h != _hash or a.get("gang_n", -1) != n: a.gang_n = n; etat.rpc_id(p, S, n, V.jour, V.heure)
 		elif _th > 1.0: horloge.rpc_id(p, V.jour, V.heure)
 	_hash = h; if _th > 1.0: _th = 0.0
+var _la := {}
+func _retours() -> void:      # quelqu'un vient d'arriver : ce qui était en route vers lui repart
+	for q in Reseau.amis.values(): if not _la.has(q.n) and pair_de(int(q.i)): _la[q.n] = 1; Comptes.revenu(int(q.i), str(q.n))
+	for n in _la.keys(): if not Reseau.amis.values().any(func(q): return q.n == n): _la.erase(n)
 func dehors(i: int) -> bool: return is_instance_valid(Reseau.rue) if i == Reseau.moi_i else Reseau.amis.values().any(func(a): return a.i == i and a.lieu == "ville")
 func pousser() -> void:
 	if ref.is_empty(): return
@@ -110,7 +114,7 @@ func a_tous(n: String, a: Array) -> void: for q in Reseau.amis.values(): envoyer
 	if n == "menu" and Reseau.role == "hote": var r := Triche.demande(int(q.i), str(a[0])); envoyer(int(q.i), "menu_r", r); return      # le mode menu d'un ami : c'est l'hôte qui décide
 	if n == "menu_r": if int(q.i) == 0: PanneauHote.reponse(str(a[0]), str(a[1])); return
 	if n == "sauf": if Reseau.role == "hote": Reseau.sauf[int(q.i)] = bool(a[0]) and Reseau.droit_de(int(q.i)) > 0; return
-	if n == "argent": var x: float = clampf(float(a[0]), 0, 1e6); Empire.sale(x); Reseau.mot("%s te donne %s" % [q.n, Campagne.eur(x)], "ok"); return
+	if n in ["argent", "argent_rendu", "caisse_note", "caisse_retrait", "cadeau", "cadeau_fini", "cadeau_rep", "cadeau_livre", "cadeau_ok"]: Comptes.recu(int(q.i), str(q.n), n, a); return
 	if is_instance_valid(Reseau.rue): Reseau.rue.recu(int(q.i), n, a)
 @rpc("any_peer", "unreliable_ordered", "call_remote", 3) func moi_ici(a: PackedFloat32Array) -> void:
 	var q := _qui(); if q.is_empty(): return
@@ -118,6 +122,4 @@ func a_tous(n: String, a: Array) -> void: for q in Reseau.amis.values(): envoyer
 @rpc("any_peer", "unreliable_ordered", "call_remote", 4) func ma_rue(a: PackedFloat32Array) -> void: var q := _qui(); if q and is_instance_valid(Reseau.rue): Reseau.rue.rue_de(int(q.i), a)
 @rpc("any_peer", "unreliable_ordered", "call_remote", 5) func fourgon(d: Dictionary) -> void: var q := _qui(); if q and is_instance_valid(Reseau.rue): Reseau.rue.jv.fourgon.recopier(int(q.i), d)
 ## donner de l'argent à un ami
-func donner(i: int, x: float) -> bool:
-	if Campagne.C.argent < x or not pair_de(i): return false
-	Campagne.C.argent -= x; envoyer(i, "argent", [x]); return true
+func donner(i: int, x: float) -> bool: return Comptes.virer(i, x)

@@ -46,7 +46,7 @@ const PRISES := {
 	"p38": [false, Vector3.ZERO, Vector3(0, -0.013, -0.063), Vector3.ZERO, 0, Vector3(-0.04, 1.50, 0.56)], "xd": [false, Vector3.ZERO, Vector3(0, -0.050, -0.057), Vector3.ZERO, 0, Vector3(-0.04, 1.51, 0.56)], "deagle": [false, Vector3.ZERO, Vector3(0, -0.026, -0.067), Vector3.ZERO, 0, Vector3(-0.04, 1.50, 0.56)],
 	"kdw": [true, Vector3.ZERO, Vector3(0, 0.055, -0.070), Vector3(0, 0.088, 0.115), 1, Vector3(-0.13, 1.35, 0.36)], "scorpion": [true, Vector3.ZERO, Vector3(0, -0.055, -0.030), Vector3(0, 0.020, 0.200), 1, Vector3(-0.15, 1.42, 0.34)],
 	"m4a1": [true, Vector3.ZERO, Vector3(0, -0.055, -0.163), Vector3(0, 0.018, 0.120), 1, Vector3(-0.15, 1.44, 0.45)], "ak74": [true, Vector3.ZERO, Vector3(0, -0.095, -0.165), Vector3(0, -0.042, 0.110), 1, Vector3(-0.15, 1.48, 0.45)], "saiga": [true, Vector3.ZERO, Vector3(0, 0.0, -0.113), Vector3(0, 0.018, 0.096), 2, Vector3(-0.15, 1.40, 0.36)],
-	"spas12": [true, Vector3(0.02, 0.32, 0.19), Vector3(0, -0.092, -0.350), Vector3(0, -0.060, -0.020), 1, Vector3(-0.15, 1.46, 0.55)], "sniper": [true, Vector3.ZERO, Vector3(0, 0.045, -0.140), Vector3(0, 0.022, 0.075), 1, Vector3(-0.15, 1.37, 0.42)]}
+	"juxta": [true, Vector3.ZERO, Vector3(0, -0.050, -0.260), Vector3(0, -0.025, 0.080), 1, Vector3(-0.15, 1.46, 0.50)], "spas12": [true, Vector3(0.02, 0.32, 0.19), Vector3(0, -0.092, -0.350), Vector3(0, -0.060, -0.020), 1, Vector3(-0.15, 1.46, 0.55)], "sniper": [true, Vector3.ZERO, Vector3(0, 0.045, -0.140), Vector3(0, 0.022, 0.075), 1, Vector3(-0.15, 1.37, 0.42)]}
 var femme := false
 var variante := 0
 var arme: Node3D
@@ -158,7 +158,7 @@ func _profil(a: float) -> void:
 	var up := ((sq.global_transform.affine_inverse() * global_transform).basis * Vector3.UP).normalized()
 	for q in [[i, a], [h, -a]]: var g := sq.get_bone_global_pose(q[0]).basis.get_rotation_quaternion(); var p := sq.get_bone_global_pose(sq.get_bone_parent(q[0])).basis.get_rotation_quaternion(); sq.set_bone_pose_rotation(q[0], (p.inverse() * Quaternion(up, q[1]) * g).normalized())
 const POING := 1.45
-const GESTES := ["fume", "sniffe", "boit", "avale", "salue", "levemains", "serre", "donne", "pouce", "croise", "assis_sol", "golf", "putt"] + Mimes.L + Gestes.L   # gestes qu'un ami voit aussi (l'ordre compte : il part sur le réseau)
+const GESTES := ["fume", "sniffe", "boit", "avale", "salue", "levemains", "serre", "donne", "pouce", "croise", "assis_sol", "golf", "putt"] + Mimes.L + Gestes.L + ["peche"]   # gestes qu'un ami voit aussi (l'ordre compte : il part sur le réseau)
 var _m0 := 0                   # début du geste en cours
 ## la barre va d'une main à l'autre, où qu'elles soient
 func _barre(n: String) -> void:
@@ -319,7 +319,7 @@ func _vivre(e: Dictionary, dt: float, loin: bool) -> void:
 	if etat == a and fige > (40 if couche else 14) and a in ["kneel", "lie", "panic"] and not e.mv: return
 	if etat == "boxe" and a != "boxe": m.rotation.z = 0.0; m.position.x = 0.0
 	if etat != a: etat = a; fige = 0; _m0 = Time.get_ticks_msec()
-	if not a in ["boxe", "traction", "golf", "putt"] and not (arme and arme.visible and not loin): poings(false)
+	if not a in ["boxe", "traction", "golf", "putt", "peche"] and not (arme and arme.visible and not loin): poings(false)
 	fige += 1; var mv: float = e.mv; var c := "idle_neutral_01"; var k := cadence
 	for q in _objets: _objets[q].visible = false
 	if matraque: matraque.visible = a == "boxe" and int(e.get("geste", 0)) == Coups.MATRAQUE
@@ -413,6 +413,13 @@ func _geste(a: String) -> void:
 			var bp: Node3D = sq.get_parent(); bp.position.y *= 0.17
 			for c in [["L", 1.0], ["R", -1.0]]: ik(c[0] + "Thigh", c[0] + "Calf", c[0] + "Foot", Vector3(c[1] * 0.17, 0.09, 0.62), Vector3(c[1] * 0.2, 1, 0.3)); bras(c[0], Vector3(c[1] * 0.21, 0.50, 0.42), Vector3(c[1], -0.3, -0.4))
 		"golf", "putt": _swing(a == "putt")
+		"peche": _pecher()
+## la canne à pêche dans les deux mains : « lev » de -1 (armée derrière l'épaule) à 0 (posée devant) puis 1 (relevée, ça tire)
+func _pecher() -> void:
+	if not _objets.has("peche"): var n := Node3D.new(); add_child(n); var i := MeshInstance3D.new(); i.mesh = Peche.modele("canne"); n.add_child(i); _objets.peche = n
+	var l := clampf(float(vu.get("lev", 0.0)), -1, 1); var p := 0.42 + (l * 0.85 if l > 0 else -l * 2.0); var o: Node3D = _objets.peche; o.visible = true; var H := Vector3(-0.10, 1.06, 0.36).lerp(Vector3(-0.20, 1.50, 0.10), clampf(-l, 0, 1)) + Vector3(0, 0.10, -0.06) * maxf(l, 0); var d := Vector3(0.05, sin(p), cos(p)).normalized()
+	var x := Vector3.UP.cross(d) if absf(d.y) < 0.98 else Vector3.RIGHT; x = x.normalized(); o.basis = Basis(x, d.cross(x), d); o.position = H
+	poings(true); bras("R", H + d * 0.02, Vector3(-1, -0.8, -0.2)); bras("L", H + d * 0.24 + Vector3(0.03, -0.02, 0), Vector3(1, -0.8, -0.2))
 ## l'élan du golfeur : « lev » de -1 (club en haut, derrière) à 0 (la balle) puis 1 (fin du geste, club par-dessus l'épaule gauche)
 func _swing(putt: bool) -> void:
 	if not _objets.has("golf"):

@@ -19,11 +19,12 @@ func empeche() -> String:
 	if jv.detenu: return "Pas depuis une cellule"
 	if jv.vie.etoiles: return "Sème d’abord la police"
 	if jv.traque.res: return "Mets d’abord ton butin à l’abri"
+	if Operation.en_cours() and Operation.histoire() == "": return "Finis d’abord « %s », ou abandonne-la" % Operation.fiche().n
 	return ""
 func lancer(id: String) -> bool:
 	if empeche() != "" or not Missions.ouverte(id): return false
 	if M: _nettoyer()
-	M = Missions.de(id); i = -1; rejoue = Missions.faite(id); H().encours = {"id": id, "i": 0, "n": int(Campagne.C.faits.get("banque", 0))}
+	M = Missions.de(id); i = -1; rejoue = Missions.faite(id); H().encours = {"id": id, "i": 0, "n": int(Campagne.C.faits.get("banque", 0))}; if Operation.histoire() != id: Empire.V().op = null; Operation.commencer("h_" + id)
 	jv.hud.carte("Mode histoire", M.n, M.d); jv.sons.jouer("sting"); if Reseau.a_plusieurs(): jv.coop.dit("annonce", ["%s lance « %s »" % [Reglages.pseudo(), M.n], "ok"])
 	aller_a(0); Campagne.garder(); return true
 func reprendre() -> void:   # au retour en ville
@@ -35,10 +36,12 @@ func _retour(k: int) -> int:
 	k = clampi(k, 0, M.pas.size() - 1); if not M.pas[k][0] in ["livrer", "police"]: return k
 	for q in range(k, -1, -1): if M.pas[q][0] in ["voler", "prendre", "chrono"]: return q
 	return k
-func abandonner() -> void: _nettoyer(); H().encours = {}; M = {}; i = -1; jv.guide.effacer(); Campagne.garder()
+func abandonner() -> void:
+	_nettoyer(); H().encours = {}; M = {}; i = -1; jv.guide.effacer(); if Operation.histoire(): Empire.V().op = null
+	Campagne.garder()
 func rater(why: String) -> void:
 	if M.is_empty(): return
-	var id: String = M.id; var k := _retour(i); _nettoyer(); M = {}; i = -1; H().encours = {}; jv.sons.jouer("non"); jv.guide.effacer()
+	var id: String = M.id; Operation.ratee(id); var k := _retour(i); _nettoyer(); M = {}; i = -1; H().encours = {}; jv.sons.jouer("non"); jv.guide.effacer()
 	if jv.etat in ["pied", "auto"]: jv.ouvrir("ratee", {"id": id, "i": k, "why": why})
 	else: jv.dire("%s. Tu peux relancer la mission depuis le téléphone" % why, "bad")
 func recommencer(id: String, k: int) -> void:
@@ -88,7 +91,7 @@ func _denouement(k: String) -> void:
 		cine = null; Missions.conclure(k); aller_a(M.pas.size()); jv.hud.carte("Fin : " + f[4], "Breakout", f[5]); jv.sons.jouer("sting"))
 	jv.add_child(cine)
 func _accomplie() -> void:
-	var m := M; _nettoyer(); M = {}; i = -1; H().encours = {}; var x := Missions.finir(m.id); jv.guide.effacer()
+	var m := M; _nettoyer(); M = {}; i = -1; H().encours = {}; var x := Missions.finir(m.id); Operation.histoire_finie(m.id); jv.guide.effacer()
 	jv.hud.carte("Mission accomplie", m.n, "+ %s" % Campagne.eur(x) if x > 0 else "Elle compte dans la suite de l’histoire" if not rejoue else "Déjà jouée : l’histoire ne change pas"); jv.sons.jouer("sting"); jv.garder()
 	var s := Missions.suivante(); if s and not rejoue: jv.dire("La suite : « %s ». Téléphone, page Histoire" % s.n, "or")
 

@@ -55,7 +55,7 @@ fini('noyer',-3.4,.80,-3.35,0,.88,-1.95); fini('acier',-3.3,.72,-3.25,-.1,.80,-2
 for x in(-2.9,-.5): [tube(0,'acier',[(x,0,-2.65+s*.55),(x,.76,-2.65-s*.55)],.045,6) for s in(-1,1)]
 quad(0,'plan_ville',[(-2.9,.886,-2.15),(-1.1,.886,-2.15),(-1.1,.886,-3.13),(-2.9,.886,-3.13)],[(0,0),(1,0),(1,1),(0,1)]); creux(-3.4,0,-3.35,0,.88,-1.95)
 for x in(-2.7,-.7): suspension(x,-2.65,H,1.75,120,CHAUD,.22,'acier')
-M['props']+=[dict(k='papiers',x=-.62,y=.88,z=-2.35,r=.5),dict(k='l_gobelet',x=-3.15,y=.88,z=-2.3,r=0),dict(k='l_gobelet',x=-.32,y=.88,z=-3.0,r=1),dict(k='radio',x=-3.2,y=.88,z=-3.1,r=2.7),dict(k='m:billets_pile',x=-.62,y=.88,z=-2.95,r=.4),dict(k='m:colis',x=-.25,y=.88,z=-2.45,r=1.1)]
+M['props']+=[dict(k='papiers',x=-.62,y=.88,z=-2.35,r=.5),dict(k='l_gobelet',x=-3.15,y=.88,z=-2.3,r=0),dict(k='l_gobelet',x=-.32,y=.88,z=-3.0,r=1),dict(k='radio',x=-3.2,y=.88,z=-3.1,r=2.7),dict(k='m:colis',x=-.25,y=.88,z=-2.45,r=1.1)]
 # ── le poste de Pixel (ses machines sont posées par le jeu)
 fini('acier',-8.95,.72,-5.2,-8.1,.77,-1.2); fini('acier',-8.1,.72,-5.2,-6.6,.77,-4.5)
 for x,z in((-8.8,-1.27),(-8.17,-1.27),(-8.5,-5.1),(-6.68,-5.1),(-6.68,-4.58),(-8.17,-3.2)): fini('acier_b',x-.03,0,z-.03,x+.03,.72,z+.03,'du')
@@ -66,7 +66,7 @@ fini('acier',-.02-1.2,.74,5.35,.1,.80,5.95); [fini('acier',x-.03,0,z-.03,x+.03,.
 poser('lampe_bureau',-.95,.80,5.72,pi,0); lueur(-.95,1.05,5.62,26,CHAUD,.05); M['props']+=[dict(k='l_telephone',x=-.42,y=.80,z=5.62,r=pi),dict(k='l_carnet',x=-.12,y=.80,z=5.55,r=.3)]
 # ── le coin comptage : table d'inox, billets, balance, chaises ; colis filmés sur palettes ; casiers
 fini('acier_b',-6.2,.74,1.9,-4.0,.78,2.9); [fini('acier',x-.03,0,z-.03,x+.03,.74,z+.03,'du') for x in(-6.1,-4.1) for z in(2.0,2.8)]; creux(-6.2,0,1.9,-4.0,.78,2.9); creux(-7.0,0,2.2,-6.3,.5,2.8); suspension(-5.1,2.4,H,1.9,90,CHAUD,.22,'acier')
-M['props']+=[dict(k='m:billets_tas',x=-5.75,y=.78,z=2.3,r=.3),dict(k='m:billets_pile',x=-5.2,y=.78,z=2.6,r=1.4),dict(k='m:billets_pile',x=-4.95,y=.78,z=2.15,r=.2),dict(k='m:billets_film',x=-4.45,y=.78,z=2.4,r=1.2),dict(k='m:billets_sac',x=-6.65,y=0,z=2.5,r=.8),dict(k='l_carnet',x=-5.4,y=.78,z=2.1,r=.4)]
+M['props']+=[dict(k='l_carnet',x=-5.4,y=.78,z=2.1,r=.4)]
 for x in(-5.6,-4.6): tour(0,'noir',(x,.44,3.35),[(0,0),(.19,0),(.20,.03),(.18,.06),(0,.06)],20); tube(0,'acier_b',[(x,.02,3.35),(x,.44,3.35)],.025,8); tour(0,'acier',(x,0,3.35),[(0,0),(.20,0),(.19,.03),(0,.035)],20); creux(x-.2,0,3.15,x+.2,.5,3.55)
 for x,z,n in((.9,3.0,3),(2.15,3.25,2)):   # palettes de colis prêts à partir
     [fini('bois',x-.55,y,z-.45+k*.21,x+.55,y+.025,z-.35+k*.21) for y in(.10,) for k in range(5)]; [fini('bois',x-.55+k*.5,0,z-.45,x-.45+k*.5,.10,z+.45) for k in range(3)]

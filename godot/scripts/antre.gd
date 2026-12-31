@@ -116,12 +116,8 @@ func descendre_pont() -> void: jv.noir(func(): pont = -1; remplir())
 func prix_vente(i: int) -> float: var q: Dictionary = jv.V.garage[i]; return roundf((Auto.CAT[q.m][1] * (0.22 if q.get("vole", false) else 0.55) * (0.4 + 0.6 * q.get("etat", 1.0)) + Tuning.valeur(q) * 0.45) / 10.0) * 10.0
 func vendre(i: int) -> bool:
 	var x := prix_vente(i); if jv.V.garage[i].get("four", false): return false
-	if jv.mienne_i == i and jv.mienne:
-		if jv.auto == jv.mienne: return false
-		jv.mienne.queue_free(); jv.mienne = null; jv.mienne_i = -1
-	jv.V.garage.remove_at(i); if jv.mienne_i > i: jv.mienne_i -= 1
-	jv.V.auto = jv.mienne_i; if pont == i: pont = -1
-	elif pont > i: pont -= 1
+	if jv.mienne_i == i and jv.mienne and jv.auto == jv.mienne or jv.V.garage[i].has("offre"): return false
+	jv.enlever_auto(i)
 	Empire.sale(x); jv.sons.jouer("billets"); jv.garder(); return true
 
 # ───── le tuning : la voiture devant soi change pendant qu'on choisit

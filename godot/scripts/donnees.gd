@@ -55,7 +55,8 @@ const ARMES := {
 	"kdw": {"n": "MPA 30 SST","mag": 30,"res": 120,"dmg": 20,"rpm": 480,"auto": 0,"spr": 0.024,"rec": 0.013,"rel": 2.3,"pel": 1,"bruit": 1,"peur": 1.1},
 	"saiga": {"n": "Saiga-9 silencieuse","mag": 30,"res": 150,"dmg": 27,"rpm": 420,"auto": 0,"spr": 0.012,"rec": 0.009,"rel": 2.4,"pel": 1,"bruit": 0,"peur": 1.2},
 	"deagle": {"n": "Desert Eagle .50","mag": 7,"res": 35,"dmg": 82,"rpm": 170,"auto": 0,"spr": 0.013,"rec": 0.05,"rel": 1.9,"pel": 1,"bruit": 2,"peur": 1.35},
-	"sniper": {"n": "Carabine à lunette .308","mag": 5,"res": 25,"dmg": 175,"rpm": 45,"auto": 0,"spr": 0.002,"rec": 0.06,"rel": 3.2,"pel": 1,"bruit": 3,"peur": 1.45}}
+	"sniper": {"n": "Carabine à lunette .308","mag": 5,"res": 25,"dmg": 175,"rpm": 45,"auto": 0,"spr": 0.002,"rec": 0.06,"rel": 3.2,"pel": 1,"bruit": 3,"peur": 1.45},
+	"juxta": {"n": "Fusil de chasse Verney-Carron","mag": 2,"res": 24,"dmg": 17,"rpm": 170,"auto": 0,"spr": 0.034,"rec": 0.055,"rel": 2.8,"pel": 8,"bruit": 3,"peur": 1.35}}
 ## les chiffres des armes que tu portes (accessoires et sang-froid compris), remplis au début de chaque coup
 static var mienne := {}
 static func arme(id: String) -> Dictionary: return mienne.get(id, ARMES[id])

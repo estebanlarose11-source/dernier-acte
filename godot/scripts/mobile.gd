@@ -2,8 +2,8 @@ class_name Mobile extends Control
 ## Le téléphone que l'on tient : un vrai écran, des applications, des messages. Les règles sont ailleurs, ici on ne fait que montrer et appuyer.
 const LG := 486.0; const HT := 968.0; const W := 418.0        # coque, et largeur utile de l'écran
 const APPS := [   # nom, titre, dessin, deux couleurs
-	["conseils", "Le guide", "drapeau", "f0a53a", "b8562a"], 	["messages", "Messages", "bulle", "35c759", "1f9a45"], ["carte", "Plan", "plan", "4aa3f0", "2f6fd0"], ["butin", "Revendre", "sac", "f0a53a", "d06a1c"], ["banque", "Argent", "billets", "3fb0a0", "1f7f78"],
-	["livrer", "Livraisons", "plan", "e8703a", "a03c14"], ["taxi", "Taxi", "auto", "f5c83a", "d89a12"], ["immo", "Immobilier", "maison", "e2604f", "a82f3a"], ["gang", "Le gang", "groupe", "8a6cf0", "5a3fc0"], ["roles", "Missions", "etoile", "e0913a", "a8561a"], ["defis", "Défis", "drapeau", "e0483a", "8a1f2a"], ["quartiers", "La ville", "drapeau", "e8b93a", "a87a12"], ["helico", "Hélico", "helico", "4a90c8", "24507c"], ["histoire", "Histoire", "feu", "c0463a", "7a1f1c"], ["cartel", "Cartel", "club", "c0466a", "7a1f48"],
+	["activites", "Activités", "etoile", "d9a653", "8a5f1c"], ["conseils", "Le guide", "drapeau", "f0a53a", "b8562a"], 	["messages", "Messages", "bulle", "35c759", "1f9a45"], ["carte", "Plan", "plan", "4aa3f0", "2f6fd0"], ["butin", "Revendre", "sac", "f0a53a", "d06a1c"], ["banque", "Argent", "billets", "3fb0a0", "1f7f78"],
+	["livrer", "Livraisons", "plan", "e8703a", "a03c14"], ["taxi", "Taxi", "auto", "f5c83a", "d89a12"], ["soc", "Entreprises", "immeuble", "2f8f6a", "1a5a44"], ["immo", "Immobilier", "maison", "e2604f", "a82f3a"], ["gang", "Le gang", "groupe", "8a6cf0", "5a3fc0"], ["roles", "Missions", "etoile", "e0913a", "a8561a"], ["defis", "Défis", "drapeau", "e0483a", "8a1f2a"], ["quartiers", "La ville", "drapeau", "e8b93a", "a87a12"], ["helico", "Hélico", "helico", "4a90c8", "24507c"], ["histoire", "Histoire", "feu", "c0463a", "7a1f1c"], ["cartel", "Cartel", "club", "c0466a", "7a1f48"],
 	["acces", "Accès", "cle", "5f7488", "35465a"], ["fourgon", "Valgarde", "gilet", "5a6f3a", "36481f"], ["amis", "Amis", "coeur", "f0568a", "b82a62"], ["nadia", "Nadia", "coeur", "b8436a", "6e1f3e"], ["reglages", "Réglages", "roue", "8a8f98", "565b64"]]
 var m: MenuVille; var jv: JeuVille; var app := ""
 var ecran := Panel.new()
@@ -80,6 +80,40 @@ func _conseils(v: Node) -> void:
 			for i in D.E.size(): var q: Array = Conseils.E[D.E[i]]; var fa := Conseils.faite(D.E[i]); _t(b, ("✓  " if fa else ("▶  " if i == n else "·   ")) + q[0], 20, Hud.T2 if i == n else Hud.T3, Color(1, 1, 1, 0.45) if fa else (Color.WHITE if i == n else Color(1, 1, 1, 0.75))); if i == n: _t(b, q[1], 18, Hud.T3, Color(1, 1, 1, 0.8)); if q[2]: _bouton(b, "M’y emmener", func(): jv.fermer(); jv.y_aller())
 			if n >= D.E.size(): _t(b, "Tu as tout fait. Choisis-en une autre.", 19, Hud.T4, Hud.OR)
 		else: _t(b, "Étape %d sur %d : %s" % [n + 1, D.E.size(), Conseils.E[D.E[n]][0].to_lower()] if n < D.E.size() else "Terminé", 18, Hud.T3, Color(1, 1, 1, 0.7)); _bouton(b, "Suivre celle-ci", func(): Conseils.choisir(k); jv.sons.jouer("ok"); m.refaire())
+## toutes les activités du jeu, en version simple : celle en cours, puis les rayons, puis la fiche. Marche dès le studio, sans le QG
+static var _ray := ""; static var _act := ""; static var _sur := false
+func _activites(v: Node) -> void:
+	if _act: _une(v, _act); return
+	if Operation.en_cours(): var F := Operation.fiche(); var b := _carte(v, Color(Hud.OR, 0.20)); _t(b, "En cours", 18, Hud.T4, Hud.OR); _t(b, F.n, 28, Hud.T1, Color.WHITE); _t(b, "Étape %d sur %d : %s" % [mini(Operation.rang() + 1, Operation.etapes().size()), Operation.etapes().size(), Operation.ligne()], 20, Hud.T3, Color.WHITE); _jauge(b, Operation.avance()); _bouton(b, "Voir l’activité", func(): _act = Operation.id(); m.refaire())
+	elif _ray == "": var k := Catalogue.conseil(); var F := Catalogue.de(k); var b := _carte(v, Color(Hud.OR, 0.16)); _t(b, "Pixel te conseille", 18, Hud.T4, Hud.OR); _t(b, F.n, 26, Hud.T1, Color.WHITE); _t(b, F.gain, 19, Hud.T2, Hud.OR); _bouton(b, "Voir", func(): _act = k; m.refaire())
+	if _ray == "":
+		_t(v, "Choisis une activité : le téléphone te guide, étape par étape.", 19, Hud.T3, Color(1, 1, 1, 0.75))
+		for r in Catalogue.RAYONS:
+			if Catalogue.RAYONS[r].size() > 4: continue
+			var L := Catalogue.liste(r); var n := L.filter(func(k): return Catalogue.ferme(k).is_empty()).size(); _bouton(v, "%s   (%d)" % [Catalogue.RAYONS[r][0], n], func(): _ray = r; m.refaire(), true, Color(Catalogue.RAYONS[r][2]).darkened(0.5))
+		return
+	_bouton(v, "‹  Tous les rayons", func(): _ray = ""; m.refaire(), true, Color(1, 1, 1, 0.12)); _t(v, Catalogue.RAYONS[_ray][0], 30, Hud.T1, Color(Catalogue.RAYONS[_ray][2]).lightened(0.25))
+	for k in Catalogue.liste(_ray): var F := Catalogue.de(k); var non := Catalogue.ferme(k); var b := _carte(v, Color(1, 1, 1, 0.04 if non else 0.08)); _t(b, F.n, 22, Hud.T2, Color(1, 1, 1, 0.55) if non else Color.WHITE); _t(b, non[0] if non else F.gain, 18, Hud.T3, Color("ff9a86") if non else Hud.OR); _bouton(b, "Voir", func(): _act = k; m.refaire(), true, Color(1, 1, 1, 0.13))
+func _une(v: Node, k: String) -> void:
+	var F := Catalogue.de(k); var on := Operation.id() == k; var non := Operation.empeche(k) if not on else []; _bouton(v, "‹  Retour", func(): _act = ""; _sur = false; m.refaire(), true, Color(1, 1, 1, 0.12)); Images.cadre(v, Images.de(F.im), W, 190); _t(v, F.n, 32, Hud.T1, Color.WHITE); _t(v, F.d, 19, Hud.T3, Color(1, 1, 1, 0.8))
+	for q in [["Gains", F.gain], ["Joueurs", F.j], ["À avoir", F.mat], ["Risques", F.risque], ["Récompense", F.recomp]]: _t(v, "%s : %s" % q, 18, Hud.T3, Hud.OR if q[0] == "Gains" else Color(1, 1, 1, 0.7))
+	var b := _carte(v, Color(1, 1, 1, 0.07)); var E := Catalogue.etapes(k); for i in E.size():
+		if F.cat == "principales" and i > (Operation.rang() if on else 0): continue
+		var fa := on and Operation.faite(i); _t(b, ("✓  " if fa else "%d.  " % (i + 1)) + E[i].t, 20, Hud.T2, Color("7fd08a") if fa else Color.WHITE); if not fa: _t(b, E[i].h, 17, Hud.T3, Color(1, 1, 1, 0.65))
+	if on:
+		_bouton(v, "M’y emmener", func(): jv.fermer(); jv.y_aller()); if Operation.histoire() and not jv.aventure.en_cours(): _bouton(v, "Relancer la mission", func(): jv.fermer(); jv.aventure.lancer(Operation.histoire()))
+		if not _sur: _bouton(v, "Abandonner", func(): _sur = true; m.refaire(), true, Color(0.5, 0.16, 0.13))
+		else: _t(v, Operation.CONFIRME, 19, Hud.T4, Hud.OR); _bouton(v, "Oui, abandonner", _lacher, true, Color(0.5, 0.16, 0.13)); _bouton(v, "Non, je continue", func(): _sur = false; m.refaire())
+	elif non: var z := _carte(v, Color(0.5, 0.16, 0.13, 0.35)); _t(z, non[0], 21, Hud.T2, Color("ffb0a0")); _t(z, non[1], 18, Hud.T3, Color.WHITE)
+	else: _bouton(v, "Commencer", func(): _lancer(k), true, Color(Hud.OR).darkened(0.2))
+func _lancer(k: String) -> void:
+	jv.fermer(); if k.begins_with("h_"): var non: String = jv.aventure.empeche(); if non or not jv.aventure.lancer(k.trim_prefix("h_")): jv.dire(non if non else "Impossible pour l’instant", "bad"); jv.sons.jouer("non")
+	elif Operation.commencer(k): jv.sons.jouer("sting")
+func _lacher() -> void:
+	_sur = false; if Reseau.role == "invite" or Reseau.a_plusieurs(): Operation.demander_arret(); jv.dire("La question est posée à tout le groupe", "aide"); m.refaire(); return
+	if jv.aventure.en_cours(): jv.aventure.abandonner()
+	else: Operation.abandonner()
+	jv.guide.effacer(); m.refaire()
 ## Nadia : elle présente des femmes qui cherchent une maison ; chacune décide, d'après ta réputation
 func _nadia(v: Node) -> void:
 	var K := Nuits.L.keys().filter(func(k): return Nuits.a_moi(k)); _bulle(v, "Je connais des femmes qui cherchent une bonne maison. Je te les présente, elles choisissent. Celles qui ont le choix regardent comment tu traites les autres.", true)
@@ -122,9 +156,16 @@ func _butin(v: Node) -> void:
 		for f in F: if Campagne.combien(f): var co: float = Campagne.C.cours[f]; _paire(b, "%s × %d" % [Campagne.FAM[f], Campagne.combien(f)], "%s %s" % ["▲" if co >= 1 else "▼", Campagne.eur(Campagne.valeur(f))], Color("9fd8a4") if co >= 1 else Hud.ROUGE.lightened(0.35))
 		var pl := Campagne.place(); _or(b, "Tout vendre", tot, func(): m.vendre_tout(q[0]), pl >= 1.0)
 		if pl < tot: _t(b, "Plus de place pour les billets : dépense, ou agrandis ton coffre." if pl < 1.0 else "Il te manque de la place : tu ne vendras qu’une partie.", 19, Hud.T3, Hud.ROUGE.lightened(0.35))
+func _soc(v: Node) -> void:
+	var p := m.pages_soc(); var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 10); v.add_child(h); _bouton(h, "Entreprises", func(): PagesSoc.soc = ""; PagesSoc.qui = ""; gens = false; m.refaire(), true, Color("2a5f94") if not gens else Color("2b303c")); _bouton(h, "Personnel", func(): PagesSoc.soc = ""; PagesSoc.qui = ""; gens = true; m.refaire(), true, Color("2a5f94") if gens else Color("2b303c"))
+	if gens: p.personnel(v, W)
+	else: p.liste(v, W)
+static var gens := false
+var _pc: PagesComptes
 func _banque(v: Node) -> void:
-	var V: Dictionary = jv.V; var b := _carte(v, Color("17352f")); _t(b, "Billets cachés", 20, Hud.T3, Color(1, 1, 1, 0.7)); _t(b, Campagne.eur(Campagne.C.argent), 46, Hud.T1, Hud.OR); _jauge(b, Campagne.C.argent / Campagne.coffre()); _t(b, "Place totale : %s" % Campagne.eur(Campagne.coffre()), 19, Hud.T3, Color(1, 1, 1, 0.65))
-	b = _carte(v, Color("152c42")); _t(b, "Compte en banque", 20, Hud.T3, Color(1, 1, 1, 0.7)); _t(b, Campagne.eur(V.propre), 46, Hud.T1, Color("8fd0ff")); _t(b, "Argent propre : personne ne demande d’où il vient", 19, Hud.T3, Color(1, 1, 1, 0.65))
+	if _pc == null: _pc = PagesComptes.new(jv.sons, func(): m.refaire())
+	_pc.montrer(v, W); if PagesComptes.page: return
+	var V: Dictionary = jv.V; var b: Node
 	b = _carte(v); _paire(b, "Le fisc", "tranquille" if V.fisc < 30 else ("curieux" if V.fisc < 65 else "sur ton dos"), Color("9fd8a4") if V.fisc < 30 else Hud.ROUGE.lightened(0.3)); _jauge(b, V.fisc / 100.0, Hud.ROUGE)
 	if not Empire.abri(): b = _carte(v, Color(Hud.OR, 0.14)); _paire(b, "Le QG", Campagne.eur(Empire.PLANQUE), Hud.OR); _jauge(b, Campagne.C.argent / Empire.PLANQUE); _bouton(b, "M’y guider", func(): jv.gps = jv.ville.lieux.planque.porte; jv.fermer())
 func _taxi(v: Node) -> void:
@@ -229,6 +270,7 @@ func _amis(v: Node) -> void:
 			_t(b, "En prison. On peut faire sauter le mur de la cour pendant la promenade (9 h à 11 h 30, 14 h à 18 h) : il aura %d secondes pour passer." % int(Complice.TROU), 19, Hud.T3, Color("ffb8a8")); if jv.complice.charge: _bouton(b, "Aller au mur de la prison", func(): jv.guide.aller(jv.geole.lieu_lancer(1.0), "Le mur de la prison"); jv.fermer())
 			else: _or(b, "Acheter la charge", Complice.CHARGE, func(): m._acheter(jv.complice.acheter), jv.detenu == null)
 		_bouton(h, "Le rejoindre", func(): jv.gps = la.p; jv.coop.suivi = a.i; jv.fermer(), not la.is_empty() and la.dans == -1)
+		_bouton(h, "Virement, cadeau", func(): PagesComptes.vers = int(a.i); PagesComptes.page = "virer"; jv.ouvrir("telephone", "banque"))
 		for x in [100.0, 1000.0]: _bouton(h, "+ %d €" % int(x), func(): if Reseau.gang.donner(a.i, x): jv.sons.jouer("billets"); m.mot = "%s a reçu %s." % [a.n, Campagne.eur(x)]; m.refaire(), Campagne.C.argent >= x)
 
 # ───── petites pièces

@@ -7,7 +7,8 @@ var id := ""
 var arg = null
 var mot := ""       # dernière réplique au téléphone
 var pp: PagesProd
-func _init(x: Menus) -> void: m = x; pp = PagesProd.new(self)
+var ordi: PagesOrdi
+func _init(x: Menus) -> void: m = x; pp = PagesProd.new(self); ordi = PagesOrdi.new(self)
 func ouvrir(k: String, x = null) -> void:
 	if k == "telephone" and id != k:   # ça sonne, puis il décroche
 		var mots := "Monsieur Anselme, bijoutier. J’aurais bien racheté ces bijoux… Qu’est-ce que tu me proposes ?" if Campagne.pieces() else "Monsieur Anselme, bijoutier. Rappelle-moi quand tu auras quelque chose qui brille."
@@ -39,7 +40,7 @@ func _ligne(p: Node) -> HBoxContainer: var h := HBoxContainer.new(); h.add_theme
 func _etire(l: Control) -> void: l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 func _achat(p: Node, t: String, prix: float, f: Callable) -> Button:
 	# bouton doré : le prix, ou ce qui manque
-	var ok: bool = Campagne.C.argent >= prix; var b := Button.new(); b.text = "%s   %s" % [t, Campagne.gros(prix)]; b.add_theme_font_override("font", Hud.T2); b.add_theme_font_size_override("font_size", 23); b.disabled = not ok; b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var ok: bool = Comptes.a_sale() >= prix; var b := Button.new(); b.text = "%s   %s" % [t, Campagne.gros(prix)]; b.add_theme_font_override("font", Hud.T2); b.add_theme_font_size_override("font_size", 23); b.disabled = not ok; b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	if ok: for q in [["normal", 0.88], ["hover", 1.0], ["pressed", 0.7]]: var s := StyleBoxFlat.new(); s.bg_color = Color(Hud.OR, 1).darkened(1 - q[1]); s.set_corner_radius_all(6); s.content_margin_left = 20; s.content_margin_right = 20; s.content_margin_top = 9; s.content_margin_bottom = 9; b.add_theme_stylebox_override(q[0], s)
 	if ok: for q in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]: b.add_theme_color_override(q, Color("10131f"))
 	p.add_child(b); b.pressed.connect(func(): f.call()); return b
@@ -261,6 +262,7 @@ func _bilan() -> void:
 func _photo(p: Node, k: String, h: float) -> void:
 	var t := Affaires.photo(k); if not t: return
 	var r := TextureRect.new(); r.texture = t; r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; r.custom_minimum_size = Vector2(0, h); r.clip_contents = true; p.add_child(r)
+func _ordi() -> void: ordi.montrer()
 func _affaires() -> void:
 	m.fermer(); m.ou = "bureau"; var f := ColorRect.new(); f.color = Color(0.030, 0.031, 0.034, 0.90); m.racine.add_child(f); f.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var tete := HBoxContainer.new(); m.racine.add_child(tete); tete.anchor_right = 1; tete.offset_left = 50; tete.offset_right = -50; tete.offset_top = 30; _etire(m._txt(tete, "Les affaires", 58, Hud.T1)); var ar := m._txt(tete, "%s au coffre   ·   %s à la banque" % [Campagne.gros(Campagne.C.argent), Campagne.gros(Empire.V().propre)], 28, Hud.T2, Hud.OR); ar.size_flags_vertical = Control.SIZE_SHRINK_CENTER

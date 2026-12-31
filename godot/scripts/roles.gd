@@ -63,4 +63,4 @@ static func heure() -> void:
 	var c := coup(); if c and Empire.temps() > float(c.fin): Empire.V().coup = null; Empire.dire(c.n, "Trop tard. Ils ont levé le camp sans nous.", "bad")
 static func resume(r: Dictionary) -> void:
 	var c := coup(); if c: r.chaud.append("%s : encore %d h" % [c.n, ceili(float(c.fin) - Empire.temps())])
-	for z in de(): var m := mission(z); if m.fait < m.but: r.ce_soir.append("%s : %s" % [R[z].n, m.t.to_lower()])
+	for z in de(): var m := mission(z); if m.fait < m.but: r.ce_soir.append("%s : %s" % [R[z].n, Operation.petit(m.t)])

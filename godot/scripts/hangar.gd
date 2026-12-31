@@ -35,7 +35,7 @@ static func _verriere(M: Maison, p: Vector3, r: float, casse: bool) -> void:
 	for i in 6: if not (casse and (i + int(absf(p.z))) % 3 == 0): M.b(p + B * Vector3(-1.25 + i * 0.5, 0, 0), Vector3(0.47, 0.95, 0.02), M.lum(c, lerpf(1.3, 0.35, M.nuit)), false, r)
 	for i in 7: M.b(p + B * Vector3(-1.5 + i * 0.5, 0, 0.02), Vector3(0.04, 1.0, 0.06), f, false, r)
 	for y in [-0.5, 0.0, 0.5]: M.b(p + B * Vector3(0, y, 0.02), Vector3(3.04, 0.05, 0.06), f, false, r)
-static func _palette(M: Maison, p: Vector3, r: float) -> void:
+static func _palette(M: Piece, p: Vector3, r: float) -> void:
 	var bo := M.mat("bois", Color(0.78, 0.66, 0.5), 0.9); var B := Basis(Vector3.UP, r); for i in 5: M.b(p + B * Vector3(-0.5 + i * 0.25, 0.13, 0), Vector3(0.11, 0.02, 1.15), bo, false, r)
 	for z in [-0.5, 0.0, 0.5]: M.b(p + B * Vector3(0, 0.06, z), Vector3(1.15, 0.1, 0.1), bo, false, r)
 static func _bureau(M: Maison, p: Vector3, r: float, txt: String) -> void:   # le coin du chef : table, ordinateur, papiers
@@ -63,7 +63,7 @@ static func _stock(M: Maison, W: float, P: float) -> void:
 	_chariot(M, Vector3(1.3, 0, 1.6), 0.5)
 	for i in 6: M.pose("cardboard_box_01", Vector3(-W * 0.12 + (i % 3) * 0.5, 0.45 * (i / 3), P * 0.27), i * 0.4, 1.2, i < 3)
 	M.pose("hand_truck", Vector3(-1.2, 0, 3), 0.6); _palette(M, Vector3(1.1, 0, 5.4), 0.2); _palette(M, Vector3(1.1, 0.15, 5.4), 0.05); _bureau(M, Vector3(-W / 2 + 1.7, 0, P / 2 - 0.75), PI, "TOURNÉES DU JOUR"); M._coffre(Vector3(-W / 2 + 0.5, 0, P / 2 - 2.6), PI / 2)
-static func _chariot(M: Maison, p: Vector3, r: float) -> void:   # un chariot élévateur
+static func _chariot(M: Piece, p: Vector3, r: float) -> void:   # un chariot élévateur
 	var B := Basis(Vector3.UP, r); var ja := M.mat("", Color(0.90, 0.56, 0.06), 1, 0.4, 0.2); var no := M.mat("", Color(0.06, 0.06, 0.065), 1, 0.6); var a := M.mat("", Color(0.35, 0.37, 0.4), 1, 0.4, 0.7)
 	for q in [[0, 0.55, -0.35, 1.05, 0.6, 1.5, ja], [0, 0.95, -0.85, 1.0, 0.35, 0.55, ja], [0, 0.92, -0.15, 0.5, 0.12, 0.5, no], [0, 1.2, -0.42, 0.5, 0.55, 0.1, no], [0, 2.08, -0.35, 1.05, 0.06, 1.3, ja], [-0.3, 1.1, 0.72, 0.08, 2.1, 0.12, a], [0.3, 1.1, 0.72, 0.08, 2.1, 0.12, a], [0, 2.1, 0.72, 0.7, 0.08, 0.1, a], [0, 0.45, 0.82, 0.9, 0.5, 0.05, a], [-0.26, 0.10, 1.35, 0.12, 0.05, 1.1, a], [0.26, 0.10, 1.35, 0.12, 0.05, 1.1, a], [-0.48, 1.5, -0.95, 0.06, 1.15, 0.06, ja], [0.48, 1.5, -0.95, 0.06, 1.15, 0.06, ja], [-0.48, 1.45, 0.28, 0.06, 1.25, 0.06, ja], [0.48, 1.45, 0.28, 0.06, 1.25, 0.06, ja], [0, 1.15, 0.22, 0.3, 0.3, 0.04, no]]: M.b(p + B * Vector3(q[0], q[1], q[2]), Vector3(q[3], q[4], q[5]), q[6], false, r)
 	for x in [-0.5, 0.5]: for z in [-0.85, 0.35]: M.cyl(p + B * Vector3(x, 0.27, z), 0.27, 0.2, no, B * Basis(Vector3.BACK, PI / 2)); M.cyl(p + B * Vector3(x * 1.22, 0.27, z), 0.13, 0.02, ja, B * Basis(Vector3.BACK, PI / 2))
@@ -95,7 +95,7 @@ static func _atelier(M: Maison, W: float, P: float) -> void:
 	M.b(Vector3(1.6, 0.9, -P / 2 + 1.0), Vector3(1.1, 1.8, 0.9), ro, true); M.cyl(Vector3(1.6, 1.95, -P / 2 + 1.0), 0.28, 0.5, a); _bureau(M, Vector3(-W / 2 + 4.2, 0, P / 2 - 0.75), PI, "VOITURES À RENDRE"); M._coffre(Vector3(-W / 2 + 0.5, 0, -P / 2 + 0.7), PI / 2)
 	M.texte(Vector3(0, 3.6, -P / 2 + 0.09), 0, "ATELIER DU CANAL · ENTRETIEN TOUTES MARQUES", 0.34, Color(0.95, 0.93, 0.88))
 ## une vraie voiture du jeu, posée comme un meuble
-static func voiture(M: Maison, m: String, p: Vector3, r: float, roues: bool) -> void:
+static func voiture(M: Piece, m: String, p: Vector3, r: float, roues: bool) -> void:
 	var Q := Auto.modeles(m); var n := Node3D.new(); n.transform = Transform3D(Basis(Vector3.UP, r), p); M.add_child(n); var c: Color = [Color("8d1a1a"), Color("1f3f6e"), Color("c9ccd0"), Color("22262b"), Color("3f6b4a")][M.g.randi() % 5].srgb_to_linear()
 	var ca := MeshInstance3D.new(); ca.mesh = Q.caisse; n.add_child(ca); ca.set_instance_shader_parameter("peinture", Vector4(c.r, c.g, c.b, 1.0 if not m in Auto.LIVREE else 0.0))
 	if roues: for i in 4: var q := MeshInstance3D.new(); q.mesh = Q["r%d" % i]; q.position = Q.c[i]; q.scale = Vector3.ONE * Q.get("k", 1.0); n.add_child(q)

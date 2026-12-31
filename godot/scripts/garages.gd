@@ -19,7 +19,7 @@ static func acheter(k: String) -> bool:
 	if a_moi(k) or not Empire.payer(float(G[k].prix), true): return false
 	Empire.V().garages[k] = true; Empire.dire("Le garage est à toi", G[k].n); Campagne.garder(); return true
 static func dedans(k: String) -> Array: var A: Array = Empire.V().garage; return range(A.size()).filter(func(i): return A[i].get("ou", "") == k and not A[i].get("four", false))
-static func libre(k: String) -> bool: return a_moi(k) and dedans(k).size() < places(k)
+static func libre(k: String) -> bool: return a_moi(k) and Comptes.a_moi(k) and dedans(k).size() < places(k)
 static func ranger(i: int, k: String) -> bool:
 	if k != "" and not libre(k) and Empire.V().garage[i].get("ou", "") != k: return false
 	Empire.V().garage[i].ou = k; Campagne.garder(); return true

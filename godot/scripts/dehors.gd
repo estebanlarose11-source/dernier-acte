@@ -15,6 +15,7 @@ static var MES := {}
 static var T := {}
 var v: Ville
 var caisses: Array = []    # [zone, position, sorte de marchandise]
+var malles: Array = []     # [endroit, position, {objet: combien}, ce qu'on lit] (terroir.gd)
 var gardes: Array = []     # [zone, x, z, cap]
 var avion: Node3D
 var helice := 0.0
@@ -166,7 +167,7 @@ func cloture(L: Array, haut := 1.1, grillage := false) -> void:   # suite de poi
 			else: for h in [0.45, 0.9]: v.boite(self, Vector3(c.x, y + haut * h, c.y), Vector3(0.05, 0.12, p.distance_to(q)), bois, r)
 		var m := (a + b) / 2; v.mur(Vector3(m.x, terrain(m.x, m.y) + 1, m.y), Vector3(0.3, 6, a.distance_to(b)), r)
 func _lieux() -> void:
-	var S: Dictionary = D.sites; _ferme(S.ferme); _piste(S.piste); _usine(S.usine); _divers(S)
+	var S: Dictionary = D.sites; _ferme(S.ferme); _piste(S.piste); _usine(S.usine); _divers(S); Terroir.batir(self)
 func _serre(x: float, z: float, r: float, L: float) -> void:   # tunnel de culture : arceaux, bâche, plants dedans
 	var y := terrain(x, z); var B := Basis(Vector3.UP, r); var o := Vector3(x, y, z); var fer := StandardMaterial3D.new(); fer.albedo_color = Color(0.75, 0.77, 0.78); fer.metallic = 0.7; fer.roughness = 0.4
 	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var N := 12

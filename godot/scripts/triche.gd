@@ -7,7 +7,7 @@ static var balles := false     # chargeur sans fin
 static var vite := false       # courir deux fois plus vite, sans fatigue
 const SANS := ["taxi", "ambulance", "pompier", "voiturette", "helico"]
 const POUVOIRS := [["invincible", "Invincible"], ["paix", "Jamais recherché"], ["balles", "Balles sans fin"], ["vite", "Courir très vite"]]
-const ENDROITS := [["planque", "Le QG"], ["casino", "Le casino"], ["armurerie", "Une armurerie"], ["vetements", "Un magasin de vêtements"], ["concession", "La concession auto"], ["rubis", "Le Rubis"], ["trottoir", "Les rencontres de nuit"], ["neon", "La boîte Néon"], ["golf", "Le golf"], ["aeroport", "L’aéroport"], ["prison", "Devant la prison"], ["hopital", "L’hôpital"], ["police", "Le commissariat"], ["sommet", "Le sommet de la montagne"], ["port", "Le port"], ["bijouterie", "La bijouterie"], ["banque", "La grande banque"], ["galerie", "Le musée"], ["yacht", "Le yacht"], ["train", "La gare et le postal"], ["p_hangar", "Le grand hangar"], ["p_siege", "Le siège"], ["arret", "Mon prochain arrêt de livraison"], ["gps", "Mon repère sur la carte"]]
+const ENDROITS := [["planque", "Le QG"], ["casino", "Le casino"], ["armurerie", "Une armurerie"], ["vetements", "Un magasin de vêtements"], ["concession", "La concession auto"], ["rubis", "Le Rubis"], ["trottoir", "Les rencontres de nuit"], ["neon", "La boîte Néon"], ["golf", "Le golf"], ["aeroport", "L’aéroport"], ["prison", "Devant la prison"], ["hopital", "L’hôpital"], ["police", "Le commissariat"], ["sommet", "Le sommet de la montagne"], ["n_chasse", "Le camp de chasse"], ["n_mas", "Une ferme"], ["n_herbe1", "Une plantation cachée"], ["n_depot1", "Un entrepôt caché"], ["n_epave", "L’avion tombé"], ["quai", "Le quai, pour pêcher"], ["port", "Le port"], ["bijouterie", "La bijouterie"], ["banque", "La grande banque"], ["galerie", "Le musée"], ["yacht", "Le yacht"], ["train", "La gare et le postal"], ["p_hangar", "Le grand hangar"], ["p_siege", "Le siège"], ["arret", "Mon prochain arrêt de livraison"], ["gps", "Mon repère sur la carte"]]
 ## Une ligne : [ce qu'on lit, ce qu'on fait, l'explication en bas]. « page:x » ouvre une page, « o:x » est un interrupteur (Bazar.O), « c:x » un réglage à crans (Bazar.C), « pouvoir:x » un pouvoir, « - » un titre.
 const P := {
 	"Mode menu": [["Pour moi", "-"], ["Moi", "page:Moi"], ["Armes", "page:Armes"], ["Véhicules", "page:Véhicules"], ["Aller à", "page:Aller à"], ["La police", "page:La police"], ["Mes amis", "page:Mes amis"], ["Pour toute la partie", "-"], ["Production et QG", "page:Production et QG"], ["La ville", "page:La ville"], ["Modes de jeu", "page:Modes de jeu"], ["Argent", "page:Argent"], ["Mes biens", "page:Mes biens"], ["Gang et histoire", "page:Gang et histoire"], ["Le menu", "-"], ["Couleur du menu", "couleur"], ["Tout remettre normal", "normal", "Coupe tous les pouvoirs et tous les effets."]],
@@ -270,6 +270,8 @@ static func ou(k: String, jv: JeuVille) -> Array:
 		"sommet": var P: Array = Dehors.D.routes.sommet.p; var q: Array = P[-3]; return [Vector3(q[0], 0, q[2]), Vector3.BACK]
 		"aeroport": var p := Aeroport.monde(612, 0, -322); return [p, Vector3.BACK]
 		"prison": var q: Dictionary = jv.geole.porte(); return [q.porte + q.dir * 3.0, q.dir]
+	if k.begins_with("n_"): return [Terroir.la(k.trim_prefix("n_"), 4, 12), Vector3.BACK]
+	if k == "quai": var q := Peche.spot(Peche.CHEZ); return [q[0], -q[1]]
 	if L.has(k): return [L[k].porte + L[k].dir * 1.8, L[k].dir]
 	for s in jv.ville.services: if str(s.get("lieu", "")) == k: return [s.porte + s.dir * 1.8, s.dir]
 	return []

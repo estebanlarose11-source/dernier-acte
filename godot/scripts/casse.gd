@@ -123,7 +123,7 @@ func alerte(sonore: bool, why: String) -> void:
 		return
 	var d: float = L.pol * (1.0 - 0.09 * mini(4, int(opt.vigi))) * (0.68 if opt.man == "eclair" else 1.0) * (0.88 if opt.arr == "force" else 1.0) * D.press ** -0.4; var r: float = niv("antenne") * (1.5 if opt.man == "discret" else 1.0); var gu: String = opt.equipe.get("guetteur", ""); if gu: d += 20.0 * Campagne.qualite(gu)
 	r *= 1.0 - 0.35 * float(opt.get("chaud", 0.0))   # un quartier où la police tourne déjà
-	r += Progression.alarme(joueurs()) + (10.0 if opt.get("hack", false) else 0.0) + (12.0 if opt.get("badge", false) else 0.0)   # spécialité braquage, et la hackeuse, badge trouvé en cambriolant
+	r += Progression.alarme(joueurs()) + (10.0 if opt.get("hack", false) else 0.0) + (12.0 if opt.get("badge", false) else 0.0) + (12.0 if opt.get("rep", false) else 0.0)   # spécialité braquage, et la hackeuse, badge trouvé en cambriolant
 	S.tSiege = S.t + d + r; S.retenu = S.t + r; info(why, "bad"); dit("Pixel", "L’alerte est partie. Je la retiens autant que je peux.", 4)
 func feutre() -> void:   # arme silencieuse : les gens dans la pièce ont peur, la rue n’entend rien
 	S.stat.tirs += 1; if not S.masque: masquer(true)
@@ -346,7 +346,7 @@ func _perce(dt: float) -> void:
 	for d in S.drills:
 		if d.st != "run": continue
 		var q: Dictionary = S.surs[d.c]; var g: float = Campagne.qualite(d.by) if d.by != "" else 0.75
-		q.p += dt * niv("outils") * g * vite * float(d.get("sv", 1.0)) / duree_coffre(q); d.chk -= dt
+		q.p += dt * niv("outils") * (1.2 if opt.get("mat", false) else 1.0) * g * vite * float(d.get("sv", 1.0)) / duree_coffre(q); d.chk -= dt
 		if d.chk <= 0: d.chk = R(16, 30); if h() < 0.34 / g / (1.0 + 0.3 * N.outils): d.st = "panne"; E("panne", d); info("La perceuse s’est bloquée", "bad")
 		if q.p >= 1: d.st = "fini"; _ouvre(d.c)
 func _ouvre(i: int) -> void:

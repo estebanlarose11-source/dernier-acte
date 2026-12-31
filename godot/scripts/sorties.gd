@@ -59,7 +59,7 @@ static func juste(j: Dictionary) -> float: return clampf(1.0 - maxf(0, absf(j.a 
 ## bien nourri : on récupère plus vite et on court plus longtemps
 func repu() -> bool: return Empire.temps() < float(V().repas)
 func souffle() -> float: return (1.0 + 0.05 * float(V().cardio)) * (1.25 if repu() else 1.0) * (1.15 if Empire.temps() < float(V().repos) else 1.0)
-func poing() -> float: return Conso.force() + 0.18 * Roles.force("bras") +  0.06 * float(V().force) + 0.08 * ivre
+func poing() -> float: return Conso.force() + (0.08 if Societes.a("c_sport") else 0.0) + 0.18 * Roles.force("bras") +  0.06 * float(V().force) + 0.08 * ivre
 func gagner(k: String, x: float) -> void:
 	if int(V().sport[k]) == int(V().jour): jv.dire("Tu as déjà travaillé ça aujourd’hui : le corps a besoin de repos", "aide"); return
 	V().sport[k] = int(V().jour); var a := int(V()[k]); V()[k] = minf(FORCE_MAX, float(V()[k]) + x); var b := int(V()[k]); jv.sons.jouer("ok")
@@ -72,6 +72,7 @@ static func ouvert(k: String, h: float) -> bool: var S: Dictionary = Salle.LIEUX
 func ferme(k: String) -> bool: return not ouvert(k, V().heure)
 func brule(k: String) -> bool: return V().jour < float(V().vides.get("caisse_" + k, 0))   # on vient d'y vider la caisse
 func porte(k: String, e: float) -> Dictionary:
+	var ch: Dictionary = Campagne.C.get("charge", {}); if ch.get("k", "") == k and ch.etat == "chargee": return JeuVille._a("range", "Ranger la marchandise en réserve", e, 3.0, _ranger_soc.bind(k))
 	var S: Dictionary = Salle.LIEUX[k]; var moi: bool = V().commerces.has(k) and V().commerces[k].a_moi
 	if not ferme(k): return JeuVille._a(k, "Entrer : " + S.n + (" (à toi)" if moi else ""), e, 0.35, entrer.bind(k, false))
 	if moi: return JeuVille._a(k, "Fermé : voir tes comptes", e, 0.3, func(): jv.ouvrir("commerce", k))
@@ -84,12 +85,37 @@ func _entree(k: String, casse: bool) -> void:
 	jv.bat = jv.ville.lieux[k]; var S := Salle.new(k, jv.ville.nuit, casse); jv._dedans(S, S.pts.entree, PI); jv.hud.carte(S.LIEUX[k].n, "", "")
 	if casse: jv.dire("Personne. La caisse est derrière le comptoir", "aide"); if randf() < 0.45: jv.alerte = 14.0; jv.dire("Une alarme ! Elle sonnera dans 14 secondes", "bad")
 func quitter() -> void: lever(); jv.sortir()
+# ───── les entreprises du gang : entrer, servir, prendre la caisse, parler à un employé, rapporter la marchandise
+func entrer_soc(k: String) -> void:
+	if jv.vie.etoiles and jv.vie.vus: jv.dire("Pas avec la police aux trousses", "bad"); return
+	jv.noir(func(): jv.bat = jv.ville.lieux[k]; var S: Etablissement = Etablissement.new(k, jv.ville.nuit); jv._dedans(S, S.pts.entree, PI); jv.hud.carte(S.nom, "", ""))
+func _etabli(S: Etablissement, q: Vector3, A: Callable) -> void:
+	var c: Dictionary = Societes.C(S.soc); var ouvre := func(): jv.ouvrir("commerce", S.soc)
+	var e := _pres(q, S.pts.bureau)
+	if not c.a_moi and minf(e, _pres(q, S.pts.comptoir)) < 1.7: A.call("bureau", "Parler affaires avec le patron", 0.5, 0.3, ouvre)
+	if not c.a_moi: return
+	if e < 1.5: A.call("bureau", "Gérer l’entreprise", e, 0.3, ouvre)
+	var ch: Dictionary = Campagne.C.get("charge", {}); if ch.get("k", "") == S.soc and ch.etat == "chargee": A.call("range", "Ranger la marchandise en réserve", 0.2, 3.0, _ranger_soc.bind(S.soc))
+	e = _pres(q, S.pts.comptoir + Vector3(0, 0, -1.8)); var f := _pres(q, S.pts.comptoir)
+	if minf(e, f) < 1.3:
+		if c.caisse >= 1 and Societes.auto(S.soc) < 3: A.call("caisse", "Prendre la recette : %s" % Campagne.eur(c.caisse), 0.6, 1.0, func(): var x := Societes.encaisser(S.soc); jv.sons.jouer("billets"); jv.geste("paie"); jv.dire("%s portés à la banque" % Campagne.eur(x), "or"))
+		elif c.aide <= 1.0 and Empire.ouvert(S.soc): A.call("sert", "Servir les clients", 0.7, 6.0, func(): Societes.aider(S.soc); jv.sons.jouer("ok"); jv.dire("Pour quelques heures, la boutique tourne grâce à toi", "or"))
+	for p in S.equipe: e = _pres(q, p.p); if e < 1.2: A.call("gens_" + str(p.id), "Parler à %s" % p.nom, e + 0.3, 0.3, func(): PagesSoc.qui = p.id; jv.ouvrir("commerce", S.soc))
+func aller_charger(k: String) -> void:
+	Campagne.C.charge = {"k": k, "etat": "chercher"}; jv.fermer(); jv.guide.aller(jv.ville.lieux.port.porte, "La marchandise, au port"); jv.dire("Va la chercher au port : 24 % moins cher que livrée", "aide"); Campagne.garder()
+func charger_soc() -> void:
+	var ch: Dictionary = Campagne.C.charge; var p := Societes.prix_stock(ch.k, false); if p < 1: Campagne.C.charge = {}; jv.dire("La réserve est déjà pleine", "aide"); return
+	if not Empire.payer(p): jv.dire("Pas assez d’argent : il faut %s" % Campagne.eur(p), "bad"); return
+	Societes._dep(ch.k, p); ch.etat = "chargee"; ch.q = Societes.manque(ch.k); jv.sons.jouer("zip"); jv.guide.aller(jv.ville.lieux[ch.k].porte, Empire.COMMERCES[ch.k].n); jv.dire("Chargé. Rapporte tout à l’entreprise", "or"); Campagne.garder()
+func _ranger_soc(k: String) -> void:
+	var ch: Dictionary = Campagne.C.charge; Campagne.C.charge = {}; Societes.C(k).stock = minf(Societes.reserve(k), Societes.C(k).stock + float(ch.q)); jv.sons.jouer("ok"); jv.dire("La réserve est pleine", "or"); Campagne.garder()
 
 # ───── ce qu'on peut faire dans une salle
 func dedans(p: Vector3) -> Array:
 	var S := salle(); var q := p - S.o; var L := []; var A := func(id: String, t: String, d: float, dur: float, f: Callable) -> void: L.append(JeuVille._a(id, t, d, dur, f))
 	if mode: return gestes()
 	var e := q.distance_to(S.pts.sortie); if e < 1.7: A.call("sortie", "Sortir", e, 0.35, quitter)
+	if S is Etablissement: _etabli(S, q, A); return L
 	if S is Horlogerie: _horloger(S, q, A); return L
 	if S is Armurerie: _armurier(S, q, A); return L
 	if S.ferme:

@@ -1,6 +1,6 @@
 class_name PagesArmes extends RefCounted
 ## L'armurier : on lui parle, on regarde une arme de près, on achète, on fait monter des accessoires. m : MenuVille.
-const DIT := {"p38": "Vieille comme moi, mais elle part à chaque fois.", "xd": "Simple, solide. C’est ce que je conseille pour commencer.", "deagle": "Un canon dans la main. Tiens-la à deux mains.", "kdw": "Petite, moche, efficace.", "saiga": "Elle ne fait pas plus de bruit qu’un livre qu’on ferme.", "scorpion": "Ça vide un chargeur avant que tu aies fini ta phrase.", "spas12": "On n’a pas besoin de viser. On a besoin d’être sûr.", "ak74": "Tu peux la laisser dans la boue un an.", "m4a1": "Le haut du panier. Précise, douce, chère.", "sniper": "Pour ceux qui n’aiment pas la foule."}
+const DIT := {"p38": "Vieille comme moi, mais elle part à chaque fois.", "juxta": "Deux coups, un sanglier. Pour la chasse, il n’y a pas mieux à ce prix.", "xd": "Simple, solide. C’est ce que je conseille pour commencer.", "deagle": "Un canon dans la main. Tiens-la à deux mains.", "kdw": "Petite, moche, efficace.", "saiga": "Elle ne fait pas plus de bruit qu’un livre qu’on ferme.", "scorpion": "Ça vide un chargeur avant que tu aies fini ta phrase.", "spas12": "On n’a pas besoin de viser. On a besoin d’être sûr.", "ak74": "Tu peux la laisser dans la boue un an.", "m4a1": "Le haut du panier. Précise, douce, chère.", "sniper": "Pour ceux qui n’aiment pas la foule."}
 var m: MenuVille
 var jv: JeuVille
 func _init(x: MenuVille) -> void: m = x; jv = x.jv

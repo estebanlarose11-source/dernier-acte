@@ -67,6 +67,12 @@ func _ready() -> void:
 		if Carte.lieu == "planque" or await bouton("Rentrer"): break
 		await att(0.1)
 	verif("retour, bilan ouvert", await dans("planque", "bureau") and jeu().ouvre == "bilan", jeu().ouvre); verif("l’argent est au coffre", C.argent > 0, C.argent); verif("un casse au compteur", C.casses == 1); await tape(KEY_ESCAPE)
+	# l'ordinateur : tous les rayons s'ouvrent, on lance une activité, on l'abandonne
+	jeu().bureau("ordi"); await att(0.3); var pages := 0
+	for r in Catalogue.RAYONS:
+		var ok := await bouton(Catalogue.RAYONS[r][0]); if ok and jeu().menus.bureau.ordi.rayon == r: pages += 1
+	verif("ordinateur : tous les rayons", pages == Catalogue.RAYONS.size(), pages); verif("choisir un rayon", await bouton("Activités automobiles")); verif("ouvrir une fiche", await bouton(Catalogue.A.a_vol.n)); verif("commencer", await bouton("COMMENCER") and Operation.id() == "a_vol", Operation.id())
+	verif("abandonner demande d’abord", await bouton("Abandonner") and Operation.en_cours()); verif("puis abandonne", await bouton("Oui, abandonner") and not Operation.en_cours()); await tape(KEY_ESCAPE)
 	# revente et amélioration
 	C.stock = {"montre": 3, "produit": 6, "bague": 4}; var a0: float = C.argent; jeu().bureau("telephone"); await att(0.3); verif("tout vendre", await bouton("Tout vendre") and C.argent > a0, C.argent - a0); await tape(KEY_ESCAPE)
 	C.argent = 400000.0; var n0: int = C.niv.outils; jeu().bureau("etabli"); await att(0.3); verif("améliorer", await bouton("Améliorer") and C.niv.outils + C.niv.sac + C.niv.gilet > n0, C.niv); await tape(KEY_ESCAPE)

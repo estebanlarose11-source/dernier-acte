@@ -109,3 +109,8 @@ Les rues tournent et montent, mais les règles continuent de compter sur un plan
 - **Si deux amis touchent la même chose** : semer, lancer et ramasser vérifient l'état au moment où le geste finit. La matière d'un pot est prise à ce moment-là, pas au début.
 - **Mode menu** : l'ami envoie un ordre, l'hôte vérifie le droit (`Triche.demande`) et répond. « Invincible » d'un ami est annoncé à l'hôte (`Reseau.sauf`), car c'est lui qui calcule les casses.
 - Essai : `--cas=ville --suite=15`.
+
+## Entreprises, comptes, activités (V31)
+- `V.commerces[k]` (entreprise), `V.salaries` (les gens), `V.services` (derniers passages des services), `V.caisse` (argent du gang), `V.props` (à qui est chaque bien), `V.op` (activité en cours) sont communs au gang : ils passent par `GangReseau.PARTAGE`. L'hôte seul fait passer les heures ; un ami agit chez lui et envoie la différence.
+- `Campagne.C.argent`, `compte`, `releve`, `charge` (marchandise qu'on transporte) sont à chacun.
+- Une clé ajoutée à une entreprise ou une fiche : dans `Societes.neuf()` ou `Salaries.fiche()` ; si elle ne s'additionne pas (jour, loyauté…), l'ajouter à `GangReseau.ABSOLU`.

@@ -14,22 +14,22 @@ func _ready() -> void:
 	v(P.braquage(0, 0, false) == 30 and P.braquage(0, 3, false) == 60 and P.braquage(3, 0, false) == 200 and P.braquage(4, 3, false) == 500, "gain des braquages")
 	var a := P.gain("club", "", 1.0); v(a == 80 and Campagne.C.xp == 80, "gain ajouté au gang", a); v(P.points("trafic") == P.SOURCES.club[3], "et à la spécialité"); v(P.points("braquage") == 0, "branches indépendantes")
 	# palier 1 : rien de tout ça
-	neuf(); v(not E.recruter("peupliers"), "pas d’équipe au palier 1"); v(not E.contact("neon"), "pas de club"); v(not E.acheter_commerce("c_lavage"), "pas de commerce"); Campagne.C.stock = {"montre": 2}; v(Campagne.vendre("montres").n == 0, "le receleur ne répond pas"); Campagne.C.cible = "bijouterie"; v(Campagne.manque().begins_with("Palier 4"), "bijouterie fermée", Campagne.manque())
+	neuf(); v(not E.recruter("peupliers"), "pas d’équipe au palier 1"); v(not E.contact("neon"), "pas de club"); v(E.acheter_commerce("c_lavage") and E.deposer("c_lavage", 1000) == 0.0, "acheter une entreprise : l’argent suffit ; y passer de l’argent sale : pas encore"); Campagne.C.stock = {"montre": 2}; v(Campagne.vendre("montres").n == 0, "le receleur ne répond pas"); Campagne.C.cible = "bijouterie"; v(Campagne.manque().begins_with("Palier 4"), "bijouterie fermée", Campagne.manque())
 	E.melanger(Campagne.C.ville.sac, "herbe", 20, 0.6); v(E.vente("herbe", Campagne.C.ville.sac, 0.4).ok, "vente au détail possible dès le début")
 	# l'argent seul décide des tenues et des armes
 	for k in Campagne.ARSENAL: v(k in Campagne.C.armes or Campagne.acheter(k), "arme sans niveau : " + k)
 	for q in [["tenue", Tenues.TENUES], ["masque", Tenues.MASQUES]]: for k in q[1]: v(Campagne.habiller(q[0], k), "tenue sans niveau : " + k)
 	# palier 2, 3, 4, 5
-	neuf(500); v(E.recruter("peupliers") and not E.recruter("acacias"), "un seul point au palier 2"); v(E.contact("neon"), "club au palier 2"); Campagne.C.stock = {"montre": 2}; v(Campagne.vendre("montres").n == 2, "receleur au palier 2"); v(not E.acheter_commerce("c_lavage"), "pas encore de commerce")
+	neuf(500); v(E.recruter("peupliers") and not E.recruter("acacias"), "un seul point au palier 2"); v(E.contact("neon"), "club au palier 2"); Campagne.C.stock = {"montre": 2}; v(Campagne.vendre("montres").n == 2, "receleur au palier 2"); v(E.bloque_blanchir() != "", "pas encore d’argent sale dans les entreprises")
 	var V := E.V(); V.points.peupliers.caisse = 900.0; V.points.peupliers.passe = E.temps() - 30; E._point("peupliers"); v(V.points.peupliers.caisse >= 900, "pas de livraison automatique au palier 2")
 	V = neuf(1500); for k in ["halles"]: V.points[k].bande = 10.0
-	v(E.recruter("peupliers") and E.recruter("acacias") and E.recruter("halles") and not E.recruter("affaires"), "trois points au palier 3"); v(E.acheter_commerce("c_lavage") and not E.acheter_commerce("c_salon"), "un commerce au palier 3"); v(P.acces("techno") and P.acces("garagiste") and not P.acces("hacker"), "techno et garagiste")
+	v(E.recruter("peupliers") and E.recruter("acacias") and E.recruter("halles") and not E.recruter("affaires"), "trois points au palier 3"); v(E.bloque_blanchir() == "", "l’argent sale peut y passer au palier 3"); v(P.acces("techno") and P.acces("garagiste") and not P.acces("hacker"), "techno et garagiste")
 	var ok := 0; for i in 60: V.points.peupliers.caisse = 900.0; V.points.peupliers.passe = E.temps() - 30; var x: float = Campagne.C.argent; E._livraison("peupliers"); ok += int(Campagne.C.argent > x)
 	v(ok > 45 and ok < 61, "recette livrée toute seule, petit risque", ok)
-	neuf(3500); v(E.acheter_commerce("c_lavage") and E.acheter_commerce("c_salon") and E.acheter_commerce("c_comptoir") and not E.acheter_commerce("c_auto"), "trois commerces au palier 4"); Campagne.C.cible = "bijouterie"; Campagne.C.equipe.perceur = "ferraille"; v(Campagne.manque() == "", "bijouterie ouverte", Campagne.manque()); v(Campagne.options().hack, "hackeuse"); v(E.regler_coupe("peupliers", 0.5), "réglage de la coupe")
+	neuf(3500); v(E.acheter_commerce("c_lavage") and E.acheter_commerce("c_salon") and E.acheter_commerce("c_comptoir"), "trois entreprises"); Campagne.C.cible = "bijouterie"; Campagne.C.equipe.perceur = "ferraille"; v(Campagne.manque() == "", "bijouterie ouverte", Campagne.manque()); v(Campagne.options().hack, "hackeuse"); v(E.regler_coupe("peupliers", 0.5), "réglage de la coupe")
 	var h4 := E.honoraires(); Campagne.C.xp = 3499.0; v(absf(h4 / E.honoraires() - 0.8) < 0.01, "avocat 20 % moins cher")
 	V = neuf(7000); for k in E.POINTS: V.points[k].bande = 0.0; v(E.recruter(k), "points illimités : " + k)
-	for k in ["c_lavage", "c_salon", "c_comptoir", "c_auto"]: v(E.acheter_commerce(k), "commerces illimités : " + k)
+	for k in ["c_lavage", "c_salon", "c_comptoir", "c_auto"]: v(E.acheter_commerce(k), "entreprise : " + k)
 	v(E.plafond("c_lavage") == E.COMMERCES.c_lavage.max * 1.5, "blanchiment au maximum"); V.heure = 20.5; E.avancer(1.0); v(V.vip != null, "contrat VIP"); E.melanger(V.sac, V.vip.d, 200, 0.95); var xv: float = Campagne.C.xp; v(E.livrer_vip(V.sac).ok and Campagne.C.xp > xv, "contrat livré")
 	# un cycle de blanchiment ; pas de gain pour trois sous
 	V = neuf(1500); E.acheter_commerce("c_lavage"); Campagne.C.xp = 1500.0; E.deposer("c_lavage", 4000); E.avancer(72.0); v(Campagne.C.xp >= 1560 and Campagne.C.xp <= 1620, "cycle de blanchiment", Campagne.C.xp)

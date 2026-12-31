@@ -173,3 +173,5 @@ Messages coupés à l'envoi : fin de « Braquages », branche « Business, Auto 
 - (Fait, 31 décembre) **Limite du cartel** : ce qu'il achète par jour est borné et grandit avec le QG ; l'usine à fond se rembourse en 10,7 jours.
 - (Fait, 31 décembre) **Une ville qui n'a plus l'air d'un rectangle** : chaque quartier est tourné dans son sens, boulevards en courbe, 23 parcs de plus au bord où la ville s'ouvre sur la campagne.
 - (Fait, 31 décembre) **Carte refaite** : neuf quartiers en couleurs avec leur limite, boulevards bien visibles ; au départ seulement tes objectifs et ce qui est à toi, huit boutons pour allumer le reste (choix gardé, valable aussi sur le radar), endroits serrés réunis ; objectifs avec leur distance à côté du radar.
+- (Fait, 31 décembre) **Contour de la ville, campagne et montagne** : la ville n'est plus un rectangle, routes de montagne, deux fermes de plus, plantations et dépôts cachés à piller, animaux, chasse et pêche avec revente, pause au golf.
+- (En cours) **V31** : voir `V31_SUIVI.md`. Phases 1 à 7 faites (ordinateur du QG, activités, argent visible, banque entre amis, dix-neuf entreprises, employés et services).

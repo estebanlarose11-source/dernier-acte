@@ -14,7 +14,7 @@ func _ready() -> void:
 		if n in ["appart", "maison", "villa", "bureau", "boutique"]: for i in ids: T.append("%s-%d" % [n, i * 7 + 2])
 		elif n == "logis": for k in Styles.CHOIX: for s in Styles.CHOIX[k]: T.append(k + "-" + s)
 		elif n == "logis0": for k in Styles.CHOIX: for s in ["0", "1", "2"]: T.append(k + "-" + s)
-		elif n == "salles": T.append_array(Salle.LIEUX.keys())
+		elif n == "salles": T.append_array(Salle.LIEUX.keys().filter(func(x): return not x.begins_with("e_")) + Societes.F.keys().filter(func(x): return Etablissement.a(x)).map(func(x): return "soc-" + x))
 		elif n == "magasins": for k in Magasin.NOMS: for i in Magasin.NOMS[k].size(): T.append("%s-%d" % [k, i])
 		elif n == "adresses": for k in Salle.ADRESSES: for i in mini(ids, Salle.ADRESSES[k].size()): T.append("%s-%d" % [k, i])
 		else: T.append(n)

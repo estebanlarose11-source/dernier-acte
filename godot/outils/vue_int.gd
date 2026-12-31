@@ -32,6 +32,10 @@ func _ready() -> void:
 			quoi = v[0]
 			if quoi.begins_with("expo"): P = Expo.new(quoi)
 			elif quoi == "prison": P = Prison.new(); P.montrer({"vrac": {"herbe": {"g": 60.0}}, "doses": {"herbe": {"n": 8}}, "pochons": {"cocaine": {"n": 10}}}); P.television(true)
+			elif quoi.begins_with("soc-"):      # soc-c_pain (neuve, avec son équipe) ou soc-c_pain-3 (tout au maximum)
+				var ks := quoi.get_slice("-", 1); var nv := int(quoi.get_slice("-", 2)); Empire.V().heure = 14.0; Empire.V().commerces[ks].a_moi = true; Societes.C(ks); for z in Societes.AM: Empire.V().commerces[ks].am[z] = nv
+				for i in nv: Salaries.creer("x%s%d" % [ks, i], ks, 0.5, false)
+				P = Etablissement.new(ks, nuit)
 			elif quoi.begins_with("s_mode"): P = Boutique.new({"nom": ["ATELIER VALMÈRE", "RUE 13"][int(quoi == "s_mode2")], "id": 42 - int(quoi == "s_mode2"), "salle": "s_mode"}, nuit)
 			elif quoi.begins_with("s_arme"): P = Armurerie.new({"nom": "AU VIEUX CALIBRE", "id": 41, "salle": "s_arme"}, nuit)
 			elif quoi.begins_with("s_montre"): P = Horlogerie.new({"nom": "MAISON VAUCLAIR", "id": 41, "salle": "s_montre"}, nuit)

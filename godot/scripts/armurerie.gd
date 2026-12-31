@@ -10,12 +10,14 @@ var expo: Array = []           # {k, c : où elle est, p : où l'on se tient, n 
 func _init(o0: Dictionary, nuit0 := 0.0, casse := false) -> void:
 	nom = Magasin.joli(o0.nom); graine = int(o0.id); cle = "a%d" % graine; super._init("s_arme", nuit0, casse)
 ## le modèle seul, sans les mains
-static func modele(k: String) -> Mesh: var m := Piece.bibelot("armes", "arme_" + k); return m if m else Piece.bibelot("objets", "arme_" + k)
+static func modele(k: String) -> Mesh:
+	if k == "juxta": return Piece.bibelot("juxta", "arme_juxta")
+	var m := Piece.bibelot("armes", "arme_" + k); return m if m else Piece.bibelot("objets", "arme_" + k)
 func _arme(k: String, c: Vector3, base: Basis, ou: Vector3, verre := false) -> void:
 	var m := MeshInstance3D.new(); m.mesh = modele(k); if m.mesh == null: m.free(); return
 	var a := m.mesh.get_aabb(); m.transform = Transform3D(base, c - base * a.get_center()); m.visibility_range_end = 30.0; add_child(m); expo.append({"k": k, "c": c, "p": ou, "n": m, "verre": verre})
 ## où les crochets touchent le dessous de chaque arme (mesuré sur les modèles, à l'échelle du mur)
-const CROCHETS := {"sniper": [[-0.61, -0.139], [0.51, 0.173]], "m4a1": [[-0.47, -0.008], [0.30, 0.055]], "ak74": [[-0.51, 0.032], [0.25, 0.084]], "spas12": [[-0.31, -0.014], [0.37, -0.116]], "scorpion": [[0.08, -0.092], [0.26, -0.001]], "saiga": [[-0.36, 0.025], [0.30, 0.069]], "kdw": [[-0.27, 0.164], [0.23, 0.15]]}
+const CROCHETS := {"sniper": [[-0.61, -0.139], [0.51, 0.173]], "m4a1": [[-0.47, -0.008], [0.30, 0.055]], "ak74": [[-0.51, 0.032], [0.25, 0.084]], "spas12": [[-0.31, -0.014], [0.37, -0.116]], "scorpion": [[0.08, -0.092], [0.26, -0.001]], "saiga": [[-0.36, 0.025], [0.30, 0.069]], "kdw": [[-0.27, 0.164], [0.23, 0.15]], "juxta": [[-0.45, -0.13], [0.42, 0.055]]}
 func _armurerie() -> void:
 	H = 3.3; var bois := mat("bois", Color(0.62, 0.50, 0.38), 0.55, 0.55); var sombre := mat("", Color(0.075, 0.08, 0.085), 1, 0.55, 0.3); var acier := mat("", Color(0.42, 0.43, 0.45), 1, 0.35, 0.85); var vert := mat("", Color(0.36, 0.41, 0.34), 1, 0.9); var chaud := lum(Color(1.0, 0.88, 0.68), 3.2)
 	_murs(mat("beton", Color(0.60, 0.58, 0.55), 0.4, 0.45), vert, bois, mat("", Color(0.62, 0.61, 0.58), 1, 0.9)); env.ambient_light_energy = 0.95; b(Vector3(0, 0.012, 1.2), Vector3(2.6, 0.02, 5.6), mat("moquette", Color(0.17, 0.19, 0.17), 0.8, 1.0))
@@ -23,7 +25,7 @@ func _armurerie() -> void:
 	var f := -L / 2 + 0.06; var clair := mat("", Color(0.70, 0.66, 0.58), 1, 0.85); b(Vector3(0, 1.88, f), Vector3(8.2, 2.24, 0.08), clair); for s in [-1.0, 1.0]: b(Vector3(s * 4.14, 1.6, f + 0.08), Vector3(0.12, 3.2, 0.24), bois); b(Vector3(s * 1.22, 1.88, f + 0.06), Vector3(0.06, 2.24, 0.06), bois)
 	for i in 11: b(Vector3(0, 0.90 + i * 0.2, f + 0.042), Vector3(8.1, 0.006, 0.004), mat("", Color(0.40, 0.37, 0.32), 1, 0.9))   # les rainures du panneau
 	b(Vector3(0, 3.06, f + 0.12), Vector3(8.3, 0.16, 0.30), bois); b(Vector3(0, 2.97, f + 0.22), Vector3(8.0, 0.02, 0.04), chaud); b(Vector3(0, 2.66, f + 0.07), Vector3(2.2, 0.34, 0.03), sombre); texte(Vector3(0, 2.70, f + 0.09), 0.0, nom.to_upper(), 0.17 if nom.length() < 17 else 0.14, Color(1.0, 0.87, 0.62))
-	var z := -L / 2 + 2.1; var L0 := [["sniper", -2.62, 2.60], ["m4a1", 2.62, 2.60], ["ak74", -2.62, 1.94], ["spas12", 2.62, 1.94], ["scorpion", -2.62, 1.26], ["saiga", 2.62, 1.26], ["kdw", 0.0, 1.92]]
+	var z := -L / 2 + 2.1; var L0 := [["sniper", -2.62, 2.60], ["m4a1", 2.62, 2.60], ["ak74", -2.62, 1.94], ["spas12", 2.62, 1.94], ["scorpion", -2.62, 1.26], ["saiga", 2.62, 1.26], ["kdw", 0.0, 1.92], ["juxta", 0.0, 1.26]]
 	for q in L0:
 		_arme(q[0], Vector3(q[1], q[2], f + 0.17), Basis(Vector3.UP, PI / 2).scaled(Vector3.ONE * (1.5 if q[0] != "kdw" else 1.8)), Vector3(q[1] * 0.75, 0, z - 0.75))
 		for s in CROCHETS[q[0]]: b(Vector3(q[1] + s[0], q[2] + s[1] - 0.008, f + 0.12), Vector3(0.022, 0.016, 0.17), acier); b(Vector3(q[1] + s[0], q[2] + s[1] + 0.006, f + 0.205), Vector3(0.022, 0.044, 0.012), acier); b(Vector3(q[1] + s[0], q[2] + s[1] - 0.012, f + 0.046), Vector3(0.05, 0.07, 0.010), acier)

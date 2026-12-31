@@ -242,8 +242,8 @@ static func matin() -> void:
 	if not a_moi(): return
 	var X := U("usine"); var G := gens(); var du := 0.0; for q in G.values(): du += roundf(q.paye * Territoire.salaires() * Domaine.salaires())
 	if du > 0:
-		if Campagne.C.argent >= du:
-			Campagne.C.argent -= du; for id in G: G[id].retards = 0; bouger(id, 3.0 if G[id].moral < 78 else 0.0)
+		if Comptes.payer_gens(du):
+			for id in G: G[id].retards = 0; bouger(id, 3.0 if G[id].moral < 78 else 0.0)
 		else:
 			Empire.dire("L’usine", "Pas de quoi payer les employés ce matin (%s). Ils n’oublieront pas." % Campagne.eur(du), "bad")
 			for id in G: G[id].retards += 1; bouger(id, -16.0 - 5.0 * G[id].retards, "« Tu ne m’as pas payé, %s. »" % ("hier" if G[id].retards == 1 else "%d jours de suite" % G[id].retards))

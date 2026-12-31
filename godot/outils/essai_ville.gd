@@ -1,7 +1,7 @@
 extends Node
 ## Le quartier test joué tout seul : --essaiville (contrôles, sans image) ou --jeuville=rue,volant,… --sortie=dossier (captures).
 var main: Node
-const INT := ["pr_tout", "pr_tout2", "gj_tout", "gj_rue", "gj_soin", "sa_tout", "tr_tout", "ci_tout", "te_tout", "mo_tout", "re_tout", "ar_tout", "nu_prive", "go_tout", "go_tout2", "ae_tout4", "ae_tout3", "ae_tout", "ae_tout2", "se_tout", "se_tout2", "se_feu2", "fo_tout", "nu_tout", "cas_neuf", "int_tout", "mont_tout", "mont_tout2", "cas_tout", "cas_tout2", "rixe", "courmuscu", "table", "couloir", "villa", "maison", "appart", "club", "techno", "velvet", "docks", "epaves", "vip", "descente", "danser", "bar", "cellule", "cour", "nef", "vente", "chezmoi", "stock", "repas", "coupe", "banc", "sac", "bureau", "bureaujour", "plateau", "relais", "acces", "zinc", "billard", "flech", "vol", "soin", "chemist", "geole", "geolenuit", "geolemur", "geolehaut"]
+const INT := ["na_tout", "pr_tout", "pr_tout2", "gj_tout", "gj_rue", "gj_soin", "sa_tout", "tr_tout", "ci_tout", "te_tout", "mo_tout", "re_tout", "ar_tout", "nu_prive", "go_tout", "go_tout2", "ae_tout4", "ae_tout3", "ae_tout", "ae_tout2", "se_tout", "se_tout2", "se_feu2", "fo_tout", "nu_tout", "cas_neuf", "int_tout", "mont_tout", "mont_tout2", "cas_tout", "cas_tout2", "rixe", "courmuscu", "table", "couloir", "villa", "maison", "appart", "club", "techno", "velvet", "docks", "epaves", "vip", "descente", "danser", "bar", "cellule", "cour", "nef", "vente", "chezmoi", "stock", "repas", "coupe", "banc", "sac", "bureau", "bureaujour", "plateau", "relais", "acces", "zinc", "billard", "flech", "vol", "soin", "chemist", "geole", "geolenuit", "geolemur", "geolehaut"]
 var jv: JeuVille
 var bon := 0
 var rate := 0
@@ -81,7 +81,7 @@ func _ready() -> void:
 	else: await _essai()
 	get_tree().quit(1 if rate else 0)
 func _essai() -> void:
-	for q in [["prises", _essai_prises], ["livraisons", _essai_livraisons], ["paliers", _essai_paliers], ["debout", _essai_debout], ["blocages", _essai_blocages], ["fluide", _essai_fluide], ["portieres", _essai_portieres], ["contact", _essai_contact], ["menu", _essai_menu], ["guide", _guide_touches], ["aventure", _essai_aventure], ["antenne", _essai_antenne], ["physique", _essai_physique], ["defis", _essai_defis], ["ronds", _essai_ronds], ["fuite", _essai_fuite], ["rue", _marche], ["secours", _essai_secours], ["aeroport", _essai_aeroport], ["montagne", _essai_montagne], ["montees", _essai_montees], ["golf", _essai_golf], ["casse", _essai_casse], ["ciel", _essai_ciel], ["engins", _essai_engins], ["roue", _essai_roue], ["habits", _essai_habits], ["voix", _essai_voix], ["montres", _essai_montres], ["armurerie", _essai_armurerie], ["triche", _essai_triche], ["chocs", _essai_chocs], ["rencontres", _essai_rencontres], ["carte", _essai_carte], ["perso", _essai_perso], ["conso", _essai_conso], ["plateaux", _essai_plateaux], ["usine", _essai_usine], ["quartiers", _essai_quartiers], ["histoire", _essai_histoire], ["police", _police], ["prison", _prison], ["taule", _taule], ["combat", _combat], ["vols", _vols], ["debut", _debut], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["interieurs", _essai_interieurs], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans], ["motos", _motos], ["garages", _garages], ["casino", _essai_casino], ["nuits", _essai_nuits], ["fosse", _essai_fosse], ["dessous", _dessous]]:
+	for q in [["entreprises", _essai_entreprises], ["banque", _essai_banque], ["activites", _essai_activites], ["campagne", _essai_campagne], ["chasse", _essai_chasse], ["peche", _essai_peche], ["prises", _essai_prises], ["livraisons", _essai_livraisons], ["paliers", _essai_paliers], ["debout", _essai_debout], ["blocages", _essai_blocages], ["fluide", _essai_fluide], ["portieres", _essai_portieres], ["contact", _essai_contact], ["menu", _essai_menu], ["guide", _guide_touches], ["aventure", _essai_aventure], ["antenne", _essai_antenne], ["physique", _essai_physique], ["defis", _essai_defis], ["ronds", _essai_ronds], ["fuite", _essai_fuite], ["rue", _marche], ["secours", _essai_secours], ["aeroport", _essai_aeroport], ["montagne", _essai_montagne], ["montees", _essai_montees], ["golf", _essai_golf], ["casse", _essai_casse], ["ciel", _essai_ciel], ["engins", _essai_engins], ["roue", _essai_roue], ["habits", _essai_habits], ["voix", _essai_voix], ["montres", _essai_montres], ["armurerie", _essai_armurerie], ["triche", _essai_triche], ["chocs", _essai_chocs], ["rencontres", _essai_rencontres], ["carte", _essai_carte], ["perso", _essai_perso], ["conso", _essai_conso], ["plateaux", _essai_plateaux], ["usine", _essai_usine], ["quartiers", _essai_quartiers], ["histoire", _essai_histoire], ["police", _police], ["prison", _prison], ["taule", _taule], ["combat", _combat], ["vols", _vols], ["debut", _debut], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["interieurs", _essai_interieurs], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans], ["motos", _motos], ["garages", _garages], ["casino", _essai_casino], ["nuits", _essai_nuits], ["fosse", _essai_fosse], ["dessous", _dessous]]:
 		if part in ["", q[0]]: seed(5); await neuf({"ou": "planque", "V": {"heure": 15.0}}); await q[1].call()
 	print("BILAN ville : %d bons, %d ratés" % [bon, rate])
 ## l'engin garé le plus à l'écart de sa sorte
@@ -1881,6 +1881,15 @@ func _vue(n: String) -> void:
 		"film0", "film1", "film2", "film3", "film4", "film5", "film6", "film7": var i := int(n.right(1)); jv.film.montrer(i, [4.5, 2.5, 3.2, 3.6, 3.4, 3.4, 2.6, 2.0][i]); jv.film.set_process(false)
 		"nef": jv.aller_en_prison(2); jv.j.poser(jv.piece.o + Vector3(-14, 0, 0.4), PI / 2)
 		"tel_messages", "tel_butin", "tel_taxi", "tel_banque", "tel_gang": Campagne.C.stock = {"montre": 3, "produit": 6}; Campagne.C.xp = 600.0; jv.V.propre = 3200.0; jv.ouvrir("telephone", n.substr(4))
+		"soc_tel", "soc_gens", "soc_porte", "soc_dedans":
+			var V := jv.V; V.propre = 900000.0; Campagne.C.xp = 3600.0; Campagne.C.argent = 40000.0; for z in ["c_pain", "c_super"]: Societes.acheter(z)
+			for z in 5: Salaries.creer("s%d" % z, ["c_pain", "c_pain", "c_super", "collecte", ""][z], 0.3 + 0.07 * z, z == 1)
+			V.heure = 9.0; for z in 5: Empire.avancer(1.0)
+			jv.ville.regler_heure(14.0)
+			if n == "soc_tel": jv.ouvrir("telephone", "soc")
+			elif n == "soc_gens": Mobile.gens = true; jv.ouvrir("telephone", "soc")
+			else: var o: Dictionary = jv.ville.lieux.c_pain; jv.poser(o.porte + o.dir * 9.0, atan2(o.dir.x, o.dir.z) + PI)
+			if n == "soc_dedans": jv.sorties.entrer_soc("c_pain"); await att(0.6); jv.ouvrir("commerce", "c_pain")
 		"planquev": Campagne.C.argent = 6200.0; jv.V.planque = false; jv.ouvrir("planque")
 		"parler":
 			jv.aller_en_prison(2); await att(0.4); jv.V.heure = 10.0; for i in 40: jv.detenu.pas(0.25, 0.0)
@@ -2044,6 +2053,12 @@ func _vue(n: String) -> void:
 				await _vue_mont(z); RenderingServer.render_loop_enabled = true; jv.hud.mini._fond.queue_redraw(); for q in jv.menu.find_children("*", "GrandeCarte", true, false): q.fond.queue_redraw(); pass
 				for i in 5: await RenderingServer.frame_post_draw; pass
 				get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dos, z]); print("CAPTURE ", z, " dessins ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " triangles ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)); RenderingServer.render_loop_enabled = false
+		"na_tout":   # la campagne : --cine=na_mas,na_cerf,…
+			var L := "na_mas,na_cerf,na_peche"; for a in OS.get_cmdline_user_args(): if a.begins_with("--cine="): L = a.get_slice("=", 1)
+			for z in L.split(","):
+				await _vue_nature(z); RenderingServer.render_loop_enabled = true; jv.hud.mini._fond.queue_redraw(); for q in jv.menu.find_children("*", "GrandeCarte", true, false): q.fond.queue_redraw(); pass
+				for i in 5: await RenderingServer.frame_post_draw; pass
+				get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dos, z]); print("CAPTURE ", z, " dessins ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)); RenderingServer.render_loop_enabled = false
 		"ci_tout":   # les cinématiques : --cine=s1a.0,s2b.3,… (scène.plan)
 			var L := "s1a.1"; for a in OS.get_cmdline_user_args(): if a.begins_with("--cine="): L = a.get_slice("=", 1)
 			for z in L.split(","): await _vue_cine(z)
@@ -2376,3 +2391,204 @@ func _essai_fluide() -> void:
 		a.poser(Vie.carref(Vector2i(6 + k * 3, 6 + k * 2)) + Vector3(2, 0, 0), k * PI / 2); await att(0.5); var T := []
 		for i in 300: a.position += a.avant() * 0.3; var t0 := Time.get_ticks_usec(); await get_tree().process_frame; T.append((Time.get_ticks_usec() - t0) / 1000.0)
 		T.sort(); v(T[297] < 30.0, "trajet %d : image à %.1f ms, les plus longues %.1f et %.1f ms" % [k + 1, T[150], T[297], T[299]])
+
+# ───── la campagne : les endroits cachés, la chasse, la pêche
+func _vue_nature(z: String) -> void:
+	_oeil_oter(); if jv.menu.id: jv.fermer()
+	var N := jv.nature; if N.peche.en_cours(): N.peche.finir()
+	jv.vie.dens = 0.0; jv.vie.calmer(); jv.V.heure = {"na_tir": 9.0, "na_herbe1": 18.5, "na_depot1": 20.8, "na_labo": 20.5, "na_peche": 18.9, "na_combat": 9.0}.get(z, 11.0); jv.ville.regler_heure(jv.V.heure); jv.hud.affiche = true; jv.hud.carton.t = 0.0; for k in ["peche"]: jv.V.vu[k] = 1
+	var k := z.trim_prefix("na_"); var G := N.gibier
+	if Terroir.S.has(k):
+		var o: Array = {"mas": [Vector3(30, 9, 34), Vector3(-4, 2, -6)], "bergerie": [Vector3(26, 8, 32), Vector3(-6, 2, -6)], "val": [Vector3(34, 9, 20), Vector3(-2, 2, -8)], "herbe1": [Vector3(19, 5.5, 13), Vector3(0, 1, -7)], "herbe2": [Vector3(21, 6, 20), Vector3(-4, 1.5, 0)], "depot1": [Vector3(20, 7, 22), Vector3(-5, 2, -9)], "depot2": [Vector3(21, 7, 22), Vector3(-5, 2, -9)], "epave": [Vector3(13, 5, 15), Vector3(-2, 0.5, -1)], "labo": [Vector3(13, 5, 15), Vector3(-2, 1, -6)], "chasse": [Vector3(13, 4.5, 14), Vector3(-4, 1, -5)]}[k]
+		var c := Terroir.la(k); jv.poser(Terroir.la(k, o[0].x * 0.6, o[0].z * 0.75), 0.0); await att(2.2); var h: Vector3 = c + o[0]; h.y = maxf(h.y, Dehors.terrain(h.x, h.z) + 3.0); _oeil(h, c + o[1], 58.0); await att(0.3); return
+	match z:
+		"na_cerf", "na_tir", "na_betes", "na_canard":
+			var p := Terroir.la("chasse", 70, 60); for i in 3000: p = Terroir.la("mas", -300 + (i * 37) % 600, -300 + (i * 53) % 601); if Gibier.sauvage(p) and Gibier.foret(p - Vector3(0, 0, 14)) > 6 and Dehors.tronc(p.x, p.z, 2.0) == Vector2.ZERO and absf(Dehors.terrain(p.x + 9, p.z) - Dehors.terrain(p.x - 9, p.z)) < 5.0 and absf(Dehors.terrain(p.x, p.z - 18) - p.y) < 4.0: break
+			jv.poser(p, 0.0); G.vider(); jv.etat = "pied"; await att(0.6); G.vider(); var f := Vector3(0, 0, -1); jv.j.lacet = PI
+			var L := [["cerf", 0, 11], ["biche", -3, 13], ["biche", 3.4, 12]] if z != "na_betes" else [["sanglier", -2.2, 7], ["sanglier", 0.2, 8], ["lievre", 2.0, 5], ["lievre", 2.8, 5.6], ["canard", 3.6, 5]]
+			var Q := []; for q in L: var b: Vector3 = p + f * q[2] + Vector3(q[1], 0, 0); Q.append(G.ajouter(q[0], b, 9)); Q[-1].yaw = 1.2 + q[1] * 0.3; Q[-1].t = 5.5; Q[-1].etat = "broute"; Q[-1].tete = 1.0 if q[1] != 0 else 0.0; G._poser(Q[-1], 0.0)
+			if z == "na_tir":
+				Campagne.C.armes.append("juxta"); Campagne.C.prises = ["juxta"]; jv.armes.neuves(); jv.armes.prendre(0); jv.j.tiers = false; jv.armes.vise_ = true; for i in 20: for q in Q: q.etat = "broute"; q.t = 5.0; q.p = p + f * 14.0 + Vector3(L[Q.find(q)][1], 0, 0); await get_tree().process_frame
+				jv.set_process(false); jv.set_physics_process(false); jv.armes.jr.image(0.05, 0.0); jv.armes.vise_ = false; return
+			jv.set_process(false); jv.set_physics_process(false); _oeil(p + Vector3(0.8, 1.5, -2.0 if z == "na_cerf" else 0.0), p + f * 9.0 + Vector3(0, Dehors.terrain(p.x, p.z - 9) - p.y + 0.6, 0), 46.0)
+		"na_quai", "na_lucette", "na_peche", "na_combat", "na_prise":
+			var s := Peche.spot(Peche.CHEZ if z != "na_combat" else 1); var d: Vector3 = s[1]; jv.poser(s[0], atan2(d.x, d.z)); await att(1.2); var r := Vector3(-d.z, 0, d.x)
+			if z == "na_quai": _oeil(s[0] - d * 7.0 + Vector3.UP * 2.6 - r * 1.0, s[0] + r * 2.0 + Vector3.UP * 0.8, 60.0); return
+			if z == "na_lucette": jv.V.prises = [["p_perche", 0.8], ["p_brochet", 4.2]]; jv.poser(Peche.marchande()[0] - d * 1.9, atan2(d.x, d.z)); await att(0.6); jv.ouvrir("nature", "quai"); await att(0.6); return
+			Nature.N(jv.V).canne = 1; N.peche.commencer(); N.peche._avant = false; jv.j.tiers = true; jv.j.lacet = atan2(d.x, d.z) + 0.5; await att(0.2); var P := N.peche; P._b = s[0] + d * 13.0 + r * 1.5; P._b.y = Peche.EAU; P.etat = "attend"; P._t = 60.0; await att(0.6)
+			if z == "na_combat": jv.j.tiers = false; P.q = {"k": "p_brochet", "kg": 5.2, "t": 30.0, "tire": true}; P.etat = "combat"; P.dist = 11.0; P.tension = 0.62; P.clic = true; await att(0.25); P.clic = false
+			if z == "na_prise": P.q = {"k": "p_carpe", "kg": 7.4}; P._attrape(); await att(0.3); jv.set_process(false); _oeil(s[0] + d * 0.4 + Vector3.UP * 1.75 + r * 2.7, s[0] + d * 0.8 + Vector3.UP * 1.2, 50.0); jv.hud.affiche = false
+		"na_gaspard": jv.poser(Terroir.la("chasse", 1.8, -1.6), 0.0); await att(1.0); jv.ouvrir("nature", "chasse"); await att(0.6)
+		"na_firmin": jv.poser(Terroir.la("mas", 10.3, -8.8), 0.0); await att(1.0); jv.ouvrir("nature", "mas"); await att(0.6)
+		"na_golf": jv.poser(Golf.depart(0) + Vector3(2, 0, 0), 0.0); await att(0.6); jv.V.vu.golf_jeu = 1; jv.parcours.commencer(0); await att(0.4); jv.touche(KEY_ESCAPE); await att(0.6)
+		"na_carte": for q in Terroir.S: jv.V.trouves[q] = 1
+		_: pass
+	if z == "na_carte": Reglages.v.carte = ["sorties"]; jv.ouvrir("carte"); await att(0.8)
+## les entreprises : tenir seul, embaucher, déléguer, soucis, vente, vieille partie, et tout ça en vrai dans la ville
+func _jours(n: int) -> void: for i in n * 24: Empire.avancer(1.0)
+func _essai_entreprises() -> void:
+	jv.vie.dens = 0.0; jv.vie.calmer(); var C := Campagne.C; var V := jv.V; C.niv.coffre = 4; C.argent = 90000.0; V.propre = 3.0e6; C.xp = 7000.0; V.fisc = 0.0
+	v(Societes.F.keys().all(func(k): return Empire.COMMERCES.has(k)) and Empire.COMMERCES.size() == Societes.F.size(), "dix-neuf entreprises, toutes complètes"); for k in Empire.COMMERCES: v(jv.ville.lieux.has(k), "%s a sa place en ville" % k)
+	# seul
+	var k := "c_pain"; var p0: float = V.propre; v(Societes.acheter(k) and V.propre == p0 - 24000.0 and not Societes.acheter(k), "acheter, une seule fois"); v(Societes.auto(k) == 0 and "Fermé" in Societes.soucis(k)[0], "personne : elle reste fermée"); _jours(1); v(Societes.C(k).h.ca == 0.0, "fermée, elle ne rapporte rien")
+	V.heure = 10.0; Societes.aider(k); var s0: float = Societes.C(k).stock; Empire.avancer(4.0); v(Societes.C(k).caisse > 0 and Societes.C(k).stock < s0, "je sers moi-même : la caisse monte, la réserve baisse"); Empire.avancer(2.0); v(Societes.C(k).aide == 0.0, "le coup de main ne dure pas")
+	p0 = V.propre; var x := Societes.encaisser(k); v(x > 0 and V.propre == p0 + x and Societes.encaisser(k) == 0.0, "la recette va à la banque, une seule fois"); v(Societes.commander(k) and Societes.manque(k) < 1.0 and not Societes.commander(k), "se faire livrer")
+	# les gens
+	var L := Salaries.candidats(); v(L.size() == 5 and Salaries.fiche(L[0]) == Salaries.fiche(L[0]), "cinq candidats, toujours les mêmes ce jour-là"); v(Salaries.embaucher(L[0], k) and not Salaries.embaucher(L[0], k) and Salaries.candidats().size() == 4, "embaucher, une seule fois"); v(Salaries.embaucher(L[1], k) and Societes.auto(k) == 2, "à deux : la marchandise se commande seule")
+	Salaries.L()[L[0]].x = 0.5; v(Salaries.embaucher(L[2], k) and not Salaries.embaucher(L[3], k), "pas plus que la place"); v(Salaries.nommer(L[0]) and Societes.auto(k) == 4 and Societes.resp(k) == L[0], "un responsable : elle tourne sans moi"); v(Salaries.promouvoir(L[0]) and not Salaries.promouvoir(L[0]), "promouvoir, quand il l’a mérité")
+	var e0: float = Salaries.L()[L[0]].x; p0 = V.propre; _jours(8); v(V.propre > p0, "huit jours sans y toucher : %s gagnés" % Campagne.eur(V.propre - p0)); v(Salaries.L()[L[0]].x > e0, "il prend de l’expérience"); v(Societes.C(k).rep > 45.0 and Societes.C(k).cli > 0.35, "la réputation et les clients montent"); print("INFO pain : rep %d, clients %d %%, prévu %s, annoncé %s" % [Societes.C(k).rep, Societes.C(k).cli * 100, Societes.prevu(k), Empire.COMMERCES[k].gain])
+	var pr := Societes.plein(k); for a in Societes.AM: v(Societes.ameliorer(k, a), "améliorer : " + a)
+	v(Societes.plein(k) > pr and Societes.places(k) == 4 and Societes.reserve(k) > Societes.plein(k) * 2.5, "ça change la recette, l’équipe et la réserve")
+	for i in Societes.PB: for r in Societes.PB[i][3].size(): Societes.C(k).pb = i; Societes.C(k).stock = Societes.reserve(k); if Societes.regler(k, r) == "": v(false, "souci %s, réponse %d" % [i, r])
+	v(true, "tous les soucis ont leurs réponses"); Societes.C(k).pb = "panne"; Empire.V().heure = 23.0; _jours(1); v(Societes.C(k).pb != "panne" and Societes.C(k).ops.size() > 0, "le responsable a réglé la panne")
+	var sal: float = Salaries.L()[L[1]].sal; Salaries.augmenter(L[1]); v(Salaries.L()[L[1]].sal > sal, "augmenter"); V.propre = 0.0; C.argent = 0.0; Comptes.K().sale = 0.0; Societes.C(k).caisse = 0.0; for i in 9: Salaries.matin(); 
+	v(Salaries.de(k).size() < 3, "jamais payés : ils s’en vont"); V.propre = 3.0e6; C.argent = 90000.0
+	# argent sale, puis vente
+	v(Empire.deposer(k, 3000.0) == 3000.0 and Societes.bloque_vente(k) != "" and not Societes.vendre(k), "on ne vend pas avec de l’argent sale dedans"); Societes.C(k).sale = 0.0; Societes.C(k).caisse = 0.0; p0 = V.propre; var va := Societes.valeur(k); v(Societes.vendre(k) and V.propre == p0 + va and va < 24000.0 * 1.6 and not Societes.vendre(k), "vendre"); v(Salaries.de(k).is_empty(), "l’équipe attend une autre place")
+	# une vieille partie : le commerce acheté avant continue de tourner tout seul
+	V.commerces["c_lavage"] = {"a_moi": true, "niv": 1, "sale": 500.0, "blanchi": 10.0, "gain": 0.0}; v(Societes.C("c_lavage").pret and Societes.auto("c_lavage") == 4 and Societes.C("c_lavage").sale == 500.0, "vieille partie : équipe et gérant déjà là, argent sale gardé"); var g0 := Societes.prevu("c_lavage"); v(g0 > Empire.COMMERCES.c_lavage.gain * 0.5, "et elle rapporte toujours : %d par jour" % g0)
+	# les services
+	for s in Delegue.S: for i in int(Delegue.S[s].max): Salaries.creer("z%s%d" % [s, i], s, 0.6, false)
+	for s in Delegue.S: v(Salaries.libre(s) == 0 and Delegue.fait(s) == Delegue.S[s].par[-1], "service complet : " + s)
+	V.points.peupliers.equipe = 1; V.points.peupliers.caisse = 900.0; C.argent = 0.0; Delegue._collecte(); v(C.argent == 900.0 and V.points.peupliers.caisse == 0.0, "les collecteurs ramènent la caisse d’un coin, au centime près")
+	Usine.U("labo").a_moi = true; C.argent = 60000.0; Usine.U("labo").mat.herbe = 0.0; Delegue.matin(); v(Usine.U("labo").mat.herbe > 0.0 and C.argent < 60000.0 and C.argent >= 0.0, "l’intendance commande, la comptabilité place l’argent (%s, %s)" % [Usine.U("labo").mat.herbe, C.argent]); v(V.commerces.c_lavage.sale > 500.0, "l’argent sale est réparti dans les entreprises")
+	V.drogue = {"herbe": {"g": 3000.0, "pur": 0.7}}; C.argent = 0.0; var gr: float = Tournee.servis(); Delegue._gros(); v(V.drogue.herbe.g >= Delegue.GARDE and V.drogue.herbe.g < 3000.0 and C.argent > 0 and Tournee.servis() > gr, "les vendeurs en gros vident le surplus, dans la limite du jour (%s)" % Campagne.eur(C.argent))
+	Usine.planter("labo"); for i in 60: Delegue._atelier(); Empire.avancer(1.0)
+	v(Empire.total(V.drogue) + Empire.total(V.sac) > 0 or Usine.U("labo").mat.herbe < 48.0, "l’atelier tourne soixante heures : %s" % [Usine.U("labo").mat])
+	# en vrai : chaque intérieur, avec son équipe
+	V.heure = 14.0; V.propre = 9.0e6; for q in Empire.COMMERCES:
+		if not V.commerces[q].a_moi: Societes.acheter(q); Salaries.creer("w" + q, q, 0.4, false)
+		if not Etablissement.a(q): continue
+		V.heure = 14.0; jv.poser(jv.ville.lieux[q].porte + jv.ville.lieux[q].dir * 1.2, 0.0); await att(0.15); jv.sorties.entrer_soc(q); await att(0.25); var S = jv.piece; if not S is Etablissement: v(false, "entrer : " + q); continue
+		v(S.equipe.size() == Salaries.de(q).size() and S.pts.has("bureau") and S.pts.has("comptoir"), "%s : %d employé(s) à leur poste sur %d" % [q, S.equipe.size(), Salaries.de(q).size()]); var ids := jv.sorties.dedans(S.o + S.pts.comptoir).map(func(z): return z.id); if not "sert" in ids and not "caisse" in ids: v(false, "%s : rien à faire au comptoir %s" % [q, ids])
+		if not "bureau" in jv.sorties.dedans(S.o + S.pts.bureau).map(func(z): return z.id): v(false, q + " : pas de bureau")
+		jv.sorties.quitter(); await att(0.2)
+	# les pages
+	for q in PagesSoc.VOLETS: PagesSoc.volet = q; jv.ouvrir("commerce", "c_lavage"); await att(0.1); v(jv.menu.find_children("*", "Button", true, false).size() > 4, "page « %s »" % PagesSoc.VOLETS[q]); jv.fermer()
+	PagesSoc.volet = "jour"; PagesSoc.soc = ""; jv.ouvrir("telephone", "soc"); await att(0.1); v(jv.menu.find_children("*", "Button", true, false).size() > 18, "au téléphone : la liste"); Mobile.gens = true; jv.menu.refaire(); await att(0.1); v(jv.menu.find_children("*", "Button", true, false).size() > 10, "et le personnel"); PagesSoc.qui = "vc_lavager"; jv.menu.refaire(); await att(0.1); v(jv.menu.find_children("*", "Button", true, false).size() > 10, "et une fiche"); PagesSoc.qui = ""; Mobile.gens = false; jv.fermer()
+	# chercher la marchandise soi-même
+	Societes.C("c_pain").stock = 0.0; jv.sorties.aller_charger("c_pain"); v(C.charge.etat == "chercher", "GPS vers le port"); jv.sorties.charger_soc(); v(C.charge.etat == "chargee", "chargé"); jv.sorties._ranger_soc("c_pain"); v(Societes.manque("c_pain") < 1.0 and C.charge.is_empty(), "rangé : la réserve est pleine")
+func _essai_banque() -> void:
+	jv.vie.dens = 0.0; jv.vie.calmer(); var C := Campagne.C; var V := jv.V; C.argent = 10000.0; V.propre = 5000.0; C.compte = 0.0; var tot := func() -> float: return C.argent + C.compte + V.propre + Comptes.K().sale
+	v(not Comptes.deposer(-50.0) and not Comptes.deposer(NAN) and not Comptes.deposer(INF) and not Comptes.deposer(20000.0) and not Comptes.retirer(-5.0) and tot.call() == 15000.0, "montants négatifs, impossibles ou trop grands : refusés")
+	v(Comptes.deposer(4000.0) and C.argent == 6000.0 and Comptes.K().sale == 4000.0, "déposer dans la caisse du gang"); v(Comptes.retirer(1000.0) and C.argent == 7000.0 and Comptes.K().sale == 3000.0, "en reprendre"); v(tot.call() == 15000.0, "rien ne se crée, rien ne se perd")
+	v(Comptes.retirer(2000.0, true) and C.compte == 2000.0 and V.propre == 3000.0 and Comptes.deposer(500.0, true) and V.propre == 3500.0, "le compte propre aussi")
+	v(Empire.payer(3500.0, false, "sale") and Comptes.K().sale == 0.0 and C.argent == 6500.0, "la caisse paie d’abord, puis tes billets"); C.caisse_dabord = false; Comptes.K().sale = 9000.0; v(not Empire.payer(6600.0, false, "sale") and Empire.payer(500.0, false, "sale") and Comptes.K().sale == 9000.0, "ou tu paies tout toi-même : la caisse ne bouge pas"); C.caisse_dabord = true
+	Comptes.K().paie = true; var a0: float = C.argent; v(Comptes.payer_gens(800.0) and C.argent == a0 and Comptes.K().sale == 8200.0, "les salaires sortent de la caisse"); v(Comptes.K().hist.size() >= 4 and C.releve.size() >= 3, "les deux historiques sont tenus")
+	C.argent = 0.0; Comptes.K().sale = 1e9; v(Comptes.retirer(1e9) and C.argent == Campagne.coffre(), "on ne reprend pas plus que la place du coffre")
+	# un logement à quelqu'un d'autre
+	Immo.B("b_loft").a_moi = true; V.props = {"b_loft": "Milo"}; Immo.B("b_loft").role = "location"; var pr: float = V.propre; Immo.matin(); v(V.propre == pr and Comptes.K().du.get("Milo", 0.0) == Immo.loyer("b_loft"), "le loyer va à son propriétaire, pas au gang"); v(not Immo.vendre("b_loft") and Comptes.bloque_lieu("b_loft").contains("Milo"), "lui seul peut le vendre ou l’offrir")
+	V.props = {"b_loft": Comptes.moi()}; var c0: float = C.compte; Immo.B("b_loft").achat_j = -20; v(Immo.vendre("b_loft") and C.compte > c0 and not V.props.has("b_loft"), "vendu par son propriétaire : l’argent sur son compte")
+	v(PagesComptes.lire("12 500 €") == 12500.0 and PagesComptes.lire("-300") == 0.0 and PagesComptes.lire("abc") == 0.0, "le montant tapé au clavier est bien lu")
+	for p in ["", "caisse", "releve", "virer", "cadeau"]: PagesComptes.page = p; jv.ouvrir("telephone", "banque"); await att(0.1); v(jv.menu.find_children("*", "Button", true, false).size() > 1, "page « %s »" % p); jv.fermer()
+	PagesComptes.page = ""
+func _essai_activites() -> void:
+	jv.vie.dens = 0.0; jv.vie.calmer(); Campagne.C.argent = 50000.0; var n := 0
+	# le catalogue : chaque fiche est complète, chaque étape sait où elle mène et comment elle se compte
+	for k in Catalogue.tous():
+		n += 1; var F := Catalogue.de(k); var E := Catalogue.etapes(k); for c in ["cat", "n", "im", "d", "lieu", "diff", "gain", "j", "mat", "risque", "recomp"]: if not F.has(c): v(false, "%s : il manque « %s »" % [k, c])
+		if Images.de(F.im) == null: v(false, "%s : pas de photo %s" % [k, F.im])
+		if E.is_empty(): v(false, k + " : pas d’étapes")
+		for e in E:
+			if not k.begins_with("h_") and not e.has("m") and not e.has("g"): v(false, "%s : « %s » ne se valide jamais" % [k, e.t])
+			if e.has("m"): Operation.mesure(e.m)
+			if e.ou and Catalogue.ou(jv, e.ou) == null and not e.ou.begins_with("@"): v(false, "%s : « %s » ne mène nulle part (%s)" % [k, e.t, e.ou])
+	v(n >= 50, "%d activités au catalogue" % n); v(jv.V.op == null and Operation.ligne() == "" and Operation.etape().is_empty(), "rien au départ")
+	jv.V.planque = false; v(Catalogue.ferme("b_tabac").size() == 2, "un braquage est fermé sans le QG, et dit pourquoi : %s" % [Catalogue.ferme("b_tabac")]); var co := Catalogue.conseil(); v(Catalogue.ferme(co).is_empty(), "le conseil du début : " + Catalogue.de(co).n)
+	# au téléphone, avant d'avoir le QG
+	jv.ouvrir("telephone", "activites"); await att(0.2); v(jv.menu.id == "telephone", "l’application Activités s’ouvre"); jv.fermer()
+	# voler une voiture : chaque étape se valide toute seule et le GPS suit
+	v(Operation.commencer("a_vol"), "« Une voiture pour Mirko » est lancée"); await att(1.0); v(not Operation.commencer("c_maison") and Operation.empeche("c_maison")[0].contains("déjà en cours"), "une seule à la fois"); v(jv._objectif()[0].contains("étape 1 sur 2"), "à l’écran : %s" % [jv._objectif()])
+	Conseils.compter("vol_voiture"); await att(1.0); v(Operation.rang() == 1 and jv.meneur.but() != null and jv.gps != null, "deuxième étape, le GPS mène chez Mirko"); v(jv.hud.mini.objectifs().filter(func(q): return q[4] == "op").size() == 1, "l’activité est sur la carte"); var x0 := Progression.xp()
+	Conseils.compter("voiture_vendue"); await att(1.0); v(not Operation.en_cours() and Operation.fois("a_vol") == 1 and Progression.xp() > x0, "finie, comptée, un peu de notoriété (%.0f)" % (Progression.xp() - x0)); v(jv.gps == null, "plus de trait sur la carte")
+	# les compteurs d'avant ne valident rien
+	Operation.commencer("a_vol"); await att(1.0); v(Operation.rang() == 0, "la recommencer repart de zéro"); jv.V.butin = {"montre": 1}; Operation.abandonner(); v(not Operation.en_cours() and jv.V.butin.get("montre", 0) == 1 and Campagne.C.argent == 50000.0, "abandonner ne prend rien de ce qu’on a")
+	# un grand braquage : repérer, matériel, plan, puis le casse
+	jv.V.planque = true; Campagne.C.xp = 7000.0; var g: String = Campagne.LIEUX.keys().filter(func(l): return int(Campagne.LIEUX[l].et) >= 3 and Catalogue.ferme("b_" + l).is_empty() and Ville.LIEUX.has(l))[0]; v(Operation.commencer("b_" + g) and Campagne.C.cible == g, "préparer : " + Campagne.LIEUX[g].n); await att(1.0); v(Operation.etapes().size() == 5, "cinq étapes")
+	var o: Dictionary = jv.ville.lieux[g]; jv.poser(o.porte + o.dir * 6.0, 0.0); await att(0.6); v(await faire("op_rep") and Operation.prepare("repere", g), "les lieux sont observés"); await att(0.6); v(not action("op_rep").is_valid(), "une seule fois")
+	var d: Dictionary = jv.ville.lieux[Catalogue.depot(g)]; v(is_instance_valid(jv.meneur._sac) and jv.meneur._sac.position.distance_to(d.porte) < 4.0, "le sac attend devant %s" % Catalogue.depot(g)); jv.poser(jv.meneur._sac.position + Vector3(0.8, 0, 0.8), 0.0); await att(0.6); v(await faire("op_mat") and Operation.prepare("materiel", g), "le matériel est pris"); await att(0.6); v(jv.meneur._sac == null, "le sac a disparu")
+	var op := Campagne.options(); v(op.rep and op.mat, "le casse le sait : alarme plus lente, perceuses plus rapides"); Operation.noter("plan"); v(Operation.rang() == 3, "le plan est fait, reste le casse : " + Operation.ligne())
+	Operation.braque(g, false); v(Operation.en_cours() and Operation.O().rate == 1 and Operation.prepare("repere", g), "raté : on peut retenter, préparations gardées"); Operation.braque(g, true); v(Operation.rang() == 4, "réussi : il reste la fuite"); Campagne.C.faits[g] = int(Campagne.C.faits.get(g, 0)) + 1; await att(1.0); v(not Operation.en_cours() and Operation.fois("b_" + g) == 1, "butin à l’abri : terminé")
+	v(not Campagne.options().rep, "le prochain casse repart sans préparation")
+	# sauvegarder en plein milieu
+	Operation.commencer("t_detail"); Campagne.garder(); var c: Dictionary = JSON.parse_string(JSON.stringify(Campagne.C)); Campagne.C = c; v(Operation.en_cours() and Operation.id() == "t_detail" and Operation.compte(0)[0] >= 0.0, "l’activité survit à la sauvegarde"); Operation.abandonner()
+	# l'histoire passe par le même endroit
+	var m: Dictionary = Missions.suivante(); if m and Missions.ouverte(m.id): Operation.commencer("h_" + m.id); v(Operation.histoire() == m.id, "l’histoire aussi : " + m.n); Operation.abandonner(); v(Histoire.H().encours.is_empty(), "abandonnée proprement")
+	# les vieilles parties n'ont pas ces cases
+	Empire.V().erase("op"); Empire.V().erase("ops"); v(not Operation.en_cours() and Operation.fois("a_vol") == 0, "une ancienne partie s’ouvre sans souci")
+func _essai_campagne() -> void:
+	var N := jv.nature; jv.vie.dens = 0.0; jv.vie.calmer(); Campagne.C.argent = 5000.0
+	v(Terroir.S.size() == 10 and jv.dehors.malles.size() >= 14, "dix endroits, %d choses à fouiller" % jv.dehors.malles.size())
+	for m in jv.dehors.malles: for k in m[2]: if not Campagne.OBJ.has(k): v(false, "objet inconnu : " + k)
+	v(N.reperes().filter(func(q): return q[4].begins_with("n_")).size() == 4, "au départ, quatre endroits sur la carte : trois fermes et le camp"); v(N.reperes().all(func(q): return CarteVille.famille(q) == "sorties"), "tous dans « Sorties »")
+	# on y va, chemin compris : chaque endroit se trouve et se parcourt
+	for k in Terroir.S:
+		var c := Terroir.la(k); var ch := Dehors.route(c.x, c.z, 60.0); jv.poser(Terroir.la(k, 2, 13), 0.0); await att(1.3); v(jv.V.trouves.has(k) and not ch.is_empty(), "%s : trouvé, un chemin y mène (à %d m)" % [Terroir.S[k].n, int(ch[0]) if ch else -1]); var gm := jv.gangs.miens("site", k); v(gm.size() == int(Terroir.S[k].get("garde", 0)), "%s : %d gardes" % [k, gm.size()])
+		for q in jv.vie.gens.duplicate(): jv.vie._ranger(q)
+	v(Triche.ou("n_mas", jv).size() == 2 and Triche.ou("quai", jv).size() == 2, "le mode menu y emmène")
+	# se servir
+	var i: int = range(jv.dehors.malles.size()).filter(func(q): return jv.dehors.malles[q][0] == "epave")[0]; jv.V.butin = {}; jv.poser(jv.dehors.malles[i][1] + Vector3(0.6, 0, 0.6), 0.0); await att(0.4); v(await faire("malle") and jv.V.butin.get("pieces_or", 0) == 2, "la mallette de l’avion est dans le sac : %s" % jv.V.butin); await att(0.2); v(not action("malle").is_valid(), "elle est vide"); jv.V.jour += Nature.PLEIN; await att(0.2); v(action("malle").is_valid(), "pleine six jours après")
+	i = range(jv.dehors.caisses.size()).filter(func(q): return jv.dehors.caisses[q][0] == "herbe1")[0]; jv.V.sac = {}; jv.poser(jv.dehors.caisses[i][1] + Vector3(0.7, 0, 0.7), 0.0); await att(1.2); var g := jv.gangs.miens("site", "herbe1"); v(await faire("caisse") and Empire.total(jv.V.sac) > 50, "de l’herbe volée : %d" % int(Empire.total(jv.V.sac))); v(g.size() == 2 and g.all(func(q): return q.get("rage", 0.0) > 0), "les gardes attaquent"); await att(0.3); v(not action("caisse").is_valid(), "la caisse est vide")
+	for q in g: q.pv = 0.0; q.terre = 20.0
+	await att(0.5); v(jv.gangs.miens("site", "herbe1").is_empty(), "gardes à terre, ils ne reviennent pas tout de suite"); for q in jv.vie.gens.duplicate(): jv.vie._ranger(q)
+	jv.vie.calmer(); jv.V.sante = 100.0
+	# le rapporter
+	var st: int = Campagne.C.stock.get("pieces_or", 0); jv.ranger(); v(Campagne.C.stock.get("pieces_or", 0) > st or not Empire.abri(), "le butin va dans la réserve")
+	# parler, acheter un tuyau
+	jv.V.trouves = {"mas": 1}; jv.poser(Terroir.la("mas", 10, -9), 0.0); await att(1.2); v(await faire("nature") and jv.menu.id == "nature" and jv.menu._touches.size() == 3, "parler à Firmin"); var a: float = Campagne.C.argent; v(N.tuyau() and jv.V.trouves.size() == 2 and is_equal_approx(Campagne.C.argent, a - Nature.TUYAU) and jv.gps != null, "un tuyau : un endroit de plus sur la carte"); jv.fermer()
+	for k in ["bergerie", "val", "chasse", "quai"]: jv.poser(Nature.place(k)[0] + Vector3(1.2, 0, 1.2) * (1.0 if k != "quai" else 0.0) + (Peche.spot(Peche.CHEZ)[1] * -1.8 if k == "quai" else Vector3.ZERO), 0.0); await att(1.2); v(await faire("nature"), "parler à %s" % Nature.GENS[k][0]); jv.fermer()
+	jv.V.heure = 2.0; await att(1.2); v(not N.la.has("quai"), "Lucette dort la nuit"); jv.vie.dens = 1.0
+func _essai_chasse() -> void:
+	var N := jv.nature; var G := N.gibier; jv.vie.dens = 0.0; jv.vie.calmer(); Campagne.C.argent = 5000.0; jv.V.heure = 10.0
+	jv.poser(Terroir.la("chasse", 1.8, -1.6), 0.0); await att(1.2); v(await faire("nature"), "parler à Gaspard"); jv.menu.pna._fusil(); v("juxta" in Campagne.C.armes and "juxta" in Campagne.C.prises and Campagne.C.argent == 4350.0, "un fusil de chasse, 650 €"); a_balles(24); v(N.cartouches() and int(jv.armes.reste("juxta")[1]) == 44, "vingt cartouches"); jv.fermer()
+	# les bêtes arrivent toutes seules, loin, et jamais en ville
+	var p := Terroir.la("chasse", 150, -150); for i in 300: p = Terroir.la("chasse", 90 + (i * 37) % 260, -290 + (i * 53) % 330); if Gibier.sauvage(p) and Gibier.foret(p) > 3: break
+	jv.poser(p, 0.0); await fin(func(): return G.L.size() >= 5, 1500); v(G.L.size() >= 5 and G.L.all(func(q): return q.p.distance_to(p) > 45.0), "%d bêtes autour, au loin : %s" % [G.L.size(), G.L.map(func(q): return q.e)])
+	G.vider(); jv.poser(jv.place_de("planque")[0], 0.0); await att(4.0); v(G.L.is_empty(), "aucune bête en ville"); jv.poser(p, 0.0); await att(0.3); G.vider(); G._t = 1e9
+	# elles vivent
+	var q := G.ajouter("biche", p + Vector3(0, 0, -50), 1); var q2 := G.ajouter("biche", p + Vector3(4, 0, -52), 1); jv.j.bas = true; jv.j.mv = 0.0; await att(3.0); v(q.etat in ["broute", "marche"], "accroupi à 50 m, elle broute : " + q.etat); jv.j.bas = false; jv.poser(q.p + Vector3(0, 0, 12), 0.0); await att(0.6); v(q.etat == "fuit" and q2.etat == "fuit", "debout à 12 m, elles filent toutes les deux"); var d0: float = q.p.distance_to(jv.j.position); await att(2.0); v(q.p.distance_to(jv.j.position) > d0 + 12.0, "elles vont vite"); G.vider()
+	# tirer : une biche à 20 m
+	jv.armes.neuves(); jv.armes.prendre(Campagne.C.prises.find("juxta")); await att(1.5); v(jv.armes.sortie and jv.armes.jr.arme == "juxta", "le fusil en main"); q = G.ajouter("biche", p + Vector3(0, 0, -18), 2); q.t = 99.0; q.etat = "alerte"; jv.poser(p, 0.0); var n := 0; var de := jv.armes.jr.cam.global_position
+	while q.etat != "mort" and n < 60:
+		n += 1; q.p = p + Vector3(0, 0, -18); q.p.y = Dehors.sol(q.p.x, q.p.z); q.mv = 0.0; q.etat = "alerte" if q.pv > 0 else "mort"; q.t = 9.0; var vi: Vector3 = q.p + Vector3.UP * 0.92; de = jv.armes.jr.cam.global_position; var r = jv.vie.tirer(de, (vi - de).normalized(), 17.0); if n == 1: v(r.qui is Dictionary and r.qui == q, "la balle touche la biche")
+	v(q.etat == "mort" and n <= 8, "elle tombe après %d plombs" % n); v(jv.vie.etoiles == 0, "personne n’appelle la police ici"); jv.vie.coup_de_feu(p, 3); v(jv.vie.etoiles == 0, "un coup de feu non plus")
+	# la ramasser
+	q.kg = 62.0; jv.poser(q.p + Vector3(0.6, 0, 0.8), 0.0); await att(0.5); v(await faire("bete") and jv.V.prises.size() == 1 and is_equal_approx(jv.V.prises[0][1], 30.0), "à pied : 30 kg de viande"); jv.V.prises = []; q = G.ajouter("cerf", p + Vector3(0, 0, -5), 3); q.kg = 140.0; G.blesser(q, 900.0, p); var a := Auto.new("duster"); jv.add_child(a); a.volee = true; jv.laissees.append(a); a.poser(q.p + Vector3(6, 0, 0), 0.0); jv.poser(q.p + Vector3(0.6, 0, 0.8), 0.0); await att(0.8); v(await faire("bete") and jv.V.prises.size() == 1 and jv.V.prises[0][1] == 140.0, "avec la voiture : le cerf entier"); v(Nature.N(jv.V).rec.cerf == 140.0, "le record est noté")
+	# le sanglier charge
+	jv.V.sante = 100.0; jv.V.gilet = 0.0; q = G.ajouter("sanglier", jv.j.position + Vector3(0, 0, -9), 4); G.blesser(q, 30.0, jv.j.position); v(q.etat == "charge", "un sanglier blessé charge"); await fin(func(): return jv.V.sante < 100.0, 400); v(jv.V.sante < 100.0, "il fait mal (%d)" % int(jv.V.sante)); G.vider(); jv.j.terre = 0.0; jv.V.sante = 100.0
+	# les canards s'envolent
+	var c := p; for i in 4000: c = Vector3(-3300 + (i % 80) * 80.0, 0, -2900 + (i / 80) * 110.0); if Gibier.eau(c) and Gibier.eau(c + Vector3(8, 0, 0)) and Gibier.eau(c - Vector3(8, 0, 0)): break
+	v(Gibier.eau(c), "de l’eau en %s" % str(c.round())); jv.poser(c + Vector3(60, 0, 0), 0.0); q = G.ajouter("canard", c, 5); await att(0.3); v(absf(q.p.y + 3.46) < 0.1, "le canard flotte (%.2f)" % q.p.y); G.bruit(c + Vector3(20, 0, 0), 80.0); await att(2.0); v(q.etat == "vole" and q.h > 5.0, "il s’envole"); G.blesser(q, 50.0, c); await att(3.5); v(q.etat == "mort" and q.h < 0.1, "touché, il tombe")
+	# vendre
+	jv.poser(Terroir.la("chasse", 1.8, -1.6), 0.0); await att(1.0); var x := Nature.total(jv.V.prises, "chasse"); v(x == 238.0, "le cerf vaut %d €" % int(x)); var pr: float = jv.V.propre; v(N.vendre("chasse") == x and jv.V.propre > pr and jv.V.prises.is_empty(), "vendu à Gaspard, argent propre")
+	# à la ferme : on ne touche pas aux bêtes
+	G._t = 0.0; G.vider(); jv.poser(Terroir.la("mas", 10, -8), 0.0); await att(2.6); var F_ := G.L.filter(func(z): return z.ferme == "mas"); v(F_.size() == 11, "onze bêtes à la ferme (%d)" % F_.size()); await att(5.0); v(F_.all(func(z): return Terroir.enclos_ok("mas", z.e, z.p)), "elles restent dans leur pré"); G.blesser(F_[0], 9000.0, jv.j.position); await att(0.3); v(jv.vie.etoiles >= 2 and not N.la.has("mas"), "Firmin appelle les gendarmes"); jv.vie.calmer(); jv.vie.dens = 1.0
+func a_balles(n: int) -> void: jv.armes.neuves(); jv.armes.reste("juxta")[1] = n
+func _essai_peche() -> void:
+	var N := jv.nature; var P := N.peche; jv.vie.dens = 0.0; jv.vie.calmer(); jv.V.heure = 10.0; Campagne.C.argent = 1000.0
+	for i in Peche.SPOTS.size():
+		var s := Peche.spot(i); v(Peche.eau(s[0] + s[1] * 9.0) and not Peche.eau(s[0]) and s[0].y > -0.5 + Ville.sol(s[0].x, s[0].z) - 0.6, "coin %d au bord de l’eau" % (i + 1)); jv.poser(s[0], atan2(s[1].x, s[1].z)); await att(0.6); v(jv.j.position.distance_to(s[0]) < 1.2 and action("peche").is_valid(), "on y tient debout, une canne attend")
+	v(await faire("peche") and P.en_cours() and jv.j.an == "peche", "canne en main"); await att(0.3)
+	# lancer
+	P.clic = true; await att(0.8); P.clic = false; await fin(func(): return P.etat in ["attend", "pret"], 300); v(P.etat == "attend" and Peche.eau(P._b), "le bouchon est dans l’eau, à %d m" % int(P._b.distance_to(jv.j.position)))
+	await fin(func(): return P.etat == "touche", 1500); v(P.etat == "touche", "ça mord"); await fin(func(): return P.etat == "attend", 200); v(P.etat == "attend", "trop tard : il est parti"); P._t = 0.0; await fin(func(): return P.etat == "touche", 60); P.clic = true; await att(0.1); v(P.etat == "combat", "ferré"); P.clic = false
+	# trois combats bien menés : on lâche quand il tire
+	var pris := 0; for essai in 6:
+		P.q = {"k": ["p_gardon", "p_perche", "p_carpe", "p_brochet", "p_truite", "p_silure"][essai], "kg": Peche.P[["p_gardon", "p_perche", "p_carpe", "p_brochet", "p_truite", "p_silure"][essai]].kg[0], "t": 1.0, "tire": true}; P.dist = 14.0; P.tension = 0.3; P._mou = 0.0; P.etat = "combat"; var t := 0; while P.etat == "combat" and t < 3600: t += 1; P.clic = P.tension < (0.45 if P.q.tire else 0.75); await get_tree().process_frame
+		P.clic = false; if P.etat == "prise": pris += 1
+		await fin(func(): return P.etat == "pret", 400)
+	v(pris >= 5, "six poissons, bien joué : %d pris" % pris); v(jv.V.prises.size() == pris, "ils sont dans le panier : %s" % str(jv.V.prises))
+	P.q = {"k": "p_silure", "kg": 30.0, "t": 9.0, "tire": true}; P.dist = 14.0; P.tension = 0.5; P.etat = "combat"; P.clic = true; await fin(func(): return P.etat != "combat", 600); v(P.etat == "pret", "tirer comme un fou casse la ligne"); P.clic = false; await att(0.2)
+	# les chances
+	P._b = jv.j.position + jv.j.avant() * 20.0; var n := {}; for i in 400: var k: String = P.tirage().k; n[k] = n.get(k, 0) + 1
+	jv.V.heure = 23.0; var m := {}; for i in 400: var k: String = P.tirage().k; m[k] = m.get(k, 0) + 1
+	v(n.get("p_gardon", 0) > 60 and m.get("p_silure", 0) > n.get("p_silure", 0), "des gardons le jour, des silures la nuit %s" % str(m)); jv.V.heure = 10.0
+	jv.touche(KEY_ESCAPE); await att(0.2); v(not P.en_cours() and jv.j.an == "" and not jv.j.cloue and jv.menu.id == "", "Échap range la canne"); var d0: Vector3 = jv.j.position; v(d0.distance_to(jv.j.position) < 0.1, "on reste sur le quai")
+	# vendre, une vraie canne
+	jv.poser(Peche.marchande()[0] - Peche.spot(Peche.CHEZ)[1] * 1.9, 0.0); await att(1.0); v(await faire("nature") and jv.menu.id == "nature", "parler à Lucette"); var x := Nature.total(jv.V.prises, "quai"); v(x > 0 and N.vendre("quai") == x and jv.V.prises.is_empty(), "le panier vendu : %d €" % int(x)); v(N.canne(2, Peche.BONNE) and P.canne() == 2, "une bonne canne"); jv.fermer()
+	# avec sa canne, on pêche partout
+	var c := Vector3.ZERO; var trouve := false
+	for i in 12000:
+		c = Vector3(-2900 + (i % 40) * 145.0, 0, -500 + (i / 40) * 4.0); if Dehors.dedans(c.x, c.z) or Aeroport.dans(c.x, c.z) or Dehors.mouille(c.x, c.z) or Dehors.terrain(c.x, c.z) > 9.0 or not Peche.eau(c + Vector3(0, 0, 7)): continue
+		trouve = true; break
+	jv.poser(c, 0.0); await att(0.4); v(trouve and action("peche").is_valid(), "au bord d’une rivière en pleine campagne : %s" % str(c.round())); jv.vie.dens = 1.0

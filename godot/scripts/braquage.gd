@@ -61,7 +61,7 @@ func val_(c: String) -> float: return float(Campagne.AM[c].lv[niv_(c)][1])
 func spe(m: String) -> float: var i: String = S.opt.equipe.get(m, "") if camp else ""; return Campagne.qualite(i) if i else 1.0
 func _campagne() -> void:
 	var o: Dictionary = S.opt; var px := crew("pixel"); px.st = "distance"; px.y = 0.0; S.loin = {"l": 0.0, "e": 0.0, "c": 0.0}
-	pl.arm = maxf(60, val_("gilet")); S.vit = (1.2 if o.man == "force" else 1.0) * (1 + 0.15 * (val_("outils") - 1)) * (0.9 + 0.12 * spe("perceur"))
+	pl.arm = maxf(60, val_("gilet")); S.vit = (1.2 if o.man == "force" else 1.0) * (1 + 0.15 * (val_("outils") - 1)) * (0.9 + 0.12 * spe("perceur")) * (1.15 if o.get("mat", false) else 1.0)
 	for m in o.equipe:
 		var i: String = o.equipe[m]; if i == "" or m == "guetteur": continue
 		var g: Dictionary = Campagne.GENS[i]; var c := crew(i)

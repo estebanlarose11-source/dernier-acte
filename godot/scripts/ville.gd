@@ -362,6 +362,7 @@ func _lointain() -> void:
 var lointains: Array = []
 ## découpage à la demande : autour du joueur, tout est là (murs compris) ; au loin, il ne reste que les boîtes. Appelé par Jeu de la ville, quelques fois par seconde.
 var _actifs := {}
+func bloc_de(o: Dictionary) -> Vector2i: return Vector2i(int(o.id - 1) / 100 % NX, int(o.id - 1) / 100 / NX)      # son îlot, d’après son numéro
 func autour(p: Vector3, tout := false) -> void:
 	for k in blocs:
 		var b: Dictionary = blocs[k]; var d := Vector2(p.x - b.c.x, p.z - b.c.z).length(); var o: bool = d < b.loin + (40.0 if b.n.visible else 0.0); if b.n.visible != o: b.n.visible = o

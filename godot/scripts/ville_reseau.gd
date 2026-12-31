@@ -290,6 +290,7 @@ func recu(i: int, n: String, a: Array) -> void:
 		"ciel":
 			if str(a[0]) == "bord": jv.sons.jouer("porte"); jv.hud.carte("À bord", nom(i), "Décolle, et sème-les !")
 			else: jv.ciel.recu(i, a)
+		"bete": jv.nature.gibier.recu(i, a)
 		"clan_hs": jv.gangs._hs[str(a[0])] = true
 		"poing": for q in vie.gens: if q.id == int(a[0]) and A.has(i): jv.bagarre.encaisser(q, clampf(float(a[1]), 0, 200)); break
 		"place":

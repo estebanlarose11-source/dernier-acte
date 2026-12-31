@@ -80,8 +80,8 @@ func _peupler() -> void:
 		circ.clear(); gare.peupler(self); return
 	if not Dehors.dedans(moi.x, moi.z):
 		for c in circ: c.a.queue_free()
-		for q in gens.duplicate(): _ranger(q)
-		circ.clear(); gens.clear(); return
+		for q in gens.duplicate(): if not (q.has("clan") and q.clan.r == "site"): _ranger(q)   # les hommes qui gardent un endroit caché restent
+		circ.clear(); return
 	if circ.size() + fant_autos < _nb([9, 14, 18]): _naitre(g.randf_range(95, 190) if circ.size() > 5 else g.randf_range(45, 170))
 	var j := _nb([30, 44, 60]); if v.heure > 22.5 or v.heure < 6.5: j = int(j * 0.7)
 	for i in (6 if t > 3 else 60): if gens.size() + fant_gens < j: _passant()
@@ -411,6 +411,7 @@ func temoin(p: Vector3, r := 26.0) -> bool:
 func _voit(a: Vector3, b: Vector3) -> bool: var q := PhysicsRayQueryParameters3D.create(a, b, 65); return get_world_3d().direct_space_state.intersect_ray(q).is_empty()
 
 # ───── police
+var gibier: Gibier
 var brume := 1.0                 # ce que la pluie et le brouillard laissent voir à la police
 func chercher(n: int) -> void:   # au moins n étoiles
 	if autrui >= 0: evt.emit("autrui", [autrui, n]); return
@@ -555,7 +556,9 @@ func tirer(o: Vector3, d: Vector3, dmg: float, sauf: Auto = null) -> Dictionary:
 		if q.get("terre", 0.0) > 0 or not q.n.visible: continue
 		var p: Vector3 = q.n.position; var a := _sphere(o, d, p + Vector3.UP * 1.63, 0.17); var b := _corps(o, d, p); var k := a if a < b else b
 		if k < r.t: r.t = k; r.qui = q; r.tete = a <= b; r.n = Vector3.ZERO; r.tole = false
-	if r.qui: _blesser(r.qui, dmg * (2.6 if r.tete else 1.0) * (1.0 if r.t < 40 else 0.8))
+	var be: Dictionary = gibier.touche(o, d, r.t) if gibier else {}   # une bête sur le trajet
+	if be: r.t = be.t; r.tete = be.tete; r.n = Vector3.ZERO; r.tole = false; r.qui = be.q; gibier.blesser(be.q, dmg * (3.0 if be.tete else 1.0) * (1.0 if r.t < 45 else 0.7), o)
+	elif r.qui: _blesser(r.qui, dmg * (2.6 if r.tete else 1.0) * (1.0 if r.t < 40 else 0.8))
 	elif r.tole:
 		var a: Auto = m.collider; evt.emit("perce", [a, a.to_local(m.position), dmg])
 		if a.modele == "police": chercher(3)
@@ -605,8 +608,9 @@ func _blesser(q: Dictionary, x: float) -> void:
 	else: q.terre = 200.0; q.mains = 0.0; chercher(3 if tues < 3 else 4)
 ## la rue réagit à un coup de feu ; bruit : 0 silencieux, 3 très fort
 func coup_de_feu(p: Vector3, bruit: int) -> void:
+	if gibier and bruit > 0: gibier.bruit(p, 90.0 * bruit)
 	effrayer(p, [9.0, 45.0, 60.0, 75.0][clampi(bruit, 0, 3)]); for c in circ: if c.a.position.distance_to(p) < 40 and bruit > 0: c.peur = 8.0
-	if bruit > 0 and etoiles < 2 and (temoin(p, 55.0) or patrouille(p, 90.0) or g.randf() < 0.18): chercher(2)
+	if bruit > 0 and etoiles < 2 and (temoin(p, 55.0) or patrouille(p, 90.0) or Dehors.dedans(p.x, p.z) and g.randf() < 0.18): chercher(2)   # à la campagne, si personne ne voit, personne n'appelle
 	elif bruit > 0 and etoiles: der = moi; cache = minf(cache, 2.0)
 ## une voiture de police qui passe dans le coin, et qui voit
 func patrouille(p: Vector3, r: float) -> bool: return circ.any(func(c): return c.a.modele == "police" and c.a.position.distance_to(p) < r and _voit(c.a.position + Vector3.UP * 1.5, p + Vector3.UP * 1.3))

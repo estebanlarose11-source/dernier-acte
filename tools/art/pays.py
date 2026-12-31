@@ -98,12 +98,44 @@ a, ya = au('nord', -1790, -830); b, yb = au('corniche', -2065, 1090); chemin('cr
 a, ya = au('corniche', -1100, 1560); b, yb = au('ceinture_e', 1330, 1010); chemin('vignes', a, b, via=[(-420, 1960), (200, 2060), (1000, 1900), (1480, 1560)], ya=ya, yb=yb)
 for n, l, ro in (('ch_bergerie', 'bergerie', 'cretes'), ('ch_mas', 'mas', 'cretes'), ('ch_val', 'val', 'vignes'), ('ch_herbe1', 'herbe1', 'cretes'), ('ch_epave', 'epave', 'ch_herbe1'), ('ch_depot1', 'depot1', 'cretes'), ('ch_depot2', 'depot2', 'vignes'), ('ch_herbe2', 'herbe2', 'vignes'), ('ch_labo', 'labo', 'vignes'), ('ch_chasse', 'chasse', 'vignes')):
     (x, z), y = site(l); r_ = LIEUX[l][3]; e = sur(ro, x, z); u = np.array([e[0] - x, e[2] - z]); u = u / np.linalg.norm(u) * r_ * .7; chemin(n, (e[0], e[2]), (x + u[0], z + u[1]), .09, ya=float(e[1]), yb=y, terre=True)
+# ───── aux carrefours, la petite route prend la hauteur de la grande tant qu'elle la longe : sinon une marche, et la voiture décolle
+def raccord(n):
+    p = np.array(RT[n]['p']); L = [np.array(r_['p']) for m_, r_ in RT.items() if m_ != n and not m_.startswith('aero') and list(RT).index(m_) < list(RT).index(n)]; q = np.vstack([np.vstack([a_ + (b_ - a_) * t for a_, b_ in zip(l[:-1], l[1:]) for t in (0, .25, .5, .75)]) for l in L]); d, i = cKDTree(q[:, [0, 2]]).query(p[:, [0, 2]])
+    y = p[:, 1].copy(); e = np.zeros(len(p))
+    for S_ in (np.arange(len(p)), np.arange(len(p))[::-1]):
+        if d[S_[0]] > 6: continue
+        k_ = 0
+        while k_ < 30 and d[S_[k_]] < 15: e[S_[k_]] = q[i[S_[k_]], 1] - y[S_[k_]]; k_ += 1
+        for z in range(k_, min(k_ + 34, len(p) - 1)): t = (z - k_ + 1) / 35; e[S_[z]] += e[S_[k_ - 1]] * (1 - t * t * (3 - 2 * t))
+    p[:, 1] = np.round(y + e, 2); RT[n]['p'] = p.tolist()
+for n in neuves:
+    if n in ('cretes', 'vignes') or n.startswith('ch_'): raccord(n)
 # ───── le sol rejoint les routes
 T = np.array([[q[0], q[2], q[1], n.startswith('ch_')] for n in neuves for q in RT[n]['p']]); k = cKDTree(T[:, :2]); d, i = k.query(np.column_stack([X.ravel(), Z.ravel()]), k=24, workers=-1); w = 1 / (d * d + .5) ** 2.2; hr = ((T[i, 2] * w).sum(1) / w.sum(1)).reshape(X.shape); d = d[:, 0].reshape(X.shape)
 VR = np.array([[q[0], q[2]] for n, r_ in RT.items() if n not in neuves for q in r_['p']]); dv = cKDTree(VR).query(np.column_stack([X.ravel(), Z.ravel()]), workers=-1)[0].reshape(X.shape); haut = np.clip(abs(H - hr) * 2.2 + 26, 30, 95)
 H1 = (hr - .16) + (H - (hr - .16)) * st(0, 1, (d - 11) / haut) ** .85; libre = (dv > 12) | (d < 6); H = np.where((d < 110) & libre & (m > 12) & ~(golf & (d > 12)), H1, H)
 for q in LIEUX.values(): e = np.hypot(X - q[0], Z - q[2]); H = np.where(d > 9, q[1] - .02 + (H - q[1] + .02) * st(q[3] + 2, q[3] + 40, e), H)
-H = np.where((m > -6) & (m <= 13), np.minimum(H, -.06), H); H.astype('<f4').tofile(D + '_h.bin')
+H = np.where((m > -6) & (m <= 13), np.minimum(H, -.06), H); 
+# aucune bosse d'herbe à travers la chaussée : le sol, coupé en triangles comme dans le jeu, reste sous la route
+def tri(A, x, z):
+    u = np.clip((x - X0) / P, 0, NX - 1.001); v = np.clip((z - Z0) / P, 0, NZ - 1.001); i = u.astype(int); j = v.astype(int); f = u - i; k = v - j; b = f + k < 1
+    I = np.where(b, j * NX + i, (j + 1) * NX + i + 1), j * NX + i + 1, (j + 1) * NX + i; W = np.where(b, 1 - f - k, f + k - 1), np.where(b, f, 1 - k), np.where(b, k, 1 - f)
+    return I, W
+C = []
+for n in [q for q in RT if not q.startswith('aero')]:
+    p = np.array(RT[n]['p'])
+    p = p[(marge(p[:, 0], p[:, 2]) > 16)]
+    if len(p) < 3: continue
+    d = np.diff(p, axis=0); l = np.hypot(d[:, 0], d[:, 2]); d = d[l < 9]; a = p[:-1][l < 9]; u = d[:, [0, 2]] / np.hypot(d[:, 0], d[:, 2])[:, None]; la = 2.6 if n.startswith('ch_') else 4.6
+    for t in (0, .33, .67):
+        for s_ in np.linspace(-la, la, 7): C.append(np.column_stack([a[:, 0] + d[:, 0] * t + u[:, 1] * s_, a[:, 2] + d[:, 2] * t - u[:, 0] * s_, a[:, 1] + d[:, 1] * t]))
+C = np.vstack(C); hf = H.ravel().copy(); I, W = tri(H, C[:, 0], C[:, 1])
+for _ in range(60):
+    e = sum(hf[i] * w for i, w in zip(I, W)) - (C[:, 2] - .05); o = e > 0
+    if not o.any(): break
+    for i, w in zip(I, W): b = np.zeros_like(hf); np.maximum.at(b, i[o], np.where(w[o] > .12, e[o], 0)); hf -= b * .6
+print('herbe sur la chaussée : %d points après %d tours, au plus %.2f m abaissé' % (o.sum(), _, (H.ravel() - hf).max())); H = hf.reshape(H.shape)
+H.astype('<f4').tofile(D + '_h.bin')
 # ───── la couleur du sol
 co = np.asarray(Image.open(io.BytesIO(Z_['sol'].tobytes())).convert('RGB')).astype(float) / 255; h_, w_ = co.shape[:2]; px, pz = np.meshgrid(X0 + (np.arange(w_) + .5) * 2, Z0 + (np.arange(h_) + .5) * 2)
 j0, j1, i0, i1 = int((-840 - Z0) / 2), int((960 - Z0) / 2), int((-1400 - X0) / 2), int((1400 - X0) / 2); s = np.s_[j0:j1, i0:i1]; A, B_ = px[s], pz[s]; mm = marge(A, B_)

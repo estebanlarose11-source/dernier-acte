@@ -8,11 +8,11 @@ signal change
 
 # ───── le gang
 const PALIERS := [
-	{"n": "Petite frappe", "xp": 0, "points": 1, "commerces": 0, "ouvre": ["Vente de drogue au détail, en solo", "Cambriolages de maisons", "Petits commerces", "La prison, avec caution ou avocat"]},
-	{"n": "Équipe de rue", "xp": 500, "points": 1, "commerces": 0, "ouvre": ["Un point de deal tenu par une équipe", "Les boîtes de nuit", "Le receleur : bijoux et montres"]},
-	{"n": "Réseau installé", "xp": 1500, "points": 3, "commerces": 1, "ouvre": ["Trois points de deal", "La recette livrée toute seule au QG", "Les soirées techno", "Le cartel : la vente en gros", "Un premier commerce légal", "Le garagiste véreux", "Un commissaire qui regarde ailleurs"]},
-	{"n": "Organisation", "xp": 3500, "points": 3, "commerces": 3, "ouvre": ["Les bijouteries", "Alertes de stock et réglage de la coupe", "Trois commerces légaux", "La hackeuse : alarme et caméras retardées", "Avocat 20 % moins cher"]},
-	{"n": "Gros bonnet", "xp": 7000, "points": 999, "commerces": 999, "ouvre": ["Les banques", "Des points de deal dans toute la ville", "Les contrats VIP, la nuit", "Le blanchiment au maximum"]}]
+	{"n": "Petite frappe", "xp": 0, "points": 1, "ouvre": ["Vente de drogue au détail, en solo", "Cambriolages de maisons", "Petits commerces", "La prison, avec caution ou avocat"]},
+	{"n": "Équipe de rue", "xp": 500, "points": 1, "ouvre": ["Un point de deal tenu par une équipe", "Les boîtes de nuit", "Le receleur : bijoux et montres"]},
+	{"n": "Réseau installé", "xp": 1500, "points": 3, "ouvre": ["Trois points de deal", "La recette livrée toute seule au QG", "Les soirées techno", "Le cartel : la vente en gros", "Traiter l’argent sale dans tes entreprises", "Le garagiste véreux", "Un commissaire qui regarde ailleurs"]},
+	{"n": "Organisation", "xp": 3500, "points": 3, "ouvre": ["Les bijouteries", "Alertes de stock et réglage de la coupe", "La hackeuse : alarme et caméras retardées", "Avocat 20 % moins cher"]},
+	{"n": "Gros bonnet", "xp": 7000, "points": 999, "ouvre": ["Les banques", "Des points de deal dans toute la ville", "Les contrats VIP, la nuit", "Le blanchiment au maximum"]}]
 ## chaque accès : le palier qu'il demande (0 à 4)
 const ACCES := {"detail": 0, "maison": 0, "commerce": 0, "prison": 0, "equipe": 1, "club": 1, "receleur": 1, "livraison_auto": 2, "techno": 2, "cartel": 2, "blanchir": 2, "garagiste": 2, "commissaire": 2, "bijouterie": 3, "stocks": 3, "hacker": 3, "avocat": 3, "banque": 4, "vip": 4, "blanchir_max": 4}
 
@@ -28,7 +28,7 @@ const SOURCES := {
 	"detail": [10, 25, "trafic", 6], "livraison": [10, 25, "trafic", 10], "club": [40, 80, "trafic", 22], "techno": [40, 80, "trafic", 22], "vip": [60, 80, "trafic", 30], "cartel": [60, 80, "trafic", 30], "recette": [50, 50, "trafic", 14], "blanchiment": [60, 60, "conduite", 16],
 	"taule": [15, 15, "trafic", 10], "maison": [30, 60, "braquage", 28], "fourgon": [110, 220, "braquage", 70],
 	# gestes : rien pour le gang, un peu pour celui qui les fait
-	"metier_herbe": [0, 4, "m_herbe", 45], "metier_cocaine": [0, 8, "m_cocaine", 45], "metier_ecstasy": [0, 6, "m_ecstasy", 45], "coupe": [0, 0, "trafic", 5], "emballage": [0, 0, "trafic", 2], "serrure": [0, 0, "braquage", 5], "coffre": [0, 0, "braquage", 9], "nego": [0, 0, "braquage", 8], "vol_voiture": [0, 0, "conduite", 10], "montee": [5, 15, "conduite", 30], "bande": [40, 90, "braquage", 24], "voiture_vendue": [0, 0, "conduite", 14], "fuite": [0, 0, "conduite", 22], "semer": [0, 0, "conduite", 18]}
+	"metier_herbe": [0, 4, "m_herbe", 45], "metier_cocaine": [0, 8, "m_cocaine", 45], "metier_ecstasy": [0, 6, "m_ecstasy", 45], "coupe": [0, 0, "trafic", 5], "emballage": [0, 0, "trafic", 2], "serrure": [0, 0, "braquage", 5], "coffre": [0, 0, "braquage", 9], "nego": [0, 0, "braquage", 8], "vol_voiture": [0, 0, "conduite", 10], "cache": [15, 15, "conduite", 24], "montee": [5, 15, "conduite", 30], "bande": [40, 90, "braquage", 24], "voiture_vendue": [0, 0, "conduite", 14], "fuite": [0, 0, "conduite", 22], "semer": [0, 0, "conduite", 18]}
 ## un braquage : [gang au moins, gang au plus], selon ce que vaut le lieu
 const BRAQUAGES := [[30, 60], [60, 110], [110, 190], [200, 350], [350, 500]]
 

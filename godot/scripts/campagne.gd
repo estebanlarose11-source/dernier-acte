@@ -46,7 +46,7 @@ const AM := {
 	"contacts": {"n": "Carnet d’adresses", "d": "De meilleurs acheteurs pour tout ce que tu voles.", "lv": [[0, 0.0, "Prix de base"], [5000, 0.08, "Reventes +8 %"], [32000, 0.16, "Reventes +16 %"], [170000, 0.25, "Reventes +25 %"], [900000, 0.36, "Reventes +36 %"], [4000000, 0.5, "Reventes +50 %"]]}}
 
 # ───── les armes : [prix, palier : toujours 0, seul l'argent décide]. Une de poche, deux longues au plus.
-const ARSENAL := {"p38": [0, 0], "xd": [900, 0], "kdw": [3800, 0], "saiga": [9500, 0], "deagle": [15000, 0], "scorpion": [24000, 0], "spas12": [42000, 0], "ak74": [80000, 0], "m4a1": [130000, 0], "sniper": [280000, 0]}
+const ARSENAL := {"p38": [0, 0], "juxta": [650, 0], "xd": [900, 0], "kdw": [3800, 0], "saiga": [9500, 0], "deagle": [15000, 0], "scorpion": [24000, 0], "spas12": [42000, 0], "ak74": [80000, 0], "m4a1": [130000, 0], "sniper": [280000, 0]}
 const POCHE := ["p38", "xd", "deagle"]
 const MODS := [["D’origine", 0.0], ["Chargeur allongé", 0.45], ["Compensateur", 0.8], ["Mécanisme de compétition", 1.6]]   # niveaux : [nom, prix en part du prix de l'arme]
 # ───── ce qu'on emporte et qui se consomme
@@ -202,7 +202,7 @@ func former(id: String) -> bool:
 
 # ───── armes et consommables
 func mod(a: String) -> int: return int(C.mods.get(a, 0))
-func prix_mod(a: String) -> float: return -1.0 if mod(a) >= 3 else roundf(maxf(600.0, ARSENAL[a][0]) * MODS[mod(a) + 1][1] / 50.0) * 50.0
+func prix_mod(a: String) -> float: return -1.0 if mod(a) >= 3 or a == "juxta" else roundf(maxf(600.0, ARSENAL[a][0]) * MODS[mod(a) + 1][1] / 50.0) * 50.0
 func modifier(a: String) -> bool:
 	var p := prix_mod(a); if p < 0 or C.argent < p: return false
 	C.argent -= p; C.mods[a] = mod(a) + 1; garder(); return true
@@ -245,8 +245,8 @@ func val(k: String) -> float: return float(AM[k].lv[niv(k)][1])
 func prix(k: String) -> float: return float(AM[k].lv[niv(k) + 1][0]) if niv(k) + 1 < AM[k].lv.size() else -1.0
 func ameliorer(k: String) -> bool:
 	var p := prix(k)
-	if p < 0 or C.argent < p: return false
-	C.argent -= p; C.niv[k] += 1; garder(); return true
+	if p < 0 or not Empire.payer(p, false, "sale"): return false
+	C.niv[k] += 1; garder(); return true
 func acheter(a: String) -> bool:
 	if a in C.armes or C.argent < ARSENAL[a][0]: return false
 	C.argent -= ARSENAL[a][0]; C.armes.append(a); if a in POCHE: C.poche = a
@@ -289,7 +289,7 @@ func signales() -> int:
 	var n := 0
 	for k in C.traces: n += recherches(k)
 	return n
-func revente(k: String) -> float: return cote(k) * (1.0 - DECOTE * recherches(k) / maxf(1.0, C.stock.get(k, 0)))
+func revente(k: String) -> float: return (1.10 if k in ["mobile", "tablette"] and Societes.a("c_tel") else 1.0) * cote(k) * (1.0 - DECOTE * recherches(k) / maxf(1.0, C.stock.get(k, 0)))
 func prix_demonter() -> float:
 	var s := 0.0
 	for k in C.traces: s += recherches(k) * cote(k)
@@ -358,7 +358,7 @@ func partir() -> void:
 ## tout ce que le casse doit savoir de la planque
 func options() -> Dictionary:
 	var p: Dictionary = C.plan[genre()]
-	return {"tour": int(C.casses), "lieu": C.cible, "arr": p.arr, "man": p.man, "sor": p.sor, "equipe": C.equipe.duplicate(), "niv": C.niv.duplicate(), "tal": C.talents.duplicate(), "vigi": vigi(C.cible), "fait": int(C.faits.get(C.cible, 0)), "diff": Reglages.v.diff, "court": false, "hack": Progression.acces("hacker"), "badge": Empire.V().badges > 0, "chaud": Empire.chaleur(Ville.quartier_de(C.cible)) / 100.0, "look": Tenues.tirer(C), "imp": int(C.casses) > 0}
+	return {"tour": int(C.casses), "lieu": C.cible, "arr": p.arr, "man": p.man, "sor": p.sor, "equipe": C.equipe.duplicate(), "niv": C.niv.duplicate(), "tal": C.talents.duplicate(), "vigi": vigi(C.cible), "fait": int(C.faits.get(C.cible, 0)), "diff": Reglages.v.diff, "court": false, "hack": Progression.acces("hacker"), "badge": Empire.V().badges > 0, "chaud": Empire.chaleur(Ville.quartier_de(C.cible)) / 100.0, "look": Tenues.tirer(C), "rep": Operation.prepare("repere", C.cible), "mat": Operation.prepare("materiel", C.cible), "imp": int(C.casses) > 0}
 
 # ───── retour de braquage
 ## res = {lieu, ok, cash, objets:{k:n}, etoiles, pris:[ids], bruit, video, reste}

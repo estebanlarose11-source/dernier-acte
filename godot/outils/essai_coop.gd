@@ -162,7 +162,7 @@ func ville(hote_: bool) -> void:
 	jeu().bureau("ville"); await jusqua("dans la rue", func(): return V_() != null and not main.occupe and V_().vie.t > 0.2, 60)
 	var jv := V_(); if jv == null: return
 	jv.robot = true; var C := jv.coop; Campagne.C.argent = 5000.0; var V := jv.V; await jusqua("je vois mes amis", func(): return C.A.size() == nb - 1 and C.A.values().all(func(a): return a.corps != null and a.age < 1.0), 40); if C.A.size() < nb - 1: return
-	ok("chacun sa voiture", is_instance_valid(jv.mienne) and jv.mienne != null and not C.autos_amis().any(func(a): return a.position.distance_to(jv.mienne.position) < 2.5))
+	ok("chacun sa voiture", is_instance_valid(jv.mienne) and jv.mienne != null and not C.autos_amis().any(func(a): return a.position.distance_to(jv.mienne.position) < 2.5), [jv.mienne.position if is_instance_valid(jv.mienne) and jv.mienne else null, C.autos_amis().map(func(a): return a.position)])
 	var autre: int = 1 if hote_ else 0; var B = func() -> Dictionary: return C.A.get(autre, {})
 	var o := jv.place_de("planque")[0] as Vector3
 	jv.poser(o + Vector3(1.6 * Reseau.moi_i, 0, 0), 0.0); await att(2.0); ok("il est là où il se tient", Vector2(B.call().p.x - o.x - 1.6 * autre, B.call().p.z - o.z).length() < 0.6, B.call().p - o)
@@ -179,6 +179,10 @@ func ville(hote_: bool) -> void:
 	if arg("suite") == "6": await autos_v(jv, hote_, o); return
 	if arg("suite") == "10": await aero_v(jv, hote_); return
 	if arg("suite") == "12": await golf_v(jv, hote_); return
+	if arg("suite") == "16": await nature_v(jv, hote_); return
+	if arg("suite") == "18": await banque_v(jv, hote_); return
+	if arg("suite") == "19": await entreprises_v(jv, hote_); return
+	if arg("suite") == "17": await activites_v(jv, hote_); return
 	if arg("suite") == "13": await defis_v(jv, hote_); return
 	if arg("suite") == "11": await ciel_v(jv, hote_); return
 	if arg("suite") == "9": await fosse_v(jv, hote_); return
@@ -271,6 +275,83 @@ func defis_v(jv: JeuVille, hote_: bool) -> void:
 	Campagne.C.argent += 100.0 if hote_ else 900.0; await jusqua("chacun voit le score de l’autre", func(): return D.D.get("qui", {}).values().any(func(q): return q.v == 900.0) and D.D.qui.values().any(func(q): return q.v == 100.0), 6)
 	await etape(2); if hote_: D.D.t = 1000.0
 	await jusqua("le défi est fini chez les deux", func(): return not D.en_cours(), 8); ok("le gagnant prend tout", is_equal_approx(Campagne.C.argent, 4600.0 if hote_ else 6400.0), Campagne.C.argent); await att(1.2); ok("un gagnant au palmarès, le même pour les deux", Defis.classement().size() == 1, Defis.classement())
+## les entreprises communes : --suite=19 ; l'hôte achète, l'ami embauche, encaisse et règle un souci, l'heure ne compte qu'une fois
+func entreprises_v(jv: JeuVille, hote_: bool) -> void:
+	jv.vie.dens = 0.0; var V := jv.V; if hote_: V.propre = 300000.0; V.heure = 9.0; Campagne.C.xp = 7000.0
+	await jusqua("la même banque pour tous", func(): return V.propre == 300000.0, 10); await etape(1); if hote_: ok("l’hôte achète", Societes.acheter("c_pain"))
+	await jusqua("elle est à tout le gang", func(): return Societes.a("c_pain") and V.propre == 276000.0, 12); await etape(2); var id := "j%d_0" % int(V.jour)
+	if not hote_: ok("l’ami embauche", Salaries.embaucher(id, "c_pain"))
+	await jusqua("le même employé chez les deux", func(): return Salaries.de("c_pain") == [id] and Salaries.L()[id].n == Salaries.fiche(id).n, 12); await etape(3)
+	if not hote_: ok("l’ami améliore", Societes.ameliorer("c_pain", "deco")); Societes.aider("c_pain")
+	await jusqua("décoration refaite chez les deux", func(): return Societes.n_am("c_pain", "deco") == 1 and Societes.C("c_pain").aide > 0, 12); await etape(4)
+	if hote_: for i in 4: Empire.avancer(1.0, true)
+	await jusqua("la recette du matin arrive chez l’ami", func(): return Societes.C("c_pain").caisse > 100.0, 15); await etape(5); await att(1.5); var x: float = Societes.C("c_pain").caisse; var p: float = V.propre
+	if not hote_: ok("l’ami la porte à la banque", Societes.encaisser("c_pain") > 0)
+	await jusqua("la caisse est vide pour tous", func(): return Societes.C("c_pain").caisse < x * 0.5, 12); await att(1.5); ok("comptée une seule fois", absf(V.propre - p - floorf(x)) < x * 0.4, [V.propre - p, x]); await etape(6)
+	if hote_: Societes.C("c_pain").pb = "avis"
+	await jusqua("le souci se voit chez l’ami", func(): return Societes.C("c_pain").pb == "avis", 12); if not hote_: ok("il le règle", Societes.regler("c_pain", 1) != "")
+	await jusqua("réglé pour tous", func(): return Societes.C("c_pain").pb == "", 12); await etape(7)
+	jv.sorties.entrer_soc("c_pain"); await att(1.0); ok("même équipe à l’intérieur", jv.piece is Etablissement and jv.piece.equipe.size() == 1 and int(jv.piece.equipe[0].n.get_meta("mine")) == int(Salaries.fiche(id).vis)); jv.sorties.quitter(); await etape(8)
+## virements, cadeaux et caisse du gang : --suite=18
+func banque_v(jv: JeuVille, hote_: bool) -> void:
+	jv.vie.dens = 0.0; var C := Campagne.C; var V := jv.V; C.argent = 50000.0; C.compte = 8000.0; C.niv.coffre = 0 if not hote_ else 6; await etape(1)
+	if hote_: ok("virement de billets", Comptes.virer(1, 5000.0) and C.argent == 45000.0); ok("trop : refusé", not Comptes.virer(1, 90000.0) and not Comptes.virer(1, -10.0)); ok("virement propre", Comptes.virer(1, 3000.0, true) and C.compte == 5000.0)
+	else: await jusqua("reçu sur mon compte", func(): return C.compte == 11000.0, 12); ok("coffre plein : les billets sont repartis", C.argent == 50000.0, C.argent)
+	await etape(2); if hote_: await jusqua("ce qui ne tenait pas m’est revenu", func(): return C.argent == 50000.0, 10)
+	# une voiture préparée change de mains
+	if hote_: V.garage.append({"m": "mustang", "c": "a01512", "etat": 0.7, "ou": "", "prep": 2, "tun": {"jantes": 1}}); ok("la proposer", Comptes.proposer(1, "auto", V.garage.size() - 1)); ok("pas deux fois", not Comptes.proposer(1, "auto", V.garage.size() - 1))
+	await etape(3); var n0: int = V.garage.size()
+	if not hote_: await jusqua("on m’offre une voiture", func(): return Comptes.recus.size() == 1, 10); Comptes.repondre(true); await jusqua("elle est à moi, avec ses pièces", func(): return V.garage.size() == n0 + 1 and V.garage[-1].m == "mustang" and int(V.garage[-1].prep) == 2 and absf(V.garage[-1].etat - 0.7) < 0.01 and V.garage[-1].tun.has("jantes"), 10)
+	else: await jusqua("elle n’est plus à moi", func(): return V.garage.size() == n0 - 1 and V.offres.is_empty(), 15)
+	await etape(4)
+	# refuser
+	if hote_: V.garage.append({"m": "twingo", "c": "ffffff", "etat": 1.0, "ou": ""}); Comptes.proposer(1, "auto", V.garage.size() - 1); await jusqua("refusée : je la garde", func(): return V.offres.is_empty() and not V.garage[-1].has("offre"), 15)
+	else: await jusqua("une autre", func(): return Comptes.recus.size() == 1, 10); Comptes.repondre(false)
+	await etape(5)
+	# un logement
+	if hote_: Immo.B("b_loft").a_moi = true; await att(0.8); ok("offrir le loft", Comptes.proposer(1, "lieu", "b_loft"))
+	else: await jusqua("on m’offre un logement", func(): return Comptes.recus.size() == 1, 10); await att(0.5); Comptes.repondre(true)
+	await jusqua("il est à lui pour tout le monde", func(): return Progression.cle(Comptes.proprio("b_loft")) == Progression.cle(Reseau.mon_nom if not hote_ else Reseau.nom_de(1)), 15); ok("lui seul décide", Comptes.a_moi("b_loft") == (not hote_)); await etape(6)
+	# la caisse commune, et les droits
+	if not hote_: C.argent = 9000.0; ok("je dépose", Comptes.deposer(4000.0))
+	await jusqua("la caisse est la même pour tous", func(): return Comptes.K().sale == 4000.0, 10); await etape(7)
+	if not hote_: ok("je reprends", Comptes.retirer(1000.0)); await jusqua("les billets arrivent", func(): return C.argent == 6000.0, 10)
+	await jusqua("il reste le compte juste", func(): return Comptes.K().sale == 3000.0, 10); await etape(8); if hote_: Comptes.regler_droit(Reseau.nom_de(1), 0)
+	await jusqua("ses droits changent", func(): return Comptes.droit(Reseau.nom_de(1) if hote_ else "") == 0, 10); if not hote_: ok("je ne peux plus rien prendre", not Comptes.retirer(500.0) and Comptes.a_sale() == C.argent)
+	await etape(9)
+## l'activité du groupe : --suite=17 ; l'hôte la lance, l'ami fait une étape pour tout le monde, puis ils votent pour l'abandonner
+func activites_v(jv: JeuVille, hote_: bool) -> void:
+	jv.vie.dens = 0.0; if hote_: Campagne.C.xp = 7000.0; Empire.V().planque = true; Empire.V().op = null
+	await etape(1); if hote_: ok("lancée par l’hôte", Operation.commencer("b_faubourg"))
+	await jusqua("tout le monde a la même activité", func(): return Operation.id() == "b_faubourg" and Operation.etapes().size() == 5, 15); await etape(2); ok("impossible d’en lancer une autre", not Operation.commencer("a_vol"))
+	if not hote_:
+		var o: Dictionary = jv.ville.lieux.faubourg; jv.poser(o.porte + o.dir * 6.0, 0.0); await att(0.8); var f := Callable(); for a in jv.actions(): if a.id == "op_rep": f = a.f
+		ok("l’ami peut observer", f.is_valid()); if f.is_valid(): f.call()
+	await jusqua("son repérage compte pour tous", func(): return Operation.prepare("repere", "faubourg"), 15); await etape(3)
+	# il veut arrêter : l'hôte refuse
+	if not hote_: Operation.demander_arret(); await att(0.3)
+	else: await jusqua("la question arrive", func(): return not Operation.arret().is_empty(), 15); await att(1.0); ok("elle s’affiche, rien n’est abandonné", jv.meneur.sondage._q != "" and Operation.en_cours()); Operation.voter(false)
+	await jusqua("refusé : la question disparaît chez tous", func(): return Operation.arret().is_empty(), 15); await etape(4); ok("l’activité continue", Operation.id() == "b_faubourg" and Operation.prepare("repere", "faubourg"))
+	# l'hôte veut arrêter : l'ami accepte
+	if hote_: Operation.demander_arret()
+	else: await jusqua("la question arrive chez l’ami", func(): return not Operation.arret().is_empty(), 15); Operation.voter(true)
+	await jusqua("d’accord : abandonnée chez tous", func(): return not Operation.en_cours(), 15); await etape(5)
+	# l'ami peut lancer lui aussi, et ses gestes la finissent
+	if not hote_: ok("l’ami en lance une", Operation.commencer("a_vol")); await att(1.5); Conseils.compter("vol_voiture")
+	await jusqua("sa voiture volée valide l’étape", func(): return Operation.id() == "a_vol" and Operation.rang() == 1, 20); if not hote_: Conseils.compter("voiture_vendue")
+	await jusqua("finie une seule fois", func(): return Operation.fois("a_vol") == 1 and not Operation.en_cours(), 20); await att(1.5); ok("comptée une fois, pas deux", Operation.fois("a_vol") == 1); await etape(6)
+## la chasse et les endroits cachés à plusieurs : --suite=16 ; l'hôte fait vivre un cerf, l'ami le voit, le tue et l'emporte
+func nature_v(jv: JeuVille, hote_: bool) -> void:
+	var N := jv.nature; var G := N.gibier; jv.vie.dens = 0.0; jv.V.heure = 11.0; G._t = 1e9; G.vider(); await etape(1); var o := Terroir.la("chasse", 90, 0); jv.poser(o + Vector3(1.6 * Reseau.moi_i, 0, 0), 0.0)
+	var q := {}
+	if hote_: q = G.ajouter("cerf", o + Vector3(0, 0, 40), 1); q.kg = 35.0; q.t = 999.0; q.etat = "vu"
+	await jusqua("la bête est là pour tous", func(): return hote_ or not G.F.is_empty(), 15); await etape(2)
+	if hote_: await jusqua("mon ami l’a abattue", func(): return q.etat == "mort", 20); await etape(3); await jusqua("il l’a emportée", func(): return G.L.is_empty(), 15)
+	else:
+		if G.F.is_empty(): return
+		var g: Dictionary = G.F.values()[0]; ok("au bon endroit", Vector2(g.p.x - o.x, g.p.z - o.z - 40.0).length() < 4.0, g.p - o); G.blesser(g, 390.0, jv.j.position); await jusqua("elle tombe chez moi aussi", func(): return g.etat == "mort", 10); await etape(3); jv.poser(g.p + Vector3(0.5, 0, 0.6), 0.0); await att(0.5); var L := []; G.actions(jv.j.position, L); ok("je peux la prendre", L.size() == 1); G.prendre(g, 35.0); ok("elle est à moi", jv.V.prises.size() == 1)
+	await etape(4); if not hote_: N.trouver("epave")
+	await jusqua("un endroit trouvé l’est pour tout le gang", func(): return Empire.V().trouves.has("epave"), 12); await etape(5)
 ## le golf à plusieurs : --suite=12 ; l'hôte frappe, l'ami voit la balle partir puis disparaître
 func golf_v(jv: JeuVille, hote_: bool) -> void:
 	var G := jv.parcours; jv.vie.dens = 0.0; jv.V.heure = 11.0; Campagne.C.propre = 1e6; Campagne.C.argent = 1e6; await etape(1); jv.j.poser(Golf.depart(0) + Vector3(0 if hote_ else 5, 0, 0), 0.0)

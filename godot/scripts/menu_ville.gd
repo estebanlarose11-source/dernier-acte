@@ -8,7 +8,7 @@ var id := ""
 var arg = null
 var mot := ""
 var fermable := true
-func _init(v: JeuVille) -> void: jv = v; layer = 5; process_mode = PROCESS_MODE_ALWAYS; pg = PagesGarage.new(self); pp = PagesProd.new(self); pc = PagesCasino.new(self); pn = PagesNuits.new(self); pf = PagesFosse.new(self); ps = PagesSecours.new(self); pm = PagesMontres.new(self); pa = PagesArmes.new(self); pgo = PagesGolf.new(self)
+func _init(v: JeuVille) -> void: jv = v; layer = 5; process_mode = PROCESS_MODE_ALWAYS; pg = PagesGarage.new(self); pp = PagesProd.new(self); pc = PagesCasino.new(self); pn = PagesNuits.new(self); pf = PagesFosse.new(self); ps = PagesSecours.new(self); pm = PagesMontres.new(self); pa = PagesArmes.new(self); pgo = PagesGolf.new(self); pna = PagesNature.new(self)
 var pg: PagesGarage
 var pp: PagesProd
 var pc: PagesCasino
@@ -27,6 +27,8 @@ func _montre() -> void: pm.montre()
 func _collection() -> void: pm.collection()
 func _ma_montre() -> void: pm.ma_montre()
 var pgo: PagesGolf
+var pna: PagesNature
+func _nature() -> void: pna.page()
 func _secours_accueil() -> void: ps.accueil()
 func _golf() -> void: pgo.page()
 func _secours_costa() -> void: ps.costa()
@@ -252,14 +254,16 @@ func _point() -> void:
 	for d in Empire.NADIR: var r := Empire.reste_nadir(d); var h := _ligne(b); _etire(_txt(h, "%s : encore %d %s" % [Empire.DROGUES[d].n, int(r), Empire.DROGUES[d].u], 21)); for q in ([10.0, 50.0] if d == "herbe" else ([5.0, 20.0] if d == "ecstasy" else [1.0, 5.0])): _achat(h, "%d" % int(q), roundf(q * Empire.prix_nadir(d)), func(): return Empire.acheter_nadir(d, q, jv.V.sac), r >= q)
 
 # ───── commerces, garages, tenues, boîtes
+var _ps: PagesSoc
+func pages_soc() -> PagesSoc:
+	if _ps == null: _ps = PagesSoc.new(jv.sons, func(): refaire())
+	_ps.ici = false; _ps.quand_gps = func(k: String):
+		if k.begins_with("stock:"): jv.sorties.aller_charger(k.substr(6)); return
+		if jv.ville.lieux.has(k): jv.fermer(); jv.guide.aller(jv.ville.lieux[k].porte, Empire.COMMERCES[k].n)
+	return _ps
 func _commerce() -> void:
-	var k: String = arg; var C: Dictionary = Empire.COMMERCES[k]; var c: Dictionary = jv.V.commerces[k]; var v := _page(C.n, "%s. %s" % ["Ouvert" if Empire.ouvert(k) else "Fermé à cette heure", C.bonus]); var b := _boite(v)
-	if not c.a_moi: var m := Empire.bloque_commerce(); _couple(b, "Il peut blanchir", "%s par heure" % Campagne.eur(C.h)); _couple(b, "Réserve d’argent sale", Campagne.eur(C.max)); _couple(b, "Bénéfice honnête", "%s par jour" % Campagne.eur(Empire.benefice(arg))); if m: _txt(b, m, 21, Hud.T4, Hud.ROUGE.lightened(0.3), L - 70)
-	if not c.a_moi: _achat(b, "Acheter le commerce", C.prix, func(): return Empire.acheter_commerce(k), Empire.bloque_commerce() == "")
-	if not c.a_moi: _pression(v, C.n); return
-	_couple(b, "Argent sale en cours", "%s sur %s" % [Campagne.eur(c.sale), Campagne.eur(Empire.plafond(k))], Hud.OR); _jauge(b, c.sale / Empire.plafond(k)); _couple(b, "Il ressort propre", "%s par heure, moins %d %%" % [Campagne.eur(Empire.vitesse(k)), int(C.frais * 100)]); _couple(b, "Déjà blanchi ici", Campagne.eur(c.blanchi)); var h := _ligne(b)
-	for q in [500.0, 5000.0, 1e9]: _b(h, "Déposer %s" % ("tout" if q > 1e8 else Campagne.eur(q)), _acheter.bind(func(): return Empire.deposer(k, q) > 0), Campagne.C.argent >= 1 and c.sale < Empire.plafond(k))
-	var pr := Empire.prix_amelio(k); if pr > 0: b = _boite(v); _txt(b, "Aujourd’hui : %s" % Empire.AMELIO[c.niv][0], 22); _achat(b, Empire.AMELIO[c.niv + 1][0], pr, func(): return Empire.ameliorer_commerce(k))
+	var k: String = arg; var C: Dictionary = Empire.COMMERCES[k]; var v := _page(C.n, "" if jv.V.commerces[k].a_moi else "%s. %s" % ["Ouvert" if Empire.ouvert(k) else "Fermé à cette heure", C.bonus]); var p := pages_soc(); p.ici = true; PagesSoc.soc = k; p.une(v, L - 20)
+	if not jv.V.commerces[k].a_moi: _pression(v, C.n)
 func _garage() -> void:
 	var V = jv.V; var v := _page("Garage Mirko", "« Amène-moi ce que tu trouves. Je ne demande jamais d’où ça vient. » Arrête une voiture volée devant l’atelier pour la vendre."); if V.commande: var b := _boite(v, Color(Hud.OR, 0.1)); _txt(b, "Commande du jour : %s, payée 30 %% de plus" % Auto.CAT[V.commande][0], 25, Hud.T2, Hud.OR)
 	if not Progression.acces("garagiste"): _txt(v, "Il te prend encore pour un débutant et paie mal. " + Progression.manque("garagiste"), 21, Hud.T4, Color(Hud.IVOIRE, 0.75), L - 30)
@@ -292,7 +296,7 @@ func _concession() -> void:
 	var v := _page("Prestige Automobiles", "Ici, pas de niveau ni de réputation : tu paies, tu roules. Une voiture puissante sème la police bien plus vite."); var K := Auto.CAT.keys().filter(func(k): return Auto.CAT[k][5] < 9 and not k in ["taxi", "ambulance", "helico", "voiturette"] and not Engins.est(k)); K.sort_custom(func(a, b): return Auto.CAT[a][1] < Auto.CAT[b][1])
 	var g := _grille(v, 2); var w := (L - 32.0) / 2
 	for k in K:
-		var C: Array = Auto.CAT[k]; var c := _fiche(g, Images.auto(k), w, C[0], "%d km/h   ·   0 à 100 en %s s" % [C[2], str(C[3]).replace(".", ",")]); _jauge(c, Auto.puissance(k)); _achat(c, "Acheter", C[1], func(): return _acheter_auto(k))
+		var C: Array = Auto.CAT[k]; var c := _fiche(g, Images.auto(k), w, C[0], "%d km/h   ·   0 à 100 en %s s" % [C[2], str(C[3]).replace(".", ",")]); _jauge(c, Auto.puissance(k)); _achat(c, "Acheter", prix_auto(k), func(): return _acheter_auto(k))
 ## une grille, et une fiche avec sa grande photo : rend la boîte où ajouter la suite
 func _grille(p: Node, n: int) -> GridContainer: var g := GridContainer.new(); g.columns = n; g.add_theme_constant_override("h_separation", 12); g.add_theme_constant_override("v_separation", 12); p.add_child(g); return g
 func _fiche(p: Node, t: Texture2D, w: float, titre: String, sous := "", a := false, r := 0.5) -> VBoxContainer:
@@ -301,8 +305,9 @@ func _fiche(p: Node, t: Texture2D, w: float, titre: String, sous := "", a := fal
 	var m := MarginContainer.new(); for z in [["margin_left", 16], ["margin_right", 16], ["margin_top", 10], ["margin_bottom", 14]]: m.add_theme_constant_override(z[0], z[1])
 	m.size_flags_vertical = Control.SIZE_EXPAND_FILL; v.add_child(m); var c := VBoxContainer.new(); c.add_theme_constant_override("separation", 7); m.add_child(c); _txt(c, titre, 25, Hud.T2); if sous: _txt(c, sous, 19, null, Color(Hud.IVOIRE, 0.72), w - 34)
 	return c
+static func prix_auto(k: String) -> float: return roundf(Auto.CAT[k][1] * (0.92 if Societes.a("c_auto2") else 1.0) / 10.0) * 10.0
 func _acheter_auto(k: String) -> bool:
-	if not Empire.payer(Auto.CAT[k][1], true): return false
+	if not Empire.payer(prix_auto(k), true): return false
 	jv.V.garage.append({"m": k, "c": Auto.TEINTES[randi() % Auto.TEINTES.size()], "etat": 1.0, "ou": Garages.ou_libre()}); jv.V.luxe += Auto.CAT[k][1]; mot = "« Excellent choix. Elle est garée devant. »"; jv.sortir_auto(jv.V.garage.size() - 1, "concession"); jv.garder(); return true
 ## la cabine : a = un rayon, « friperie », ou « maison » (sa propre garde-robe)
 func _cabine() -> void:

@@ -123,6 +123,7 @@ func infos(k: String) -> Array:
 		elif Bandes.tient(k.trim_prefix("p_")): L.append("Tenu par %s" % Bandes.GANGS[g].n)
 		else: L.append("Personne ne le tient")
 	elif k.begins_with("z_"): var D: Dictionary = Empire.ZONES[k.trim_prefix("z_")]; L.append("%s à voler" % Empire.DROGUES[D.d].n); L.append(D.mot)
+	elif k.begins_with("n_") or k.begins_with("peche_"): L.append_array(Nature.infos(k, V))
 	elif k.begins_with("t_"): L.append_array(Montee.infos(k.trim_prefix("t_")))
 	elif k in ["neon", "velvet"]: L.append("Ouvert en ce moment" if Empire.club_ouvert() else "Fermé : ouvre le soir")
 	return L

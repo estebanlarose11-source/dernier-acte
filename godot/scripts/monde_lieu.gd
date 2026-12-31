@@ -152,7 +152,7 @@ func _rue(dt: float, _c: Vector3) -> void:
 	for i in gyros.size(): var l: OmniLight3D = gyros[i]; l.visible = S.siege; l.position = Vector3((-9 if i == 0 else 8), 2.4, 8); l.light_energy = maxf(0, sin(temps * 6 + i * PI)) * 6.0
 
 # le râtelier : une place par arme, dans l'ordre de Campagne.ARSENAL
-const RATEL := [[9.25, 1.12], [9.65, 1.12], [10.2, 1.12], [10.95, 1.14], [9.25, 1.46], [11.7, 1.14], [10.0, 1.52], [11.1, 1.50], [10.0, 1.90], [11.35, 1.92]]
+const RATEL := [[9.25, 1.12], [10.62, 2.26], [9.65, 1.12], [10.2, 1.12], [10.95, 1.14], [9.25, 1.46], [11.7, 1.14], [10.0, 1.52], [11.1, 1.50], [10.0, 1.90], [11.35, 1.92]]
 # ───── la planque : tout ce qu'on voit dépend des améliorations
 func amenager() -> void:
 	var sig := str(Campagne.C.niv) + str(Campagne.C.armes) + str(Campagne.C.masques); if sig == _niv: return
@@ -170,6 +170,8 @@ func amenager() -> void:
 	for i in 1 + mini(3, nc): var z: float = -2.75 + [0.0, -0.78, 0.78, -1.5][i]; ec.call(-8.62, 1.12, z, PI / 2 + [0.0, -0.16, 0.16, -0.3][i], 0.68, i); _cube(Vector3(0.05, 0.2, 0.05), Vector3(-8.66, 0.86, z), pied, A); _cube(Vector3(0.2, 0.015, 0.28), Vector3(-8.64, 0.78, z), pied, A)
 	if nc >= 3: for i in (3 if nc < 5 else 6): ec.call(-8.93, 1.80 + 0.62 * (i / 3), -4.15 + (i % 3) * 1.12, PI / 2, 1.02, i + 1)
 	pose("pc" if false else "portable", -8.35, 0.77, -2.75, PI / 2, A)
+	# l'ordinateur du gang, ouvert sur la grande table (pages_ordi.gd)
+	pose("portable", -1.95, 0.88, -2.42, 0.0, A)
 	for i in mini(3, int(N.decodeur)): var b := pose("baie", -8.45 + i * 0.75, 0, -5.62 + 0.0, 0, A); b.position.y = 1.0; b.scale = Vector3.ONE * 0.9
 	for i in mini(4, int(N.antenne)): var o := pose("radio", -7.7 + i * 0.32, 0.77, -4.95, 0.2 - i * 0.1, A); o.scale = Vector3.ONE * 0.8
 	if N.antenne: _cube(Vector3(0.012, 0.9, 0.012), Vector3(-7.75, 1.4, -5.0), _mat(Color(0.6, 0.6, 0.62), 0.3, 1), A)
@@ -224,7 +226,7 @@ func _planque(dt: float) -> void:
 	# billets et lingots dans le coffre, selon ce qu'il contient
 	var a: Dictionary = Carte.d.surs[0]; var k: int = [1, 1, 2, 2, 3, 3, 3][int(C.niv.coffre)]; var y0: float = a.y + (0.55 if k == 1 else 0.0); var D_: Array = Casse.DIM[k]; var Ta: Array = Casse.TAB[k]; var cols := int((D_[0] - 0.15) / 0.162); var rgs := mini(4, int((D_[2] - 0.16) / 0.074)); var hx := 3 if k == 1 else 6; var tot := Ta.size() * cols * rgs * hx
 	if Li.is_empty(): Li = serie("liasse", 760)
-	var nb := clampi(ceili(C.argent / Campagne.val("coffre") * tot), 1 if C.argent > 0 else 0, mini(tot, 760))
+	var nb := clampi(ceili(C.argent / Campagne.val("coffre") * tot), 0, mini(mini(tot, 760), ceili(C.argent / 220.0)))      # pauvre, un coffre presque vide, même petit
 	for i in nb:   # étage par étage, couche par couche, en commençant par le bord qu'on voit
 		var j := i % (cols * rgs * hx); var et := i / (cols * rgs * hx); var c := j / rgs % cols
 		met(Li, i, T(a.x + (c + 0.5 - cols / 2.0) * 0.162, y0 + Ta[et] + 0.012 + (j / (cols * rgs)) * 0.0232, a.z + D_[2] / 2 - 0.13 - (j % rgs) * 0.074, sin(i * 12.9) * 0.05))
@@ -234,7 +236,7 @@ func _planque(dt: float) -> void:
 	for f in C.stock: if Campagne.bijou(f) and f != "lingot": for z in mini(int(C.stock[f]), 24): L2.append(f)
 	for i in mini(L2.size(), pr * rg * 2):
 		var r := i / (pr * 2); var c := i % pr; var pf := i / pr % 2; var o := pose("l_" + L2[i], b.x + ((c + 0.5) / pr - 0.5) * W, b.y + 0.42 + r * 0.30 + 0.05 + 0.012 * pf, b.z - 0.10 + pf * 0.16, PI, amen); planche.append(o)
-	for i in mini(12, int(C.stock.get("lingot", 0))): planche.append(pose("lingot", b.x - 0.28 + (i % 3) * 0.28, b.y + 0.02 + (i / 3) * 0.07, b.z - 0.45, PI / 2, amen))
+	if qg == null: for i in mini(12, int(C.stock.get("lingot", 0))): planche.append(pose("lingot", b.x - 0.28 + (i % 3) * 0.28, b.y + 0.02 + (i / 3) * 0.07, b.z - 0.45, PI / 2, amen))
 	# la marchandise s'entasse : la pile grimpe, puis déborde vers la porte du garage
 	var nm := mini(24, ceili(Campagne.marchandises() / 4.0))
 	for i in nm: _colis(Vector3(5.75 + (i % 2) * 0.74, (i / 6) * 0.5, 1.7 + (i / 2 % 3) * 0.72), 0.07 * ((i * 7) % 3 - 1), i)

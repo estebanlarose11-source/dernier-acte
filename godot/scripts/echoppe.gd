@@ -175,7 +175,7 @@ static func bouquet(M: Piece, p: Vector3, n: int, r: float, h: float, c := Color
 	var g := M.g; var co: Color = c if c.a > 0 else _hz(g, [Color("c81e34"), Color("f0c23a"), Color("f3eef0"), Color("d8609a"), Color("8a56b8"), Color("e8742a")])
 	for i in n: var a := i * 2.4; var d := r * sqrt((i + 0.5) / n); var B := Basis(Vector3(-sin(a), 0, cos(a)).normalized(), -d * 3.4) * Basis(Vector3.UP, a); _n("fleur", Transform3D(B.scaled(Vector3.ONE * g.randf_range(1.0, 1.35)), p + Vector3(cos(a) * d, h * (1.1 - d / r * 0.35) + g.randf_range(-0.01, 0.02), sin(a) * d)), co.lerp(Color.WHITE, g.randf() * 0.2))
 ## un meuble de rayonnage contre un mur : montants, fond, planches, corniche et titre
-static func rayon(M: Maison, p: Vector3, r: float, l: float, n: int, quoi: String, bo: Material, titre: String) -> void:
+static func rayon(M: Piece, p: Vector3, r: float, l: float, n: int, quoi: String, bo: Material, titre: String) -> void:
 	var B := Basis(Vector3.UP, r); var H := 2.25; var pas := (H - 0.22) / n; M.b(p + B * Vector3(0, H / 2, 0.015), Vector3(l, H, 0.03), bo, false, r); var nb := maxi(1, roundi(l / 1.25)); var lt := l / nb
 	for i in nb + 1: M.b(p + B * Vector3(-l / 2 + i * lt, H / 2, 0.2), Vector3(0.035, H, 0.40), bo, false, r)
 	M.b(p + B * Vector3(0, 0.08, 0.19), Vector3(l, 0.16, 0.36), bo, false, r); M.b(p + B * Vector3(0, H + 0.03, 0.22), Vector3(l + 0.08, 0.07, 0.48), bo, false, r); M.b(p + B * Vector3(0, H - 0.02, 0.38), Vector3(l - 0.1, 0.012, 0.03), M.lum(Color(1.0, 0.90, 0.72), 2.4), false, r)
@@ -184,7 +184,7 @@ static func rayon(M: Maison, p: Vector3, r: float, l: float, n: int, quoi: Strin
 		for i in nb: garnir(M, p + B * Vector3(-l / 2 + (i + 0.5) * lt, y, 0.0), B, lt - 0.05, pas - 0.02, quoi)
 	M.texte(p + B * Vector3(0, H + 0.26, 0.05), r, titre, 0.17, Color(0.95, 0.90, 0.80) if M.has_meta("sombre") else Color(0.16, 0.13, 0.11)); M.mur(p + B * Vector3(0, 1.1, 0.2), Vector3(l, 2.2, 0.42), r)
 ## une table d'exposition
-static func table(M: Maison, p: Vector3, t: Vector3, bo: Material) -> void:
+static func table(M: Piece, p: Vector3, t: Vector3, bo: Material) -> void:
 	M.b(p + Vector3(0, t.y - 0.025, 0), Vector3(t.x, 0.05, t.z), bo); M.b(p + Vector3(0, t.y - 0.09, 0), Vector3(t.x - 0.12, 0.08, t.z - 0.12), bo); for x in [-1.0, 1.0]: for z in [-1.0, 1.0]: M.b(p + Vector3(x * (t.x / 2 - 0.07), t.y / 2 - 0.03, z * (t.z / 2 - 0.07)), Vector3(0.07, t.y - 0.06, 0.07), bo)
 	M.mur(p + Vector3(0, t.y / 2, 0), t)
 static func _prendre(M: Maison, f: String, k: String, p: Vector3, r: float, nom: String, obj: String) -> void: M.butins.append({"p": p + Vector3(0, 0.1, 0), "n": "Prendre : " + nom, "obj": {obj: 1}, "cash": 0.0, "dur": 0.45, "bruit": 2, "type": "objet", "noeud": M.poser(f, k, p, r)})
@@ -345,21 +345,21 @@ static func eglise(M: Maison) -> void:
 	for x in [-0.6, 0.6]: M._objet("brass_vase_01", Vector3(x, 1.34, za - 0.75), 0, "Vase en vermeil", {"pieces_or": 1}, 0)
 	M._objet("brass_vase_01", Vector3(1.9, 0.33, zf + 1.4), 0, "Chandelier d’argent", {"pieces_or": 1}, 0, 1.4)
 	var tc := Vector3(-1.6, 0, P / 2 - 1.2); M.b(tc + Vector3(0, 0.5, 0), Vector3(0.34, 1.0, 0.34), bo, true); M.b(tc + Vector3(0, 1.02, 0), Vector3(0.40, 0.05, 0.40), orr); M.b(tc + Vector3(0, 1.048, 0), Vector3(0.12, 0.006, 0.02), M.mat("", Color(0.02, 0.02, 0.02))); M.butins.append({"p": tc + Vector3(0, 1.0, 0), "n": "Vider le tronc", "obj": {"monnaie": 1}, "cash": 60.0, "dur": 2.5, "bruit": 10, "type": "tiroir"})
-static func _pourpre(M: Maison) -> StandardMaterial3D:
+static func _pourpre(M: Piece) -> StandardMaterial3D:
 	var m := Piece.mat("rideau", Color(0.301, 0.05, 0.09), 1.0, 0.9); if not m.has_meta("v"): m.set_meta("v", true); M._velouter(m, Color(0.36, 0.05, 0.10))
 	return m
 ## un arc brisé entre deux appuis ; f sa flèche ; moitie : jusqu'à la clef seulement (l'autre côté fait le reste)
-static func _arc(M: Maison, a: Vector3, z: Vector3, f: float, e: float, m: Material, moitie: bool) -> void:
+static func _arc(M: Piece, a: Vector3, z: Vector3, f: float, e: float, m: Material, moitie: bool) -> void:
 	var n := 9 if moitie else 16; var pr := a
 	for i in n:
 		var t := float(i + 1) / 9.0 * 0.5 if moitie else float(i + 1) / 16.0; var u := 1.0 - absf(1.0 - 2.0 * t); var q := a.lerp(z, t) + Vector3(0, f * sqrt(maxf(0.0, 1.0 - pow(1.0 - u, 2.2))), 0)
 		var d := q - pr; var B := Basis.looking_at(d.normalized(), Vector3.UP if absf(d.normalized().y) < 0.98 else Vector3.RIGHT); M.cyl((pr + q) / 2, e / 2, d.length() + 0.05, m, B * Basis(Vector3.RIGHT, PI / 2)); pr = q
-static func _verriere(M: Maison, sh: Shader, p: Vector3, r: float, l: float, h: float, c: Color, ner: Material) -> void:
+static func _verriere(M: Piece, sh: Shader, p: Vector3, r: float, l: float, h: float, c: Color, ner: Material) -> void:
 	var n := MeshInstance3D.new(); var q := QuadMesh.new(); q.size = Vector2(l, h); n.mesh = q; var a := ShaderMaterial.new(); a.shader = sh; a.set_shader_parameter("jour", 1.0 - M.nuit); a.set_shader_parameter("teinte", c); n.material_override = a; n.position = p; n.rotation.y = r; n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; M.add_child(n)
 	var B := Basis(Vector3.UP, r); var kx := l / 1.2; var ky := h / 3.2; M.b(p + B * Vector3(0, -h / 2 - 0.05, 0.08), Vector3(l + 0.34, 0.14, 0.30), ner, false, r)
 	for s in [-1.0, 1.0]:
 		M.b(p + B * Vector3(s * (l / 2 + 0.05), (-1.6 + 0.7) / 2 * ky, 0.05), Vector3(0.16, 2.3 * ky, 0.16), ner, false, r)
 		var pr := Vector3(s * 0.6 * kx, 0.7 * ky, 0.05)
 		for i in 7: var an := (i + 1) / 7.0 * PI / 3; var z := Vector3(s * (cos(an) * 1.2 - 0.6) * kx, (0.7 + sin(an) * 1.2) * ky, 0.05); var d := z - pr; M.cyl(p + B * ((pr + z) / 2), 0.085, d.length() + 0.05, ner, B * Basis(Vector3.BACK, atan2(-d.x, d.y))); pr = z
-static func _flamme(M: Maison, p: Vector3) -> void: M.cyl(p, 0.007, 0.026, M.lum(Color(1.0, 0.70, 0.28), 7.0), Basis.IDENTITY, 0.001)
-static func _cierge(M: Maison, p: Vector3, h: float, orr: Material) -> void: M.cyl(p + Vector3(0, 0.02, 0), 0.07, 0.04, orr); M.cyl(p + Vector3(0, 0.13, 0), 0.016, 0.2, orr); M.cyl(p + Vector3(0, 0.235, 0), 0.05, 0.015, orr); M.cyl(p + Vector3(0, 0.24 + h / 2, 0), 0.018, h, M.mat("", Color(0.94, 0.90, 0.80), 1, 0.6)); _flamme(M, p + Vector3(0, 0.255 + h, 0))
+static func _flamme(M: Piece, p: Vector3) -> void: M.cyl(p, 0.007, 0.026, M.lum(Color(1.0, 0.70, 0.28), 7.0), Basis.IDENTITY, 0.001)
+static func _cierge(M: Piece, p: Vector3, h: float, orr: Material) -> void: M.cyl(p + Vector3(0, 0.02, 0), 0.07, 0.04, orr); M.cyl(p + Vector3(0, 0.13, 0), 0.016, 0.2, orr); M.cyl(p + Vector3(0, 0.235, 0), 0.05, 0.015, orr); M.cyl(p + Vector3(0, 0.24 + h / 2, 0), 0.018, h, M.mat("", Color(0.94, 0.90, 0.80), 1, 0.6)); _flamme(M, p + Vector3(0, 0.255 + h, 0))

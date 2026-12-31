@@ -20,7 +20,7 @@ func _process(dt: float) -> void:
 	var i := jv.ici(); var c := Vector2(i.x, i.z); _fond.scale = Vector2.ONE * ech; _fond.position = size / 2 - c * ech; _mf.set_shader_parameter("centre", c); _mf.set_shader_parameter("ech", ech); queue_redraw()
 ## chaque lettre de repère : son dessin et sa famille (les filtres de la grande carte)
 const SIGNES := {"➤": ["epingle", "but"], "★": ["etoile", "but"], "v": ["maison", "coups"], "◐": ["masque", "but"], "✕": ["barreaux", "but"], "◷": ["chrono", "boutiques"], "1": ["barreaux", "police"], "2": ["croix", "police"], "3": ["alerte", "police"], "P": ["etoile", "chez"], "L": ["maison", "chez"], "U": ["usine", "chez"], "K": ["voiture", "chez"], "G": ["voiture", "boutiques"], "A": ["voiture", "boutiques"], "T": ["chemise", "boutiques"], "F": ["balance", "boutiques"], "€": ["boutique", "boutiques"], "M": ["panier", "boutiques"], "+": ["croix", "boutiques"], "✂": ["ciseaux", "boutiques"],
-	"O": ["golf", "sorties"], "✈": ["avion", "sorties"], "h": ["helico", "sorties"], "♥": ["club", "sorties"], "J": ["jeton", "sorties"], "W": ["chrono", "sorties"], "N": ["club", "sorties"], "V": ["club", "sorties"], "H": ["club", "sorties"], "♪": ["onde", "sorties"], "R": ["resto", "sorties"], "Y": ["verre", "sorties"], "S": ["haltere", "sorties"], "D": ["feuille", "trafic"], "C": ["feuille", "trafic"], "B": ["bijou", "coups"], "·": ["crochet", "coups"], "Q": ["ancre", "coups"], "X": ["barreaux", "police"], "!": ["alerte", "police"]}
+	"♣": ["arme", "sorties"], "~": ["ancre", "sorties"], "◇": ["maison", "sorties"], "O": ["golf", "sorties"], "✈": ["avion", "sorties"], "h": ["helico", "sorties"], "♥": ["club", "sorties"], "J": ["jeton", "sorties"], "W": ["chrono", "sorties"], "N": ["club", "sorties"], "V": ["club", "sorties"], "H": ["club", "sorties"], "♪": ["onde", "sorties"], "R": ["resto", "sorties"], "Y": ["verre", "sorties"], "S": ["haltere", "sorties"], "D": ["feuille", "trafic"], "C": ["feuille", "trafic"], "B": ["bijou", "coups"], "·": ["crochet", "coups"], "Q": ["ancre", "coups"], "X": ["barreaux", "police"], "!": ["alerte", "police"]}
 static func signe(q: Array) -> Array:
 	if q[4] == "fourriere": return ["voiture", "police"]
 	if q[4] == "banque" or q[1] == "·" and Campagne.genre(q[4]) == "banque": return ["banque", "coups"]
@@ -42,7 +42,7 @@ static func a_moi(k: String) -> bool:
 	if k.begins_with("p_"): return Empire.V().points[k.trim_prefix("p_")].equipe > 0
 	return k == "h_mien" or k == "usine" and Usine.a_moi() or k == "rubis" and Nuits.a_moi(k) or Garages.G.has(k) and Garages.a_moi(k) or Immo.BIENS.has(k) and Immo.B(k).a_moi or Empire.COMMERCES.has(k) and Empire.V().commerces[k].a_moi
 static func famille(q: Array) -> String:
-	var k: String = q[4]; if k in ["histoire", "guide", "coup"] or k.begins_with("vol_") or k.begins_with("cache_") or q[1] == "✕" or k.begins_with("g_") and not q[1] in ["♪", "K"]: return "but"
+	var k: String = q[4]; if k in ["histoire", "guide", "coup", "op"] or k.begins_with("vol_") or k.begins_with("cache_") or q[1] == "✕" or k.begins_with("g_") and not q[1] in ["♪", "K"]: return "but"
 	if a_moi(k): return "chez"
 	return "vendre" if k in ["planque", "usine", "rubis", "p_hangar", "p_siege"] or Garages.G.has(k) or Immo.BIENS.has(k) or Empire.COMMERCES.has(k) else signe(q)[1]
 ## ce qu'on a à faire maintenant : la mission, ce qui presse, l'étape du guide, et le prochain endroit à braquer. [où, lettre, couleur, nom, clé, une phrase]
@@ -52,6 +52,7 @@ func objectifs() -> Array:
 	for q in jv.gare.reperes(): if q[4].begins_with("vol_"): L.append([q[0], q[1], q[2], q[3], q[4], "Va la chercher"])
 	if jv.detenu or jv.V.prison: return L
 	var e := Conseils.maintenant() if Conseils.actif() else ""; var o = Conseils.lieu(jv, e) if e else null; if o != null: L.append([o, "➤", Color(Conseils.D[Conseils.voie()].coul), Conseils.E[e][0], "guide", Conseils.D[Conseils.voie()].n])
+	var bo = jv.meneur.but() if jv.meneur else null; if bo != null: L.append([bo, "★", Color("ffd25a"), Operation.etape().t, "op", Operation.titre()]); return L      # une activité est lancée : on ne propose rien d'autre
 	if Empire.abri(): for k in Campagne.LIEUX: if not Campagne.LIEUX[k].has("bientot") and jv.ville.lieux.has(k) and int(Campagne.LIEUX[k].rang) <= Campagne.palier() and int(Campagne.C.faits.get(k, 0)) == 0: L.append([jv.ville.lieux[k].porte, "➤", Color("e6c98a"), "Braque : " + nom(k), "coup", "À voler : %s" % Campagne.LIEUX[k].but]); break
 	return L
 var _buts := []; var _tb := -1e9
@@ -67,7 +68,8 @@ func reperes(tout := false) -> Array:
 	L.append([jv.geole.porte().porte, "X", Color("8fa3b8"), "Maison d’arrêt", "prison"])
 	L.append_array(jv.gare.reperes()); L.append_array(jv.ciel.reperes()); if jv.traque: L.append_array(jv.traque.reperes()); L.append_array(jv.aventure.reperes())
 	if jv.montee: L.append_array(jv.montee.reperes())
-	for q in (objectifs() if tout else buts()): if q[4] in ["guide", "coup"] or q[4].begins_with("g_"): L.append(q)
+	if jv.nature: L.append_array(jv.nature.reperes())
+	for q in (objectifs() if tout else buts()): if q[4] in ["guide", "coup", "op"] or q[4].begins_with("g_"): L.append(q)
 	for i in jv.fourgon.A.size(): var z: Dictionary = jv.fourgon.A[i]; if jv.fourgon.connu(z.k): L.append([z.p, str(i + 1), Color("e8b030"), "Arrêt %d du fourgon : %s" % [i + 1, nom(z.k)], "f_" + z.k])
 	for o in jv.ville.magasins: var z: Array = {"s_bar": ["Y", "c08ae0"], "s_pharma": ["+", "3fd070"], "s_market": ["M", "f0a040"], "a_salon": ["✂", "c08ae0"], "s_montre": ["◷", "f0d080"], "s_arme": ["A", "d0523a"], "s_mode": ["T", "a4508a"]}.get(o.salle, ["R", "e07040"]); if tout or o.porte.distance_to(jv.ici()) < 320.0: L.append([o.porte, z[0], Color(z[1]), Magasin.joli(o.nom), "m_%d" % o.id])
 	if tout: for o in jv.ville.bats: if jv.V.reperes.has(str(o.id)): L.append([o.porte, "v", Color("c8b48a"), "Adresse repérée, " + PlanRues.rue(o.porte), "v_%d" % o.id])

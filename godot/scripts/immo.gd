@@ -53,27 +53,30 @@ static func solder(k: String) -> bool:
 static func vide(k: String) -> bool: var b := B(k); return Empire.total(b.drogue) < 0.5 and b.butin.is_empty() and b.cash < 1.0
 static func valeur(k: String) -> float: return roundf(BIENS[k].prix * (REVENTE + (Styles.S[Styles.de(k)].part if Styles.de(k) else DECO[deco(k)][1]) * 0.6) - B(k).dette)
 static func bloque_vente(k: String) -> String:
+	if not Comptes.a_moi(k): return "C’est à %s : à lui de le vendre" % Comptes.proprio(k)
 	if B(k).don: return "On te l’a prêté à ta sortie : il n’est pas à vendre"
 	var j: int = int(B(k).achat_j) + GARDE - int(Empire.V().jour)
 	if j > 0: return "Le notaire ne signera pas avant %d jour%s" % [j, "s" if j > 1 else ""]
 	return "" if vide(k) else "Vide d’abord la cache"
 static func vendre(k: String) -> bool:
 	if not B(k).a_moi or bloque_vente(k) != "": return false
-	Empire.propre(maxf(0.0, valeur(k))); _perdre(k); Empire.dire("Vendu", "%s a trouvé preneur." % BIENS[k].n); Campagne.garder(); return true
+	var pr := Comptes.proprio(k); if pr: Comptes.verser(pr, maxf(0.0, valeur(k)), "Vente du logement")
+	else: Empire.propre(maxf(0.0, valeur(k)))
+	_perdre(k); Empire.dire("Vendu", "%s a trouvé preneur." % BIENS[k].n); Campagne.garder(); return true
 static func _perdre(k: String) -> void:
-	B(k).merge(neuf()[k], true); B(k).erase("mil"); B(k).erase("vote")
+	B(k).merge(neuf()[k], true); B(k).erase("mil"); B(k).erase("vote"); Comptes.perdu(k)
 	if Empire.V().get("chez", "") == k: Empire.V().chez = ""
 
 # ───── à quoi il sert, ce qu'on y améliore
-static func bloque_role(k: String, r: String) -> String: return "Vide d’abord la cache : un locataire fouille partout" if r == "location" and not vide(k) else ""
+static func bloque_role(k: String, r: String) -> String: return "C’est à %s de décider" % Comptes.proprio(k) if not Comptes.a_moi(k) else "Vide d’abord la cache : un locataire fouille partout" if r == "location" and not vide(k) else ""
 static func changer(k: String, r: String) -> bool:
-	if not B(k).a_moi or not ROLES.has(r) or bloque_role(k, r) != "": return false
+	if not B(k).a_moi or not Comptes.a_moi(k) or not ROLES.has(r) or bloque_role(k, r) != "": return false
 	B(k).role = r; Campagne.garder(); return true
 static func prix_porte(k: String) -> float: return roundf(BIENS[k].prix * PORTE)
 static func blinder(k: String) -> bool:
 	if B(k).porte or not Empire.payer(prix_porte(k), true): return false
 	B(k).porte = true; Campagne.garder(); return true
-static func loyer(k: String) -> float: return roundf(BIENS[k].loyer * (1.0 + 0.35 * deco(k)))
+static func loyer(k: String) -> float: return roundf(BIENS[k].loyer * (1.0 + 0.35 * deco(k)) * (1.15 if Societes.a("c_immo") else 1.0))
 
 # ───── la cache
 static func cap(k: String, quoi: String) -> float: return roundf(BIENS[k][quoi] * PART[B(k).role])
@@ -144,7 +147,7 @@ static func matin() -> void:
 		var b := B(k); var n: String = BIENS[k].n
 		if b.role == "location":
 			if randf() < 0.06: Empire.dire(n, "Le locataire dit qu’il paiera demain.", "bad")
-			else: var x := loyer(k); Empire.propre(x); b.gagne += x; loyers += x
+			else: var x := loyer(k); Empire.propre(x) if Comptes.proprio(k) == "" else Comptes.verser(Comptes.proprio(k), x, "Loyer"); b.gagne += x; loyers += x
 		if b.dette > 0:
 			var x := minf(b.mens, b.dette)
 			if Empire.payer(x, true): b.dette = maxf(0.0, b.dette - x); b.retard = 0

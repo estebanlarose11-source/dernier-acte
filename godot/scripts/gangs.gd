@@ -4,13 +4,14 @@ class_name Gangs extends Node3D
 ## Rôles : coin (il tient un coin), attaque (il vient prendre le tien), porte (il garde un commerce), descente (il te cherche). Règles et nombres : Bandes.
 const VUE := 95.0
 const ID := 8000000            # numéros fixes : à plusieurs, personne n'apparaît deux fois
-const ROLES := ["coin", "attaque", "porte", "descente", "op"]
+const ROLES := ["coin", "attaque", "porte", "descente", "op", "site"]
 const SEMER := 200.0           # une voiture de la bande te perd à cette distance
 const DUREE := 5.0             # heures pour livrer le cartel
 const MOTS := {
 	"post": ["« T’as rien à faire ici. »", "« Avance. »", "« C’est chez nous, ici. »", "« Qu’est-ce que tu regardes ? »"],
 	"attaque": ["« Dégagez, c’est à nous ! »", "« Fini de vendre ici ! »", "« Il est là ! »"],
 	"descente": ["« C’est lui ! »", "« Tu croyais qu’on t’oublierait ? »", "« Cette fois, tu vas payer ! »"],
+	"site": ["« Propriété privée ! »", "« Qui t’a dit de venir ici ? »", "« Lâche ça ! »"],
 	"porte": ["« Le magasin est sous protection. »", "« Il ne te doit plus rien. »"],
 	"clients": ["« Tu vends chez nous, là ? »", "« Encore un client et on te sort. »"]}
 var jv: JeuVille
@@ -33,7 +34,7 @@ func est_van() -> bool: return is_instance_valid(van) and van != null and not va
 
 # ───── un homme d'une bande
 static var _tissu := {}
-static func de_id(id: int) -> String: return Bandes.GANGS.keys()[(id / 1000) % 10 % Bandes.GANGS.size()] if id >= ID and id < ID + 50000 else ""
+static func de_id(id: int) -> String: return Bandes.GANGS.keys()[(id / 1000) % 10 % Bandes.GANGS.size()] if id >= ID and id < ID + 60000 else ""
 static func _id(r: String, g: String, x: int) -> int: return ID + ROLES.find(r) * 10000 + Bandes.GANGS.keys().find(g) * 1000 + x % 1000
 ## le brassard à la couleur de la bande
 static func brassard(n: Perso, g: String) -> void:
@@ -84,7 +85,7 @@ func vivre(q: Dictionary, dt: float) -> bool:
 		elif c.r == "descente" and est_van(): but = van.position + Vector3(1.7, 0, 0)
 	elif libre_ and vie.auto == null and e < 8.0 and not Bandes.treve(c.g):
 		if Bandes.etat(c.g).haine >= Bandes.ARMES and vie._voit(p + Vector3.UP * 1.6, moi + Vector3.UP * 1.3): colere(c.r, c.k)
-		elif not q.has("vu_moi"): q.vu_moi = true; if int(c.i) == 0: jv.bagarre.bulle(q, MOTS["porte" if c.r == "porte" else "post"].pick_random())
+		elif not q.has("vu_moi"): q.vu_moi = true; if int(c.i) == 0: jv.bagarre.bulle(q, MOTS[c.r if c.r in ["porte", "site"] else "post"].pick_random())
 	var d := Vector3(but.x - p.x, 0, but.z - p.z); var l := d.length(); var mv := 0.0; var an := ""
 	if l > (1.2 if att else 0.35):
 		mv = 4.2 if att and l > 6.0 else 1.5; q.yaw = lerp_angle(q.yaw, atan2(d.x, d.z), 1 - exp(-dt * 7)); var z := jv.bagarre._glisse(p, d / l * minf(l, mv * dt))

@@ -25,6 +25,11 @@ func _ready() -> void:
 			var a := Auto.new(k) if Engins.est(k) or k == "helico" else Auto.de({"m": k, "c": T[hash(k) % T.size()]}); add_child(a); a.poser(Vector3.ZERO, 0.0); await get_tree().process_frame
 			var t: Vector3 = a.t(); var g := maxf(t.z, t.x) * 0.62 + t.x * 0.30; g = maxf(g, t.y * 1.25); c.fov = 26; var d := g / tan(deg_to_rad(13.0)) * 0.60; _toile(c, d * 3.0); var v := Vector3(0.62, 0.20, 0.78).normalized(); c.far = d * 6 + 60; c.look_at_from_position(Vector3(0, t.y * 0.42, 0) + v * d, Vector3(0, t.y * 0.40, 0))
 			await _prendre(dos, k); a.queue_free()
+	elif quoi == "visages":      # les employés : les passants de la ville, un portrait chacun
+		c.fov = 16; _toile(c, 6.0)
+		for i in Mines.PRETS:
+			var p := Mines.perso(i); add_child(p); Mines.habiller(p); for j in 8: p.vivre({"x": 0.0, "y": 0.0, "z": 0.0, "yaw": 0.22, "an": "", "mv": 0.0}, 0.1, false)
+			c.look_at_from_position(Vector3(0.0, 1.60, 2.2), Vector3(0, 1.56, 0)); await _prendre(dos, "e_%d" % i); p.queue_free()
 	elif quoi == "gens":
 		c.fov = 20; _toile(c, 6.0); var L := []; var dec: Node = load("res://scripts/decor.gd").new(); var av := ArmesVille.new(null); av.objet("arme_xd").free(); for z in ["capuche", "masque", "masque2"]: dec.objets[z] = [[ArmesVille.objets.get(z), Transform3D.IDENTITY]]
 		for i: String in Campagne.GENS: L.append(["g_" + i, [[Campagne.GENS[i].mod, ""]]])

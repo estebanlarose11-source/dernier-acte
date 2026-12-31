@@ -36,7 +36,18 @@ const COMMERCES := {
 	"c_mode": {"n": "Maison Roze", "prix": 190000, "h": 700, "max": 45000, "gain": 14000, "de": 10, "a": 20, "frais": 0.13, "bonus": "Un train de vie plus facile à expliquer."},
 	"c_resto": {"n": "Chez Marius", "prix": 340000, "h": 1150, "max": 80000, "gain": 25000, "de": 11, "a": 25, "frais": 0.12, "bonus": "Une table pour le cartel : ils paient 8 % de plus."},
 	"c_jeux": {"n": "Salle de jeux Lucky", "prix": 700000, "h": 2600, "max": 190000, "gain": 50000, "de": 14, "a": 28, "frais": 0.11, "bonus": "Beaucoup d’espèces, peu de questions."},
-	"c_hotel": {"n": "Hôtel Terminus", "prix": 1600000, "h": 5200, "max": 420000, "gain": 110000, "de": 0, "a": 24, "frais": 0.09, "bonus": "Ouvert jour et nuit."}}
+	"c_hotel": {"n": "Hôtel Terminus", "prix": 1600000, "h": 5200, "max": 420000, "gain": 110000, "de": 0, "a": 24, "frais": 0.09, "bonus": "Ouvert jour et nuit."},
+	"c_pain": {"n": "Maison Levain", "prix": 24000, "h": 110, "max": 5000, "gain": 1900, "de": 6, "a": 20, "frais": 0.18, "bonus": "Tout le quartier te salue : tes autres entreprises gagnent un peu en réputation."},
+	"c_tel": {"n": "Mobilis", "prix": 48000, "h": 200, "max": 10000, "gain": 3700, "de": 9, "a": 20, "frais": 0.16, "bonus": "Les téléphones et tablettes volés se revendent 10 % plus cher."},
+	"c_demenage": {"n": "Les Bras du Canal", "prix": 75000, "h": 300, "max": 17000, "gain": 5700, "de": 7, "a": 19, "frais": 0.15, "bonus": "Des sangles et des astuces : tu portes 8 kg de plus."},
+	"c_sport": {"n": "Titan Gym", "prix": 88000, "h": 340, "max": 20000, "gain": 6600, "de": 7, "a": 23, "frais": 0.15, "bonus": "Tu frappes un peu plus fort."},
+	"c_relais": {"n": "Relais Valmère", "prix": 130000, "h": 480, "max": 30000, "gain": 9600, "de": 0, "a": 24, "frais": 0.14, "bonus": "Le plein est offert, ici, toute l’année."},
+	"c_super": {"n": "Marché Frais", "prix": 155000, "h": 580, "max": 36000, "gain": 11400, "de": 8, "a": 22, "frais": 0.14, "bonus": "La marchandise de tes bars et de tes restos coûte 10 % de moins."},
+	"c_loc": {"n": "Roule Valmère", "prix": 175000, "h": 640, "max": 40000, "gain": 12700, "de": 8, "a": 20, "frais": 0.13, "bonus": "Le week-end, tout est loué : la recette grimpe de 60 %."},
+	"c_fret": {"n": "Valmère Fret", "prix": 225000, "h": 800, "max": 52000, "gain": 16200, "de": 5, "a": 23, "frais": 0.13, "bonus": "La marchandise de toutes tes entreprises coûte 8 % de moins."},
+	"c_immo": {"n": "Valmère Immobilier", "prix": 265000, "h": 930, "max": 62000, "gain": 19000, "de": 9, "a": 19, "frais": 0.12, "bonus": "Les loyers de tes logements montent de 15 %."},
+	"c_depot": {"n": "Logis Est", "prix": 420000, "h": 1450, "max": 105000, "gain": 30500, "de": 5, "a": 23, "frais": 0.12, "bonus": "Une réserve pleine dure un tiers de temps en plus, partout."},
+	"c_auto2": {"n": "Prestige Sud", "prix": 480000, "h": 1700, "max": 125000, "gain": 35000, "de": 9, "a": 19, "frais": 0.12, "bonus": "Les voitures neuves te coûtent 8 % de moins."}}
 const AMELIO := [["D’origine", 0.0, 1.0], ["Double caisse", 0.35, 1.6], ["Comptable discret", 0.8, 2.5], ["Franchise", 1.6, 4.0]]   # nom, prix en part du commerce, vitesse et réserve
 ## place pour la drogue à la planque, en doses
 const RESERVE := [[0, 2500, "Une cave humide"], [6000, 9000, "Une cache derrière l’établi"], [38000, 32000, "Une cave aménagée"], [220000, 130000, "Un entrepôt sous le QG"]]
@@ -47,10 +58,11 @@ func neuf() -> Dictionary:
 	var po := {}; for k in POINTS: po[k] = {"a_moi": false, "equipe": 0, "stock": {}, "clients": 0.5, "caisse": 0.0, "chaud": 0.0, "bande": float(POINTS[k].bande), "passe": 0.0, "vide": 0, "taxe": false, "vendu": 0.0}
 	var cl := {}; for k in CLUBS: cl[k] = {"contact": false, "rep": 0.0, "stock": {}, "caisse": 0.0, "grille": 0}
 	var co := {}; for k in COMMERCES: co[k] = {"a_moi": false, "niv": 0, "sale": 0.0, "blanchi": 0.0, "gain": 0.0}
+	for k in COMMERCES: co[k].merge(Societes.neuf()); co[k].erase("pret")      # « pret » n’est posé qu’à l’achat : un commerce d’une vieille partie se reconnaît à ça
 	return {"v": 1, "heure": 9.0, "jour": 1, "pos": [], "propre": 0.0, "declare": 0.0, "fisc": 0.0, "luxe": 0.0, "drogue": {}, "sac": {}, "reserve": 0, "points": po, "clubs": cl, "techno": {"rep": 0.0, "der": 0, "grille": 0}, "commerces": co, "montres": {},
 		"rackets": {}, "renom": 0.0, "palmares": {}, "flash": [], "garage": [], "auto": -1, "vides": {}, "casier": 0, "avocat": 0.0, "prison": null, "rep": 0.0, "cartel": 0.0, "convoi": null, "journal": [], "gilet": 100.0, "commande": "", "etoiles": 0, "dab": {}, "vu": {}, "sante": 100.0,
 		"badges": 0, "fourn": {"ouvert": false, "jour": 0, "g": 0.0}, "tuyaux": [], "vip": null, "soiree": {}, "acces": {}, "chantages": {},
-		"fourgon": {"sem": "", "vus": [], "libre": 1, "pris": 0}, "fonds": [], "balise": false, "sacs_planque": [], "chaleur": {}, "arrose": 0, "reperes": {}, "butin": {}, "butin_chaud": {}, "pieces": 0, "premiere": false,
+		"fourgon": {"sem": "", "vus": [], "libre": 1, "pris": 0}, "fonds": [], "balise": false, "sacs_planque": [], "chaleur": {}, "arrose": 0, "reperes": {}, "butin": {}, "butin_chaud": {}, "prises": [], "trouves": {}, "nature": {}, "op": null, "ops": {}, "vitrine": {}, "salaries": {}, "services": {}, "caisse": Comptes.neuf(), "props": {}, "offres": {}, "livres": [], "pieces": 0, "premiere": false,
 		"scenes": [], "scene": "", "feu": 0.0, "dedans": {"amis": 0, "jour": -1, "colis": 0.0}, "repas": 0.0, "encas": 0, "trousse": 0, "defis": {}, "rayons": {}, "tickets": [0, 0], "force": 0.0, "cardio": 0.0, "sport": {"jour": 0, "force": 0, "cardio": 0}, "look": "", "tournee": 0, "route": {}, "basket": [0, 0], "manifeste": 0, "cargo": [0, 0],
 		"gangs": Bandes.neuf(), "attaque": null, "biens": Immo.neuf(), "usine": Usine.neuf(), "nuits": Nuits.neuf(), "voies": {}, "fait": {}, "labo": Usine.neuf(), "qg": Usine.neuf(), "hangar": Usine.neuf(), "siege": Usine.neuf(), "palier": Palier.neuf(), "livre": {"n": 0, "doses": 0.0, "gagne": 0.0, "suite": 0, "gros": 0.0, "jour": 0, "cartel": 0.0, "cartel_j": 0}, "territoire": Territoire.neuf(), "roles": {}, "missions": {}, "coup": null, "coup_j": 0, "blason": Blason.neuf(), "domaine": Domaine.neuf(), "garages": Garages.neuf(), "histoire": Histoire.neuf(), "memoire": {}, "rencontre": null, "recents": {}, "temoin_j": 0, "fouille_j": 0, "mandat": 0, "enquete": {"x": 0.0, "notes": []}, "points_moi": [], "planque": true, "chez": "", "repos": 0.0, "frigo": 0.0}
 func V() -> Dictionary:
@@ -88,14 +100,14 @@ func propre(x: float) -> void: var v := V(); v.propre = maxf(0, v.propre + x); i
 ## payer : en propre si on peut, sinon en sale (et le fisc regarde les gros achats)
 func payer(x: float, luxe := false, comment := "") -> bool:
 	var v := V()
-	if comment != "sale" and v.propre >= x: v.propre -= x
-	elif comment != "propre" and Campagne.C.argent >= x:
-		Campagne.C.argent -= x
+	if comment != "sale" and Comptes.a_propre() >= x: Comptes.prendre_propre(x)
+	elif comment != "propre" and Comptes.a_sale() >= x:
+		Comptes.prendre_sale(x)
 		if luxe: v.fisc = minf(100, v.fisc + clampf(x / 9000.0, 1.0, 30.0))
 	else: return false
 	if luxe: v.luxe += x
 	return true
-func peut(x: float) -> bool: return V().propre >= x or Campagne.C.argent >= x
+func peut(x: float) -> bool: return Comptes.a_propre() >= x or Comptes.a_sale() >= x
 ## le train de vie : ce qu'on montre contre ce qu'on a déclaré
 func excuse() -> float: return (30000.0 + V().declare) * (1.35 if V().commerces.c_mode.a_moi else 1.0)
 
@@ -212,25 +224,23 @@ func _club(id: String) -> void:   # le barman de confiance vend pour toi quand l
 # ───── commerces et blanchiment
 func ouvert(id: String) -> bool: var c: Dictionary = COMMERCES[id]; var h: float = V().heure; return h >= c.de and h < c.a or c.a > 24 and h < c.a - 24
 func vitesse(id: String) -> float: return COMMERCES[id].h * Progression.blanchir() * AMELIO[V().commerces[id].niv][2] * (1.5 if Progression.acces("blanchir_max") else 1.0)
-func benefice(id: String) -> float: return COMMERCES[id].gain * AMELIO[V().commerces[id].niv][2] ** 0.6   # ce qu’il gagne honnêtement en une journée
+func benefice(id: String) -> float: return Societes.prevu(id) if V().commerces[id].a_moi else float(COMMERCES[id].gain)   # ce qu’il gagne honnêtement en une journée, tel qu’il tourne
 func plafond(id: String) -> float: return COMMERCES[id].max * AMELIO[V().commerces[id].niv][2] * (1.5 if Progression.acces("blanchir_max") else 1.0)
 func a_moi() -> int: return V().commerces.values().filter(func(c): return c.a_moi).size()
-func bloque_commerce() -> String:
-	if not Progression.acces("blanchir"): return Progression.manque("blanchir")
-	var n: int = Progression.PALIERS[Campagne.rang()].commerces; return "" if a_moi() < n else "Ton gang ne peut tenir que %d commerce%s pour l’instant" % [n, "s" if n > 1 else ""]
-func acheter_commerce(id: String) -> bool:
-	if V().commerces[id].a_moi or bloque_commerce() != "" or not payer(COMMERCES[id].prix, true): return false
-	V().commerces[id].a_moi = true; dire("Acte signé", "%s est à toi. Dépose de l’argent sale, il ressort propre." % COMMERCES[id].n); Campagne.garder(); return true
+func bloque_blanchir() -> String: return "" if Progression.acces("blanchir") else Progression.manque("blanchir")      # acheter une entreprise ne demande que de l’argent ; y passer de l’argent sale, un gang qui tient la route
+func acheter_commerce(id: String) -> bool: return Societes.acheter(id)
 func prix_amelio(id: String) -> float: var n: int = V().commerces[id].niv; return roundf(COMMERCES[id].prix * AMELIO[n + 1][1]) if n + 1 < AMELIO.size() else -1.0
 func ameliorer_commerce(id: String) -> bool:
 	var p := prix_amelio(id); if p < 0 or not payer(p, true): return false
-	V().commerces[id].niv += 1; Campagne.garder(); return true
+	V().commerces[id].niv += 1; V().commerces[id].mis = float(V().commerces[id].get("mis", 0.0)) + p; Campagne.garder(); return true
 func deposer(id: String, x: float) -> float:
+	if bloque_blanchir(): return 0.0
 	var c: Dictionary = V().commerces[id]; var n := floorf(minf(minf(x, Campagne.C.argent), plafond(id) - c.sale)); if n <= 0: return 0.0
 	Campagne.C.argent -= n; c.sale += n; Campagne.garder(); return n
 func _commerce(id: String) -> void:
 	var c: Dictionary = V().commerces[id]; var C: Dictionary = COMMERCES[id]; if not c.a_moi or not ouvert(id): return
-	var n := minf(c.sale, vitesse(id)); c.sale -= n; var net = n * (1.0 - C.frais); c.blanchi += net; var g: float = benefice(id) / maxf(1.0, C.a - C.de); c.gain += g; propre(net + g)
+	Societes.heure(id); if c.sale <= 0: return
+	var n := minf(c.sale, vitesse(id)); c.sale -= n; var net = n * (1.0 - C.frais); c.blanchi += net; propre(net)
 	V().fisc = minf(100, V().fisc + n / 60000.0); c.cycle = c.get("cycle", 0.0) + n
 	if c.cycle >= plafond(id) * 0.5: c.cycle = 0.0; Progression.gain("blanchiment"); dire(C.n, "Un cycle de blanchiment terminé : tout est propre.")   # un cycle : une demi-réserve passée à la caisse
 func _fisc() -> void:   # chaque matin : ce que tu montres, ce que tu déclares
@@ -335,7 +345,9 @@ func briefing() -> Dictionary:   # {tourne: [], manque: [], chaud: [], ce_soir: 
 		if p.caisse >= RECETTE: r.ce_soir.append("Ramasser %s : %s" % [n, Campagne.eur(p.caisse)])
 		if p.chaud > 45: r.chaud.append("%s attire la police" % n)
 		if p.bande > 60: r.chaud.append("%s : une autre bande tourne autour" % n)
-	for k in COMMERCES: var c: Dictionary = v.commerces[k]; if c.a_moi: (r.tourne if c.sale > 0 else r.manque).append("%s blanchit encore %s" % [COMMERCES[k].n, Campagne.eur(c.sale)] if c.sale > 0 else "%s n’a plus rien à blanchir" % COMMERCES[k].n)
+	for k in Societes.a_moi():
+		var S: Array = Societes.soucis(k); if S: r.manque.append("%s : %s" % [COMMERCES[k].n, (S[0] as String).to_lower()])
+		else: r.tourne.append("%s gagne %s par jour" % [COMMERCES[k].n, Campagne.eur(Societes.prevu(k))])
 	Immo.resume(r); Bandes.resume(r); Acces.resume(r); Usine.resume(r); Nuits.resume(r); Territoire.resume(r); Roles.resume(r); Histoire.resume(r)
 	for d in DROGUES: if v.drogue.has(d): r.tourne.append("Au QG : %d %s de %s, %s" % [int(v.drogue[d].g), DROGUES[d].u, DROGUES[d].n.to_lower(), qualite(v.drogue[d].pur)])
 	if v.drogue.is_empty() and tenus() > 0: r.manque.append("Plus rien en réserve au QG")
@@ -379,18 +391,17 @@ func acheter_silence(q: String) -> bool:   # le commissaire regarde ailleurs : u
 # ───── l'horloge
 func heure() -> void:
 	for k in POINTS: _point(k)
-	Bandes.heure(); Usine.heure(); Nuits.heure(); Territoire.heure(); Roles.heure(); Histoire.heure()
+	Bandes.heure(); Usine.heure(); Nuits.heure(); Territoire.heure(); Roles.heure(); Histoire.heure(); Delegue.heure()
 	for k in CLUBS: _club(k)
 	for k in COMMERCES: _commerce(k)
 	_vip(); var h: Dictionary = V().chaleur
 	for q in h.keys():
 		h[q] = float(h[q]) - REFROIDIT; if h[q] <= 0: h.erase(q)
 func matin() -> void:
-	_fisc(); _rackets(); Acces.matin(); Immo.matin(); Usine.matin(); Palier.matin(); Tournee.matin(); Nuits.matin(); Territoire.matin(); Histoire.matin(); Domaine.matin(); Antenne.matin(); var v := V(); var s := 0.0
+	_fisc(); _rackets(); Acces.matin(); Immo.matin(); Usine.matin(); Palier.matin(); Tournee.matin(); Nuits.matin(); Territoire.matin(); Histoire.matin(); Domaine.matin(); Antenne.matin(); Societes.matin(); Delegue.matin(); var v := V(); var s := 0.0
 	for k in POINTS: s += EQUIPES[v.points[k].equipe][2]
 	s = roundf(s * Territoire.salaires() * Domaine.salaires())
-	if s > 0 and Campagne.C.argent >= s: Campagne.C.argent -= s
-	elif s > 0:
+	if s > 0 and not Comptes.payer_gens(s):
 		dire("Salaires", "Tu n’as pas pu payer tout le monde. Des hommes sont partis.", "bad")
 		for k in POINTS: if v.points[k].equipe > 0: v.points[k].equipe -= 1; v.points[k].clients *= 0.8
 	v.casier = maxi(0, v.casier - (1 if v.jour % 3 == 0 else 0)); v.commande = ["golf", "mini", "208", "e46", "duster", "evoque", "model3", "mustang", "911", "classeg", "gtr"][randi() % (5 + mini(6, Campagne.rang() * 2))]

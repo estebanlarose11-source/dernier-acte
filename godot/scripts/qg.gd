@@ -70,7 +70,7 @@ func _refait() -> void:
 static func place(i: int) -> Vector3: return Vector3(RANGS[i / 4], 0.40, 2.20 + (i % 4) * 0.98) if i < 16 else Vector3(RANGS[i - 16] + 0.02, 0.40, 2.69)      # le palier 2 serre quatre pots de plus
 func signe() -> int:
 	var X := Usine.U("qg"); var V := Empire.V(); var B: Array = X.bacs.keys().map(func(i): return [i, roundi(X.bacs[i].t * 8), Souches.de(X.bacs[i])]); var S: Array = V.drogue.keys().map(func(d): return [d, ceili(V.drogue[d].g / 40.0)])
-	return str([B, S, Palier.niv() >= 2, X.lots.keys(), Usine.cap("qg", "herbe"), Campagne.C.stock, ceili(Campagne.C.argent / 5000.0), V.montres.keys()]).hash()
+	return str([B, S, Palier.niv() >= 2, X.lots.keys(), Usine.cap("qg", "herbe"), Campagne.C.stock]).hash()
 func montrer() -> void:
 	var s := signe(); if s == _signe: return
 	_signe = s; for c in vivants.get_children(): c.queue_free()
@@ -95,19 +95,15 @@ func montrer() -> void:
 		var et := j / 12; var co := j % 12; var p := Vector3(-19.64 + 0.24 * (co % 2) - 0.08, 0.165 + et * 0.60, -0.78 + 0.31 * (co / 2)); var r := PI / 2 + 0.12 * sin(j * 2.7); j += 1
 		var n: String = {"herbe": ["beuh_sac", "beuh_pain"][j % 2], "cocaine": ["coke_pain", "colis"][j % 2], "ecstasy": "colis"}.get(d, "beuh_sachet"); T[n].append(Transform3D(Basis(Vector3.UP, r).scaled(Vector3.ONE * 0.92), p)); if n == "coke_pain": T[n].append(Transform3D(Basis(Vector3.UP, r).scaled(Vector3.ONE * 0.92), p + Vector3(0, 0.045, 0)))
 	for n in T: Materiel.semer(vivants, n, T[n])
-	# la chambre forte : bijoux et montres sous verre, bustes, puis les liasses et les sacs sur les étagères
+	# la chambre forte : les bijoux sous verre ; l'argent, l'or, la collection et les œuvres sont dans tresor.gd
 	var B := []; for f in Campagne.C.stock: if Campagne.bijou(f) and f != "lingot": for z in mini(int(Campagne.C.stock[f]), 10): B.append(f)
-	for i in mini(B.size(), 40):
-		var il := i / 20; var c := i % 20; var o: Node3D = decor.objet("l_" + str(B[i])) if decor.objets.has("l_" + str(B[i])) else null; if o == null: continue
+	for i in mini(B.size(), 20):
+		var il := 0; var c := i % 20; var o: Node3D = decor.objet("l_" + str(B[i])) if decor.objets.has("l_" + str(B[i])) else null; if o == null: continue
 		o.position = Vector3(0.92 + 0.195 * (c % 10), 0.975, (7.55 if il == 0 else 8.85) - 0.14 + 0.27 * (c / 10)); o.rotation.y = PI; o.scale = Vector3.ONE * 1.25; vivants.add_child(o)
-	for i in 2: Materiel.poser(vivants, "buste", Vector3(1.05 + i * 1.5, 1.252, 8.85), -0.2 + i * 0.4, 0.95)
-	var a: float = Campagne.C.argent; var nb := clampi(ceili(a / 4000.0), 0, 26); var F := {"billets_pile": [], "billets_film": [], "billets_sac": []}
-	for i in nb: var n: String = "billets_film" if i % 3 == 2 else "billets_pile"; F[n].append(Transform3D(Basis(Vector3.UP, PI / 2 + 0.1 * sin(i * 5.1)), Vector3(4.66, 0.79 + 0.65 * (i % 2), 7.15 + 0.27 * (i / 2))))
-	for i in clampi(int(a / 40000.0), 0, 4): F.billets_sac.append(Transform3D(Basis(Vector3.UP, i * 1.3), Vector3(4.62, 0.10, 7.3 + i * 0.85)))
-	for n in F: Materiel.semer(vivants, n, F[n])
-	if a > 400000.0: Materiel.poser(vivants, "billets_caisse", Vector3(-0.8, 0, 11.4), 0.2)
-	if a > 1000000.0: Materiel.poser(vivants, "billets_tas", Vector3(-0.3, 0, 10.3), 0.6, 1.15)
-	for i in mini(6, int(Campagne.C.stock.get("tableau", 0)) + int(Campagne.C.stock.get("divers", 0))): Materiel.poser(vivants, "colis", Vector3(4.65, 2.09, 7.3 + i * 0.5), i)
+var tresor: Tresor
+var _sondage: Meneur.Sondage
 func _process(dt: float) -> void:
 	_im += 1; _t -= dt; if _t > 0: return
-	_t = 0.5; montrer(); var s := Affaires.signe(); if s != _st: _st = s; tab.queue_redraw(); ecran.render_target_update_mode = SubViewport.UPDATE_ONCE
+	if _sondage == null: _sondage = Meneur.Sondage.new(); add_child(_sondage)
+	if tresor == null: tresor = Tresor.new(decor); add_child(tresor)
+	_t = 0.5; tresor.montrer(); _sondage.pas(0.5); Operation.avancer(); montrer(); var s := Affaires.signe(); if s != _st: _st = s; tab.queue_redraw(); ecran.render_target_update_mode = SubViewport.UPDATE_ONCE

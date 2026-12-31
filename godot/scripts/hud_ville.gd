@@ -102,7 +102,7 @@ func _draw() -> void:
 	if jv.piece == null: for k in Empire.POINTS: if jv.point(k).distance_to(jv.ici()) < 70: _repere(jv.point(k) + Vector3.UP * 2.3, Empire.POINTS[k].n, SALE.lightened(0.2))
 	if jv.piece == null:
 		for q in jv.secours.reperes(): _repere(q[0], q[1], q[2])
-		for q in jv.aventure.marques(): _repere(q[0], q[1], q[2])
+		for q in jv.aventure.marques() + jv.meneur.marques(): _repere(q[0], q[1], q[2])
 		for q in jv.traque.marques(): _repere(q[0], q[1], q[2])
 		for q in jv.gangs.reperes(): _repere(q[0] + Vector3.UP * (2.9 if q[3] == "!" else 0.0), q[1], q[2])
 		var ad: Dictionary = jv.bagarre.adversaire() if jv.piece == null and jv.auto == null and not jv.armes.sortie else {}; if ad: _duel(size.x, ad, "Policier" if jv.vie.agents.has(ad) else (Bandes.GANGS[ad.clan.g].n if ad.has("clan") else "Passant énervé"), 100.0)
@@ -182,7 +182,16 @@ func _arme(W: float, H: float) -> void:
 	_barre(x + 20, y + 100, 228, 4, au.etat, Hud.ROUGE if au.etat < 0.35 else CIEL)
 # ───── en bas au milieu : le panneau d'activité
 ## le guide : l'étape en cours, comment faire, où aller. Rend le bas de la carte
+## l'activité en cours, toujours là, en petit : son nom, l'étape, ce qu'il reste
+func _activite() -> float:
+	if PanneauHote.visible or jv.detenu or jv.V.prison or jv.etat == "noir": return 0.0
+	var F := Operation.fiche(); var co := Color(Catalogue.RAYONS[F.cat][2]); var w := 430.0; var x := 38.0; var y := 30.0; var x1: String = jv.aventure.objectif()[1] if Operation.histoire() and jv.aventure.objectif() else (Operation.ligne() if not Operation.histoire() else "Relance-la depuis le téléphone, application Activités"); var L := _couper(x1, 23, w - 40); var n := Operation.etapes().size(); var h := 66.0 + L.size() * 28
+	Cadre.fondu(self, Rect2(x, y, w + 120, h), -1); draw_rect(Rect2(x, y, 3, h), co); _icone(Catalogue.RAYONS[F.cat][1], x + 18, y + 12, 24, co.lightened(0.2)); _tx(Hud.T3, x + 52, y + 30, "%s  ·  %d sur %d" % [F.n, mini(Operation.rang() + 1, n), n], 18, Color(1, 1, 1, 0.72)); y += 62
+	for l in L: _tx(Hud.T2, x + 18, y, l, 23, Hud.IVOIRE); y += 28
+	var p := (w - 36.0) / maxi(1, n); for i in n: draw_rect(Rect2(x + 18 + i * p, y - 8, p - 5, 4), co if Operation.faite(i) else Color(1, 1, 1, 0.75 if i == Operation.rang() else 0.2))
+	return 30.0 + h
 func _guide() -> float:
+	if Operation.en_cours(): return _activite()
 	var e := Conseils.maintenant(); if e == "" or PanneauHote.visible or not Conseils.actif() or jv.detenu or jv.V.prison or jv.etat == "noir" or jv.vie.etoiles > 0 or jv.alerte > 0: return 0.0
 	var k := Conseils.voie(); var d: Dictionary = Conseils.D[k]; var q: Array = Conseils.E[e]; var co := Color(d.coul); var w := 430.0; var L := _couper(q[1], 18, w - 40); var et := Conseils.etat(e); var ba: bool = et[1] > 1; var h := 88.0 + L.size() * 23 + (30 if ba else 0) + (30 if q[2] else 0); var x := 38.0; var y := 30.0
 	Cadre.fondu(self, Rect2(x, y, w + 120, h), -1); draw_rect(Rect2(x, y, 3, h), co); _icone(d.ic, x + 18, y + 14, 26, co.lightened(0.2)); _tx(Hud.T3, x + 54, y + 33, "%s  ·  étape %d sur %d" % [d.n, Conseils.numero(k) + 1, d.E.size()], 18, Color(1, 1, 1, 0.72))
