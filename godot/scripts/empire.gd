@@ -264,7 +264,9 @@ func cartel_reste() -> float: var l: Dictionary = V().livre; return maxf(0.0, CA
 func cartel_prend(d: String) -> float: return floorf(cartel_reste() / maxf(0.01, offre_cartel(d, 1000.0) / 1000.0))
 func _cartel_compte(x: float) -> void: var l: Dictionary = V().livre; l.cartel = maxf(0.0, (float(l.cartel) if int(l.cartel_j) == int(V().jour) else 0.0) + x); l.cartel_j = int(V().jour)
 ## la marchandise rentre au QG : ce qui n'a pas été vendu ne compte pas
-func rendre_convoi() -> void: var c: Dictionary = V().convoi; melanger(V().drogue, c.d, c.g, c.pur); V().convoi = null; if int(c.get("jour", -1)) == int(V().jour): _cartel_compte(-float(c.prix))
+func rendre_convoi() -> void:
+	if V().convoi == null: return
+	var c: Dictionary = V().convoi; melanger(V().drogue, c.d, c.g, c.pur); V().convoi = null; if int(c.get("jour", -1)) == int(V().jour): _cartel_compte(-float(c.prix))
 func charger_convoi(d: String, q: float) -> bool:
 	var v := V(); if v.convoi != null or not v.drogue.has(d) or v.drogue[d].g < q or q > cartel_prend(d): return false
 	var x := offre_cartel(d, q); _cartel_compte(x); var pur: float = v.drogue[d].pur; retirer(v.drogue, d, q); v.convoi = {"jour": int(v.jour), "d": d, "g": q, "pur": pur, "prix": x, "embuscade": randf() < clampf(0.22 + x / 400000.0 - v.cartel / 300.0, 0.1, 0.6) * Progression.convoi()}; Campagne.garder(); return true

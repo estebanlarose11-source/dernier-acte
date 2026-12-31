@@ -1709,8 +1709,9 @@ func _cartel() -> void:
 	G.van.poser(G.rdv(), 0); await att(0.9); v(G._rdv.size() == 4, "le cartel attend"); G.livrer(); v(V.convoi != null, "pas de livraison avec du monde aux trousses"); for f in G.autos.duplicate(): G.autos.erase(f); f.a.queue_free()
 	jv.vie.calmer(); await att(0.2); var a0: float = C.argent + V.get("sale", 0.0); v(await faire("cartel"), "livrer"); v(V.convoi == null and C.argent + V.get("sale", 0.0) > a0 + prix * 0.9 and jv.auto == null and not G.est_van(), "payé %d €" % int(prix))
 	# perdu, annulé, saisi
+	V.livre.cartel = 0.0; var lim := Empire.cartel_prend("cocaine"); v(lim > 200 and not G.charger("cocaine", minf(lim, V.drogue.cocaine.g) + 1.0), "le cartel n’achète que %d doses par jour" % int(lim)); V.livre.cartel = 1e6; v(not G.charger("cocaine", 10), "ils ont leur compte pour aujourd’hui"); V.jour += 1; v(is_equal_approx(Empire.cartel_prend("cocaine"), lim), "le lendemain, ils rachètent")
 	v(G.charger("cocaine", 200), "deuxième chargement"); jv.poser(G.van.position + Vector3(3, 0, 0), 0); await att(0.2); G.van.etat = 0.0; await att(0.3); v(V.convoi == null and not G.est_van(), "voiture détruite, marchandise perdue")
-	var g0: float = V.drogue.cocaine.g; v(G.charger("cocaine", 200) and V.drogue.cocaine.g < g0, "troisième"); G.annuler(); await att(0.2); v(absf(V.drogue.cocaine.g - g0) < 0.1 and not G.est_van(), "annulé, tout est rentré"); v(G.charger("cocaine", 200), "quatrième"); G.saisie(G.van.position); v(V.convoi == null, "arrêté à côté : saisi"); q = null
+	V.livre.cartel = 0.0; var g0: float = V.drogue.cocaine.g; v(G.charger("cocaine", 200) and V.drogue.cocaine.g < g0, "troisième"); G.annuler(); await att(0.2); v(absf(V.drogue.cocaine.g - g0) < 0.1 and not G.est_van(), "annulé, tout est rentré"); v(V.livre.cartel < 1.0, "annulé, rien n’est compté"); v(G.charger("cocaine", 200), "quatrième"); G.saisie(G.van.position); v(V.convoi == null, "arrêté à côté : saisi"); q = null
 
 # ───── captures
 var _fige_bagarre := {}
