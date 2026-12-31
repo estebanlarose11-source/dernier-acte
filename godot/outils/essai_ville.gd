@@ -819,7 +819,7 @@ func _essai_triche() -> void:
 	for i in Triche.P: P.montrer_page(i); n += P.L.size(); await att(0.02)
 	v(n > 70, "%d boutons" % n); P.montrer(false)
 	for o in ["argent:1000000", "propre:1000000", "armes", "mods", "balles_", "conso", "soin", "tenues", "autos", "reparer", "materiel", "logements", "garages", "commerces", "nuits", "usine", "paliers", "fournitures", "tourner", "murir", "flotte", "montres", "habits", "stock", "sac", "semer", "xp:99999", "special", "talents", "chapitre", "chaleur", "heure:12", "avance", "heure:12"]: var t := Triche.faire(o, jv); if t == "?" or t == "": v(false, "bouton " + o)
-	v(C.argent >= 1000000.0 and V.propre >= 1000000.0, "l’argent"); v(C.armes.size() == 10 and C.mods.size() >= 10, "les armes"); v(V.garage.size() >= Triche.modeles().size(), "%d véhicules" % V.garage.size()); v(Immo.a_moi().size() == 6 and Garages.miens().size() == 5 and Usine.a_moi() and Nuits.a_moi("rubis"), "les biens"); v(Progression.palier() == 4 and Progression.niveau("trafic") == 5, "le gang au dernier palier"); v(Montres.nb() >= 25 and Habits.possede(0, Habits.H.keys()[0]), "montres et vêtements")
+	v(C.argent >= 1000000.0 and V.propre >= 1000000.0, "l’argent"); v(C.armes.size() == Campagne.ARSENAL.size() and C.mods.size() >= 10, "les armes"); v(V.garage.size() >= Triche.modeles().size(), "%d véhicules" % V.garage.size()); v(Immo.a_moi().size() == 6 and Garages.miens().size() == 5 and Usine.a_moi() and Nuits.a_moi("rubis"), "les biens"); v(Progression.palier() == 4 and Progression.niveau("trafic") == 5, "le gang au dernier palier"); v(Montres.nb() >= 25 and Habits.possede(0, Habits.H.keys()[0]), "montres et vêtements")
 	for m in ["aventador", "sport", "helico", "bus", "ambulance", "petit", "avion"]: Triche.faire("auto:" + m, jv); await att(0.2); v(jv.laissees[-1].modele == m and jv._sur(jv.laissees[-1].position, 3.0) != null, "une %s devant moi" % m)
 	v(Palier.niv() == 4 and Usine.a_moi("siege") and V.siege.mat.g_champi >= 40.0 and V.sac.has("champi"), "paliers, graines, champignons"); Triche.faire("visions", jv); await att(0.2); v(Conso.a("champi"), "des visions à la demande"); Triche.faire("visions", jv); v(not Conso.a("champi"), "et on redescend"); Conso.oublier()
 	for p in Triche.P: for l in Triche.liste(p, jv): if Triche.genre(l[1]) == "": v(false, "droit inconnu : " + l[1])
@@ -1616,7 +1616,7 @@ func _essai_carte() -> void:
 	v(bcp.size() < C.R.size() * 0.6 and serres > 100, "tout allumé de loin : %d ronds pour %d endroits" % [bcp.size(), C.R.size()]); C.z = 4.0; C._vz = 4.0; v(C._montres().size() >= C.R.size() - 12 or C._montres().filter(func(q): return q[4] == "groupe").size() < 12, "de près, chacun est là : %d" % C._montres().size())
 	C.tout(false); v(Reglages.v.carte.is_empty() and C._montres().size() <= C.O.size() + jv.V.points_moi.size() + 6, "tout éteint : il reste les objectifs"); Reglages.v.carte = garde; Reglages.garder()
 	for q in ["app_activites", "volant", "app_banque", "portable"]: Conseils.compter(q)      # premiers pas déjà faits
-	jv.V.voies[Progression.moi()] = "auto"; var ob := jv.hud.mini.objectifs(); v(ob.any(func(q): return q[4] == "guide") or Conseils.lieu(jv, Conseils.maintenant()) == null, "l’étape du guide est un objectif : %d" % ob.size()); jv.V.voies[Progression.moi()] = "drogue"; v(jv.hud.mini.objectifs().any(func(q): return q[4] == "guide"), "et elle a sa place sur la carte")
+	jv.V.ops = {"c_maison": 1}; jv.V.voies[Progression.moi()] = "auto"; var ob := jv.hud.mini.objectifs(); v(ob.any(func(q): return q[4] == "guide") or Conseils.lieu(jv, Conseils.maintenant()) == null, "l’étape du guide est un objectif : %d" % ob.size()); jv.V.voies[Progression.moi()] = "drogue"; v(jv.hud.mini.objectifs().any(func(q): return q[4] == "guide"), "et elle a sa place sur la carte")
 	v(PlanRues.limites.size() == 9 and Pli.monde(Vector3(0, 0, 0)).distance_to(Vector3.ZERO) >= 0.0, "neuf quartiers bien délimités")
 	for o in [true, false]: var b := InputEventMouseButton.new(); b.button_index = MOUSE_BUTTON_LEFT; b.pressed = o; b.position = Vector2(931, 517); C._gui_input(b)
 	v(C.sel != null and C.cadre.visible, "un clic choisit un point"); var ici := jv.ici(); C.garder(); v(jv.V.points_moi.size() == 1 and C._montres().any(func(q): return q[4] == "moi_0"), "garder un point à soi")
@@ -1900,7 +1900,7 @@ func _vue(n: String) -> void:
 			if n == "al_aide": Reglages.v.aides = {}; jv.ouvrir("telephone", "soc"); await att(0.8)
 			elif n == "al_tel": jv.ouvrir("telephone"); await att(0.8)
 			else:
-				var o: Dictionary = jv.ville.lieux.c_resto; jv.poser(o.porte + o.dir * 13.0, atan2(o.dir.x, o.dir.z)); Alertes.lancer("menace", ["c_resto", Empire.COMMERCES.c_resto.n, "c_resto"], "loups"); await att(1.2)
+				var o: Dictionary = jv.ville.lieux.c_resto; jv.poser(o.porte + o.dir * 13.0, atan2(o.dir.x, o.dir.z) + PI); Alertes.lancer("menace", ["c_resto", Empire.COMMERCES.c_resto.n, "c_resto"], "loups"); await att(1.2)
 				if n == "al_hommes": Alertes.y_aller(); await att(3.0)
 		"soc_tel", "soc_gens", "soc_porte", "soc_dedans":
 			var V := jv.V; V.propre = 900000.0; Campagne.C.xp = 3600.0; Campagne.C.argent = 40000.0; for z in ["c_pain", "c_super"]: Societes.acheter(z)

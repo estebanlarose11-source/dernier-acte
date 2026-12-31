@@ -409,7 +409,7 @@ func _copie(dt: float) -> void:
 	var vus := []
 	for x in d.g:
 		var g := {}; for y in gardes: if y.get("id", 0) == x[0]: g = y
-		if not g: g = {"n": _corps(x[8]), "id": x[0], "garde": true, "yaw": x[4], "mains": 0.0, "pv": 130.0}; g.n.position = x[3]; gardes.append(g)
+		if not g: g = {"n": _corps(x[8]), "id": x[0], "garde": true, "yaw": x[4], "mains": 0.0, "pv": 130.0, "t": 0.0, "cd": 1.6, "brave": randf()}; g.n.position = x[3]; gardes.append(g)
 		g.merge({"fant": true, "i": chef, "role": x[1], "etat": x[2], "terre": 9.0 if x[2] in ["terre", "mort"] else 0.0}, true); g.n.visible = x[7]; vus.append(x[0])
 		var q: Vector3 = g.n.position.lerp(x[3], 1 - exp(-dt * 9.0)); g.yaw = lerp_angle(g.yaw, x[4], 1 - exp(-dt * 10.0)); g.n.vivre({"x": q.x, "y": q.y, "z": q.z, "yaw": g.yaw, "an": x[5], "mv": x[6], "arme": "xd", "pit": 0.0}, dt, false)
 	for y in gardes.duplicate(): if not y.get("id", 0) in vus: gardes.erase(y); y.n.queue_free()

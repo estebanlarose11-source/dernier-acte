@@ -104,10 +104,26 @@ func _en_rival() -> void:
 	for q in S.surs: q.o = []; q.cash = roundf(maxf(0.0, arg - mis) * [0, 1.0, 1.6, 2.6][q.k] / w / 10.0) * 10.0; S.total += q.cash
 	S.total = roundf(S.total + S.cais + mis); S.ver += 1
 ## la raffinerie : tout est en métal et en bijoux. On remplit les places de chaque sorte jusqu'à sa part, le reste va dans les coffres
+## l'or sur les palettes : des piles serrées, partagées entre toutes. Les grands lingots d'un côté, les petits sur la dernière palette. Rend la valeur posée
+func _palettes(L: Array, pot: float) -> float:
+	var G_ := {}; for q in L: G_.get_or_add(Vector2i(roundi((float(q[0]) - 1.3) / 3.2), roundi(float(q[2]) / 3.0)), []).append(q)
+	var C_ := []
+	for M_ in G_.values():
+		var m := Vector3(0, INF, 0); for q in M_: m = Vector3(m.x + float(q[0]) / M_.size(), minf(m.y, float(q[1])), m.z + float(q[2]) / M_.size())
+		C_.append(m)
+	if C_.is_empty(): return 0.0
+	C_.sort_custom(func(a, b): return a.z > b.z or a.z == b.z and a.x < b.x); var mis := 0.0; var petite: Vector3 = C_.pop_back() if C_.size() > 1 else C_[0]
+	for f in [["lingot", C_, Vector3(0.262, 0.0455, 0.092), 0.85], ["lingotin", [petite], Vector3(0.072, 0.0225, 0.122), 1.0]]:
+		var c := Campagne.cote(f[0]); var n := int((pot * f[3] - mis) / c); var nx := 3 if f[0] == "lingot" else 9; var nz := 6 if f[0] == "lingot" else 4; var t: Vector3 = f[2]
+		for i in mini(n, f[1].size() * nx * nz * 8):
+			var o: Vector3 = f[1][i % f[1].size()]; var k: int = i / f[1].size(); var e := k / (nx * nz); var r := k % (nx * nz)
+			S.but.append({"k": f[0], "x": o.x + (r % nx - (nx - 1) / 2.0) * t.x, "y": o.y + e * t.y, "z": o.z + (r / nx - (nz - 1) / 2.0) * t.z, "r": 0.0, "i": 0, "vit": -1, "v": 0.0, "s": -1, "p": false}); mis += c
+	return mis
 func _en_or(argent: float, B: Array, objets: float) -> void:
 	var r: float = argent * 0.22; var libre: float = argent - r; var mis := 0.0; B = B.duplicate()
 	for g in A.or:
-		var P_: Array = B.filter(func(q): return q[4] == g); var pot: float = libre * float(A.part[g]); var ra := {}      # palette par palette, du bas vers le haut : des piles pleines, jamais un lingot en l'air
+		var P_: Array = B.filter(func(q): return q[4] == g); var pot: float = libre * float(A.part[g]); var ra := {}
+		if g == "l": var x := _palettes(P_.filter(func(q): return float(q[1]) < 0.35), pot * 0.7); pot -= x; mis += x; P_ = P_.filter(func(q): return float(q[1]) >= 0.35)      # palette par palette, du bas vers le haut : des piles pleines, jamais un lingot en l'air
 		for q in P_: var z := Vector2i(roundi(float(q[0]) / 1.6), roundi(float(q[2]) / 1.6)); ra.get_or_add(z, alea.randf())
 		var cl := func(q) -> float: return ra[Vector2i(roundi(float(q[0]) / 1.6), roundi(float(q[2]) / 1.6))] * 1000.0 + float(q[1])
 		P_.sort_custom(func(a, b): return cl.call(a) > cl.call(b))

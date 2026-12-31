@@ -76,6 +76,7 @@ static func fond() -> void:
 	for n in ["fin_lisse", "fin_lisse_n", "fin_lisse_r", "fin_mat", "fin_mat_n", "fin_mat_r", "fin_metal", "fin_metal_n", "fin_metal_r", "lino", "pierre", "pierre_n", "papier_peint", "parquet", "parquet_n", "parquet_clair", "platre", "platre_n", "plafond", "damier", "damier_n", "metro", "metro_n", "carrelage", "carrelage_n", "moquette", "moquette_n", "rideau", "rideau_n", "bois", "bois_n", "marbre", "marbre_noir", "laiton", "produits", "tableaux"]: L.append("res://assets/tex/%s.webp" % n)
 	for n in ["rue", "toits", "ville", "jardin"]: for h in ["jour", "nuit"]: L.append("res://assets/tex/%s_%s.webp" % [n, h])
 	for p in Images.PAGES.values() + Images.QG.values(): var f := "res://assets/ui/lieux/%s.webp" % p; if not f in L: L.append(f)
+	for k in Empire.COMMERCES: L.append("res://assets/ui/soc/%s.webp" % k)      # l'application Entreprises les montre toutes d'un coup
 	doucement(L); _chauffer()
 ## puis ce qui se calcule une fois pour toutes (meubles, formes des vêtements), une chose par image
 static func _chauffer() -> void:

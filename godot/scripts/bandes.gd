@@ -35,7 +35,7 @@ static func arme(g: String, i: int) -> bool: return etat(g).haine + GANGS[g].arm
 # ───── parler
 static func prix_treve(g: String) -> float: return roundf(700.0 * (1.0 + Progression.palier()) * (1.0 + etat(g).haine / 50.0) / 50.0) * 50.0
 static func faire_treve(g: String) -> bool:
-	if treve(g) or not Empire.payer(prix_treve(g), false, "sale"): return false
+	if treve(g) or not Empire.payer(prix_treve(g), false, "sale") and not Empire.payer(prix_treve(g)): return false
 	etat(g).treve = int(V().jour) + TREVE; hair(g, -25.0); if V().attaque != null and V().attaque.g == g: V().attaque = null
 	Campagne.garder(); return true
 static func prix_coin(k: String) -> float:

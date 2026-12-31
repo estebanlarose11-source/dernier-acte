@@ -135,7 +135,7 @@ static func faire(ordre: String, jv: JeuVille, accord := false) -> String:   # a
 		"armes":
 			for a in Campagne.ARSENAL: if not a in C.armes: C.armes.append(a)
 			if C.prises.size() < 2: C.prises = ["m4a1", "spas12"]
-			_armes(jv); r = "Dix armes à toi. Touches 1, 2 et 3 dans la rue ; on choisit lesquelles chez l’armurier ou au QG."
+			_armes(jv); r = "Toutes les armes sont à toi. Touches 1, 2 et 3 dans la rue ; on choisit lesquelles chez l’armurier ou au QG."
 		"mods":
 			for a in C.armes: C.mods[a] = 3
 			_armes(jv)

@@ -52,7 +52,7 @@ func hote() -> void:
 	if lieu == "banque": await banque_h(); return
 	if arg("cas") != "": await cas_h(); return
 	var S := jeu().S; var s := jeu().s
-	ok("joueurs", S.pls.size() == nb, S.pls.size()); ok("coffres en plus", S.surs.size() == Casse.REG[lieu].coffres.size() + nb - 1, S.surs.size()); await att(2.5)
+	ok("joueurs", S.pls.size() == nb, S.pls.size()); ok("coffres en plus", S.surs.size() == JSON.parse_string(FileAccess.get_file_as_string("res://data/%s.json" % lieu)).surs.size() + nb - 1, S.surs.size()); await att(2.5)
 	ok("les amis ont bougé chez moi", S.pls.slice(1).all(func(p): return p.mv >= 0 and Vector2(p.x - Carte.d.points.devant[0], p.z - Carte.d.points.devant[2]).length() < 3.5), S.pls.slice(1).map(func(p): return [snappedf(p.x, .1), snappedf(p.z, .1)]))
 	var A1: Dictionary = s.joueur("pl1")
 	await photo("dedans"); await jusqua("un ami met le masque", func(): return S.masque, 20); await jusqua("je vois son geste", func(): return Reseau.geste_de(A1).get("k", "") == "fouille", 12); await att(1.0); await photo("masque")
