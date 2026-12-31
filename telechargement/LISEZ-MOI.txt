@@ -49,6 +49,20 @@ Golf de Montrevel : joue le jour, vole le clubhouse la nuit ; les clés des voit
 Hélicoptère : à l'aéroport, au golf et sur le toit de l'hôpital. À plusieurs, pose-toi dans la cour de la prison pendant la promenade : ton ami monte.
 J : tes poches      B : la roue d'actions (molette : changer de page)      N (maintenu) : parler au micro à tes amis
 
+NOUVEAU DANS LA VERSION 31
+Ordinateur du QG : toutes les activités, l'argent, les entreprises, les employés, l'adjoint et ta fortune au même endroit. Tout est aussi au téléphone.
+Très gros coups : la Banque Souveraine, l'étage des coffres du casino, la raffinerie d'or. Le butin change à chaque fois.
+Repaires des trois bandes rivales : on y vole ce qu'elles possèdent vraiment ce jour-là.
+Dix-neuf entreprises à acheter, avec de vrais employés. Un responsable les fait tourner sans toi.
+Adjoint : il t'appelle quand ça chauffe. F1 pour décrocher, F2 pour plus tard.
+Argent visible au QG, virements et cadeaux entre amis, compte du gang.
+Carte par quartiers : tes objectifs d'abord, le reste s'allume à la demande. La ville n'est plus un rectangle.
+Campagne et montagne : fermes, plantations et dépôts cachés, chasse, pêche dans la rivière. Golf : Échap pour arrêter.
+Débuter : premiers pas guidés, et un bouton « ? » sur chaque page.
+Graphismes : quatre profils. F3 : images par seconde et profil. F4 : profil suivant, tout de suite.
+   Ultra trop sombre ou trop lent en ville : Réglages, « Lumière indirecte en direct », Non.
+Tous les joueurs doivent avoir cette version pour jouer ensemble.
+
 NOUVEAU DANS LA VERSION 30
 Grande chasse aux bugs : des robots ont joué des heures, seuls et à plusieurs, pour trouver ce qui casse.
 Une partie abîmée (coupure de courant, disque plein) est reprise toute seule de sa dernière copie.
