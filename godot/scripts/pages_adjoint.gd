@@ -34,7 +34,7 @@ func _lui(v: Node) -> void:
 	var S: Array = Adjoint.A().sms; _t(v, "Ses messages", 24, Hud.T1, Hud.OR); if S.is_empty(): _t(v, "Rien pour l’instant.", 19)
 	for i in mini(S.size(), 12):
 		var x: Array = S[i]; var c := _c(v, Color(0.42, 0.14, 0.11, 0.6) if x[2] == "bad" else Color(0.12, 0.23, 0.34, 0.85)); _t(c, x[1], 20, Hud.T3); _t(c, Adjoint.quand(float(x[0])) + ("  ·  accepté" if x[2] == "oui" else ("  ·  refusé" if x[2] == "non" else "")), 16, null, Color(1, 1, 1, 0.55))
-		if x[3] is Dictionary: var r := _rang(c); var p := Adjoint.prix(x[3]); _b(r, Adjoint.OUI[x[3].q] + ("   " + Campagne.gros(p) if p > 0 else ""), func(): _dire(Adjoint.repondre(i, true), "C’est fait.", "Ce n’est plus possible, ou il manque de l’argent"), p <= 0 or Empire.peut(p), Color("2c6a3c")); _b(r, "Non", func(): Adjoint.repondre(i, false); sons.jouer("clic"); refaire.call())
+		if x[3] is Dictionary: var d: Dictionary = x[3]; var r := _rang(c); var p := Adjoint.prix(d); _b(r, Adjoint.OUI[x[3].q] + ("   " + Campagne.gros(p) if p > 0 else ""), func(): _dire(Adjoint.repondre(i, true, d), "C’est fait.", "Ce n’est plus possible, ou il manque de l’argent"), p <= 0 or Empire.peut(p), Color("2c6a3c")); _b(r, "Non", func(): Adjoint.repondre(i, false, d); sons.jouer("clic"); refaire.call())
 	Adjoint.lire()
 func _reglages(v: Node) -> void:
 	var b := _c(v); _t(b, "Ce qui peut arriver à l’empire", 22, Hud.T2, Hud.OR); _t(b, "Attaques, pannes, disputes. Jamais pendant un gros braquage, l’histoire ou une poursuite, et une seule à la fois.", 18, null, Color(1, 1, 1, 0.7)); var S := Alertes.S(); var hote := Reseau.role != "invite"; var r := _rang(b)

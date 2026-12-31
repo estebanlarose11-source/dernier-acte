@@ -1895,6 +1895,13 @@ func _vue(n: String) -> void:
 		"film0", "film1", "film2", "film3", "film4", "film5", "film6", "film7": var i := int(n.right(1)); jv.film.montrer(i, [4.5, 2.5, 3.2, 3.6, 3.4, 3.4, 2.6, 2.0][i]); jv.film.set_process(false)
 		"nef": jv.aller_en_prison(2); jv.j.poser(jv.piece.o + Vector3(-14, 0, 0.4), PI / 2)
 		"tel_messages", "tel_butin", "tel_taxi", "tel_banque", "tel_gang": Campagne.C.stock = {"montre": 3, "produit": 6}; Campagne.C.xp = 600.0; jv.V.propre = 3200.0; jv.ouvrir("telephone", n.substr(4))
+		"al_appel", "al_hommes", "al_tel", "al_aide":      # une alerte : le téléphone sonne ; les hommes devant l'entreprise ; l'écran d'accueil ; une explication
+			var V := jv.V; V.planque = true; V.jour = 9; V.heure = 15.0; jv.ville.regler_heure(15.0); V.propre = 400000.0; Campagne.C.xp = 9000.0; Alertes.S().freq = 0; Societes.acheter("c_resto"); Salaries.creer("al1", "c_resto", 0.7, false); Salaries.creer("al2", "c_resto", 0.6, false); Salaries.placer("al1", "adjoint")
+			if n == "al_aide": Reglages.v.aides = {}; jv.ouvrir("telephone", "soc"); await att(0.8)
+			elif n == "al_tel": jv.ouvrir("telephone"); await att(0.8)
+			else:
+				var o: Dictionary = jv.ville.lieux.c_resto; jv.poser(o.porte + o.dir * 13.0, atan2(o.dir.x, o.dir.z)); Alertes.lancer("menace", ["c_resto", Empire.COMMERCES.c_resto.n, "c_resto"], "loups"); await att(1.2)
+				if n == "al_hommes": Alertes.y_aller(); await att(3.0)
 		"soc_tel", "soc_gens", "soc_porte", "soc_dedans":
 			var V := jv.V; V.propre = 900000.0; Campagne.C.xp = 3600.0; Campagne.C.argent = 40000.0; for z in ["c_pain", "c_super"]: Societes.acheter(z)
 			for z in 5: Salaries.creer("s%d" % z, ["c_pain", "c_pain", "c_super", "collecte", ""][z], 0.3 + 0.07 * z, z == 1)

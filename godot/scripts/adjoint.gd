@@ -91,8 +91,11 @@ static func prix(d: Dictionary) -> float:
 		"agrandir": return maxf(0.0, Societes.prix_am(d.k, "loc"))
 		"acheter": return Empire.COMMERCES[d.k].prix
 	return 0.0
-static func repondre(i: int, oui: bool) -> bool:
-	var S: Array = A().sms; if i >= S.size() or S[i][3] == null: return false
+## d : la question à laquelle on répond (un nouveau message a pu passer devant entre-temps)
+static func repondre(i: int, oui: bool, de = null) -> bool:
+	var S: Array = A().sms
+	if de is Dictionary: i = S.find_custom(func(x): return x[3] is Dictionary and x[3].q == de.q and x[3].k == de.k); if i < 0: return false
+	if i >= S.size() or S[i][3] == null: return false
 	var d: Dictionary = S[i][3]; if not oui: S[i][3] = null; S[i][2] = "non"; Campagne.garder(); return true
 	var ok := false
 	match d.q:

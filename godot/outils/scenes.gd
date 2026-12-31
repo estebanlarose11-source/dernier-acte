@@ -29,11 +29,12 @@ func _ready() -> void:
 			elif v.begins_with("ordi"):
 				C.xp = 3600.0; C.argent = 148000.0; var E := Empire.V(); E.planque = true; E.propre = 64000.0; E.jour = 12; E.heure = 19.0; E.points.halles.equipe = 2; E.points.halles.caisse = 4200.0; E.points.peupliers.equipe = 1; E.commerces[E.commerces.keys()[0]].a_moi = true; E.commerces[E.commerces.keys()[0]].sale = 9000.0; Empire.melanger(E.drogue, "herbe", 420, 0.7); C.stock = {"montre": 3, "bague": 4}; C.casses = 6
 				var q := v.trim_prefix("ordi").trim_prefix("_").split("-"); if "x" in q: Operation.commencer("b_faubourg"); Operation.noter("plan")
-				if q[0] in ["legales", "employes"]:      # ordi_legales, ordi_legales-c_pain, ordi_legales-c_pain-sale, ordi_employes, ordi_employes-fiche
+				if q[0] in ["legales", "employes", "empire", "adjoint"]:      # ordi_legales, ordi_legales-c_pain, ordi_legales-c_pain-sale, ordi_employes, ordi_employes-fiche
 					E.propre = 900000.0; for z in ["c_pain", "c_resto", "c_super"]: Societes.acheter(z)
 					for z in 9: Salaries.creer("s%d" % z, ["c_pain", "c_pain", "c_resto", "c_resto", "c_resto", "c_super", "collecte", "atelier", ""][z], 0.2 + 0.07 * z, z == 1)
 					E.heure = 9.0; for z in 28: Empire.avancer(1.0)
 					Societes.C("c_resto").pb = "panne"; PagesSoc.soc = q[1] if q.size() > 1 and q[1] != "fiche" else ""; PagesSoc.volet = q[2] if q.size() > 2 else "jour"; PagesSoc.qui = "s1" if "fiche" in q else ""; q = PackedStringArray([q[0]])
+					if q[0] in ["empire", "adjoint"]: E.alertes.freq = 0; Salaries.placer("s1", "adjoint"); Bandes.etat("loups").haine = 60.0; Adjoint._regarde(); Alertes.lancer("menace", ["c_resto", Empire.COMMERCES.c_resto.n, "c_resto"], "loups"); Tableau.matin()
 				j.bureau("ordi", q[0] if q[0] else "bord"); if q.size() > 1 and q[1] != "x": j.menus.bureau.ordi.choix = q[1]; j.menus.bureau.refaire()
 			elif v == "bilan": j.bureau("bilan", {"lieu": "bijouterie", "ok": true, "why": "Au volant, sans se retourner.", "brut": 184300.0, "part": 21, "cash": 31200.0, "objets": {"bague": 12, "montre_or": 7, "diamants": 4}, "perdu": 0.0, "brade": 0.0, "caution": 0.0, "etoiles": 2, "nouv": 1, "bonus": 22500.0, "pris": [], "notes": ["L’enregistreur est avec toi : aucune image de vous."], "defis": [[true, "Sortir avec plus de 150 000 €"], [false, "Sans un coup de feu, sans un blessé"], [true, "Tous les coffres ouverts (hors annexe)"]], "t": 411.0, "xp": 74.0, "rangs": 1, "points": 2, "promus": ["enclume"]})
 			elif v == "reserve":

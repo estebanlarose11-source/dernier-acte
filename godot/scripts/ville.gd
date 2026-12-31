@@ -593,8 +593,8 @@ func _zone(C: Vector3, c: int, r: int) -> void:
 	var P := []
 	if g.randf() < 0.45: P.append(batir("usine", C + Vector3(-18, 0.13, 20), 0, "entrepot")); batir("entrepot1", C + Vector3(14, 0.13, 19), 0, "entrepot"); batir("entrepot1", C + Vector3(14, 0.13, -20), PI, "entrepot"); _conteneurs(C + Vector3(-16, 0.13, -15))
 	else: for s in [0.0, PI]: var B := Basis(Vector3.UP, s); P.append(batir("entrepot1", C + B * Vector3(-14, 0.13, 18), s, "entrepot")); _conteneurs(C + B * Vector3(17, 0.13, 11))
-	if GROS.raffinerie == [c, r]: var o: Dictionary = P[0]; o.nom = "RAFFINERIE AURIFÈRE"; o.genre = "musee"; o.lieu = "raffinerie"; lieux["raffinerie"] = o; Places.pancarte(self, o, o.porte + o.dir * 3.0 - o.dir.cross(Vector3.UP) * 5.0, o.r, "RAFFINERIE AURIFÈRE", "Affinage, bijoux, lingots", Color("2a2620"))
-	if GROS.r_loups == [c, r]: var o: Dictionary = P[0]; o.nom = "TRANSPORTS DU CANAL"; o.genre = "musee"; o.lieu = "r_loups"; lieux["r_loups"] = o; Places.pancarte(self, o, o.porte + o.dir * 3.0 - o.dir.cross(Vector3.UP) * 5.0, o.r, "TRANSPORTS DU CANAL", "Entrée réservée au personnel", Color("1c2a22"))
+	if GROS.raffinerie == [c, r]: var o: Dictionary = P[0]; o.nom = "RAFFINERIE AURIFÈRE"; o.genre = "musee"; o.lieu = "raffinerie"; lieux["raffinerie"] = o; Places.pancarte(self, o, o.porte + o.dir * 1.5 - o.dir.cross(Vector3.UP) * 5.0, o.r, "RAFFINERIE AURIFÈRE", "Affinage, bijoux, lingots", Color("2a2620"))
+	if GROS.r_loups == [c, r]: var o: Dictionary = P[0]; o.nom = "TRANSPORTS DU CANAL"; o.genre = "musee"; o.lieu = "r_loups"; lieux["r_loups"] = o; Places.pancarte(self, o, o.porte + o.dir * 1.5 - o.dir.cross(Vector3.UP) * 5.0, o.r, "TRANSPORTS DU CANAL", "Entrée réservée au personnel", Color("1c2a22"))
 ## les repaires qui ressemblent à une boutique : la première enseigne libre de leur pâté de maisons
 func _repaires() -> void:
 	for k in ["r_freres", "r_cercle"]:

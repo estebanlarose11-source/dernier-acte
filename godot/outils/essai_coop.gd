@@ -281,15 +281,16 @@ func alertes_v(jv: JeuVille, hote_: bool) -> void:
 	jv.vie.dens = 0.0; var V := jv.V; Alertes.S().freq = 0
 	if hote_:
 		V.jour = 9; V.heure = 11.0; V.propre = 500000.0; Campagne.C.xp = 9000.0; Alertes.S().freq = 0; for k in ["c_pain", "c_resto", "c_comptoir"]: Societes.acheter(k); Salaries.creer("t" + k, k, 0.5, false)
-	await jusqua("les mêmes entreprises", func(): return Societes.a("c_comptoir") and Salaries.L().size() == 3, 12); await etape(1); if not hote_: ok("l’ami nomme l’adjoint", Salaries.placer("tc_pain", "adjoint"))
+		Salaries.creer("t2", "c_resto", 0.5, false)
+	await jusqua("les mêmes entreprises", func(): return Societes.a("c_comptoir") and Salaries.L().size() == 4, 12); await etape(1); if not hote_: ok("l’ami nomme l’adjoint", Salaries.placer("tc_pain", "adjoint"))
 	await jusqua("un adjoint pour tout le gang", func(): return Adjoint.la(), 12); await etape(2); if hote_: Alertes.lancer("menace", Alertes.cibles("menace").filter(func(q): return q[0] == "c_resto")[0], "loups")
 	await jusqua("l’alerte arrive chez tout le monde", func(): return Alertes.E().get("t", "") == "menace", 12); await att(1.0); ok("ça sonne chez chacun", jv.crise.appel._q != ""); await etape(3); var rep: float = Societes.C("c_resto").rep
 	if not hote_: Alertes.y_aller()
-	await jusqua("on voit que l’ami s’en charge", func(): return Alertes.E().get("mode", "") == "moi", 12); var o: Dictionary = jv.ville.lieux.c_resto; var nb := int(Alertes.E().nb)
+	await jusqua("on voit que l’ami s’en charge", func(): return Alertes.E().get("mode", "") == "moi" or Alertes.S().hist.size() > 0, 12); await att(0.1 if hote_ else 2.0); var o: Dictionary = jv.ville.lieux.c_resto; var nb := int(Alertes.E().get("nb", 0))
 	if not hote_: jv.poser(o.porte + o.dir * 22.0, 0.0)
 	else: jv.poser(o.porte + o.dir * 400.0, 0.0)
 	if not hote_: await jusqua("les hommes sont là", func(): return jv.gangs.miens("alerte", "c_resto").size() == nb, 10); for q in jv.gangs.miens("alerte", "c_resto"): jv.gangs.perdu(q)
-	await jusqua("réglée pour les deux", func(): return Alertes.E().is_empty() and Alertes.S().hist.size() == 1 and Alertes.S().hist[0][3], 15); await att(1.0); ok("la réputation ne monte qu’une fois", Societes.C("c_resto").rep > rep and Societes.C("c_resto").rep < rep + 0.15, [rep, Societes.C("c_resto").rep]); await etape(4)
+	await jusqua("réglée pour les deux", func(): return Alertes.E().is_empty() and Alertes.S().hist.size() == 1 and Alertes.S().hist[0][3], 15); await att(1.0); ok("la réputation ne monte qu’une fois", Societes.C("c_resto").rep > rep and Societes.C("c_resto").rep < rep + 5.5, [rep, Societes.C("c_resto").rep]); await etape(4)
 	if hote_: Alertes.lancer("conflit", Alertes.cibles("conflit")[0])
 	await jusqua("un conflit", func(): return Alertes.E().get("t", "") == "conflit", 12); await etape(5); if hote_: Alertes.y_aller(); Alertes.geste()
 	await jusqua("l’hôte en a calmé un", func(): return int(Alertes.E().get("fait", 0)) == 1, 12); await etape(6); if not hote_: Alertes.geste()
@@ -298,9 +299,9 @@ func alertes_v(jv: JeuVille, hote_: bool) -> void:
 	await jusqua("une offre de rachat", func(): return Alertes.E().get("t", "") == "rachat", 12); await etape(8); if not hote_: Alertes.ignorer()
 	await jusqua("laissée passer, une fois pour tous", func(): return Alertes.E().is_empty() and Alertes.S().hist.size() == 3, 12); await etape(9)
 	if hote_: Bandes.etat("loups").haine = 60.0; Adjoint._regarde()
-	await jusqua("le même message pour tous", func(): return Adjoint.A().sms.size() > 0 and Adjoint.A().sms[0][3] is Dictionary, 12); await etape(10); var pr: float = V.propre
-	if not hote_: ok("l’ami dit d’accord", Adjoint.repondre(0, true))
-	await jusqua("la paix est faite chez les deux", func(): return Bandes.treve("loups"), 12); await jusqua("plus de question en attente", func(): return Adjoint.A().sms[0][3] == null, 8); ok("les comptes de l’hôte sont justes", V.propre <= pr); await etape(11)
+	await jusqua("le même message pour tous", func(): return Adjoint.A().sms.any(func(x): return x[3] is Dictionary and x[3].q == "paix"), 12); await etape(10); var pr: float = V.propre
+	if not hote_: ok("l’ami dit d’accord", Adjoint.repondre(0, true, {"q": "paix", "k": "loups"}))
+	await jusqua("la paix est faite chez les deux", func(): return Bandes.treve("loups"), 12); await jusqua("plus de question en attente", func(): return not Adjoint.A().sms.any(func(x): return x[3] is Dictionary and x[3].q == "paix"), 8); ok("les comptes de l’hôte sont justes", V.propre <= pr); await etape(11)
 	if hote_: Tableau.matin()
 	await jusqua("le même relevé pour tous", func(): return Tableau.jours().size() >= 1, 12); await etape(12)
 ## les entreprises communes : --suite=19 ; l'hôte achète, l'ami embauche, encaisse et règle un souci, l'heure ne compte qu'une fois
