@@ -52,7 +52,7 @@ func neuf() -> Dictionary:
 		"badges": 0, "fourn": {"ouvert": false, "jour": 0, "g": 0.0}, "tuyaux": [], "vip": null, "soiree": {}, "acces": {}, "chantages": {},
 		"fourgon": {"sem": "", "vus": [], "libre": 1, "pris": 0}, "fonds": [], "balise": false, "sacs_planque": [], "chaleur": {}, "arrose": 0, "reperes": {}, "butin": {}, "butin_chaud": {}, "pieces": 0, "premiere": false,
 		"scenes": [], "scene": "", "feu": 0.0, "dedans": {"amis": 0, "jour": -1, "colis": 0.0}, "repas": 0.0, "encas": 0, "trousse": 0, "defis": {}, "rayons": {}, "tickets": [0, 0], "force": 0.0, "cardio": 0.0, "sport": {"jour": 0, "force": 0, "cardio": 0}, "look": "", "tournee": 0, "route": {}, "basket": [0, 0], "manifeste": 0, "cargo": [0, 0],
-		"gangs": Bandes.neuf(), "attaque": null, "biens": Immo.neuf(), "usine": Usine.neuf(), "nuits": Nuits.neuf(), "voies": {}, "fait": {}, "labo": Usine.neuf(), "qg": Usine.neuf(), "hangar": Usine.neuf(), "siege": Usine.neuf(), "palier": Palier.neuf(), "livre": {"n": 0, "doses": 0.0, "gagne": 0.0, "suite": 0, "gros": 0.0, "jour": 0}, "territoire": Territoire.neuf(), "roles": {}, "missions": {}, "coup": null, "coup_j": 0, "blason": Blason.neuf(), "domaine": Domaine.neuf(), "garages": Garages.neuf(), "histoire": Histoire.neuf(), "memoire": {}, "rencontre": null, "recents": {}, "temoin_j": 0, "fouille_j": 0, "mandat": 0, "enquete": {"x": 0.0, "notes": []}, "points_moi": [], "planque": true, "chez": "", "repos": 0.0, "frigo": 0.0}
+		"gangs": Bandes.neuf(), "attaque": null, "biens": Immo.neuf(), "usine": Usine.neuf(), "nuits": Nuits.neuf(), "voies": {}, "fait": {}, "labo": Usine.neuf(), "qg": Usine.neuf(), "hangar": Usine.neuf(), "siege": Usine.neuf(), "palier": Palier.neuf(), "livre": {"n": 0, "doses": 0.0, "gagne": 0.0, "suite": 0, "gros": 0.0, "jour": 0, "cartel": 0.0, "cartel_j": 0}, "territoire": Territoire.neuf(), "roles": {}, "missions": {}, "coup": null, "coup_j": 0, "blason": Blason.neuf(), "domaine": Domaine.neuf(), "garages": Garages.neuf(), "histoire": Histoire.neuf(), "memoire": {}, "rencontre": null, "recents": {}, "temoin_j": 0, "fouille_j": 0, "mandat": 0, "enquete": {"x": 0.0, "notes": []}, "points_moi": [], "planque": true, "chez": "", "repos": 0.0, "frigo": 0.0}
 func V() -> Dictionary:
 	if not Campagne.C.get("ville") is Dictionary or Campagne.C.ville.is_empty(): Campagne.C.ville = neuf()
 	elif not is_same(_ok, Campagne.C.ville): _completer(Campagne.C.ville, neuf()); _ok = Campagne.C.ville
@@ -256,10 +256,18 @@ func _rackets() -> void:
 	if t > 0: sale(roundf(t)); dire("Les enveloppes", "%s ramassés chez les commerçants." % Campagne.eur(t))
 
 # ───── le cartel : la vente en gros
-func offre_cartel(d: String, q: float) -> float: var l: Dictionary = V().drogue.get(d, {"pur": 0.0}); return roundf(q * DROGUES[d].gros * (0.35 + 0.95 * l.pur) * (1.08 if V().commerces.c_resto.a_moi else 1.0) * (1.0 + V().cartel / 400.0))
+const CARTEL_JOUR := [25000.0, 25000.0, 65000.0, 80000.0, 120000.0]      # ce que le cartel achète au plus en un jour, selon le palier du QG ; sa confiance l'augmente
+func bonus_cartel() -> float: return (1.08 if V().commerces.c_resto.a_moi else 1.0) * (1.0 + V().cartel / 400.0)
+func offre_cartel(d: String, q: float) -> float: var l: Dictionary = V().drogue.get(d, {"pur": 0.0}); return roundf(q * DROGUES[d].gros * (0.35 + 0.95 * l.pur) * bonus_cartel())
+func cartel_reste() -> float: var l: Dictionary = V().livre; return maxf(0.0, CARTEL_JOUR[Palier.niv()] * bonus_cartel() - (float(l.cartel) if int(l.cartel_j) == int(V().jour) else 0.0))
+## combien de doses il prend encore aujourd'hui
+func cartel_prend(d: String) -> float: return floorf(cartel_reste() / maxf(0.01, offre_cartel(d, 1000.0) / 1000.0))
+func _cartel_compte(x: float) -> void: var l: Dictionary = V().livre; l.cartel = maxf(0.0, (float(l.cartel) if int(l.cartel_j) == int(V().jour) else 0.0) + x); l.cartel_j = int(V().jour)
+## la marchandise rentre au QG : ce qui n'a pas été vendu ne compte pas
+func rendre_convoi() -> void: var c: Dictionary = V().convoi; melanger(V().drogue, c.d, c.g, c.pur); V().convoi = null; if int(c.get("jour", -1)) == int(V().jour): _cartel_compte(-float(c.prix))
 func charger_convoi(d: String, q: float) -> bool:
-	var v := V(); if v.convoi != null or not v.drogue.has(d) or v.drogue[d].g < q: return false
-	var x := offre_cartel(d, q); var pur: float = v.drogue[d].pur; retirer(v.drogue, d, q); v.convoi = {"d": d, "g": q, "pur": pur, "prix": x, "embuscade": randf() < clampf(0.22 + x / 400000.0 - v.cartel / 300.0, 0.1, 0.6) * Progression.convoi()}; Campagne.garder(); return true
+	var v := V(); if v.convoi != null or not v.drogue.has(d) or v.drogue[d].g < q or q > cartel_prend(d): return false
+	var x := offre_cartel(d, q); _cartel_compte(x); var pur: float = v.drogue[d].pur; retirer(v.drogue, d, q); v.convoi = {"jour": int(v.jour), "d": d, "g": q, "pur": pur, "prix": x, "embuscade": randf() < clampf(0.22 + x / 400000.0 - v.cartel / 300.0, 0.1, 0.6) * Progression.convoi()}; Campagne.garder(); return true
 func finir_convoi(ok: bool) -> float:
 	var v := V(); if v.convoi == null: return 0.0
 	var x: float = v.convoi.prix; v.convoi = null; v.cartel = clampf(v.cartel + (6.0 if ok else -8.0), 0, 100); if ok: sale(x); Progression.gain("cartel", "", clampf(x / 60000.0, 0, 1))

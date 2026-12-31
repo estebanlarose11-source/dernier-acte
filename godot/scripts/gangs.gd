@@ -227,7 +227,7 @@ func rdv() -> Vector3: var o: Array = V().convoi.ou; return Vector3(o[0], Ville.
 func _van() -> void:
 	var p := jv.libre(jv.ville.lieux.planque.porte); van = Auto.new("duster", Color("33383b")); jv.add_child(van); van.poser(p[0], p[1]); van.volee = true; van.age = -1e6; depart = van.position; _vol = 0.0
 func annuler() -> void:   # la marchandise rentre, le cartel n'aime pas attendre
-	var c: Dictionary = V().convoi; Empire.melanger(V().drogue, c.d, c.g, c.pur); V().convoi = null; V().cartel = maxf(0, V().cartel - 8.0); _oter_van(); jv.garder()
+	Empire.rendre_convoi(); V().cartel = maxf(0, V().cartel - 8.0); _oter_van(); jv.garder()
 func _oter_van() -> void:
 	if not est_van(): return
 	if jv.auto == van: jv._descendre()

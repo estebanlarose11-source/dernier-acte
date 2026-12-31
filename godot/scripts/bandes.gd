@@ -70,7 +70,7 @@ static func _seuls() -> void:   # personne n'est venu : tes hommes se débrouill
 	Empire.dire(n, "« %s » ont tout pris : %s et plus de la moitié du stock." % [GANGS[a.g].n, Campagne.eur(x)], "bad")
 static func heure() -> void:
 	var v := V(); for g in GANGS: hair(g, -OUBLI)
-	if v.convoi != null and v.convoi.has("limite") and Empire.temps() > float(v.convoi.limite) + 1.0: Empire.melanger(v.drogue, v.convoi.d, v.convoi.g, v.convoi.pur); v.convoi = null   # celui qui le conduisait n'est plus là : la marchandise rentre
+	if v.convoi != null and v.convoi.has("limite") and Empire.temps() > float(v.convoi.limite) + 1.0: Empire.rendre_convoi()   # celui qui le conduisait n'est plus là : la marchandise rentre
 	if v.attaque != null:
 		if v.points[v.attaque.k].equipe < 1: v.attaque = null
 		elif Empire.temps() >= float(v.attaque.fin): _seuls()

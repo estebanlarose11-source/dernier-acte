@@ -140,7 +140,7 @@ func _telephone() -> void:
 var _mob := "-"                # la dernière application montrée
 ## le cartel achète en gros ; en dessous, les trois bandes
 func _cartel() -> void:
-	var V = jv.V; var G := jv.gangs; var v := _page("Le cartel", "Ils achètent tout, d’un coup, moins cher que dans la rue. Tu charges un Duster devant le QG et tu le conduis au rendez-vous."); var b := _boite(v, Color(Hud.OR, 0.08)); _couple(b, "Leur confiance", "+ %d %% sur les prix" % int(V.cartel / 4.0), Hud.OR); _jauge(b, V.cartel / 100.0)
+	var V = jv.V; var G := jv.gangs; var v := _page("Le cartel", "Ils achètent beaucoup d’un coup, moins cher que dans la rue, mais pas plus que leur compte de la journée. Tu charges un Duster devant le QG et tu le conduis au rendez-vous."); var b := _boite(v, Color(Hud.OR, 0.08)); _couple(b, "Leur confiance", "+ %d %% sur les prix" % int(V.cartel / 4.0), Hud.OR); _jauge(b, V.cartel / 100.0); if Progression.acces("cartel"): _couple(b, "Ils achètent encore aujourd’hui", Campagne.eur(roundf(Empire.cartel_reste())), Hud.OR)
 	if not Progression.acces("cartel"): _txt(b, Progression.manque("cartel"), 21, Hud.T4, Hud.ROUGE.lightened(0.3), L - 70)
 	elif V.convoi != null:
 		var c: Dictionary = V.convoi; _txt(b, "En route : %d %s de %s, %s. Il reste %d h." % [int(c.g), Empire.DROGUES[c.d].u, Empire.DROGUES[c.d].n.to_lower(), Campagne.eur(c.prix), maxi(0, ceili(float(c.get("limite", 0.0)) - Empire.temps()))], 22, null, Hud.IVOIRE, L - 70); var h := _ligne(b)
@@ -150,7 +150,8 @@ func _cartel() -> void:
 	else: for d in V.drogue:
 		var lot: float = Empire.DROGUES[d].caisse; var g: float = floorf(V.drogue[d].g); _txt(b, "%s, %s : %d %s au QG" % [Empire.DROGUES[d].n, Empire.qualite(V.drogue[d].pur), int(g), Empire.DROGUES[d].u], 22)
 		if g < lot: _txt(b, "Il leur en faut au moins %d." % int(lot), 20, null, Color(Hud.IVOIRE, 0.65)); continue
-		var h := _ligne(b); for q in ([lot, g] if g < lot * 3 else [lot, floorf(g / 2), g]): _b(h, "%d : %s" % [int(q), Campagne.eur(Empire.offre_cartel(d, q))], func(): if G.charger(d, q): jv.sons.jouer("sac"); jv.fermer(); jv.dire("Le Duster est chargé, devant le QG. Cinq heures pour livrer", "or"), jv.auto == null, 21)
+		var pris := minf(g, Empire.cartel_prend(d)); if pris < lot: _txt(b, "Ils ont leur compte pour aujourd’hui. Reviens demain, ou agrandis le QG.", 20, null, Color(Hud.IVOIRE, 0.65), L - 70); continue
+		g = pris; var h := _ligne(b); for q in ([lot, g] if g < lot * 3 else [lot, floorf(g / 2), g]): _b(h, "%d : %s" % [int(q), Campagne.eur(Empire.offre_cartel(d, q))], func(): if G.charger(d, q): jv.sons.jouer("sac"); jv.fermer(); jv.dire("Le Duster est chargé, devant le QG. Cinq heures pour livrer", "or"), jv.auto == null, 21)
 	for g in Bandes.GANGS:
 		var Q: Dictionary = Bandes.GANGS[g]; b = _boite(v); var h := _ligne(b); _etire(_txt(h, Q.n, 26, Hud.T2, Color(Q.coul).lightened(0.25))); _txt(h, Bandes.humeur(g), 21, null, Color(Hud.IVOIRE, 0.85)); var C := Bandes.coins(g); _txt(b, "Chef : %s. %s" % [Q.chef, "Ils tiennent %s." % ", ".join(C.map(func(k): return Empire.POINTS[k].n)) if C else "Ils ne tiennent aucun coin."], 20, null, Color(Hud.IVOIRE, 0.75), L - 70); _jauge(b, Bandes.etat(g).haine / 100.0, Hud.ROUGE)
 ## face à une bande : payer, menacer, ou se battre

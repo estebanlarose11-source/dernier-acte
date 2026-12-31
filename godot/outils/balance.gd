@@ -38,12 +38,20 @@ func _ready() -> void:
 		for d in Usine.ORDRE: X[d] = n; for i in n: c += Usine.COTES[d].niv[i]
 		for i in 4: X.gens["e%d" % i] = {"id": "e%d" % i, "n": "E%d" % i, "mod": "Male_Adult_02", "coul": "", "poste": Usine.POSTES.keys()[i], "tal": n, "paye": 120.0 * n, "moral": 80.0, "trait": "droit", "retards": 0, "jour": 1, "mem": ""}
 		var a0: float = Campagne.C.argent; var s := 0.0
+		E.V().planque = true; E.V().palier.niv = 1 if n == 1 else 2; var vend := 0.0      # deux débouchés, bornés par jour : le cartel puis les grossistes
 		for j in J:
 			for h in 6:
-				for d in Usine.ORDRE: X.mat[d] = 5000.0
+				for d in Usine.ORDRE: X.mat[d] = 5000.0 if X.stock.get(d, {"g": 0.0}).g < 3000.0 else 0.0
 				var m0: Dictionary = X.mat.duplicate(); E.avancer(4.0); for d in Usine.ORDRE: s -= (m0[d] - X.mat[d]) * Usine.COTES[d].prix
-				for d in X.stock.keys(): s += X.stock[d].g * E.DROGUES[d].gros * (0.35 + 0.95 * X.stock[d].pur); X.stock.erase(d)
-			X.affaire = null
+			X.affaire = null; E.V().drogue = X.stock.duplicate(true)
+			for d in ["ecstasy", "herbe", "cocaine"]:
+				if not X.stock.has(d): continue
+				var q := minf(X.stock[d].g, E.cartel_prend(d)); if q < E.DROGUES[d].caisse: continue
+				var x := E.offre_cartel(d, q); E._cartel_compte(x); E.retirer(X.stock, d, q); s += x; vend += x
+			var L := {}; var y := 0.0; for d in ["cocaine", "ecstasy", "herbe"]: if X.stock.has(d): L[d] = minf(minf(X.stock[d].g, 300.0 * 3.0), Tournee.prenable(L, d, "gros")); y += L[d] * E.detail(d, X.stock[d].pur, 0.45) * 0.66; E.retirer(X.stock, d, L[d])
+			y = Tournee.vendre_gros(y); s += y; vend += y; E.V().drogue = {}
+		for d in X.stock: if Usine.COTES.has(d): s += X.stock[d].g * Usine.COTES[d].prix / (34.0 if d == "herbe" else 1.0)
+		print("BALANCE   usine : vendu %d € par jour" % int(vend / J))
 		ligne("Usine %s" % ("à fond" if n > 1 else "au début"), c, (s + Campagne.C.argent - a0) / J)
 	for w in ["hangar", "siege"]:   # les grands paliers, seuls : matières et équipe payées, vendu aux grossistes de la ville (hangar : tes tournées ; siège : la flotte, payée elle aussi)
 		neuf(); E.V().planque = true; E.V().palier.niv = 4 if w == "siege" else 3; var X := Usine.U(w); X.a_moi = true; var c: float = Palier.N[E.V().palier.niv].prix; var s := 0.0
