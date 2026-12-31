@@ -1,6 +1,6 @@
 class_name Bazar extends Node
 ## Les effets pour rire du mode menu (l'écran : panneau_hote.gd, les ordres : triche.gd). Tout s'arrête quand on ferme le jeu, et « Tout remettre normal » coupe tout.
-## À plusieurs, c'est l'hôte qui a le menu : ce qui touche la rue (danse, lune, pluie de billets, ciel, taille des gens) part chez les amis.
+## À plusieurs : ce qui touche la rue (danse, lune, pluie de billets, ciel, taille des gens) part de chez l'hôte vers les amis, le reste ne concerne que moi.
 const O := {   # interrupteurs : nom, vaut pour tout le monde ?
 	"saut": ["Super saut", false], "vole": ["Voler comme un oiseau", false], "sillage": ["Semer des billets derrière soi", false],
 	"explose": ["Balles explosives", false], "canon": ["Le fusil tire des voitures", false], "poing": ["Balles coup de poing", false],
@@ -48,9 +48,13 @@ func tourner(k: String, n: int, dire := true) -> void:
 	if not C.has(k): return
 	cran[k] = clampi(n, 0, C[k][1].size() - 1); if dire and C[k][2]: jv.coop.dit("bazar", ["c", k, cran[k]])
 	_regler()
-func normal(dire := true) -> void:
-	oui.clear(); cran.clear(); folies.finir(false); _regler(); for z in _mes: if is_instance_valid(z) and z != jv.auto: jv.laissees.erase(z); z.queue_free()
-	_mes.clear(); if dire: jv.coop.dit("bazar", ["n", "", 0])
+func normal(dire := true) -> void:   # un ami ne coupe que ce qui est à lui
+	for k in oui.keys(): if Reseau.role != "invite" or not dire or not O[k][1]: oui.erase(k)
+	for k in cran.keys(): if Reseau.role != "invite" or not dire or not C[k][2]: cran.erase(k)
+	if Reseau.role != "invite" or not dire: folies.finir(false)
+	_regler()
+	for z in _mes: if is_instance_valid(z) and z != jv.auto: jv.laissees.erase(z); z.queue_free()
+	_mes.clear(); if dire and Reseau.role != "invite": jv.coop.dit("bazar", ["n", "", 0])
 func _regler() -> void:
 	Chassis.g = Chassis.G * (0.17 if a("lune") else 1.0); Pieton.g = 12.0 * (0.17 if a("lune") else 1.0); Pieton.taille = TAILLES[c("taille")]; if jv.j.corps: jv.j.corps.scale = Vector3.ONE * Pieton.taille
 	for q in jv.vie.gens: q.n.scale = Vector3.ONE * float(TAILLES[c("gens")])

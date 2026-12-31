@@ -157,6 +157,7 @@ func pause() -> void:
 	elif not cs: L.append(["Le plan de la banque", func(): jeu.pause(false); jeu.plan(true)])
 	L.append(["Réglages", func(): reglages(pause)]); L.append(["Changer les touches", func(): reglages(pause, "touches")])
 	if Reseau.role == "hote": L.append(["Sauvegarder la campagne", EcranPause.sauver])
+	if qg and (Reseau.role != "invite" or Reseau.droit > 0): L.append(["Mode menu  (F10)", func(): jeu.pause(false); PanneauHote.montrer(true)])
 	if qg and not Reseau.actif(): L.append(["Jouer avec des amis", func(): get_tree().paused = false; plusieurs()])
 	if qg and Reseau.role != "invite": L.append(["Finir la soirée", func(): jeu.pause(false); jeu.finir_soiree()])
 	if cs and not Reseau.a_plusieurs(): L.append(["Abandonner, rentrer au QG", func(): get_tree().paused = false; jeu.s.finir("arrete" if S.masque else "rate", "Tu as abandonné en plein casse." if S.masque else "Tu as préféré repartir."); jeu.rentrer(jeu.s.resultat())])

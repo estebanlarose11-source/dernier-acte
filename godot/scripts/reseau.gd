@@ -20,6 +20,9 @@ var parties := {}          # adresse -> {n, nj, lieu, v, t}
 var ou := {}               # hôte : le lieu où l'on est, pour ceux qui arrivent en cours de route
 var voyage := []           # déplacement demandé, dès que le chargement en cours est fini
 var bilan := {}            # invité : sa part, reçue de l'hôte
+var droit := 1               # invité : ce que l'hôte me laisse faire dans le mode menu (Triche.DROITS)
+var droits := {}           # hôte : n° de l'ami -> son droit ; 0 : ceux qui arrivent
+var sauf := {}             # hôte : les amis qui se sont rendus invincibles
 var tirs := {}             # n° du joueur -> temps depuis son dernier tir
 var _enet: ENetMultiplayerPeer
 var _ecoute: PacketPeerUDP
@@ -177,7 +180,7 @@ func _connecter(a: String, port: int, ici: int, t: float) -> void:   # ici : le 
 func _rate(why: String) -> void: fermer(); echec.emit(why)
 func fermer(why := "") -> void:
 	passage.arreter(); _refermer()
-	var r := role; gang.vider(); role = ""; moi_i = 0; Progression.recu = {}; couches = []; _brief = -1.0; amis = {}; voyage = []; bilan = {}; ou = {}; tirs = {}; _vise = {}; _essai = 0.0
+	var r := role; gang.vider(); role = ""; moi_i = 0; droit = 1; droits = {}; sauf = {}; Progression.recu = {}; couches = []; _brief = -1.0; amis = {}; voyage = []; bilan = {}; ou = {}; tirs = {}; _vise = {}; _essai = 0.0
 	if _enet: _enet.close(); _enet = null
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 	if _ecoute: _ecoute.close(); _ecoute = null
@@ -191,7 +194,7 @@ func _patient(p: int) -> void:
 func _connecte() -> void: _essai = 0.0; bonjour.rpc_id(1, {"v": VERSION, "n": Reglages.pseudo().left(16), "f": Reglages.v.femme, "al": Allure.moi(), "tal": Campagne.C.talents, "conso": Campagne.C.conso})
 func _perdu(p: int) -> void:
 	if role != "hote" or not amis.has(p): return
-	var a: Dictionary = amis[p]; amis.erase(p); _noms(); if _sim(): var q := _joueur(a.i); if q: jeu.s.partir_ami(q)
+	var a: Dictionary = amis[p]; amis.erase(p); droits.erase(a.i); sauf.erase(a.i); _noms(); if _sim(): var q := _joueur(a.i); if q: jeu.s.partir_ami(q)
 	if couches: _couche(-1, false)
 	Sauvegarde.garder(); Sauvegarde.noter(a.n + " s’en va"); _dire(a.n + " a quitté la partie", "warn")
 func _dire(t: String, cl := "") -> void:   # un mot pour tout le monde
@@ -205,7 +208,13 @@ func mot(t: String, cl := "") -> void:   # chez soi, où que l'on soit
 	elif is_instance_valid(jeu) and jeu != null and jeu.s: jeu.hud._evt("info", {"txt": t, "cl": cl})
 func _noms() -> void:
 	var L := [{"i": 0, "n": Reglages.pseudo(), "f": Reglages.v.femme, "al": Allure.moi()}]; for p in amis: L.append({"i": amis[p].i, "n": amis[p].n, "f": amis[p].f, "al": amis[p].get("al", ""), "p": p})
+	for q in L: q.dr = droit_de(q.i)
 	for p in amis: les_noms.rpc_id(p, L)
+func droit_de(i: int) -> int: return clampi(int(droits.get(i, droits.get(0, 1))), 0, 2)
+func donner_droit(i: int, n: int) -> void:
+	if role == "invite": return
+	droits[i] = n; if n == 0: sauf.erase(i)
+	if role == "hote": _noms()
 
 @rpc("any_peer", "reliable") func bonjour(d: Dictionary) -> void:
 	if role != "hote": return
@@ -237,7 +246,7 @@ func donner_copie() -> void:
 @rpc("authority", "reliable") func les_noms(L: Array) -> void:
 	var v := amis; amis = {}
 	for q in L:
-		if int(q.i) == moi_i: mon_nom = str(q.n); continue
+		if int(q.i) == moi_i: mon_nom = str(q.n); droit = int(q.get("dr", 1)); PanneauHote.droit_change(); continue
 		var a := {}; for k in v: if v[k].i == q.i: a = v[k]
 		a.merge({"i": int(q.i), "n": q.n, "f": q.f, "al": str(q.get("al", "")).left(60), "p": int(q.get("p", 1)), "lieu": a.get("lieu", ""), "pret": false, "q": []}, true); amis[1 if q.i == 0 else 100 + int(q.i)] = a
 

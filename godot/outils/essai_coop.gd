@@ -184,6 +184,7 @@ func ville(hote_: bool) -> void:
 	if arg("suite") == "9": await fosse_v(jv, hote_); return
 	if arg("suite") == "8": await nuits_v(jv, hote_); return
 	if arg("suite") == "14": await bizarre_v(jv, hote_, o); return
+	if arg("suite") == "15": await atelier_v(jv, hote_); return
 	if arg("suite") == "7": await equipe_v(jv, hote_); return
 	if arg("suite"): await ville2(jv, hote_, o); return
 	# les comptes du gang : les deux y touchent en même temps
@@ -222,6 +223,46 @@ func ville(hote_: bool) -> void:
 	else:
 		await jusqua("je le vois à terre", func(): return B.call().f & 32 > 0, 8); await photo("terre"); if Reseau.moi_i == 1: var L := jv.actions().filter(func(x): return x.id == "relever0"); ok("je peux le relever", L.size() == 1); if L: L[0].f.call()
 	await etape(5); await att(1.0)
+## l'atelier, les livraisons, les visions et le mode menu à plusieurs : --suite=15
+func atelier_v(jv: JeuVille, hote_: bool) -> void:
+	jv.vie.dens = 0.0; var V: Dictionary = jv.V; await etape(1)
+	if hote_: V.planque = true; V.palier.niv = 1; V.domaine.labo = 1; V.qg.bacs = {}; V.qg.lots = {}; V.qg.mat = {"g_geante": 3.0, "g_champi": 3.0, "herbe": 0.0, "cocaine": 400.0, "ecstasy": 0.0}; V.qg.stock = {}; V.drogue = {"herbe": {"g": 400.0, "pur": 0.7}}
+	await jusqua("les mêmes graines chez tous", func(): return Usine.graines("qg", "champi") == 3 and Usine.graines("qg", "geante") == 3 and Empire.total(V.drogue) >= 400); await etape(2)
+	# chacun son pot, chacun sa variété
+	Usine.semer("qg", 0 if hote_ else 1, "geante" if hote_ else "champi", 0.9)
+	await jusqua("deux pots, deux variétés", func(): return V.qg.bacs.size() == 2 and V.qg.bacs["0"].v == "geante" and V.qg.bacs["1"].v == "champi" and Usine.graines("qg", "champi") == 2 and Usine.graines("qg", "geante") == 2); await etape(3)
+	# un lot commencé par l'ami, continué par l'hôte
+	if not hote_: Usine.lancer("qg", "cocaine", 0.9, "", -1.0, "rue")
+	await jusqua("le lot de l'ami est là", func(): return V.qg.lots.has("cocaine") and V.qg.lots.cocaine.v == "rue" and Usine.etape(V.qg.lots.cocaine) == 1); await etape(4)
+	if hote_: V.qg.lots.cocaine.reste = 0.0; Usine.avancer("qg", "cocaine", 0.8)
+	await jusqua("l'hôte a fait l'étape 2", func(): return Usine.etape(Usine.lot("qg", "cocaine")) == 2); await etape(5)
+	# la récolte de l'ami tombe dans la réserve commune, une seule fois
+	if hote_: V.qg.bacs["1"].t = 1.0
+	await jusqua("les champignons sont mûrs", func(): return V.qg.bacs.get("1", {"t": 0}).t >= 1.0 or not V.qg.bacs.has("1")); if not hote_: Usine.recolter("qg", 0.9)
+	await jusqua("la récolte est à tous", func(): return not V.qg.bacs.has("1") and Usine.stk("qg").has("champi")); await etape(6); var g: float = Usine.stk("qg").champi.g; v_egal("champi", g); await etape(7)
+	# la tournée est à celui qui conduit
+	var q: Array = jv.place_de("planque"); if not hote_: jv.poser(q[0], q[1]); ok("l'ami part en livraison", jv.livreur.partir("qg", {"herbe": 90.0}, "clients", false))
+	await jusqua("le stock baisse chez tous", func(): return V.drogue.herbe.g <= 311.0); ok("la tournée n'est que chez lui", Tournee.en_cours() != hote_); await etape(8)
+	if not hote_:
+		var a0: float = Campagne.C.argent; for i in 2:
+			jv.poser(Tournee.lieu(Tournee.arret()) + Vector3(0.6, 0, 0.6), 0.0); await att(1.0); var A := jv.actions().filter(func(z): return z.id == "livrer"); if A: A[0].f.call()
+			await att(0.4)
+		ok("deux arrêts, payé", not Tournee.en_cours() and Campagne.C.argent > a0, Campagne.C.argent - a0)
+	await etape(9)
+	# les visions : seulement celui qui mange
+	if not hote_: Conso.E = {"champi": 60.0}
+	await att(5.0); ok("les visions ne sont que pour lui", (Conso.vision() > 0.1) != hote_, Conso.vision()); Conso.oublier(); await etape(10)
+	# le mode menu de l'ami
+	if not hote_:
+		PanneauHote.montrer(true); ok("son menu s'ouvre", PanneauHote.visible); Triche.faire("pouvoir:invincible", jv); ok("ses pouvoirs", Triche.invincible); var r := Triche.faire("propre:1000", jv); ok("l'argent du gang est à l'hôte", "Réservé" in r, r); Reseau.gang.envoyer(0, "menu", ["propre:777"])   # même en forçant
+	else: await jusqua("l'hôte sait qui est invincible", func(): return Reseau.sauf.get(1, false)); ok("et refuse le reste", Triche.demande(1, "propre:777")[1] == "" and V.propre < 700, V.propre)
+	await etape(11); if hote_: Triche.faire("droit:1", jv)
+	await jusqua("l'hôte donne le droit", func(): return Reseau.droit_de(1) == 2 if hote_ else Reseau.droit == 2)
+	if not hote_: var a1: float = Campagne.C.argent; Triche.faire("argent:5000", jv); Triche.faire("propre:4000", jv); Triche.faire("palier", jv); Triche.faire("o:lune", jv); await jusqua("ce qu'il a demandé est fait", func(): return Campagne.C.argent == a1 + 5000.0 and V.propre >= 4000 and V.palier.niv == 2 and Bazar.a("lune")); Triche.faire("export", jv); ok("jamais la sauvegarde", "Seul l’hôte" in PanneauHote.mot or "Seul l’hôte" in Triche.faire("copie", jv))
+	else: await jusqua("fait chez l'hôte", func(): return V.palier.niv == 2 and Bazar.a("lune"))
+	await etape(12); if hote_: Triche.faire("normal", jv); Reseau.donner_droit(1, 0)
+	await jusqua("menu refermé chez lui", func(): return hote_ or not PanneauHote.visible and not Triche.invincible and not Bazar.a("lune")); await etape(13)
+func v_egal(n: String, x: float) -> void: ok("%s : %.1f" % [n, x], x > 5.0 and x < 80.0)
 ## un défi entre amis : --suite=13 ; l'hôte propose le plus gros gain, l'ami accepte, l'ami rapporte plus et prend la mise
 func defis_v(jv: JeuVille, hote_: bool) -> void:
 	var D: Defis = jv.defis; Campagne.C.argent = 5000.0; await etape(1); if hote_: D.proposer("fric", 500)

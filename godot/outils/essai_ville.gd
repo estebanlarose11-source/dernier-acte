@@ -818,14 +818,17 @@ func _essai_triche() -> void:
 	jv.vie.calmer(); jv.vie.dens = 0.0; C.argent = 100.0; var P := PanneauHote; P.montrer(true); await att(0.1); v(P.visible, "il s’ouvre"); var n := 0
 	for i in Triche.P: P.montrer_page(i); n += P.L.size(); await att(0.02)
 	v(n > 70, "%d boutons" % n); P.montrer(false)
-	for o in ["argent:1000000", "propre:1000000", "armes", "mods", "balles_", "conso", "soin", "tenues", "autos", "reparer", "materiel", "logements", "garages", "commerces", "nuits", "usine", "montres", "habits", "stock", "xp:99999", "special", "talents", "chapitre", "chaleur", "heure:12", "avance", "heure:12"]: var t := Triche.faire(o, jv); if t == "?" or t == "": v(false, "bouton " + o)
+	for o in ["argent:1000000", "propre:1000000", "armes", "mods", "balles_", "conso", "soin", "tenues", "autos", "reparer", "materiel", "logements", "garages", "commerces", "nuits", "usine", "paliers", "fournitures", "tourner", "murir", "flotte", "montres", "habits", "stock", "sac", "semer", "xp:99999", "special", "talents", "chapitre", "chaleur", "heure:12", "avance", "heure:12"]: var t := Triche.faire(o, jv); if t == "?" or t == "": v(false, "bouton " + o)
 	v(C.argent >= 1000000.0 and V.propre >= 1000000.0, "l’argent"); v(C.armes.size() == 10 and C.mods.size() >= 10, "les armes"); v(V.garage.size() >= Triche.modeles().size(), "%d véhicules" % V.garage.size()); v(Immo.a_moi().size() == 6 and Garages.miens().size() == 5 and Usine.a_moi() and Nuits.a_moi("rubis"), "les biens"); v(Progression.palier() == 4 and Progression.niveau("trafic") == 5, "le gang au dernier palier"); v(Montres.nb() >= 25 and Habits.possede(0, Habits.H.keys()[0]), "montres et vêtements")
 	for m in ["aventador", "sport", "helico", "bus", "ambulance", "petit", "avion"]: Triche.faire("auto:" + m, jv); await att(0.2); v(jv.laissees[-1].modele == m and jv._sur(jv.laissees[-1].position, 3.0) != null, "une %s devant moi" % m)
+	v(Palier.niv() == 4 and Usine.a_moi("siege") and V.siege.mat.g_champi >= 40.0 and V.sac.has("champi"), "paliers, graines, champignons"); Triche.faire("visions", jv); await att(0.2); v(Conso.a("champi"), "des visions à la demande"); Triche.faire("visions", jv); v(not Conso.a("champi"), "et on redescend"); Conso.oublier()
+	for p in Triche.P: for l in Triche.liste(p, jv): if Triche.genre(l[1]) == "": v(false, "droit inconnu : " + l[1])
+	V.route = {"m": "clients", "de": "qg", "C": {}, "A": [{"p": [60.0, 0.0, 60.0], "n": "x", "k": "", "L": {}, "ok": false}], "i": 0, "gagne": 0.0, "vu": false, "h": 0.0}
 	var mal := []
 	for e in Triche.ENDROITS:
 		if e[0] == "gps": jv.gps = Vector3(60, 0, 60)
 		var q := Triche.ou(e[0], jv); Triche.faire("aller:" + e[0], jv); await att(0.12); if q.is_empty() or Vector2(jv.j.position.x - q[0].x, jv.j.position.z - q[0].z).length() > 3.0: mal.append(e[0])
-	v(mal.is_empty(), "%d endroits où aller %s" % [Triche.ENDROITS.size(), mal])
+	v(mal.is_empty(), "%d endroits où aller %s" % [Triche.ENDROITS.size(), mal]); V.route = {}
 	Triche.faire("aller:planque", jv); await att(0.2); for k in Triche.POUVOIRS: Triche.basculer(k[0])
 	V.sante = 80.0; jv.blesser(50.0); jv.vie.chercher(3); v(V.sante >= 80.0 and jv.vie.etoiles == 0, "invincible et jamais recherché"); jv.armes.prendre(0); await att(0.6); var b0: int = jv.armes.reste()[0]; jv.armes.tir_ = 0.4; await att(0.6); v(jv.armes.reste()[0] == b0 and b0 > 0, "balles sans fin"); jv.armes.ranger()
 	for k in Triche.POUVOIRS: Triche.basculer(k[0])
@@ -838,7 +841,7 @@ func _vue_armes(z: String) -> void:   # ar_… : armurerie ; tr_… : mode menu
 		"ar_face": jv.j.poser(jv.piece.o + jv.piece.pts.comptoir, PI); jv.ouvrir("armurier"); await att(0.4)
 		"ar_sac": jv.ouvrir("rayon_armes", "sac"); await att(0.4)
 		"ar_une": jv.ouvrir("arme_v", "ak74"); await att(0.4)
-		"tr_menu", "tr_moi", "tr_modes", "tr_autos": PanneauHote.montrer(true); PanneauHote.montrer_page({"tr_menu": "Mode menu", "tr_moi": "Moi", "tr_modes": "Modes de jeu", "tr_autos": "Voitures"}[z]); PanneauHote.sur[PanneauHote.page()] = 2; Bazar.oui.saut = true; await att(1.0)
+		"tr_menu", "tr_moi", "tr_modes", "tr_autos", "tr_prod": PanneauHote.montrer(true); PanneauHote.montrer_page({"tr_menu": "Mode menu", "tr_moi": "Moi", "tr_modes": "Modes de jeu", "tr_autos": "Voitures", "tr_prod": "Production et QG"}[z]); PanneauHote.sur[PanneauHote.page()] = 2; Bazar.oui.saut = true; await att(1.0)
 		"tr_danse": PanneauHote.montrer(false); jv.bazar.mettre("danse", true); jv.bazar.mettre("fric", true); await att(1.5)
 		"tr_geants": jv.bazar.normal(); jv.bazar.tourner("gens", 4); await att(1.2)
 		"tr_grele": jv.bazar.normal(); jv.bazar.folies.lancer("grele"); await att(8.5)
@@ -1371,7 +1374,7 @@ func _essai_conso() -> void:
 	var o := jv.conso; Conso.oublier(); jv.V.sac = {"herbe": {"g": 5.0, "pur": 0.6}, "cocaine": {"g": 20.0, "pur": 0.6}, "ecstasy": {"g": 4.0, "pur": 0.6}}; jv.V.butin = {"cartouche": 1, "whisky": 1, "medicament": 1}; jv.V.sante = 90.0; jv.V.repas = 0.0; await att(0.1); v(o.poche().size() == 6, "six choses à prendre sur moi")
 	var pr := func(k: String) -> void:
 		var t := 0; for q in o.poche(): if q[0] == k: v(o.prendre(q), "prendre : " + q[2]); break
-		while o.en and t < 900: t += 1; await get_tree().process_frame
+		await gros(); while o.en and t < 900: t += 1; await get_tree().process_frame
 	var vite := func() -> float: jv.poser(jv.ville.lieux.planque.porte + Vector3(0, 0, 0), jv.j.lacet); jv.j.souffle = 1.0; jv.j.court = true; jv.j.bouge = Vector2(0, 1); await att(0.8); var x: float = jv.j.mv; jv.j.bouge = Vector2.ZERO; jv.j.court = false; await att(0.2); return x
 	var v0: float = await vite.call(); jv.V.sante = 90.0; await pr.call("herbe"); v(Conso.a("herbe") and Conso.calme() < 0.7, "un joint : plus concentré"); v(jv.V.sante < 96.5 and jv.V.sante > 78.0, "santé perdue : %d" % jv.V.sante); v(jv.V.sac.herbe.g == 4.0, "un gramme de moins")
 	Conso.oublier(); await pr.call("cocaine"); var v1: float = await vite.call(); v(v1 > v0 * 1.1, "je cours plus vite : %.1f puis %.1f m/s" % [v0, v1]); Conso.E.cocaine = 0.01; await att(0.1); v(Conso.a("descente"), "puis je redescends"); Conso.oublier()
@@ -1959,7 +1962,7 @@ func _vue(n: String) -> void:
 				jv.j.tiers = false; jv.hud.affiche = false; await att(0.4)
 			else:
 				var k: String = {"joint": "herbe", "coke": "cocaine", "rose": "ecstasy", "goulot": "whisky"}[n]; for q in jv.conso.poche(): if q[0] == k: jv.conso.prendre(q)
-				if n in ["joint", "goulot"]: jv.j.recul = 1.6; jv.j.cap = jv.j.lacet + PI * 0.8; jv.j.cloue = true; await att(1.5 if n == "goulot" else 1.75)
+				await gros(); if n in ["joint", "goulot"]: jv.j.recul = 1.6; jv.j.cap = jv.j.lacet + PI * 0.8; jv.j.cloue = true; await att(1.5 if n == "goulot" else 1.75)
 				else: Conso.E[k] = 90.0; await att(3.0)
 		"ae_tout", "ae_tout2", "ae_tout3", "ae_tout4":
 			for z in (["ae_parler", "ae_suivre", "ae_jetee"] if n == "ae_tout" else ["ae_depose", "ae_tarmac", "ae_carte"] if n == "ae_tout2" else ["ae_avion"] if n == "ae_tout3" else ["ae_pont", "ae_tel"]):
@@ -2011,7 +2014,7 @@ func _vue(n: String) -> void:
 				else: await _vue_temps(z)
 			get_tree().quit(); return
 		"sa_tout", "tr_tout", "cas_tout", "cas_tout2", "cas_neuf", "nu_tout", "nu_prive", "ar_tout", "re_tout", "fo_tout", "se_tout", "se_tout2", "se_feu2":   # plusieurs vues d'un seul lancement
-			for z in (["nu_irene", "nu_rsandro", "nu_rpart", "em_"] if n == "sa_tout" else ["tr_menu", "tr_moi", "tr_modes", "tr_autos", "tr_danse", "tr_geants", "tr_grele", "tr_sacs", "tr_fin"] if n == "tr_tout" else ["nu_rscene", "nu_rprive"] if n == "nu_prive" else ["re_rue", "re_parler", "re_prix"] if n == "re_tout" else ["ar_face", "ar_sac", "ar_une", "tr_menu"] if n == "ar_tout" else ["se_police", "se_bureaux", "se_cellules", "se_scelles", "se_costa", "se_hopital", "se_soins", "se_reserve", "se_caserne", "se_remise", "se_vestiaire"] if n == "se_tout" else ["se_feu", "se_ambu"] if n == "se_feu2" else ["se_rpolice", "se_rhopital", "se_rcaserne", "se_nuit", "se_feu", "se_ambu"] if n == "se_tout2" else ["fo_porte", "fo_entree", "fo_book", "fo_combat", "fo_pres", "fo_sol", "fo_fin", "fo_soin"] if n == "fo_tout" else ["nu_salon", "nu_couloir", "nu_rentree", "nu_rpres", "nu_rnadia", "nu_ramen", "nu_rose"] if n == "nu_tout" else ["cas_entree", "cas_barv", "cas_pk", "cas_salle"] if n == "cas_neuf" else ["cas_zeus", "cas_gains", "cas_grand", "cas_bj", "cas_rl"] if n == "cas_tout" else ["cas_slot", "cas_bille", "cas_pk", "cas_caisse", "cas_zinc", "cas_jour"]):
+			for z in (["nu_irene", "nu_rsandro", "nu_rpart", "em_"] if n == "sa_tout" else ["tr_menu", "tr_moi", "tr_modes", "tr_autos", "tr_prod", "tr_danse", "tr_geants", "tr_grele", "tr_sacs", "tr_fin"] if n == "tr_tout" else ["nu_rscene", "nu_rprive"] if n == "nu_prive" else ["re_rue", "re_parler", "re_prix"] if n == "re_tout" else ["ar_face", "ar_sac", "ar_une", "tr_menu"] if n == "ar_tout" else ["se_police", "se_bureaux", "se_cellules", "se_scelles", "se_costa", "se_hopital", "se_soins", "se_reserve", "se_caserne", "se_remise", "se_vestiaire"] if n == "se_tout" else ["se_feu", "se_ambu"] if n == "se_feu2" else ["se_rpolice", "se_rhopital", "se_rcaserne", "se_nuit", "se_feu", "se_ambu"] if n == "se_tout2" else ["fo_porte", "fo_entree", "fo_book", "fo_combat", "fo_pres", "fo_sol", "fo_fin", "fo_soin"] if n == "fo_tout" else ["nu_salon", "nu_couloir", "nu_rentree", "nu_rpres", "nu_rnadia", "nu_ramen", "nu_rose"] if n == "nu_tout" else ["cas_entree", "cas_barv", "cas_pk", "cas_salle"] if n == "cas_neuf" else ["cas_zeus", "cas_gains", "cas_grand", "cas_bj", "cas_rl"] if n == "cas_tout" else ["cas_slot", "cas_bille", "cas_pk", "cas_caisse", "cas_zinc", "cas_jour"]):
 				if z == "em_": await _vue_portes(dos); continue
 				if n.begins_with("se_"): await _vue_secours(z)
 				elif n == "fo_tout": await _vue_fosse(z)
@@ -2057,7 +2060,7 @@ func _vue_portes(dos: String) -> void:
 func _essai_menu() -> void:      # le mode menu : les effets et les modes de jeu
 	var B := jv.bazar; var P := PanneauHote; jv.vie.calmer(); jv.poser(jv.place_de("planque")[0], 0); await att(1.0)
 	P.montrer(true); for k in [KEY_DOWN, KEY_DOWN, KEY_ENTER, KEY_DOWN, KEY_RIGHT, KEY_BACKSPACE]: var e := InputEventKey.new(); e.physical_keycode = k; e.pressed = true; P._input(e); await att(0.05)
-	v(P.page() == "Mode menu" and P.ici() == 2 and Bazar.c("turbo") == 1, "au clavier : page, ligne, réglage"); P.montrer(false); var vide := 0
+	v(P.page() == "Mode menu" and P.L[P.ici()][1] == "page:Véhicules" and Bazar.c("turbo") == 1, "au clavier : page, ligne, réglage"); P.montrer(false); var vide := 0
 	for p in Triche.P: for l in Triche.liste(p, jv): if l[1].begins_with("page:") and Triche.liste(l[1].trim_prefix("page:"), jv).is_empty(): vide += 1
 	v(vide == 0, "aucune page vide"); B.normal()
 	B.mettre("saut", true); jv.touche(KEY_SPACE); var h := 0.0; var y0: float = jv.j.y; for i in 70: await get_tree().process_frame; h = maxf(h, jv.j.y - y0)

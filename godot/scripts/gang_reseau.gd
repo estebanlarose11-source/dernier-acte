@@ -13,7 +13,8 @@ var _th := 0.0
 var _hash := 0
 
 func _ready() -> void: name = "Gang"; process_mode = PROCESS_MODE_ALWAYS; Empire.nouvelle.connect(func(t: String, x: String, g: String): if Empire.tourne and Reseau.role == "hote": for p in Reseau.amis: nouvelle.rpc_id(p, t, x, g))
-func vider() -> void: ref = {}; attente = []; num = 0; _lu = {}; _hash = 0
+var _sauf := false          # invité : ce que l'hôte sait de mon invincibilité
+func vider() -> void: _sauf = false; ref = {}; attente = []; num = 0; _lu = {}; _hash = 0
 func photo() -> Dictionary:
 	var V := Empire.V(); var r := {}
 	for k in PARTAGE: if V.has(k): r[k] = V[k].duplicate(true) if V[k] is Dictionary or V[k] is Array else V[k]
@@ -63,7 +64,8 @@ func _process(dt: float) -> void:
 	if hote and not dehors(0) and not Reseau._sim() and Reseau.amis.values().any(func(a): return a.lieu == "ville"): Empire.avancer(dt * 24.0 / JeuVille.JOUR)   # l'hôte est dans la planque, ses amis sont dehors : le temps passe quand même
 	if _t < 0.25: return
 	_t = 0.0
-	if not hote: pousser(); return
+	if not hote: pousser(); if _sauf != Triche.invincible: _sauf = Triche.invincible; envoyer(0, "sauf", [_sauf])
+	if not hote: return
 	var S := photo(); var h := S.hash(); var V := Empire.V()
 	for p in Reseau.amis:
 		var a: Dictionary = Reseau.amis[p]; var n: int = _lu.get(p, 0)
@@ -105,6 +107,9 @@ func a_tous(n: String, a: Array) -> void: for q in Reseau.amis.values(): envoyer
 @rpc("any_peer", "reliable") func message(n: String, a: Array) -> void:
 	var q := _qui(); if q.is_empty(): return
 	if n == "annonce": Reseau.mot(str(a[0]), str(a[1])); return
+	if n == "menu" and Reseau.role == "hote": var r := Triche.demande(int(q.i), str(a[0])); envoyer(int(q.i), "menu_r", r); return      # le mode menu d'un ami : c'est l'hôte qui décide
+	if n == "menu_r": if int(q.i) == 0: PanneauHote.reponse(str(a[0]), str(a[1])); return
+	if n == "sauf": if Reseau.role == "hote": Reseau.sauf[int(q.i)] = bool(a[0]) and Reseau.droit_de(int(q.i)) > 0; return
 	if n == "argent": var x: float = clampf(float(a[0]), 0, 1e6); Empire.sale(x); Reseau.mot("%s te donne %s" % [q.n, Campagne.eur(x)], "ok"); return
 	if is_instance_valid(Reseau.rue): Reseau.rue.recu(int(q.i), n, a)
 @rpc("any_peer", "unreliable_ordered", "call_remote", 3) func moi_ici(a: PackedFloat32Array) -> void:

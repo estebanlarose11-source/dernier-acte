@@ -161,7 +161,7 @@ func tuer_otage(o, moi: bool) -> void:   # on ne tue personne : il est blessé, 
 	S.parole -= 2; Pourparlers.bouge(self, Pourparlers.BLESSE)
 func blesser(t: Dictionary, d: float, par) -> void:
 	if not est_joueur(t): super.blesser(t, d, par); return
-	if t.down > 0 or Triche.invincible: return
+	if t.down > 0 or Triche.protege(t): return
 	super.blesser(t, d * (1.0 - 0.07 * int(t.tal.get("sang", 0))), par)
 	if t.down > 0:
 		var seul := ok().is_empty() and debout().is_empty(); t.down = 6.0 if seul else (22.0 if S.pls.size() < 2 else 30.0)

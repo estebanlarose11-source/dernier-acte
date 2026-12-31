@@ -110,7 +110,7 @@ func _pause() -> void:
 	if not jv.detenu: L.append(["Carte", func(): jv.ouvrir("carte")]); L.append(["Téléphone", func(): jv.ouvrir("telephone")]); L.append(["Le guide : quoi faire ?", func(): jv.ouvrir("telephone", "conseils")])
 	L.append(["Réglages", func(): jv.ouvrir("reglages")]); L.append(["Changer les touches", func(): jv.ouvrir("reglages", "touches")])
 	if Reseau.role == "hote": L.append(["Sauvegarder la campagne", EcranPause.sauver])
-	if Reseau.role != "invite": L.append(["Mode menu  (F10)", func(): jv.fermer(); PanneauHote.montrer(true)])
+	if Reseau.role != "invite" or Reseau.droit > 0: L.append(["Mode menu  (F10)", func(): jv.fermer(); PanneauHote.montrer(true)])
 	L.append(["Quitter vers le titre", jv.quitter]); p.L = L; if not jv.detenu: p.jv = jv
 	p.infos = [["En poche", Campagne.gros(Campagne.C.argent)], ["Argent propre", Campagne.gros(jv.V.propre)], ["Niveau du gang", str(Progression.palier() + 1)], ["Police", "%d étoile%s" % [jv.vie.etoiles, "s" if jv.vie.etoiles > 1 else ""] if jv.vie.etoiles else "Tranquille"]]
 	var e := Conseils.maintenant(); if e: p.but = [Conseils.E[e][0], Conseils.E[e][1]]

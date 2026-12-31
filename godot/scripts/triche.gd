@@ -1,5 +1,5 @@
 class_name Triche extends RefCounted
-## Le « mode menu » : tout ce qui permet de découvrir le jeu sans passer par l'histoire. Réservé à celui qui garde la sauvegarde. L'écran est dans PanneauHote (F10).
+## Le « mode menu » : tout ce qui permet de découvrir le jeu sans passer par l'histoire. Ouvert à tout le monde à plusieurs : ce qui ne touche que moi est libre, le reste appartient à l'hôte, qui peut en donner le droit (GENRE, accord, demande). L'écran est dans PanneauHote (F10).
 ## Les pouvoirs durent jusqu'à ce qu'on ferme le jeu ; l'argent, les armes et les biens restent dans la partie.
 static var invincible := false
 static var paix := false       # la police ne cherche jamais
@@ -7,22 +7,53 @@ static var balles := false     # chargeur sans fin
 static var vite := false       # courir deux fois plus vite, sans fatigue
 const SANS := ["taxi", "ambulance", "pompier", "voiturette", "helico"]
 const POUVOIRS := [["invincible", "Invincible"], ["paix", "Jamais recherché"], ["balles", "Balles sans fin"], ["vite", "Courir très vite"]]
-const ENDROITS := [["planque", "Le QG"], ["casino", "Le casino"], ["armurerie", "Une armurerie"], ["vetements", "Un magasin de vêtements"], ["concession", "La concession auto"], ["rubis", "Le Rubis"], ["trottoir", "Les rencontres de nuit"], ["neon", "La boîte Néon"], ["golf", "Le golf"], ["aeroport", "L’aéroport"], ["prison", "Devant la prison"], ["hopital", "L’hôpital"], ["police", "Le commissariat"], ["sommet", "Le sommet de la montagne"], ["port", "Le port"], ["bijouterie", "La bijouterie"], ["banque", "La grande banque"], ["galerie", "Le musée"], ["yacht", "Le yacht"], ["train", "La gare et le postal"], ["gps", "Mon repère sur la carte"]]
+const ENDROITS := [["planque", "Le QG"], ["casino", "Le casino"], ["armurerie", "Une armurerie"], ["vetements", "Un magasin de vêtements"], ["concession", "La concession auto"], ["rubis", "Le Rubis"], ["trottoir", "Les rencontres de nuit"], ["neon", "La boîte Néon"], ["golf", "Le golf"], ["aeroport", "L’aéroport"], ["prison", "Devant la prison"], ["hopital", "L’hôpital"], ["police", "Le commissariat"], ["sommet", "Le sommet de la montagne"], ["port", "Le port"], ["bijouterie", "La bijouterie"], ["banque", "La grande banque"], ["galerie", "Le musée"], ["yacht", "Le yacht"], ["train", "La gare et le postal"], ["p_hangar", "Le grand hangar"], ["p_siege", "Le siège"], ["arret", "Mon prochain arrêt de livraison"], ["gps", "Mon repère sur la carte"]]
 ## Une ligne : [ce qu'on lit, ce qu'on fait, l'explication en bas]. « page:x » ouvre une page, « o:x » est un interrupteur (Bazar.O), « c:x » un réglage à crans (Bazar.C), « pouvoir:x » un pouvoir, « - » un titre.
 const P := {
-	"Mode menu": [["Moi", "page:Moi"], ["Armes", "page:Armes"], ["Véhicules", "page:Véhicules"], ["Modes de jeu", "page:Modes de jeu"], ["Mes amis", "page:Mes amis"], ["La ville", "page:La ville"], ["La police", "page:La police"], ["Aller à", "page:Aller à"], ["Argent", "page:Argent"], ["Mes biens", "page:Mes biens"], ["Gang et histoire", "page:Gang et histoire"], ["Couleur du menu", "couleur"], ["Tout remettre normal", "normal", "Coupe tous les pouvoirs et tous les effets."]],
-	"Moi": [["Invincible", "pouvoir:invincible"], ["Santé et gilet à fond", "soin"], ["Courir très vite", "pouvoir:vite", "Deux fois plus vite, sans fatigue."], ["Super saut", "o:saut", "Espace pour sauter par-dessus les voitures."], ["Voler", "o:vole", "Avance en regardant où tu veux aller. Maj : plus vite."], ["Ma taille", "c:taille"], ["Semer des billets", "o:sillage"], ["Me catapulter", "fusee"], ["Tous les vêtements", "habits"], ["Tenues et masques de braquage", "tenues"], ["Toutes les montres", "montres"]],
+	"Mode menu": [["Pour moi", "-"], ["Moi", "page:Moi"], ["Armes", "page:Armes"], ["Véhicules", "page:Véhicules"], ["Aller à", "page:Aller à"], ["La police", "page:La police"], ["Mes amis", "page:Mes amis"], ["Pour toute la partie", "-"], ["Production et QG", "page:Production et QG"], ["La ville", "page:La ville"], ["Modes de jeu", "page:Modes de jeu"], ["Argent", "page:Argent"], ["Mes biens", "page:Mes biens"], ["Gang et histoire", "page:Gang et histoire"], ["Le menu", "-"], ["Couleur du menu", "couleur"], ["Tout remettre normal", "normal", "Coupe tous les pouvoirs et tous les effets."]],
+	"Production et QG": [["Atelier", "-"], ["Graines et fournitures partout", "fournitures", "Toutes les graines et la matière, dans chaque atelier à toi."], ["Tout est mûr, tout est prêt", "murir", "Chaque pot et chaque lot est fini : il n’y a plus qu’à récolter."], ["Faire tourner 6 heures", "tourner", "Les ateliers seulement, sans toucher à l’horloge."], ["Remplir les stocks", "stock"], ["Le QG", "-"], ["Palier suivant", "palier", "Le QG refait, puis le grand hangar, puis le siège. Rien de ce que tu as n’est perdu."], ["Tous les paliers", "paliers"], ["Une flotte de chauffeurs", "flotte", "Ils remplissent tes points de vente chaque matin."], ["L’usine, tout installée", "usine"]],
+	"Moi": [["Invincible", "pouvoir:invincible"], ["Santé et gilet à fond", "soin"], ["Courir très vite", "pouvoir:vite", "Deux fois plus vite, sans fatigue."], ["Super saut", "o:saut", "Espace pour sauter par-dessus les voitures."], ["Voler", "o:vole", "Avance en regardant où tu veux aller. Maj : plus vite."], ["Ma taille", "c:taille"], ["Semer des billets", "o:sillage"], ["Me catapulter", "fusee"], ["Remplir mon sac", "sac", "Un peu de tout, champignons compris."], ["Visions", "visions", "Comme avec des champignons, sans rien manger. Toi seul les vois."], ["Visions douces", "douces", "Deux fois moins fortes, si l’écran te gêne."], ["Tous les vêtements", "habits"], ["Tenues et masques de braquage", "tenues"], ["Toutes les montres", "montres"]],
 	"Armes": [["Toutes les armes", "armes"], ["Accessoires au maximum", "mods"], ["Le plein de balles", "balles_"], ["Balles sans fin", "pouvoir:balles"], ["Balles explosives", "o:explose"], ["Le fusil tire des voitures", "o:canon", "Oui, de vraies voitures."], ["Balles coup de poing", "o:poing", "Les gens s’envolent."], ["Fumigènes, brouilleurs, charges", "conso"]],
 	"Véhicules": [["Réparer ma voiture", "reparer"], ["Moteur", "c:turbo"], ["Nitro sans fin", "o:nitro"], ["Indestructible", "o:solide"], ["Sauter avec Espace", "o:bond"], ["Peinture arc-en-ciel", "o:arc"], ["Toutes les voitures à moi", "autos"], ["Faire venir une voiture", "page:Voitures"], ["Faire venir une moto", "page:Motos"], ["Avions et hélicoptère", "page:Dans les airs"], ["Bus, engins, secours", "page:Engins"]],
 	"La ville": [["Le ciel", "c:ciel"], ["L’heure", "page:L’heure"], ["Vitesse du jeu", "c:temps", "Seulement quand tu joues seul."], ["Gravité de la lune", "o:lune", "Pour toi, les voitures et tes amis."], ["Toute la ville danse", "o:danse"], ["Quelle danse", "c:danses"], ["Taille des gens", "c:gens"], ["Il pleut des billets", "o:fric", "Et ils sont vrais : 150 € par seconde."], ["Il pleut des voitures", "o:autos"], ["Tout le monde t’en veut", "o:colere"], ["Tout faire sauter autour de moi", "boum"]],
-	"La police": [["Jamais recherché", "pouvoir:paix"], ["Étoiles", "etoiles"], ["Oublier la police et la chaleur", "chaleur"], ["Aller en prison", "prison"], ["Sortir de prison", "libre"]],
+	"La police": [["Jamais recherché", "pouvoir:paix"], ["Étoiles", "etoiles"], ["Semer la police", "semer", "Ceux qui te cherchent, toi."], ["Oublier la chaleur et le casier", "chaleur", "Pour tout le gang."], ["Aller en prison", "prison"], ["Sortir de prison", "libre"]],
 	"L’heure": [["Arrêter l’horloge", "o:fige"], ["Matin, 8 h", "heure:8"], ["Midi", "heure:12"], ["Soir, 19 h", "heure:19"], ["Nuit, 23 h", "heure:23"], ["Avancer de 6 heures", "avance"]],
 	"Argent": [["+ 10 000 €", "argent:10000"], ["+ 100 000 €", "argent:100000"], ["+ 1 million", "argent:1000000"], ["+ 100 millions", "argent:100000000"], ["+ 1 million d’argent propre", "propre:1000000"], ["Remettre à zéro", "zero"]],
-	"Mes biens": [["Acheter le QG", "planque"], ["QG et matériel au maximum", "materiel"], ["Tous les logements", "logements"], ["Tous les garages", "garages"], ["Tous les commerces", "commerces"], ["Hôtel du casino et Rubis", "nuits"], ["L’usine, tout installée", "usine"], ["Remplir les stocks", "stock"]],
+	"Mes biens": [["Acheter le QG", "planque"], ["QG et matériel au maximum", "materiel"], ["Tous les logements", "logements"], ["Tous les garages", "garages"], ["Tous les commerces", "commerces"], ["Hôtel du casino et Rubis", "nuits"], ["L’usine, tout installée", "usine"]],
 	"Gang et histoire": [["+ 500 d’expérience", "xp:500"], ["Dernier palier : tout est ouvert", "xp:99999"], ["Toutes les spécialités au maximum", "special"], ["+ 20 points de talent", "talents"], ["Histoire : chapitre suivant", "chapitre"], ["Copier la campagne à partager", "export"], ["Faire une copie de secours", "copie"]],
-	"Modes de jeu": [], "Mes amis": [], "Aller à": [], "Voitures": [], "Motos": [], "Dans les airs": [], "Engins": []}
+	"Modes de jeu": [], "Droits de mes amis": [], "Mes amis": [], "Aller à": [], "Voitures": [], "Motos": [], "Dans les airs": [], "Engins": []}
+# ───── à plusieurs : qui a le droit de quoi. L'hôte vérifie toujours lui-même, un ami ne fait que demander.
+const DROITS := ["Fermé", "Pour lui seulement", "Tout, comme moi"]
+const CHEZ_LUI := ["argent", "zero", "talents", "boum"]            # permis par l'hôte, mais c'est à celui qui demande que ça arrive
+const LIBRE := ["page", "couleur", "rien", "normal", "pouvoir", "soin", "armes", "mods", "balles_", "conso", "tenues", "habits", "autos", "reparer", "auto", "aller", "fusee", "etoiles", "semer", "prison", "libre", "sac", "visions", "douces", "-"]
+const SEUL := ["export", "copie", "droit", "ami"]                  # jamais prêté
+const HOTE := ["propre", "planque", "materiel", "logements", "garages", "commerces", "nuits", "usine", "montres", "stock", "xp", "special", "chapitre", "chaleur", "heure", "avance", "folie", "fournitures", "murir", "tourner", "palier", "paliers", "flotte"]
+static var pour := 0          # hôte : le numéro de l'ami pour qui on agit en ce moment
+## « moi » (libre), « permis » (accord de l'hôte, puis chez soi), « hote » (accord, puis chez l'hôte), « seul » (jamais) ; vide : inconnu
+static func genre(ordre: String) -> String:
+	var k := ordre.get_slice(":", 0); var x := ordre.get_slice(":", 1) if ":" in ordre else ""
+	if k == "o": return "" if not Bazar.O.has(x) else ("hote" if Bazar.O[x][1] or x == "fige" else "moi")
+	if k == "c": return "" if not Bazar.C.has(x) else ("hote" if Bazar.C[x][2] else "moi")
+	if k == "ami" and ordre.get_slice(":", 2) in ["voir", "auto"]: return "moi"
+	return "moi" if k in LIBRE else ("permis" if k in CHEZ_LUI else ("seul" if k in SEUL else ("hote" if k in HOTE else "")))
+static func permis(ordre: String) -> bool: return Reseau.role != "invite" or genre(ordre) == "moi" or Reseau.droit >= 2 and genre(ordre) != "seul"
+## chez l'hôte : un ami demande quelque chose. Rend [ce qu'il lit, l'ordre à faire chez lui ou ""]
+static func demande(i: int, ordre: String) -> Array:
+	var g := genre(ordre); if Reseau.droit_de(i) < 2 or not g in ["hote", "permis"] or ordre.length() > 40: return ["L’hôte ne t’a pas donné ce droit.", ""]
+	if g == "permis": return ["", ordre]
+	pour = i; var r := faire(ordre, PanneauHote.ville()); pour = 0
+	if r == "Seulement en ville : sors du QG.": r = "L’hôte doit être en ville pour ça."
+	else: Reseau.mot("%s : %s" % [Reseau.nom_de(i), nom(ordre)], "ok")
+	return [r, ""]
+static func nom(ordre: String) -> String:
+	for p in P: for l in P[p]: if l[1] == ordre: return l[0]
+	var k := ordre.get_slice(":", 0); var x := ordre.get_slice(":", 1); return Bazar.C[x][0] if k == "c" and Bazar.C.has(x) else (Folies.T[x][0] if k == "folie" and Folies.T.has(x) else "mode menu")
 static func liste(p: String, jv: JeuVille = null) -> Array:
 	match p:
+		"Mode menu" when Reseau.role == "hote": return P[p] + [["Droits de mes amis", "page:Droits de mes amis", "Ce que chacun a le droit de faire avec ce menu."]]
+		"Droits de mes amis":
+			var L := Reseau.amis.values().map(func(a): return [str(a.n), "droit:%d" % a.i, "Fermé : pas de menu. Pour lui seulement : ses pouvoirs, ses armes, ses voitures. Tout : aussi l’argent, la ville et les biens du gang."])
+			return L + [["Ceux qui arriveront", "droit:0", "Ce qu’un ami peut faire en arrivant."]]
 		"Aller à": return ENDROITS.map(func(q): return [q[1], "aller:" + q[0]])
 		"Voitures": return modeles().filter(func(k): return not Auto.POSTE.has(k)).map(_vient)
 		"Motos": return modeles().filter(func(k): return Auto.POSTE.has(k)).map(_vient)
@@ -36,6 +67,7 @@ static func liste(p: String, jv: JeuVille = null) -> Array:
 			if jv == null or not jv.coop.actif() or jv.coop.A.is_empty(): return [["Personne avec toi pour l’instant", "rien", "Invite tes amis depuis le menu principal : tu pourras les faire venir, sauter, voler…"]]
 			var L := []; for i in jv.coop.A: L.append([jv.coop.nom(i), "page:ami %d" % i])
 			return L
+	if p.begins_with("ami ") and Reseau.role == "invite": var i := p.get_slice(" ", 1); return [["Aller le voir", "ami:%s:voir" % i], ["Lui offrir une voiture", "ami:%s:auto" % i]]
 	if p.begins_with("ami "): var i := p.get_slice(" ", 1); return [["Le faire venir ici", "ami:%s:viens" % i], ["Aller le voir", "ami:%s:voir" % i], ["Le soigner", "ami:%s:soin" % i], ["Lui offrir une voiture", "ami:%s:auto" % i], ["Lui donner toutes les armes", "ami:%s:armes" % i], ["Le rendre invincible", "ami:%s:invincible:1" % i], ["Plus invincible", "ami:%s:invincible:0" % i], ["Super saut", "ami:%s:saut:1" % i], ["Plus de super saut", "ami:%s:saut:0" % i], ["Il court très vite", "ami:%s:vite:1" % i], ["Il court normalement", "ami:%s:vite:0" % i], ["Le catapulter", "ami:%s:fusee" % i, "Il décolle. Il ne se fera pas mal."]]
 	return P.get(p, [])
 static func _vient(k: String) -> Array: return [Auto.CAT[k][0], "auto:" + k]
@@ -46,6 +78,9 @@ static func etat(ordre: String, jv: JeuVille) -> Variant:
 		"pouvoir": return pouvoir(x)
 		"o": return Bazar.a(x)
 		"c": return Bazar.C[x][1][Bazar.c(x)]
+		"droit": return DROITS[Reseau.droit_de(int(x))]
+		"visions": return Conso.a("champi")
+		"douces": return bool(Reglages.v.get("visions_douces", false))
 		"etoiles": return "★".repeat(jv.vie.etoiles) if jv and jv.vie.etoiles else "aucune"
 	return null
 static func modeles() -> Array: var K := Auto.CAT.keys().filter(func(k): return Auto.CAT[k][5] < 9 and not k in SANS and not Engins.est(k)); K.sort_custom(func(a, b): return Auto.CAT[a][1] > Auto.CAT[b][1]); return K
@@ -57,13 +92,40 @@ static func basculer(k: String) -> void:
 		"balles": balles = not balles
 		"vite": vite = not vite
 
-static func faire(ordre: String, jv: JeuVille) -> String:
+static func faire(ordre: String, jv: JeuVille, accord := false) -> String:   # accord : l'hôte vient de dire oui
+	if Reseau.role == "invite" and not accord and genre(ordre) != "moi":
+		if not permis(ordre): return "Réservé à l’hôte : il peut te donner le droit dans son mode menu, « Droits de mes amis »." if genre(ordre) != "seul" else "Seul l’hôte peut faire ça."
+		Reseau.gang.envoyer(0, "menu", [ordre]); return "Demandé à l’hôte…"
 	var k := ordre.get_slice(":", 0); var x := ordre.get_slice(":", 1) if ":" in ordre else ""; var V := Empire.V(); var C: Dictionary = Campagne.C; var r := "Fait."
 	match k:
 		"o", "c", "normal", "fusee", "boum", "folie", "ami", "etoiles":
 			if jv == null: return "Seulement en ville : sors du QG."
 			return _bazar(k, x, ordre, jv)
-		"rien": return ""
+		"rien", "-": return ""
+		"droit":
+			var i := int(x); var y := ordre.get_slice(":", 2) if ordre.count(":") > 1 else "+"; Reseau.donner_droit(i, posmod(Reseau.droit_de(i) + (-1 if y == "-" else 1), 3)); return ""
+		"sac": for d in Empire.DROGUES: Empire.melanger(V.sac, d, {"herbe": 40.0, "cocaine": 15.0, "ecstasy": 20.0}.get(d, 10.0), 0.75)
+		"visions":
+			if Conso.a("champi"): Conso.E.erase("champi"); r = "Tu redescends."
+			else: Conso.E.champi = 120.0; r = "Regarde les murs…"
+		"douces": Reglages.v.visions_douces = not bool(Reglages.v.get("visions_douces", false)); Reglages.garder(); return ""
+		"semer": if jv: jv.vie.calmer(); r = "Plus personne ne te cherche."
+		"fournitures":
+			for w in Usine.SITES:
+				if not Usine.a_moi(w): continue
+				var M: Dictionary = Usine.U(w).mat; for z in Souches.H: M[Souches.mat(z)] = maxf(40.0, float(M.get(Souches.mat(z), 0.0)))
+				for z in ["cocaine", "ecstasy"]: M[z] = maxf(20.0 if w == "labo" else 2000.0, float(M.get(z, 0.0)))
+			r = "Il y a de quoi faire partout."
+		"murir":
+			for w in Usine.SITES: for b in Usine.bacs(w).values(): b.t = 1.0; b.eau = 1.0
+			for w in Usine.SITES: for l in Usine.U(w).lots.values(): l.etp = Souches.NB; l.reste = 0.0; l.att = 0
+			r = "Va récolter."
+		"tourner": for i in 6: Usine.heure()
+		"palier", "paliers":
+			V.planque = true; if k == "palier" and Palier.niv() >= 4: return "Tu as déjà tout."
+			Palier.P().niv = 4 if k == "paliers" else Palier.niv() + 1; for n in Palier.SITE: if Palier.niv() >= n: Usine.U(Palier.SITE[n]).a_moi = true
+			r = Palier.N[Palier.niv()].n + " : c’est à toi."
+		"flotte": Palier.P().auto = 3; r = "Ils partent demain matin."
 		"argent": C.argent += float(x); r = "Tu as " + Campagne.gros(C.argent)
 		"propre": V.propre += float(x); r = "Argent propre : " + Campagne.gros(V.propre)
 		"zero": C.argent = 0.0; V.propre = 0.0; r = "Plus un sou."
@@ -112,11 +174,10 @@ static func faire(ordre: String, jv: JeuVille) -> String:
 		"stock":
 			for d in Empire.DROGUES: Empire.melanger(V.drogue, d, clampf(Empire.place() - Empire.total(V.drogue), 0, 400), 0.8)
 			for p in Empire.POINTS: if V.points[p].equipe: for d in Empire.POINTS[p].gout: Empire.melanger(V.points[p].stock, d, 200, 0.75)
-			if jv: Empire.melanger(V.sac, "herbe", 60, 0.75); Empire.melanger(V.sac, "cocaine", 20, 0.75)
 		"xp": Progression.gang(minf(float(x), maxf(500.0, 7000.0 - float(C.xp)))); r = "Palier : %s" % Progression.titre()
 		"special":
-			for b in Progression.BRANCHES: Progression.perso(b, 1500.0)
-			for b in ["m_herbe", "m_cocaine", "m_ecstasy"]: Progression.perso(b, 1500.0)
+			for b in Progression.BRANCHES: Progression.perso(b, 1500.0, Reseau.nom_de(pour) if pour else "")
+			for b in ["m_herbe", "m_cocaine", "m_ecstasy"]: Progression.perso(b, 1500.0, Reseau.nom_de(pour) if pour else "")
 		"talents": C.points += 20; r = "%d points à placer, page Réputation du QG." % int(C.points)
 		"chapitre":
 			var H := Histoire.H()
@@ -137,7 +198,7 @@ static func faire(ordre: String, jv: JeuVille) -> String:
 			PanneauHote.montrer(false)
 			if jv and jv.detenu: jv.liberer(false)
 			else: V.prison = null
-		"heure": V.heure = float(x); r = "Il est %s h." % x; if jv and jv.piece == null: jv.ville.regler_heure(V.heure)
+		"heure": V.heure = clampf(float(x), 0.0, 23.9); r = "Il est %s h." % x; if jv and jv.piece == null: jv.ville.regler_heure(V.heure)
 		"avance": Empire.avancer(6.0, true); r = Empire.jour_nom().capitalize() + ", %d h" % int(V.heure); if jv and jv.piece == null: jv.ville.regler_heure(V.heure)
 		"aller": return _aller(x, jv)
 		"export": var p = Sauvegarde.exporter(); return p if p else "Pas encore de campagne du gang."
@@ -166,7 +227,8 @@ static func _bazar(k: String, x: String, ordre: String, jv: JeuVille) -> String:
 		"folie":
 			if x == "": B.folies.finir(true); jv.coop.dit("bazar", ["arret", "", 0]); return "Mode arrêté."
 			var e := B.folies.empeche(x); if e: return e
-			PanneauHote.montrer(false); return B.folies.lancer(x)
+			if pour == 0: PanneauHote.montrer(false)
+			return B.folies.lancer(x)
 		"ami":
 			var i := int(x); if not jv.coop.A.has(i): return "Il est parti."
 			var n := jv.coop.nom(i); var q: Dictionary = jv.coop.A[i]
@@ -181,6 +243,8 @@ static func _bazar(k: String, x: String, ordre: String, jv: JeuVille) -> String:
 					var a := Auto.new(modeles()[randi() % 8]); jv.add_child(a); a.poser(q.p + Vector3(3.5, 0, 0), 0.0); jv.laissees.append(a); return "%s pour %s." % [Auto.CAT[a.modele][0], n]
 				_: B.a_un_ami(i, y, int(ordre.get_slice(":", 3)) if ordre.count(":") > 2 else 0); return "C’est fait pour %s." % n
 	return "?"
+## qui ne craint rien pendant un casse : l'hôte le lit pour chacun
+static func protege(t: Dictionary) -> bool: var i := int(str(t.get("id", "pl")).trim_prefix("pl")); return invincible if i == 0 else Reseau.sauf.get(i, false)
 static func _armes(jv: JeuVille) -> void: if jv: jv.armes.neuves()
 static func _dehors(jv: JeuVille) -> String: return "Seulement en ville : sors du QG." if jv == null else ("Sors de prison d’abord." if jv.detenu else ("Sors du bâtiment d’abord." if jv.piece else ""))
 static func _venir(m: String, jv: JeuVille) -> String:
@@ -202,6 +266,7 @@ static func ou(k: String, jv: JeuVille) -> Array:
 	match k:
 		"gps": return [] if jv.gps == null else [jv.gps as Vector3, Vector3.BACK]
 		"trottoir": return [Trottoir.place("lea") + Vector3(0, 0, 2.0), Vector3.BACK]
+		"arret": return [] if not Tournee.en_cours() else [Tournee.lieu(Tournee.arret()) + Vector3(2.0, 0, 2.0), Vector3.BACK]
 		"sommet": var P: Array = Dehors.D.routes.sommet.p; var q: Array = P[-3]; return [Vector3(q[0], 0, q[2]), Vector3.BACK]
 		"aeroport": var p := Aeroport.monde(612, 0, -322); return [p, Vector3.BACK]
 		"prison": var q: Dictionary = jv.geole.porte(); return [q.porte + q.dir * 3.0, q.dir]
@@ -210,6 +275,6 @@ static func ou(k: String, jv: JeuVille) -> Array:
 	return []
 static func _aller(k: String, jv: JeuVille) -> String:
 	var e := _dehors(jv); if e: return e
-	var q := ou(k, jv); if q.is_empty(): return "Pose d’abord un repère sur la carte (M)." if k == "gps" else "Endroit introuvable."
+	var q := ou(k, jv); if q.is_empty(): return "Pose d’abord un repère sur la carte (M)." if k == "gps" else "Pas de livraison en cours." if k == "arret" else "Endroit introuvable."
 	if jv.auto: jv._descendre()
 	PanneauHote.montrer(false); jv.poser(q[0], atan2(-q[1].x, -q[1].z)); return "Te voilà."
