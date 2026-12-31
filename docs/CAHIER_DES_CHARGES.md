@@ -22,7 +22,7 @@ Messages coupés à l'envoi : fin de « Braquages », branche « Business, Auto 
 | Solo et gang séparés, copie datée avant tout remplacement, version la plus récente reconnue | ✅ |
 | Fichier à partager, copie reçue par les amis (l'un d'eux peut reprendre la campagne) | ✅ |
 | Journal du gang daté | ✅ sur le téléphone et à l’écran titre (`menus.gd` `_journal`) |
-| Mode menu (F10) : argent, pouvoirs, armes, voitures, biens, téléportation, heure | ✅ |
+| Mode menu (F10) : argent, pouvoirs, armes, voitures, biens, téléportation, heure ; ouvert aux amis, droits donnés par l’hôte | ✅ |
 | Briefing, sommeil collectif, débrief de soirée | ✅ |
 | Ville à plusieurs (2 ou 3) : rue partagée, voitures, passager, cambriolage et fourgon ensemble, relever un ami, donner de l’argent, tirs visibles | ✅ essayé par robots sur un seul PC ; à essayer sur de vrais PC |
 | Jouer à distance, chacun sa box | 🟢 `passage.gd` : un code de 8 lettres, connexion directe entre les deux PC (STUN, rendez-vous chiffré par boîtes publiques), secours UPnP. Essayé entre deux box simulées (`--coop=hote --cas=loin`) ; **pas encore entre deux vraies box**. Limite : deux connexions très fermées (partage 4G) peuvent se refuser, un relais payant serait alors nécessaire |
@@ -164,3 +164,9 @@ Messages coupés à l'envoi : fin de « Braquages », branche « Business, Auto 
 - (Fait, 30 décembre) **Contrôle complet de tout le jeu** (« tu repasses tout point par point ») : vingt lieux à braquer, tous les intérieurs, tous les menus et tous les essais revus ; joueur fou (`--singe`) et visiteur (`--tour`) qui essaient chaque geste.
 - (Fait, 30 décembre) **Boutiques de quartier** : seize métiers avec leurs rayons remplis ; église Saint-Aubin refaite.
 - (Fait, 30 décembre) **Mode menu façon salon en ligne**, menus et écritures modernisés, vêtements sans trou, gestes visibles partout, bousculades, portières, passants à plusieurs avec un but, voix naturelles.
+- (Fait, 31 décembre) **Personne ne reste à moitié sous la carte** après une chute, un choc ou un relevage, seul ou à plusieurs.
+- (Fait, 31 décembre) **Production à la main** : graines choisies et plantées pot par pot (cinq herbes, des champignons), cocaïne et ecstasy en trois étapes avec des gestes et des attentes, trois gammes, la qualité vient du geste.
+- (Fait, 31 décembre) **Consommer se prépare** : verser, former ses traces, rouler son joint ; champignons avec des visions que seul celui qui mange voit.
+- (Fait, 31 décembre) **Livraisons** : on choisit le chargement, la quantité fait le nombre d'arrêts, le GPS les enchaîne ; clients, points de vente, grossistes, puis chauffeurs.
+- (Fait, 31 décembre) **Quatre paliers de QG** : départ, refait à neuf avec une équipe, grand hangar, siège. Rien de ce qu'on a n'est effacé.
+- (Fait, 31 décembre) **Mode menu pour les amis** : chacun a ses options ; ce qui touche la partie demande l'accord de l'hôte.

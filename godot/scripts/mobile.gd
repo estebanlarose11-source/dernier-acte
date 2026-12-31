@@ -3,7 +3,7 @@ class_name Mobile extends Control
 const LG := 486.0; const HT := 968.0; const W := 418.0        # coque, et largeur utile de l'écran
 const APPS := [   # nom, titre, dessin, deux couleurs
 	["conseils", "Le guide", "drapeau", "f0a53a", "b8562a"], 	["messages", "Messages", "bulle", "35c759", "1f9a45"], ["carte", "Plan", "plan", "4aa3f0", "2f6fd0"], ["butin", "Revendre", "sac", "f0a53a", "d06a1c"], ["banque", "Argent", "billets", "3fb0a0", "1f7f78"],
-	["taxi", "Taxi", "auto", "f5c83a", "d89a12"], ["immo", "Immobilier", "maison", "e2604f", "a82f3a"], ["gang", "Le gang", "groupe", "8a6cf0", "5a3fc0"], ["roles", "Missions", "etoile", "e0913a", "a8561a"], ["defis", "Défis", "drapeau", "e0483a", "8a1f2a"], ["quartiers", "La ville", "drapeau", "e8b93a", "a87a12"], ["helico", "Hélico", "helico", "4a90c8", "24507c"], ["histoire", "Histoire", "feu", "c0463a", "7a1f1c"], ["cartel", "Cartel", "club", "c0466a", "7a1f48"],
+	["livrer", "Livraisons", "plan", "e8703a", "a03c14"], ["taxi", "Taxi", "auto", "f5c83a", "d89a12"], ["immo", "Immobilier", "maison", "e2604f", "a82f3a"], ["gang", "Le gang", "groupe", "8a6cf0", "5a3fc0"], ["roles", "Missions", "etoile", "e0913a", "a8561a"], ["defis", "Défis", "drapeau", "e0483a", "8a1f2a"], ["quartiers", "La ville", "drapeau", "e8b93a", "a87a12"], ["helico", "Hélico", "helico", "4a90c8", "24507c"], ["histoire", "Histoire", "feu", "c0463a", "7a1f1c"], ["cartel", "Cartel", "club", "c0466a", "7a1f48"],
 	["acces", "Accès", "cle", "5f7488", "35465a"], ["fourgon", "Valgarde", "gilet", "5a6f3a", "36481f"], ["amis", "Amis", "coeur", "f0568a", "b82a62"], ["nadia", "Nadia", "coeur", "b8436a", "6e1f3e"], ["reglages", "Réglages", "roue", "8a8f98", "565b64"]]
 var m: MenuVille; var jv: JeuVille; var app := ""
 var ecran := Panel.new()
@@ -57,6 +57,19 @@ func _appli() -> void:
 	call("_" + app, v); _barre()
 func _barre() -> void: var b := Panel.new(); b.add_theme_stylebox_override("panel", st(Color(1, 1, 1, 0.75), 3)); b.position = Vector2(ecran.size.x / 2 - 72, ecran.size.y - 15); b.size = Vector2(144, 5); b.mouse_filter = MOUSE_FILTER_IGNORE; ecran.add_child(b)
 
+## la tournée en cours : où l'on va, ce qu'il reste, et tout arrêter
+func _livrer(v: Control) -> void:
+	var r := Tournee.R()
+	if r:
+		var c := _carte(v); _t(c, Tournee.MODES[r.m][0], 26, Hud.T1, Hud.OR); _t(c, "Arrêt %d sur %d  ·  %d doses à bord  ·  %s" % [int(r.i) + 1, r.A.size(), int(Empire.total(r.C)), Campagne.eur(r.gagne)], 20, Hud.T3, Color.WHITE)
+		if r.vu: _t(c, "La police t’a vu : plus de prime.", 19, Hud.T4, Color("ff8a7a"))
+		for i in r.A.size():
+			var a: Dictionary = r.A[i]; var q := _carte(v, Color(Hud.OR, 0.20) if i == int(r.i) else Color(1, 1, 1, 0.05)); _t(q, "%s %d.  %s" % ["✓" if a.ok else ("→" if i == int(r.i) else "  "), i + 1, a.n], 22, Hud.T2, Color(1, 1, 1, 0.45) if a.ok else Color.WHITE)
+			if not a.ok: _t(q, ", ".join(a.L.keys().map(func(d): return "%d %s" % [int(a.L[d]), Empire.DROGUES[d].n.to_lower()])), 18, Hud.T4, Color(1, 1, 1, 0.7))
+		_bouton(v, "Tout arrêter, rapporter le reste", func(): Tournee.annuler(); m.ouvrir("telephone", "livrer")); return
+	var S := Tournee.sources(); var c := _carte(v); _t(c, "Aucune livraison en cours", 25, Hud.T1, Color.WHITE); _t(c, "On charge depuis un stock : au QG, à l’usine, au hangar ou au siège. Plus tu charges, plus il y a d’arrêts, et le GPS te les donne un par un.", 20, Hud.T3, Color(1, 1, 1, 0.8))
+	for w in S: var q := _carte(v); _t(q, Tournee.nom(w), 23, Hud.T2, Hud.OR); _t(q, "%d doses en réserve" % int(Empire.total(Tournee.stock(w))), 19, Hud.T4, Color.WHITE)
+	var l: Dictionary = Empire.V().livre; if int(l.n) > 0: var z := _carte(v); _t(z, "%d tournée%s, %d doses, %s" % [int(l.n), "s" if int(l.n) > 1 else "", int(l.doses), Campagne.gros(l.gagne)], 20, Hud.T3, Color.WHITE); _t(z, "Chauffeurs : " + Tournee.CHAUFFEURS[Tournee.auto()][2].to_lower() if Tournee.auto() else "Personne ne livre à ta place pour l’instant.", 19, Hud.T4, Color(1, 1, 1, 0.75))
 ## le guide : les quatre façons de gagner de l'argent, étape par étape
 func _conseils(v: Node) -> void:
 	var moi := Conseils.voie(); var on := Conseils.actif(); _t(v, "Quatre façons de gagner de l’argent. Suis-en une, change quand tu veux : rien n’est jamais fermé.", 19, Hud.T3, Color(1, 1, 1, 0.75))

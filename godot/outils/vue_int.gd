@@ -10,6 +10,7 @@ const V := {"s_mode": ["s_mode", 0.0, 1.65, 4.9, 0.0, -0.10], "s_mode_g": ["s_mo
 	"cour": ["prison", 2.5, 1.7, 42.5, 2.75, 0.02], "cour2": ["prison", -21, 1.7, 79, -0.75, 0.05], "cour3": ["prison", 9.0, 1.7, 60.5, -0.55, 0.02], "cour4": ["prison", -1.5, 1.8, 50.5, 1.05, 0.0], "courhaut": ["prison", 25, 15, 83, 0.72, -0.42], "refec": ["prison", 0.5, 1.75, -44.2, 0.55, -0.1], "trou": ["prison", 1.05, 1.7, -78.4, 0.5, -0.2],
 	"ru_salle": ["rubis", 1.2, 1.75, 11.2, 0.0, -0.05], "ru_scene": ["rubis", -3.4, 1.7, 5.6, -0.62, -0.05], "ru_bar": ["rubis", -3.2, 1.7, 7.2, 0.95, -0.08], "ru_alc": ["rubis", 4.6, 1.7, 3.6, -0.95, -0.12], "ru_prive": ["rubis", -6.0, 1.7, 26.2, 0.0, -0.08], "ru_table": ["rubis", -2.6, 1.6, 4.0, 0.5, -0.30],
 	"club_neon": ["neon", -3.0, 1.75, 7.0, -0.35, 0.0], "club_velvet": ["velvet", -2.6, 1.75, 6.6, -0.62, -0.04], "club_bar": ["neon", -4.2, 1.7, 5.2, 0.55, -0.05], "club_vip": ["velvet", 4.4, 1.8, 1.8, -0.75, -0.12], "techno_e": ["techno", 1.0, 1.75, 7.6, 3.0, -0.08], "techno_g": ["techno", -1.6, 1.75, 11.2, 2.2, -0.12], "techno": ["techno", 3.0, 1.75, 11.0, 0.2, 0.06],
+	"halle": ["halle-hangar", 0.0, 1.75, 18.0, 0.0, -0.06], "halle_h": ["halle-hangar", -4.0, 1.75, 6.0, 0.9, -0.12], "halle_t": ["halle-hangar", 2.0, 1.8, 8.0, -0.8, -0.12], "halle_q": ["halle-hangar", 0.0, 1.8, 4.0, 3.1, -0.05], "siege": ["halle-siege", 0.0, 1.75, 18.0, 0.0, -0.06], "siege_t": ["halle-siege", 2.0, 1.8, 8.0, -0.8, -0.12], "siege_b": ["halle-siege", 2.0, 1.8, 6.0, 3.6, -0.05], "siege_haut": ["halle-siege", 14.0, 6.0, 18.0, 0.7, -0.35],
 	"usine": ["usine", 1.4, 1.75, 11.0, 0.12, -0.06], "usine_h": ["usine", -3.3, 1.7, 1.6, 0.62, -0.14], "usine_c": ["usine", 3.0, 1.8, -1.2, -0.75, -0.16], "usine_e": ["usine", 3.2, 1.8, 7.6, -0.95, -0.14], "usine_b": ["usine", -2.6, 1.8, 5.2, 2.5, -0.1], "usine_r": ["usine", 0.6, 1.7, -5.8, 0.0, -0.05], "usine0": ["usine0", 1.4, 1.75, 11.0, -0.35, -0.06], "labo": ["b_studio-0-labo", 1.2, 1.65, 1.6, 0.42, -0.14]}
 ## les bureaux : vigie_0 à vigie_6 (x, z, cap)
 const VM := [[0.25, 0.9, 0.25], [-0.75, 0.85, -0.65], [0.8, -0.1, 2.4], [-0.1, -0.35, -1.2], [0.75, 0.8, 0.75], [-0.6, -0.35, 2.6]]   # vues d'un magasin
@@ -46,6 +47,7 @@ func _ready() -> void:
 			elif quoi in ["neon", "velvet", "techno"]: P = Club.new(quoi)
 			elif quoi.begins_with("dessous"): P = _dessous(int(quoi.get_slice("-", 1)))
 			elif quoi.begins_with("parking"): P = _parking(int(quoi.get_slice("-", 1)), int(quoi.get_slice("-", 2)))
+			elif quoi.begins_with("halle"): P = _halle(quoi.get_slice("-", 1))
 			elif quoi.begins_with("usine"): P = Fabrique.new(_usine(quoi == "usine"))
 			elif quoi.begins_with("b_"): P = _bien(quoi, nuit)
 			elif quoi == "golf": P = Clubhouse.new({"id": 900301, "m": "golf", "genre": "golf", "nom": "golf", "riche": 2}, nuit); P.ouvrir_coffres(true)
@@ -88,6 +90,11 @@ func _bien(n: String, nuit: float) -> Logis:
 	if S.size() > 2 and S[2] != "visite": B.drogue = {"herbe": {"g": Immo.BIENS[S[0]].doses * 0.4, "pur": 0.8}, "cocaine": {"g": Immo.BIENS[S[0]].doses * 0.3, "pur": 0.7}}; B.cash = Immo.BIENS[S[0]].cash * 0.4; B.butin = {"montre_or": 40}; B.porte = true
 	return Logis.new(S[0], nuit, B, "visite" in S)
 
+func _halle(w: String) -> Halle:   # une halle en plein travail
+	var X := Usine.U(w); X.a_moi = true; Empire.V().planque = true; Empire.V().palier.niv = 4; X.stock = {"herbe": {"g": 30000.0, "pur": 0.8}, "cocaine": {"g": 18000.0, "pur": 0.8}, "ecstasy": {"g": 24000.0, "pur": 0.8}, "champi": {"g": 8000.0, "pur": 0.7}}
+	for i in Usine.cap(w, "herbe"): X.bacs[str(i)] = {"t": 0.25 + 0.75 * fposmod(i * 0.37, 1.0), "eau": 1.0, "soin": 1.0, "v": ["classique", "givree", "champi", "royale"][(i / 8) % 4]}
+	for d in ["cocaine", "ecstasy"]: for k in Usine.cles(w, d): X.lots[k] = {"g": 400.0, "pur": 0.7, "reste": 1.0, "etp": 1, "v": "normale"}
+	return Halle.new(w)
 func _usine(plein: bool) -> Dictionary:
 	var X := Usine.U("usine"); X.a_moi = true; if not plein: return X
 	X.herbe = 3; X.cocaine = 2; X.ecstasy = 2; X.reserve = 1; X.stock = {"herbe": {"g": 3000.0, "pur": 0.8}, "cocaine": {"g": 2500.0, "pur": 0.8}, "ecstasy": {"g": 2000.0, "pur": 0.8}}; X.lots = {"cocaine": {"g": 80.0, "pur": 0.7, "reste": 1.0}, "ecstasy": {"g": 80.0, "pur": 0.7, "reste": 1.0}}

@@ -98,3 +98,12 @@ Les rues tournent et montent, mais les règles continuent de compter sur un plan
 - Les grands lieux d'un seul tenant (gare, hôpital, casino, usines, parcs) sont posés d'un bloc et à plat (`Ville.rigide`).
 - La circulation raisonne à plat (carrefour, direction, distance restante) et se place dans le monde ; les 11 ronds-points se prennent dans le sens contraire des aiguilles (`Vie._anneau`), sans feux. La police et les gangs les contournent (`Pli.contourner`).
 - À plusieurs, rien ne passe sur le réseau pour ça : chacun a le même fichier `data/pli.bin`.
+
+## Ateliers, livraisons, visions et mode menu à plusieurs
+
+- **Commun au gang** (`GangReseau.PARTAGE`, envoyé par différences, l'hôte fond tout) : `qg`, `labo`, `usine`, `hangar`, `siege` (pots, lots, matières, stocks), `palier`, `livre`. Un geste se joue chez celui qui le fait ; seul son résultat (qualité, quantité) change la partie. Le temps des pots et des lots n'avance que chez l'hôte (`Empire.avancer`).
+- **À chacun** : la livraison en cours (`V.route`), le sac, ce qu'on a pris (`Conso.E`) et les visions. Rien de tout cela ne part sur le réseau ; les amis voient seulement le geste.
+- `reste` (attente d'un lot) est une valeur absolue (`ABSOLU`) : on la remplace, on ne l'additionne pas.
+- **Si deux amis touchent la même chose** : semer, lancer et ramasser vérifient l'état au moment où le geste finit. La matière d'un pot est prise à ce moment-là, pas au début.
+- **Mode menu** : l'ami envoie un ordre, l'hôte vérifie le droit (`Triche.demande`) et répond. « Invincible » d'un ami est annoncé à l'hôte (`Reseau.sauf`), car c'est lui qui calcule les casses.
+- Essai : `--cas=ville --suite=15`.

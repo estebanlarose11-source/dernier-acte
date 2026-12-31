@@ -2,7 +2,7 @@ class_name Halle extends Piece
 ## Les deux grands ateliers des paliers 3 et 4 : le hangar, et la halle du siège avec sa salle de contrôle. Même plan : la serre à l'ouest, les tables et les machines à l'est, les palettes au nord, le quai et le bureau au sud.
 ## Ce qui bouge (plants, lots, palettes, équipe) est refait par montrer(). Les petits objets viennent de Fabrique.
 const W := 34.0; const L := 44.0; const H := 7.4
-const EQUIPE := {"hangar": ["Male_Adult_18", "Female_Adult_05", "Male_Adult_04", "Female_Adult_15"], "siege": ["Male_Adult_20", "Female_Adult_13", "Male_Adult_08", "Female_Adult_05", "Male_Adult_13", "Female_Adult_15"]}
+const EQUIPE := {"hangar": ["Male_Adult_18", "Female_Adult_05", "Male_Adult_04", "Female_Adult_15", "Male_Adult_17", "Female_Adult_04"], "siege": ["Male_Adult_20", "Female_Adult_13", "Male_Adult_08", "Female_Adult_05", "Male_Adult_13", "Female_Adult_15", "Male_Adult_10", "Female_Adult_02"]}
 var w := "hangar"
 var beau := false
 var pts := {"entree": Vector3(0, 0, L / 2 - 2.4), "sortie": Vector3(0, 0, L / 2 - 0.8), "bureau": Vector3(10.6, 0, 15.2), "herbe": Vector3(-3.4, 0, -8.5), "cocaine": Vector3(3.6, 0, -11.0), "ecstasy": Vector3(3.6, 0, 0.6), "reserve": Vector3(0, 0, -18.6), "quai": Vector3(-7.4, 0, 15.6)}
@@ -17,10 +17,10 @@ var ecran: SubViewport
 var tab: TableauAffaires
 func _init(q := "hangar") -> void:
 	w = q; beau = w == "siege"; super._init(); Maison.charger(); Dehors.charger(); o = Vector3(0, -1000, 0); position = o; g.seed = 91; env.ambient_light_energy = 0.95; env.ambient_light_color = Color(0.88, 0.92, 0.98)
-	add_child(vivants); _murs(); _serre(); _tables(); _machines(); _rayons(); _quai(); _bureau(); finir(); montrer(Usine.U(w))
+	add_child(vivants); _murs(); _serre(); _tables(); _machines(); _rayons(); _quai(); _bureau(); _emballage(); finir(); montrer(Usine.U(w))
 	if beau: _tableau()
 func _murs() -> void:
-	var fe := Fabrique._gris(); var mu := mat("beton_sol", Color(0.86, 0.87, 0.90), 0.35, 0.8) if beau else mat("rideau_fer", Color(0.62, 0.66, 0.70), 0.30, 0.55, 0.3)
+	var fe := Fabrique._gris(); var mu := mat("beton_sol", Color(0.86, 0.87, 0.90), 0.35, 0.8) if beau else mat("rideau_fer", Color(0.88, 0.91, 0.94), 0.30, 0.55, 0.15)
 	b(Vector3(0, -0.05, 0), Vector3(W, 0.1, L), mat("beton_sol", Color(0.74, 0.76, 0.80) if beau else Color.WHITE, 0.26, 0.20 if beau else 0.42)); b(Vector3(0, H + 0.05, 0), Vector3(W, 0.1, L), mat("rideau_fer", Color(0.34, 0.36, 0.40), 0.4, 0.7))
 	for q in [[Vector2(-W / 2, -L / 2), Vector2(-W / 2, L / 2)], [Vector2(W / 2, -L / 2), Vector2(W / 2, L / 2)], [Vector2(-W / 2, L / 2), Vector2(W / 2, L / 2)], [Vector2(-W / 2, -L / 2), Vector2(W / 2, -L / 2)]]: cloison(q[0], q[1], 0, H, mu)
 	var so := mat("", Color(0.05, 0.06, 0.08) if beau else Color(0.13, 0.22, 0.24), 1, 0.5); for s in [-1.0, 1.0]: b(Vector3(s * (W / 2 - 0.075), 0.7, 0), Vector3(0.03, 1.4, L), so); b(Vector3(0, 0.7, s * (L / 2 - 0.075)), Vector3(W, 1.4, 0.03), so)
@@ -83,12 +83,33 @@ func _rayons() -> void:
 		mur(Vector3(x, 1.5, -20.4), Vector3(3.0, 3.0, 1.1)); for y in RY: b(Vector3(x, y + 0.01, -20.42), Vector3(2.8, 0.03, 1.0), mat("bois", Color(0.85, 0.72, 0.54), 0.8, 0.95))
 	texte(Vector3(0, 5.6, -L / 2 + 0.14), 0.0, "RÉSERVE", 0.5, Color(0.95, 0.93, 0.88)); lampe(Vector3(0, 4.2, -17.0), Color(1.0, 0.94, 0.84), 2.8, 11.0)
 
+# ───── au milieu : l'emballage, les colis prêts à partir, le chariot, et des puits de lumière au plafond
+func _emballage() -> void:
+	var no := Fabrique._noir(); var fe := Fabrique._inox(); var bl := Fabrique._blanc(); var ja := mat("", Color(0.86, 0.66, 0.12), 1, 0.9)
+	for i in 6: for x in [-5.2, 5.2]: b(Vector3(x, H - 0.02, -18.0 + i * 7.2), Vector3(3.0, 0.03, 4.4), lum(Color(0.80, 0.90, 1.0), 1.5))
+	for x in [-9.6, 11.0]: for z in [4.4, 11.0] if x < 0 else [6.4]: lampe(Vector3(x, 5.6, z), Color(0.90, 0.95, 1.0), 3.0, 11.0)
+	for z in [3.4, 6.6]:   # deux longues tables : on pèse, on ensache, on met en carton
+		b(Vector3(-10.4, 0.88, z), Vector3(8.6, 0.06, 1.05), bl, true); mur(Vector3(-10.4, 0.44, z), Vector3(8.6, 0.88, 1.0)); for k in 5: for s in [-0.46, 0.46]: b(Vector3(-14.5 + k * 2.05, 0.43, z + s), Vector3(0.06, 0.86, 0.06), fe)
+		b(Vector3(-10.4, 0.28, z), Vector3(8.5, 0.03, 0.9), fe); b(Vector3(-10.4, 2.5, z), Vector3(8.4, 0.06, 0.22), no); b(Vector3(-10.4, 2.465, z), Vector3(8.2, 0.015, 0.14), lum(Color(1.0, 0.98, 0.94), 4.0))
+		for k in 2: cyl(Vector3(-13.2 + k * 5.6, 4.3, z), 0.012, 3.6, no)
+		for k in 6:
+			var x := -14.0 + k * 1.45; if k % 3 == 0: b(Vector3(x, 0.945, z), Vector3(0.30, 0.07, 0.26), no); b(Vector3(x, 0.985, z - 0.01), Vector3(0.24, 0.012, 0.21), fe); b(Vector3(x, 0.945, z + 0.132), Vector3(0.12, 0.03, 0.004), lum(Color(0.3, 1.0, 0.45), 3.0))
+			elif k % 3 == 1: for h in 4: Materiel.poser(self, "colis", Vector3(x + 0.03 * (h % 2), 0.91 + h * 0.07, z - 0.12), 0.2 * h, 0.9, 1)
+			else: pose("cardboard_box_01", Vector3(x, 0.91, z), 0.1 * k, 0.8, false)
+		for k in 5: pose("cardboard_box_01", Vector3(-14.0 + k * 1.7, 0.30, z), 0.2 * k, 0.8, false)
+	texte(Vector3(-6.0, 3.0, 5.0), PI / 2, "EMBALLAGE", 0.42, Color(0.98, 0.92, 0.78)); b(Vector3(-6.04, 3.0, 5.0), Vector3(0.05, 0.62, 3.0), no); for z in [3.8, 6.2]: cyl(Vector3(-6.04, 5.2, z), 0.012, 3.8, no)
+	for i in 6:   # des palettes de cartons filmés, le long du mur et devant les machines
+		var p := Vector3(-15.6, 0, 9.4) if i == 0 else Vector3([0, 14.9, 14.9, 7.6, 9.4, 11.2][i], 0, [0, 6.2, 8.2, 7.6, 7.6, 7.6][i]); b(p + Vector3(0, 0.07, 0), Vector3(1.25, 0.14, 1.05), mat("bois", Color(0.85, 0.72, 0.54), 0.8, 0.95)); mur(p + Vector3(0, 0.6, 0), Vector3(1.25, 1.2, 1.05))
+		for h in 3 + i % 2: for k in 6: pose("cardboard_box_01", p + Vector3(-0.395 + (k % 3) * 0.395, 0.14 + h * 0.326, -0.26 + (k / 3) * 0.52), 0.03 * ((h + k) % 3 - 1), 0.95, false)
+	for q in [[-15.4, -5.6, 1.9], [-15.4, -5.6, 8.1]]: b(Vector3((q[0] + q[1]) / 2, 0.005, q[2]), Vector3(q[1] - q[0], 0.008, 0.10), ja)
+	var c := Auto.new("chariot"); add_child(c); c.poser(Vector3(-5.0, 0, 10.6), 0.7); c.set_physics_process(false)
+
 # ───── au sud : le quai et son camion, le bureau vitré
 func _quai() -> void:
 	b(Vector3(-9.6, 2.2, L / 2 - 0.10), Vector3(5.2, 4.4, 0.06), mat("rideau_fer", Color(0.72, 0.73, 0.74), 0.8, 0.5, 0.3)); for s in [-2.8, 2.8]: b(Vector3(-9.6 + s, 2.2, L / 2 - 0.14), Vector3(0.24, 4.4, 0.12), mat("danger", Color.WHITE, 1.2) if ResourceLoader.exists("res://assets/tex/danger.webp") else Fabrique._gris())
 	texte(Vector3(-9.6, 4.75, L / 2 - 0.13), PI, "QUAI", 0.42, Color(0.95, 0.93, 0.88)); for i in 7: b(Vector3(-13.4 + i * 1.27, 0.005, 13.6), Vector3(0.7, 0.008, 0.18), mat("", Color(0.86, 0.66, 0.12), 1, 0.9))
 	var a := Auto.de({"m": "traiteur", "c": "e8e8e6" if not beau else "15171c", "etat": 1.0}); add_child(a); a.poser(Vector3(-9.6, 0, 17.4), PI); a.set_physics_process(false)
-	for i in 5: pose("m:wooden_crate_0%d" % (1 + i % 2), Vector3(-14.9 + (i % 2) * 1.2, 0, 10.4 + (i / 2) * 1.25), 0.1 * i, 1.2)
+	for i in 5: pose("m:wooden_crate_0%d" % (1 + i % 2), Vector3(-15.0 + (i % 2) * 1.45, 0, 11.0 + (i / 2) * 1.5), 0.06 * i, 1.1)
 	pose("hand_truck", Vector3(-6.0, 0, 12.6), 0.5); lampe(Vector3(-9.6, 4.4, 15.0), Color(1.0, 0.92, 0.78), 2.6, 9.0)
 func _bureau() -> void:
 	var ve := StandardMaterial3D.new(); ve.albedo_color = Color(0.75, 0.86, 0.92, 0.13); ve.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; ve.roughness = 0.04; ve.cull_mode = BaseMaterial3D.CULL_DISABLED; var no := Fabrique._noir(); var x0 := 5.2; var z0 := 9.6; var h := 3.2; var lx := W / 2 - x0; var lz := L / 2 - z0
@@ -130,7 +151,7 @@ func montrer(X: Dictionary) -> void:
 	for m in lots: var q := MeshInstance3D.new(); q.mesh = lots[m].commit(); q.material_override = m; vivants.add_child(q)
 	lots = garde; if not Palier.paye(w): return
 	var E: Array = EQUIPE[w]; for i in E.size():
-		var p: Array = [[Vector3(col(0) - 0.85, 0, -10.0), PI / 2], [Vector3(-6.0, 0, -13.3), PI], [Vector3(col(1) - 0.45, 0, 0.5), PI / 2], [Vector3(col(2) - 0.85, 0, -12.6), PI / 2], [Vector3(-9.0, 0, -5.6), PI], [Vector3(col(3) - 0.45, 0, 1.0), PI / 2]][i]
+		var fin_ := E.size() - i; var p: Array = [Vector3(-11.3, 0, 4.35), PI] if fin_ == 2 else [Vector3(-9.0, 0, 5.62), 0.0] if fin_ == 1 else [[Vector3(col(0) - 0.85, 0, -10.0), PI / 2], [Vector3(-6.0, 0, -13.3), PI], [Vector3(col(1) - 0.45, 0, 0.5), PI / 2], [Vector3(col(2) - 0.85, 0, -12.6), PI / 2], [Vector3(-9.0, 0, -5.6), PI], [Vector3(col(3) - 0.45, 0, 1.0), PI / 2]][i]
 		var h := Perso.new(E[i]); h.femme = "Female" in E[i]; h.equiper(null); vivants.add_child(h); gens.append({"n": h, "p": p[0], "r": p[1]})
 func _process(dt: float) -> void:
 	_im += 1; _t += dt; var ma := Usine.lots_de(w, "ecstasy").size()

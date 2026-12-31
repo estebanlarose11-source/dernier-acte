@@ -5,7 +5,7 @@ const D := {
 	"braquage": {"n": "Les braquages", "ic": "banque", "coul": "d9a653", "d": "Vider des maisons, puis des commerces, puis des banques. De gros coups, de vrais risques.", "gain": "300 € à 10 000 € au début, des millions à la fin", "risque": "Risque élevé",
 		"don": "700 € d’avance et un fumigène", "E": ["maison", "vendre", "qg", "casse", "equipe", "decodeur", "agence"]},
 	"drogue": {"n": "La drogue", "ic": "feuille", "coul": "7fc16a", "d": "Vendre au coin de la rue, faire pousser, puis produire en grand. Ça rapporte même quand tu dors.", "gain": "9 € à 62 € la dose, tous les jours", "risque": "Risque moyen",
-		"don": "60 g d’herbe à vendre, et Nadir te fait 10 % de moins", "E": ["detail", "nadir", "qg", "plants", "recolte", "vendeur", "usine"]},
+		"don": "60 g d’herbe à vendre, et Nadir te fait 10 % de moins", "E": ["detail", "nadir", "qg", "plants", "recolte", "tournee", "vendeur", "usine", "palier"]},
 	"nuit": {"n": "Le strip-club", "ic": "club", "coul": "e0405e", "d": "Racheter Le Rubis, engager des artistes, soigner la salle. Peu de police, mais il faut une mise.", "gain": "Quelques milliers d’euros par nuit", "risque": "Risque faible",
 		"don": "500 € d’avance, et Le Rubis à moins 15 %", "E": ["mise", "rubis", "rdv", "artiste", "salle", "caisse", "hotel"]},
 	"auto": {"n": "Les voitures volées", "ic": "voiture", "coul": "5fa8d8", "d": "Tu montes, tu démarres, tu revends chez Mirko. Le plus simple pour commencer.", "gain": "300 € à 20 000 € par voiture", "risque": "Risque moyen",
@@ -21,9 +21,11 @@ const E := {
 	"agence": ["Braque une petite banque", "Choisis l’agence dans le plan des coups. Prépare l’arrivée, la méthode et la fuite avant de partir.", "planque"],
 	"detail": ["Vends au coin des Halles", "Va au coin de rue avec la marchandise dans ton sac. Les clients viennent te voir : E pour leur vendre.", "@halles"],
 	"nadir": ["Rachète à Nadir et gagne 1 500 €", "Nadir se tient au coin de vente. Tu achètes en gros, tu revends au détail, et la différence est pour toi.", "@halles"],
-	"plants": ["Plante au QG", "Commande des plants à l’atelier, puis tiens E dans la salle de culture. Il faut les arroser chaque jour.", "planque"],
+	"plants": ["Plante au QG", "À l’atelier du QG, achète des graines, puis plante-les pot par pot. Certaines donnent beaucoup, d’autres se vendent plus cher. Il faut les arroser chaque jour.", "planque"],
 	"recolte": ["Coupe ta première récolte", "Quand les plants sont grands, tiens E pour couper. Tout part dans la réserve, au bout du couloir.", "planque"],
 	"vendeur": ["Mets un vendeur sur un coin", "Va au coin des Halles et engage une équipe. Elle vend sans toi : ravitaille-la et ramasse la caisse.", "@halles"],
+	"tournee": ["Fais une tournée", "À l’atelier, « Livraisons » : choisis ce que tu charges. Plus tu en prends, plus il y a d’arrêts, et le GPS te guide de l’un à l’autre.", "planque"],
+	"palier": ["Agrandis le QG", "Au tableau des affaires du QG : refais-le à neuf, puis prends le hangar et le siège. Tu gardes tout ce que tu as.", "planque"],
 	"usine": ["Achète l’usine", "Beaucoup plus grand que l’atelier du QG, avec des employés. C’est là que ça devient sérieux.", "usine"],
 	"mise": ["Mets de côté pour Le Rubis", "Vole des voitures pour Mirko et vide des maisons : c’est le plus rapide pour réunir la somme.", "garage"],
 	"rubis": ["Rachète Le Rubis", "Passe le soir, après 22 h, et parle à Sandro, le gérant.", "rubis"],
@@ -59,6 +61,8 @@ static func etat(e: String) -> Array:
 		"plants": return [Usine.U("qg").bacs.size() + fois("metier_herbe") + fois("recolte"), 1]
 		"recolte": return [fois("metier_herbe") + fois("recolte"), 1]
 		"vendeur": return [Empire.tenus(), 1]
+		"tournee": return [int(Empire.V().livre.n), 1]
+		"palier": return [Palier.niv(), 2]
 		"usine": return [int(Usine.a_moi()), 1]
 		"mise": return [1, 1] if Nuits.a_moi("rubis") else [C.argent + V.propre, Nuits.prix("rubis")]
 		"rubis": return [int(Nuits.a_moi("rubis")), 1]

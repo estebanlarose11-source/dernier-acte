@@ -56,10 +56,21 @@ func _labo() -> void:
 	for i in 3: _cy(0.09, 0.26, Vector3(-11.4 + i * 0.22, 0.13, 5.62), [bl, bc, _m(Color(0.75, 0.42, 0.10), 0.5)][i])
 	# la chambre forte : caisses et sacs qui ne servent qu'au décor sont remplacés par le vrai butin (montrer)
 	for i in 4: _b(Vector3(0.55, 0.012, 0.5), Vector3(1.0 + i * 0.55, 0.958, 7.55), _m(Color(0.02, 0.02, 0.025), 0.9)); _b(Vector3(0.55, 0.012, 0.5), Vector3(1.0 + i * 0.55, 0.958, 8.85), _m(Color(0.02, 0.02, 0.025), 0.9))
+## le palier 2 : le labo et la culture refaits à neuf. Des murs blancs et lisses, des traits de lumière, un sol clair, un plan de travail et deux presses de plus
+func _refait() -> void:
+	var bl := _m(Color(0.90, 0.91, 0.92), 0.28); var li := _m(Color(0.86, 0.95, 1.0), 0.5, 0, 5.0); var ro := _m(Color(1.0, 0.62, 0.90), 0.5, 0, 4.0); var no := _m(Color(0.06, 0.065, 0.075), 0.3, 0.2); var fe := _m(Color(0.76, 0.78, 0.80), 0.24, 0.9); var V := vivants
+	_b(Vector3(10.6, 0.92, 0.03), Vector3(-14.6, 2.62, -5.93), bl, V); _b(Vector3(10.6, 0.03, 0.05), Vector3(-14.6, 2.18, -5.91), li, V)      # le mur du fond du labo
+	_b(Vector3(0.03, 0.92, 4.8), Vector3(-19.90, 2.62, -3.5), bl, V); _b(Vector3(0.05, 0.03, 4.8), Vector3(-19.88, 2.18, -3.5), li, V)
+	_b(Vector3(0.03, 2.9, 4.8), Vector3(-19.90, 1.55, 3.6), bl, V); _b(Vector3(10.6, 2.9, 0.03), Vector3(-14.6, 1.55, 5.93), bl, V)              # la culture
+	for y in [0.14, 2.96]: _b(Vector3(10.5, 0.03, 0.04), Vector3(-14.6, y, 5.905), ro, V); _b(Vector3(0.04, 0.03, 4.7), Vector3(-19.875, y, 3.6), ro, V)
+	# un plan de travail de plus contre le mur, avec ses deux presses et sa balance
+	_b(Vector3(2.5, 0.05, 0.62), Vector3(-12.55, 0.895, -5.60), no, V); _b(Vector3(2.44, 0.86, 0.58), Vector3(-12.55, 0.44, -5.61), bl, V); for i in 4: _b(Vector3(0.36, 0.02, 0.02), Vector3(-13.46 + i * 0.61, 0.74, -5.31), fe, V)
+	for i in 2: Materiel.poser(V, "presse", Vector3(-13.3 + i * 0.85, 0.92, -5.62), 0.15 - 0.3 * i)
+	_b(Vector3(0.26, 0.06, 0.24), Vector3(-11.7, 0.95, -5.55), no, V); _b(Vector3(0.21, 0.012, 0.19), Vector3(-11.7, 0.987, -5.56), fe, V); _b(Vector3(0.10, 0.03, 0.004), Vector3(-11.7, 0.95, -5.428), _m(Color(0.3, 1.0, 0.45), 0.5, 0, 3.0), V)
 static func place(i: int) -> Vector3: return Vector3(RANGS[i / 4], 0.40, 2.20 + (i % 4) * 0.98) if i < 16 else Vector3(RANGS[i - 16] + 0.02, 0.40, 2.69)      # le palier 2 serre quatre pots de plus
 func signe() -> int:
 	var X := Usine.U("qg"); var V := Empire.V(); var B: Array = X.bacs.keys().map(func(i): return [i, roundi(X.bacs[i].t * 8), Souches.de(X.bacs[i])]); var S: Array = V.drogue.keys().map(func(d): return [d, ceili(V.drogue[d].g / 40.0)])
-	return str([B, S, X.lots.keys(), Usine.cap("qg", "herbe"), Campagne.C.stock, ceili(Campagne.C.argent / 5000.0), V.montres.keys()]).hash()
+	return str([B, S, Palier.niv() >= 2, X.lots.keys(), Usine.cap("qg", "herbe"), Campagne.C.stock, ceili(Campagne.C.argent / 5000.0), V.montres.keys()]).hash()
 func montrer() -> void:
 	var s := signe(); if s == _signe: return
 	_signe = s; for c in vivants.get_children(): c.queue_free()
@@ -70,6 +81,7 @@ func montrer() -> void:
 		if Souches.de(X.bacs[k]) == "champi": _cy(0.15, 0.26, p + Vector3(0, 0.13, 0), noir, vivants, 0.19); Plateau.grappe(vivants, p + Vector3(0, 0.255, 0), X.bacs[k].t, i, 0.14); continue
 		var t: float = X.bacs[k].t; var pe := t < 0.45; var n: String = ("plant_p%d" if pe else "plant_m%d") % (1 + i % 2); var e := 0.55 + 0.9 * t if pe else 0.62 + 0.48 * t; P[n].append(Transform3D(Basis(Vector3.UP, i * 1.9).scaled(Vector3.ONE * e), p))
 	for n in P: Materiel.semer(vivants, n, P[n])
+	if Palier.niv() >= 2: _refait()
 	# les lots en cours, sur la grande table
 	if Usine.lots_de("qg", "cocaine"): for i in 6: Materiel.poser(vivants, "coke_pain" if i % 3 else "coke_coupe", Vector3(-16.1 + (i % 3) * 0.42, 0.915, -3.35 + (i / 3) * 0.24), 0.1 * i)
 	if Usine.lots_de("qg", "ecstasy"):

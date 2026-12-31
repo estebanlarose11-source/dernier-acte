@@ -39,6 +39,7 @@ func _faire(q: String, nuit: float) -> Node3D:
 	if q in ["neon", "velvet", "techno"]: return Club.new(q)
 	if k == "dessous": return _dessous(i)
 	if k == "parking": return _parking(i, int(q.get_slice("-", 2)))
+	if q.begins_with("halle"): var w := q.get_slice("-", 1); Usine.U(w).a_moi = true; Empire.V().planque = true; Empire.V().palier.niv = 4; return Halle.new(w)
 	if q.begins_with("usine"): return Fabrique.new(_usine(q == "usine"))
 	if q.begins_with("b_"): return _bien(q, nuit)
 	if q == "golf": return Clubhouse.new({"id": 900301, "m": "golf", "genre": "golf", "nom": "golf", "riche": 2}, nuit)

@@ -10,7 +10,7 @@ func equipe() -> void:
 		var id: String = Campagne.C.equipe[m]; if id == "": continue
 		var q: Array = P[{"perceur": "v2", "conducteur": "v4", "tireur": "v3", "guetteur": "v5"}[m]]; _pose_(id, Campagne.GENS[id].n, Campagne.GENS[id].mod, q, ["idle", "phone", "idle"][i % 3]); i += 1
 	# deux personnes aux ateliers dès que le labo est aménagé, et Nadia au salon quand le club ou l’étage est à toi
-	if Domaine.niv("labo") >= 1: _pose_("chimie", "Sélim", "Meshy_Male_Selim", P.t1, "table"); _pose_("jardin", "Rosa", "Meshy_Female_Rosa", P.t2, "table")
+	if Domaine.niv("labo") >= 1 or Palier.niv() >= 2: _pose_("chimie", "Sélim", "Meshy_Male_Selim", P.t1, "table"); _pose_("jardin", "Rosa", "Meshy_Female_Rosa", P.t2, "table")
 	if Nuits.a_moi("rubis") or Nuits.a_moi("hotel"): _pose_("nadia", "Nadia", "Meshy_Female_Nadia", P.nadia, "phone")
 func _pose_(id: String, n: String, mod: String, q: Array, an: String) -> void:
 	S.crew.append({"id": id, "n": n, "mod": mod, "mod2": mod, "arme": "", "job": "", "x": float(q[0]), "y": 0.0, "z": float(q[2]), "yaw": float(q[3]), "yaw0": float(q[3]), "hp": 100.0, "moral": 70.0, "fat": 0.0, "st": "ok", "an": an, "mv": 0.0, "cart": null, "port": 0, "hit": 0.0})

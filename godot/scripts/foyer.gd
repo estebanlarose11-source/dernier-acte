@@ -62,7 +62,7 @@ func vu(k: String) -> Dictionary:
 func essayer(k: String, s: String) -> void:
 	essai = s; if logis() and logis().k == k: refaire(); jv.capturer(false)
 func _etat(k: String, vis: bool) -> Array: var b := vu(k); return [str([b.deco, b.get("style", ""), b.get("mil", ""), b.get("ret", {})]), b.role, b.a_moi, vis, str(Montres.C()), b.porte, b.drogue.hash(), b.butin.hash(), b.cash, _labo(k)]
-func _labo(k: String) -> int: var X := Usine.U("labo"); return ([X.lots.keys()] + X.bacs.keys().map(func(i): return [i, roundi(X.bacs[i].t * 8), X.bacs[i].eau < 0.3])).hash() if X.a_moi and X.ou == k else 0
+func _labo(k: String) -> int: var X := Usine.U("labo"); return ([X.lots.keys()] + X.bacs.keys().map(func(i): return [i, roundi(X.bacs[i].t * 8), X.bacs[i].eau < 0.3, X.bacs[i].get("v", "")])).hash() if X.a_moi and X.ou == k else 0
 func quitter() -> void: jv.sorties.lever(); jv.sortir()
 var _pose := false
 ## pendant qu'on choisit son intérieur, la pièce se montre à gauche du menu

@@ -1,7 +1,7 @@
 extends Node
 ## Le quartier test joué tout seul : --essaiville (contrôles, sans image) ou --jeuville=rue,volant,… --sortie=dossier (captures).
 var main: Node
-const INT := ["gj_tout", "gj_rue", "gj_soin", "sa_tout", "tr_tout", "ci_tout", "te_tout", "mo_tout", "re_tout", "ar_tout", "nu_prive", "go_tout", "go_tout2", "ae_tout4", "ae_tout3", "ae_tout", "ae_tout2", "se_tout", "se_tout2", "se_feu2", "fo_tout", "nu_tout", "cas_neuf", "int_tout", "mont_tout", "mont_tout2", "cas_tout", "cas_tout2", "rixe", "courmuscu", "table", "couloir", "villa", "maison", "appart", "club", "techno", "velvet", "docks", "epaves", "vip", "descente", "danser", "bar", "cellule", "cour", "nef", "vente", "chezmoi", "stock", "repas", "coupe", "banc", "sac", "bureau", "bureaujour", "plateau", "relais", "acces", "zinc", "billard", "flech", "vol", "soin", "chemist", "geole", "geolenuit", "geolemur", "geolehaut"]
+const INT := ["pr_tout", "pr_tout2", "gj_tout", "gj_rue", "gj_soin", "sa_tout", "tr_tout", "ci_tout", "te_tout", "mo_tout", "re_tout", "ar_tout", "nu_prive", "go_tout", "go_tout2", "ae_tout4", "ae_tout3", "ae_tout", "ae_tout2", "se_tout", "se_tout2", "se_feu2", "fo_tout", "nu_tout", "cas_neuf", "int_tout", "mont_tout", "mont_tout2", "cas_tout", "cas_tout2", "rixe", "courmuscu", "table", "couloir", "villa", "maison", "appart", "club", "techno", "velvet", "docks", "epaves", "vip", "descente", "danser", "bar", "cellule", "cour", "nef", "vente", "chezmoi", "stock", "repas", "coupe", "banc", "sac", "bureau", "bureaujour", "plateau", "relais", "acces", "zinc", "billard", "flech", "vol", "soin", "chemist", "geole", "geolenuit", "geolemur", "geolehaut"]
 var jv: JeuVille
 var bon := 0
 var rate := 0
@@ -833,6 +833,38 @@ func _essai_triche() -> void:
 	V.sante = 80.0; jv.blesser(50.0); jv.vie.chercher(3); v(V.sante >= 80.0 and jv.vie.etoiles == 0, "invincible et jamais recherché"); jv.armes.prendre(0); await att(0.6); var b0: int = jv.armes.reste()[0]; jv.armes.tir_ = 0.4; await att(0.6); v(jv.armes.reste()[0] == b0 and b0 > 0, "balles sans fin"); jv.armes.ranger()
 	for k in Triche.POUVOIRS: Triche.basculer(k[0])
 	v(not Triche.invincible and not Triche.paix, "et on peut tout couper"); Triche.faire("prison", jv); await att(0.6); v(jv.detenu != null, "en prison"); Triche.faire("libre", jv); await att(0.6); v(jv.detenu == null and V.prison == null, "et dehors")
+func _vue_prod(z: String) -> void:   # pr_… : production, livraisons, paliers, consommation
+	var V: Dictionary = jv.V; var C: Dictionary = Campagne.C; if Tactile.ouvert(jv): Tactile.couper(jv)
+	if jv.menu.id: jv.fermer()
+	jv.vie.dens = 0.3; V.heure = 15.0; jv.ville.regler_heure(15.0); C.argent = 184000.0; V.planque = true; V.palier.niv = 1; V.domaine.labo = 2; jv.hud.affiche = true; jv.hud.carton.t = 0.0; jv.hud.infos.clear(); Conso.oublier(); jv.j.tiers = false; V.route = {}; jv.livreur.oublier()
+	V.qg.bacs = {"0": {"t": 0.62, "eau": 0.8, "soin": 1.0, "v": "geante"}, "1": {"t": 1.0, "eau": 1.0, "soin": 1.0, "v": "givree"}, "2": {"t": 0.4, "eau": 0.3, "soin": 0.9, "v": "champi"}}; V.qg.mat = {"herbe": 4.0, "g_geante": 6.0, "g_givree": 3.0, "g_champi": 5.0, "cocaine": 300.0, "ecstasy": 400.0}; V.qg.lots = {"cocaine": {"g": 120.0, "pur": 0.74, "reste": 0.0, "etp": 1, "qz": 0.8, "v": "nacre", "mal": 0.0, "att": 0}}
+	V.drogue = {"herbe": {"g": 640.0, "pur": 0.72}, "cocaine": {"g": 180.0, "pur": 0.81}, "ecstasy": {"g": 420.0, "pur": 0.66}, "champi": {"g": 90.0, "pur": 0.7}}; V.sac = {"cocaine": {"g": 8.0, "pur": 0.8}, "herbe": {"g": 6.0, "pur": 0.7}, "champi": {"g": 5.0, "pur": 0.7}}; C.perso = C.get("perso", {})
+	var p := jv.place_de("planque"); if jv.piece == null: jv.poser(p[0], p[1])
+	match z:
+		"pr_prod": jv.ouvrir("prod", "qg")
+		"pr_semis", "pr_graines": jv.ouvrir(z.substr(3), "qg")
+		"pr_gamme": V.qg.lots = {}; jv.ouvrir("gamme", {"w": "qg", "k": "cocaine"})
+		"pr_tournee": V.palier.niv = 2; V.points.halles.equipe = 2; jv.ouvrir("tournee", "qg"); jv.menu.pp._charger("herbe", 180.0, V.drogue, 900.0); jv.menu.pp._charger("cocaine", 24.0, V.drogue, 900.0)
+		"pr_palier": V.palier.niv = 2; jv.ouvrir("palier")
+		"pr_direction":
+			V.palier.niv = 4
+			for w in ["usine", "hangar", "siege"]: V[w].a_moi = true; V[w].stock = {"herbe": {"g": 4200.0, "pur": 0.7}, "cocaine": {"g": 2100.0, "pur": 0.8}}
+			V.palier.auto = 2; jv.ouvrir("direction")
+		"pr_tel", "pr_client", "pr_carte":
+			jv.livreur.partir("qg", {"herbe": 180.0}, "clients", false); await att(0.3)
+			if z == "pr_tel": Tournee.livrer(); jv.ouvrir("telephone", "livrer")
+			elif z == "pr_carte": jv.ouvrir("carte")
+			else: var x := Tournee.lieu(Tournee.arret()); jv.poser(x + Vector3(0, 0, 3.0), 0.0); await att(1.0); var q: Vector3 = jv.livreur.la.position if jv.livreur.la else x; var d: Vector3 = q - jv.j.position; jv.j.lacet = atan2(d.x, d.z); jv.j.tiers = true
+		"pr_traces", "pr_joint":
+			jv.conso.prendre(jv.conso.poche().filter(func(q): return q[1] == ("cocaine" if z == "pr_traces" else "herbe"))[0]); await att(9.0 if z == "pr_traces" else 6.0)
+		"pr_vision0": pass
+		"pr_vision": Conso.E = {"champi": 60.0}; await att(11.0)
+		"pr_halle":
+			V.palier.niv = 3; V.hangar.a_moi = true
+			for i in 32: V.hangar.bacs[str(i)] = {"t": 0.3 + 0.02 * i, "eau": 1.0, "soin": 1.0}
+			jv.poser(jv.place_de("p_hangar")[0], jv.place_de("p_hangar")[1]); jv.ouvrage.entrer_halle("hangar"); await att(1.5); jv.j.poser(jv.piece.o + Vector3(-2.0, 0, 9.5), PI + 0.75)
+		"pr_menu": PanneauHote.montrer(true); PanneauHote.montrer_page("Mode menu")
+	await att(0.8); jv.hud.carton.t = 0.0
 func _vue_armes(z: String) -> void:   # ar_… : armurerie ; tr_… : mode menu
 	var V: Dictionary = jv.V; if jv.menu.id: jv.fermer()
 	jv.vie.dens = 0.4; V.heure = 14.0; jv.ville.regler_heure(14.0); Campagne.C.argent = 96000.0; jv.hud.affiche = true; jv.hud.carton.t = 0.0; jv.hud.infos.clear(); Campagne.C.armes = ["p38", "xd", "kdw"]
@@ -2012,6 +2044,12 @@ func _vue(n: String) -> void:
 			for z in L.split(","):
 				if z.begins_with("ph_"): await _vue_phys(z)
 				else: await _vue_temps(z)
+			get_tree().quit(); return
+		"pr_tout", "pr_tout2":   # production, livraisons, paliers, puis ce qu'on prend ; --pr=pr_semis,… : seulement celles-là
+			var L := "pr_prod,pr_semis,pr_graines,pr_gamme,pr_tournee,pr_palier,pr_direction" if n == "pr_tout" else "pr_tel,pr_client,pr_carte,pr_traces,pr_joint,pr_vision0,pr_vision,pr_halle,pr_menu"; for a in OS.get_cmdline_user_args(): if a.begins_with("--pr="): L = a.get_slice("=", 1)
+			for z in L.split(","):
+				RenderingServer.render_loop_enabled = false; await _vue_prod(z); RenderingServer.render_loop_enabled = true; for i in 5: await RenderingServer.frame_post_draw
+				get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dos, z]); print("CAPTURE ", z)
 			get_tree().quit(); return
 		"sa_tout", "tr_tout", "cas_tout", "cas_tout2", "cas_neuf", "nu_tout", "nu_prive", "ar_tout", "re_tout", "fo_tout", "se_tout", "se_tout2", "se_feu2":   # plusieurs vues d'un seul lancement
 			for z in (["nu_irene", "nu_rsandro", "nu_rpart", "em_"] if n == "sa_tout" else ["tr_menu", "tr_moi", "tr_modes", "tr_autos", "tr_prod", "tr_danse", "tr_geants", "tr_grele", "tr_sacs", "tr_fin"] if n == "tr_tout" else ["nu_rscene", "nu_rprive"] if n == "nu_prive" else ["re_rue", "re_parler", "re_prix"] if n == "re_tout" else ["ar_face", "ar_sac", "ar_une", "tr_menu"] if n == "ar_tout" else ["se_police", "se_bureaux", "se_cellules", "se_scelles", "se_costa", "se_hopital", "se_soins", "se_reserve", "se_caserne", "se_remise", "se_vestiaire"] if n == "se_tout" else ["se_feu", "se_ambu"] if n == "se_feu2" else ["se_rpolice", "se_rhopital", "se_rcaserne", "se_nuit", "se_feu", "se_ambu"] if n == "se_tout2" else ["fo_porte", "fo_entree", "fo_book", "fo_combat", "fo_pres", "fo_sol", "fo_fin", "fo_soin"] if n == "fo_tout" else ["nu_salon", "nu_couloir", "nu_rentree", "nu_rpres", "nu_rnadia", "nu_ramen", "nu_rose"] if n == "nu_tout" else ["cas_entree", "cas_barv", "cas_pk", "cas_salle"] if n == "cas_neuf" else ["cas_zeus", "cas_gains", "cas_grand", "cas_bj", "cas_rl"] if n == "cas_tout" else ["cas_slot", "cas_bille", "cas_pk", "cas_caisse", "cas_zinc", "cas_jour"]):
