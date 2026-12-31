@@ -11,7 +11,7 @@ var _panneaux := {}            # logement -> la pancarte « À vendre »
 
 func _init(v: JeuVille) -> void: jv = v; name = "Foyer"
 func _ready() -> void:
-	Immo.placer(jv.ville); Usine.placer(jv.ville)
+	Immo.placer(jv.ville); Usine.placer(jv.ville); Palier.placer(jv.ville)
 	for k in Immo.BIENS: if jv.ville.lieux.has(k): _panneaux[k] = _pancarte(jv.ville.lieux[k])
 	if jv.ville.lieux.has("usine"): _panneaux.usine = _pancarte(jv.ville.lieux.usine)
 	if jv.ville.lieux.has("rubis"): _panneaux.rubis = _pancarte(jv.ville.lieux.rubis)

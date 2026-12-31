@@ -281,7 +281,7 @@ func ranger(b0: Dictionary) -> void:
 		var C: Dictionary = Immo.BIENS[k]; var libre := P.size(); var i := 0
 		var na := mini(5, ceili(5.0 * b0.cash / C.cash)); var nb := mini(5, ceili(5.0 * Immo.poids(k) / C.kg)); var nd := ceili((libre - 10) * clampf(Empire.total(b0.drogue) / C.doses, 0, 1))
 		for d in b0.drogue:   # un tas par marchandise, à sa part
-			var co: Color = {"herbe": Color(0.30, 0.46, 0.22), "cocaine": Color(0.90, 0.90, 0.88), "ecstasy": Color(0.82, 0.46, 0.62)}.get(d, Color(0.6, 0.6, 0.6)); var m := mat("", co, 1, 0.3)
+			var co: Color = {"herbe": Color(0.30, 0.46, 0.22), "cocaine": Color(0.90, 0.90, 0.88), "ecstasy": Color(0.82, 0.46, 0.62), "champi": Color(0.60, 0.40, 0.24)}.get(d, Color(0.6, 0.6, 0.6)); var m := mat("", co, 1, 0.3)
 			for j in maxi(1, roundi(nd * b0.drogue[d].g / maxf(1.0, Empire.total(b0.drogue)))):
 				if i >= libre - na - nb: break
 				for h in 3: b(P[i] + Vector3(0, 0.055 + h * 0.085, 0), Vector3(0.40, 0.08, 0.20), m, false, 0.03 * ((i + h) % 3 - 1)); b(P[i] + Vector3(0, 0.055 + h * 0.085, 0), Vector3(0.405, 0.03, 0.205), mat("", Color(0.45, 0.35, 0.22), 1, 0.5), false, 0.03 * ((i + h) % 3 - 1))

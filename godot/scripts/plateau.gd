@@ -1,8 +1,8 @@
 class_name Plateau extends Node3D
 ## Ce qui traîne chez nous, à consommer sur place : le miroir et ses traces, le cendrier et ses joints, la coupelle de cachets.
 ## Posé par Plateau.servir (n'importe quelle pièce, le QG aussi) ; le geste et les effets sont dans conso.gd. Chaque prise enlève un objet ; tout est regarni quand on revient.
-const MOTS := {"cocaine": "Consommer : une trace de cocaïne", "herbe": "Consommer : un joint", "ecstasy": "Consommer : un cachet d’ecstasy"}
-const AU_QG := [["cocaine", Vector3(-1.04, 0.88, -2.28), 0.0], ["herbe", Vector3(-6.15, 0.42, 8.78), 0.6], ["ecstasy", Vector3(-5.80, 0.42, 9.75), 0.0], ["cocaine", Vector3(-15.55, 0.91, -3.0), 0.0], ["ecstasy", Vector3(-10.9, 0.91, -3.05), 0.8]]
+const MOTS := {"cocaine": "Consommer : une trace de cocaïne", "herbe": "Consommer : un joint", "ecstasy": "Consommer : un cachet d’ecstasy", "champi": "Consommer : des champignons"}
+const AU_QG := [["cocaine", Vector3(-1.04, 0.88, -2.28), 0.0], ["herbe", Vector3(-6.15, 0.42, 8.78), 0.6], ["ecstasy", Vector3(-5.80, 0.42, 9.75), 0.0], ["champi", Vector3(-6.32, 0.42, 9.62), 0.3], ["cocaine", Vector3(-15.55, 0.91, -3.0), 0.0], ["ecstasy", Vector3(-10.9, 0.91, -3.05), 0.8]]
 var k := ""
 var objets: Array = []        # ce qui disparaît, un par un
 var _c := 2
@@ -54,6 +54,23 @@ static func _tete(s: int) -> Mesh:
 		st.set_color(c.srgb_to_linear()); st.add_vertex(Vector3(d.x * 0.85, d.y * 1.15, d.z * 0.85) * 0.0135 * (1.0 + 0.55 * n + 0.38 * m))
 	st.generate_normals(); _tt[s] = st.commit(); return _tt[s]
 static func _herbe() -> StandardMaterial3D: var m := _m(Color.WHITE, 0.95); m.vertex_color_use_as_albedo = true; return m
+## des champignons, d'un seul bloc : pied clair, chapeau brun et bombé
+static var _ch: Mesh
+static func champignon() -> Mesh:   # un mètre de haut, à réduire
+	if _ch: return _ch
+	var P := [[0.0, 0.10, 0], [0.12, 0.085, 0], [0.50, 0.060, 0], [0.70, 0.055, 0], [0.70, 0.10, 1], [0.665, 0.26, 1], [0.70, 0.30, 2], [0.80, 0.255, 2], [0.91, 0.155, 2], [0.975, 0.06, 2], [1.0, 0.0, 2]]; var C := [Color(0.88, 0.83, 0.70), Color(0.34, 0.25, 0.20), Color(0.60, 0.36, 0.18)]
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES); var n := 12
+	for i in P.size() - 1: for k in n:
+		var q := func(a: int, b: int) -> void: var t := a * TAU / n; st.set_color((C[P[b][2]] as Color).lightened(0.18 if P[b][0] > 0.9 else 0.0).srgb_to_linear()); st.add_vertex(Vector3(cos(t) * P[b][1], P[b][0], sin(t) * P[b][1]))
+		for v in [[k, i], [k + 1, i + 1], [k, i + 1], [k, i], [k + 1, i], [k + 1, i + 1]]: q.call(v[0], v[1])
+	st.generate_normals(); _ch = st.commit(); return _ch
+static func pot(n: Node3D, p: Vector3) -> void:
+	for q in [[0.20, 0.25, 0.30, 0.15, Color(0.09, 0.09, 0.10)], [0.235, 0.235, 0.02, 0.295, Color(0.13, 0.085, 0.055)]]: var c := CylinderMesh.new(); c.bottom_radius = q[0]; c.top_radius = q[1]; c.height = q[2]; c.radial_segments = 20; var i := MeshInstance3D.new(); i.mesh = c; i.position = p + Vector3(0, q[3], 0); i.material_override = _m(q[4], 0.9); n.add_child(i)
+## une grappe qui sort de terre ; t : de 0 (à peine visible) à 1 (mûre)
+static func grappe(n: Node3D, p: Vector3, t: float, graine: int, ray: float, couche := 1) -> void:
+	var g := RandomNumberGenerator.new(); g.seed = graine + 77; var M := MultiMesh.new(); M.transform_format = MultiMesh.TRANSFORM_3D; M.mesh = champignon(); M.instance_count = 11
+	for i in 11: var a := i * 2.4; var d := ray * sqrt(i / 11.0); var e := g.randf_range(0.10, 0.19) * lerpf(0.18, 1.0, t); M.set_instance_transform(i, Transform3D(Basis(Vector3(cos(a), 0, sin(a)).cross(Vector3.UP).normalized() if i else Vector3.RIGHT, -0.22 * d / ray) * Basis(Vector3.UP, a) * Basis.from_scale(Vector3(e, e, e)), p + Vector3(cos(a) * d, -0.004, sin(a) * d)))
+	var q := MultiMeshInstance3D.new(); q.multimesh = M; q.layers = couche; var m := _m(Color.WHITE, 0.62); m.vertex_color_use_as_albedo = true; q.material_override = m; n.add_child(q)
 func _batir() -> void:
 	var g := RandomNumberGenerator.new(); g.seed = hash([k, snappedf(position.x, 0.1), snappedf(position.z, 0.1)]); var poudre := _m(Color(0.95, 0.95, 0.93), 0.95); var acier := _m(Color(0.78, 0.79, 0.80), 0.22, 0.95)
 	match k:
@@ -83,3 +100,8 @@ func _batir() -> void:
 				for i in 26: var a := g.randf() * TAU; var d := sqrt(g.randf()) * 0.060 * (1.0 - 0.13 * s); var h := 0.0275 + 0.0040 * s; var b := Basis(Vector3(cos(a), 0, sin(a)), g.randf_range(-0.6, 0.6)); M.set_instance_transform(i, Transform3D(b, Vector3(cos(a) * d, h + g.randf_range(0, 0.003), sin(a) * d))); M.set_instance_color(i, C[g.randi() % 5].srgb_to_linear())
 				var q := MultiMeshInstance3D.new(); q.multimesh = M; q.layers = _c; var am := _m(Color.WHITE, 0.55); am.vertex_color_use_as_albedo = true; q.material_override = am; add_child(q); objets.append(q)
 			for i in 6: _i(cachet(), Vector3(0.10 + g.randf_range(-0.02, 0.05), 0.0002, g.randf_range(-0.05, 0.05)), _m(C[i % 5], 0.55), Basis(Vector3.UP, i))
+		"champi":   # une petite planche, des champignons couchés dessus
+			var pl := BoxMesh.new(); pl.size = Vector3(0.20, 0.010, 0.14); _i(pl, Vector3(0, 0.005, 0), _m(Color(0.42, 0.28, 0.16), 0.7)); var mc := _m(Color.WHITE, 0.62); mc.vertex_color_use_as_albedo = true
+			for s in 4:
+				var n := Node3D.new(); add_child(n); objets.append(n)
+				for h in 2: var c := MeshInstance3D.new(); c.mesh = champignon(); c.material_override = mc; c.layers = _c; var e := g.randf_range(0.055, 0.075); c.transform = Transform3D(Basis(Vector3.UP, g.randf_range(-0.5, 0.5) + h * 0.5) * Basis(Vector3.RIGHT, PI / 2) * Basis.from_scale(Vector3.ONE * e), Vector3(-0.07 + s * 0.045, 0.010 + e * 0.27, -0.045 + h * 0.03)); n.add_child(c)

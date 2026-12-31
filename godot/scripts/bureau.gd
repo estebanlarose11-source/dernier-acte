@@ -6,7 +6,8 @@ var m: Menus
 var id := ""
 var arg = null
 var mot := ""       # dernière réplique au téléphone
-func _init(x: Menus) -> void: m = x
+var pp: PagesProd
+func _init(x: Menus) -> void: m = x; pp = PagesProd.new(self)
 func ouvrir(k: String, x = null) -> void:
 	if k == "telephone" and id != k:   # ça sonne, puis il décroche
 		var mots := "Monsieur Anselme, bijoutier. J’aurais bien racheté ces bijoux… Qu’est-ce que tu me proposes ?" if Campagne.pieces() else "Monsieur Anselme, bijoutier. Rappelle-moi quand tu auras quelque chose qui brille."
@@ -275,19 +276,13 @@ func _affaires() -> void:
 	var x := Affaires.dehors(); _pied([["Faire rentrer les caisses : %s" % Campagne.gros(x * (1.0 - Affaires.PORT)), _rentrer, x >= 100.0]])
 func _rentrer() -> void:
 	var x := Affaires.rentrer(); m.jeu.sons.jouer("billets" if x > 0 else "non"); m.jeu.s.info("%s de plus au coffre" % Campagne.eur(x) if x > 0 else "Le coffre est plein", "ok" if x > 0 else "bad"); refaire()
-func _atelier() -> void:
-	var w := "qg"; var X := Usine.U(w); var v := _page("L’atelier", "Ce qui sort d’ici va tout droit dans la réserve : encore %d doses de place." % int(Empire.place()))
-	for d in Usine.COTES:
-		var C: Dictionary = Usine.COTES[d]; var D: Dictionary = Empire.DROGUES[d]; var b := _boite(v); var h := _ligne(b); _etire(m._txt(h, D.n, 30, Hud.T2, Color(D.coul))); m._txt(h, "%d %s d’avance" % [int(X.mat[d]), C.mat], 21, Hud.T3)
-		var l := Usine.lot(w, d); var cap := Usine.cap(w, d)
-		if d == "herbe":
-			var se := Usine.secs(w); var mu := Usine.murs_(w).size(); m._txt(b, "%d plants sur %d.%s%s" % [X.bacs.size(), cap, " %d sont mûrs." % mu if mu else "", " %d ont soif." % se if se else ""], 21, Hud.T3, Color(Hud.IVOIRE, 0.8)); var g := _ligne(b)
-			m._bouton(g, "Planter", _fait.bind(func(): return Usine.planter(w)), 22).disabled = X.mat.herbe < 1.0 or Usine.libres(w) == 0; m._bouton(g, "Arroser", _fait.bind(func(): Usine.arroser(w); return 1), 22).disabled = se == 0; m._bouton(g, "Couper", _fait.bind(func(): return Usine.recolter(w, 0.75)), 22).disabled = mu == 0
-		else:
-			if l: m._txt(b, "Le lot est prêt : %d %s." % [int(l.g), D.u] if Usine.pret(w, d) else "En route : encore %d h." % ceili(l.reste), 21, Hud.T3); _barre(b, 1.0 - l.reste / C.h, Color(D.coul))
-			var g := _ligne(b); m._bouton(g, "Lancer un lot", _fait.bind(func(): return Usine.lancer(w, d, 0.75)), 22).disabled = Usine.peut_lancer(w, d) != ""; m._bouton(g, "Ranger le lot", _fait.bind(func(): return Usine.ramasser(w, d)), 22).disabled = not Usine.pret(w, d)
-		var n := float(cap); _achat(_ligne(b), "Commander %d %s" % [cap, C.mat], n * C.prix, _fait.bind(func(): return 1 if Usine.commander(w, d, n) else 0))
-	var k := Domaine.niv("labo"); m._txt(v, ["Aménage le labo dans les dessous : plus de place, et deux personnes qui arrosent pour toi.", "Tes gens arrosent. Au niveau suivant, ils rangeront aussi la marchandise.", "Tes gens arrosent et rangent. Il te reste à relancer.", "L’atelier tourne à plein."][mini(k, 3)], 21, Hud.T4, Hud.OR, L - 30); _pied([["Le tableau", m.jeu.bureau.bind("affaires"), true]])
+func _atelier() -> void: pp.atelier()
+func _semis() -> void: pp.semis()
+func _graines() -> void: pp.graines()
+func _gamme() -> void: pp.gamme()
+func _tournee() -> void: pp.tournee()
+func _palier() -> void: pp.palier()
+func _direction() -> void: pp.direction()
 func _fait(f: Callable) -> void: var r = f.call(); m.jeu.sons.jouer("ok" if r else "non"); refaire()
 ## Nadia prend les rendez-vous : on lit un dossier, on propose, et c'est elle (ou lui) qui dit oui ou non
 func _rdv() -> void:

@@ -9,11 +9,11 @@ static func _coups() -> Dictionary:
 		"L": [["Prochain coup", Campagne.LIEUX[C.cible].n], ["Équipe", "Tout seul" if n == 0 else "%d engagé%s" % [n, "s" if n > 1 else ""]], ["Bijoux et montres", "%d pièces" % Campagne.pieces()], ["Casses réussis", str(int(C.casses))]],
 		"mot": "Tout est prêt" if m == "" else m, "mal": m != "", "A": [["Préparer le coup", "plan"], ["Écouler le butin", "telephone"]]}
 static func _drogue() -> Dictionary:
-	var V := Empire.V(); var X := Usine.U("qg"); var mu := Usine.murs_("qg").size(); var lo: int = X.lots.size(); var pr := ["cocaine", "ecstasy"].filter(func(d): return Usine.pret("qg", d)).size(); var se := Usine.secs("qg")
-	var mot := "%d plants à couper" % mu if mu else ("%d lot%s à ranger" % [pr, "s" if pr > 1 else ""] if pr else ("%d plants ont soif" % se if se else ("L’atelier ne tourne pas" if X.bacs.is_empty() and lo == 0 else "L’atelier tourne")))
+	var V := Empire.V(); var X := Usine.U("qg"); var mu := Usine.murs_("qg").size(); var lo: int = X.lots.size(); var pr: int = X.lots.keys().filter(func(k): return Usine.pret("qg", k)).size(); var ma: int = X.lots.keys().filter(func(k): return Usine.a_la_main("qg", k)).size(); var se := Usine.secs("qg")
+	var mot := "%d plants à couper" % mu if mu else ("%d lot%s à ranger" % [pr, "s" if pr > 1 else ""] if pr else ("%d lot%s t’attend%s" % [ma, "s" if ma > 1 else "", "ent" if ma > 1 else ""] if ma else "%d plants ont soif" % se if se else ("L’atelier ne tourne pas" if X.bacs.is_empty() and lo == 0 else "L’atelier tourne")))
 	return {"k": "drogue", "n": "Drogue", "coul": Color("7fc16a"), "gros": "%d doses" % int(Empire.total(V.drogue)), "sous": "sur %d dans la réserve" % int(Empire.RESERVE[V.reserve][1]),
 		"L": [["Plants", "%d sur %d" % [X.bacs.size(), Usine.cap("qg", "herbe")]], ["Lots en route", str(lo)], ["Points de vente", "%d tenus" % Empire.tenus()], ["Leurs caisses", Campagne.gros(V.points.values().reduce(func(a, p): return a + p.caisse, 0.0))]],
-		"mot": mot, "mal": se > 0 or X.bacs.is_empty() and lo == 0, "A": [["L’atelier", "atelier"], ["La réserve", "reserve"]]}
+		"mot": mot, "mal": se > 0 or X.bacs.is_empty() and lo == 0, "A": [["L’atelier", "atelier:qg"], ["Livrer", "tournee:qg"], ["Agrandir", "palier"]] if Palier.niv() < 3 else [["Livrer", "tournee:qg"], ["Tout diriger", "direction"], ["Agrandir", "palier"]]}
 static func _maison(k: String) -> Dictionary:
 	var X := Nuits.N(k); var r := k == "rubis"; var c := {"k": k, "n": "Strip-club" if r else "Hôtel du casino", "coul": Color("e0405e") if r else Color("a97be0"), "A": []}
 	if not X.a_moi: c.merge({"gros": "À vendre", "sous": Campagne.eur(Nuits.prix(k)), "L": [["Nom", Nuits.L[k].n], ["Le voir", "Sur place, " + ("22 h" if r else "20 h")], ["Gérant", Nuits.L[k].gerant]], "mot": "Pas encore à toi", "mal": false}, true); return c

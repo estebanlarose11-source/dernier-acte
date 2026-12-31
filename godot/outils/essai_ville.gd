@@ -81,7 +81,7 @@ func _ready() -> void:
 	else: await _essai()
 	get_tree().quit(1 if rate else 0)
 func _essai() -> void:
-	for q in [["debout", _essai_debout], ["blocages", _essai_blocages], ["fluide", _essai_fluide], ["portieres", _essai_portieres], ["contact", _essai_contact], ["menu", _essai_menu], ["guide", _guide_touches], ["aventure", _essai_aventure], ["antenne", _essai_antenne], ["physique", _essai_physique], ["defis", _essai_defis], ["ronds", _essai_ronds], ["fuite", _essai_fuite], ["rue", _marche], ["secours", _essai_secours], ["aeroport", _essai_aeroport], ["montagne", _essai_montagne], ["montees", _essai_montees], ["golf", _essai_golf], ["casse", _essai_casse], ["ciel", _essai_ciel], ["engins", _essai_engins], ["roue", _essai_roue], ["habits", _essai_habits], ["voix", _essai_voix], ["montres", _essai_montres], ["armurerie", _essai_armurerie], ["triche", _essai_triche], ["chocs", _essai_chocs], ["rencontres", _essai_rencontres], ["carte", _essai_carte], ["perso", _essai_perso], ["conso", _essai_conso], ["plateaux", _essai_plateaux], ["usine", _essai_usine], ["quartiers", _essai_quartiers], ["histoire", _essai_histoire], ["police", _police], ["prison", _prison], ["taule", _taule], ["combat", _combat], ["vols", _vols], ["debut", _debut], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["interieurs", _essai_interieurs], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans], ["motos", _motos], ["garages", _garages], ["casino", _essai_casino], ["nuits", _essai_nuits], ["fosse", _essai_fosse], ["dessous", _dessous]]:
+	for q in [["prises", _essai_prises], ["livraisons", _essai_livraisons], ["paliers", _essai_paliers], ["debout", _essai_debout], ["blocages", _essai_blocages], ["fluide", _essai_fluide], ["portieres", _essai_portieres], ["contact", _essai_contact], ["menu", _essai_menu], ["guide", _guide_touches], ["aventure", _essai_aventure], ["antenne", _essai_antenne], ["physique", _essai_physique], ["defis", _essai_defis], ["ronds", _essai_ronds], ["fuite", _essai_fuite], ["rue", _marche], ["secours", _essai_secours], ["aeroport", _essai_aeroport], ["montagne", _essai_montagne], ["montees", _essai_montees], ["golf", _essai_golf], ["casse", _essai_casse], ["ciel", _essai_ciel], ["engins", _essai_engins], ["roue", _essai_roue], ["habits", _essai_habits], ["voix", _essai_voix], ["montres", _essai_montres], ["armurerie", _essai_armurerie], ["triche", _essai_triche], ["chocs", _essai_chocs], ["rencontres", _essai_rencontres], ["carte", _essai_carte], ["perso", _essai_perso], ["conso", _essai_conso], ["plateaux", _essai_plateaux], ["usine", _essai_usine], ["quartiers", _essai_quartiers], ["histoire", _essai_histoire], ["police", _police], ["prison", _prison], ["taule", _taule], ["combat", _combat], ["vols", _vols], ["debut", _debut], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["interieurs", _essai_interieurs], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans], ["motos", _motos], ["garages", _garages], ["casino", _essai_casino], ["nuits", _essai_nuits], ["fosse", _essai_fosse], ["dessous", _dessous]]:
 		if part in ["", q[0]]: seed(5); await neuf({"ou": "planque", "V": {"heure": 15.0}}); await q[1].call()
 	print("BILAN ville : %d bons, %d ratés" % [bon, rate])
 ## l'engin garé le plus à l'écart de sa sorte
@@ -1392,20 +1392,22 @@ func _essai_plateaux() -> void:
 				var q := Vector3(d.x + cos(a * TAU / 12) * 1.0, jv.piece.o.y, d.z + sin(a * TAU / 12) * 1.0); jv.j.poser(q, atan2(d.x - q.x, d.z - q.z)); await att(0.25)
 				if jv.actions().any(func(x): return x.id == "prise" and x.t == Plateau.MOTS[n.k]): ok = true; break
 			var r := n.reste(); v(ok, "%s : %s à portée" % [ou, n.k]); if not ok: continue
-			jv.conso.servir(n); await att(Conso.P[n.k][2] + 0.4); v(Conso.a(n.k) and n.reste() == r - 1 and V.sante < 100.0, "%s : %s consommé (reste %d)" % [ou, n.k, n.reste()])
+			jv.conso.servir(n); await gros(); await att(Conso.P[n.k][2] + 0.4); v(Conso.a(n.k) and n.reste() == r - 1 and V.sante < 100.0, "%s : %s consommé (reste %d)" % [ou, n.k, n.reste()])
 		jv.sortir(); await att(1.6)
 	Conso.oublier(); v("nuage" not in Conso.sur_place("ecstasy") and Conso.a("ecstasy"), "au QG aussi"); Conso.oublier()
 ## l'usine et le coin de travail du studio, du premier pot jusqu'aux employés qui trahissent
 func _essai_usine() -> void:
 	var V: Dictionary = jv.V; var C: Dictionary = Campagne.C; var k := "b_studio"; Immo.B(k).a_moi = true; Immo.B(k).role = "logement"; C.argent = 3000.0; V.sac = {}; var o := jv.ouvrage; jv.foyer.entrer(k); await att(2.0); var S: Logis = jv.piece as Logis; v(S != null, "chez moi : " + k)
 	jv.j.poser(S.o + S.pts.labo, PI); await att(0.2); v(await faire("labo") and jv.menu.id == "labo", "un coin libre pour travailler"); v(Usine.installer(k) and Usine.a_moi("labo"), "installé pour %d €" % int(Usine.LABO)); jv.fermer(); await att(0.6)
-	v(Usine.commander("labo", "herbe", 2.0) and Usine.planter("labo") == 2, "deux plants"); for i in 4: Usine.heure()
+	v(Usine.acheter_graines("labo", "classique", 2) and Atelier.planter(o.mains("labo"), "labo", [0, 1], "classique") and Tactile.ouvert(jv), "deux pots à remplir à la main"); await gros()
+	v(V.labo.bacs.size() == 2 and not Tactile.ouvert(jv) and not jv.j.cloue, "deux plants"); for i in 4: Usine.heure()
 	v(Usine.secs("labo") == 2, "ils ont soif après quatre heures"); Usine.arroser("labo"); for i in 5: Usine.heure()
 	v(Usine.murs_("labo").size() == 2, "mûrs"); var m0: float = V.biens[k].voisins; v(m0 > 0, "les voisins le sentent : %.1f" % m0)
-	jv.ouvrir("labo", k); await att(0.1); o.commencer("labo", "herbe"); v(o.en != null and jv.j.cloue, "au travail"); for i in 3: await _viser()
+	jv.ouvrir("labo", k); await att(0.1); v(jv.menu.id == "prod", "la page de l’atelier"); o.agir("labo", "couper", "herbe"); await att(0.1); v(o.en != null and jv.j.cloue and jv.actions().is_empty(), "au travail"); await gros()
 	v(o.en == null and not jv.j.cloue and V.labo.stock.herbe.g > 60, "récolte : %d g, %s" % [int(V.labo.stock.get("herbe", {"g": 0}).g), Empire.qualite(V.labo.stock.get("herbe", {"pur": 0}).pur)])
-	Usine.commander("labo", "cocaine", 15.0); o.commencer("labo", "cocaine"); for i in 3: jv.sorties.jauge.a = fposmod(jv.sorties.jauge.z + 0.5, 1.0); await faire("jauge")
-	v(V.labo.lots.has("cocaine") and V.labo.lots.cocaine.pur < 0.45, "mal fait, mauvaise marchandise"); for i in 3: Usine.heure()
+	Usine.commander("labo", "cocaine", 15.0); o.soin = 0.0; for e in 3:
+		Atelier.faire(o.mains("labo"), "labo", "lancer" if e == 0 else "etape", "cocaine"); await gros(); v(Usine.etape(Usine.lot("labo", "cocaine")) == e + 1, "cocaïne, étape %d : encore %.1f h" % [e + 1, V.labo.lots.cocaine.reste]); for h in 3: Usine.heure()
+	o.soin = 1.0; v(V.labo.lots.cocaine.pur < 0.62, "mal fait, marchandise moyenne : %.2f" % V.labo.lots.cocaine.pur)
 	v(Usine.ramasser("labo", "cocaine") >= 14 and Usine.charger("labo", "cocaine", 5.0, V.sac) == 5.0, "dans le sac"); await att(0.7); jv.sortir(); await att(1.2)
 	for i in 5: Progression.gain("metier_herbe", "", 1.0)
 	v(Usine.metier("herbe") >= 2 and Usine.aisance("herbe") < 1.0, "on apprend le métier : niveau %d" % Usine.metier("herbe"))
@@ -1414,7 +1416,8 @@ func _essai_usine() -> void:
 	v(Usine.agrandir("cocaine") and Usine.agrandir("ecstasy") and Usine.agrandir("herbe") and Usine.ameliorer("reserve") and Usine.ameliorer("filtre"), "on installe tout"); await att(0.8); F = jv.piece; v(F._tambour != null, "la machine est là")
 	for d in Usine.ORDRE: Usine.commander("usine", d, 2000.0 if d != "herbe" else 60.0)
 	for d in ["herbe", "cocaine", "ecstasy"]:
-		jv.j.poser(F.o + F.pts[d], PI / 2 if d != "herbe" else -PI / 2); await att(0.2); var a: String = {"herbe": "planter"}.get(d, "lancer"); v(await faire(a), "%s : %s" % [d, a]); if d != "herbe": for i in 3: await _viser()
+		jv.j.poser(F.o + F.pts[d], PI / 2 if d != "herbe" else -PI / 2); await att(0.2); var a: String = {"herbe": "planter"}.get(d, "lancer"); v(await faire(a) and jv.etat == "menu", "%s : %s ouvre %s" % [d, a, jv.menu.id]); jv.fermer(); if d == "herbe": Usine.planter("usine")
+		else: Atelier.faire(o.mains("usine"), "usine", "lancer", d); await gros()
 	v(V.usine.bacs.size() == 14 and V.usine.lots.size() == 2, "14 bacs, 2 lots en route"); C.argent = 100000.0
 	for z in 3: var q: Dictionary = Usine.candidats()[0]; q.poste = Usine.ORDRE[z]; q.trait = "joueur"; v(Usine.embaucher(q), "embauché : %s, %s" % [q.n, Usine.POSTES[q.poste].to_lower()])
 	await att(0.8); v(F.gens.size() == 3, "ils sont à leur poste"); for i in 24: Usine.heure()
@@ -1426,7 +1429,55 @@ func _essai_usine() -> void:
 		Usine.matin()
 	v(V.usine.affaire != null, "quelqu’un trahit"); id = V.usine.affaire.id; jv.ouvrir("employe", id); await att(0.1); v(jv.menu._touches.size() == 4, "quatre réponses"); jv.menu._repondre(0); await att(0.1); v(V.usine.affaire == null and Usine.gens()[id].moral >= 30, "pardonné : " + Usine.gens()[id].mem); jv.fermer()
 	var g0 := Empire.total(V.usine.stock); jv.ouvrir("reserve_u"); await att(0.1); v(Usine.porter() and Empire.total(V.drogue) > 0 and Empire.total(V.usine.stock) < g0, "porté au QG : %d doses" % int(Empire.total(V.drogue))); jv.fermer(); V.usine.stock = {"herbe": {"g": 1000.0, "pur": 0.6}}; Usine.descente(); v(V.usine.stock.herbe.g < 500 and V.usine.odeur <= 25, "descente de police"); for pg in ["usine", "embauche"]: jv.ouvrir(pg); await att(0.1); jv.fermer()
-	jv.ouvrir("fournir", "usine"); await att(0.1); jv.fermer(); jv.j.poser(F.o + F.pts.sortie, 0); await att(0.2); v(await faire("sortie"), "sortir"); await att(1.2); v(jv.piece == null, "dehors")
+	for pg in [["prod", "usine"], ["semis", "usine"], ["graines", "usine"], ["gamme", {"w": "usine", "k": "cocaine"}], ["stock_l", "usine"]]: jv.ouvrir(pg[0], pg[1]); await att(0.1);
+	v(jv.menu.id == "stock_l", "toutes les pages s’ouvrent"); jv.fermer(); jv.j.poser(F.o + F.pts.sortie, 0); await att(0.2); v(await faire("sortie"), "sortir"); await att(1.2); v(jv.piece == null, "dehors")
+## attendre la fin du gros plan : le robot fait le geste lui-même
+func gros(mx := 90.0) -> void: var x := 0.0; while Tactile.ouvert(jv) and x < mx: await att(0.1); x += 0.1
+## préparer avant de consommer, les champignons et leurs visions
+func _essai_prises() -> void:
+	var V: Dictionary = jv.V; Conso.oublier(); V.sante = 100.0; V.sac = {"cocaine": {"g": 6.0, "pur": 0.8}, "herbe": {"g": 5.0, "pur": 0.7}, "champi": {"g": 4.0, "pur": 0.6}}
+	var P := func(d: String) -> Array: return jv.conso.poche().filter(func(q): return q[1] == d)[0]
+	v(jv.conso.poche().size() == 3, "trois choses dans le sac"); jv.ouvrir("poche"); await att(0.1); v(jv.conso.prendre(P.call("cocaine")) and Tactile.ouvert(jv) and V.sac.cocaine.g == 2.0 and jv.etat == "pied", "le miroir s’ouvre, quatre doses sorties du sac"); await gros()
+	v(jv.j.an == "sniffe" and jv.conso.en.dose > 0.5, "puis le geste (%.1f doses)" % float(jv.conso.en.get("dose", 0.0))); var g: float = V.sac.cocaine.g; v(g > 2.0 and g < 6.0, "le reste est rendu : %.1f" % g); await att(4.2); v(Conso.a("cocaine") and V.sante < 100.0 and Conso.vitesse() > 1.0, "effet : %d s" % int(Conso.E.get("cocaine", 0)))
+	Conso.oublier(); jv.conso.prendre(P.call("cocaine")); await att(0.2); g = Empire.total(V.sac); Tactile.couper(jv); await att(0.1); v(V.sac.cocaine.g > 3.0 and not jv.j.cloue and jv.conso.en.is_empty() and not Conso.a("cocaine"), "tout ranger rend tout")
+	v(jv.conso.prendre(P.call("herbe")), "rouler"); await gros(); v(jv.j.an == "fume", "puis fumer"); await att(6.6); v(Conso.a("herbe") and V.sac.herbe.g == 4.0, "effet : %d s" % int(Conso.E.get("herbe", 0)))
+	Conso.oublier(); v(jv.conso.prendre(P.call("champi")) and not Tactile.ouvert(jv) and jv.j.an == "avale", "manger un champignon"); await att(3.0); v(Conso.a("champi") and Conso.vision() < 0.2, "ça monte doucement : %.2f" % Conso.vision()); await att(4.0); var a := Conso.vision(); v(a > 0.3 and Conso.calme() > 1.1, "de plus en plus fort : %.2f" % a)
+	Conso.E.champi = 0.5; await att(3.0); v(Conso.vision() < a, "et ça redescend"); jv.vie.chercher(1); jv.conso.prendre(P.call("cocaine")); await att(0.2); jv.blesser(5.0); await att(0.1); v(not Tactile.ouvert(jv), "un coup reçu ferme tout"); jv.vie.calmer(); Conso.oublier(); V.sac = {}
+## les livraisons, du chargement au dernier arrêt
+func _essai_livraisons() -> void:
+	var V: Dictionary = jv.V; V.planque = true; V.palier.niv = 1; V.route = {}; jv.vie.dens = 0.0; jv.vie.calmer(); V.drogue = {"herbe": {"g": 500.0, "pur": 0.7}, "cocaine": {"g": 60.0, "pur": 0.8}}; Campagne.C.argent = 1000.0; var p := jv.place_de("planque"); jv.poser(p[0], p[1]); await att(0.3)
+	jv.ouvrir("tournee", "qg"); await att(0.2); v(jv.menu.id == "tournee" and not Tournee.ouvert("gros"), "la page de chargement"); jv.menu.pp._charger("herbe", 180.0, V.drogue, 900.0); await att(0.1); v(Tournee.arrets({"herbe": 45.0}, "clients") == 1 and Tournee.arrets({"herbe": 180.0}, "clients") == 4 and Tournee.arrets({"herbe": 5000.0}, "clients") == Tournee.MAX, "la quantité fait le nombre d’arrêts")
+	jv.menu.pp._partir(); await att(0.2); var r := Tournee.R(); v(r and r.A.size() == 4 and V.drogue.herbe.g == 320.0 and jv.gps != null and jv.guide.suite.size() == 3, "quatre arrêts sur le GPS, dans l’ordre"); if r.is_empty(): return
+	var t := 0.0; var q: Vector3 = jv.ici(); for a in r.A: t += q.distance_to(Tournee.lieu(a)); q = Tournee.lieu(a)
+	print("ESSAI   trajet : %d m" % int(t))
+	for i in 4:
+		var a: Dictionary = Tournee.arret(); var x: Vector3 = Tournee.lieu(a); jv.poser(x + Vector3(1.0, 0, 0.6), 0.0); await att(1.2); v(jv.livreur.la != null and Tournee.en_cours() and int(Tournee.R().i) == i, "arrêt %d, %s : le client attend, le GPS ne saute rien" % [i + 1, a.n]); var c0: float = Campagne.C.argent
+		if i == 1: jv.vie.chercher(1); await att(0.6); v(Tournee.R().vu and not (await faire("livrer") and int(Tournee.R().i) > 1), "la police te voit : on attend"); jv.vie.calmer(); await att(0.6)
+		v(await faire("livrer") and Campagne.C.argent > c0, "livré : + %d €" % int(Campagne.C.argent - c0)); await att(0.4)
+		if i < 3: v(jv.gps != null and Vector3(jv.gps).distance_to(Tournee.lieu(Tournee.arret())) < 2.0, "le GPS passe au suivant")
+	v(not Tournee.en_cours() and jv.gps == null and int(V.livre.n) == 1 and int(V.livre.suite) == 0, "tournée finie, sans prime (police)")
+	# les points de vente, à pied depuis le QG ; puis tout arrêter
+	V.points.halles.equipe = 2; V.points.gare.equipe = 1; V.points.halles.stock = {}; v(Tournee.ouvert("points"), "les points de vente"); jv.poser(p[0], p[1]); await att(0.3); v(jv.livreur.partir("qg", {"herbe": 100.0}, "points", false), "à pied"); r = Tournee.R(); v(r.A.size() == 2 and r.A[0].k != "", "deux points"); jv.poser(Tournee.lieu(r.A[0]) + Vector3(0.5, 0, 0.5), 0); await att(0.8); v(await faire("livrer") and Empire.total(V.points[r.A[0].k].stock) > 20.0, "rempli : %d doses" % int(Empire.total(V.points[r.A[0].k].stock)))
+	var d0: float = V.drogue.herbe.g; Tournee.annuler(); await att(0.6); v(V.drogue.herbe.g > d0 and jv.gps == null, "on rapporte le reste")
+	V.palier = {"niv": 4, "paye": {"hangar": 1, "siege": 1}, "auto": 0}; for w in ["hangar", "siege"]: V[w].a_moi = true
+	V.siege.stock = {"herbe": {"g": 5000.0, "pur": 0.8}, "champi": {"g": 900.0, "pur": 0.7}}; Campagne.C.argent = 900000.0; for i in 3: v(Tournee.embaucher(), "chauffeurs : niveau %d" % (i + 1))
+	V.points.halles.stock = {}; var c1: float = Campagne.C.argent; Tournee.matin(); v(Empire.total(V.points.halles.stock) > 300 and Campagne.C.argent > c1 - 3500.0, "les chauffeurs ont tout rempli : %d doses" % int(Empire.total(V.points.halles.stock)))
+## les paliers du QG : on ajoute, on ne perd rien ; le hangar et le siège se visitent et travaillent
+func _essai_paliers() -> void:
+	var V: Dictionary = jv.V; V.planque = true; V.palier = Palier.neuf(); V.domaine.labo = 2; V.usine.a_moi = true; V.usine.herbe = 2; V.qg.bacs = {"0": {"t": 0.5, "eau": 1.0, "soin": 1.0}}; Campagne.C.argent = 5000.0; jv.vie.dens = 0.0
+	v(Palier.manque() != "" and not Palier.monter(), "trop cher pour l’instant"); var c0 := Usine.cap("qg", "herbe"); Campagne.C.argent = 2000000.0; jv.ouvrir("palier"); await att(0.1); v(jv.menu.id == "palier" and Palier.monter() and Usine.cap("qg", "herbe") == c0 + 4, "palier 2 : %d pots" % Usine.cap("qg", "herbe"))
+	v(V.qg.bacs.has("0") and V.domaine.labo == 2 and V.usine.herbe == 2, "rien n’est perdu"); V.qg.mat.cocaine = 1000.0; for i in 6: Usine.heure()
+	v(Usine.lots_de("qg", "cocaine").size() > 0 or V.qg.fait > 0, "l’équipe fait avancer les lots toute seule"); jv.fermer()
+	for w in ["hangar", "siege"]:
+		v(jv.ville.lieux.has(Palier.LIEU[w]) and jv.ville.lieux.hangar.porte != jv.ville.lieux[Palier.LIEU[w]].porte, "%s : une adresse en ville, %s" % [w, CarteVille.nom(Palier.LIEU[w])]); var p := jv.place_de(Palier.LIEU[w]); jv.poser(p[0], p[1]); await att(0.3); v(await faire("halle") and jv.menu.id == "palier", "à vendre"); v(Palier.monter() and Usine.a_moi(w), "acheté"); jv.fermer(); await att(0.2); v(await faire("halle"), "entrer"); await att(1.4)
+		var H := jv.piece as Halle; v(H != null and H.gens.size() == Halle.EQUIPE[w].size(), "dedans, l’équipe travaille"); if H == null: continue
+		var X: Dictionary = V[w]; for d in Usine.ORDRE: X.mat[d] = 500000.0
+		X.mat.g_champi = 5.0; for i in 22: Usine.heure()
+		await att(0.7); v(X.bacs.size() > 20 and X.stock.size() >= 3 and X.lots.size() >= 4, "une journée : %d pots, %d lots, %d doses" % [X.bacs.size(), X.lots.size(), int(Empire.total(X.stock))])
+		for q in [["bureau", "bureau", "direction"], ["reserve", "reserve", "stock_l"], ["quai", "quai", "tournee"]]: jv.j.poser(H.o + H.pts[q[0]], 0); await att(0.2); v(await faire(q[1]) and jv.menu.id == q[2], "%s ouvre sa page" % q[0]); jv.fermer(); await att(0.1)
+		X.bacs = {}; X.lots = {}; jv.j.poser(H.o + H.pts.herbe, PI / 2); await att(0.2); v(await faire("planter") and jv.menu.id == "semis", "planter"); jv.fermer(); jv.j.poser(H.o + H.pts.cocaine, PI / 2); await att(0.2); v(await faire("lancer") and jv.menu.id == "gamme", "une ligne à lancer"); jv.fermer()
+		jv.j.poser(H.o + H.pts.sortie, 0); await att(0.2); v(await faire("sortie"), "sortir"); await att(1.2); v(jv.piece == null, "dehors")
+	var h0: float = V.hangar.stock.herbe.g; v(Palier.transferer("hangar", "siege", "herbe", 1e9) == h0 and not V.hangar.stock.has("herbe"), "tout envoyer au siège : %d doses" % int(h0)); Campagne.C.argent = 0.0; V.propre = 0.0; Palier.matin(); v(not Palier.paye("siege"), "pas payés, ils s’arrêtent")
 ## voler une moto, rouler, tomber ; la nitro
 func _motos() -> void:
 	var o := jv.ville.places[0] as Array; jv.vie.dens = 0.0
@@ -1870,7 +1921,7 @@ func _vue(n: String) -> void:
 				Immo.B("b_studio").a_moi = true; Immo.B("b_studio").role = "logement"; var Y := Usine.U("labo"); Y.a_moi = true; Y.ou = "b_studio"; Y.mat.cocaine = 15.0; Y.bacs = {"0": {"t": 1.0, "eau": 1.0, "soin": 1.0}, "1": {"t": 0.6, "eau": 1.0, "soin": 1.0}}
 				jv.foyer.entrer("b_studio"); await att(0.6); var S: Logis = jv.piece; jv.j.poser(S.o + S.pts.labo, 0.0); jv.j.lacet = PI; await att(0.4)
 				if n == "labop": jv.ouvrir("labo", "b_studio")
-				else: jv.j.cap = jv.j.lacet + 0.7; jv.ouvrage.commencer("labo", "cocaine")
+				else: jv.j.cap = jv.j.lacet + 0.7; jv.j.lacet = PI; Usine.commander("labo", "cocaine", 15.0); Atelier.faire(jv.ouvrage.mains("labo"), "labo", "lancer", "cocaine")
 				await att(1.2)
 			elif n == "usinev": var p := jv.place_de("usine"); jv.poser(p[0] + (p[0] - jv.ville.lieux.usine.porte).normalized() * 5.0, p[1] + PI); await att(1.0)
 			else:
@@ -1878,7 +1929,7 @@ func _vue(n: String) -> void:
 				if n == "usinep": jv.ouvrir("usine")
 				elif n == "usineg": X.affaire = {"id": X.gens.keys()[1], "k": "vol", "x": 84.0, "jour": 1}; jv.j.poser(F.o + F.gens[X.gens.keys()[1]].p + Vector3(-1.6, 0, 0.5), -PI / 2); await att(0.5); jv.ouvrir("employe", X.gens.keys()[1])
 				elif n == "usineh": jv.j.poser(F.o + F.pts.herbe + Vector3(-0.6, 0, 3.0), PI / 2 + 0.5)
-				else: jv.ouvrage.commencer("usine", "cocaine")
+				else: Atelier.faire(jv.ouvrage.mains("usine"), "usine", "lancer", "cocaine")
 				await att(1.5)
 		"mesgestes", "blason", "drapeau", "mur":
 			Blason.changer("Les Frangins", "crane", "Violet"); Territoire.T()["Vieille ville"].merge({"x": 100.0, "a_moi": true}, true)

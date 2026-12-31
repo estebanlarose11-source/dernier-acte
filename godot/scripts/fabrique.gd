@@ -130,7 +130,7 @@ func _cachets(n: int) -> void:
 func _bureau() -> void:
 	var p := Vector3(-6.6, 0, 10.4); b(Vector3(-6.3, 0.006, 8.6), Vector3(7.4, 0.012, 6.6), mat("parquet", Color(0.95, 0.84, 0.70), 0.5, 0.5)); pose("metal_office_desk", p, PI); pose("classic_laptop", p + Vector3(0.2, 0.77, 0), PI + 0.2, 1, false); pose("desk_lamp_arm_01", p + Vector3(-0.6, 0.77, 0.1), 2.6, 0.8, false)
 	b(Vector3(-6.6, 2.1, L / 2 - 0.12), Vector3(2.6, 1.3, 0.04), mat("liege", Color.WHITE, 1.0)); texte(Vector3(-6.6, 2.62, L / 2 - 0.15), PI, "ÉQUIPE", 0.12, Color(0.15, 0.1, 0.06)); for i in 9: b(Vector3(-7.6 + (i % 5) * 0.48, 2.3 - 0.45 * (i / 5), L / 2 - 0.15), Vector3(0.2, 0.26, 0.005), mat("", [Color(0.95, 0.94, 0.88), Color(0.95, 0.88, 0.55), Color(0.8, 0.9, 0.95)][i % 3], 1, 0.95))
-	pose("sofa_02", Vector3(-9.6, 0, 8.6), PI / 2); pose("CoffeeTable_01", Vector3(-8.4, 0, 8.6), PI / 2); for q in [["herbe", 0.32], ["ecstasy", -0.36]]: Plateau.servir(self, q[0], Vector3(-8.4, Maison.mesh("CoffeeTable_01").get_aabb().end.y, 8.6 + q[1]), PI / 2)
+	pose("sofa_02", Vector3(-9.6, 0, 8.6), PI / 2); pose("CoffeeTable_01", Vector3(-8.4, 0, 8.6), PI / 2); for q in [["herbe", 0.32], ["ecstasy", -0.36], ["champi", 0.0]]: Plateau.servir(self, q[0], Vector3(-8.4, Maison.mesh("CoffeeTable_01").get_aabb().end.y, 8.6 + q[1]), PI / 2)
 	pose("boombox", Vector3(-9.95, 0.94, 7.0), 1.4, 0.8, false); pose("vintage_microwave", Vector3(-9.95, 0.92, 6.4), PI / 2, 0.55, false); b(Vector3(-9.95, 0.45, 6.4), Vector3(0.7, 0.9, 1.6), _blanc(), true)
 	b(Vector3(-9.95, 0.92, 6.4), Vector3(0.74, 0.04, 1.64), mat("bois", Color(0.62, 0.50, 0.38), 0.6, 0.45)); for i in 3: b(Vector3(-9.59, 0.46, 5.87 + i * 0.53), Vector3(0.02, 0.80, 0.50), mat("", Color(0.80, 0.82, 0.84), 1, 0.4)); b(Vector3(-9.57, 0.72, 5.87 + i * 0.53), Vector3(0.02, 0.02, 0.2), _noir())
 	for i in 5: b(Vector3(-3.0, 0.95, 11.9 - i * 0.46), Vector3(0.5, 1.9, 0.44), mat("", Color(0.22, 0.36, 0.42), 1, 0.5, 0.3), true); b(Vector3(-3.26, 0.95, 11.9 - i * 0.46), Vector3(0.02, 1.8, 0.40), mat("", Color(0.27, 0.42, 0.48), 1, 0.45, 0.3)); b(Vector3(-3.28, 1.0, 11.78 - i * 0.46), Vector3(0.02, 0.12, 0.03), _inox())   # les vestiaires
@@ -143,6 +143,7 @@ func _reserve() -> void:   # les rayonnages, au fond
 
 # ───── ce qui change
 static func _plant(n: Node3D, p: Vector3, b0: Dictionary, r: float) -> void:
+	if Souches.de(b0) == "champi": Plateau.pot(n, p); Plateau.grappe(n, p + Vector3(0, 0.30, 0), b0.t, int(r * 10.0), 0.17); return
 	var t: float = b0.t; var m := MeshInstance3D.new(); m.mesh = Materiel.mesh(("plant_p%d" if t < 0.45 else "plant_m%d") % (1 + int(r * 10.0) % 2)); var e := lerpf(0.75, 1.25, t / 0.45) if t < 0.45 else lerpf(0.72, 1.0, (t - 0.45) / 0.55); m.transform = Transform3D(Basis(Vector3.UP, r).scaled(Vector3(e, e, e)), p); n.add_child(m)
 	if b0.eau < 0.3 and t < 1.0: m.rotation.z = 0.16
 static func _pot(M: Piece, p: Vector3) -> void: M.cyl(p + Vector3(0, 0.15, 0), 0.20, 0.30, M.mat("", Color(0.09, 0.09, 0.10), 1, 0.7), Basis.IDENTITY, 0.25); M.cyl(p + Vector3(0, 0.295, 0), 0.235, 0.02, M.mat("", Color(0.16, 0.10, 0.07), 1, 1.0))
@@ -153,7 +154,7 @@ static func _pilules(n: Node3D, p: Vector3, t: Vector2, nb: int, g0: int) -> voi
 	for i in nb: var x := (g.randf() + g.randf() - 1.0); M.set_instance_transform(i, Transform3D(Basis.from_euler(Vector3(g.randf_range(-0.5, 0.5), g.randf() * TAU, g.randf_range(-0.5, 0.5))).scaled(Vector3.ONE * 1.9), p + Vector3(x * t.x, g.randf() * 0.022 * (1.0 - absf(x)), g.randf_range(-1, 1) * t.y))); M.set_instance_color(i, C[g.randi() % 3].srgb_to_linear())
 	var q := MultiMeshInstance3D.new(); q.multimesh = M; var a := Plateau._m(Color.WHITE, 0.55); a.vertex_color_use_as_albedo = true; q.material_override = a; n.add_child(q)
 func etat(X: Dictionary) -> Array:
-	var B := []; for i in X.bacs: B.append([i, roundi(X.bacs[i].t * 8), X.bacs[i].eau < 0.3])
+	var B := []; for i in X.bacs: B.append([i, roundi(X.bacs[i].t * 8), X.bacs[i].eau < 0.3, Souches.de(X.bacs[i])])
 	var S := []; for d in X.stock: S.append([d, ceili(X.stock[d].g / 60.0)])
 	return [X.herbe, B, S, X.lots.keys(), X.gens.keys(), X.reserve]
 func montrer(X: Dictionary) -> void:
@@ -174,14 +175,14 @@ func montrer(X: Dictionary) -> void:
 			for h in clampi(int(0.50 / (ab.y * e0)), 1, 5): Se[no] = Se.get(no, []) + [Transform3D(Basis(Vector3.UP, tour + 0.04 * ((j + h) % 3 - 1)).scaled(Vector3.ONE * e0), P[j] + Vector3(0, h * ab.y * e0, 0))]
 			j += 1
 	for no in Se: Materiel.semer(vivants, no, Se[no], 1)
-	if X.lots.has("cocaine"): for i in 10: Materiel.poser(vivants, "coke_pain", Vector3(6.75 + (i % 2) * 0.32, 0.905, -6.9 + (i % 5) * 0.9), 0.1 * i, 0.8, 1)
+	if Usine.lots_de("usine", "cocaine"): for i in 10: Materiel.poser(vivants, "coke_pain", Vector3(6.75 + (i % 2) * 0.32, 0.905, -6.9 + (i % 5) * 0.9), 0.1 * i, 0.8, 1)
 	for m in lots: var q := MeshInstance3D.new(); q.mesh = lots[m].commit(); q.material_override = m; vivants.add_child(q)
 	lots = garde; var n := {"herbe": 0, "cocaine": 0, "ecstasy": 0, "garde": 0}
 	for id in X.gens:
 		var q: Dictionary = X.gens[id]; var i: int = n[q.poste]; n[q.poste] += 1; var pl: Array = {"herbe": [Vector3(-3.4 - i * 1.7, 0, -4.9 + (i % 3) * 2.55), PI, "coiffe"], "cocaine": [Vector3(6.15, 0, -6.6 + i * 1.5), PI / 2, "coiffe"], "ecstasy": [Vector3(6.25, 0, 3.4 + i * 1.5), PI / 2, "coiffe"], "garde": [Vector3(2.4 - i * 3.4, 0, 10.6), PI, "croise"]}[q.poste]
 		var h := Perso.new(q.mod); h.femme = "Female" in q.mod; h.equiper(null); vivants.add_child(h); Tenues.teindre(h, q.mod, str(q.get("coul", ""))); gens[id] = {"n": h, "p": pl[0], "r": pl[1], "an": pl[2], "y": pl[1]}
 func _process(dt: float) -> void:
-	_im += 1; _t += dt; var ma: bool = Empire.V().usine.lots.get("ecstasy", {}).get("reste", 0.0) > 0
+	_im += 1; _t += dt; var ma: bool = Usine.lots_de("usine", "ecstasy").any(func(k): return Usine.lot("usine", k).reste > 0)
 	if _tambour: _tambour.rotate_object_local(Vector3.UP, dt * (2.2 if ma else 0.0)); for i in _pistons.size(): _pistons[i].position.y = 1.95 + (0.14 * sin(_t * 9.0 + i * PI) if ma else 0.0)
 	var cam := get_viewport().get_camera_3d(); var c := cam.global_position - o if cam else Vector3.ZERO
 	for id in gens:

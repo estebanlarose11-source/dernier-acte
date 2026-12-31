@@ -19,15 +19,20 @@ const POSTES := {"herbe": "Jardinier", "cocaine": "Chimiste", "ecstasy": "Mécan
 const NOMS := {false: ["Karim", "Loïc", "Marcel", "Yanis", "Bruno", "Sofiane", "Gaël", "Mamadou", "Tony", "Rémi", "Vasile", "Enzo"], true: ["Nadia", "Sandrine", "Aïssa", "Clara", "Mireille", "Inès", "Jo", "Lucie", "Salima", "Vera"]}
 const TRAITS := {"droit": ["Droit dans ses bottes", 0.95], "bavard": ["Parle un peu trop", 0.7], "joueur": ["Des dettes de jeu", 0.35], "famille": ["Deux enfants à nourrir", 0.75], "ancien": ["Sort de prison, comme toi", 0.8], "ambitieux": ["Veut ta place, un jour", 0.5], "discret": ["Ne dit jamais un mot", 0.9]}
 
-static func neuf() -> Dictionary: return {"a_moi": false, "herbe": 1, "cocaine": 0, "ecstasy": 0, "reserve": 0, "filtre": 0, "mat": {"herbe": 0.0, "cocaine": 0.0, "ecstasy": 0.0}, "bacs": {}, "lots": {}, "stock": {}, "gens": {}, "affaire": null, "odeur": 0.0, "fait": 0.0, "ou": "", "num": 0}
+static func neuf() -> Dictionary: return {"a_moi": false, "herbe": 1, "cocaine": 0, "ecstasy": 0, "reserve": 0, "filtre": 0, "mat": {"herbe": 0.0, "cocaine": 0.0, "ecstasy": 0.0, "g_geante": 0.0, "g_eclair": 0.0, "g_givree": 0.0, "g_royale": 0.0, "g_champi": 0.0}, "bacs": {}, "lots": {}, "stock": {}, "gens": {}, "affaire": null, "odeur": 0.0, "fait": 0.0, "ou": "", "num": 0}
 ## « qg » : l'atelier du QG. Il grandit avec Domaine (« labo ») et range tout droit dans la réserve du gang.
 const QG := {"herbe": [4, 8, 12, 16], "cocaine": [40, 90, 180, 320], "ecstasy": [60, 180, 420, 900]}
+## tous les endroits où l'on produit : le coin du studio, l'usine, le QG, puis le hangar et le siège (paliers 3 et 4 du QG, voir palier.gd). Aucun n'en remplace un autre.
+const SITES := ["labo", "usine", "qg", "hangar", "siege"]
+const NOMS_S := {"labo": "Le studio", "usine": "L’usine", "qg": "Le QG", "hangar": "Le hangar", "siege": "Le siège"}
+const GRANDS := {"hangar": {"herbe": 32, "cocaine": 600, "ecstasy": 2200, "lignes": 3, "reserve": 90000, "tal": 2.0}, "siege": {"herbe": 48, "cocaine": 900, "ecstasy": 3600, "lignes": 4, "reserve": 220000, "tal": 2.8}}
 static func U(w: String) -> Dictionary: return Empire.V()[w]
 static func a_moi(w := "usine") -> bool: return Empire.abri() if w == "qg" else bool(U(w).a_moi)
-static func niv(w: String, d: String) -> int: return int(U(w)[d]) if w == "usine" else (Domaine.niv("labo") if w == "qg" else 1)
+static func niv(w: String, d: String) -> int: return int(U(w)[d]) if w == "usine" else (Domaine.niv("labo") if w == "qg" else (3 if GRANDS.has(w) else 1))
 static func stk(w: String) -> Dictionary: return Empire.V().drogue if w == "qg" else U(w).stock
-static func cap(w: String, d: String) -> int: return int(COTES[d].labo) if w == "labo" else int(QG[d][niv(w, d)]) if w == "qg" else int(COTES[d].cap[clampi(niv(w, d), 0, 3)])
-static func reserve(w: String) -> int: return RES_LABO if w == "labo" else int(RESERVE[int(U(w).reserve)][1])
+static func cap(w: String, k: String) -> int:
+	var d := sorte(k); return int(COTES[d].labo) if w == "labo" else (mini(16, int(QG.herbe[niv(w, d)]) + Palier.pots_plus()) if d == "herbe" else int(QG[d][niv(w, d)] * Palier.qg_plus())) if w == "qg" else int(GRANDS[w][d]) if GRANDS.has(w) else int(COTES[d].cap[clampi(niv(w, d), 0, 3)])
+static func reserve(w: String) -> int: return RES_LABO if w == "labo" else int(GRANDS[w].reserve) if GRANDS.has(w) else int(RESERVE[int(U(w).reserve)][1])
 static func place(w: String) -> float: return Empire.place() if w == "qg" else maxf(0.0, reserve(w) - Empire.total(U(w).stock))
 
 # ───── acheter et agrandir
@@ -58,14 +63,29 @@ static func purete(d: String, q: float, p = "") -> float: return clampf(0.32 + 0
 # ───── le cannabis : planter, arroser, attendre, couper
 static func bacs(w: String) -> Dictionary: return U(w).bacs
 static func libres(w: String) -> int: return maxi(0, cap(w, "herbe") - bacs(w).size())
-static func planter(w: String, n := 99) -> int:
-	var r := 0; var B := bacs(w)
-	for i in cap(w, "herbe"):
-		if r >= n or U(w).mat.herbe < 1.0: break
-		if B.has(str(i)): continue
-		B[str(i)] = {"t": 0.0, "eau": 1.0, "soin": 1.0}; U(w).mat.herbe -= 1.0; r += 1
-	if r: Campagne.garder()
+static func graines(w: String, v: String) -> int: return int(U(w).mat.get(Souches.mat(v), 0.0))
+static func en_stock(w: String) -> Array: return Souches.H.keys().filter(func(v): return graines(w, v) >= 1)      # les graines qu'on a ici
+static func acheter_graines(w: String, v: String, n: int) -> bool:
+	if not Souches.ouverte(v, metier("herbe")) or n < 1 or not Empire.payer(roundf(n * float(Souches.H[v][1]) * Territoire.fourniture()), false, "sale"): return false
+	U(w).mat[Souches.mat(v)] = float(U(w).mat.get(Souches.mat(v), 0.0)) + n; Campagne.garder(); return true
+## une graine, dans ce pot-là. soin : comment elle a été plantée
+static func semer(w: String, i: int, v: String, soin := 1.0) -> bool:
+	if i < 0 or i >= cap(w, "herbe") or bacs(w).has(str(i)) or not Souches.H.has(v) or graines(w, v) < 1: return false
+	U(w).mat[Souches.mat(v)] -= 1.0; bacs(w)[str(i)] = {"t": 0.0, "eau": 1.0, "soin": clampf(soin, 0.4, 1.0), "v": v}; Campagne.garder(); return true
+static func pot_libre(w: String) -> int:
+	for i in cap(w, "herbe"): if not bacs(w).has(str(i)): return i
+	return -1
+## les employés remplissent les pots vides avec ce qu'il y a (v vide : n'importe quelle graine)
+static func planter(w: String, n := 99, v := "") -> int:
+	var r := 0
+	while r < n:
+		var L := en_stock(w); var i := pot_libre(w); if i < 0 or L.is_empty() or v and not v in L: break
+		semer(w, i, v if v else L[0]); r += 1
 	return r
+static func arroser_pot(w: String, i: int) -> bool:
+	var b: Dictionary = bacs(w).get(str(i), {}); if b.is_empty() or b.t >= 1.0 or b.eau > 0.95: return false
+	b.eau = 1.0; return true
+static func pousse(b: Dictionary) -> float: return (1.0 - b.t) * float(Souches.H[Souches.de(b)][2])      # heures qui restent
 static func secs(w: String) -> int: return bacs(w).values().filter(func(b): return b.eau < 0.55 and b.t < 1.0).size()
 static func arroser(w: String) -> int:
 	var r := 0
@@ -73,30 +93,59 @@ static func arroser(w: String) -> int:
 	return r
 static func murs_(w: String) -> Array: return bacs(w).keys().filter(func(i): return bacs(w)[i].t >= 1.0)
 static func recolter(w: String, q: float, p = "", tal := -1.0) -> float:   # q : la qualité du geste ; tal : un employé s'en occupe
-	var n := 0.0; var s := 0.0; var B := bacs(w)
+	var n := 0.0; var R := {}; var B := bacs(w); var libre := place(w)
 	for i in murs_(w):
-		var g := BAC * (rendement("herbe", p) if tal < 0 else 0.85 + 0.12 * tal); if place(w) < n + g: break
-		n += g; s += g * (purete("herbe", 0.6 * float(B[i].soin) + 0.4 * q, p) if tal < 0 else 0.40 + 0.11 * tal * float(B[i].soin)); B.erase(i)
+		var h: Array = Souches.H[Souches.de(B[i])]; var g := BAC * float(h[3]) * (rendement("herbe", p) if tal < 0 else 0.85 + 0.12 * tal); if libre < n + g: break
+		var pu := clampf((purete("herbe", 0.6 * float(B[i].soin) + 0.4 * q, p) if tal < 0 else 0.40 + 0.11 * tal * float(B[i].soin)) + float(h[4]), 0.12, 0.99)
+		var x: Array = R.get(h[7], [0.0, 0.0]); R[h[7]] = [x[0] + g, x[1] + g * pu]; n += g; B.erase(i)
+	for d in R: Empire.melanger(stk(w), d, R[d][0], R[d][1] / R[d][0])
 	if n > 0:
-		Empire.melanger(stk(w), "herbe", n, s / n); U(w).fait += n; Campagne.garder()
+		U(w).fait += n; Campagne.garder()
 		if tal < 0: Conseils.compter("recolte")
 	return n
 
-# ───── la cocaïne et l'ecstasy : un lot à la fois, trois gestes, puis ça sèche ou ça tourne
-static func lot(w: String, d: String) -> Dictionary: return U(w).lots.get(d, {})
-static func peut_lancer(w: String, d: String) -> String:
-	if cap(w, d) <= 0: return "Pas encore installé"
-	if lot(w, d): return "Déjà en route" if lot(w, d).reste > 0 else "Le lot précédent attend"
-	return "" if U(w).mat[d] >= 1.0 else "Il manque la matière première"
-static func lancer(w: String, d: String, q: float, p = "", tal := -1.0) -> float:
-	if peut_lancer(w, d) != "": return 0.0
-	var n := minf(float(cap(w, d)), U(w).mat[d]); U(w).mat[d] -= n; U(w).lots[d] = {"g": n * (rendement(d, p) if tal < 0 else 0.9 + 0.08 * tal), "pur": purete(d, q, p) if tal < 0 else 0.42 + 0.13 * tal, "reste": COTES[d].h}; Campagne.garder(); return n
-static func pret(w: String, d: String) -> bool: return not lot(w, d).is_empty() and lot(w, d).reste <= 0
-static func ramasser(w: String, d: String) -> float:
-	if not pret(w, d): return 0.0
-	var l := lot(w, d); var n := minf(place(w), l.g); if n < 1.0: return 0.0
-	Empire.melanger(stk(w), d, n, l.pur); l.g -= n; U(w).fait += n; if l.g < 1.0: U(w).lots.erase(d)
+# ───── la cocaïne et l'ecstasy : plusieurs lots en parallèle, chacun avec ses trois étapes. On fait les gestes, on attend, on revient.
+## Un lot est rangé sous « cocaine », « cocaine_2 »… : k est cette clé, sorte(k) la marchandise.
+static func sorte(k: String) -> String: return k.get_slice("_", 0)
+static func lignes(w: String, d: String) -> int: return 1 if w == "labo" else int(GRANDS[w].lignes) if GRANDS.has(w) else ([1, 1, 2, 3][niv(w, d)] + Palier.lignes_plus() if w == "qg" else niv(w, d))
+static func cles(w: String, d: String) -> Array: return range(lignes(w, d)).map(func(i): return d if i == 0 else "%s_%d" % [d, i + 1])
+static func lot(w: String, k: String) -> Dictionary: return U(w).lots.get(k, {})
+static func lots_de(w: String, d: String) -> Array: return U(w).lots.keys().filter(func(k): return sorte(k) == d)
+static func libre(w: String, d: String) -> String:   # la première ligne vide, ou ""
+	for k in cles(w, d): if lot(w, k).is_empty(): return k
+	return ""
+static func peut_lancer(w: String, k: String) -> String:
+	if cap(w, k) <= 0: return "Pas encore installé"
+	if lot(w, k): return "Le lot précédent attend" if pret(w, k) else "Déjà en route"
+	return "" if U(w).mat[sorte(k)] >= 1.0 else "Il manque la matière première"
+static func _finir(l: Dictionary, d: String, q: float, p, tal: float) -> void:   # une étape de plus : la qualité est la moyenne des gestes
+	l.qz = float(l.get("qz", 0.0)) + q; l.etp = int(l.get("etp", 0)) + 1; var G := Souches.gamme(d, l.get("v", "normale")); l.reste = float(Souches.ETAPES[d][mini(l.etp, Souches.NB) - 1][2]) * float(G[3]); l.att = 0
+	l.pur = clampf((purete(d, l.qz / l.etp, p) if tal < 0 else 0.42 + 0.13 * tal) + float(G[2]) - float(l.get("mal", 0.0)), 0.12, 0.99)
+## la première étape : la matière part dans le lot
+static func lancer(w: String, k: String, q: float, p = "", tal := -1.0, v := "normale") -> float:
+	if peut_lancer(w, k) != "": return 0.0
+	var d := sorte(k); if not Souches.GAMMES[d].has(v): v = "normale"
+	var n := minf(float(cap(w, d)), U(w).mat[d]); U(w).mat[d] -= n; var l := {"g": n * float(Souches.GAMMES[d][v][1]) * (rendement(d, p) if tal < 0 else 0.9 + 0.08 * tal), "v": v, "etp": 0, "qz": 0.0, "mal": 0.0, "att": 0}
+	_finir(l, d, q, p, tal); U(w).lots[k] = l; Campagne.garder(); return n
+static func etape(l: Dictionary) -> int: return int(l.get("etp", Souches.NB))       # un lot d'avant les étapes est fini dès que son attente l'est
+static func a_la_main(w: String, k: String) -> bool: var l := lot(w, k); return not l.is_empty() and etape(l) < Souches.NB and l.reste <= 0
+static func avancer(w: String, k: String, q: float, p = "", tal := -1.0) -> bool:
+	if not a_la_main(w, k): return false
+	_finir(lot(w, k), sorte(k), q, p, tal); Campagne.garder(); return true
+static func pret(w: String, k: String) -> bool: return not lot(w, k).is_empty() and lot(w, k).reste <= 0 and etape(lot(w, k)) >= Souches.NB
+static func ramasser(w: String, k: String) -> float:
+	if not pret(w, k): return 0.0
+	var l := lot(w, k); var n := minf(place(w), l.g); if n < 1.0: return 0.0
+	Empire.melanger(stk(w), sorte(k), n, l.pur); l.g -= n; U(w).fait += n; if l.g < 1.0: U(w).lots.erase(k)
 	Campagne.garder(); return n
+## ce qu'il y a à faire de plus utile sur ces lignes : [quoi, clé]. quoi : ranger, etape, lancer, attend, manque, installer
+static func a_faire(w: String, d: String) -> Array:
+	if cap(w, d) <= 0: return ["installer", d]
+	for k in lots_de(w, d): if pret(w, k): return ["ranger", k]
+	for k in lots_de(w, d): if a_la_main(w, k): return ["etape", k]
+	var l := libre(w, d); if l and U(w).mat[d] >= 1.0: return ["lancer", l]
+	var m := ""; for k in lots_de(w, d): if m == "" or lot(w, k).reste < lot(w, m).reste: m = k
+	return ["attend", m] if m else ["manque", d]
 ## du stock vers le sac, ou vers la planque
 static func charger(w: String, d: String, n: float, D: Dictionary) -> float:
 	var S: Dictionary = U(w).stock; if not S.has(d): return 0.0
@@ -142,22 +191,30 @@ static func _tal(k: String) -> float: return float(au_poste(k).reduce(func(m, q)
 
 # ───── le temps qui passe
 static func heure() -> void:
-	for w in ["labo", "usine", "qg"]:
+	for w in SITES:
 		var X := U(w); if not a_moi(w): continue
 		var actif := 0.0
 		for b in X.bacs.values():
 			if b.t >= 1.0: actif += 0.5; continue
-			b.eau = maxf(0.0, b.eau - SOIF); actif += 1.0
-			if b.eau > 0.0: b.t = minf(1.0, b.t + 1.0 / COTES.herbe.h)
+			var h: Array = Souches.H[Souches.de(b)]; b.eau = maxf(0.0, b.eau - SOIF * float(h[5])); actif += 1.0
+			if b.eau > 0.0: b.t = minf(1.0, b.t + 1.0 / float(h[2]))
 			if b.eau < 0.3: b.soin = maxf(0.0, b.soin - 0.09)
-		for d in X.lots: if X.lots[d].reste > 0: X.lots[d].reste = maxf(0.0, X.lots[d].reste - 1.0); actif += 2.0
+		for l in X.lots.values():
+			if l.reste > 0: l.reste = maxf(0.0, l.reste - 1.0); actif += 2.0
+			elif etape(l) < Souches.NB:   # laissé en plan : il s'abîme petit à petit
+				l.att = int(l.get("att", 0)) + 1; if l.att > Souches.OUBLI: l.mal = minf(0.25, float(l.get("mal", 0.0)) + 0.02); l.pur = maxf(0.12, l.pur - 0.02)
 		if w == "qg":   # tes hommes arrosent dès qu'ils sont logés à l'atelier ; plus haut, ils rentrent aussi la marchandise
 			if niv(w, "herbe") >= 1: arroser(w)
 			if niv(w, "herbe") >= 2: recolter(w, 0.0, "", 1.5)
-			if niv(w, "herbe") >= 2: for d in ["cocaine", "ecstasy"]: ramasser(w, d)
+			if niv(w, "herbe") >= 2: for k in X.lots.keys(): ramasser(w, k)
+			if Palier.niv() >= 2: _equipe_de(w, 1.6)
 			if actif > 0: Empire.chauffer(Ville.quartier_de("planque"), 0.05 * actif)
 			continue
 		if w == "labo": if X.ou != "" and actif > 0: Immo.mefier(X.ou, 0.22 * actif); continue
+		if GRANDS.has(w):
+			if Palier.paye(w): _equipe_de(w, GRANDS[w].tal)
+			if actif > 0: X.odeur = clampf(X.odeur + 0.02 * actif - 0.4, 0.0, 100.0)
+			continue
 		_travail(); X.odeur = clampf(X.odeur + actif * 0.10 * FILTRE[int(X.filtre)][1] * Territoire.odeur() - 0.45 - 0.35 * _tal("garde"), 0.0, 100.0)
 		if X.odeur >= 80.0 and randf() < 0.10: descente()
 static func _travail() -> void:
@@ -165,8 +222,15 @@ static func _travail() -> void:
 	if h > 0: arroser("usine"); recolter("usine", 0.0, "", h); planter("usine")
 	for d in ["cocaine", "ecstasy"]:
 		var t := _tal(d); if t <= 0: continue
-		if pret("usine", d): ramasser("usine", d)
-		if peut_lancer("usine", d) == "": lancer("usine", d, 0.0, "", t)
+		_lignes("usine", d, t)
+## une équipe complète : elle arrose, coupe, replante, et fait avancer tous les lots. Il reste à commander et à choisir
+static func _equipe_de(w: String, tal: float) -> void:
+	arroser(w); recolter(w, 0.0, "", tal); planter(w); for d in ["cocaine", "ecstasy"]: _lignes(w, d, tal)
+static func _lignes(w: String, d: String, tal: float) -> void:
+	for k in cles(w, d):
+		if pret(w, k): ramasser(w, k)
+		if a_la_main(w, k): avancer(w, k, 0.0, "", tal)
+		elif peut_lancer(w, k) == "": lancer(w, k, 0.0, "", tal, U(w).get("gamme_" + d, "normale"))
 static func descente() -> void:
 	var X := U("usine"); var part := 0.75 - 0.15 * _tal("garde"); var n := 0.0
 	for d in X.stock.keys(): n += Empire.retirer(X.stock, d, X.stock[d].g * part)
@@ -207,11 +271,13 @@ static func trancher(c: String) -> String:
 	Campagne.garder(); return mot
 static func resume(r: Dictionary) -> void:
 	var L := U("labo"); var X := U("usine")
-	for w in ["labo", "usine", "qg"]:
+	for w in SITES:
 		if not a_moi(w): continue
-		var n: String = {"labo": "Le studio", "qg": "Le QG"}.get(w, "L’usine"); if murs_(w): r.ce_soir.append("%s : %d plants à couper" % [n, murs_(w).size()])
-		for d in ["cocaine", "ecstasy"]: if pret(w, d): r.ce_soir.append("%s : un lot de %s est prêt" % [n, Empire.DROGUES[d].n.to_lower()])
-		if secs(w) and (w == "labo" or w == "qg" and niv(w, "herbe") < 1 or w == "usine" and _tal("herbe") <= 0): r.manque.append("%s : %d plants ont soif" % [n, secs(w)])
+		var n: String = NOMS_S[w]; if murs_(w): r.ce_soir.append("%s : %d plants à couper" % [n, murs_(w).size()])
+		for k in U(w).lots:
+			if pret(w, k): r.ce_soir.append("%s : un lot de %s est prêt" % [n, Empire.DROGUES[sorte(k)].n.to_lower()])
+			elif a_la_main(w, k): r.ce_soir.append("%s : %s, il faut « %s »" % [n, Empire.DROGUES[sorte(k)].n.to_lower(), str(Souches.ETAPES[sorte(k)][etape(lot(w, k))][0]).to_lower()])
+		if secs(w) and (w == "labo" or w == "qg" and niv(w, "herbe") < 1 or GRANDS.has(w) and not Palier.paye(w) or w == "usine" and _tal("herbe") <= 0): r.manque.append("%s : %d plants ont soif" % [n, secs(w)])
 		if place(w) < 1: r.manque.append("%s : la réserve est pleine" % n)
 	if X.a_moi and X.affaire != null and gens().has(X.affaire.id): r.chaud.append("%s t’attend à l’usine. Il faut qu’on parle" % gens()[X.affaire.id].n)
 	if X.a_moi and X.odeur > 55: r.chaud.append("L’usine se sent dans tout le quartier")

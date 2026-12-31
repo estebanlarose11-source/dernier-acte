@@ -36,29 +36,11 @@ func actions() -> Array:
 	_atelier(P); if Nuits.a_moi("rubis") or Nuits.a_moi("hotel"): _a("rdv", P.nadia, "Prendre rendez-vous avec Nadia", 0.12, 2.2)
 	var m := Campagne.manque() if Reseau.role != "invite" else "C’est l’hôte qui donne le départ"; _a("sortie", P.sortie, "Partir%s : " % (" à %d" % Reseau.nb() if Reseau.nb() > 1 else "") + Campagne.LIEUX[C.cible].n if m == "" else m, 0.9 if m == "" else 0.3, 2.3)
 	_r.sort_custom(func(a, b): return a.d < b.d); return _r
-## les gestes de l'atelier, chacun devant son poste
+## les postes de l'atelier : le geste s'ouvre en gros plan chez celui qui l'a demandé (jeu.gd _ouvrer), le résultat revient par la campagne partagée
 func _atelier(P: Dictionary) -> void:
-	var w := "qg"; var X := Usine.U(w); var mu := Usine.murs_(w).size(); var se := Usine.secs(w)
-	if mu: _a("at_couper", P.herbe, "Couper %d plant%s" % [mu, "s" if mu > 1 else ""], 1.6, 2.4)
-	elif se: _a("at_arroser", P.herbe, "Arroser", 1.0, 2.4)
-	elif Usine.libres(w) and X.mat.herbe >= 1.0: _a("at_planter", P.herbe, "Planter", 1.2, 2.4)
-	else: _a("atelier", P.herbe, "La culture : %d plant%s" % [X.bacs.size(), "s" if X.bacs.size() > 1 else ""], 0.12, 2.4)
-	for d in ["cocaine", "ecstasy"]:
-		var n: String = Empire.DROGUES[d].n.to_lower(); var l := Usine.lot(w, d)
-		if Usine.pret(w, d): _a("at_ranger_" + d, P[d], "Ranger le lot : %d %s" % [int(l.g), Empire.DROGUES[d].u], 0.8, 1.9)
-		elif Usine.peut_lancer(w, d) == "": _a("at_lancer_" + d, P[d], "Lancer un lot de " + n, 1.8, 1.9)
-		else: _a("atelier", P[d], "%s : %s" % [Empire.DROGUES[d].n, "encore %d h" % ceili(l.reste) if l else "il manque des fournitures"], 0.12, 1.9)
-func _geste(id: String) -> void:
-	var w := "qg"; var d := id.get_slice("_", 2); var pris := 0.0
-	match id.get_slice("_", 1):
-		"couper": pris = Usine.recolter(w, 0.75); info("%d g rangés dans la réserve" % int(pris) if pris > 0 else "La réserve est pleine", "ok" if pris > 0 else "bad")
-		"arroser": Usine.arroser(w); info("Tout le monde a bu", "ok")
-		"planter": info("%d plants en terre" % Usine.planter(w), "ok")
-		"lancer": pris = Usine.lancer(w, d, 0.75); info("C’est parti pour %d h" % int(Usine.COTES[d].h) if pris > 0 else Usine.peut_lancer(w, d), "ok" if pris > 0 else "bad")
-		"ranger": pris = Usine.ramasser(w, d); info("%d %s dans la réserve" % [int(pris), Empire.DROGUES[d].u] if pris > 0 else "La réserve est pleine", "ok" if pris > 0 else "bad")
+	for d in ["herbe", "cocaine", "ecstasy"]: var c := Atelier.cote("qg", d); _a("at_" + d, P[d], c[2], maxf(0.12, c[3]), 2.4 if d == "herbe" else 1.9)
 func faire(id: String) -> void:
-	if id.begins_with("at_"): _geste(id)
-	else: E("bureau", id)
+	E("bureau", id)
 func objectifs() -> Array:
 	var C: Dictionary = Campagne.C; var r := []; var a := func(t: String, o, sec := false): r.append({"t": t, "ok": bool(o), "sec": sec})
 	var e := Conseils.maintenant() if Conseils.actif() else ""; if e: a.call(Conseils.E[e][0], false)

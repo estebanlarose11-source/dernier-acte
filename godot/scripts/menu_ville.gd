@@ -8,8 +8,9 @@ var id := ""
 var arg = null
 var mot := ""
 var fermable := true
-func _init(v: JeuVille) -> void: jv = v; layer = 5; process_mode = PROCESS_MODE_ALWAYS; pg = PagesGarage.new(self); pc = PagesCasino.new(self); pn = PagesNuits.new(self); pf = PagesFosse.new(self); ps = PagesSecours.new(self); pm = PagesMontres.new(self); pa = PagesArmes.new(self); pgo = PagesGolf.new(self)
+func _init(v: JeuVille) -> void: jv = v; layer = 5; process_mode = PROCESS_MODE_ALWAYS; pg = PagesGarage.new(self); pp = PagesProd.new(self); pc = PagesCasino.new(self); pn = PagesNuits.new(self); pf = PagesFosse.new(self); ps = PagesSecours.new(self); pm = PagesMontres.new(self); pa = PagesArmes.new(self); pgo = PagesGolf.new(self)
 var pg: PagesGarage
+var pp: PagesProd
 var pc: PagesCasino
 var pn: PagesNuits
 var pf: PagesFosse
@@ -428,7 +429,7 @@ func _manger() -> void:
 ## ce qu'on demande au comptoir d'un bar, d'une pharmacie, d'une supérette
 func _poche() -> void:
 	var o := jv.conso; var v := _page("Sur toi", "Ce que tu peux prendre maintenant. Chaque prise coûte de la santé et change quelque chose pendant un moment."); var b := _boite(v); _couple(b, "Ta santé", "%d sur 100" % int(jv.V.sante)); _jauge(b, jv.V.sante / 100.0, Hud.ROUGE if jv.V.sante < 40 else Color("6fd08a")); _couple(b, "Fatigue du corps", "tranquille" if Conso.charge < 1.0 else ("ça monte" if Conso.charge < 2.1 else "danger : malaise")); _jauge(b, Conso.charge / Conso.MALAISE, Hud.ROUGE if Conso.charge > 2.1 else Hud.OR)
-	for k in Conso.E: if Conso.P.has(k): _couple(b, {"herbe": "Concentré", "cocaine": "Très rapide", "ecstasy": "Sur un nuage", "tabac": "Calme"}.get(k, k), "encore %d s" % int(Conso.E[k]))
+	for k in Conso.E: if Conso.P.has(k): _couple(b, {"herbe": "Concentré", "cocaine": "Très rapide", "ecstasy": "Sur un nuage", "champi": "Tu vois des choses", "tabac": "Calme"}.get(k, k), "encore %d s" % int(Conso.E[k]))
 	var L := o.poche(); if int(jv.V.encas) > 0: var h := _ligne(_boite(v)); _etire(_txt(h, "Casse-croûte × %d" % int(jv.V.encas), 25, Hud.T2)); _b(h, "Manger", func(): jv.fermer(); jv.sorties.encas())
 	if L.is_empty(): _txt(_boite(v), "Tu n’as rien d’autre à prendre sur toi. Ce que tu gardes chez toi se prend chez toi.", 21, null, Color(Hud.IVOIRE, 0.75), 600)
 	for q in L:
@@ -529,22 +530,25 @@ func _usine() -> void:
 	if X.affaire != null and Usine.gens().has(X.affaire.id): b = _boite(v, Color(Hud.ROUGE, 0.2)); _txt(b, "%s t’a trahi" % Usine.gens()[X.affaire.id].n, 26, Hud.T2, Hud.ROUGE.lightened(0.3)); _b(b, "Aller lui parler", func(): ouvrir("employe", X.affaire.id))
 	b = _boite(v); _txt(b, "L’équipe : %d sur %d" % [Usine.gens().size(), Usine.places()], 27, Hud.T2, Hud.OR)
 	for id in Usine.gens(): var q: Dictionary = Usine.gens()[id]; var h := _ligne(b); _etire(_txt(h, "%s, %s %s · %s" % [q.n, Usine.POSTES[q.poste].to_lower(), "★".repeat(q.tal), Usine.humeur(q).to_lower()], 21, null, Hud.IVOIRE, 540)); _b(h, "Voir", func(): ouvrir("employe", id), true, 21)
-	_b(b, "Embaucher quelqu’un", func(): ouvrir("embauche"), Usine.gens().size() < Usine.places()); _b(v, "Commander des fournitures", func(): ouvrir("fournir", "usine"))
+	_b(b, "Embaucher quelqu’un", func(): ouvrir("embauche"), Usine.gens().size() < Usine.places()); _b(v, "L’atelier : pots, graines, lots, commandes", func(): ouvrir("prod", "usine"))
 	for d in Usine.ORDRE:
 		var C: Dictionary = Usine.COTES[d]; var n: int = X[d]; b = _boite(v); _txt(b, C.n, 26, Hud.T2, Color(Empire.DROGUES[d].coul)); _txt(b, ("Pas encore installé" if n == 0 else ("%d bacs" if d == "herbe" else "%d doses par lot") % C.cap[n]) + ("" if n >= 3 else ", puis %d" % C.cap[n + 1]) + ". Ton métier : niveau %d sur 5" % Usine.metier(d), 21, null, Hud.IVOIRE, L - 70); if n < 3: _achat(b, "Installer" if n == 0 else "Agrandir", Usine.prix_niv(d), Usine.agrandir.bind(d))
 	for q in [["reserve", "La réserve et les places", "Plus de stock, et plus d’employés"], ["filtre", "Des filtres dans les gaines", "Le quartier sent beaucoup moins l’usine"]]:
 		b = _boite(v); _txt(b, q[1], 26, Hud.T2); _txt(b, q[2], 21, null, Color(Hud.IVOIRE, 0.75)); var px := Usine.prix_de(q[0])
 		if px > 0: _achat(b, "Améliorer", px, Usine.ameliorer.bind(q[0]))
 		else: _txt(b, "Au maximum", 21, Hud.T2, Hud.OR)
-func _fournir() -> void:
-	var w: String = arg; var v := _page("Les fournitures", "Un livreur dépose tout dans l’heure, sans poser de question."); _fourn(v, w)
-func _fourn(v: Node, w: String) -> void:
-	var X := Usine.U(w)
-	for d in Usine.ORDRE:
-		var C: Dictionary = Usine.COTES[d]; var c := Usine.cap(w, d); if c <= 0: continue
-		var b := _boite(v); _txt(b, Empire.DROGUES[d].n, 26, Hud.T2, Color(Empire.DROGUES[d].coul)); _txt(b, "En stock : %d %s. %s" % [int(X.mat[d]), C.mat, ("%d bacs sur %d occupés" % [X.bacs.size(), c]) if d == "herbe" else "Un lot en prend %d" % c], 21, null, Hud.IVOIRE, L - 70); var h := _ligne(b); for n in [c, c * 4]: _achat(h, "%d %s" % [n, C.mat], n * C.prix, Usine.commander.bind(w, d, float(n)))
+func _prod() -> void: pp.atelier()
+func _semis() -> void: pp.semis()
+func _graines() -> void: pp.graines()
+func _gamme() -> void: pp.gamme()
+func _tournee() -> void: pp.tournee()
+func _palier() -> void: pp.palier()
+func _direction() -> void: pp.direction()
+func _stock_l() -> void:
+	var w: String = arg; var v := _page("La réserve", "%s : %d doses, encore %d de place." % [Usine.NOMS_S[w], int(Empire.total(Usine.stk(w))), int(Usine.place(w))]); _stock_u(v, w); if Tournee.sources(): _b(v, "Partir en livraison", func(): ouvrir("tournee", w))
+	_b(v, "L’atelier", func(): ouvrir("prod", w))
 func _reserve_u() -> void:
-	var v := _page("La réserve", "%d doses sur %d." % [int(Empire.total(Usine.U("usine").stock)), Usine.reserve("usine")]); _stock_u(v, "usine")
+	var v := _page("La réserve", "%d doses sur %d." % [int(Empire.total(Usine.U("usine").stock)), Usine.reserve("usine")]); _stock_u(v, "usine"); if Tournee.sources(): _b(v, "Partir en livraison", func(): ouvrir("tournee", "usine"))
 	if Empire.abri(): var b := _boite(v, Color(Hud.OR, 0.1)); _txt(b, "Un homme peut tout porter au QG, pour tes points de vente.", 21, null, Hud.IVOIRE, L - 70); _achat(b, "Tout envoyer au QG", Usine.PORTEUR, Usine.porter, Empire.place() >= 1 and Empire.total(Usine.U("usine").stock) >= 1)
 func _stock_u(v: Node, w: String) -> void:
 	var S: Dictionary = Usine.U(w).stock; var V = jv.V; if S.is_empty() and V.sac.is_empty(): _txt(v, "Rien pour l’instant.", 23, Hud.T4, Hud.OR)
@@ -570,27 +574,17 @@ func _prime(id_: String) -> void:
 func _acheter_usine() -> bool:
 	if not Usine.acheter(): return false
 	jv.sons.jouer("sting"); jv.hud.carte("L’usine est à toi", "", "Entre, et plante de quoi commencer"); jv.fermer.call_deferred(); return true
-func _geste_labo(f: Callable) -> void:
-	f.call()
-	if jv.etat == "menu": refaire()
 func _fin_affaire(id_: String, n: String, c: String) -> void:
 	var m := Usine.trancher(c); mot = "« %s »" % m
 	if Usine.gens().has(id_): refaire(); return
 	jv.fermer(); jv.dire("%s est parti. « %s »" % [n, m], "bad")
 func _labo() -> void:
-	var k: String = arg; var X := Usine.U("labo"); var v := _page("Le coin de travail", "Deux pots, une table, une balance. C’est petit, mais c’est à toi.")
+	var k: String = arg; var X := Usine.U("labo")
 	if not X.a_moi or X.ou != k:
+		var v := _page("Le coin de travail", "Deux pots, une table, une balance. C’est petit, mais c’est à toi.")
 		var b := _boite(v, Color(Hud.OR, 0.1)); _txt(b, "Avec ça, tu fabriques toi-même, chez toi. Peu de place : %d doses au plus, et les voisins finissent par le sentir." % Usine.RES_LABO, 22, null, Hud.IVOIRE, L - 70); if X.a_moi: _txt(b, "Ton installation est dans un autre logement. La déplacer perd ce qui pousse.", 21, Hud.T4, Hud.OR, L - 70)
 		_achat(b, "Installer ici", Usine.LABO, Usine.installer.bind(k)); return
-	var o = jv.ouvrage; _txt(v, "Place : %d doses sur %d" % [int(Empire.total(X.stock)), Usine.RES_LABO], 22, Hud.T2, Hud.OR)
-	for d in Usine.ORDRE:
-		var b := _boite(v); _txt(b, Empire.DROGUES[d].n, 26, Hud.T2, Color(Empire.DROGUES[d].coul)); var G := []; o.cotes("labo", d, 0.0, func(id: String, t: String, _e: float, _x: float, f: Callable): G.append([id, t, f]))
-		_txt(b, "En stock : %d %s. Ton métier : niveau %d sur 5" % [int(X.mat[d]), Usine.COTES[d].mat, Usine.metier(d)], 21, null, Hud.IVOIRE, L - 70); var h := _ligne(b)
-		for g in G:
-			if g[0] in ["pousse", "attend"]: _txt(h, g[1], 22, Hud.T2, Color(Hud.IVOIRE, 0.7))
-			elif g[0] != "fournir": _b(h, g[1], _geste_labo.bind(g[2]))
-		_achat(h, "%d %s" % [Usine.cap("labo", d), Usine.COTES[d].mat], Usine.cap("labo", d) * Usine.COTES[d].prix, Usine.commander.bind("labo", d, float(Usine.cap("labo", d))))
-	_stock_u(v, "labo")
+	arg = "labo"; id = "prod"; pp.atelier()
 ## quelqu'un t'attendait : ce que tu réponds change la suite
 ## une rencontre, la nuit : parler, se mettre d'accord ou pas (Trottoir)
 func _trottoir() -> void:

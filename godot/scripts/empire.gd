@@ -8,24 +8,25 @@ signal nouvelle(titre: String, texte: String, genre: String)   # genre : "or", "
 const DROGUES := {
 	"herbe": {"n": "Herbe", "u": "g", "prix": 9.0, "gros": 4.6, "zone": "ferme", "caisse": 700, "coul": "7fbf5a"},
 	"cocaine": {"n": "Cocaïne", "u": "g", "prix": 62.0, "gros": 31.0, "zone": "piste", "caisse": 350, "coul": "e8e6e0"},
-	"ecstasy": {"n": "Ecstasy", "u": "cachets", "prix": 11.0, "gros": 5.2, "zone": "usine", "caisse": 900, "coul": "e07fb8"}}
+	"ecstasy": {"n": "Ecstasy", "u": "cachets", "prix": 11.0, "gros": 5.2, "zone": "usine", "caisse": 900, "coul": "e07fb8"},
+	"champi": {"n": "Champignons", "u": "g", "prix": 13.0, "gros": 6.0, "zone": "", "caisse": 400, "coul": "c98f5a"}}
 const ZONES := {"ferme": {"n": "La ferme des Garrigues", "d": "herbe", "mot": "Six gardes, trois serres. La nuit, ils dorment à moitié."}, "piste": {"n": "La piste des Marais", "d": "cocaine", "mot": "Un avion se pose, le chargement ne reste jamais longtemps."}, "usine": {"n": "L’usine de la Combe", "d": "ecstasy", "mot": "Ils fabriquent jour et nuit derrière les grillages."}}
 ## les coins de rue : pâté de maisons, débit (doses par heure et goût), pureté attendue, bande qui tient le coin (0 à 100)
 const POINTS := {
 	"peupliers": {"n": "Cité des Peupliers", "c": [2, 4], "gout": {"herbe": 26, "cocaine": 1.2, "ecstasy": 4}, "pur": 0.35, "bande": 0, "prix": 0},
-	"acacias": {"n": "Les Acacias", "c": [10, 2], "gout": {"herbe": 18, "cocaine": 1.6, "ecstasy": 5}, "pur": 0.45, "bande": 20, "prix": 0},
-	"halles": {"n": "Les Halles", "c": [9, 7], "gout": {"herbe": 22, "cocaine": 3.0, "ecstasy": 8}, "pur": 0.50, "bande": 45, "prix": 0},
+	"acacias": {"n": "Les Acacias", "c": [10, 2], "gout": {"herbe": 18, "cocaine": 1.6, "ecstasy": 5, "champi": 3}, "pur": 0.45, "bande": 20, "prix": 0},
+	"halles": {"n": "Les Halles", "c": [9, 7], "gout": {"herbe": 22, "cocaine": 3.0, "ecstasy": 8, "champi": 4}, "pur": 0.50, "bande": 45, "prix": 0},
 	"canal": {"n": "Le Canal", "c": [6, 12], "gout": {"herbe": 30, "cocaine": 2.0, "ecstasy": 6}, "pur": 0.35, "bande": 60, "prix": 0},
-	"gare": {"n": "La Gare", "c": [18, 12], "gout": {"herbe": 34, "cocaine": 4.0, "ecstasy": 12}, "pur": 0.45, "bande": 70, "prix": 0},
-	"affaires": {"n": "Centre d’affaires", "c": [21, 8], "gout": {"herbe": 8, "cocaine": 11.0, "ecstasy": 6}, "pur": 0.72, "bande": 62, "prix": 0},
-	"hauts": {"n": "Les Hauts", "c": [22, 2], "gout": {"herbe": 7, "cocaine": 9.0, "ecstasy": 7}, "pur": 0.80, "bande": 25, "prix": 0},
-	"sud": {"n": "Cité du Sud", "c": [23, 16], "gout": {"herbe": 38, "cocaine": 1.8, "ecstasy": 9}, "pur": 0.35, "bande": 80, "prix": 0}}
+	"gare": {"n": "La Gare", "c": [18, 12], "gout": {"herbe": 34, "cocaine": 4.0, "ecstasy": 12, "champi": 6}, "pur": 0.45, "bande": 70, "prix": 0},
+	"affaires": {"n": "Centre d’affaires", "c": [21, 8], "gout": {"herbe": 8, "cocaine": 11.0, "ecstasy": 6, "champi": 3}, "pur": 0.72, "bande": 62, "prix": 0},
+	"hauts": {"n": "Les Hauts", "c": [22, 2], "gout": {"herbe": 7, "cocaine": 9.0, "ecstasy": 7, "champi": 4}, "pur": 0.80, "bande": 25, "prix": 0},
+	"sud": {"n": "Cité du Sud", "c": [23, 16], "gout": {"herbe": 38, "cocaine": 1.8, "ecstasy": 9, "champi": 5}, "pur": 0.35, "bande": 80, "prix": 0}}
 ## ce qu'une équipe sait faire : [nom, prix, salaire par jour, explication]
 const EQUIPES := [["Tu vends seul", 0, 0, "Les clients viennent te voir. Rien ne se vend sans toi."], ["Deux vendeurs", 2500, 260, "Ils vendent jour et nuit. À toi d’apporter la marchandise et de ramasser la caisse."],
 	["Un atelier de coupe", 9000, 520, "Ils coupent ce que tu apportes, juste assez pour que les clients restent."], ["Un chef de coin", 26000, 1100, "Si tu ne passes pas de la journée, il porte la caisse au QG et revient chargé."]]
 ## la nuit
 const CLUBS := {"neon": {"n": "Néon", "gout": {"cocaine": 11.0, "ecstasy": 7.0}, "pur": 0.60, "prix": 1.45, "entree": 60, "contact": 1800, "part": 0.15, "videur": 0.25}, "velvet": {"n": "Le Velvet", "gout": {"cocaine": 17.0, "ecstasy": 3.0}, "pur": 0.75, "prix": 1.85, "entree": 200, "contact": 9000, "part": 0.20, "videur": 0.40}}
-const TECHNO := [{"n": "Hangar 9", "lieu": "hangar", "fouille": 0.30, "gout": {"ecstasy": 95.0, "herbe": 30.0, "cocaine": 3.0}}, {"n": "Les docks du port", "site": "port", "fouille": 0.18, "gout": {"ecstasy": 120.0, "herbe": 38.0, "cocaine": 3.0}}, {"n": "La casse", "site": "casse", "fouille": 0.10, "gout": {"ecstasy": 75.0, "herbe": 30.0, "cocaine": 2.0}}]
+const TECHNO := [{"n": "Hangar 9", "lieu": "hangar", "fouille": 0.30, "gout": {"ecstasy": 95.0, "herbe": 30.0, "cocaine": 3.0, "champi": 26.0}}, {"n": "Les docks du port", "site": "port", "fouille": 0.18, "gout": {"ecstasy": 120.0, "herbe": 38.0, "cocaine": 3.0, "champi": 26.0}}, {"n": "La casse", "site": "casse", "fouille": 0.10, "gout": {"ecstasy": 75.0, "herbe": 30.0, "cocaine": 2.0, "champi": 26.0}}]
 ## commerces : prix (argent propre ou sale), blanchi par heure ouverte, réserve d'argent sale, bénéfice honnête par jour, ouverture, perte
 const COMMERCES := {
 	"c_lavage": {"n": "Lavage Express", "prix": 18000, "h": 90, "max": 4000, "gain": 1500, "de": 8, "a": 20, "frais": 0.18, "bonus": "Tes voitures sont lavées et réparées gratuitement."},
@@ -50,8 +51,8 @@ func neuf() -> Dictionary:
 		"rackets": {}, "renom": 0.0, "palmares": {}, "flash": [], "garage": [], "auto": -1, "vides": {}, "casier": 0, "avocat": 0.0, "prison": null, "rep": 0.0, "cartel": 0.0, "convoi": null, "journal": [], "gilet": 100.0, "commande": "", "etoiles": 0, "dab": {}, "vu": {}, "sante": 100.0,
 		"badges": 0, "fourn": {"ouvert": false, "jour": 0, "g": 0.0}, "tuyaux": [], "vip": null, "soiree": {}, "acces": {}, "chantages": {},
 		"fourgon": {"sem": "", "vus": [], "libre": 1, "pris": 0}, "fonds": [], "balise": false, "sacs_planque": [], "chaleur": {}, "arrose": 0, "reperes": {}, "butin": {}, "butin_chaud": {}, "pieces": 0, "premiere": false,
-		"scenes": [], "scene": "", "feu": 0.0, "dedans": {"amis": 0, "jour": -1, "colis": 0.0}, "repas": 0.0, "encas": 0, "trousse": 0, "defis": {}, "rayons": {}, "tickets": [0, 0], "force": 0.0, "cardio": 0.0, "sport": {"jour": 0, "force": 0, "cardio": 0}, "look": "", "tournee": 0, "basket": [0, 0], "manifeste": 0, "cargo": [0, 0],
-		"gangs": Bandes.neuf(), "attaque": null, "biens": Immo.neuf(), "usine": Usine.neuf(), "nuits": Nuits.neuf(), "voies": {}, "fait": {}, "labo": Usine.neuf(), "qg": Usine.neuf(), "territoire": Territoire.neuf(), "roles": {}, "missions": {}, "coup": null, "coup_j": 0, "blason": Blason.neuf(), "domaine": Domaine.neuf(), "garages": Garages.neuf(), "histoire": Histoire.neuf(), "memoire": {}, "rencontre": null, "recents": {}, "temoin_j": 0, "fouille_j": 0, "mandat": 0, "enquete": {"x": 0.0, "notes": []}, "points_moi": [], "planque": true, "chez": "", "repos": 0.0, "frigo": 0.0}
+		"scenes": [], "scene": "", "feu": 0.0, "dedans": {"amis": 0, "jour": -1, "colis": 0.0}, "repas": 0.0, "encas": 0, "trousse": 0, "defis": {}, "rayons": {}, "tickets": [0, 0], "force": 0.0, "cardio": 0.0, "sport": {"jour": 0, "force": 0, "cardio": 0}, "look": "", "tournee": 0, "route": {}, "basket": [0, 0], "manifeste": 0, "cargo": [0, 0],
+		"gangs": Bandes.neuf(), "attaque": null, "biens": Immo.neuf(), "usine": Usine.neuf(), "nuits": Nuits.neuf(), "voies": {}, "fait": {}, "labo": Usine.neuf(), "qg": Usine.neuf(), "hangar": Usine.neuf(), "siege": Usine.neuf(), "palier": Palier.neuf(), "livre": {"n": 0, "doses": 0.0, "gagne": 0.0, "suite": 0}, "territoire": Territoire.neuf(), "roles": {}, "missions": {}, "coup": null, "coup_j": 0, "blason": Blason.neuf(), "domaine": Domaine.neuf(), "garages": Garages.neuf(), "histoire": Histoire.neuf(), "memoire": {}, "rencontre": null, "recents": {}, "temoin_j": 0, "fouille_j": 0, "mandat": 0, "enquete": {"x": 0.0, "notes": []}, "points_moi": [], "planque": true, "chez": "", "repos": 0.0, "frigo": 0.0}
 func V() -> Dictionary:
 	if not Campagne.C.get("ville") is Dictionary or Campagne.C.ville.is_empty(): Campagne.C.ville = neuf()
 	elif not is_same(_ok, Campagne.C.ville): _completer(Campagne.C.ville, neuf()); _ok = Campagne.C.ville
@@ -60,7 +61,7 @@ var _ok = null
 static func _completer(a: Dictionary, b: Dictionary) -> void:
 	for k in b:
 		if not a.has(k): a[k] = b[k]
-		elif a[k] is Dictionary and b[k] is Dictionary and k in ["points", "clubs", "commerces", "techno", "biens", "usine", "labo", "qg", "mat", "territoire", "histoire", "blason", "domaine", "garages", "nuits", "hotel", "rubis", "amen"] + POINTS.keys() + CLUBS.keys() + COMMERCES.keys() + Immo.BIENS.keys(): _completer(a[k], b[k])
+		elif a[k] is Dictionary and b[k] is Dictionary and k in ["points", "clubs", "commerces", "techno", "biens", "usine", "labo", "qg", "hangar", "siege", "palier", "paye", "livre", "mat", "territoire", "histoire", "blason", "domaine", "garages", "nuits", "hotel", "rubis", "amen"] + POINTS.keys() + CLUBS.keys() + COMMERCES.keys() + Immo.BIENS.keys(): _completer(a[k], b[k])
 func dire(t: String, x: String, g := "or") -> void:
 	var v := V(); v.journal.push_front([v.jour, v.heure, t, x, g]); if v.journal.size() > 40: v.journal.resize(40)
 	nouvelle.emit(t, x, g)
@@ -110,6 +111,7 @@ static func total(D: Dictionary) -> float:
 	var s := 0.0
 	for k in D: s += D[k].g
 	return s
+static func total_de(L: Dictionary) -> float: return L.values().reduce(func(a, x): return a + float(x), 0.0)      # {marchandise: doses}
 func place() -> float: return maxf(0, (RESERVE[V().reserve][1] if abri() else 150) - total(V().drogue))
 ## couper : plus de volume, moins de pureté. k = 1,25 donne un quart de doses en plus
 ## celui qui a la main (spécialité trafic niveau 5) en tire un cinquième de plus sans perdre davantage en pureté
@@ -374,7 +376,7 @@ func heure() -> void:
 	for q in h.keys():
 		h[q] = float(h[q]) - REFROIDIT; if h[q] <= 0: h.erase(q)
 func matin() -> void:
-	_fisc(); _rackets(); Acces.matin(); Immo.matin(); Usine.matin(); Nuits.matin(); Territoire.matin(); Histoire.matin(); Domaine.matin(); Antenne.matin(); var v := V(); var s := 0.0
+	_fisc(); _rackets(); Acces.matin(); Immo.matin(); Usine.matin(); Palier.matin(); Tournee.matin(); Nuits.matin(); Territoire.matin(); Histoire.matin(); Domaine.matin(); Antenne.matin(); var v := V(); var s := 0.0
 	for k in POINTS: s += EQUIPES[v.points[k].equipe][2]
 	s = roundf(s * Territoire.salaires() * Domaine.salaires())
 	if s > 0 and Campagne.C.argent >= s: Campagne.C.argent -= s

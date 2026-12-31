@@ -94,6 +94,7 @@ func infos(k: String) -> Array:
 	if Campagne.LIEUX.has(k): var f := int(Campagne.C.faits.get(k, 0)); L.append("À voler : " + str(Campagne.LIEUX[k].but)); L.append("Jamais braqué" if f == 0 else "Déjà braqué %d fois" % f)
 	elif k == "rubis": L.append("À toi : %s dans le coffre" % Campagne.eur(Nuits.N(k).caisse) if Nuits.a_moi(k) else "Club à vendre : " + Campagne.eur(Nuits.prix("rubis")))
 	elif k == "usine": L.append("À toi : herbe, cocaïne, ecstasy" if Usine.a_moi() else "À vendre : " + Campagne.eur(Usine.PRIX))
+	elif k in ["p_hangar", "p_siege"]: var w := k.trim_prefix("p_"); L.append("À toi : %d doses en réserve" % int(Empire.total(Usine.stk(w))) if Usine.a_moi(w) else "Palier %d du QG : %s" % [3 if w == "hangar" else 4, Campagne.eur(Palier.N[3 if w == "hangar" else 4].prix)])
 	elif Garages.G.has(k): L.append("À toi : %d voitures sur %d places" % [Garages.dedans(k).size(), Garages.places(k)] if Garages.a_moi(k) else "Garage à vendre : %s, %d places" % [Campagne.eur(Garages.G[k].prix), Garages.G[k].places])
 	elif Immo.BIENS.has(k): L.append("À toi : " + Immo.ROLES[Immo.B(k).role][0].to_lower() if Immo.B(k).a_moi else "À vendre : " + Campagne.eur(Immo.BIENS[k].prix))
 	elif k == "planque" and not Empire.abri(): L.append("À vendre : " + Campagne.eur(Empire.PLANQUE))

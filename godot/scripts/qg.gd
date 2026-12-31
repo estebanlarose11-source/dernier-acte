@@ -56,9 +56,9 @@ func _labo() -> void:
 	for i in 3: _cy(0.09, 0.26, Vector3(-11.4 + i * 0.22, 0.13, 5.62), [bl, bc, _m(Color(0.75, 0.42, 0.10), 0.5)][i])
 	# la chambre forte : caisses et sacs qui ne servent qu'au décor sont remplacés par le vrai butin (montrer)
 	for i in 4: _b(Vector3(0.55, 0.012, 0.5), Vector3(1.0 + i * 0.55, 0.958, 7.55), _m(Color(0.02, 0.02, 0.025), 0.9)); _b(Vector3(0.55, 0.012, 0.5), Vector3(1.0 + i * 0.55, 0.958, 8.85), _m(Color(0.02, 0.02, 0.025), 0.9))
-static func place(i: int) -> Vector3: return Vector3(RANGS[i / 4], 0.40, 2.20 + (i % 4) * 0.98)
+static func place(i: int) -> Vector3: return Vector3(RANGS[i / 4], 0.40, 2.20 + (i % 4) * 0.98) if i < 16 else Vector3(RANGS[i - 16] + 0.02, 0.40, 2.69)      # le palier 2 serre quatre pots de plus
 func signe() -> int:
-	var X := Usine.U("qg"); var V := Empire.V(); var B: Array = X.bacs.keys().map(func(i): return [i, roundi(X.bacs[i].t * 8)]); var S: Array = V.drogue.keys().map(func(d): return [d, ceili(V.drogue[d].g / 40.0)])
+	var X := Usine.U("qg"); var V := Empire.V(); var B: Array = X.bacs.keys().map(func(i): return [i, roundi(X.bacs[i].t * 8), Souches.de(X.bacs[i])]); var S: Array = V.drogue.keys().map(func(d): return [d, ceili(V.drogue[d].g / 40.0)])
 	return str([B, S, X.lots.keys(), Usine.cap("qg", "herbe"), Campagne.C.stock, ceili(Campagne.C.argent / 5000.0), V.montres.keys()]).hash()
 func montrer() -> void:
 	var s := signe(); if s == _signe: return
@@ -67,11 +67,12 @@ func montrer() -> void:
 	for i in Usine.cap("qg", "herbe"):
 		var p := place(i); var k := str(i)
 		if not X.bacs.has(k): _cy(0.15, 0.26, p + Vector3(0, 0.13, 0), noir, vivants, 0.19); _cy(0.175, 0.012, p + Vector3(0, 0.25, 0), terre, vivants); continue
+		if Souches.de(X.bacs[k]) == "champi": _cy(0.15, 0.26, p + Vector3(0, 0.13, 0), noir, vivants, 0.19); Plateau.grappe(vivants, p + Vector3(0, 0.255, 0), X.bacs[k].t, i, 0.14); continue
 		var t: float = X.bacs[k].t; var pe := t < 0.45; var n: String = ("plant_p%d" if pe else "plant_m%d") % (1 + i % 2); var e := 0.55 + 0.9 * t if pe else 0.62 + 0.48 * t; P[n].append(Transform3D(Basis(Vector3.UP, i * 1.9).scaled(Vector3.ONE * e), p))
 	for n in P: Materiel.semer(vivants, n, P[n])
 	# les lots en cours, sur la grande table
-	if X.lots.has("cocaine"): for i in 6: Materiel.poser(vivants, "coke_pain" if i % 3 else "coke_coupe", Vector3(-16.1 + (i % 3) * 0.42, 0.915, -3.35 + (i / 3) * 0.24), 0.1 * i)
-	if X.lots.has("ecstasy"):
+	if Usine.lots_de("qg", "cocaine"): for i in 6: Materiel.poser(vivants, "coke_pain" if i % 3 else "coke_coupe", Vector3(-16.1 + (i % 3) * 0.42, 0.915, -3.35 + (i / 3) * 0.24), 0.1 * i)
+	if Usine.lots_de("qg", "ecstasy"):
 		var M := MultiMesh.new(); M.transform_format = MultiMesh.TRANSFORM_3D; M.use_colors = true; var c := CylinderMesh.new(); c.top_radius = 0.011; c.bottom_radius = 0.011; c.height = 0.007; c.radial_segments = 10; var m := _m(Color.WHITE, 0.6); m.vertex_color_use_as_albedo = true; c.material = m; M.mesh = c; M.instance_count = 260
 		for i in 260: M.set_instance_transform(i, Transform3D(Basis.IDENTITY, Vector3(-10.75 + 0.026 * (i % 20) + 0.004 * sin(i * 3.1), 0.93 + 0.007 * (i / 200), -2.98 + 0.024 * (i / 20 % 10)))); M.set_instance_color(i, [Color(0.95, 0.42, 0.66), Color(0.42, 0.72, 0.95), Color(0.98, 0.84, 0.35)][(i * 7 / 5) % 3])
 		var q := MultiMeshInstance3D.new(); q.multimesh = M; q.layers = 2; vivants.add_child(q); _b(Vector3(0.58, 0.012, 0.30), Vector3(-10.5, 0.918, -2.87), _m(Color(0.85, 0.86, 0.88), 0.3, 0.8), vivants)
@@ -80,7 +81,7 @@ func montrer() -> void:
 	for d in V.drogue: for i in clampi(ceili(V.drogue[d].g / tot * 60.0), 1, 50): L.append(d)
 	for d in L.slice(0, 60):
 		var et := j / 12; var co := j % 12; var p := Vector3(-19.64 + 0.24 * (co % 2) - 0.08, 0.165 + et * 0.60, -0.78 + 0.31 * (co / 2)); var r := PI / 2 + 0.12 * sin(j * 2.7); j += 1
-		var n: String = {"herbe": ["beuh_sac", "beuh_pain"][j % 2], "cocaine": ["coke_pain", "colis"][j % 2], "ecstasy": "colis"}[d]; T[n].append(Transform3D(Basis(Vector3.UP, r).scaled(Vector3.ONE * 0.92), p)); if n == "coke_pain": T[n].append(Transform3D(Basis(Vector3.UP, r).scaled(Vector3.ONE * 0.92), p + Vector3(0, 0.045, 0)))
+		var n: String = {"herbe": ["beuh_sac", "beuh_pain"][j % 2], "cocaine": ["coke_pain", "colis"][j % 2], "ecstasy": "colis"}.get(d, "beuh_sachet"); T[n].append(Transform3D(Basis(Vector3.UP, r).scaled(Vector3.ONE * 0.92), p)); if n == "coke_pain": T[n].append(Transform3D(Basis(Vector3.UP, r).scaled(Vector3.ONE * 0.92), p + Vector3(0, 0.045, 0)))
 	for n in T: Materiel.semer(vivants, n, T[n])
 	# la chambre forte : bijoux et montres sous verre, bustes, puis les liasses et les sacs sur les étagères
 	var B := []; for f in Campagne.C.stock: if Campagne.bijou(f) and f != "lingot": for z in mini(int(Campagne.C.stock[f]), 10): B.append(f)

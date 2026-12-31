@@ -25,7 +25,9 @@ func pas(dt: float) -> void:
 	if jv.gps == null: return
 	if jv.gps != _mien: _mien = jv.gps; suite = []; nom = ""; _t = 0.0   # un repère venu d’ailleurs que de la carte
 	if jv.piece != null: return
-	var d := jv.ici(); if Vector2(d.x - jv.gps.x, d.z - jv.gps.z).length() < (16.0 if jv.auto else 9.0): _arrive(); return
+	var d := jv.ici(); if Vector2(d.x - jv.gps.x, d.z - jv.gps.z).length() < (16.0 if jv.auto else 9.0): 
+		if not jv.livreur.tient(): _arrive()
+		return
 	_t -= dt; if _t <= 0: _t = 0.5; calculer()
 func _arrive() -> void:
 	jv.sons.jouer("ok"); var n := nom

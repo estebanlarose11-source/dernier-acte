@@ -1,8 +1,8 @@
 class_name Ouvrage extends Node
-## Travailler la marchandise : entrer à l'usine, se servir de la petite installation du studio, faire les trois gestes (l'aiguille dans le vert), parler aux employés.
-## Les règles sont dans Usine, le décor dans Fabrique.
+## Travailler la marchandise : entrer à l'usine, se servir de la petite installation du studio, parler aux employés, entrer au hangar et au siège.
+## Les règles sont dans Usine, les décors dans Fabrique et Halle, les gestes à la main dans Atelier (gros plan : Tactile).
 var jv: JeuVille
-var en = null              # le travail en cours : {w, d, i, s, fait}
+var en = null              # le travail en cours : {w, d}
 var _vu := []
 var _t := 0.0
 func _init(v: JeuVille) -> void: jv = v; name = "Ouvrage"
@@ -19,7 +19,8 @@ func _dedans() -> void: jv.bat = jv.ville.lieux.usine; var X := Usine.U("usine")
 func quitter() -> void: arreter(); jv.sortir()
 func _process(dt: float) -> void:
 	_t -= dt; if _t > 0: return
-	_t = 0.5; jv.vie.fuite = Progression.fuite(); var F := fab(); if F == null or jv.etat == "noir": return
+	_t = 0.5; jv.vie.fuite = Progression.fuite(); if jv.piece is Halle and en == null and jv.etat != "noir": (jv.piece as Halle).montrer(Usine.U((jv.piece as Halle).w))
+	var F := fab(); if F == null or jv.etat == "noir": return
 	var X := Usine.U("usine"); if not X.a_moi: quitter(); return
 	if _vu != [X.cocaine, X.ecstasy] and en == null:   # une machine de plus : on refait la salle sans en sortir
 		var p: Vector3 = jv.j.position; var c: float = jv.j.lacet; jv.piece = null; F.queue_free(); _dedans(); jv.j.poser(p, c); return
@@ -27,7 +28,6 @@ func _process(dt: float) -> void:
 
 # ───── ce qu'on peut faire
 func dedans(p: Vector3) -> Array:
-	if en: return jv.sorties.gestes()
 	var F := fab(); var q := p - F.o; var L := []
 	var A := func(id: String, t: String, e: float, dur: float, f: Callable) -> void: L.append(JeuVille._a(id, t, e, dur, f))
 	var e := q.distance_to(F.pts.sortie); if e < 1.8: A.call("sortie", "Sortir", e, 0.35, quitter)
@@ -39,52 +39,53 @@ func dedans(p: Vector3) -> Array:
 	return L
 ## le geste utile à cet endroit, un seul à la fois
 func cotes(w: String, d: String, e: float, A: Callable) -> void:
-	var X := Usine.U(w)
-	if d == "herbe":
-		var m := Usine.murs_(w).size()
-		if m: A.call("couper", "Couper %d plant%s" % [m, "s" if m > 1 else ""], e, 0.35, commencer.bind(w, d))
-		elif Usine.secs(w): A.call("arroser", "Arroser (%d ont soif)" % Usine.secs(w), e, 1.4, arroser.bind(w))
-		elif Usine.libres(w) and X.mat.herbe >= 1: A.call("planter", "Planter (%d places)" % Usine.libres(w), e, 1.4, planter.bind(w))
-		elif Usine.libres(w): A.call("fournir", "Commander des plants", e, 0.3, func(): jv.ouvrir("fournir", w))
-		else: A.call("pousse", "Ça pousse : encore %s" % _duree(X.bacs.values().map(func(b): return (1.0 - b.t) * Usine.COTES.herbe.h).max()), e, 0.3, func(): jv.ouvrir("fournir", w))
-		return
-	if Usine.cap(w, d) <= 0: A.call("installer", "Installer : %s" % Campagne.eur(Usine.prix_niv(d)), e, 0.4, func(): jv.ouvrir("usine")); return
-	if Usine.pret(w, d): A.call("ramasser", "Ranger le lot : %d %s" % [int(Usine.lot(w, d).g), Empire.DROGUES[d].u], e, 0.8, ramasser.bind(w, d)); return
-	if Usine.lot(w, d): A.call("attend", ("Ça sèche : encore %s" if d == "cocaine" else "La machine tourne : encore %s") % _duree(Usine.lot(w, d).reste), e, 0.3, func(): jv.ouvrir("fournir", w)); return
-	if X.mat[d] >= 1.0: A.call("lancer", "Préparer un lot : %s" % Empire.DROGUES[d].n.to_lower(), e, 0.35, commencer.bind(w, d))
-	else: A.call("fournir", "Commander de quoi travailler", e, 0.3, func(): jv.ouvrir("fournir", w))
-static func _duree(h) -> String: var m := int(ceilf(maxf(0.0, float(h)) * 60.0)); return "%d h %02d" % [m / 60, m % 60] if m >= 60 else "%d min" % maxi(1, m)
-func planter(w: String) -> void: var n := Usine.planter(w); jv.sons.jouer("sac"); jv.dire("%d plant%s en terre. Pense à les arroser" % [n, "s" if n > 1 else ""], "ok"); _montrer(w)
-func arroser(w: String) -> void: Usine.arroser(w); jv.sons.jouer("ok"); jv.dire("Tout est arrosé", "ok"); _montrer(w)
-func ramasser(w: String, d: String) -> void:
-	var n := Usine.ramasser(w, d); jv.sons.jouer("sac" if n > 0 else "non"); jv.dire("%d %s en réserve" % [int(n), Empire.DROGUES[d].u] if n > 0 else "La réserve est pleine : vide-la d’abord", "or" if n > 0 else "bad"); _montrer(w)
-func _montrer(w: String) -> void: if w == "usine" and fab(): fab().montrer(Usine.U(w))
+	var c := Atelier.cote(w, d); A.call({"semis": "planter", "gamme": "lancer"}.get(c[0], c[0]), c[2], e, c[3], agir.bind(w, c[0], c[1]))
+func agir(w: String, quoi: String, k: String) -> void:
+	match quoi:
+		"semis", "graines": jv.ouvrir(quoi, w)
+		"gamme": jv.ouvrir("gamme", {"w": w, "k": k})
+		"installer": jv.ouvrir("usine")
+		"voir", "fournir": jv.ouvrir("semis" if k == "herbe" else "prod", w)
+		_: Atelier.faire(mains(w), w, quoi, k)
+func _montrer(w: String) -> void:
+	if w == "usine" and fab(): fab().montrer(Usine.U(w))
+	elif jv.piece is Halle: (jv.piece as Halle).montrer(Usine.U(w))
 
-# ───── les trois gestes
-func commencer(w: String, d: String) -> void:
+# ───── au travail : le corps se place, le gros plan s'ouvre, puis on revient où l'on en était
+func mains(w: String) -> Dictionary:
+	var page := [jv.menu.id, jv.menu.arg] if jv.etat == "menu" and jv.menu.id == "semis" else []
+	return {"n": jv, "sons": jv.sons, "dire": jv.dire, "robot": jv.robot, "soin": soin, "debut": commencer.bind(w), "fin": func(): arreter(); _montrer(w); if page and jv.is_inside_tree(): jv.ouvrir(page[0], page[1])}
+var soin := 1.0                # essais : bien ou mal fait
+func commencer(d: String, w: String) -> void:
 	if jv.etat == "menu": jv.fermer()
-	if d == "herbe" and Usine.place(w) < 5.0: jv.dire("La réserve est pleine : vide-la d’abord", "bad"); return
-	if d != "herbe" and Usine.peut_lancer(w, d) != "": jv.dire(Usine.peut_lancer(w, d), "bad"); return
-	en = {"w": w, "d": d, "i": 0, "s": 0.0}; var F := fab(); var p: Vector3 = jv.j.position; var c: float = jv.j.lacet
-	if F and d != "herbe": p = F.o + F.pts[d] + Vector3(2.55 if d == "cocaine" else 2.65, 0, 0); c = PI / 2
-	elif jv.piece is Logis: p = jv.piece.o + jv.piece.pts.labo + Vector3(0.6 if d != "herbe" else -0.7, 0, -0.1); c = PI
-	jv.sorties._fixer(p, c, "coiffe"); jv.sorties.mode = "travail"; jv.dire("Appuie sur E quand l’aiguille passe dans le vert. Plus c’est propre, plus ça se vend cher", "aide"); _etape()
-func _etape() -> void:
-	var E: Array = Usine.COTES[en.d].etapes; jv.sorties.jauge = {"a": 0.0, "v": (0.85 + 0.22 * en.i) * Usine.aisance(en.d) * Conso.jeux(), "z": randf_range(0.32, 0.80), "t": "%s   %d / %d" % [E[en.i], en.i + 1, E.size()]}
-func mot() -> String: return Usine.COTES[en.d].etapes[en.i] if en else "Maintenant"
-func valider() -> void:
-	var x := Sorties.juste(jv.sorties.jauge); jv.sorties.jauge = null; jv.relache = false; en.s += x; en.i += 1; jv.sons.jouer("ok" if x > 0.6 else "clic", null, -4)
-	if en.i < Usine.COTES[en.d].etapes.size(): _etape(); return
-	var w: String = en.w; var d: String = en.d; var q: float = en.s / 3.0; var n := Usine.recolter(w, q) if d == "herbe" else Usine.lancer(w, d, q); arreter()
-	var a := Usine.metier(d); Progression.gain("metier_" + d, "", q); if d == "herbe": Progression.gain("emballage", "", q)
-	var t: String = "Un travail d’orfèvre" if q > 0.85 else ("Du bon travail" if q > 0.6 else ("Ça ira" if q > 0.35 else "Du travail de cochon"))
-	jv.dire("%s : %d %s" % [t, int(n), Empire.DROGUES[d].u + (" en réserve" if d == "herbe" else " en route, prêt dans %s" % _duree(Usine.COTES[d].h))], "or" if q > 0.6 else ""); _montrer(w)
-	if Usine.metier(d) > a: jv.hud.carte("Tu progresses", "%s, niveau %d" % [Usine.COTES[d].n, Usine.metier(d)], "Des gestes plus lents à rater, une marchandise meilleure")
+	en = {"w": w, "d": d}; var P := jv.piece; var p: Vector3 = jv.j.position; var c: float = jv.j.lacet
+	if P is Fabrique and d != "herbe": p = P.o + P.pts[d] + Vector3(2.55 if d == "cocaine" else 2.65, 0, 0); c = PI / 2
+	elif P is Halle and d != "herbe": p = P.o + Vector3(4.65 if d == "cocaine" else 5.25, 0, -11.0 if d == "cocaine" else 0.6); c = PI / 2
+	elif P is Logis and w == "labo": p = P.o + P.pts.labo + Vector3(0.6 if d != "herbe" else -0.7, 0, -0.1); c = PI
+	jv.sorties._fixer(p, c, "coiffe"); jv.sorties.mode = "travail"
 func arreter() -> void:
 	if en == null: return
-	en = null; jv.sorties.jauge = null; jv.sorties.mode = ""; var j = jv.j; j.cloue = false; j.an = ""; j.oeil = 0.0; j.hausse = 0.0; j.collision_mask = 17
+	en = null; Tactile.couper(jv); jv.sorties.jauge = null; jv.sorties.mode = ""; var j = jv.j; j.cloue = false; j.an = ""; j.oeil = 0.0; j.hausse = 0.0; j.collision_mask = 17
+# ───── les grands ateliers des paliers 3 et 4 (halle.gd)
+func porte_halle(k: String, e: float) -> Dictionary:
+	var w := k.trim_prefix("p_"); if Usine.a_moi(w): return JeuVille._a("halle", "Entrer : %s" % Usine.NOMS_S[w].to_lower(), e, 0.4, entrer_halle.bind(w))
+	return JeuVille._a("halle", "%s à vendre : %s" % ["Grand hangar" if w == "hangar" else "Immeuble et halle", Campagne.eur(Palier.N[3 if w == "hangar" else 4].prix)], e, 0.35, func(): jv.ouvrir("palier"))
+func entrer_halle(w: String) -> void:
+	if jv.vie.etoiles and jv.vie.vus: jv.dire("La police te voit : disparais d’abord de sa vue", "bad"); return
+	if jv.vie.etoiles: jv.vie.calmer()
+	jv.noir(func(): jv.bat = jv.ville.lieux[Palier.LIEU[w]]; var H := Halle.new(w); jv._dedans(H, H.pts.entree, PI); jv.hud.carte(Usine.NOMS_S[w], "%d pots, %d lignes" % [Usine.cap(w, "herbe"), int(Usine.GRANDS[w].lignes)], "Ton équipe travaille" if Palier.paye(w) else "L’équipe n’est pas payée"))
+func dans_halle(p: Vector3) -> Array:
+	var H := jv.piece as Halle; var q := p - H.o; var L := []; var w: String = H.w
+	var A := func(id: String, t: String, e: float, dur: float, f: Callable) -> void: L.append(JeuVille._a(id, t, e, dur, f))
+	var e := q.distance_to(H.pts.sortie); if e < 2.2: A.call("sortie", "Sortir", e, 0.35, quitter)
+	e = q.distance_to(H.pts.bureau); if e < 3.4: A.call("bureau", "La direction : ateliers, stocks, chauffeurs", e, 0.3, func(): jv.ouvrir("direction", w))
+	e = q.distance_to(H.pts.reserve); if e < 4.0 or q.z < -17.0: A.call("reserve", "La réserve : %d doses" % int(Empire.total(Usine.U(w).stock)), minf(e, 2.0), 0.3, func(): jv.ouvrir("stock_l", w))
+	e = q.distance_to(H.pts.quai); if e < 4.0: A.call("quai", "Charger le camion et partir en livraison", e, 0.3, func(): jv.ouvrir("tournee", w))
+	if q.x < -2.4 and q.z < 3.0 and q.z > -16.6: cotes(w, "herbe", 0.6, A)
+	elif q.x > 2.9 and q.z < 4.4: cotes(w, "cocaine" if q.z < -5.4 else "ecstasy", 0.8, A)
+	return L
 ## au studio : le coin où l'on travaille
 func chez_moi(k: String, q: Vector3, S: Logis, A: Callable) -> void:
 	var e := q.distance_to(S.pts.labo); if e > 1.5: return
 	var X := Usine.U("labo"); if not X.a_moi or X.ou != k: A.call("labo", "Installer de quoi travailler : %s" % Campagne.eur(Usine.LABO), e, 0.5, func(): jv.ouvrir("labo", k)); return
-	A.call("labo", "Le coin de travail", e, 0.3, func(): jv.ouvrir("labo", k))
+	A.call("labo", "Le coin de travail", e, 0.3, func(): jv.ouvrir("prod", "labo"))

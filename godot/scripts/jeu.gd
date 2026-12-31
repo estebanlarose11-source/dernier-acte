@@ -121,15 +121,36 @@ func rentrer(res: Dictionary) -> void:
 	var b := Campagne.encaisser(res); b.defis = res.get("defis", []); b.t = res.get("t", 0.0); voyage.emit("planque", "planque", {"ou": "voiture", "bilan": b})
 
 # ───── les postes de la planque : la caméra se pose devant, le menu s'ouvre à droite
-const VUES := {"affaires": [0.00, 2.00, -0.90, 0.00, 0.00], "blanchir": [0.00, 2.00, -0.90, 0.00, 0.00], "rue": [0.00, 2.00, -0.90, 0.00, 0.00], "atelier": [-12.20, 1.70, 1.90, 115.00, -6.00], "rdv": [-5.90, 1.60, 10.20, -90.00, -3.00], "reserve": [-17.20, 1.60, -0.50, 90.00, -4.00], "briefing": [0.00, 2.00, -0.90, 0.00, 0.00], "debrief": [0.00, 2.00, -0.90, 0.00, 0.00], "canape": [-5.20, 1.55, 8.90, 78.00, -14.00], "plan": [1.40, 1.78, -1.70, -90.00, 0.00], "equipe": [4.05, 1.78, -2.95, 0.00, 0.00], "pixel": [-5.75, 1.62, -3.85, 90.00, -6.00], "telephone": [-1.05, 1.42, 3.75, 180.00, -12.00], "argent": [0.75, 1.45, 9.35, 180.00, -5.00], "bijoux": [2.70, 1.45, 9.35, 180.00, -5.00], "etabli": [9.90, 1.62, -0.55, -90.00, -9.00], "armes": [12.00, 1.72, -2.75, 0.00, 0.00], "voiture": [10.90, 1.45, 4.60, 8.00, -7.00], "penderie": [-5.00, 1.62, 3.35, 180.00, -6.00], "bilan": [4.60, 1.80, 2.60, 62.00, -5.00]}
-## ce qui traîne sur les tables du QG (plateau.gd)
+const VUES := {"affaires": [0.00, 2.00, -0.90, 0.00, 0.00], "blanchir": [0.00, 2.00, -0.90, 0.00, 0.00], "rue": [0.00, 2.00, -0.90, 0.00, 0.00], "atelier": [-12.20, 1.70, 1.90, 115.00, -6.00], "semis": [-12.20, 1.70, 1.90, 115.00, -6.00], "graines": [-12.20, 1.70, 1.90, 115.00, -6.00], "gamme": [-12.20, 1.70, 1.90, 115.00, -6.00], "tournee": [-17.20, 1.60, -0.50, 90.00, -4.00], "palier": [0.00, 2.00, -0.90, 0.00, 0.00], "direction": [0.00, 2.00, -0.90, 0.00, 0.00], "rdv": [-5.90, 1.60, 10.20, -90.00, -3.00], "reserve": [-17.20, 1.60, -0.50, 90.00, -4.00], "briefing": [0.00, 2.00, -0.90, 0.00, 0.00], "debrief": [0.00, 2.00, -0.90, 0.00, 0.00], "canape": [-5.20, 1.55, 8.90, 78.00, -14.00], "plan": [1.40, 1.78, -1.70, -90.00, 0.00], "equipe": [4.05, 1.78, -2.95, 0.00, 0.00], "pixel": [-5.75, 1.62, -3.85, 90.00, -6.00], "telephone": [-1.05, 1.42, 3.75, 180.00, -12.00], "argent": [0.75, 1.45, 9.35, 180.00, -5.00], "bijoux": [2.70, 1.45, 9.35, 180.00, -5.00], "etabli": [9.90, 1.62, -0.55, -90.00, -9.00], "armes": [12.00, 1.72, -2.75, 0.00, 0.00], "voiture": [10.90, 1.45, 4.60, 8.00, -7.00], "penderie": [-5.00, 1.62, 3.35, 180.00, -6.00], "bilan": [4.60, 1.80, 2.60, 62.00, -5.00]}
+## ce qui traîne sur les tables du QG (plateau.gd) : on prépare soi-même, puis on prend
 func _consommer(i: int) -> void:
 	var q: Array = Plateau.AU_QG[i]; var N: Array = get_tree().get_nodes_in_group("plateau").filter(func(n): return n.k == q[0] and n.position.is_equal_approx(q[1])); if N and N[0].reste() == 0: s.info("Il n’y en a plus, reviens plus tard", "aide"); return
-	if j.fg and (j.fg.fin as Callable).is_valid(): return   # une chose à la fois
-	if N: N[0].prendre()
-	j.fait(Conso.P[q[0]][1], "", null, 0.0, func(): s.info(Conso.sur_place(q[0]), "ok"))
+	if j.fg and (j.fg.fin as Callable).is_valid() or Tactile.ouvert(self): return   # une chose à la fois
+	Conso.preparer(mains("qg"), q[0], 2.0, func(dose: float, soin: float, _r: float):
+		if dose <= 0.0: return
+		if N and is_instance_valid(N[0]): N[0].prendre()
+		(func(): if is_instance_valid(self) and etat == "jeu": j.fait(Conso.P[q[0]][1], "", null, 0.0, func(): s.info(Conso.sur_place(q[0], dose, soin), "ok"))).call_deferred())
+# ───── l'atelier du QG, à la main
+func _ouvrer(d: String) -> void:
+	var c := Atelier.cote("qg", d)
+	match c[0]:
+		"semis", "graines": bureau(c[0], "qg")
+		"gamme": bureau("gamme", {"w": "qg", "k": c[1]})
+		"voir", "fournir", "installer": bureau("semis" if d == "herbe" else "atelier", "qg")
+		_: Atelier.faire(mains("qg"), "qg", c[0], c[1])
+## ce qu'il faut au gros plan (atelier.gd) : pendant qu'il est ouvert, on ne marche plus ; après, on retrouve la page d'où l'on vient
+func mains(_w: String) -> Dictionary:
+	var page := [ouvre, menus.bureau.arg] if etat == "bureau" and ouvre in ["semis", "atelier"] else []
+	return {"n": self, "sons": sons, "dire": func(t: String, c := ""): s.info(t, "ok" if c == "or" else c), "robot": false, "debut": func(_d: String):
+		if etat == "jeu": vise0 = j.cam.global_transform; vise1 = vise0; camT.global_transform = vise0; camT.fov = j.cam.fov; camT.make_current()
+		ouvre = "mains"; etat = "bureau"; S.ouvert = [ouvre]; menus.fermer(); hud.affiche = false; hud.queue_redraw(),
+	"fin": func():
+		if not is_inside_tree(): return
+		if page: bureau(page[0], page[1])
+		else: fermer_bureau()}
 func bureau(k: String, x = null) -> void:
 	if ":" in k: x = k.get_slice(":", 1); k = k.get_slice(":", 0)
+	if k.begins_with("at_"): _ouvrer(k.trim_prefix("at_")); return
 	if k.begins_with("conso_"): _consommer(int(k.get_slice("_", 1))); return
 	if k == "ville": voyage.emit("ville", "ville", {"ou": "planque"}); return
 	if k == "sortie" or k == "plan" and Reseau.role == "invite": partir(); return

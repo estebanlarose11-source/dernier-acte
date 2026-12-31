@@ -113,7 +113,7 @@ func dedans(p: Vector3) -> Array:
 	return L
 static func _pres(a: Vector3, b: Vector3) -> float: return Vector2(a.x - b.x, a.z - b.z).length()
 func gestes() -> Array:
-	if mode == "travail": return [JeuVille._a("jauge", jv.ouvrage.mot(), 0.0, 0.0, valider), JeuVille._a("lever", "Arrêter", 9.0, 0.3, jv.ouvrage.arreter)] if jauge else []
+	if mode == "travail": return []
 	if jauge: return [JeuVille._a("jauge", {"banc": "Pousser", "curls": "Monter les haltères", "epaules": "Pousser vers le haut", "tapis": "Garder le rythme", "sac": "Frapper", "basket": "Tirer", "flech": "Lancer", "billard": "Jouer le coup"}.get(mode, "Maintenant"), 0.0, 0.0, valider)]
 	if mode == "assis": return [JeuVille._a("lever", "Se lever", 0.0, 0.3, lever)]
 	return []
