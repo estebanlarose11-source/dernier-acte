@@ -5,7 +5,7 @@ class_name Palier extends RefCounted
 const N := {
 	1: {"n": "Le QG de départ", "prix": 0, "d": "Quelques plants, une table, une presse. Tout se fait à la main.", "plus": ["4 pots", "Un lot à la fois"]},
 	2: {"n": "Le QG refait", "prix": 60000, "d": "Murs propres, lumière, plus de tables et de presses. Rosa et Sélim font les étapes à ta place.", "plus": ["4 pots de plus", "Un lot de plus en même temps", "30 % de plus par lot", "Une équipe qui avance les lots seule"]},
-	3: {"n": "Le grand hangar", "prix": 260000, "d": "Un vrai entrepôt en ville, en plus du QG : trois rangées de tables, une serre entière, un quai de chargement.", "plus": ["32 pots", "Trois lots de chaque en même temps", "90 000 doses de réserve", "Un quai : les tournées partent chargées à fond"]},
+	3: {"n": "Le grand hangar", "prix": 260000, "d": "Un vrai entrepôt en ville, en plus du QG : trois rangées de tables, une serre entière, un quai de chargement.", "plus": ["32 pots", "Trois lots de chaque en même temps", "Matières 40 % moins chères", "Un quai : les tournées partent chargées à fond"]},
 	4: {"n": "Le siège", "prix": 950000, "d": "Un immeuble et sa halle. De là-haut, on dirige tout : chaque atelier, chaque stock, chaque point de vente.", "plus": ["48 pots, quatre lots de chaque", "La salle de contrôle", "Des chauffeurs qui livrent sans toi"]}}
 const SITE := {3: "hangar", 4: "siege"}
 const LIEU := {"hangar": "p_hangar", "siege": "p_siege"}      # leur adresse en ville (« hangar » tout court est la fête du week-end)

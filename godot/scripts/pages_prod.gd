@@ -59,7 +59,7 @@ func atelier() -> void:
 			var l := Usine.lot(w, k); if l.is_empty(): continue
 			pris = true; _lot(b, w, k, l)
 		h = ligne(b); var li := Usine.libre(w, d); if li: bouton(h, "Commencer un lot" if not pris else "Un autre lot", ouvrir.bind("gamme", {"w": w, "k": li}), X.mat[d] >= 1.0)
-		achat(h, "%d %s" % [cap, Usine.COTES[d].mat], cap * Usine.COTES[d].prix * Territoire.fourniture(), Usine.commander.bind(w, d, float(cap)))
+		achat(h, "%d %s" % [cap, Usine.COTES[d].mat], cap * Usine.COTES[d].prix * Usine.cher(w), Usine.commander.bind(w, d, float(cap)))
 	if w == "qg": long(v, ["Aménage le labo dans les dessous : plus de place, et deux personnes qui arrosent pour toi.", "Tes gens arrosent. Au niveau suivant, ils rangeront aussi la marchandise.", "Tes gens arrosent et rangent. Il te reste les gestes.", "L’atelier tourne à plein."][mini(Domaine.niv("labo"), 3)] if Palier.niv() < 2 else "Rosa et Sélim font les gestes à ta place. Rien ne t’empêche de t’y mettre : c’est mieux fait.", 21, Hud.OR)
 	h = ligne(v); if Tournee.sources(): bouton(h, "Partir en livraison", ouvrir.bind("tournee"))
 	if w in ["labo", "usine"]: bouton(h, "Le stock", ouvrir.bind("stock_l", w))
@@ -113,7 +113,7 @@ func graines() -> void:
 		var H: Array = Souches.H[g]; var b := boite(v); var h := ligne(b); large(txt(h, H[0], 27, Hud.T2, Color(Empire.DROGUES[H[7]].coul).lightened(0.2))); txt(h, "Tu en as %d" % Usine.graines(w, g), 20)
 		_fiche(b, g); h = ligne(b)
 		if not Souches.ouverte(g, me): txt(h, "Il te faut le métier de jardinier au niveau %d (tu es au %d)" % [H[6], me], 20, Hud.T2, Hud.ROUGE.lightened(0.3)); continue
-		for n in [1, 4, Usine.cap(w, "herbe")]: achat(h, "× %d" % n, roundf(n * H[1] * Territoire.fourniture()), Usine.acheter_graines.bind(w, g, n))
+		for n in [1, 4, Usine.cap(w, "herbe")]: achat(h, "× %d" % n, roundf(n * H[1] * Usine.cher(w)), Usine.acheter_graines.bind(w, g, n))
 	if qg: pied([["Les pots", ouvrir.bind("semis", w), true]])
 	else: bouton(v, "Les pots", ouvrir.bind("semis", w))
 ## la gamme d'un lot, avant de s'y mettre
@@ -138,7 +138,7 @@ func tournee() -> void:
 	if S.size() > 1: var h := ligne(v); for w in S: var q := bouton(h, "%s : %d" % [Tournee.nom(w), int(Empire.total(Tournee.stock(w)))], func(): de = w; charge = {}; refaire(), true, 21); if w == de: q.add_theme_color_override("font_color", Hud.OR)
 	for m in Tournee.MODES:
 		var D: Array = Tournee.MODES[m]; var b := boite(v, Color(Hud.OR, 0.14) if m == mode else Color(1, 1, 1, 0.05)); var h := ligne(b); var c := VBoxContainer.new(); large(c); h.add_child(c); txt(c, D[0], 25, Hud.T2, Hud.OR if m == mode else Hud.IVOIRE); txt(c, D[4] if Tournee.ouvert(m) else Tournee.manque(m), 19, null, Color(Hud.IVOIRE, 0.75), 600)
-		bouton(h, "Choisi" if m == mode else "Choisir", func(): mode = m; refaire(), Tournee.ouvert(m) and m != mode, 21)
+		bouton(h, "Choisi" if m == mode else "Choisir", func(): mode = m; charge = {}; refaire(), Tournee.ouvert(m) and m != mode, 21)
 	var b2 := boite(v); var mx := Tournee.charge_max(voiture); var h3 := ligne(b2); large(txt(h3, "Le chargement : %d doses sur %d" % [int(Empire.total_de(charge)), int(mx)], 25, Hud.T2)); bouton(h3, "En voiture" if voiture else "À pied", func(): voiture = not voiture; charge = {}; refaire(), true, 21); jauge(b2, Empire.total_de(charge) / mx)
 	if St.is_empty(): long(b2, "Rien en stock ici : il faut d’abord produire ou acheter.")
 	for d in St:
@@ -147,6 +147,7 @@ func tournee() -> void:
 	var n := Tournee.arrets(charge, mode); var bi := boite(v, Color(Hud.OR, 0.10)); couple(bi, "Arrêts", str(n) if n else "—", Hud.OR)
 	if mode != "points": couple(bi, "Ce que ça devrait rapporter", Campagne.gros(Tournee.estime(charge, St, mode)) if n else "—", Hud.OR); couple(bi, "Sans attirer la police", "+ 10 % à la fin")
 	else: couple(bi, "Tes vendeurs écouleront tout en", "%d h environ" % _ecoule() if n else "—")
+	if mode == "gros": couple(bi, "Les grossistes achètent encore", Campagne.gros(roundf(maxf(0.0, Tournee.demande() - Tournee.servis()))) + " aujourd’hui")
 	bouton(v, "Charger et partir", _partir, n > 0, 26); if qg: pied([["Le tableau", o.m.jeu.bureau.bind("affaires"), true]])
 func _ecoule() -> int:
 	var x := 0.0
@@ -155,7 +156,7 @@ func _ecoule() -> int:
 		x = maxf(x, float(charge[d]) / maxf(0.5, g))
 	return clampi(ceili(x), 1, 999)
 func _charger(d: String, x: float, St: Dictionary, mx: float) -> void:
-	charge[d] = clampf(float(charge.get(d, 0.0)) + x, 0.0, minf(floorf(St[d].g), float(charge.get(d, 0.0)) + maxf(0.0, mx - Empire.total_de(charge)))); if charge[d] < 1.0: charge.erase(d)
+	charge[d] = clampf(float(charge.get(d, 0.0)) + x, 0.0, minf(minf(floorf(St[d].g), floorf(Tournee.prenable(charge, d, mode))), float(charge.get(d, 0.0)) + maxf(0.0, mx - Empire.total_de(charge)))); if charge[d] < 1.0: charge.erase(d)
 	refaire()
 func _partir() -> void:
 	var c := charge.duplicate(); charge = {}
@@ -180,7 +181,7 @@ func direction() -> void:
 	var v := page("La direction", "Tous tes ateliers, toutes tes réserves, tes chauffeurs. Au même endroit."); var S := Usine.SITES.filter(func(w): return Usine.a_moi(w)); var loin := Palier.niv() >= 4
 	for w in S:
 		var X := Usine.U(w); var b := boite(v); var h := ligne(b); large(txt(h, Usine.NOMS_S[w], 26, Hud.T2, Hud.OR)); txt(h, "%d doses, %d %% plein" % [int(Empire.total(Usine.stk(w))), int(100.0 * Empire.total(Usine.stk(w)) / maxf(1.0, Empire.total(Usine.stk(w)) + Usine.place(w)))], 21)
-		couple(b, "Culture", "%d pots sur %d, %d prêts" % [X.bacs.size(), Usine.cap(w, "herbe"), Usine.murs_(w).size()]); var P: Array = X.lots.keys().filter(func(k): return Usine.a_la_main(w, k)); couple(b, "Lots", "%d en route%s" % [X.lots.size(), ", %d attendent quelqu’un" % P.size() if P else ""])
+		couple(b, "Culture", "%d pot%s sur %d, %d à couper" % [X.bacs.size(), "s" if X.bacs.size() > 1 else "", Usine.cap(w, "herbe"), Usine.murs_(w).size()]); var P: Array = X.lots.keys().filter(func(k): return Usine.a_la_main(w, k)); couple(b, "Lots", "%d en route%s" % [X.lots.size(), ", %d à continuer à la main" % P.size() if P else ""])
 		if Palier.EQUIPE.has(w): couple(b, "Équipe", "%s par jour" % Campagne.eur(Palier.EQUIPE[w]) if Palier.paye(w) else "Pas payée : personne ne travaille", Hud.IVOIRE if Palier.paye(w) else Hud.ROUGE.lightened(0.3))
 		h = ligne(b); if loin or w == _w(): bouton(h, "L’atelier", ouvrir.bind("atelier", w), true, 21)
 		if loin or w == _w(): bouton(h, "Les pots", ouvrir.bind("semis", w), true, 21); bouton(h, "Graines", ouvrir.bind("graines", w), true, 21)

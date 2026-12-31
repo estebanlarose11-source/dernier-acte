@@ -18,6 +18,7 @@ var roue := 0
 var robot := false             # essais : le geste se fait tout seul
 var soin := 1.0                # essais : bien ou mal fait
 var fermer_ := false
+var _fond: Viewport
 var _de := Vector2.ZERO
 var _t := 0.0
 var _attend := -1.0
@@ -42,6 +43,7 @@ func _ready() -> void:
 	var s := SpotLight3D.new(); s.position = Vector3(-0.38, 0.72, -0.30); s.look_at_from_position(s.position, Vector3(0.02, 0, 0.02), Vector3.UP); s.spot_range = 2.4; s.spot_angle = 44; s.light_energy = 1.05; s.light_specular = 0.35; vue.positional_shadow_atlas_size = 4096; vue.set_positional_shadow_atlas_quadrant_subdiv(0, Viewport.SHADOW_ATLAS_QUADRANT_SUBDIV_1); s.light_color = Color(1.0, 0.93, 0.82); s.shadow_enabled = true; s.shadow_bias = 0.01; s.shadow_normal_bias = 0.4; s.light_size = 0.01; vue.add_child(s)
 	var r := OmniLight3D.new(); r.position = Vector3(0.6, 0.5, 0.5); r.light_color = Color(0.65, 0.78, 1.0); r.light_energy = 0.30; r.light_specular = 0.3; r.omni_range = 2.0; vue.add_child(r)
 	_cadre(); _av = Input.mouse_mode; if not robot and DisplayServer.get_name() != "headless": Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	_fond = get_viewport(); _fond.disable_3d = true      # le gros plan couvre tout l'écran : inutile de dessiner la rue derrière
 	_suivant()
 func _lab(z: int, f: Font, c: Color, al := HORIZONTAL_ALIGNMENT_LEFT) -> Label: var l := Label.new(); l.add_theme_font_override("font", f); l.add_theme_font_size_override("font_size", z); l.add_theme_color_override("font_color", c); l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.75)); l.add_theme_constant_override("outline_size", 8); l.horizontal_alignment = al; l.mouse_filter = Control.MOUSE_FILTER_IGNORE; return l
 func _cadre() -> void:
@@ -64,7 +66,8 @@ func _finir() -> void:
 ## fermer sans rien valider
 func fermer() -> void:
 	if fermer_: return
-	fermer_ = true; if not robot and DisplayServer.get_name() != "headless": Input.mouse_mode = _av
+	fermer_ = true; if _fond: _fond.disable_3d = false
+	if not robot and DisplayServer.get_name() != "headless": Input.mouse_mode = _av
 	remove_from_group("tactile"); clos.emit(); queue_free()
 func son(n: String, v := 0.0) -> void: if sons: sons.jouer(n, null, v)
 func _input(e: InputEvent) -> void:
@@ -90,3 +93,4 @@ func _process(dt: float) -> void:
 	_tt.text = "%s%s" % [m.nom, "   %d / %d" % [i + 1, L.size()] if L.size() > 1 else ""]; _ta.text = m.aide(); _bar.value = lerpf(_bar.value, m.av, 1 - exp(-dt * 12)); _bar.visible = m.barre; _tq.text = m.touches()
 	if m.fini and _attend < 0: _attend = 0.0 if robot else 0.55; _noter()
 	elif _attend >= 0: _attend -= dt; if _attend < 0: i += 1; _suivant()
+func _exit_tree() -> void: if _fond: _fond.disable_3d = false

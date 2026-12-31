@@ -856,15 +856,15 @@ func _vue_prod(z: String) -> void:   # pr_… : production, livraisons, paliers,
 			elif z == "pr_carte": jv.ouvrir("carte")
 			else: var x := Tournee.lieu(Tournee.arret()); jv.poser(x + Vector3(0, 0, 3.0), 0.0); await att(1.0); var q: Vector3 = jv.livreur.la.position if jv.livreur.la else x; var d: Vector3 = q - jv.j.position; jv.j.lacet = atan2(d.x, d.z); jv.j.tiers = true
 		"pr_traces", "pr_joint":
-			jv.conso.prendre(jv.conso.poche().filter(func(q): return q[1] == ("cocaine" if z == "pr_traces" else "herbe"))[0]); await att(9.0 if z == "pr_traces" else 6.0)
+			var t0 := Time.get_ticks_msec(); jv.conso.prendre(jv.conso.poche().filter(func(q): return q[1] == ("cocaine" if z == "pr_traces" else "herbe"))[0]); await att(9.0 if z == "pr_traces" else 6.0); print("CAPTURE gros plan : %d ms" % (Time.get_ticks_msec() - t0))
 		"pr_vision0": pass
-		"pr_vision": Conso.E = {"champi": 60.0}; await att(11.0)
+		"pr_vision": Conso.E = {"champi": 60.0}; Conso._vis = 1.0; await att(0.6)      # sans attendre la montée
 		"pr_halle":
 			V.palier.niv = 3; V.hangar.a_moi = true
 			for i in 32: V.hangar.bacs[str(i)] = {"t": 0.3 + 0.02 * i, "eau": 1.0, "soin": 1.0}
 			jv.poser(jv.place_de("p_hangar")[0], jv.place_de("p_hangar")[1]); jv.ouvrage.entrer_halle("hangar"); await att(1.5); jv.j.poser(jv.piece.o + Vector3(-2.0, 0, 9.5), PI + 0.75)
 		"pr_menu": PanneauHote.montrer(true); PanneauHote.montrer_page("Mode menu")
-	await att(0.8); jv.hud.carton.t = 0.0
+	print("CAPTURE prête ", z, " ", Time.get_ticks_msec()); await att(0.8); jv.hud.carton.t = 0.0
 func _vue_armes(z: String) -> void:   # ar_… : armurerie ; tr_… : mode menu
 	var V: Dictionary = jv.V; if jv.menu.id: jv.fermer()
 	jv.vie.dens = 0.4; V.heure = 14.0; jv.ville.regler_heure(14.0); Campagne.C.argent = 96000.0; jv.hud.affiche = true; jv.hud.carton.t = 0.0; jv.hud.infos.clear(); Campagne.C.armes = ["p38", "xd", "kdw"]
@@ -1411,7 +1411,7 @@ func _essai_conso() -> void:
 	var v0: float = await vite.call(); jv.V.sante = 90.0; await pr.call("herbe"); v(Conso.a("herbe") and Conso.calme() < 0.7, "un joint : plus concentré"); v(jv.V.sante < 96.5 and jv.V.sante > 78.0, "santé perdue : %d" % jv.V.sante); v(jv.V.sac.herbe.g == 4.0, "un gramme de moins")
 	Conso.oublier(); await pr.call("cocaine"); var v1: float = await vite.call(); v(v1 > v0 * 1.1, "je cours plus vite : %.1f puis %.1f m/s" % [v0, v1]); Conso.E.cocaine = 0.01; await att(0.1); v(Conso.a("descente"), "puis je redescends"); Conso.oublier()
 	await pr.call("ecstasy"); await att(1.5); v(o.filtre.r.visible and o.filtre.v.rose > 0.4, "l'écran devient rosé"); await pr.call("cartouche"); v(Conso.a("tabac"), "une cigarette"); await pr.call("whisky"); v(jv.sorties.ivre >= 1.0, "un verre"); var s: float = jv.V.sante; await pr.call("medicament"); v(jv.V.sante > s, "un médicament soigne")
-	Conso.oublier(); jv.V.sante = 100.0; for i in 3: await pr.call("cocaine")
+	Conso.oublier(); jv.V.sante = 100.0; for i in 3: if Conso.mal <= 0: await pr.call("cocaine")
 	v(Conso.mal > 0 and jv.j.terre > 0, "trop d'un coup : malaise"); v(jv.V.sante >= 1.0, "mais je ne meurs pas"); Conso.oublier(); await att(6.0); v(jv.j.terre <= 0 and jv.j.an == "", "je me relève"); jv.ouvrir("poche"); await att(0.1); v(jv.menu.id == "poche", "la page « Sur toi » s'ouvre"); jv.fermer()
 ## ce qui traîne chez nous : on se sert sur la table
 func _essai_plateaux() -> void:
@@ -1486,7 +1486,7 @@ func _essai_livraisons() -> void:
 	var t := 0.0; var q: Vector3 = jv.ici(); for a in r.A: t += q.distance_to(Tournee.lieu(a)); q = Tournee.lieu(a)
 	print("ESSAI   trajet : %d m" % int(t))
 	for i in 4:
-		var a: Dictionary = Tournee.arret(); var x: Vector3 = Tournee.lieu(a); jv.poser(x + Vector3(1.0, 0, 0.6), 0.0); await att(1.2); v(jv.livreur.la != null and Tournee.en_cours() and int(Tournee.R().i) == i, "arrêt %d, %s : le client attend, le GPS ne saute rien" % [i + 1, a.n]); var c0: float = Campagne.C.argent
+		var a: Dictionary = Tournee.arret(); var x: Vector3 = Tournee.lieu(a); jv.poser(x + Vector3(1.0, 0, 0.6), 0.0); await att(1.2); v(jv.livreur.la != null and Tournee.en_cours() and int(Tournee.R().i) == i, "arrêt %d, %s : le client attend, le GPS ne saute rien" % [i + 1, a.n]); v(jv.guide.reste < 6.0, "le GPS dit %d m" % int(jv.guide.reste)); var c0: float = Campagne.C.argent
 		if i == 1: jv.vie.chercher(1); await att(0.6); v(Tournee.R().vu and not (await faire("livrer") and int(Tournee.R().i) > 1), "la police te voit : on attend"); jv.vie.calmer(); await att(0.6)
 		v(await faire("livrer") and Campagne.C.argent > c0, "livré : + %d €" % int(Campagne.C.argent - c0)); await att(0.4)
 		if i < 3: v(jv.gps != null and Vector3(jv.gps).distance_to(Tournee.lieu(Tournee.arret())) < 2.0, "le GPS passe au suivant")
@@ -1495,6 +1495,7 @@ func _essai_livraisons() -> void:
 	V.points.halles.equipe = 2; V.points.gare.equipe = 1; V.points.halles.stock = {}; v(Tournee.ouvert("points"), "les points de vente"); jv.poser(p[0], p[1]); await att(0.3); v(jv.livreur.partir("qg", {"herbe": 100.0}, "points", false), "à pied"); r = Tournee.R(); v(r.A.size() == 2 and r.A[0].k != "", "deux points"); jv.poser(Tournee.lieu(r.A[0]) + Vector3(0.5, 0, 0.5), 0); await att(0.8); v(await faire("livrer") and Empire.total(V.points[r.A[0].k].stock) > 20.0, "rempli : %d doses" % int(Empire.total(V.points[r.A[0].k].stock)))
 	var d0: float = V.drogue.herbe.g; Tournee.annuler(); await att(0.6); v(V.drogue.herbe.g > d0 and jv.gps == null, "on rapporte le reste")
 	V.palier = {"niv": 4, "paye": {"hangar": 1, "siege": 1}, "auto": 0}; for w in ["hangar", "siege"]: V[w].a_moi = true
+	var G := Tournee.demande(); V.livre.jour = -1; v(Tournee.prenable({}, "cocaine", "clients") == Tournee.MAX * Tournee.LOT.cocaine and Tournee.prenable({"cocaine": 60.0}, "herbe", "clients") == 225.0, "un client ne prend que sa part"); var y := Tournee.vendre_gros(G); var y2 := Tournee.vendre_gros(G); v(y2 < y * 0.6 and y + y2 < G, "les grossistes se lassent : %d puis %d €" % [int(y), int(y2)]); V.livre.jour = -1; v(Tournee.servis() == 0.0, "le lendemain, ils rachètent")
 	V.siege.stock = {"herbe": {"g": 5000.0, "pur": 0.8}, "champi": {"g": 900.0, "pur": 0.7}}; Campagne.C.argent = 900000.0; for i in 3: v(Tournee.embaucher(), "chauffeurs : niveau %d" % (i + 1))
 	V.points.halles.stock = {}; var c1: float = Campagne.C.argent; Tournee.matin(); v(Empire.total(V.points.halles.stock) > 300 and Campagne.C.argent > c1 - 3500.0, "les chauffeurs ont tout rempli : %d doses" % int(Empire.total(V.points.halles.stock)))
 ## les paliers du QG : on ajoute, on ne perd rien ; le hangar et le siège se visitent et travaillent

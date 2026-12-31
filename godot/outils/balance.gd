@@ -45,4 +45,20 @@ func _ready() -> void:
 				for d in X.stock.keys(): s += X.stock[d].g * E.DROGUES[d].gros * (0.35 + 0.95 * X.stock[d].pur); X.stock.erase(d)
 			X.affaire = null
 		ligne("Usine %s" % ("à fond" if n > 1 else "au début"), c, (s + Campagne.C.argent - a0) / J)
+	for w in ["hangar", "siege"]:   # les grands paliers, seuls : matières et équipe payées, vendu aux grossistes de la ville (hangar : tes tournées ; siège : la flotte, payée elle aussi)
+		neuf(); E.V().planque = true; E.V().palier.niv = 4 if w == "siege" else 3; var X := Usine.U(w); X.a_moi = true; var c: float = Palier.N[E.V().palier.niv].prix; var s := 0.0
+		if w == "siege": E.V().palier.auto = 3; c += Tournee.CHAUFFEURS.reduce(func(a, q): return a + q[0], 0)
+		var a0: float = Campagne.C.argent
+		for j in J:
+			for h in 6:
+				for d in Usine.ORDRE: X.mat[d] = 50000.0 if E.V()[w].stock.get(d, {"g": 0.0}).g < 6000.0 else 0.0
+				var m0: Dictionary = X.mat.duplicate(); E.avancer(4.0); for d in Usine.ORDRE: s -= (m0[d] - X.mat[d]) * Usine.COTES[d].prix * Usine.cher(w)
+			if w == "hangar":   # trois tournées de grossistes par jour
+				for i in 3:
+					var L := {}; for d in ["cocaine", "ecstasy", "herbe"]: if X.stock.has(d): L[d] = minf(minf(X.stock[d].g, 750.0), Tournee.prenable(L, d, "gros"))
+					var x := 0.0; for d in L: x += L[d] * E.detail(d, X.stock[d].pur, 0.45) * 0.66; E.retirer(X.stock, d, L[d]); pass
+					s += Tournee.vendre_gros(x)
+		for d in X.stock: if Usine.COTES.has(d): s += X.stock[d].g * Usine.COTES[d].prix * Usine.cher(w) / (34.0 if d == "herbe" else 1.0)      # ce qui reste vaut au moins sa matière
+		print("BALANCE   %s : vendu %d, reste %d doses" % [w, int(E.V().livre.gros), int(E.total(X.stock))])
+		ligne("Palier : %s" % w, c, (s + Campagne.C.argent - a0) / J)
 	print("BALANCE fini"); get_tree().quit()

@@ -27,6 +27,7 @@ func pas(dt: float) -> void:
 	if jv.piece != null: return
 	var d := jv.ici(); if Vector2(d.x - jv.gps.x, d.z - jv.gps.z).length() < (16.0 if jv.auto else 9.0): 
 		if not jv.livreur.tient(): _arrive()
+		else: reste = Vector2(d.x - jv.gps.x, d.z - jv.gps.z).length(); virage = {}; voie = PackedVector2Array([Vector2(d.x, d.z), Vector2(jv.gps.x, jv.gps.z)])      # une livraison : on reste là tant qu'elle n'est pas donnée
 		return
 	_t -= dt; if _t <= 0: _t = 0.5; calculer()
 func _arrive() -> void:

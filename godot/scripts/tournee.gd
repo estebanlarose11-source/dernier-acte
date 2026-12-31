@@ -5,6 +5,8 @@ const LOT := {"herbe": 45.0, "cocaine": 12.0, "ecstasy": 50.0, "champi": 35.0}  
 const MAX := 10                # arrêts au plus
 const A_PIED := 120.0          # doses, sans voiture
 const COFFRE := 900.0          # doses dans une voiture
+const DEMANDES := [20000.0, 20000.0, 35000.0, 90000.0, 270000.0]      # ce que les grossistes de la ville achètent au plus en un jour, selon le palier du QG : plus ils en ont, moins ils paient
+const GARDE := 2000.0          # doses de chaque sorte que la flotte laisse toujours en réserve
 const QUAI := 2.5              # avec le quai du hangar (palier 3), on charge à fond
 const MODES := {   # nom, à partir de quel palier du QG (0 : dès le studio), part du prix de détail, combien de fois le lot d'un client, ce que ça change
 	"clients": ["Livrer des clients", 0, 0.95, 1.0, "De petits sachets, le meilleur prix, beaucoup d’arrêts."],
@@ -25,17 +27,27 @@ static func arrets(L: Dictionary, m: String) -> int:
 	var x := 0.0; for d in L: x += float(L[d]) / (float(LOT[d]) * maxf(1.0, float(MODES[m][3])))
 	if x <= 0.0: return 0
 	return clampi(Empire.tenus(), 1, mini(MAX, maxi(1, ceili(Empire.total_de(L) / 60.0)))) if m == "points" else clampi(ceili(x), 1, MAX)
+## combien de doses de d les arrêts possibles peuvent encore prendre, avec ce qui est déjà chargé
+static func prenable(L: Dictionary, d: String, m: String) -> float:
+	if m == "points": return 1e9
+	var x := 0.0; for k in L: if k != d: x += float(L[k]) / (float(LOT[k]) * float(MODES[m][3]))
+	return maxf(0.0, MAX - x) * float(LOT[d]) * float(MODES[m][3])
+## les grossistes : déjà vendu aujourd'hui, et ce qu'ils paient vraiment pour x de marchandise en plus
+static func demande() -> float: return DEMANDES[Palier.niv()]
+static func servis() -> float: var l: Dictionary = Empire.V().livre; return float(l.gros) if int(l.jour) == int(Empire.V().jour) else 0.0
+static func marche(x: float) -> float: return maxf(0.0, demande() - servis()) * (1.0 - exp(-x / demande()))
+static func vendre_gros(x: float) -> float: var y := marche(x); var l: Dictionary = Empire.V().livre; l.gros = servis() + y; l.jour = int(Empire.V().jour); return y
 ## ce que la tournée devrait rapporter
 static func estime(L: Dictionary, S: Dictionary, m: String) -> float:
 	var x := 0.0; for d in L: if S.has(d): x += float(L[d]) * Empire.detail(d, S[d].pur, 0.45) * float(MODES[m][2])
-	return x
+	return marche(x) if m == "gros" else x
 ## préparer : la marchandise sort du stock. ou : les endroits possibles [{p, n, k}], déjà choisis par la rue, dans l'ordre du trajet
 static func preparer(w: String, L: Dictionary, m: String, ou: Array, voiture: bool) -> bool:
 	if en_cours() or not ouvert(m) or ou.is_empty(): return false
-	var S := stock(w); var place := charge_max(voiture); var C := {}
+	var S := stock(w); var place := charge_max(voiture); var C := {}; var P := {}
 	for d in L:
 		if not S.has(d) or float(L[d]) < 1.0 or place < 1.0: continue
-		var pur: float = S[d].pur; var n := Empire.retirer(S, d, minf(minf(float(L[d]), place), S[d].g)); place -= n; Empire.melanger(C, d, n, pur)
+		var pur: float = S[d].pur; var n := Empire.retirer(S, d, minf(minf(minf(float(L[d]), place), S[d].g), prenable(P, d, m))); place -= n; Empire.melanger(C, d, n, pur); P[d] = n
 	if Empire.total(C) < 1.0: return false
 	var A := []; for q in ou: A.append({"p": [q.p.x, q.p.y, q.p.z], "n": q.n, "k": q.get("k", ""), "L": {}, "ok": false})
 	for d in C:   # réparti entre les arrêts ; chacun prend un peu plus ou un peu moins
@@ -52,6 +64,7 @@ static func livrer(qui = "") -> Dictionary:
 		var pur: float = r.C[d].pur
 		if r.m == "points" and Empire.POINTS.has(a.k): n += Empire.ravitailler(a.k, d, a.L[d], r.C, qui)
 		else: var q := Empire.retirer(r.C, d, a.L[d]); n += q; x += q * Empire.detail(d, pur, 0.45) * float(MODES[r.m][2]) * Progression.marge(qui) * Progression.livreur(qui)
+	if r.m == "gros": x = vendre_gros(x)
 	x = roundf(x); a.ok = true; r.i = int(r.i) + 1; r.gagne = float(r.gagne) + x; if x > 0: Empire.sale(x); Progression.gain("livraison", qui, clampf(n / 60.0, 0.2, 1.0))
 	V.livre.doses = float(V.livre.doses) + n; V.livre.gagne = float(V.livre.gagne) + x
 	var fin: bool = int(r.i) >= r.A.size(); var prime := 0.0
@@ -85,6 +98,11 @@ static func matin() -> void:
 				if randf() < 0.02: perdu += q; continue
 				Empire.melanger(C, d, q, pur); n += Empire.ravitailler(k, d, q, C)
 	var x := 0.0
-	if auto() >= 3: for w in ["siege", "hangar"]: if Usine.a_moi(w): for d in Usine.stk(w).keys(): var pur: float = Usine.stk(w)[d].pur; var q := Empire.retirer(Usine.stk(w), d, maxf(0.0, (Usine.stk(w)[d].g - Usine.reserve(w) * 0.10) * 0.5)); x += q * Empire.detail(d, pur, 0.4) * 0.5
+	if auto() >= 3:   # le surplus, et pas plus que ce que les grossistes veulent payer correctement
+		for w in ["siege", "hangar"]:
+			if not Usine.a_moi(w): continue
+			for d in Usine.stk(w).keys():
+				var pur: float = Usine.stk(w)[d].pur; var pu := Empire.detail(d, pur, 0.4) * 0.6; var q := Empire.retirer(Usine.stk(w), d, clampf((demande() * 1.1 - x) / pu, 0.0, maxf(0.0, Usine.stk(w)[d].g - GARDE) * 0.7)); x += q * pu
+		x = vendre_gros(x)
 	if x > 0: Empire.sale(roundf(x))
 	Empire.dire("Les chauffeurs", "%d doses livrées%s%s." % [int(n), ", %s chez les grossistes" % Campagne.eur(roundf(x)) if x >= 1 else "", ", %d perdues dans un contrôle" % int(perdu) if perdu >= 1 else ""], "or" if perdu < 1 else "aide")

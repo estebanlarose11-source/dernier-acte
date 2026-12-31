@@ -26,6 +26,8 @@ const QG := {"herbe": [4, 8, 12, 16], "cocaine": [40, 90, 180, 320], "ecstasy": 
 const SITES := ["labo", "usine", "qg", "hangar", "siege"]
 const NOMS_S := {"labo": "Le studio", "usine": "L’usine", "qg": "Le QG", "hangar": "Le hangar", "siege": "Le siège"}
 const GRANDS := {"hangar": {"herbe": 32, "cocaine": 600, "ecstasy": 2200, "lignes": 3, "reserve": 90000, "tal": 2.0}, "siege": {"herbe": 48, "cocaine": 900, "ecstasy": 3600, "lignes": 4, "reserve": 220000, "tal": 2.8}}
+const EN_GROS := 0.6           # le hangar et le siège achètent leur matière par camions entiers
+static func cher(w: String) -> float: return Territoire.fourniture() * (EN_GROS if GRANDS.has(w) else 1.0)
 static func U(w: String) -> Dictionary: return Empire.V()[w]
 static func a_moi(w := "usine") -> bool: return Empire.abri() if w == "qg" else bool(U(w).a_moi)
 static func niv(w: String, d: String) -> int: return int(U(w)[d]) if w == "usine" else (Domaine.niv("labo") if w == "qg" else (3 if GRANDS.has(w) else 1))
@@ -51,7 +53,7 @@ static func ameliorer(q: String) -> bool:
 	var x := prix_de(q); if x < 0 or not a_moi() or not Empire.payer(x, false, "sale"): return false
 	U("usine")[q] = int(U("usine")[q]) + 1; Campagne.garder(); return true
 static func commander(w: String, d: String, n: float) -> bool:
-	if not Empire.payer(roundf(n * COTES[d].prix * Territoire.fourniture()), false, "sale"): return false
+	if not Empire.payer(roundf(n * COTES[d].prix * cher(w)), false, "sale"): return false
 	U(w).mat[d] = float(U(w).mat[d]) + n; Campagne.garder(); return true
 
 # ───── le métier : on apprend chaque marchandise en la travaillant (par joueur, comme les spécialités)
@@ -66,7 +68,7 @@ static func libres(w: String) -> int: return maxi(0, cap(w, "herbe") - bacs(w).s
 static func graines(w: String, v: String) -> int: return int(U(w).mat.get(Souches.mat(v), 0.0))
 static func en_stock(w: String) -> Array: return Souches.H.keys().filter(func(v): return graines(w, v) >= 1)      # les graines qu'on a ici
 static func acheter_graines(w: String, v: String, n: int) -> bool:
-	if not Souches.ouverte(v, metier("herbe")) or n < 1 or not Empire.payer(roundf(n * float(Souches.H[v][1]) * Territoire.fourniture()), false, "sale"): return false
+	if not Souches.ouverte(v, metier("herbe")) or n < 1 or not Empire.payer(roundf(n * float(Souches.H[v][1]) * cher(w)), false, "sale"): return false
 	U(w).mat[Souches.mat(v)] = float(U(w).mat.get(Souches.mat(v), 0.0)) + n; Campagne.garder(); return true
 ## une graine, dans ce pot-là. soin : comment elle a été plantée
 static func semer(w: String, i: int, v: String, soin := 1.0) -> bool:
@@ -107,7 +109,7 @@ static func recolter(w: String, q: float, p = "", tal := -1.0) -> float:   # q :
 # ───── la cocaïne et l'ecstasy : plusieurs lots en parallèle, chacun avec ses trois étapes. On fait les gestes, on attend, on revient.
 ## Un lot est rangé sous « cocaine », « cocaine_2 »… : k est cette clé, sorte(k) la marchandise.
 static func sorte(k: String) -> String: return k.get_slice("_", 0)
-static func lignes(w: String, d: String) -> int: return 1 if w == "labo" else int(GRANDS[w].lignes) if GRANDS.has(w) else ([1, 1, 2, 3][niv(w, d)] + Palier.lignes_plus() if w == "qg" else niv(w, d))
+static func lignes(w: String, d: String) -> int: return 1 if w == "labo" else int(GRANDS[w].lignes) if GRANDS.has(w) else ([1, 1, 2, 3][niv(w, d)] + Palier.lignes_plus() if w == "qg" else mini(2, niv(w, d)))
 static func cles(w: String, d: String) -> Array: return range(lignes(w, d)).map(func(i): return d if i == 0 else "%s_%d" % [d, i + 1])
 static func lot(w: String, k: String) -> Dictionary: return U(w).lots.get(k, {})
 static func lots_de(w: String, d: String) -> Array: return U(w).lots.keys().filter(func(k): return sorte(k) == d)
