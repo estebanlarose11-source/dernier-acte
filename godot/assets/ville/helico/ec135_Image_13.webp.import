@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://4bug1epuw0oj"
-path="res://.godot/imported/ec135_Image_13.webp-16bd2051faa3a99c8a3a8773fbdfd5d4.ctex"
+path.s3tc="res://.godot/imported/ec135_Image_13.webp-16bd2051faa3a99c8a3a8773fbdfd5d4.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "dc5b7cc5f0c89e085675aa338e9aa53b"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/ville/helico/ec135_Image_13.webp"
-dest_files=["res://.godot/imported/ec135_Image_13.webp-16bd2051faa3a99c8a3a8773fbdfd5d4.ctex"]
+dest_files=["res://.godot/imported/ec135_Image_13.webp-16bd2051faa3a99c8a3a8773fbdfd5d4.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

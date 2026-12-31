@@ -22,3 +22,8 @@ for f in glob.glob('godot/assets/casino/*.webp'):
 # les nuages : compressés en haute qualité, sans tailles réduites (le ciel est toujours vu à la même échelle)
 q='godot/assets/tex/nuages.webp.import'
 if os.path.exists(q): s=open(q).read(); open(q,'w').write(s.replace('compress/mode=0','compress/mode=2').replace('compress/high_quality=false','compress/high_quality=true'))
+# les tags, affiches et traces de la ville, les hélicoptères : compressés, avec des tailles réduites (sinon ils pèsent quatre fois plus et scintillent de loin)
+for f in glob.glob('godot/assets/ville/usure/*.webp')+glob.glob('godot/assets/ville/helico/*.webp'):
+    q=f+'.import'
+    if os.path.exists(q):
+        s=open(q).read(); open(q,'w').write(s.replace('compress/mode=0','compress/mode=2').replace('mipmaps/generate=false','mipmaps/generate=true'))
