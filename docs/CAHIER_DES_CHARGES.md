@@ -167,6 +167,6 @@ Messages coupés à l'envoi : fin de « Braquages », branche « Business, Auto 
 - (Fait, 31 décembre) **Personne ne reste à moitié sous la carte** après une chute, un choc ou un relevage, seul ou à plusieurs.
 - (Fait, 31 décembre) **Production à la main** : graines choisies et plantées pot par pot (cinq herbes, des champignons), cocaïne et ecstasy en trois étapes avec des gestes et des attentes, trois gammes, la qualité vient du geste.
 - (Fait, 31 décembre) **Consommer se prépare** : verser, former ses traces, rouler son joint ; champignons avec des visions que seul celui qui mange voit.
-- (Fait, 31 décembre) **Livraisons** : on choisit le chargement, la quantité fait le nombre d'arrêts, le GPS les enchaîne ; clients, points de vente, grossistes, puis chauffeurs.
+- (Fait, 31 décembre) **Livraisons** : on choisit le chargement, la quantité fait le nombre d'arrêts, le GPS les enchaîne ; clients, points de vente, grossistes, puis chauffeurs. Les grossistes ont une demande par jour (mesuré : hangar remboursé en 7,5 jours, siège en 13,5).
 - (Fait, 31 décembre) **Quatre paliers de QG** : départ, refait à neuf avec une équipe, grand hangar, siège. Rien de ce qu'on a n'est effacé.
 - (Fait, 31 décembre) **Mode menu pour les amis** : chacun a ses options ; ce qui touche la partie demande l'accord de l'hôte.

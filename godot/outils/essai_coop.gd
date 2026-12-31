@@ -455,6 +455,7 @@ func fourgon_v(jv: JeuVille, hote_: bool, o: Vector3) -> void:
 	if hote_: await att(1.0); ok("je le tiens", F.a_moi(), F.chef)
 	await att(1.5); jv.poser(o + Vector3(30 + 2 * Reseau.moi_i, 0, 0), PI / 2); await att(0.5)
 	if hote_:
+		F.chef = Reseau.moi_i; F.image = false; F._des = {}; F._choix = 99.0      # il a pu être confié entre-temps au plus proche : pendant l'essai, l'hôte le garde
 		if F.etat == "absent": F._depart()
 		if F.a == null: F.apparaitre()
 		F.a.poser(o + Vector3(37, 0, 6.5), PI / 2); F.etat = "route"; F._bloc = 0.0; F.bloquer(); F.gardes.clear(); F._renfort = -1.0; F.attaque = true; F.chrono = -1.0
@@ -463,6 +464,7 @@ func fourgon_v(jv: JeuVille, hote_: bool, o: Vector3) -> void:
 	await jusqua("il est ouvert chez tous", func(): return F.etat == "ouvert" and F.sacs.size() > 0, 8); var n := F.sacs.size(); await att(1.0)
 	if Reseau.moi_i == 1: F.prendre(); await jusqua("j’ai un sac", func(): return jv.V.fonds.size() == 1, 5)
 	await jusqua("un sac de moins", func(): return F.sacs.size() < n, 5); await att(1.0); if hote_: jv.V.fonds = []
+	if hote_: F._choix = 0.8
 ## choisir un logement et son intérieur ensemble : --suite=7
 func equipe_v(jv: JeuVille, hote_: bool) -> void:
 	var F := jv.foyer; var k := "b_deux"; var B := func() -> Dictionary: return Immo.B(k)

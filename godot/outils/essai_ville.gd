@@ -220,7 +220,7 @@ func _essai_roue() -> void:
 	jv.vie.dens = 1.0; for i in 600: if jv.vie.gens.is_empty(): jv.vie._passant()
 	jv.vie.dens = 0.0; await att(0.1); v(jv.vie.gens.size() > 0, "un passant dans la rue"); if jv.vie.gens.is_empty(): return
 	var q: Dictionary = jv.vie.gens[0]; q.n.position = jv.j.position + Vector3(sin(jv.j.cap), 0, cos(jv.j.cap)) * 2.5; q.cran = 0.9; C.faire("honneur"); await att(0.2); v(q.get("rage", 0.0) > 0.0, "un costaud vexé vient se battre"); C.arreter(); jv.vie.gens.erase(q); q.n.queue_free()
-	Empire.melanger(V.sac, "herbe", 5.0, 0.6); jv.j.garde = 0.0; await att(0.6); jv.ouvrir("gestes"); await att(0.1); R = jv.menu.racine.get_children().filter(func(x): return x is Roue)[-1]; R.page = 4; R._remplir(); v(R.L.size() >= 1, "ce qu’on a sur soi est dans la roue"); var g: float = V.sac.herbe.g; R.choisir(0); await att(0.3); v(V.sac.herbe.g < g and not jv.conso.en.is_empty(), "et on le consomme")
+	Empire.melanger(V.sac, "herbe", 5.0, 0.6); jv.j.garde = 0.0; await att(0.6); jv.ouvrir("gestes"); await att(0.1); R = jv.menu.racine.get_children().filter(func(x): return x is Roue)[-1]; R.page = 4; R._remplir(); v(R.L.size() >= 1, "ce qu’on a sur soi est dans la roue"); var g: float = V.sac.herbe.g; R.choisir(0); await gros(); await att(0.3); v(V.sac.herbe.g < g and not jv.conso.en.is_empty(), "et on le consomme")
 func _essai_ciel() -> void:
 	var V: Dictionary = jv.V; V.heure = 10.0; jv.ville.regler_heure(10.0); var c := jv.ciel
 	for k in Ciel.OU: var q := Ciel.ou(k); v(q[0].is_finite() and (k == "samu" or absf(q[0].y - Ville.sol(q[0].x, q[0].z)) < 0.6) and not Dehors.mouille(q[0].x, q[0].z), "un hélicoptère au sec : %s (%s)" % [k, q[0]])
