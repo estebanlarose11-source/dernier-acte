@@ -3,7 +3,7 @@ class_name Bords extends Node3D
 var d: Dehors
 var v: Ville
 func _init(x: Dehors) -> void: d = x; v = x.v; name = "Bords"
-func _ready() -> void: _semis(); _ligne(); _casse(Dehors.D.sites.casse); _port(Dehors.D.sites.port); _station(Dehors.D.sites.station)
+func _ready() -> void: _semis(); _lisiere(); _ligne(); _casse(Dehors.D.sites.casse); _port(Dehors.D.sites.port); _station(Dehors.D.sites.station)
 static func _uni(c: Color, r := 0.8, m := 0.0) -> StandardMaterial3D: var x := StandardMaterial3D.new(); x.albedo_color = c; x.roughness = r; x.metallic = m; return x
 var L := PackedFloat32Array()
 func _semis() -> void:
@@ -114,3 +114,19 @@ func _station(p: Array) -> void:
 		var B := Basis(Vector3.UP, s)
 		for q in [["STATION", 4.70, 46, Color(0.95, 0.95, 0.92)], ["GAZOLE  1.79", 3.75, 34, Color(0.08, 0.08, 0.08)], ["SP 95  1.88", 3.15, 34, Color(0.08, 0.08, 0.08)], ["SP 98  1.96", 2.55, 34, Color(0.08, 0.08, 0.08)], ["24 h / 24", 1.80, 30, Color(0.5, 0.08, 0.05)]]: var l := Label3D.new(); l.text = q[0]; l.font = Hud.T3; l.font_size = q[2]; l.pixel_size = 0.0075; l.position = t + B * Vector3(0, q[1], 0.215); l.basis = B; l.modulate = q[3]; l.outline_size = 0; l.shaded = true; l.visibility_range_end = 200.0; add_child(l)
 	d._des([["bidon", -9, -20], ["bidon", -9.7, -20.2, 1.0], ["old_tyre", 10, -20], ["old_tyre", 10.6, -20.4, 1.0], ["metal_trash_can", 7.6, -11]], p[0], p[2]); d._mat_lampe(p[0] - 15, p[2] - 20); d._mat_lampe(p[0] + 14, p[2] - 20)
+
+## la lisière : là où la ville s'arrête, des arbres et des buissons en rideau irrégulier, jamais sur une route
+func _lisiere() -> void:
+	var g := RandomNumberGenerator.new(); g.seed = 5; var C := {}
+	for r in Ville.NZ: for c in Ville.NX:
+		if Ville.vide(c, r) or r == Ville.RIV: continue
+		for q in [[-1, 0], [1, 0], [0, -1], [0, 1]]:
+			if not Ville.vide(c + q[0], r + q[1]) or r + q[1] == Ville.RIV: continue
+			var o := Ville._c(c, r); var u := Vector3(q[0], 0, q[1]); var w := Vector3(-u.z, 0, u.x); var demi := Ville.PX / 2 if q[0] != 0 else Ville.PZ / 2; var long := Ville.PZ if q[0] != 0 else Ville.PX; var t := -long / 2 + 5.0
+			while t < long / 2 - 3.0:
+				t += g.randf_range(3.5, 9.5); var arb := g.randf() < 0.42; var e := o + u * (demi + g.randf_range(12.5, 24.0)) + w * t; if Ville.marge(e.x, e.z) < 11.0: continue
+				var p := Pli.monde(e); p.y = Dehors.sol(p.x, p.z); if Golf.dans(p.x, p.z) or p.y < -2.0: continue
+				var ro := Dehors.route(p.x, p.z, 16.0); if ro and ro[0] < Dehors.larg(ro[2]) + (4.5 if arb else 2.5): continue
+				var k := "arbre%d" % (g.randi() % 2) if arb else "buisson"; var z := g.randf_range(0.75, 1.25) if arb else g.randf_range(0.7, 1.5); var cle := [k, int(floor(p.x / 180.0)), int(floor(p.z / 180.0))]; if not C.has(cle): C[cle] = []
+				C[cle].append(Transform3D(Basis(Vector3.UP, g.randf() * TAU).scaled(Vector3(z, z * (1.0 if arb else 0.8), z)), p + Vector3(0, -0.05 if arb else z * 0.35, 0))); if arb: _tronc(p, 0.32)
+	for cle in C: var n := _serie(Ville.RUE[cle[0]], C[cle]); n.visibility_range_end = 700.0 if cle[0] != "buisson" else 260.0

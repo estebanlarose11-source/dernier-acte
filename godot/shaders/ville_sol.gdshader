@@ -52,11 +52,15 @@ void fragment() {
 				float ta = smoothstep(0.60, 0.82, bruit(p * 0.31 + 77.0)); c *= 1.0 - 0.25 * ta; float fi = step(0.985, max(abs(fract(p.x / 10.4) - 0.5), abs(fract(p.y / 10.4) - 0.5)) * 2.0); c = mix(c, c * 1.35, fi * (1.0 - mo)); } }
 		else if (sorte < 2.5 || sorte > 3.5) { c = texture(herbe, p / 3.0).rgb * mix(vec3(0.24, 0.53, 0.24), vec3(0.38, 0.68, 0.33), g) * (0.86 + 0.28 * bruit(p * 7.0)); nm = texture(herbe_n, p / 3.0).rgb; r = 1.0; dn = 1.3;
 			if (sorte > 3.5) { vec2 o = q; float al = min(min(abs(length(o) - 11.0), abs(o.x / 33.0 - o.y / 22.0) * 18.0 + step(length(o), 11.0) * 9.0), 9.0); al = min(al, max(o.x, 0.0) * 1.0 + step(length(o), 11.0) * 9.0); float k = 1.0 - smoothstep(1.3, 1.7, al + bruit(p * 2.0) * 0.4); c = mix(c, texture(gravier, p / 2.0).rgb * 0.8, k); } }
-		else { c = texture(goudron, p / 4.0).rgb * mix(0.8, 1.3, g); nm = texture(goudron_n, p / 4.0).rgb; }
+		else {      // les cours d'usine : dalles de bitume d'âges différents, joints où l'herbe pousse, huile, passages de camions
+			c = texture(goudron, p / 4.0).rgb * mix(0.62, 1.05, g); nm = texture(goudron_n, p / 4.0).rgb; vec2 ce = p / vec2(12.0, 10.3); vec2 u = abs(fract(ce) - 0.5); float ag = hc(floor(ce)); c *= mix(0.62, 1.10, ag);
+			float jo = min((0.5 - u.x) * 12.0, (0.5 - u.y) * 10.3); float ta = bruit(p * 0.9 + 3.0); c = mix(c, texture(herbe, p / 3.0).rgb * vec3(0.32, 0.50, 0.24), smoothstep(0.16, 0.03, jo + (0.62 - ta) * 0.35) * 0.9); c *= 1.0 - 0.35 * smoothstep(0.10, 0.0, abs(jo - 0.10));
+			float hu = smoothstep(0.60, 0.78, bruit(p * 0.33 + 51.0)) * smoothstep(0.30, 0.65, bruit(p * 2.4)); c *= 1.0 - 0.45 * hu; r = mix(r, 0.45, hu * 0.7); c *= 1.0 - 0.16 * smoothstep(0.55, 0.0, abs(abs(q.y - 4.0) - 1.0)) * step(q.x, 31.0); }
 	}
 	if (mouille > 0.01 && mn.y > 0.5) {   // le sol foncé et brillant, les flaques dans les creux
 		float fl = smoothstep(0.62, 0.72, bruit(p * 0.23 + 5.0) * 0.72 + bruit(p * 1.1) * 0.28 + mouille * 0.10) * mouille; if (sorte > 1.5 && sorte < 4.5 && r > 0.95) fl *= 0.25;
 		c *= mix(1.0, 0.56, mouille * 0.85); r = mix(r, mix(0.30, 0.04, fl), mouille * 0.9); nm = mix(nm, vec3(0.5, 0.5, 1.0), fl * 0.95); c *= 1.0 - 0.45 * fl;
 	}
-	ALBEDO = c; NORMAL_MAP = nm; NORMAL_MAP_DEPTH = dn; ROUGHNESS = r; SPECULAR = mix(0.35, 0.6, mouille); EMISSION = c * reverberes(mp, normalize(mn)) * (1.0 + 0.5 * mouille);
+	ALBEDO = c; NORMAL_MAP = nm; NORMAL_MAP_DEPTH = dn; ROUGHNESS = r; SPECULAR = mix(0.35, 0.6, mouille); EMISSION = c * reverberes(mp, normalize(mn)) * (1.0 + 0.5 * mouille) * (sorte < 0.5 ? 2.1 : 1.0);
+	float dc = distance(mp, CAMERA_POSITION_WORLD); if (nuit > 0.02 && mouille > 0.05 && mn.y > 0.5 && dc < 110.0) { vec3 oe = normalize(mp - CAMERA_POSITION_WORLD); float fr = 0.04 + 0.96 * pow(1.0 - clamp(-oe.y, 0.0, 1.0), 5.0); float li = clamp(1.0 - r, 0.0, 1.0); EMISSION += reflets(mp, oe, li) * fr * mix(0.10, 1.0, li * li) * 2.4 * mouille * (1.0 - smoothstep(75.0, 110.0, dc)); }
 }

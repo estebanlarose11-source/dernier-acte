@@ -4,7 +4,7 @@ const CALMES := ["villa1", "cott", "eglise", "couvent", "palais", "galerie", "to
 var v: Ville; var g := RandomNumberGenerator.new(); var img := {}; var nb := {"tag": 0, "fresque": 0, "affiche": 0, "pneu": 0}
 func _init(ville: Ville) -> void: v = ville; name = "Usure"
 func _ready() -> void:
-	var t0 := Time.get_ticks_msec(); g.seed = 77; if DisplayServer.get_name() == "headless" and not OS.get_cmdline_args().has("--campagne") and not OS.get_cmdline_user_args().has("--usure"): return
+	_ateliers(); var t0 := Time.get_ticks_msec(); g.seed = 77; if DisplayServer.get_name() == "headless" and not OS.get_cmdline_args().has("--campagne") and not OS.get_cmdline_user_args().has("--usure"): return
 	for q in [["tag", 14], ["fresque", 6], ["affiche", 6], ["pneu", 3]]: img[q[0]] = []; for i in q[1]: img[q[0]].append(load("res://assets/ville/usure/%s%d.webp" % [q[0], i]))
 	var par := {}
 	for o in v.bats:
@@ -47,3 +47,40 @@ func _pneus() -> void:
 			var p := C + Vector3(g.randf_range(-24, 24), 0, (31.0 + g.randf_range(-3, 3)) if not port else g.randf_range(-16, 16)); if not port and g.randf() < 0.5: p = C + Vector3(42.0 + g.randf_range(-3, 3), 0, g.randf_range(-16, 16))
 			var a := g.randf() * TAU if port else (PI / 2 if absf(p.x - C.x) < 30.0 else 0.0) + g.randf_range(-0.12, 0.12); var T_ := Pli.cadre(p); var e := g.randf_range(6.5, 10.0)
 			_decal("pneu", T_ * Transform3D(Basis(Vector3.UP, a), p + Vector3(0, 0.1, 0)), Vector3(e * 0.55, 0.9, e), 60.0, v.blocs[Vector2i(c, r)].n)
+
+## les cours de la zone industrielle : fûts, caisses, pneus, blocs de béton, voitures bâchées. Solides, et posés pareil chez tous les joueurs.
+func _ateliers() -> void:
+	g.seed = 41; var S := {}; var portes := []
+	for o in v.bats: portes.append(o.porte)
+	for r in Ville.NZ: for c in Ville.NX:
+		if Ville.PLAN[r][c] != "I" or Vector2i(c, r) in Places.PORT: continue
+		var C := Ville._c(c, r); var prises: Array = []; var bats: Array = v.bats.filter(func(o): return int(o.id - 1) / 100 == r * Ville.NX + c)
+		for i in 26:
+			if prises.size() >= 7: break
+			var q := C + Vector3(g.randf_range(-31, 31), 0.13, g.randf_range(-20, 20)); var T_ := Pli.cadre(q); var p := T_ * q; var a := T_.basis.get_euler().y + (g.randi() % 4) * PI / 2 + g.randf_range(-0.15, 0.15); var k := g.randi() % 6
+			if bats.any(func(o): var w: Vector3 = Basis(Vector3.UP, -o.r) * (p - o.p); return absf(w.x) < o.t.x / 2 + 2.6 and w.z < 7.0 and w.z > -o.t.z - 2.6): continue
+			if prises.any(func(w): return w.distance_to(p) < 9.0) or portes.any(func(w): return Vector2(w.x - p.x, w.z - p.z).length() < 7.0) or _pris(p, 3.0): continue
+			prises.append(p); var B := Basis(Vector3.UP, a); var L := []
+			match k:
+				0: for w in [Vector3(-0.35, 0, 0), Vector3(0.35, 0, 0.1), Vector3(0.0, 0, 0.72), Vector3(-0.7, 0, 0.75)]: L.append(["barrel_03", w, g.randf() * TAU])
+				1: for w in 14: L.append(["wooden_crate_01", Vector3((w % 5 / 3) * 0.92 - 0.3, w / 5, (w % 5 % 3) * 0.47), g.randf_range(-0.08, 0.08)])
+				2: for w in 9: L.append(["old_tyre", Vector3((w / 4) * 0.85, w % 4, 0.1 * (w % 2)), g.randf() * TAU])
+				3: for w in 3: L.append(["concrete_road_barrier", Vector3(0, 0, 0), 0.0] if w == 1 else ["concrete_road_barrier", Vector3((w - 1) * 1.7, 0, g.randf_range(-0.25, 0.25)), g.randf_range(-0.12, 0.12)])
+				4: L.append(["covered_car", Vector3.ZERO, 0.0])
+				_: L.append(["wooden_crate_01", Vector3.ZERO, 0.1]); L.append(["barrel_03", Vector3(1.1, 0, 0.2), 0.0]); L.append(["old_tyre", Vector3(0.9, 0, 1.0), 0.4])
+			var bo := AABB(B * (L[0][1] as Vector3), Vector3.ZERO)
+			for w in L:
+				var m := Maison.mesh(w[0]); var plat: bool = w[0] == "old_tyre"; var h: float = 0.165 if plat else m.get_aabb().size.y; var x := Transform3D(Basis(Vector3.UP, w[2]) * (Basis(Vector3.RIGHT, PI / 2) if plat else Basis.IDENTITY), Vector3(w[1].x, w[1].y * h + (0.09 if plat else 0.0), w[1].z)); if plat: x.origin -= x.basis * Vector3(0, m.get_aabb().size.y / 2, 0); x.origin.y = w[1].y * h + 0.09
+				bo = (x * m.get_aabb()) if w == L[0] else bo.merge(x * m.get_aabb()); var cle := [w[0], c / 2, r / 2]; if not S.has(cle): S[cle] = []
+				S[cle].append(Transform3D(B, p) * x)
+			v.mur(p + B * bo.get_center(), bo.size, a)
+	for cle in S:
+		var m := MultiMesh.new(); m.transform_format = MultiMesh.TRANSFORM_3D; m.mesh = Maison.mesh(cle[0]); m.instance_count = S[cle].size(); var o: Vector3 = S[cle][0].origin
+		for i in m.instance_count: m.set_instance_transform(i, Transform3D(S[cle][i].basis, S[cle][i].origin - o))
+		var n := MultiMeshInstance3D.new(); n.multimesh = m; n.position = o; n.visibility_range_end = 260.0; v.add_child(n)
+func _pris(p: Vector3, m: float) -> bool:      # un mur (conteneur, poteau) est déjà là
+	for dx in [-1, 0, 1]: for dz in [-1, 0, 1]:
+		var k := Vector2i(int(floor(p.x / 84.0)) + dx, int(floor(p.z / 84.0)) + dz); if not v._murs.has(k): continue
+		for s: CollisionShape3D in v._murs[k].get_children():
+			if s.shape is BoxShape3D: var q: Vector3 = s.transform.affine_inverse() * p; if absf(q.x) < s.shape.size.x / 2 + m and absf(q.z) < s.shape.size.z / 2 + m: return true
+	return false

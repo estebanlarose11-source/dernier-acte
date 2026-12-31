@@ -13,8 +13,18 @@ vec3 reverberes(vec3 p, vec3 n) {
 	p = aplat(p); if ( p.y > 12.0 || p.y < -20.0) return vec3(0.0);
 	vec2 q = mod(p.xz + vec2(588.0, 372.0), PAS) - PAS * 0.5; vec2 s = sign(q); q = abs(q); vec2 m = n.xz * s; vec3 l = vec3(0.0);
 	for (int i = 0; i < 2; i++) { vec2 a = i == 0 ? vec2(22.0, 25.0) : vec2(36.0, 9.0); vec3 v = vec3(a.x - q.x, 4.0 - p.y, a.y - q.y); float d = dot(v, v);
-		if (d < 380.0) { float k = 1.0 - d / 380.0; l += SODIUM * k * k * (0.22 + 0.78 * max(0.0, dot(vec3(m.x, n.y, m.y), v) / sqrt(d))) / (0.35 + d * 0.055); } }
+		if (d < 560.0) { float k = 1.0 - d / 560.0; l += SODIUM * k * k * (0.22 + 0.78 * max(0.0, dot(vec3(m.x, n.y, m.y), v) / sqrt(d))) / (0.35 + d * 0.055); } }
 	return l * 1.5 * nuit;
+}
+// le reflet des réverbères et des vitrines sur le sol : une longue traînée quand c'est mouillé. oe : de l'œil vers le point ; lisse : 0 sec, 1 flaque
+vec3 reflets(vec3 p, vec3 oe, float lisse) {
+	if (nuit < 0.02) return vec3(0.0);
+	vec3 f = aplat(p); vec3 v = normalize(aplat(p + oe * 3.0) - f); v.y = oe.y; v = normalize(v); vec3 r = vec3(v.x, -v.y, v.z); vec2 c = floor((f.xz + vec2(588.0, 372.0)) / PAS); vec3 l = vec3(0.0); float ex = mix(40.0, 420.0, lisse * lisse);
+	vec2 cs = sign(fract((f.xz + vec2(588.0, 372.0)) / PAS) - 0.5);
+	for (int k = 0; k < 4; k++) { vec2 b = (c + cs * vec2(float(k & 1), float(k >> 1)) + 0.5) * PAS - vec2(588.0, 372.0);
+		for (int i = 0; i < 8; i++) { vec2 a = i < 4 ? vec2(22.0, 25.0) : vec2(36.0, 9.0); a *= vec2((i & 1) == 0 ? 1.0 : -1.0, (i & 2) == 0 ? 1.0 : -1.0); vec3 q = vec3(b.x + a.x - f.x, 3.9, b.y + a.y - f.z); float d = dot(q, q); if (d > 2600.0) continue;
+			q /= sqrt(d); vec2 h1 = normalize(q.xz); vec2 h2 = normalize(r.xz + vec2(1e-4)); float az = max(dot(h1, h2), 0.0); if (az < 0.9) continue; float el = (r.y - q.y) * mix(1.6, 2.0, lisse); l += SODIUM * pow(az, ex) * exp(-el * el * mix(3.0, 6.0, lisse)) * (1.0 - d / 2600.0); } }
+	return l * nuit;
 }
 float _hv(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 // Ce qu'on devine derrière une vitre : une pièce par travée, avec sa profondeur (murs, sol, plafond et sa lampe, meubles au fond, rideaux). r : du regard vers la vitre ; n : vers la rue.

@@ -36,6 +36,7 @@ func _ready() -> void:
 	RenderingServer.render_loop_enabled = false; var v := Ville.new(); add_child(v); v.add_child(Dehors.new(v)); v.add_child(Usure.new(v)); var c := Camera3D.new(); c.fov = 74; c.far = 6500; add_child(c); c.make_current(); v.regler_heure(float(opt("heure", "14"))); for i in 3: await get_tree().process_frame
 	# vite et net : une image suffit, sans lissage dans le temps ni ombres (« --ombres » pour les avoir)
 	var vp := get_viewport(); vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR; vp.scaling_3d_scale = 1.0; v.env.ssao_enabled = false; v.env.glow_enabled = false; v.soleil.shadow_enabled = "--ombres" in OS.get_cmdline_user_args(); if k in ["rues", "haut"]: c.far = 1200.0
+	if "--pluie" in OS.get_cmdline_user_args(): RenderingServer.global_shader_parameter_set("mouille", 1.0)
 	if opt("que", ""):   # seulement les photos dont le nom commence par…
 		var Q := opt("que", "").split(","); RenderingServer.render_loop_enabled = true; var A := _vues(k).filter(func(x): return Array(Q).any(func(y): return str(x[0]).begins_with(y))); await _photos(A, dos, p, v, c); return
 	RenderingServer.render_loop_enabled = true; await _photos(_vues(k), dos, p, v, c)
