@@ -5,7 +5,7 @@ const COINS := {"garage": "Le fond de l’atelier de Mirko", "c_auto": "La cour 
 const PRIX := 400.0            # par étoile, pour qu'on ferme le rideau sans poser de question
 const TOUS := [26.0, 38.0]     # secondes entre deux barrages
 var jv; var res := {}; var A: Array = []          # A : barrages {p, d, a: [autos], h: herse, agents, t}
-var _pro := 14.0; var fini := 0.0; var bilan := {}; var _t := 0.0; var creves := 0
+var _pro := 14.0; var fini := 0.0; var bilan := {}; var _t := 0.0; var creves := 0; var bande := ""      # bande : ce n’est pas la police, c’est elle qui te court après
 
 func _init(j) -> void: jv = j; name = "Traque"
 func enjeu() -> float: return res.cash + Casse._cote(res.objets) if res else 0.0
@@ -17,10 +17,14 @@ func partir(r: Dictionary) -> void:
 		if a == null: a = Auto.new(f.m); jv.add_child(a); var p: Array = jv.libre(jv.j.position); a.poser(p[0], p[1]); a.volee = true; jv.laissees.append(a)
 		a.relever(); jv.monter(a); a.age = 0.0
 	if f.get("aide", 0.0) > 0.0: jv.vie.fuite *= 1.0 - 0.3 * f.aide
+	jv.vie.fuite *= float(f.get("dur", 1.0)); bande = Rivaux.du_lieu(str(r.lieu))
+	if bande:
+		jv.gangs.lancer(bande, 2 + int(f.n) / 3); if f.n >= 4: jv.gangs.lancer(bande, 2)
+		jv.hud.carte("La fuite", Campagne.eur(enjeu()), "« %s » te courent après. Sème leurs voitures" % Bandes.GANGS[bande].n); jv.sons.jouer("sting"); jv.garder(); return
 	jv.vie.chercher(int(f.n)); jv.hud.carte("La fuite", Campagne.eur(enjeu()), "Sème la police, ou trouve un coin où te cacher"); jv.sons.jouer("sting"); jv.garder()
 func pas(dt: float) -> void:
 	_t += dt; var E: int = jv.vie.etoiles
-	if res and fini <= 0.0 and E == 0 and jv.detenu == null: gagner()
+	if res and fini <= 0.0 and E == 0 and jv.detenu == null and (bande == "" or not jv.gangs.autos.any(func(q): return q.g == bande) and not jv.vie.gens.any(func(q): return q.has("clan") and q.clan.r == "descente" and q.clan.g == bande and not q.clan.hs and jv.vie.dist(q.n.position) < 70.0)): gagner()
 	if fini > 0.0:
 		fini -= dt
 		if fini <= 0.0 or fini < 9.0 and (jv.auto == null or jv.auto.vit.length() < 3.0):

@@ -54,7 +54,7 @@ func _ready() -> void:
 				if v == "pl_culture": _rempli()
 				if "--palier=2" in OS.get_cmdline_user_args(): Campagne.C.ville.planque = true; Palier.P().niv = 2
 				if v == "pl_equipe" or v == "pl_plan": Campagne.C.equipe.perceur = "enclume"; Campagne.C.equipe.conducteur = "virage"
-				var q: Array = {"pl_passage": [2.1, -1.2, PI / 2, 0.0], "pl_plan": [2.1, -2.95, PI / 2, 0.10], "pl_equipe": [3.05, -3.7, PI, 0.12], "pl_tas": [-6.15, 7.95, 0.0, -0.62], "pl_tas2": [-0.75, -1.45, PI, -0.62], "pl_salle": [4.2, 4.6, -2.55, -0.05], "pl_affaires": [-0.6, 0.2, PI, 0.03], "pl_est": [-6.4, -0.6, 1.75, -0.06], "pl_culture": [-9.6, 1.45, -1.05, -0.08], "pl_culture2": [-12.3, 1.6, -0.75, -0.12], "pl_labo": [-12.6, -1.6, -2.25, -0.16], "pl_labo2": [-17.0, -1.7, 2.75, -0.18], "pl_couloir": [-10.0, 0.0, -PI / 2, -0.05], "pl_compte": [-2.9, 3.9, -2.35, -0.22], "pl_riche": [2.4, 6.75, -0.62, -0.10], "pl_riche2": [2.6, 10.9, 2.3, -0.1], "pl_coffre": [2.4, 4.0, 0.0, -0.06], "pl_coffre2": [2.4, 6.7, -0.25, -0.2], "pl_salon": [-6.9, 6.9, 0.25, -0.1], "pl_salon2": [-3.6, 7.6, -0.75, -0.1], "pl_garage": [6.4, 4.6, 2.4, -0.05], "pl_pixel": [-4.6, 0.6, -2.3, -0.02], "pl_masques": [-3.75, 2.6, 0.0, -0.05], "pl_porte": [9.6, 4.6, -2.0, -0.04]}[v]; _va(j, q[0], q[1], q[2], q[3])
+				var q: Array = {"pl_passage": [2.1, -1.2, PI / 2, 0.0], "pl_plan": [2.1, -2.95, PI / 2, 0.10], "pl_equipe": [3.05, -3.7, PI, 0.12], "pl_tas": [-6.15, 7.95, 0.0, -0.62], "pl_tas2": [-0.75, -1.45, PI, -0.62], "pl_salle": [4.2, 4.6, -2.55, -0.05], "pl_affaires": [-0.6, 0.2, PI, 0.03], "pl_est": [-6.4, -0.6, 1.75, -0.06], "pl_culture": [-9.6, 1.45, -1.05, -0.08], "pl_culture2": [-12.3, 1.6, -0.75, -0.12], "pl_labo": [-12.6, -1.6, -2.25, -0.16], "pl_labo2": [-17.0, -1.7, 2.75, -0.18], "pl_couloir": [-10.0, 0.0, -PI / 2, -0.05], "pl_compte": [-2.9, 3.9, -2.35, -0.22], "pl_riche": [2.4, 6.75, -0.62, -0.10], "pl_riche2": [2.6, 10.9, 2.3, -0.1], "pl_coffre": [2.4, 4.0, 0.0, -0.06], "pl_coffre2": [2.4, 6.7, -0.25, -0.2], "pl_salon": [-6.9, 6.9, 0.25, -0.1], "pl_salon2": [-3.6, 7.6, -0.75, -0.1], "pl_garage": [6.4, 4.6, 2.4, -0.05], "pl_pixel": [-4.6, 0.6, -2.3, -0.02], "pl_masques": [-3.75, 2.6, 0.0, -0.05], "pl_porte": [9.6, 4.6, -2.0, -0.04]}[v]; _va(j, q[0], q[1], q[2], q[3]); if q.size() > 4: j.j.position.y = q[4]; j.S.pl.y = q[4]   # à quel étage
 		else:
 			C.cible = lieu; var o := Campagne.options(); o.arr = "derriere" if "arr" in v else "client"; o.graine = 7; for z in OS.get_cmdline_user_args(): if z.begins_with("--look="): o.look = {"tenue": z.get_slice("=", 1).get_slice("/", 0), "masque": z.get_slice("/", 1), "g": 0}
 			for z in OS.get_cmdline_user_args(): if z.begins_with("--arme="): C.poche = z.get_slice("=", 1); C.prises = []
@@ -93,14 +93,14 @@ func _ready() -> void:
 				get_viewport().get_texture().get_image().save_png("%s/%s_%s.png" % [dos, v, k])
 	get_tree().quit()
 ## « tabac_client » → le tabac ; epi_ et bij_ : les deux premiers lieux
-func _lieu(v: String) -> String: var k := v.get_slice("_", 0); return "epicerie" if k == "epi" else ("bijouterie" if k == "bij" else (k if Casse.REG.has(k) else "planque"))
+func _lieu(v: String) -> String: var k := "r_" + v.get_slice("_", 1) if v.begins_with("r_") else v.get_slice("_", 0); return "epicerie" if k == "epi" else ("bijouterie" if k == "bij" else (k if Casse.REG.has(k) else "planque"))
 func _va(j: Jeu, x: float, z: float, l: float, p := 0.0) -> void: j.j.position = Vector3(x, 0, z); j.S.pl.x = x; j.S.pl.z = z; j.j.lacet = l; j.j.pitch = p; j.S.pl.yaw = l
 func _casse(j: Jeu, v: String) -> void:
-	var s: Casse = j.s; var S := s.S; var k := v.get_slice("_", 1); var P: Dictionary = Carte.d.points
+	var s: Casse = j.s; var S := s.S; var k := v.get_slice("_", 2 if v.begins_with("r_") else 1); var P: Dictionary = Carte.d.points
 	if k == "client": return
-	if k.begins_with("libre"):   # caméra libre, sans affichage : --scenes=yacht_libre0,yacht_libre1 --vu=x/z/lacet/pitch,…
+	if k.begins_with("libre"):   # caméra libre, sans affichage : --scenes=yacht_libre0,yacht_libre1 --vu=x/z/lacet/pitch/hauteur,… (en radians)
 		for a in OS.get_cmdline_user_args(): if a.begins_with("--vu="):
-			var q: Array = Array(a.substr(5).split(",")[int(k.substr(5))].split("/")).map(func(t): return float(t)); _va(j, q[0], q[1], q[2], q[3])
+			var q: Array = Array(a.substr(5).split(",")[int(k.substr(5))].split("/")).map(func(t): return float(t)); _va(j, q[0], q[1], q[2], q[3]); if q.size() > 4: j.j.position.y = q[4]; j.j.y = q[4]; j.S.pl.y = q[4]   # à quel étage
 		j.hud.visible = false; return
 	if k == "rue": var q: Array = P.get("entree", P.devant); _va(j, 0.6, 7.4, PI, 0.06); return
 	if k == "vitrine": var q: Array = P.get("entree", P.devant); _va(j, q[0] * 0.5, -0.55, PI, -0.03); return   # pour les vitrines de la ville (tools/art/vitrines.py)

@@ -2,7 +2,7 @@ class_name Pourparlers
 ## Les otages et la négociation des petits lieux. Quand la police encercle un lieu où l’on tient au moins deux personnes, elle attend au lieu d’entrer.
 ## La tension monte (0 à 100) ; à 100, ou au premier coup de feu, c’est l’assaut. On parle à la capitaine Morel avec T. Que des règles, aucun affichage. L’hôte calcule.
 const QUI := "Capitaine Morel"
-const PATIENCE := {"galerie": 150.0, "yacht": 150.0, "train": 120.0, "faubourg": 200.0, "agence": 180.0, "delorme": 170.0, "boreale": 155.0, "bijouterie": 140.0, "change": 130.0, "preteur": 130.0}   # secondes avant l’assaut si on ne fait rien
+const PATIENCE := {"souveraine": 170.0, "casinof": 160.0, "raffinerie": 165.0, "galerie": 150.0, "yacht": 150.0, "train": 120.0, "faubourg": 200.0, "agence": 180.0, "delorme": 170.0, "boreale": 155.0, "bijouterie": 140.0, "change": 130.0, "preteur": 130.0}   # secondes avant l’assaut si on ne fait rien
 const PETIT := 85.0          # partout ailleurs
 const TENU := ["sol", "suit"]
 const DEUX := -32.0          # effet de chaque geste sur la tension
@@ -33,6 +33,7 @@ static func bouge(s: Casse, x: float) -> void:
 
 ## la police vient d’arriver : vrai si elle préfère parler
 static func ouvrir(s: Casse) -> bool:
+	if s is Grand and s.rival: return false      # une bande ne négocie pas
 	var S := s.S; var n := tenus(s).size(); if n < 2: return false
 	S.talk = true; S.vT = 1e9; s.tens = 10.0 + 14.0 * S.blesses_civ + (8.0 if S.stat.tirs else 0.0); S.tens = int(s.tens); S.sonne = S.t + 4.0; S.sonneOn = 0.0; S.malT = S.t + s.R(45, 75); S.fait.oN = n
 	postes(s); s.dit("Pixel", "Ils encerclent tout, mais ils n’entrent pas : tu as des otages. Elle va appeler. Décroche.", 5)

@@ -15,6 +15,7 @@ var _base := {}   # coffres et murs d’origine : à plusieurs, des coffres s’
 func charger(nom: String, nj := 1) -> void:
 	if lieu == nom: _en_plus(nj); portes_neuves(); return
 	lieu = nom; d = JSON.parse_string(FileAccess.get_file_as_string("res://data/%s.json" % ("carte" if nom == "banque" else nom)))
+	if d.has("seuils"): d.floors.append_array(d.seuils)   # le pas des portes, entre deux sols
 	coffres = d.coffres; zones = d.zones; niveaux = {}; _base = {}; if d.has("surs"): _base = {"surs": d.surs, "boxes": d.boxes}
 	_en_plus(nj); portes_neuves()
 func _en_plus(nj: int) -> void:   # à 2 : le coffre à deux clés ; à 3 : un coffre de plus à percer
@@ -80,7 +81,7 @@ const SOLIDES := {
 	"laverie": [[0.4, 0, -6.35, 0.95, 0.95, -5.65]],
 	"agence": [[0.5, 0, -6.45, 0.7, 1.0, -2.35], [-5.6, 0, -1.2, -4.5, 1.3, -0.1], [-5.6, 0, -9.6, -4.5, 1.3, -8.5], [0.45, 0, -9.6, 1.55, 1.3, -8.5]],
 	"change": [[-0.78, 0, -5.85, -0.62, 1.0, -2.3], [-3.8, 0, -6.8, -2.65, 1.3, -5.6], [-3.8, 0, -1.4, -2.65, 1.3, -0.1]]}
-const CHAISES := {"chaise": 0.27, "l_chaise_b": 0.2, "l_tabouret": 0.18, "l_gueridon": 0.3}
+const CHAISES := {"chaise": 0.27, "l_chaise_b": 0.2, "l_tabouret": 0.18, "l_gueridon": 0.3, "m:bar_chair_round_01": 0.24}
 func _solides(parent: Node3D, murs: StaticBody3D) -> void:
 	for q in SOLIDES.get(lieu, []): _boite(murs, {"x0": q[0], "y0": q[1], "z0": q[2], "x1": q[3], "y1": q[4], "z1": q[5]})
 	var ch := StaticBody3D.new(); ch.name = "Chaises"; ch.collision_layer = 8; parent.add_child(ch)
@@ -104,7 +105,9 @@ func porte(k: String, fermee: bool) -> void:
 
 # ───── chemins : une grille de 0,5 m par étage, reliées par les escaliers
 func refaire_chemins() -> void:
-	if d.has("bornes"): var b: Array = d.bornes; _grille("rdc", 0.0, b[0], b[1], b[2], b[3]); return
+	if d.has("bornes"):
+		var b: Array = d.bornes; for y in d.get("etages", [0]): _grille("sous" if y < -1 else ("etage" if y > 1 else "rdc"), float(y), b[0], b[1], b[2], b[3])
+		return
 	_grille("sous", -5.0, -33, -45, 27, 61)
 	_grille("rdc", 0.0, -40, -36, 40, 70)
 	_grille("etage", 4.6, -25, -21, 25, 21)
@@ -120,7 +123,7 @@ func _grille(nom: String, y: float, x0: float, z0: float, x1: float, z1: float) 
 		if f.y != y: continue
 		var bx: float = 0.1 if fmod(f.x1, 1.0) != 0.0 else -0.1
 		g.fill_solid_region(_cases(x0, z0, w, h, f.x0 + 0.1, f.z0 - 0.1, f.x1 - bx, f.z1 + 0.1), false)
-	if lieu != "banque": for k in d.gates: var q: Dictionary = d.gates[k]; g.fill_solid_region(_cases(x0, z0, w, h, q.x0 - 0.3, q.z0 - 0.4, q.x1 + 0.3, q.z1 + 0.4), false)   # le seuil des portes
+	if lieu != "banque": for k in d.gates: var q: Dictionary = d.gates[k]; if absf(q.y0 - y) < 1.0: g.fill_solid_region(_cases(x0, z0, w, h, q.x0 - 0.3, q.z0 - 0.4, q.x1 + 0.3, q.z1 + 0.4), false)   # le seuil des portes
 	var bs: Array = d.boxes.duplicate()
 	for k in d.gates:
 		if portes[k]: bs.append(d.gates[k])

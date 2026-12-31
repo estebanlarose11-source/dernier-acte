@@ -18,6 +18,7 @@ const PB := {   # nom, ce qui se passe, ce qu'il reste de la recette, [réponse,
 	"avis": ["Mauvais avis", "Un client mécontent a écrit une page entière sur l’accueil.", 0.80, [["Une journée de remises", 0.30, "bien"], ["Ne pas répondre", 0.0, "rep"]]],
 	"caisse": ["La caisse ne tombe pas juste", "Il manque des billets, plusieurs soirs de suite.", 0.90, [["Poser une caméra", 0.25, "ok"], ["Faire la leçon à tout le monde", 0.0, "moral"]]],
 	"greve": ["L’équipe traîne des pieds", "Ils trouvent qu’ils travaillent trop pour ce qu’ils gagnent.", 0.40, [["Une prime pour chacun", 0.40, "prime"], ["Ne rien céder", 0.0, "moral"]]],
+	"degats": ["Locaux abîmés", "Vitrine cassée, meubles renversés : les clients passent sans entrer.", 0.30, [["Tout réparer aujourd’hui", 0.80, "ok"], ["Ouvrir comme ça", 0.0, "rep"]]],
 	"commande": ["Grosse commande", "Un client important veut tout pour demain, et paie d’avance.", 1.0, [["Accepter", 0.0, "bonus"], ["Refuser poliment", 0.0, "ok"]]]}
 const MARGE := 2.2            # recette d'une journée normale, pour un bénéfice de 1
 const ACHAT := 0.32; const CHARGES := 0.17; const RESERVE := 1.6; const REVENTE := 0.72; const AIDE := 4.0      # part de la marchandise, des charges ; jours de réserve ; revente ; heures que dure un coup de main
@@ -116,7 +117,7 @@ static func regler(k: String, i: int, seul := false) -> String:
 	c.pb = ""; if seul: c.ops.push_front([int(Empire.V().jour), P[0]]); if c.ops.size() > 8: c.ops.resize(8)
 	Campagne.garder(); return r
 ## tenir la boutique soi-même : quelques heures, comme un employé de plus
-static func aider(k: String) -> void: C(k).aide = AIDE; C(k).rep = minf(100.0, C(k).rep + 0.6); Campagne.garder()
+static func aider(k: String) -> void: C(k).aide = AIDE; C(k).rep = minf(100.0, C(k).rep + 0.6); Conseils.compter("aide"); Campagne.garder()
 static func soucis(k: String) -> Array:
 	var c := C(k); var L := []; if force(k) <= 0: L.append("Fermé : personne pour ouvrir")
 	if c.stock <= 0: L.append("Plus rien à vendre")

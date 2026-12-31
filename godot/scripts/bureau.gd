@@ -25,6 +25,7 @@ func _page(titre: String, sous := "") -> VBoxContainer:
 	if Campagne.C.points > 0 and id != "talents": var pt := m._bouton(tete, "%d point%s à placer" % [Campagne.C.points, "s" if Campagne.C.points > 1 else ""], func(): m.jeu.bureau("talents"), 20); pt.size_flags_vertical = Control.SIZE_SHRINK_END
 	var sc := ScrollContainer.new(); m.racine.add_child(sc); sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; sc.anchor_left = 1; sc.anchor_right = 1; sc.anchor_bottom = 1; sc.offset_left = -L - 48; sc.offset_right = -40; sc.offset_top = P[0]; sc.offset_bottom = -104
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 9); v.custom_minimum_size.x = L - 20; sc.add_child(v)
+	Aide.bouton(tete, id, refaire); Aide.carte(v, id, L - 70, refaire)
 	if sous: m._txt(v, sous, 22, Hud.T3, Color(Hud.IVOIRE, 0.82), L - 20)
 	return v
 func _pied(L2: Array) -> void:
@@ -79,7 +80,12 @@ func _plan() -> void:
 		for o in Campagne.PLAN[g][e]: var q: Array = Campagne.PLAN[g][e][o]; _carte(li, q[0], q[1], C.plan[g][e] == o, func(): Campagne.choisir(e, o); refaire(), "Engage d’abord un conducteur au tableau de l’équipe." if o == "chauffeur" and C.equipe.conducteur == "" else "", 128)
 	if g == "banque": m._txt(v, "Durée", 25, Hud.T2, Hud.OR); m._choix(v, [[false, "Complète : 45 minutes"], [true, "Courte : 25 minutes"]], Reglages.v.court, func(z): Reglages.v.court = z; Reglages.garder(), 21)
 	var n := Campagne.engages(); m._txt(v, "Équipe : %s" % ("tu y vas seul" if n.is_empty() else "%s   ·   ils prennent %d %% du butin" % [", ".join(n.map(func(i): return Campagne.GENS[i].n)), Campagne.part()]), 22, Hud.T3); if Campagne.avance() > 0: m._txt(v, "À payer avant de partir : %s" % Campagne.eur(Campagne.avance()), 22, Hud.T2, Hud.OR)
-	if g == "banque" and Campagne.place() < 40e6: m._txt(v, "Attention : il reste %s de place dans ton coffre-fort. La moitié de ce qui dépasse sera perdue." % Campagne.gros(Campagne.place()), 21, Hud.T2, Hud.ROUGE.lightened(0.2), 900)
+	if Grand.G.has(k): m._txt(v, "Butin total disponible : %s" % (Campagne.eur(Grand.total_de(k)) if Grand.vu(k) else "va voir sur place, la somme change à chaque opération"), 22, Hud.T2, Hud.OR)
+	if Grand.G.has(k):
+		if Enigme.obtenu(k): m._txt(v, Enigme.ACCES[Enigme.obtenu(k)][3] + ".", 21, Hud.T3, Color("bfe3c0"), 900)
+		if Enigme.fr(k): Enigme.montrer(v, k, m._txt)
+		elif Operation.id() != "b_" + k: m._txt(v, "Lance cette activité depuis l’ordinateur : des papiers sur le code et une entrée discrète t’attendent en ville.", 21, Hud.T3, Color(Hud.IVOIRE, 0.8), 900)
+	if g == "banque" and Campagne.place() < 40e6 or Grand.vu(k) and Campagne.place() < Grand.total_de(k) * 0.5: m._txt(v, "Attention : il reste %s de place dans ton coffre-fort. La moitié de ce qui dépasse sera perdue." % Campagne.gros(Campagne.place()), 21, Hud.T2, Hud.ROUGE.lightened(0.2), 900)
 	var w := Campagne.manque(); _pied([["Partir braquer" if w == "" else w, m.jeu.partir, w == ""], ["L’équipe", func(): m.jeu.bureau("equipe"), true], ["Réputation", func(): m.jeu.bureau("talents"), true]])
 func _ville() -> void:
 	m.fermer(); m.ou = "ville"; var n := ColorRect.new(); n.color = Color(0.030, 0.031, 0.034, 0.97); m.racine.add_child(n); n.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

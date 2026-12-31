@@ -153,6 +153,7 @@ func _ami(q: Dictionary, k: String) -> Perso:
 	elif Carte.lieu == "planque": var L: Array = Tenues.TENUES.rue["f" if f else "h"]; p = perso(L[(q.i + 1) % L.size()], k, "")
 	else: p = habille(8 + q.i, f, k, 0, al)
 	var l := Label3D.new(); l.billboard = BaseMaterial3D.BILLBOARD_ENABLED; l.no_depth_test = true; l.fixed_size = true; l.pixel_size = 0.0011; l.font = Hud.T2; l.font_size = 30; l.outline_size = 9; l.outline_modulate = Color(0, 0, 0, 0.7); l.render_priority = 5; l.outline_render_priority = 4; l.layers = 2; p.add_child(l); p.set_meta("nom", l); return p
+func _mine(n: int) -> Perso: var p := Mines.perso(n); add_child(p); Mines.habiller(p); return p      # quelqu’un de la ville : un employé, l’adjoint
 func _tirj(d: Dictionary) -> void:   # un ami tire
 	var q: Dictionary = s.joueur("pl%d" % d.i if d.i else "pl"); if q.is_empty(): return
 	var f := Vector3(sin(q.yaw), 0, cos(q.yaw)); var p := Vector3(q.x, q.y + 1.42, q.z) + f * 0.75 + Vector3(-f.z * 0.1, 0, f.x * 0.1); eclat(p, 6.0, f); for z in d.p: trace(p, z); etincelles(z, 2, 1.4)
@@ -182,7 +183,7 @@ func pas(dt: float, cam: Camera3D, moi: Dictionary) -> void:
 		if q.st in ["capture", "distance"]: continue
 		q.masque = S.masque; var e: Dictionary = q
 		if not (S.masque and q.st == "ok"): e = q.duplicate(); e.arme = ""
-		var n := i; var o: Perso = montre.call(q.id, e, func(): return perso(q.mod2, q.arme, "", n) if Carte.lieu == "planque" else habille(n, q.mod == "f", q.arme, n))
+		var n := i; var o: Perso = montre.call(q.id, e, func(): return _mine(q.mine) if q.has("mine") else perso(q.mod2, q.arme, "", n) if Carte.lieu == "planque" else habille(n, q.mod == "f", q.arme, n))
 		if q.cart != null and not chariots.has(q.id):
 			var k: Node3D = decor.objet("chariot"); add_child(k); var sacs := []
 			for z in 6: sacs.append(pose("sac", 0.18 if z % 2 else -0.18, 0.3 + (z >> 1) * 0.22, 0.1 if z % 2 else -0.1, 0, k))
@@ -198,8 +199,8 @@ func pas(dt: float, cam: Camera3D, moi: Dictionary) -> void:
 		o.arme = "xd" if o.t == "v" and o.st == "arme" else ""
 		montre.call(k, o, func(): return perso(o.mod2 if o.get("mod2", "") else CIV[{"medecin": 11, "directeur": 0, "fille": 9}.get(o.key, o.mod)], "xd" if o.t == "v" else "", "", o.id))
 	for q in S.pol:
-		q.arme = "" if q.st == "hors" else q.get("k", "m4a1"); var p: Perso = montre.call("p%d" % q.id, q, func(): return perso("Police_Female_01" if q.t == "lourd" else ("Police_Male_02" if q.id % 3 else "Police_Male_07"), q.get("k", "m4a1"), "", q.id))
-		if p and q.t == "lourd":
+		q.arme = "" if q.st == "hors" else q.get("k", "m4a1"); var p: Perso = montre.call("p%d" % q.id, q, func(): return perso(Bandes.GANGS[q.g].mods[1 + q.id % 3] if q.get("g", "") else "Police_Female_01" if q.t == "lourd" else ("Police_Male_02" if q.id % 3 else "Police_Male_07"), q.get("k", "m4a1"), "", q.id))
+		if p and q.t == "lourd" and not q.get("g", ""):
 			if not p.bouclier: p.bouclier = pose("bouclier", 0.1, 0.62, 0.5, 0, p)
 			p.bouclier.visible = q.st != "hors"
 	_facade(montre)
@@ -222,7 +223,7 @@ func pas(dt: float, cam: Camera3D, moi: Dictionary) -> void:
 	_perceuses(dt, c); _butin(dt); _rue(dt, c)
 	for q in traits_: if q[1] > 0: q[1] -= dt; q[0].visible = q[1] > 0
 	eclair.light_energy *= exp(-dt * 34); feu.pas(dt); fumee.pas(dt); secousse = maxf(0, secousse - dt * 1.6)
-	var zl: String = Carte.zone(c).l; var ex: float = {"hall": 0.86, "rue": 1.35, "coffre": 1.6, "tunnel": 1.3, "magasin": 0.92, "bijou": 0.95, "ruelle": 1.5, "reserve": 1.65, "planque": 1.35, "garage": 1.2}.get(zl, 1.3); decor.env.tonemap_exposure += (ex * expo - decor.env.tonemap_exposure) * minf(1, dt * 1.6)
+	var zo_: Dictionary = Carte.zone(c); var zl: String = zo_.l; var ex: float = float(zo_.get("expo", 1.0)) * {"hall": 0.86, "rue": 1.35, "coffre": 1.6, "tunnel": 1.3, "magasin": 0.92, "bijou": 0.95, "ruelle": 1.5, "reserve": 1.65, "planque": 1.35, "garage": 1.2}.get(zl, 1.3); decor.env.tonemap_exposure += (ex * expo * Graphismes.expo() - decor.env.tonemap_exposure) * minf(1, dt * 1.6)
 	var L := lum_max if S.courant >= 1 else 0.32 * lum_max; lum += (L - lum) * minf(1, dt * 6); RenderingServer.global_shader_parameter_set("courant", lum * randf_range(0.9, 1.0) if S.courant < 1 else lum)
 
 func _facade(montre: Callable) -> void:   # le cordon : Varga et ses hommes, derrière leurs voitures

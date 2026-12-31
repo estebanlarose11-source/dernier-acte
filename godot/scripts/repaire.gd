@@ -3,6 +3,7 @@ class_name Repaire extends Braquage
 func _nouveau(o: Dictionary) -> void:
 	super._nouveau(o); S.lieu = "planque"; S.portes = {}; S.ot = []; S.drills = []; S.crew = []; S.pieces = 0
 	var d: Array = Carte.d.points[o.get("ou", "depart")]; S.pl.x = float(d[0]); S.pl.y = 0.0; S.pl.z = float(d[2]); S.pl.yaw = float(d[3]); equipe()
+const ADJ := [-3.35, 0, -3.4, 2.5]      # l’adjoint, entre la table et le tableau des affaires
 const ORDI := [-1.95, 0, -1.55]      # devant l'ordinateur portable, sur la grande table
 ## ceux qu'on a engagés traînent dans la planque ; Pixel est toujours à son poste
 func equipe() -> void:
@@ -13,6 +14,7 @@ func equipe() -> void:
 	# deux personnes aux ateliers dès que le labo est aménagé, et Nadia au salon quand le club ou l’étage est à toi
 	if Domaine.niv("labo") >= 1 or Palier.niv() >= 2: _pose_("chimie", "Sélim", "Meshy_Male_Selim", P.t1, "table"); _pose_("jardin", "Rosa", "Meshy_Female_Rosa", P.t2, "table")
 	if Nuits.a_moi("rubis") or Nuits.a_moi("hotel"): _pose_("nadia", "Nadia", "Meshy_Female_Nadia", P.nadia, "phone")
+	if Adjoint.la(): var h := Mines.passant(int(Adjoint.fiche().vis)); _pose_("adjoint", Adjoint.nom(), h[0], ADJ, "idle"); S.crew[-1].mine = int(Adjoint.fiche().vis)
 func _pose_(id: String, n: String, mod: String, q: Array, an: String) -> void:
 	S.crew.append({"id": id, "n": n, "mod": mod, "mod2": mod, "arme": "", "job": "", "x": float(q[0]), "y": 0.0, "z": float(q[2]), "yaw": float(q[3]), "yaw0": float(q[3]), "hp": 100.0, "moral": 70.0, "fat": 0.0, "st": "ok", "an": an, "mv": 0.0, "cart": null, "port": 0, "hit": 0.0})
 func t_(dt: float) -> void: S.t += dt
@@ -30,6 +32,7 @@ func actions() -> Array:
 	_a("ordi", ORDI, "L’ordinateur : toutes les activités", 0.12, 1.7); _a("affaires", P.affaires, "Le tableau des affaires", 0.12, 1.7); _a("plan", P.plan, "Préparer le braquage", 0.12, 2.2); _a("equipe", P.equipe, "Choisir l’équipe", 0.12, 1.9); _a("pixel", P.pixel, "Parler à Pixel", 0.12, 2.0)
 	_a("telephone", P.telephone, "Appeler le bijoutier" if Campagne.pieces() else "Téléphoner", 0.12, 1.6); _a("argent", P.argent, "Coffre-fort   %s" % Campagne.gros(C.argent), 0.12, 1.4); _a("bijoux", P.bijoux, "Coffre à bijoux   %d / %d" % [Campagne.pieces(), int(Campagne.val("ecrins"))], 0.12, 1.4)
 	_a("etabli", P.etabli, "Outils et sacs", 0.12, 2.0); _a("armes", P.armes, "Arsenal", 0.12, 2.1); _a("penderie", P.penderie, "Tenues, masques et talents" if C.points else "Tenues et masques", 0.12, 1.6); _a("voiture", P.voiture, "La voiture", 0.12, 2.2)
+	if Adjoint.la(): _a("adjoint", ADJ, "Parler à %s" % Adjoint.nom(), 0.12, 1.7)
 	_a("canape", P.canape, "Dormir jusqu’à %s" % Empire.prochain()[1], 0.12, 1.6)
 	_a("ville", [7.0, 0, 5.2], "Sortir en ville", 0.5, 1.7)
 	_a("reserve", P.reserve, "La réserve : %d doses" % int(Empire.total(Empire.V().drogue)), 0.12, 1.5)

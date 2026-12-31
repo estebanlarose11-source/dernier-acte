@@ -13,6 +13,9 @@ const M := {  # matière : [texture, relief, rugosité, métal, brillant, teinte
 	"eau": ["", 0.0, 0.02, 0.0, 0.7, Color(0.10, 0.15, 0.18)], "rouge": ["", 0.0, 0.5, 0.0, 0.4, Color(0.52, 0.09, 0.10)], "vert": ["", 0.0, 0.12, 0.0, 0.6, Color(0.05, 0.34, 0.24)], "carton": ["", 0.0, 0.95, 0.0, 0.2, Color(0.58, 0.48, 0.36)], "caoutchouc": ["", 0.0, 0.85, 0.0, 0.3, Color(0.12, 0.12, 0.12)],
 	"damier": ["damier", 0.5, 0.25, 0.0, 0.5], "tomettes": ["tomettes", 0.9, 0.55, 0.0, 0.45], "metro": ["metro", 0.9, 0.18, 0.0, 0.55], "lino": ["lino", 0.0, 0.38, 0.0, 0.45], "panneaux": ["panneaux", 0.0, 0.5, 0.0, 0.4], "chrome": ["", 0.0, 0.2, 0.9, 0.5, Color(0.78, 0.79, 0.81)],
 	"beton_sol": ["beton_sol", 0.9, 0.30, 0.0, 0.5, Color(0.80, 0.82, 0.85)], "acier": ["", 0.0, 0.42, 0.55, 0.5, Color(0.17, 0.18, 0.20)], "acier_b": ["", 0.0, 0.26, 0.85, 0.5, Color(0.72, 0.74, 0.77)], "enduit": ["platre", 0.5, 0.9, 0.0, 0.3, Color(0.76, 0.78, 0.80)], "graphite": ["beton", 0.7, 0.7, 0.0, 0.35, Color(0.42, 0.44, 0.48)], "noyer": ["bois", 0.6, 0.8, 0.0, 0.5, Color(0.40, 0.42, 0.42)], "dalle_mur": ["beton", 1.0, 0.75, 0.0, 0.35, Color(0.86, 0.90, 0.95)],
+	# les très gros coups : banque, étage du casino, raffinerie, repaires des bandes
+	"creme": ["platre", 0.4, 0.85, 0.0, 0.3, Color(0.95, 0.92, 0.84)], "bleu_s": ["platre", 0.4, 0.8, 0.0, 0.3, Color(0.30, 0.38, 0.50)], "blanc_s": ["platre", 0.4, 0.8, 0.0, 0.3, Color(0.95, 0.96, 0.97)], "nuitp": ["platre", 0.4, 0.75, 0.0, 0.35, Color(0.36, 0.35, 0.37)], "vert_s": ["platre", 0.4, 0.8, 0.0, 0.3, Color(0.40, 0.50, 0.44)],
+	"or": ["", 0.0, 0.28, 0.9, 0.6, Color(0.86, 0.62, 0.22)], "jeton_r": ["", 0.0, 0.35, 0.0, 0.5, Color(0.66, 0.08, 0.09)], "jeton_b": ["", 0.0, 0.35, 0.0, 0.5, Color(0.08, 0.20, 0.60)], "jeton_n": ["", 0.0, 0.35, 0.0, 0.5, Color(0.07, 0.07, 0.08)],
 	# le musée, le train postal, le yacht
 	"vert_m": ["platre", 0.4, 0.88, 0.0, 0.25, Color(0.36, 0.48, 0.44)], "rouge_m": ["platre", 0.4, 0.88, 0.0, 0.25, Color(0.59, 0.25, 0.25)], "blanc_m": ["marbre", 0.0, 0.4, 0.0, 0.45, Color(0.98, 0.97, 0.96)],
 	"livree": ["", 0.0, 0.24, 0.1, 0.55, Color(0.17, 0.35, 0.31)], "livree2": ["", 0.0, 0.3, 0.6, 0.5, Color(0.80, 0.74, 0.58)], "lambris_w": ["boiserie", 0.8, 0.8, 0.0, 0.5], "paroi_w": ["platre", 0.2, 0.7, 0.0, 0.3, Color(0.87, 0.84, 0.76)], "ballast": ["beton", 1.0, 0.95, 0.0, 0.2, Color(0.68, 0.66, 0.63)],
@@ -22,7 +25,7 @@ const M := {  # matière : [texture, relief, rugosité, métal, brillant, teinte
 }
 const RELIEFS := ["beton", "beton_sol", "blinde", "boiserie", "brique", "metal", "pierre", "rideau", "bois", "cuir", "platre", "moquette", "tapis", "coffre_sol", "asphalte", "parquet", "carrelage", "rideau_fer", "brique_claire", "damier", "tomettes", "metro", "lambris"]
 const RUGO := ["marbre", "granit", "bois", "boiserie", "cuir", "coffre_sol", "asphalte", "laiton"]
-const LUMINEUX := {"lampe": Color(3.4, 3.1, 2.7), "globe": Color(4.6, 3.0, 1.5), "ecrans": Color(1.5, 1.5, 1.5), "neon": Color(2.4, 2.4, 2.4), "ens_bijou": Color(1.35, 1.3, 1.2)}
+const LUMINEUX := {"lampe": Color(3.4, 3.1, 2.7), "globe": Color(4.6, 3.0, 1.5), "ecrans": Color(1.5, 1.5, 1.5), "neon": Color(2.4, 2.4, 2.4), "ens_bijou": Color(1.35, 1.3, 1.2), "feu": Color(4.2, 1.7, 0.5)}
 var env: Environment
 var soleil: DirectionalLight3D
 var objets := {}       # nom -> Array de [Mesh, Transform3D]
@@ -67,7 +70,7 @@ func _banque() -> void:
 			if n in LUMINEUX or n.begins_with("ens_") or n == "neon_t":
 				var l := StandardMaterial3D.new(); l.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; l.albedo_color = LUMINEUX.get(n, Color(1.15, 1.15, 1.15)); mi.set_surface_override_material(k, l)
 				if n == "globe": var sh := ShaderMaterial.new(); sh.shader = preload("res://shaders/devanture.gdshader"); sh.set_shader_parameter("clair", Vector3(1.0, 0.652, 0.326)); mi.set_surface_override_material(k, sh)
-				if n == "neon_t": var q: Array = Carte.d.teintes.neon_t; l.albedo_color = Color(q[0] * 2.6 + 0.3, q[1] * 2.6 + 0.3, q[2] * 2.6 + 0.3)
+				if n == "neon_t": var q: Array = Carte.d.get("teintes", {}).get("neon_t", [1.0, 0.86, 0.62]); l.albedo_color = Color(q[0] * 2.6 + 0.3, q[1] * 2.6 + 0.3, q[2] * 2.6 + 0.3)
 				if n == "ecrans" or n.begins_with("ens_"): l.albedo_texture = _tex(n)
 				continue
 			if n == "verre_perle":
@@ -78,8 +81,10 @@ func _banque() -> void:
 func matiere(n: String, lum: Texture2D, dir: Texture2D) -> ShaderMaterial:
 	var q: Array = M.get(n, M["platre"]); var m := ShaderMaterial.new(); m.shader = load("res://shaders/decor2f.gdshader" if n in ["feuille", "vert", "etendard"] else "res://shaders/decor.gdshader")
 	m.set_shader_parameter("matiere", _tex(q[0]) if q[0] else blanc)
-	if q[1] > 0.0 and q[0] in RELIEFS: m.set_shader_parameter("relief", _tex(q[0] + "_n")); m.set_shader_parameter("relief_k", q[1])
-	m.set_shader_parameter("rugo", _tex(q[0] + "_r") if q[0] in RUGO else blanc)
+	# une image de relief (nom_n) ou de rugosité (nom_r) posée dans assets/tex est prise toute seule, sans rien changer ici
+	var re: bool = q[0] in RELIEFS; if not re and q[0] and ResourceLoader.exists("res://assets/tex/%s_n.webp" % q[0]): re = true; q = q.duplicate(); q[1] = 0.8
+	if q[1] > 0.0 and re: m.set_shader_parameter("relief", _tex(q[0] + "_n")); m.set_shader_parameter("relief_k", q[1])
+	m.set_shader_parameter("rugo", _tex(q[0] + "_r") if q[0] in RUGO or q[0] and ResourceLoader.exists("res://assets/tex/%s_r.webp" % q[0]) else blanc)
 	m.set_shader_parameter("lumiere", lum); m.set_shader_parameter("direction", dir); m.set_shader_parameter("rugosite", q[2]); m.set_shader_parameter("metal", q[3]); m.set_shader_parameter("brillant", q[4])
 	if q.size() > 5: m.set_shader_parameter("teinte", q[5])
 	var te: Dictionary = Carte.d.get("teintes", {})
@@ -164,6 +169,7 @@ func _objets() -> void:
 func _modeles(noms: Array) -> void:
 	for n: String in noms:
 		if n.begins_with("m:"): objets[n] = [[Materiel.mesh(n.substr(2)), Transform3D.IDENTITY]]; continue
+		if Precieux.A.has(n): objets[n] = [[Precieux.mesh(n), Transform3D.IDENTITY]]; continue
 		var g: Node3D = load("res://assets/meubles/%s.glb" % n).instantiate(); objets[n] = []
 		for mi: MeshInstance3D in g.find_children("*", "MeshInstance3D", true, false):
 			var t := mi.transform; var p := mi.get_parent()

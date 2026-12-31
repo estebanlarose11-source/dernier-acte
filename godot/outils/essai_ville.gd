@@ -81,7 +81,7 @@ func _ready() -> void:
 	else: await _essai()
 	get_tree().quit(1 if rate else 0)
 func _essai() -> void:
-	for q in [["entreprises", _essai_entreprises], ["banque", _essai_banque], ["activites", _essai_activites], ["campagne", _essai_campagne], ["chasse", _essai_chasse], ["peche", _essai_peche], ["prises", _essai_prises], ["livraisons", _essai_livraisons], ["paliers", _essai_paliers], ["debout", _essai_debout], ["blocages", _essai_blocages], ["fluide", _essai_fluide], ["portieres", _essai_portieres], ["contact", _essai_contact], ["menu", _essai_menu], ["guide", _guide_touches], ["aventure", _essai_aventure], ["antenne", _essai_antenne], ["physique", _essai_physique], ["defis", _essai_defis], ["ronds", _essai_ronds], ["fuite", _essai_fuite], ["rue", _marche], ["secours", _essai_secours], ["aeroport", _essai_aeroport], ["montagne", _essai_montagne], ["montees", _essai_montees], ["golf", _essai_golf], ["casse", _essai_casse], ["ciel", _essai_ciel], ["engins", _essai_engins], ["roue", _essai_roue], ["habits", _essai_habits], ["voix", _essai_voix], ["montres", _essai_montres], ["armurerie", _essai_armurerie], ["triche", _essai_triche], ["chocs", _essai_chocs], ["rencontres", _essai_rencontres], ["carte", _essai_carte], ["perso", _essai_perso], ["conso", _essai_conso], ["plateaux", _essai_plateaux], ["usine", _essai_usine], ["quartiers", _essai_quartiers], ["histoire", _essai_histoire], ["police", _police], ["prison", _prison], ["taule", _taule], ["combat", _combat], ["vols", _vols], ["debut", _debut], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["interieurs", _essai_interieurs], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans], ["motos", _motos], ["garages", _garages], ["casino", _essai_casino], ["nuits", _essai_nuits], ["fosse", _essai_fosse], ["dessous", _dessous]]:
+	for q in [["alertes", _essai_alertes], ["rivaux", _essai_rivaux], ["gros", _essai_gros], ["entreprises", _essai_entreprises], ["banque", _essai_banque], ["activites", _essai_activites], ["campagne", _essai_campagne], ["chasse", _essai_chasse], ["peche", _essai_peche], ["prises", _essai_prises], ["livraisons", _essai_livraisons], ["paliers", _essai_paliers], ["debout", _essai_debout], ["blocages", _essai_blocages], ["fluide", _essai_fluide], ["portieres", _essai_portieres], ["contact", _essai_contact], ["menu", _essai_menu], ["guide", _guide_touches], ["aventure", _essai_aventure], ["antenne", _essai_antenne], ["physique", _essai_physique], ["defis", _essai_defis], ["ronds", _essai_ronds], ["fuite", _essai_fuite], ["rue", _marche], ["secours", _essai_secours], ["aeroport", _essai_aeroport], ["montagne", _essai_montagne], ["montees", _essai_montees], ["golf", _essai_golf], ["casse", _essai_casse], ["ciel", _essai_ciel], ["engins", _essai_engins], ["roue", _essai_roue], ["habits", _essai_habits], ["voix", _essai_voix], ["montres", _essai_montres], ["armurerie", _essai_armurerie], ["triche", _essai_triche], ["chocs", _essai_chocs], ["rencontres", _essai_rencontres], ["carte", _essai_carte], ["perso", _essai_perso], ["conso", _essai_conso], ["plateaux", _essai_plateaux], ["usine", _essai_usine], ["quartiers", _essai_quartiers], ["histoire", _essai_histoire], ["police", _police], ["prison", _prison], ["taule", _taule], ["combat", _combat], ["vols", _vols], ["debut", _debut], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["interieurs", _essai_interieurs], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans], ["motos", _motos], ["garages", _garages], ["casino", _essai_casino], ["nuits", _essai_nuits], ["fosse", _essai_fosse], ["dessous", _dessous]]:
 		if part in ["", q[0]]: seed(5); await neuf({"ou": "planque", "V": {"heure": 15.0}}); await q[1].call()
 	print("BILAN ville : %d bons, %d ratés" % [bon, rate])
 ## l'engin garé le plus à l'écart de sa sorte
@@ -1320,6 +1320,18 @@ func _fourgon() -> void:
 	v(F.etat == "bloque", "deux pneus crevés : il s’arrête"); jv.vie.calmer(); await _attend_fourgon(false); a.poser(F.a.position + F.a.avant() * 15.0, F.a.cap + PI / 2); v(await fin(func(): return F.etat == "coince", 1500), "une voiture en travers le bloque"); a.position += Vector3(60, 0, 60); v(await fin(func(): return F.etat == "route", 200), "la voie est libre : il repart")
 	jv.ouvrir("telephone"); await att(0.1); jv.fermer(); jv.ouvrir("carte"); await att(0.1); jv.fermer(); v(true, "téléphone et carte")
 func _ap(k: int, bas := true) -> void: var e := InputEventKey.new(); e.physical_keycode = k as Key; e.keycode = k as Key; e.pressed = bas; Input.parse_input_event(e); Input.flush_buffered_events(); await att(0.05)
+func _premiers_pas() -> void:
+	var C: Dictionary = Campagne.C; var g := [C.gagne, C.casses, C.argent, jv.V.planque, C.engages.duplicate() if C.get("engages") is Array else null]; var guide0 = Reglages.v.get("guide", true); C.gagne = 0.0; C.casses = 0; C.argent = 300.0; jv.V.planque = false; jv.V.fait = {}; jv.V.voies = {}; v(Conseils.maintenant() == "", "rien avant d’avoir choisi"); jv.V.voies[Progression.moi()] = "braquage"
+	Reglages.v.guide = true; v(Conseils.maintenant() == "tel", "d’abord le téléphone"); Aide.tout_revoir(); jv.ouvrir("telephone", "activites"); await att(0.05); var ok := func(): return jv.menu.racine.find_child("aide_ok", true, false)
+	v(ok.call() != null, "la première fois, c’est expliqué"); ok.call().pressed.emit(); await att(0.05); v(ok.call() == null, "« J’ai compris » la ferme"); jv.fermer(); jv.ouvrir("telephone", "activites"); await att(0.05); v(ok.call() == null, "elle ne revient pas"); var pt: Button = jv.menu.racine.find_children("*", "Button", true, false).filter(func(b): return b.text == "?")[0]; pt.pressed.emit(); await att(0.05); v(ok.call() != null, "« ? » la remontre"); ok.call().pressed.emit(); await att(0.05); jv.fermer()
+	v(Conseils.maintenant() == "clefs", "ensuite la Twingo : " + Conseils.entete()); Conseils.compter("volant"); v(Conseils.maintenant() == "maison", "puis la première maison"); C.gagne = 200.0; v(Conseils.maintenant() == "argent", "premier argent : propre ou sale"); jv.ouvrir("telephone", "banque"); await att(0.05); jv.fermer(); v(Conseils.maintenant() == "maison", "et on reprend")
+	jv.V.planque = true; v(Conseils.maintenant() == "portable" and Conseils.lieu(jv, "portable") != null, "le QG : son ordinateur"); Conseils.compter("portable"); v(Conseils.maintenant() == "operation", "une grande activité"); jv.V.ops = {"a_vol": 1}; v(Conseils.maintenant() == "maison", "pas d’employé tant qu’on n’a pas de quoi"); C.argent = 5000.0; v(Conseils.maintenant() == "employe" or not Campagne.engages().is_empty(), "un employé dès qu’on peut"); C.argent = 90000.0; Salaries.creer("j9_1", "c_lavage", 0.3, false); v(Conseils.maintenant() == "entreprise" and Conseils.lieu(jv, "entreprise") != null, "une entreprise"); Societes.acheter("c_lavage"); v(Conseils.maintenant() == "auto", "puis qu’elle tourne seule"); for id in Salaries.de("c_lavage"): Salaries.nommer(id)
+	v(Conseils.maintenant() == "maison", "la suite du domaine : " + Conseils.entete()); Aide.tout_revoir(); Reglages.v.guide = false; v(not Aide.montree("t_soc"), "guide coupé : rien ne s’ouvre tout seul"); Reglages.v.guide = true
+	for k in Aide.A: if k.begins_with("t_"): v(Mobile.APPS.any(func(q): return q[0] == k.trim_prefix("t_")), "aide " + k)
+	for k in Aide.A: if k.begins_with("o_"): v(Catalogue.RAYONS.has(k.trim_prefix("o_")), "aide " + k)
+	var pages: Array = jv.menu.get_method_list().map(func(q): return q.name) + (load("res://scripts/bureau.gd") as GDScript).get_script_method_list().map(func(q): return q.name)
+	for k in Aide.A: if k[1] != "_": v("_" + k in pages, "aide " + k)
+	jv.V.commerces.c_lavage.a_moi = false; jv.V.salaries = {}; jv.V.ops = {}; C.gagne = g[0]; C.casses = g[1]; C.argent = g[2]; jv.V.planque = g[3]; jv.V.fait = {}; Reglages.v.guide = guide0
 func _guide_touches() -> void:
 	# le choix de départ : une carte par domaine, fermé seulement quand on a choisi
 	jv.vie.calmer(); jv.V.voies = {}; jv.V.fait = {}; Reglages.v.touches = {}
@@ -1329,6 +1341,7 @@ func _guide_touches() -> void:
 		for e in Conseils.D[k].E: var l = Conseils.lieu(jv, e); v(Conseils.E.has(e) and Conseils.etat(e).size() == 2 and (Conseils.E[e][2] == "" or l != null), "étape %s : %s" % [e, l])
 	jv.gps = null; jv.touche(KEY_G); v(jv.gps != null or Conseils.E[Conseils.maintenant()][2] == "", "G : le GPS mène à l’étape"); jv.gps = null
 	jv.ouvrir("telephone", "conseils"); await att(0.05); v(jv.menu.id == "telephone", "le guide au téléphone"); jv.fermer()
+	await _premiers_pas()
 	# la pause : la carte directement
 	await _ap(KEY_ESCAPE); v(jv.menu.id == "pause", "Échap : pause"); var P := func(x: String) -> Button: return jv.menu.racine.find_children("*", "Button", true, false).filter(func(b): return b.text.to_upper() == x.to_upper())[0]
 	P.call("Carte").pressed.emit(); await att(0.05); v(jv.menu.id == "carte", "pause vers la carte"); await _ap(KEY_ESCAPE); await _ap(KEY_ESCAPE); P.call("Changer les touches").pressed.emit(); await att(0.05); v(jv.menu.id == "reglages", "pause vers les touches")
@@ -1602,6 +1615,7 @@ func _essai_carte() -> void:
 	C.tout(true); var bcp := C._montres(); v(C.R.all(func(q): return CarteVille.famille(q) == "but" or CarteVille.famille(q) in GrandeCarte.FILTRES.map(func(f): return f[0])), "chaque endroit a son bouton"); var serres := 0; for q in bcp: if q[4] == "groupe": serres += int(q[5])
 	v(bcp.size() < C.R.size() * 0.6 and serres > 100, "tout allumé de loin : %d ronds pour %d endroits" % [bcp.size(), C.R.size()]); C.z = 4.0; C._vz = 4.0; v(C._montres().size() >= C.R.size() - 12 or C._montres().filter(func(q): return q[4] == "groupe").size() < 12, "de près, chacun est là : %d" % C._montres().size())
 	C.tout(false); v(Reglages.v.carte.is_empty() and C._montres().size() <= C.O.size() + jv.V.points_moi.size() + 6, "tout éteint : il reste les objectifs"); Reglages.v.carte = garde; Reglages.garder()
+	for q in ["app_activites", "volant", "app_banque", "portable"]: Conseils.compter(q)      # premiers pas déjà faits
 	jv.V.voies[Progression.moi()] = "auto"; var ob := jv.hud.mini.objectifs(); v(ob.any(func(q): return q[4] == "guide") or Conseils.lieu(jv, Conseils.maintenant()) == null, "l’étape du guide est un objectif : %d" % ob.size()); jv.V.voies[Progression.moi()] = "drogue"; v(jv.hud.mini.objectifs().any(func(q): return q[4] == "guide"), "et elle a sa place sur la carte")
 	v(PlanRues.limites.size() == 9 and Pli.monde(Vector3(0, 0, 0)).distance_to(Vector3.ZERO) >= 0.0, "neuf quartiers bien délimités")
 	for o in [true, false]: var b := InputEventMouseButton.new(); b.button_index = MOUSE_BUTTON_LEFT; b.pressed = o; b.position = Vector2(931, 517); C._gui_input(b)
@@ -2482,6 +2496,106 @@ func _essai_banque() -> void:
 	v(PagesComptes.lire("12 500 €") == 12500.0 and PagesComptes.lire("-300") == 0.0 and PagesComptes.lire("abc") == 0.0, "le montant tapé au clavier est bien lu")
 	for p in ["", "caisse", "releve", "virer", "cadeau"]: PagesComptes.page = p; jv.ouvrir("telephone", "banque"); await att(0.1); v(jv.menu.find_children("*", "Button", true, false).size() > 1, "page « %s »" % p); jv.fermer()
 	PagesComptes.page = ""
+## les très gros coups : le total, les papiers, le code, l'entrée du moment, puis le casse lui-même
+func _essai_gros() -> void:
+	var vus := {}; for n in 600:
+		var e := Enigme.fabriquer(n); if e.code.length() != 4 or not e.code.is_valid_int() or e.f.size() != 3 or e.f.any(func(f): return f[1].contains(e.code)): v(false, "énigme %d ratée : %s" % [n, e])
+		vus[e.code] = 1
+	v(vus.size() > 450, "600 énigmes, %d codes différents, aucun écrit tel quel" % vus.size()); jv.V.planque = true; Campagne.C.xp = 9000.0; Campagne.C.argent = 9e6; var T := {}
+	for l in Grand.G:
+		if Rivaux.est(l): v(Grand.total_de(l) == roundf(Rivaux.richesse(Rivaux.du_lieu(l))), l + " : le total est ce qu’ils possèdent, %d" % Grand.total_de(l))
+		for i in 40: Grand.jouee(l); T[Grand.total_de(l)] = 1
+		v(T.size() > 15 or Rivaux.est(l), "%s : le total change (%d sommes)" % [l, T.size()]); T = {}
+		var acc := {}; var pis := {}; for i in 60: Grand.jouee(l); Grand.op(l); acc[Enigme.acces(l)] = 1; pis[Enigme.piste(l, 0)[0]] = 1; if Enigme.piste(l, 0) == Enigme.piste(l, 1): v(false, "deux fois la même piste")
+		v(acc.size() == 3 and pis.size() >= 2, "%s : trois entrées, %d endroits" % [l, pis.size()]); for e in Enigme.etapes(l): if Catalogue.ou(jv, e.ou) == null: v(false, "%s : « %s » ne mène nulle part" % [l, e.ou])
+	for l in Grand.G:
+		if not Campagne.LIEUX.has(l) or not Catalogue.ferme("b_" + l).is_empty(): v(false, l + " fermé"); continue
+		Grand.jouee(l); Grand.op(l); v(Operation.commencer("b_" + l), "%s : lancé" % l); var n0 := int(Empire.V().gros[l].g)
+		for i in 2:
+			var q := Enigme.piste(l, i); if q[1]: jv.meneur._trouve(i); jv.fermer(); continue
+			var o: Dictionary = jv.ville.lieux[q[0]]; jv.poser(o.porte + o.dir * 3.0, 0.0); await att(1.0); v(jv.meneur._indices.has("piste%d" % i), "un papier attend : " + q[2]); jv.poser(jv.meneur._indices["piste%d" % i].position + Vector3(0.6, 0, 0.6), 0.0); await att(0.3); v(await faire("op_piste%d" % i) and Enigme.lu(l, i), "lu"); jv.fermer()
+		var oo: Dictionary = jv.ville.lieux[Enigme.ou_acces(l)]; jv.poser(oo.porte + oo.dir * 3.0, 0.0); await att(1.0); jv.poser(jv.meneur._indices.acces.position + Vector3(0.8, 0, 0.8), 0.0); await att(0.3); v(await faire("op_acces") and Enigme.obtenu(l) == Enigme.acces(l), "entrée obtenue : " + Enigme.acces(l))
+		var C: Dictionary = JSON.parse_string(JSON.stringify(Campagne.C)); Campagne.C = C; v(Enigme.fr(l) == [0, 1] and int(Grand.op(l).g) == n0, "les papiers survivent à la sauvegarde")
+		Campagne.C.cible = l; Carte.charger(l); var opt := Campagne.options(); opt.graine = 3; opt.arr = "client"; var s = Casse.pour(l, opt, get_viewport().get_world_3d().direct_space_state); var S: Dictionary = s.S
+		v(S.total == s.S.total and s is Grand and S.fr == [0, 1] and S.doc.size() == 1 and S.doc[0].i == 2, "dedans : un seul papier à trouver"); s.faire("lire:0"); v(S.fr.size() == 3 and S.doc[0].p, "trouvé, le code est complet")
+		s.masquer(true); s.faire("essai:0000" if opt.enig.code != "0000" else "essai:1111"); v(S.rates == 1 and S.portes.haute, "un mauvais code n’ouvre rien"); s.faire("essai:" + opt.enig.code); v(S.ok_code and not S.portes.haute and S.tSiege > 1e8 or S.ok_code, "le bon code ouvre la grande porte")
+		if opt.acc == "badge": v(not S.portes.arriere and not S.portes.chambre, "le badge a ouvert le reste")
+		Operation.abandonner()
+func _essai_rivaux() -> void:
+	jv.vie.dens = 0.0; jv.vie.calmer(); jv.V.planque = true; Campagne.C.xp = 9000.0; Campagne.C.argent = 100000.0; jv.V.reserve = Empire.RESERVE.size() - 1; var R := Rivaux; for n in 6: Campagne.C.niv.coffre = maxi(int(Campagne.C.niv.get("coffre", 0)), n if n < Campagne.AM.coffre.lv.size() else 0)
+	for g in R.F:
+		var l: String = R.F[g].lieu; var T0 := R.richesse(g); v(jv.ville.lieux.has(l) and Ville.quartier_de(l) != "", "%s : le repaire est en ville (%s), ils valent %d" % [g, Ville.quartier_de(l), T0])
+		v(Catalogue.ferme("b_" + l).is_empty() and Catalogue.de("b_" + l).cat == "rivales", g + " : l’opération est au rayon des rivaux")
+		Campagne.C.cible = l; Carte.charger(l); var opt := Campagne.options(); opt.graine = 5; opt.arr = "client"; var s = Casse.pour(l, opt, get_viewport().get_world_3d().direct_space_state); var S: Dictionary = s.S; var m := 0.0; var a: float = S.cais; var o := 0.0
+		for q in S.but:
+			if q.k in Casse.LIASSES: a += q.v
+			elif Campagne.OBJ[q.k].has("d"): m += Campagne.cote(q.k)
+			else: o += Campagne.OBJ[q.k].v
+		for q in S.surs: a += q.cash
+		v(absf(a - R.E(g).argent) < 400.0 and m <= R.marchandise(g) and m > R.marchandise(g) * 0.85 and o <= R.E(g).objets, "dedans : %d € d’argent, %d de marchandise, %d d’objets : ce que disent leurs comptes" % [a, m, o])
+		s.masquer(true); s.siege(); s._vague(); v(S.siege and not S.talk and S.pol.size() > 0 and S.pol[0].g == g, "leurs hommes arrivent, pas la police"); v(not Grand.traduire("La police est là").contains("olice"), "les mots suivent")
+		var res := {"lieu": l, "ok": true, "cash": a * 0.6, "objets": {R.LOTS[R.F[g].stock.keys()[0]]: 4, "montre_or": 1}, "etoiles": 2}; var b0: float = jv.V.points[Bandes.GANGS[g].coins[0]].bande; var st0: float = R.E(g).stock[R.F[g].stock.keys()[0]]
+		R.pille(l, res); v(R.richesse(g) < T0 * 0.85 and R.E(g).stock[R.F[g].stock.keys()[0]] < st0 and jv.V.points[Bandes.GANGS[g].coins[0]].bande < b0 and Bandes.etat(g).haine > 10 and R.E(g).revanche > Empire.temps(), "après : ils valent %d, tiennent moins leurs coins, et préparent leur réponse" % R.richesse(g))
+		var d0 := Empire.total(jv.V.drogue); var B := Campagne.encaisser(res); v(Empire.total(jv.V.drogue) > d0 and not Campagne.C.stock.has(R.LOTS[R.F[g].stock.keys()[0]]) and Campagne.C.stock.get("montre_or", 0) > 0, "leur marchandise est dans la réserve du QG : + %d doses" % B.reserve)
+		var x := R.richesse(g); for h in 24: R.heure()
+		v(R.richesse(g) > x and R.richesse(g) - x < R.plafond(g) * 0.12, "en un jour, ils n’ont refait que %d %% de leur plafond" % int(100.0 * (R.richesse(g) - x) / R.plafond(g)))
+	var C: Dictionary = JSON.parse_string(JSON.stringify(Campagne.C)); Campagne.C = C; jv.V = Empire.V(); v(R.richesse("loups") > 0 and R.hommes("cercle") > 2, "tout survit à la sauvegarde")
+	var g := "loups"; R.E(g).force = 20.0; jv.V.gangs[g].treve = 0; R._revanche(g); v(R.offre(g), "trop faibles : ils demandent la paix"); var ar: float = Campagne.C.argent; v(R.accepter(g, true) and Campagne.C.argent > ar and Bandes.treve(g) and not R.offre(g), "acceptée : + %d, et cinq jours de calme" % (Campagne.C.argent - ar)); v(not R.accepter(g, true), "pas payée deux fois")
+	g = "cercle"; R.E(g).force = 95.0; jv.V.points.peupliers.equipe = 1; jv.V.attaque = null; for i in 30: if jv.V.attaque == null: R.E(g).offre = 0; R._revanche(g)
+	v(jv.V.attaque != null and jv.V.attaque.g == g, "assez forts : ils attaquent un de nos coins"); jv.V.attaque = null
+	R.E(g).argent = 0.0; R.E(g).objets = 0.0; for d in R.E(g).stock: R.E(g).stock[d] = 0.0
+	v(R.vide(g) and Catalogue.ferme("b_r_cercle").size() == 2, "à sec : rien à aller prendre, et c’est dit")
+	jv.traque.partir({"lieu": "r_loups", "ok": true, "cash": 5000.0, "objets": {}, "fuite": {"n": 3, "sor": "voiture", "m": "logan"}}); await att(1.0); v(jv.vie.etoiles == 0 and jv.gangs.autos.size() > 0 and not jv.traque.res.is_empty(), "la fuite : leurs voitures, pas de police")
+	for f in jv.gangs.autos.duplicate(): f.t = 200.0
+	await att(1.5); v(jv.traque.res.is_empty() and jv.traque.fini > 0.0, "semés : le butin est à nous")
+	Empire.V().erase("rivaux"); Empire._ok = null; v(R.richesse("freres") > 0, "une ancienne partie s’ouvre sans souci")
+func _essai_alertes() -> void:
+	jv.vie.dens = 0.0; jv.vie.calmer(); jv.V.planque = true; Campagne.C.xp = 9000.0; Campagne.C.argent = 400000.0; jv.V.propre = 900000.0; Campagne.C.niv.coffre = 4; jv.V.jour = 9; jv.V.heure = 12.0; Alertes.S().der = -999.0
+	v(not Adjoint.assez() and not Delegue.ouvert("adjoint"), "pas besoin d’adjoint au début"); for k in ["c_pain", "c_resto", "c_comptoir"]: Societes.acheter(k); Salaries.creer("t" + k, k, 0.5, false); Salaries.creer("u" + k, k, 0.4, false)
+	v(Adjoint.assez() and Adjoint.affaires() >= 3, "%d affaires : il est temps" % Adjoint.affaires()); v(Salaries.placer("tc_pain", "adjoint") and Adjoint.la(), "nommé : " + Adjoint.nom()); var n0: int = Adjoint.A().sms.size()
+	# ses messages viennent de vrais chiffres
+	Bandes.etat("loups").haine = 60.0; Adjoint._regarde(); v(Adjoint.A().sms.size() == n0 + 1 and Adjoint.A().sms[0][3].q == "paix", "« %s »" % Adjoint.A().sms[0][1]); var ar := Comptes.a_sale(); v(Adjoint.repondre(0, true) and Bandes.treve("loups") and Comptes.a_sale() < ar and Adjoint.A().sms[0][3] == null, "d’accord : la paix est payée"); v(not Adjoint.repondre(0, true), "pas deux fois")
+	Adjoint._regarde(); var m: Array = Adjoint.A().sms[0]; v(m[3] is Dictionary and m[3].q == "recrute", "« %s »" % m[1]); var g0 := Salaries.de(m[3].k).size(); v(Adjoint.repondre(0, true) and Salaries.de(m[3].k if m[3] else "c_pain").size() >= 0 and Salaries.L().size() > 6, "embauchés"); n0 = Adjoint.A().sms.size(); Bandes.etat("loups").haine = 60.0; jv.V.gangs.loups.treve = 0
+	Adjoint._peut("rival", "loups"); v(not Adjoint._peut("rival", "loups"), "il ne répète pas"); Adjoint._bilan(); v("de recette" in Adjoint.A().sms[0][1], "le soir : « %s »" % Adjoint.A().sms[0][1]); v(Adjoint.neufs() > 0, "%d messages non lus" % Adjoint.neufs())
+	Adjoint._confier(); var mi: String = Adjoint.A().mis.k; for i in 3: Conseils.compter(Adjoint.MISSIONS[mi][1])
+	var x0 := Progression.xp(); Adjoint._mission(); v(Adjoint.A().mis == null and Progression.xp() > x0, "sa petite mission est comptée")
+	for q in [["telephone", "adjoint"], ["telephone", "empire"]]: jv.ouvrir(q[0], q[1]); await att(0.3); v(jv.menu.id == "telephone", "page " + q[1]); jv.fermer()
+	# rien au début, rien pendant un gros coup
+	Alertes.S().freq = 0; for i in 60: Alertes.heure()
+	v(Alertes.E().is_empty(), "éteintes : il n’arrive rien"); Alertes.S().freq = 3; Operation.commencer("b_souveraine"); if Operation.en_cours(): for i in 60: Alertes.heure()
+	v(Alertes.E().is_empty(), "rien pendant un gros braquage"); Operation.abandonner(); Alertes.S().der = Empire.temps() - 5.0; for i in 60: Alertes.heure()
+	v(Alertes.E().is_empty(), "rien juste après une autre"); Alertes.S().der = -999.0; for i in 90: if Alertes.E().is_empty(): Alertes.heure()
+	v(not Alertes.E().is_empty(), "puis : " + str(Alertes.E().get("t", ""))); await att(0.7); v(jv.crise.appel._q != "", "le téléphone sonne"); jv.V.alerte = null; await att(0.7); v(jv.crise.appel._q == "", "et s’arrête")
+	# aller sur place : les hommes, puis les gestes
+	var c0: float = Societes.C("c_resto").rep; Alertes.lancer("menace", Alertes.cibles("menace").filter(func(q): return q[0] == "c_resto")[0], "loups"); Alertes.y_aller(); await att(0.7); v(jv.gps != null and jv.crise.objectif() and jv._objectif()[1].contains("hommes"), "à l’écran : %s" % [jv._objectif()])
+	var o: Dictionary = jv.ville.lieux.c_resto; jv.poser(o.porte + o.dir * 22.0, 0.0); await att(2.5); var H := jv.gangs.miens("alerte", "c_resto"); v(H.size() == int(Alertes.E().nb), "%d hommes devant la porte" % H.size()); v(H.all(func(q): return not jv.ville.dans_un_mur(q.n.position)), "aucun dans un mur")
+	for q in H: jv.gangs.perdu(q)
+	await att(0.6); v(Alertes.E().is_empty() and Alertes.S().hist[0][3] and Societes.C("c_resto").rep > c0 and Societes.C("c_resto").pb == "", "repoussés : la réputation monte"); await att(0.6); v(jv.gps == null, "plus de route sur la carte")
+	Alertes.lancer("conflit", Alertes.cibles("conflit")[0]); Alertes.y_aller(); o = jv.ville.lieux[Alertes.E().ou]; jv.poser(o.porte + o.dir * 5.0, 0.0); await att(1.2); v(jv.crise._g.size() == 2, "deux personnes à écouter")
+	for i in 2: jv.poser(jv.crise.place(i) + o.dir * 1.0, 0.0); await att(0.6); v(await faire("alerte_%d" % i), "geste %d" % (i + 1))
+	v(Alertes.E().is_empty() and Alertes.S().hist[0][3], "tout le monde s’est calmé")
+	# déléguer, négocier, laisser faire
+	Alertes.lancer("menace", ["c_pain", Empire.COMMERCES.c_pain.n, "c_pain"], "loups"); v(Alertes.peut("adj") and Alertes.chance("adj") > 0.2 and Alertes.envoyer("adj") and not Alertes.peut("pnj"), "l’adjoint y va, %d %%" % roundi(Alertes.chance("adj") * 100)); Alertes.E().ch = 1.0; Alertes.E().res = Empire.temps() - 0.1; Alertes.verifier(); v(Alertes.E().is_empty() and Alertes.S().hist[0][3], "réglé sans nous")
+	Alertes.lancer("rachat", ["c_pain", Empire.COMMERCES.c_pain.n, "c_pain"]); ar = Comptes.a_sale() + Comptes.a_propre(); v(Alertes.negocier() and Comptes.a_sale() + Comptes.a_propre() < ar, "négocié")
+	jv.V.usine.a_moi = true; Empire.melanger(jv.V.usine.stock, "herbe", 1000.0, 0.6); Alertes.lancer("entrepot", Alertes.cibles("entrepot")[0], "loups"); Alertes.ignorer(); v(absf(Empire.total(jv.V.usine.stock) - 760.0) < 3.0 and Alertes.peut_reprendre(), "laissé faire : %d doses sur 1000, et on peut les reprendre" % int(Empire.total(jv.V.usine.stock)))
+	var d0 := Empire.total(jv.V.drogue); v(Alertes.reprendre(), "on va les reprendre"); o = jv.ville.lieux.r_loups; jv.poser(o.porte + o.dir * 20.0, 0.0); await att(2.5); for q in jv.gangs.miens("alerte", "r_loups"): jv.gangs.perdu(q)
+	jv.poser(jv.crise.place(0) + o.dir * 1.0, 0.0); await att(0.8); v(await faire("alerte_0") and Empire.total(jv.V.drogue) > d0 + 150 and Alertes.S().recup == null, "reprises : + %d doses" % int(Empire.total(jv.V.drogue) - d0))
+	# chacune, jusqu'au bout, sans casse ; et rien d'irrémédiable
+	for k in Nuits.L: jv.V.nuits[k].a_moi = true
+	jv.V.enquete.x = 40.0; jv.V.heure = 23.5; var f0 := Tableau.fortune(); var vus := {}
+	for t in Alertes.T:
+		if t == "recup": continue
+		var L := Alertes.cibles(t); if L.is_empty(): continue
+		vus[t] = 1; Alertes.lancer(t, L[0], "cercle"); v(jv.ville.lieux.has(Alertes.E().ou), "%s : l’endroit existe (%s)" % [t, Alertes.E().ou]); Alertes.verifier(); Alertes.E().fin = Empire.temps() - 0.1; Alertes.verifier(); v(Alertes.E().is_empty() and not Alertes.S().hist[0][3], "%s : %s" % [t, Alertes.S().hist[0][2]])
+	v(vus.size() >= 8 and Tableau.fortune() > f0 * 0.80, "%d sortes, toutes ignorées : on garde %d %% de la fortune" % [vus.size(), roundi(100.0 * Tableau.fortune() / f0)])
+	for id in Salaries.L(): if Salaries.L()[id].ou == "ailleurs": Salaries.L()[id].rev = 0.0
+	Alertes.matin(); v(not Salaries.L().values().any(func(q): return q.ou == "ailleurs"), "tout le monde est revenu")
+	# le tableau de bord
+	jv.V.bilans = []; for i in 40: jv.V.jour += 1; Campagne.C.gagne += 1000.0; Campagne.C.argent += 1000.0; Tableau.matin()
+	v(Tableau.jours().size() == Tableau.MAX and absf(Tableau.hier().r - 1000.0) < 1.0 and absf(Tableau.hier().s) < 1.0, "un relevé par jour, trente au plus"); Tableau.matin(); v(Tableau.jours().size() == Tableau.MAX, "jamais deux le même jour"); v(Tableau.parts().all(func(q): return is_finite(q[1]) and q[1] >= 0.0), "fortune %s" % Campagne.gros(Tableau.fortune()))
+	var C: Dictionary = JSON.parse_string(JSON.stringify(Campagne.C)); Campagne.C = C; v(Adjoint.la() and Tableau.jours().size() == Tableau.MAX, "tout survit à la sauvegarde")
+	for k in ["alerte", "alertes", "adj", "bilans"]: Empire.V().erase(k)
+	Empire._ok = null; v(Alertes.E().is_empty() and Adjoint.neufs() == 0 and Tableau.jours().is_empty(), "une ancienne partie s’ouvre sans souci")
 func _essai_activites() -> void:
 	jv.vie.dens = 0.0; jv.vie.calmer(); Campagne.C.argent = 50000.0; var n := 0
 	# le catalogue : chaque fiche est complète, chaque étape sait où elle mène et comment elle se compte

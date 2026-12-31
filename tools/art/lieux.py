@@ -69,7 +69,7 @@ def vitrine(x,z,L,r,I,base='comptoir',h=.84,p=.62,g=.30):
     M['vitrines'].append(dict(x=x,y=h+.012,z=z,r=r,l=L,p=p,h=g)); w,d=(L/2*abs(c)+p/2*abs(s),L/2*abs(s)+p/2*abs(c)); bloc(x-w,0,z-d,x+w,h+.012,z+d); lueur(x,h+g+.02,z,3.2*L,(1,.86,.66),.05,False)
     for k,a,b in I: M['butin'].append(dict(k=k,x=round(x+a*c+b*s,3),y=h+.03,z=round(z-a*s+b*c,3),r=round(r,3),vit=n))
 def cam(x,y,z,r): M['cams'].append(dict(x=x,y=y,z=z,r=r))
-def surete(k,x,z,r,y=0,**kw): M['surs'].append(dict(k=k,x=x,y=y,z=z,r=r,**kw)); w,h,d={1:(.56,.6,.5),2:(.82,1.35,.62),3:(1.25,1.98,.78)}[k]; c,s=abs(math.cos(r)),abs(math.sin(r)); bloc(x-(w*c+d*s)/2,0,z-(w*s+d*c)/2,x+(w*c+d*s)/2,y+h,z+(w*s+d*c)/2,'coffre')
+def surete(k,x,z,r,y=0,**kw): M['surs'].append(dict(k=k,x=x,y=y,z=z,r=r,**kw)); w,h,d={1:(.56,.6,.5),2:(.82,1.35,.62),3:(1.25,1.98,.78)}[k]; c,s=abs(math.cos(r)),abs(math.sin(r)); bloc(x-(w*c+d*s)/2,y,z-(w*s+d*c)/2,x+(w*c+d*s)/2,y+h,z+(w*s+d*c)/2,'coffre')
 def tuyau(P,r=.05,m='zinc'): tube(0,m,P,r,8)
 def rue(zr,larg,m='pierre',et=13,ens=None):
     """la rue devant la vitrine : trottoirs, chaussée, immeubles d'en face"""
@@ -80,13 +80,14 @@ def rue(zr,larg,m='pierre',et=13,ens=None):
     limite(-26,14.9,26,15.4); limite(-14.6,0,-14.2,15); limite(14.2,0,14.6,15)
     for x in(-10,10):
         tour(0,'noir',(x,0,3.7),[(.0,0),(.13,0),(.13,.12),(.07,.22),(.045,.4),(.04,3.3),(.06,3.35),(.0,3.4)],14); tour(0,'globe',(x,3.40,3.7),[(0,0),(.09,.02),(.16,.18),(.17,.30),(.10,.42),(0,.45)],16); tour(0,'noir',(x,3.82,3.7),[(.18,0),(.14,.07),(.03,.14),(0,.2)],16); lueur(x,3.95,3.7,130,(1,.66,.34),.12); bloc(x-.12,0,3.58,x+.12,3,3.82)
-_f=f'tools/art/lieu_{LIEU}.py'; exec(open(_f if os.path.exists(_f) else 'tools/art/lieu_commerce.py').read())
+_f='tools/art/lieu_rival.py' if LIEU[:2]=='r_' else f'tools/art/lieu_{LIEU}.py'; exec(open(_f if os.path.exists(_f) else 'tools/art/lieu_commerce.py').read())
 # ───── murs, sols, portes, dalles : mêmes règles que la banque
 exec(_p("MM={'verre'","cube(0,'pierre',-14,4.3").replace("if m in('platre','boiserie')","if False and m in('platre','boiserie')"))
 exec(_p('# encadrements des portes','# escaliers')); exec(_p('# lampes\n',"exec(open('tools/art/decor_riche.py')"))
 M['lamps_calc']=M['lamps']
 _e=_p('B=lambda p:','\nif SPP:')+_p('\nif SPP:')
 _e=_e.replace('moyenne(TX[n][0]) if TX[n][0]','moyenne(TX[n][0])*np.array(TX[n][2] if len(TX[n])>2 else (1,1,1)) if TX[n][0]')
+_e=_e.replace('    V=np.array([(v[0]','    if sv: V=np.array([(v[0]')      # un lieu sans meuble opaque : rien à ajouter
 _e=_e.replace('for g in(0,1)','for g in(0,)').replace("sorted(set(geo[0])|set(geo[1]))","sorted(geo[0])").replace("b['t']!='coffre'","b['t'] not in('coffre','limite','creux')").replace('TAILLE=[SZ*2,SZ]','TAILLE=[SZ,8]').replace('/tmp/scene.bin',f'/tmp/scene_{LIEU}.bin').replace("'/tmp/lumiere',str(SPP)",f"'/tmp/l_{LIEU}_',str(SPP)").replace("f'/tmp/lumiere{g}.bin'",f"f'/tmp/l_{LIEU}_{{g}}.bin'").replace("{O}dir{g}.webp",f"{{O}}{LIEU}_dir.webp").replace("{O}lum{g}.webp",f"{{O}}{LIEU}_lum.webp").replace("'banque.glb'",f"'{LIEU}.glb'").replace("f'/tmp/lum{g}.npy'",f"'/tmp/lum_{LIEU}.npy'").replace("n in('ombre','lampe','globe','ecrans')","n in('ombre','lampe','globe','ecrans','neon')")
 exec(_e)
 D={k:v for k,v in M.items() if k not in('doors','lamps_calc')}; D['lamps']=M['lamps']+JEU; D['nom']=LIEU

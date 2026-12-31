@@ -45,10 +45,12 @@ func _curseur(n: String, d: String, k: String, a: float, z: float, u := "%", apr
 	var l := _t(h, f.call(c.value), 24, Hud.T2, Hud.OR); l.custom_minimum_size.x = 84; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	c.value_changed.connect(func(x: float): Reglages.v[k] = x; l.text = f.call(x); Reglages.change.emit(); if apres.is_valid(): apres.call())
 func _image() -> void:
-	_titre("Qualité"); _choix("Qualité de l’image", "Du plus léger au plus beau. Pleinement pris en compte au prochain lieu", "q", range(4).map(func(i): return [i, ["Léger", "Moyen", "Élevé", "Ultra"][i]])); _t(_v, "      Conseillé pour ta carte graphique : %s" % Reglages.NOMS[Reglages.auto()], 19, Hud.T4, Hud.OR)
+	_titre("Qualité"); _choix("Qualité de l’image", "Du plus léger au plus beau. F4 en jeu passe au suivant. Les passants et les décors suivent au prochain lieu", "q", range(4).map(func(i): return [i, Graphismes.P[i].nom])); _t(_v, "      Conseillé pour ta carte graphique : %s" % Reglages.NOMS[Reglages.auto()], 19, Hud.T4, Hud.OR)
 	_choix("Fluidité automatique", "Baisse un peu les effets quand le jeu ralentit, puis les remet", "fluide", [[true, "Oui"], [false, "Non"]]); _choix("Images par seconde", "Limiter fait moins chauffer l’ordinateur", "limite", [[0, "Sans limite"], [30, "30"], [60, "60"], [120, "120"]]); _choix("Synchronisation verticale", "Évite que l’image se coupe en deux quand on tourne", "vsync", [[true, "Oui"], [false, "Non"]])
+	_choix("Lissage des bords", "MSAA 4x : à partir du profil Élevé", "lissage", range(2).map(func(i): return [i, Graphismes.LISSAGE[i]]))
+	_choix("Lumière indirecte en direct", "Dehors, en Ultra seulement (SDFGI). À couper si la ville te paraît trop sombre ou trop lente", "gi", [[true, "Oui"], [false, "Non"]])
 	_titre("Affichage"); _choix("Écran", "", "plein", [[true, "Plein écran"], [false, "Fenêtre"]], Reglages.fenetre); _curseur("Luminosité", "Monte-la si les intérieurs te paraissent trop sombres", "lumiere", 0.7, 1.5); _curseur("Champ de vision", "Plus grand : on voit plus large", "fov", 60, 105, "°"); _curseur("Flou de mouvement", "Éteint d’origine", "flou_mvt", 0.0, 1.0); _curseur("Secousses de la caméra", "Chocs, tirs, explosions", "secousses", 0.0, 1.0); _choix("Visions des champignons", "Plus douces si les images qui bougent te gênent", "visions_douces", [[false, "Normales"], [true, "Douces"]])
-	_choix("Afficher les images par seconde", "", "ips", [[true, "Oui"], [false, "Non"]])
+	_choix("Afficher les images par seconde", "Avec le profil et la mémoire utilisée. F3 en jeu", "ips", [[true, "Oui"], [false, "Non"]])
 func _son() -> void:
 	_titre("Volume"); var r := func(): if sons: sons.regler()
 	_curseur("Volume général", "", "general", 0.0, 1.0, "%", r); _curseur("Musique", "", "musique", 0.0, 1.0, "%", r); _curseur("Bruits", "Moteurs, tirs, pas, ville", "sons", 0.0, 1.0, "%", r); _curseur("Voix", "Ce que disent les personnages", "voix_v", 0.0, 1.0, "%", r)
@@ -81,7 +83,7 @@ func _input(e: InputEvent) -> void:
 func prendre(p: int) -> void:
 	var k := _attend; _attend = 0
 	if p == KEY_ESCAPE: _bout.text = Touches.nom(k); _dit.text = ""; return
-	if p in [KEY_F1, KEY_F2, KEY_F10, KEY_F11]: _bout.text = Touches.nom(k); _dit.text = "Cette touche sert déjà au jeu."; return
+	if p in [KEY_F1, KEY_F2, KEY_F3, KEY_F4, KEY_F10, KEY_F11]: _bout.text = Touches.nom(k); _dit.text = "Cette touche sert déjà au jeu."; return
 	var autre := Touches.donner(k, p); for b in _v.find_children("*", "Button", true, false): if b.has_meta("k"): b.text = Touches.nom(b.get_meta("k")); if Touches.choisie(b.get_meta("k")) != b.get_meta("k"): b.add_theme_color_override("font_color", Hud.OR)
 	_dit.text = "C’est noté." if autre == 0 else "Elle servait déjà : les deux ont été échangées. « %s » est maintenant sur %s." % [_quoi(autre), Touches.nom(autre)]
 static func _quoi(k: int) -> String:

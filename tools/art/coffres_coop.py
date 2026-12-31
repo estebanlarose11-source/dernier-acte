@@ -2,13 +2,13 @@
 python3 tools/art/coffres_coop.py   [lieu…]   (à relancer si un lieu change ; lit data/<lieu>.json ; sans nom : tous, c'est long)"""
 import json, math, os, sys
 D=os.path.join(os.path.dirname(__file__),'../../godot/data/'); DIM={1:(.56,.6,.5),2:(.82,1.35,.62),3:(1.25,1.98,.78)}
-LIEUX='laverie boulangerie epicerie tabac friperie station pharmacie bar caviste telephonie preteur change agence faubourg boreale delorme bijouterie galerie yacht train'.split()
+LIEUX='laverie boulangerie epicerie tabac friperie station pharmacie bar caviste telephonie preteur change agence faubourg boreale delorme bijouterie galerie yacht train souveraine casinof raffinerie r_loups r_freres r_cercle'.split()
 def emprise(k,x,z,r): w,h,d=DIM[k]; c,s=abs(math.cos(r)),abs(math.sin(r)); a,b=(w*c+d*s)/2,(w*s+d*c)/2; return (x-a,z-b,x+a,z+b)
 def coupe(a,b,m=0.): return a[0]<b[2]+m and a[2]>b[0]-m and a[1]<b[3]+m and a[3]>b[1]-m
 def dist(p,a): return math.hypot(max(a[0]-p[0],0,p[0]-a[2]),max(a[1]-p[1],0,p[1]-a[3]))
 PAS=.1
 def marche(d,plus):   # cases où l'on tient debout, reliées à la porte de derrière
-    b0=[(b['x0'],b['z0'],b['x1'],b['z1']) for b in d['boxes'] if b['y0']<1.6 and b['y1']>.45]+plus; x0,z0=-13.,(-20. if d['points']['arriere'][2]>-18 else -26.); W,H=260,int((6-z0)*10); plein=set()
+    b0=[(b['x0'],b['z0'],b['x1'],b['z1']) for b in d['boxes'] if b['y0']<1.6 and b['y1']>.45]+plus; x0,z0=-15.,(float(d['bornes'][1]) if 'etages' in d or d['nom'] in('casinof','raffinerie') or d['nom'][:2]=='r_' else -20. if d['points']['arriere'][2]>-18 else -26.); W,H=300,int((6-z0)*10); plein=set()
     for a in b0:
         for i in range(max(0,int((a[0]-.4-x0)/PAS)),min(W,int((a[2]+.4-x0)/PAS)+1)):
             for j in range(max(0,int((a[1]-.4-z0)/PAS)),min(H,int((a[3]+.4-z0)/PAS)+1)):
@@ -23,13 +23,13 @@ def devant(k,x,z,r,e=.55): m=DIM[k][2]/2+e; return x+math.sin(r)*m,z+math.cos(r)
 def cherche(d,k,deja,cle):
     murs=[(b['x0'],b['z0'],b['x1'],b['z1']) for b in d['boxes'] if b['y0']<1.9 and b['y1']>.05]; gr=[(g['x0'],g['z0'],g['x1'],g['z1']) for g in d['gates'].values()]
     pr=[(p['x'],p['z']) for p in d['props'] if p['y']<1.8]; pts=[(v[0],v[2]) for n,v in d['points'].items() if not n.startswith(('police','sortie'))]
-    avant=marche(d,[e for _,e in deja]); buts=[(p[0],p[1]) for p in pts if avant(*p,.6)]+[devant(s['k'],s['x'],s['z'],s['r']) for s in d['surs']]; R=[]
+    avant=marche(d,[e for _,e in deja]); buts=[(p[0],p[1]) for p in pts if avant(*p,.6)]+[q for q in (devant(s['k'],s['x'],s['z'],s['r']) for s in d['surs']) if avant(*q,.6)]; R=[]
     for zo in d['zones']:
         if zo['l'] in('ruelle','rue') or (cle==0 and zo['l'] in('magasin','bijou')): continue
         w,h,p=DIM[k]
         for r in(0,math.pi,math.pi/2,-math.pi/2):
-            nx,nz=math.sin(r),math.cos(r); n=int((zo['x1']-zo['x0'] if nx==0 or abs(nx)<.1 else zo['z1']-zo['z0'])/.1)
-            for i in range(n):
+            nx,nz=math.sin(r),math.cos(r); n=int((zo['x1']-zo['x0'] if nx==0 or abs(nx)<.1 else zo['z1']-zo['z0'])/.1); pas=1 if d['nom'] not in('casinof','raffinerie') and d['nom'][:2]!='r_' else 5      # les grands lieux : une place tous les 50 cm suffit
+            for i in range(0,n,pas):
                 t=i*.1
                 if abs(nz)>.5: x=zo['x0']+t; z=(zo['z0'] if nz>0 else zo['z1'])+nz*(p/2+.03)
                 else: z=zo['z0']+t; x=(zo['x0'] if nx>0 else zo['x1'])+nx*(p/2+.03)
@@ -63,9 +63,13 @@ def cle(d,s,deja):   # le deuxième boîtier : sur un mur, de 2 à 6 m, atteigna
                 if any(b['y0']>1 and b['y0']<2.3 and coupe((x-.1,z-.1,x+.1,z+.1),(b['x0'],b['z0'],b['x1'],b['z1'])) for b in d['boxes']): continue
                 R.append((-abs(e-3.4)+(1.5 if dedans[0]['l'] not in('magasin','bijou') else 0),x,z,math.atan2(nx,nz)))
     return max(R) if R else None
+def bas(d,y):   # un lieu à plusieurs niveaux : on ne regarde que celui-là, ramené à 0
+    q=dict(d); dy=lambda o:{**o,**{k:o[k]-y for k in('y','y0','y1') if k in o}}
+    for k in('boxes','props','butin','surs','zones'): q[k]=[dy(o) for o in d[k]]; q[k]=[o for o in q[k] if (-.5<o['y']<2.6 if 'y' in o and 'y1' not in o else -.5<o.get('y0',0)<3)]
+    q['gates']={n:g for n,g in d['gates'].items() if abs(g['y0']-y)<.5}; q['points']={n:[p[0],p[1]-y,p[2],p[3]] for n,p in d['points'].items() if abs(p[1]-y)<.5}; q['points']['arriere']=q['points']['chambre']; q['zones']=[z for z in d['zones'] if abs(z.get('y',0)-y)<.5]; return q
 S={} if len(sys.argv)<2 else json.load(open(D+'coop.json'))
 for l in sys.argv[1:] or LIEUX:
-    d=json.load(open(D+l+'.json')); deja=[]; o=[]
+    d=json.load(open(D+l+'.json')); Y=min(d.get('etages',[0])); d=bas(d,Y) if Y else d; deja=[]; o=[]
     for n in(0,1):
         t=None
         for k in((2,3,1) if n==0 else (3,2)):
@@ -76,11 +80,11 @@ for l in sys.argv[1:] or LIEUX:
             for k in(2,):
                 t=cherche(d,k,deja,1)
         if not t: print('!!',l,n,'aucune place'); continue
-        s=dict(k=k,x=round(t[1],3),y=0,z=round(t[2],3),r=round(t[3],5),type=['mecanique','jumele'][n]); deja.append((s,emprise(k,s['x'],s['z'],s['r'])))
+        s=dict(k=k,x=round(t[1],3),y=Y,z=round(t[2],3),r=round(t[3],5),type=['mecanique','jumele'][n]); deja.append((s,emprise(k,s['x'],s['z'],s['r'])))
         if n:
             c=cle(d,s,deja)
             if not c: print('!!',l,'pas de deuxième clé'); s['type']='mecanique'
-            else: s['cle']=[round(c[1],3),1.25,round(c[2],3),round(c[3],5)]
+            else: s['cle']=[round(c[1],3),1.25+Y,round(c[2],3),round(c[3],5)]
         o.append(s); print(l,s,t[4])
     S[l]=o
 json.dump(S,open(D+'coop.json','w'),separators=(',',':'))

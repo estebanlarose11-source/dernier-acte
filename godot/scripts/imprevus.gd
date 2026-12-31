@@ -17,7 +17,7 @@ static func disposer(s: Casse) -> void:
 		for i in L.size(): S.surs[L[i]].cash = roundf(C[i][0] / 10.0) * 10.0; S.surs[L[i]].o = C[i][1]
 	# le vigile n'est pas toujours au même endroit
 	for o in S.ot:
-		if o.key == "vigile" and s.h() < 0.6: var q: Array = Carte.d.pnj[s.alea.randi() % Carte.d.pnj.size()]; if not S.ot.any(func(w): return w.id != o.id and Vector2(w.x - q[0], w.z - q[1]).length() < 1.2): o.x = float(q[0]); o.z = float(q[1]); o.hx = o.x; o.hz = o.z; o.yaw = s.R(0, 6)
+		if o.key == "vigile" and absf(o.y) < 0.1 and s.h() < 0.6: var q: Array = Carte.d.pnj[s.alea.randi() % Carte.d.pnj.size()]; if q.size() < 3 and not S.ot.any(func(w): return w.id != o.id and Vector2(w.x - q[0], w.z - q[1]).length() < 1.2): o.x = float(q[0]); o.z = float(q[1]); o.hx = o.x; o.hz = o.z; o.yaw = s.R(0, 6)
 	# une caméra en panne, de temps en temps
 	if S.cams.size() > 1 and s.h() < 0.35: S.cams[s.alea.randi() % S.cams.size()] = 0
 
@@ -67,7 +67,7 @@ static func _lancer(s: Casse, e: Dictionary) -> void:
 			var c: Dictionary = L[s.alea.randi() % L.size()]; c.peur = 26.0; e.f = S.t + 26.0; e.o = S.crew.find(c); s.info("%s panique et ne bouge plus : va lui parler" % c.n, "bad")
 		"sac":
 			e.st = 2; var q := []
-			for i in 12: var w: Array = Carte.d.pnj[s.alea.randi() % Carte.d.pnj.size()]; if not S.ot.any(func(o): return Vector2(o.x - w[0], o.z - w[1]).length() < 0.9): q = w; break
+			for i in 12: var w: Array = Carte.d.pnj[s.alea.randi() % Carte.d.pnj.size()]; if w.size() < 3 and not S.ot.any(func(o): return Vector2(o.x - w[0], o.z - w[1]).length() < 0.9): q = w; break
 			if q.is_empty(): return
 			var v: float = Campagne.LIEUX[S.lieu].seuils * s.R(0.05, 0.14)
 			for i in 3: S.but.append({"k": "liasse", "x": float(q[0]) - 0.16 + i * 0.16, "y": 0.02, "z": float(q[1]), "r": s.R(0, 6), "i": 0, "vit": -1, "v": roundf(v / 3.0), "s": -1, "p": false})

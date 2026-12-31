@@ -12,6 +12,14 @@ const D := {
 		"don": "400 € d’avance, et Mirko paie 15 % de plus", "E": ["voler", "mirko", "mirko3", "qg", "garage", "belle"]}}
 ## une étape : [ce qu'il y a à faire, comment s'y prendre, où aller (lieu de la ville, ou rien)]
 const E := {
+	"tel": ["Ouvre ton téléphone", "Touche T, puis « Activités » : tout ce qu’on peut faire y est, avec ce que ça rapporte et ce que tu risques.", ""],
+	"clefs": ["Monte dans ta Twingo", "Elle t’attend devant le studio. E pour monter, M pour la carte, G pour que le GPS te guide.", ""],
+	"argent": ["Comprends ton argent", "Ce que tu voles est de l’argent sale. Au téléphone, « Argent » montre la différence et ce qu’on peut en faire.", ""],
+	"portable": ["Ouvre l’ordinateur du QG", "Il est sur le bureau. Toutes les activités, tes finances, tes employés : tout se lance de là.", "planque"],
+	"operation": ["Lance une grande activité", "À l’ordinateur ou au téléphone, « Activités » : choisis-en une, appuie sur Commencer, et suis les étapes.", ""],
+	"employe": ["Recrute ton premier employé", "À l’ordinateur, « Employés » : regarde les candidats du jour. Chacun a ses qualités.", "planque"],
+	"entreprise": ["Achète ta première entreprise", "Elle gagne de l’argent propre tous les jours. Le GPS te mène à la moins chère.", "@societe"],
+	"auto": ["Fais tourner une affaire sans toi", "Mets des employés dans ton entreprise et nomme un responsable : elle n’a plus besoin de toi.", ""],
 	"maison": ["Vide une maison", "Approche une porte et tiens E pour crocheter. À l’intérieur, C pour marcher sans bruit. Remplis ton sac et ressors.", "@maison"],
 	"vendre": ["Revends ton butin", "Ouvre ton téléphone avec T, application Revendre. Odette prend les objets, monsieur Anselme les bijoux.", ""],
 	"qg": ["Achète le QG", "Il faut 9 000 €. C’est là que tu ranges, que tu produis et que tu prépares les gros coups.", "planque"],
@@ -39,6 +47,30 @@ const E := {
 	"mirko3": ["Vends-lui trois voitures", "Mirko cherche souvent un modèle précis : celui-là vaut 30 % de plus. Demande-lui.", "garage"],
 	"garage": ["Achète un garage", "Pour cacher tes voitures et les transformer toi-même. Regarde les adresses sur la carte, touche M.", "g_box"],
 	"belle": ["Vends dix voitures", "Vise les beaux quartiers : les sportives et les berlines y dorment dans la rue.", "garage"]}
+## les premiers pas, communs à tout le monde : les premiers en sortant de prison, les autres une fois le QG acheté, quand on peut se les payer
+const DEBUT := ["tel", "clefs", "argent"]
+const SUITE := ["portable", "operation", "employe", "entreprise", "auto"]
+static func commun() -> String:
+	if voie() == "": return ""
+	for e in DEBUT + (SUITE if Empire.abri() else []): if not faite(e) and pret(e): return e
+	return ""
+static func pret(e: String) -> bool:
+	var a: float = Campagne.C.argent + Empire.V().propre
+	match e:
+		"argent": return Campagne.C.gagne > 0
+		"operation": return not Operation.en_cours()
+		"employe": return a >= 4000.0
+		"entreprise": return a >= _premiere()[1]
+		"auto": return not Societes.a_moi().is_empty()
+	return true
+static func _premiere() -> Array:      # l'entreprise la moins chère
+	var r := ["", 1e12]
+	for k in Empire.COMMERCES: if Empire.COMMERCES[k].prix < r[1]: r = [k, Empire.COMMERCES[k].prix]
+	return r
+## ce qu'on écrit au-dessus de l'étape
+static func entete() -> String:
+	var c := commun(); if c: return "Premiers pas  ·  %d sur %d" % [(DEBUT + SUITE).find(c) + 1, DEBUT.size() + SUITE.size()]
+	var k := voie(); return "%s  ·  étape %d sur %d" % [D[k].n, numero(k) + 1, D[k].E.size()]
 static func moi() -> String: return Progression.moi()
 static func actif() -> bool: return bool(Reglages.v.get("guide", true))
 static func voie(p := "") -> String: return str(Empire.V().voies.get(p if p else moi(), ""))
@@ -48,7 +80,16 @@ static func compter(k: String) -> void: var f: Dictionary = Empire.V().fait; f[k
 ## où en est une étape : [fait, à faire]
 static func etat(e: String) -> Array:
 	var V := Empire.V(); var C: Dictionary = Campagne.C
+	var vieux: bool = int(C.casses) > 0 or C.gagne >= 3000.0      # une partie déjà lancée n'a pas à réapprendre
 	match e:
+		"tel": return [int(vieux or fois("app_activites") > 0), 1]
+		"clefs": return [int(vieux or fois("volant") > 0), 1]
+		"argent": return [int(fois("app_banque") > 0 or C.gagne >= 60000.0), 1]
+		"portable": return [fois("portable"), 1]
+		"operation": return [V.get("ops", {}).size(), 1]
+		"employe": return [Salaries.L().size() + Campagne.engages().size(), 1]
+		"entreprise": return [Societes.a_moi().size(), 1]
+		"auto": return [int(Societes.a_moi().any(func(q): return Societes.resp(q) != "")), 1]
 		"maison": return [fois("maison"), 1]
 		"vendre": return [int(C.gagne > 0), 1]
 		"qg": return [1, 1] if Empire.abri() else [minf(C.argent, Empire.PLANQUE - 1), Empire.PLANQUE]
@@ -82,7 +123,9 @@ static func faite(e: String) -> bool: var q := etat(e); return q[0] >= q[1]
 static func etape(k: String) -> String:
 	for e in D[k].E: if not faite(e): return e
 	return ""
-static func maintenant() -> String: var k := voie(); return etape(k) if k else ""
+static func maintenant() -> String:
+	var c := commun(); if c: return c
+	var k := voie(); return etape(k) if k else ""
 static func numero(k: String) -> int: var e := etape(k); return D[k].E.size() if e == "" else D[k].E.find(e)
 ## où c'est, dans la rue ; null : n'importe où
 static func lieu(jv: JeuVille, e: String) -> Variant:
@@ -90,6 +133,7 @@ static func lieu(jv: JeuVille, e: String) -> Variant:
 	match l:
 		"": return null
 		"@halles": return jv.point("halles")
+		"@societe": return jv.ville.lieux[_premiere()[0]].porte if jv.ville.lieux.has(_premiere()[0]) else null
 		"@aeroport": return jv.gare.depose()
 		"@maison":
 			var b := 1e9; var r = null; var p := jv.ici()

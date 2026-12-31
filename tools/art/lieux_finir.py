@@ -44,4 +44,9 @@ def finir(L):
     j=json.dumps(J,separators=(',',':')).encode(); j+=b' '*(-len(j)%4)
     open(f,'wb').write(struct.pack('<4sII',b'glTF',2,28+len(j)+len(B))+struct.pack('<I4s',len(j),b'JSON')+j+struct.pack('<I4s',len(B),b'BIN\0')+bytes(B)); json.dump(D,open(R+f'data/{L}.json','w'),separators=(',',':'))
     print(L,'cadres',nb,'triangles ; voisins',D.get('voisins'))
-for L in sys.argv[1:] or 'laverie boulangerie epicerie tabac friperie station pharmacie bar caviste telephonie preteur change agence faubourg boreale delorme bijouterie galerie yacht train'.split(): finir(L)
+# des salles volontairement sombres (noyer, moquette) : l'œil s'y habitue, l'image s'éclaircit en y entrant
+EXPO={'casinof':{'Direction financière':1.8,'Bureau du directeur':2.0,'Couloir du personnel':1.4},'r_cercle':{'Salons du Cercle':1.75,'Le Cercle, club privé':1.2,'Bureau du chef':1.2}}
+for L in sys.argv[1:] or 'laverie boulangerie epicerie tabac friperie station pharmacie bar caviste telephonie preteur change agence faubourg boreale delorme bijouterie galerie yacht train souveraine casinof raffinerie r_loups r_freres r_cercle'.split(): finir(L)
+for L in sys.argv[1:] or list(EXPO):
+    if L in EXPO:
+        f=R+f'data/{L}.json'; D=json.load(open(f)); [z.update(expo=EXPO[L].get(z['n'],EXPO[L].get('*',1.0))) for z in D['zones']]; json.dump(D,open(f,'w'),separators=(',',':'),ensure_ascii=False)

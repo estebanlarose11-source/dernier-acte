@@ -33,7 +33,7 @@ static func virer(id: String) -> void:
 	Campagne.garder()
 static func libre(ou: String) -> int: return (Societes.places(ou) if Empire.COMMERCES.has(ou) else Delegue.places(ou)) - de(ou).size()
 static func placer(id: String, ou: String) -> bool:
-	if not L().has(id) or L()[id].ou == ou or ou and libre(ou) <= 0: return false
+	if not L().has(id) or L()[id].ou == ou or L()[id].ou == "ailleurs" or ou and libre(ou) <= 0: return false
 	L()[id].ou = ou; L()[id].resp = false; Campagne.garder(); return true
 static func poste(id: String, t: String) -> void: if L().has(id) and POSTES.has(t): L()[id].t = t; Campagne.garder()
 static func nommer(id: String) -> bool:      # un seul responsable par endroit
@@ -55,7 +55,7 @@ static func paie(ou: String) -> float:
 static func moyenne(ou: String) -> float: var D := de(ou); return 0.0 if D.is_empty() else D.reduce(func(a, i): return a + clampf(eff(i), 0, 1.2), 0.0) / D.size()
 static func fidelite(ou: String) -> float: var D := de(ou); return 100.0 if D.is_empty() else D.reduce(func(a, i): return a + L()[i].loy, 0.0) / D.size()
 static func moral(ou: String, x: float) -> void: for i in de(ou): L()[i].loy = clampf(L()[i].loy + x, 0.0, 100.0)
-static func nom_lieu(ou: String) -> String: return Empire.COMMERCES[ou].n if Empire.COMMERCES.has(ou) else Delegue.S[ou].n if Delegue.S.has(ou) else "Sans affectation"
+static func nom_lieu(ou: String) -> String: return Empire.COMMERCES[ou].n if Empire.COMMERCES.has(ou) else Delegue.S[ou].n if Delegue.S.has(ou) else "Introuvable" if ou == "ailleurs" else "Sans affectation"
 static func matin() -> void:      # la paie, l'expérience, l'humeur ; ceux qui n'ont pas de place ne touchent que la moitié
 	for id in L().keys():
 		var q: Dictionary = L()[id]; var x := roundf(q.sal * (1.0 if q.ou else 0.5)); var ok := true

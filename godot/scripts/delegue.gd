@@ -1,6 +1,7 @@
 class_name Delegue extends RefCounted
 ## Les services du gang : ce que des employés font à ta place pour la drogue, l'argent et les achats. Un service sans personne : c'est toi qui le fais. Chaque personne en plus en fait davantage. Rien n'est bloqué : on peut toujours le faire soi-même.
 const S := {   # nom, places, compétence utile, ce qu'ils font, selon combien ils sont
+	"adjoint": {"n": "Ton adjoint", "max": 1, "t": "gestion", "d": "Ton bras droit : il surveille tout, t’appelle quand il le faut, règle les petits soucis et part à ta place si on nous attaque.", "par": ["Il veille sur l’empire"]},
 	"atelier": {"n": "Les petites mains de l’atelier", "max": 3, "t": "stock", "d": "Au QG et au studio, ils font les gestes de production.", "par": ["Ils arrosent et récoltent", "Ils replantent et avancent les lots", "Ils lancent les lots, tout tourne seul"]},
 	"collecte": {"n": "Les collecteurs", "max": 2, "t": "route", "d": "Le soir, ils font le tour des caisses : coins de vente et entreprises.", "par": ["La moitié des caisses chaque soir", "Toutes les caisses chaque soir"]},
 	"achats": {"n": "L’intendance", "max": 1, "t": "gestion", "d": "Les matières premières sont commandées avant de manquer.", "par": ["Tous tes ateliers sont fournis"]},
@@ -14,7 +15,7 @@ static func force(k: String) -> float:
 	var x := 0.0; for i in Salaries.de(k): x += minf(1.15, Salaries.eff(i))
 	return x / S[k].max
 static func fait(k: String) -> String: return S[k].par[mini(n(k), S[k].par.size()) - 1] if n(k) else "Personne : c’est toi qui le fais"
-static func ouvert(k: String) -> bool: return Empire.abri() or k == "atelier"
+static func ouvert(k: String) -> bool: return Adjoint.assez() or Adjoint.la() if k == "adjoint" else Empire.abri() or k == "atelier"
 static func _note(k: String, t: String) -> void: var D: Dictionary = Empire.V().get_or_add("services", {}); D[k] = [int(Empire.V().jour), t]
 static func dernier(k: String) -> String: var q = Empire.V().get("services", {}).get(k); return "Jour %d : %s" % [int(q[0]), q[1]] if q else ""
 static func heure() -> void:

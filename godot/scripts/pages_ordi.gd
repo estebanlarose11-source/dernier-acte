@@ -16,17 +16,27 @@ func montrer() -> void:
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 0); e.add_child(v); _barre(v); var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 0); h.size_flags_vertical = Control.SIZE_EXPAND_FILL; v.add_child(h); _rayons(h)
 	var c := MarginContainer.new(); for q in ["left", "right"]: c.add_theme_constant_override("margin_" + q, 28)
 	c.add_theme_constant_override("margin_top", 20); c.add_theme_constant_override("margin_bottom", 20); c.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(c); var w := VBoxContainer.new(); w.add_theme_constant_override("separation", 14); c.add_child(w)
+	if Conseils.fois("portable") == 0: Conseils.compter("portable")
 	if aide: _aide(w); return
 	var R: Array = Catalogue.RAYONS[rayon]
+	if choix == "": Aide.carte(w, "o_" + rayon, 1150, B.refaire)
 	if rayon == "bord": _bord(w)
 	elif R.size() > 4: _titre(w, R); call("_" + rayon, _defile(w))
 	elif choix: _fiche(w, choix)
 	else: _titre(w, R); _liste(w)
+## « ? » : l'aide du rayon si elle existe, sinon celle de l'ordinateur
+func _aider() -> void:
+	var k := "o_" + rayon
+	if aide: aide = false
+	elif choix or not Aide.a(k): aide = true
+	elif Aide.montree(k): Aide.lue(k); aide = true
+	else: Aide.ouverte = k
+	B.refaire()
 func _barre(p: Node) -> void:
 	var a := PanelContainer.new(); var s := _st(Color(0.062, 0.072, 0.088), 12, 26, 9); s.corner_radius_bottom_left = 0; s.corner_radius_bottom_right = 0; a.add_theme_stylebox_override("panel", s); p.add_child(a); var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 26); a.add_child(h)
 	m._txt(h, "BREAKOUT  /  ORGANISATION", 25, Hud.T1, Hud.OR); var x := Control.new(); x.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(x)
 	m._txt(h, "%s au coffre" % Campagne.gros(Campagne.C.argent), 23, Hud.T2); m._txt(h, "%s propres" % Campagne.gros(Empire.V().propre), 23, Hud.T2, Color("63d08a")); m._txt(h, "%s, jour %d" % [Empire.jour_nom().capitalize(), int(Empire.V().jour)], 21, Hud.T3, Color(Hud.IVOIRE, 0.7))
-	_bouton(h, "?", func(): aide = not aide; B.refaire(), CASE); var fe := _bouton(h, "Fermer", m.jeu.fermer_bureau, CASE); fe.alignment = HORIZONTAL_ALIGNMENT_LEFT; fe.custom_minimum_size.x = 190; Images.avec_touche(fe, "Échap")
+	_bouton(h, "?", _aider, CASE); var fe := _bouton(h, "Fermer", m.jeu.fermer_bureau, CASE); fe.alignment = HORIZONTAL_ALIGNMENT_LEFT; fe.custom_minimum_size.x = 190; Images.avec_touche(fe, "Échap")
 func _bouton(p: Node, t: String, f: Callable, c := CASE, z := 22) -> Button:
 	var b := m._bouton(p, t, f, z); b.alignment = HORIZONTAL_ALIGNMENT_CENTER; for q in [["normal", c], ["hover", c.lightened(0.16)], ["pressed", c.darkened(0.2)], ["disabled", Color(1, 1, 1, 0.04)]]: b.add_theme_stylebox_override(q[0], _st(q[1], 7, 20, 8))
 	return b
@@ -44,6 +54,7 @@ func _rayons(p: Node) -> void:
 		var n := _nombre(k); if n: m._txt(h, str(n), 18, Hud.T2, Color(R[2]).lightened(0.3))
 func _nombre(k: String) -> int:
 	if k == "urgences": return Empire.briefing().chaud.size()
+	if k == "adjoint": return Adjoint.neufs() + int(not Alertes.E().is_empty())
 	return Catalogue.liste(k).filter(func(q): return Catalogue.ferme(q).is_empty()).size() if Catalogue.RAYONS[k].size() < 5 else 0
 func _titre(p: Node, R: Array) -> void: var h := B._ligne(p); _signe(h, R[1], Color(R[2]), 40); m._txt(h, R[0].to_upper(), 46, Hud.T1); var l := m._txt(h, R[3], 21, Hud.T3, Color(Hud.IVOIRE, 0.65)); l.size_flags_vertical = Control.SIZE_SHRINK_END
 func _defile(p: Node) -> VBoxContainer:
@@ -53,8 +64,23 @@ func _jauge(p: Node, x: float, c := Hud.OR, h := 7.0) -> void: var f := Panel.ne
 func _etoiles(p: Node, n: int, c: Color) -> void: m._txt(p, "●".repeat(n) + "○".repeat(5 - n), 17, Hud.T3, c)
 
 # ───── les activités d'un rayon : une carte chacune, avec sa photo
+## ce que chaque bande possède aujourd'hui, et ce qu'elle pense de nous
+func _bandes(v: Node) -> void:
+	for g in Rivaux.F:
+		var Q: Dictionary = Bandes.GANGS[g]; var e := Rivaux.E(g); var c := Color(Q.coul).lightened(0.2); var a := _case(v, Color(c, 0.10)); var h := B._ligne(a); B._etire(m._txt(h, Q.n, 32, Hud.T1, c)); m._txt(h, "%s  ·  %s" % [Rivaux.mot(g), Bandes.humeur(g)], 20, Hud.T2, Color(Hud.IVOIRE, 0.85))
+		var L := HBoxContainer.new(); L.add_theme_constant_override("separation", 14); a.add_child(L); var st: Array = []; for d in e.stock: if e.stock[d] >= 1.0: st.append("%d %s de %s" % [int(e.stock[d]), Empire.DROGUES[d].u, Empire.DROGUES[d].n.to_lower()])
+		for q in [["Argent", Campagne.gros(e.argent), Rivaux.F[g].argent, e.argent], ["Marchandise", Campagne.gros(Rivaux.marchandise(g)), 1.0, 0.0], ["Objets de valeur", Campagne.gros(e.objets), Rivaux.F[g].objets, e.objets], ["Hommes", str(Rivaux.hommes(g)), Rivaux.F[g].hommes, Rivaux.hommes(g)], ["Voitures", str(Rivaux.autos(g)), Rivaux.F[g].autos, Rivaux.autos(g)]]:
+			var z := VBoxContainer.new(); z.add_theme_constant_override("separation", 0); z.size_flags_horizontal = Control.SIZE_EXPAND_FILL; L.add_child(z); m._txt(z, q[0], 17, Hud.T3, Color(Hud.IVOIRE, 0.6)); m._txt(z, q[1], 30, Hud.T1); var mx := 1.0; for d in Rivaux.F[g].stock: mx += Rivaux.F[g].stock[d] * Empire.DROGUES[d].gros
+			_jauge(z, clampf((Rivaux.marchandise(g) / maxf(1.0, mx)) if q[0] == "Marchandise" else float(q[3]) / float(q[2]), 0.0, 1.0), c, 5.0)
+		var C := Bandes.coins(g); m._txt(a, "Vivent de %s.  %s  À eux : %s.  En réserve : %s." % [Rivaux.F[g].de, "Tiennent %s." % ", ".join(C.map(func(k): return Empire.POINTS[k].n)) if C else "Ne tiennent plus aucun coin.", ", ".join(Rivaux.F[g].biens).to_lower(), ", ".join(st) if st else "rien"], 19, Hud.T3, Color(Hud.IVOIRE, 0.75), 1330)
+		if e.guerre: m._txt(a, "En guerre contre « %s »." % Bandes.GANGS[e.guerre].n, 20, Hud.T2, Hud.OR)
+		if Rivaux.offre(g):
+			var o := B._ligne(a); B._etire(m._txt(o, "%s demande une trêve de cinq jours et propose %s." % [Q.chef, Campagne.eur(Rivaux.dedommage(g))], 22, Hud.T2, Hud.OR))
+			if Reseau.role == "invite": m._txt(o, "L’hôte répond", 19, Hud.T3)
+			else: _bouton(o, "Accepter", func(): m.jeu.sons.jouer("billets" if Rivaux.accepter(g, true) else "non"); B.refaire(), Color("2f6b3f")); _bouton(o, "Refuser", func(): Rivaux.accepter(g, false); B.refaire(), Color("7a2a22"))
 func _liste(p: Node) -> void:
-	var v := _defile(p); var g := GridContainer.new(); g.columns = 3; g.add_theme_constant_override("h_separation", 16); g.add_theme_constant_override("v_separation", 16); v.add_child(g); var L := Catalogue.liste(rayon); var W := 446.0
+	var v := _defile(p); if rayon == "rivales": _bandes(v)
+	var g := GridContainer.new(); g.columns = 3; g.add_theme_constant_override("h_separation", 16); g.add_theme_constant_override("v_separation", 16); v.add_child(g); var L := Catalogue.liste(rayon); var W := 446.0
 	for k in L:
 		var F := Catalogue.de(k); var non: Array = Catalogue.ferme(k); var on: bool = Operation.id() == k; var c := Color(Catalogue.RAYONS[rayon][2]); var b := Button.new(); b.custom_minimum_size = Vector2(W, 292); g.add_child(b); b.set_meta("activite", k); b.pressed.connect(func(): m.jeu.sons.jouer("clic"); choix = k; B.refaire())
 		for q in [["normal", CASE], ["hover", CASE.lightened(0.08)], ["pressed", CASE.darkened(0.2)], ["focus", Color(0, 0, 0, 0)]]: var s := _st(q[1], 8); s.border_color = c if on or q[0] == "hover" else Color(1, 1, 1, 0.05); s.set_border_width_all(2 if on or q[0] == "hover" else 1); b.add_theme_stylebox_override(q[0], s)
@@ -130,6 +156,13 @@ var ps: PagesSoc
 func _soc() -> PagesSoc:
 	if ps == null: ps = PagesSoc.new(m.jeu.sons, func(): m.refaire())
 	return ps
+var pt: PagesTableau; var pa: PagesAdjoint
+func _empire(v: Node) -> void:
+	if pt == null: pt = PagesTableau.new(m.jeu.sons, B.refaire)
+	pt.tout(v, 1320.0)
+func _adjoint(v: Node) -> void:
+	if pa == null: pa = PagesAdjoint.new(m.jeu.sons, B.refaire)
+	pa.tout(v, 1320.0)
 func _legales(v: Node) -> void: _soc().liste(v, 1300)
 func _illegales(v: Node) -> void:
 	var V := Empire.V(); _resume(v, [["Coins tenus", "%d" % Empire.tenus()], ["Dans leurs caisses", Campagne.gros(Affaires.dehors()), Hud.OR], ["Réserve du QG", "%d doses" % int(Empire.total(V.drogue))], ["Cartel, aujourd’hui", Campagne.gros(Empire.cartel_reste())]])
@@ -148,7 +181,7 @@ func _employes(v: Node) -> void:
 	_soc().personnel(v, 1300); m._txt(v, "Les autres : coins de vente, usine, livraisons, clubs", 26, Hud.T1)
 	for q in L: if not q.has("fiche"): _ligne(v, null, q.n, q.role, Campagne.eur(q.paie) if q.paie > 0 else q.get("sous", "une part"), "par jour" if q.paie > 0 else "du butin", q.get("x", -1.0), Color("8fd0a0"))
 func _qg(v: Node) -> void:
-	_resume(v, [["Palier du QG", "%d sur 4" % (Palier.niv() + 1)], ["Coffre", "%d %% plein" % roundi(100.0 * Campagne.C.argent / maxf(1.0, Campagne.coffre()))], ["Coffre à bijoux", "%d sur %d" % [Campagne.pieces(), int(Campagne.val("ecrins"))]]])
+	_resume(v, [["Palier du QG", "%d sur 4" % maxi(1, Palier.niv())], ["Coffre", "%d %% plein" % roundi(100.0 * Campagne.C.argent / maxf(1.0, Campagne.coffre()))], ["Coffre à bijoux", "%d sur %d" % [Campagne.pieces(), int(Campagne.val("ecrins"))]]])
 	var h := HFlowContainer.new(); h.add_theme_constant_override("h_separation", 10); v.add_child(h); for q in [["Agrandir le QG", "palier"], ["Pixel et ses machines", "pixel"], ["Outils et sacs", "etabli"], ["Arsenal", "armes"], ["Voiture de fuite", "voiture"], ["Tenues et masques", "penderie"]]: _bouton(h, q[0], _page_qg(q[1]))
 	for k in Campagne.AM: var A: Dictionary = Campagne.AM[k]; var n := Campagne.niv(k); var pr := Campagne.prix(k); _ligne(v, null, A.n, "%s%s" % [A.lv[n][2], "" if pr < 0 else "   ›   " + A.lv[n + 1][2]], Campagne.gros(pr) if pr >= 0 else "Au maximum", "niveau %d sur %d" % [n, A.lv.size() - 1], float(n) / (A.lv.size() - 1), Hud.OR, [["Améliorer", func(): m.jeu.sons.jouer("ok" if Campagne.ameliorer(k) else "non"); B.refaire()]] if pr >= 0 and pr <= Campagne.C.argent else [])
 func _finances(v: Node) -> void:

@@ -2,7 +2,7 @@ class_name Mobile extends Control
 ## Le téléphone que l'on tient : un vrai écran, des applications, des messages. Les règles sont ailleurs, ici on ne fait que montrer et appuyer.
 const LG := 486.0; const HT := 968.0; const W := 418.0        # coque, et largeur utile de l'écran
 const APPS := [   # nom, titre, dessin, deux couleurs
-	["activites", "Activités", "etoile", "d9a653", "8a5f1c"], ["conseils", "Le guide", "drapeau", "f0a53a", "b8562a"], 	["messages", "Messages", "bulle", "35c759", "1f9a45"], ["carte", "Plan", "plan", "4aa3f0", "2f6fd0"], ["butin", "Revendre", "sac", "f0a53a", "d06a1c"], ["banque", "Argent", "billets", "3fb0a0", "1f7f78"],
+	["activites", "Activités", "etoile", "d9a653", "8a5f1c"], ["conseils", "Le guide", "drapeau", "f0a53a", "b8562a"], 	["empire", "Mon empire", "immeuble", "d9a653", "8a5f1c"], ["adjoint", "Adjoint", "groupe", "5fa8d8", "2a5f94"], ["messages", "Messages", "bulle", "35c759", "1f9a45"], ["carte", "Plan", "plan", "4aa3f0", "2f6fd0"], ["butin", "Revendre", "sac", "f0a53a", "d06a1c"], ["banque", "Argent", "billets", "3fb0a0", "1f7f78"],
 	["livrer", "Livraisons", "plan", "e8703a", "a03c14"], ["taxi", "Taxi", "auto", "f5c83a", "d89a12"], ["soc", "Entreprises", "immeuble", "2f8f6a", "1a5a44"], ["immo", "Immobilier", "maison", "e2604f", "a82f3a"], ["gang", "Le gang", "groupe", "8a6cf0", "5a3fc0"], ["roles", "Missions", "etoile", "e0913a", "a8561a"], ["defis", "Défis", "drapeau", "e0483a", "8a1f2a"], ["quartiers", "La ville", "drapeau", "e8b93a", "a87a12"], ["helico", "Hélico", "helico", "4a90c8", "24507c"], ["histoire", "Histoire", "feu", "c0463a", "7a1f1c"], ["cartel", "Cartel", "club", "c0466a", "7a1f48"],
 	["acces", "Accès", "cle", "5f7488", "35465a"], ["fourgon", "Valgarde", "gilet", "5a6f3a", "36481f"], ["amis", "Amis", "coeur", "f0568a", "b82a62"], ["nadia", "Nadia", "coeur", "b8436a", "6e1f3e"], ["reglages", "Réglages", "roue", "8a8f98", "565b64"]]
 var m: MenuVille; var jv: JeuVille; var app := ""
@@ -28,6 +28,7 @@ func _accueil() -> void:
 	_barre()
 func badge(k: String) -> int:
 	match k:
+		"adjoint": return mini(9, Adjoint.neufs() + int(not Alertes.E().is_empty()))
 		"messages": return mini(9, _messages().size())
 		"butin": return mini(99, Campagne.C.stock.values().reduce(func(n, q): return n + int(q), 0))
 		"amis": return Reseau.amis.size()
@@ -50,9 +51,11 @@ func ouvrir(k: String) -> void:
 # ───── une application
 func _appli() -> void:
 	var A: Array = APPS.filter(func(a): return a[0] == app)[0]; var h := HBoxContainer.new(); h.position = Vector2(12, 54); h.size = Vector2(W + 16, 56); h.add_theme_constant_override("separation", 8); ecran.add_child(h)
-	var r := _bouton(h, "‹", func(): m.ouvrir("telephone"), true, Color(1, 1, 1, 0.10)); r.add_theme_font_size_override("font_size", 34); r.custom_minimum_size = Vector2(54, 50); var t := _t(h, A[1], 32, Hud.T1, Color.WHITE); t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var r := _bouton(h, "‹", func(): m.ouvrir("telephone"), true, Color(1, 1, 1, 0.10)); r.add_theme_font_size_override("font_size", 34); r.custom_minimum_size = Vector2(54, 50); var t := _t(h, A[1], 32, Hud.T1, Color.WHITE); t.size_flags_vertical = Control.SIZE_SHRINK_CENTER; t.size_flags_horizontal = Control.SIZE_EXPAND_FILL; Aide.bouton(h, "t_" + app, m.refaire, 24.0)
+	if app in ["activites", "conseils", "banque"] and Conseils.fois("app_" + app) == 0: Conseils.compter("app_" + app)
 	var sc := ScrollContainer.new(); sc.position = Vector2(20, 122); sc.size = Vector2(W + 8, ecran.size.y - 122 - 34); sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; ecran.add_child(sc); var v := VBoxContainer.new(); v.custom_minimum_size.x = W; v.add_theme_constant_override("separation", 12); sc.add_child(v)
 	if app in ["immo", "cartel", "acces", "carte", "reglages"]: ouvrir.call_deferred(app); return
+	Aide.carte(v, "t_" + app, W - 44, m.refaire, 19)
 	if m.mot: _t(_carte(v, Color(Hud.OR, 0.16)), m.mot, 21, Hud.T4, Hud.OR)
 	call("_" + app, v); _barre()
 func _barre() -> void: var b := Panel.new(); b.add_theme_stylebox_override("panel", st(Color(1, 1, 1, 0.75), 3)); b.position = Vector2(ecran.size.x / 2 - 72, ecran.size.y - 15); b.size = Vector2(144, 5); b.mouse_filter = MOUSE_FILTER_IGNORE; ecran.add_child(b)
@@ -74,6 +77,10 @@ func _livrer(v: Control) -> void:
 func _conseils(v: Node) -> void:
 	var moi := Conseils.voie(); var on := Conseils.actif(); _t(v, "Quatre façons de gagner de l’argent. Suis-en une, change quand tu veux : rien n’est jamais fermé.", 19, Hud.T3, Color(1, 1, 1, 0.75))
 	_bouton(v, "Guide à l’écran : %s" % ("activé" if on else "coupé"), func(): Reglages.v.guide = not on; Reglages.garder(); m.refaire(), true, Color(1, 1, 1, 0.12))
+	_bouton(v, "Revoir toutes les explications", func(): Aide.tout_revoir(); jv.sons.jouer("ok"); m.refaire(), true, Color(1, 1, 1, 0.12))
+	var pas := Conseils.maintenant(); var pp := _carte(v, Color(Hud.OR, 0.12)); _t(pp, "Tes premiers pas", 27, Hud.T2, Hud.OR)
+	for e in Conseils.DEBUT + Conseils.SUITE:
+		var fa := Conseils.faite(e); var ici: bool = e == pas; _t(pp, ("✓  " if fa else ("▶  " if ici else "·   ")) + Conseils.E[e][0], 20, Hud.T2 if ici else Hud.T3, Color(1, 1, 1, 0.45) if fa else (Color.WHITE if ici else Color(1, 1, 1, 0.75))); if ici: _t(pp, Conseils.E[e][1], 18, Hud.T3, Color(1, 1, 1, 0.8))
 	for k in ([moi] if moi else []) + Conseils.D.keys().filter(func(q): return q != moi):
 		var D: Dictionary = Conseils.D[k]; var n := Conseils.numero(k); var co := Color(D.coul); var b := _carte(v, Color(co, 0.20) if k == moi else Color(1, 1, 1, 0.07)); _t(b, D.n, 27, Hud.T2, co.lightened(0.3)); _t(b, D.d, 18, Hud.T3, Color(1, 1, 1, 0.75)); _t(b, D.gain + "  ·  " + D.risque.to_lower(), 17, Hud.T3, Hud.OR)
 		if k == moi:
@@ -161,6 +168,13 @@ func _soc(v: Node) -> void:
 	if gens: p.personnel(v, W)
 	else: p.liste(v, W)
 static var gens := false
+var _pt: PagesTableau; var _pa: PagesAdjoint
+func _empire(v: Node) -> void:
+	if _pt == null: _pt = PagesTableau.new(jv.sons, func(): m.refaire())
+	_pt.tout(v, W)
+func _adjoint(v: Node) -> void:
+	if _pa == null: _pa = PagesAdjoint.new(jv.sons, func(): m.refaire()); _pa.partir = func(): jv.fermer(); jv.crise.guider()
+	_pa.tout(v, W)
 var _pc: PagesComptes
 func _banque(v: Node) -> void:
 	if _pc == null: _pc = PagesComptes.new(jv.sons, func(): m.refaire())

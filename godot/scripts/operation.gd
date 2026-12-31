@@ -67,6 +67,7 @@ static func commencer(k: String) -> bool:
 	if empeche(k): return false
 	var V := Empire.V(); var L := Catalogue.etapes(k); var o := {"id": k, "par": Reglages.pseudo(), "j": int(V.jour), "deb": {}, "ok": {}, "rate": 0, "stop": null}
 	for i in L.size(): if L[i].has("m"): o.deb[str(i)] = 0.0 if L[i].get("abs", false) else mesure(L[i].m)
+	if k.begins_with("b_") and Grand.G.has(k.trim_prefix("b_")): Grand.op(k.trim_prefix("b_"))
 	V.op = o; var l: String = Catalogue.de(k).get("lieu", ""); if k.begins_with("b_"): l = k.trim_prefix("b_"); if Reseau.role != "invite": Campagne.C.cible = l
 	if histoire(k): Histoire.H().encours = {"id": histoire(k), "i": 0, "n": int(Campagne.C.faits.get("banque", 0))}
 	Empire.dire(Catalogue.de(k).n, "%s lance l’activité. Première étape : %s." % [o.par, petit(L[0].t)], "or"); Campagne.garder(); return true

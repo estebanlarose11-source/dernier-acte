@@ -32,6 +32,7 @@ var rues: Trottoir              # les rencontres de la nuit
 var recit: Recit                 # l’histoire, dans la rue
 var jetons: Jetons              # le casino
 var parcours: Parcours          # jouer au golf
+var crise: Crise                # l’alerte en cours : hommes, gestes, appel de l’adjoint
 var meneur: Meneur              # l'activité choisie : repères, préparations, votes
 var nature: Nature              # la chasse, la pêche, les endroits cachés de la campagne
 var montee: Montee              # les montées chronométrées
@@ -97,16 +98,16 @@ func _init(x := {}) -> void: _x = x
 var _x := {}
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE; add_to_group("partie"); V = Empire.V(); add_child(sons); Avance.code(); Maison.charger()
-	add_child(contact); add_child(bazar)
+	add_child(contact); add_child(bazar); for l in Grand.G: Grand.op(l)
 	ville = Ville.new(); ville.heure = V.heure; ville.jour = int(V.jour); add_child(ville); dehors = Dehors.new(ville); ville.add_child(dehors); geole = Geole.new(); geole.jv = self; ville.add_child(geole); aero = Aeroport.new(ville); aero.jv = self; ville.add_child(aero); gare = Aerogare.new(self, aero); add_child(gare); signaux = Signaux.new(self); add_child(signaux); secours = Secours.new(self); add_child(secours); vie = Vie.new(ville); add_child(vie); vie.contact = contact; vie.evt.connect(_evt); armes = ArmesVille.new(self); add_child(armes); add_child(bureaux); j.decor = armes; vie.decor = armes; fourgon = Fourgon.new(self); add_child(fourgon); causeur = Causeur.new(self); add_child(causeur); bagarre = Bagarre.new(self); add_child(bagarre); vie.bagarre = bagarre; vie.gare = gare; gangs = Gangs.new(self); add_child(gangs); vie.gangs = gangs; nuit = Nuit.new(self); add_child(nuit); emb = Embarque.new(self); add_child(emb); portiere = Portiere.new(self); add_child(portiere); sorties = Sorties.new(self); conso = Conso.new(self); add_child(conso); livreur = Livreur.new(self); add_child(livreur); add_child(sorties); vie.sorties = sorties; soir = Soir.new(self); add_child(soir); arene = Arene.new(self); add_child(arene); foyer = Foyer.new(self); add_child(foyer); ouvrage = Ouvrage.new(self); add_child(ouvrage); recit = Recit.new(self); add_child(recit); rues = Trottoir.new(self); add_child(rues); complice = Complice.new(self); add_child(complice); ciel = Ciel.new(self); add_child(ciel); meteo = Meteo.new(self); add_child(meteo); ville.bouscule.choc.connect(_mobilier); defis = Defis.new(self); add_child(defis); antenne = Antenne.new(self); add_child(antenne); aventure = Aventure.new(self); add_child(aventure); traque = Traque.new(self); add_child(traque); engins = Engins.new(self); add_child(engins); vie.oeil_ciel = ciel.voit; coop = VilleReseau.new(self); add_child(coop); antre = Antre.new(self); add_child(antre); jetons = Jetons.new(self); add_child(jetons); Reseau.rue = coop
 	for w in ville.find_children("*", "WorldEnvironment", true, false): monde = w
 	for o in ville.bats + ville.services + [ville.lieux.yacht]: var k := Vector2i(int(floor(o.porte.x / 40.0)), int(floor(o.porte.z / 40.0))); _grille.get_or_add(k, []).append(o)
 	add_child(j); j.sol = _sol; Perso.terrain = _sol; j.tiers = Reglages.v.get("tiers_ville", true); habit(); j.bruit.connect(func(n): sons.jouer(n, null, -4.0)); j.pied.connect(func(c): sons.jouer("pas_beton" if piece == null or piece is Prison else "pas_marbre", null, 3 if c else -4))
-	parcours = Parcours.new(self); add_child(parcours); nature = Nature.new(self); meneur = Meneur.new(self); add_child(meneur); vie.gibier = nature.gibier; montee = Montee.new(self); add_child(montee); add_child(camA); camA.far = 6500; camA.fov = 70; var c := CanvasLayer.new(); add_child(c); hud = HudVille.new(self); c.add_child(hud); menu = MenuVille.new(self); add_child(menu); add_child(nature)
+	parcours = Parcours.new(self); add_child(parcours); nature = Nature.new(self); meneur = Meneur.new(self); add_child(meneur); crise = Crise.new(self); add_child(crise); vie.gibier = nature.gibier; montee = Montee.new(self); add_child(montee); add_child(camA); camA.far = 6500; camA.fov = 70; var c := CanvasLayer.new(); add_child(c); hud = HudVille.new(self); c.add_child(hud); menu = MenuVille.new(self); add_child(menu); add_child(nature)
 	sons.cam = j.cam; Empire.nouvelle.connect(_nouvelle); Progression.palier_gagne.connect(func(n): hud.carte("Palier %d" % (n + 1), Progression.titre(n), ", ".join(Progression.PALIERS[n].ouvre)); sons.jouer("sting"))
 	if AudioServer.get_bus_index("Mur") < 0: var n := AudioServer.bus_count; AudioServer.add_bus(); AudioServer.set_bus_name(n, "Mur"); AudioServer.set_bus_send(n, "Musique"); var f := AudioEffectLowPassFilter.new(); f.cutoff_hz = 210; AudioServer.add_bus_effect(n, f)
 	basse.bus = "Mur"; basse.max_distance = 75; basse.unit_size = 16; add_child(basse)
-	if DisplayServer.get_name() != "headless": Reglages.appliquer(ville.env, ville.soleil, get_viewport())
+	if DisplayServer.get_name() != "headless": Reglages.appliquer(ville.env, ville.soleil, get_viewport(), "ville")
 	for n in V.rackets: if V.rackets[n].has("x"): for o in ville.bats: if o.nom == n: V.rackets[n].x = o.porte.x; V.rackets[n].z = o.porte.z; break      # la ville a pu changer de forme depuis
 	vie.dens = 1.0; ville.regler_heure(V.heure); var p := place_de("planque" if Empire.abri() else Immo.chez()); if _x.get("ou", "") == "" and V.pos.size() == 4 and not ville.dans_un_mur(Vector3(V.pos[0], 0, V.pos[2])): p = [Vector3(V.pos[0], 0, V.pos[2]), V.pos[3]]
 	if _x.get("ou", "") != "" and ville.lieux.has(_x.ou): p = place_de(_x.ou)
@@ -130,6 +131,7 @@ func objectif() -> Array: var o := _objectif(); o[1] = _chez(o[1]); return o
 func _objectif() -> Array:
 	if traque and traque.res: return traque.objectif()
 	if aventure and aventure.objectif() and detenu == null: return aventure.objectif()
+	if detenu == null and piece == null and vie.etoiles == 0 and crise and crise.objectif(): return crise.objectif()
 	if detenu == null and piece == null and vie.etoiles == 0 and Operation.en_cours() and Operation.ligne(): return [Operation.titre(), Operation.etape().h]
 	var ou := "Dans la rue" if auto == null else ("À moto" if auto.est_moto() else "Au volant")
 	if detenu == null and auto and auto.vol:
@@ -210,6 +212,7 @@ func y_aller() -> void:
 var _etape := ""
 var _tcs := 0.0
 func _conseils() -> void:   # une étape vient d'être faite : on le dit, et on passe à la suivante
+	if auto and Conseils.fois("volant") == 0: Conseils.compter("volant")
 	var e := Conseils.maintenant(); if e == _etape: return
 	if _etape != "" and Conseils.actif() and Conseils.faite(_etape): sons.jouer("ok"); dire("C’est fait : " + Conseils.E[_etape][0].to_lower(), "or"); if e: dire("Ensuite : " + Conseils.E[e][0].to_lower(), "aide")
 	_etape = e
@@ -236,7 +239,7 @@ func _process(dt: float) -> void:
 		vie.moi = ici(); vie.auto = auto if passe < 0 else coop.auto_de(passe); vie.allure = j.mv; vie.chaud = Empire.chaleur(Ville.quartier(ici().x, ici().z)) / 100.0; vie.porte = Empire.total(V.sac) >= 3 or poids() > 0; vie.obst = (laissees + [mienne] + gangs.voitures() + ([fourgon.a] if fourgon.etat in ["coince", "bloque", "ouvert"] or not fourgon.a_moi() else []) + traque.autos() + coop.autos_amis() + coop.pietons()).filter(func(a): return is_instance_valid(a) and a and a != auto); if not fige: vie.pas(dt); _affaires(dt)
 		_tv -= dt; if _tv <= 0: _tv = 0.4; ville.autour(ici()); _rue()
 		V.etoiles = vie.etoiles
-	montee.pas(dt); parcours.pas(dt); nature.pas(dt); meneur.pas(dt); j.pare = parade()
+	montee.pas(dt); parcours.pas(dt); nature.pas(dt); meneur.pas(dt); crise.pas(dt); j.pare = parade()
 	emb.pas(dt); _geste_suivant(dt)
 	if not fige: contact.pas(dt)
 	bazar.pas(dt)
@@ -515,7 +518,7 @@ func _fouille() -> void:
 
 # ───── ce qu'on peut faire ici
 func actions() -> Array:
-	var L := _gestes(); if piece: conso.sur_table(L)
+	var L := _gestes(); if piece: conso.sur_table(L); meneur.dedans(j.position, L)
 	return L
 func _gestes() -> Array:
 	var L := []; var p = j.position; if Tactile.ouvert(self): return L
@@ -553,7 +556,7 @@ func _gestes() -> Array:
 		elif q and q.has("clan"): pass   # on ne braque pas une bande
 		elif q: q.mains = 2.5; if not q.get("vide", false): L.append(_a("passant", "Prendre son portefeuille", 0.1, 0.7, depouiller.bind(q)))
 	else: bagarre.actions(L); gangs.actions(p, L); gangs.au_coup(p, null, L); recit.actions(p, L); rues.actions(p, L); complice.actions(p, L); ciel.actions(p, L); traque.actions(p, L, 6.0); aventure.actions(p, L); livreur.actions(p, L)
-	nature.actions(p, L); meneur.actions(p, L); parcours.actions(p, L); L.append_array(fourgon.actions(p)); sorties.dehors(p, L); geole.actions(p, L); aero.actions(p, L); gare.actions(p, L); nuit.action_porte(p, L); secours.actions_dehors(p, null, L)
+	nature.actions(p, L); meneur.actions(p, L); crise.actions(p, L); parcours.actions(p, L); L.append_array(fourgon.actions(p)); sorties.dehors(p, L); geole.actions(p, L); aero.actions(p, L); gare.actions(p, L); nuit.action_porte(p, L); secours.actions_dehors(p, null, L)
 	for i in dehors.caisses.size(): var c: Array = dehors.caisses[i]; if c[1].distance_to(p) < 2.2 and not (V.vides.has("caisse%d" % i) and (c[0] in Empire.ZONES or not nature.pleine("caisse%d" % i))): L.append(_a("caisse", "Charger la caisse : %s" % Empire.DROGUES[c[2]].n.to_lower(), c[1].distance_to(p), 2.2, prendre_caisse.bind(i)))
 	return L
 static func _a(id: String, t: String, d: float, dur: float, f: Callable) -> Dictionary: return {"id": id, "t": t, "d": d, "dur": dur, "f": f}
@@ -883,10 +886,10 @@ func braquer(k: String) -> void:
 	Campagne.partir(); V.pos = []; voyage.emit(k, "casse", o)
 func _dedans(P: Piece, p: Vector3, c: float) -> void:
 	armes.ranger(); piece = P; add_child(P); var hh = P.get("H"); if hh == null: hh = P.get_script().get_script_constant_map().get("H")
-	j.toit = P.o.y + float(hh) if hh != null else INF; ville.visible = false; vie.visible = false; ville.soleil.visible = false; monde.environment = P.env; j.poser(P.o + p, c); j.bas = false; j.recul = 2.0; for q in clients: q.n.queue_free()
+	j.toit = P.o.y + float(hh) if hh != null else INF; ville.visible = false; vie.visible = false; ville.soleil.visible = false; monde.environment = P.env; Reglages.appliquer(P.env, null, get_viewport(), "piece"); j.poser(P.o + p, c); j.bas = false; j.recul = 2.0; for q in clients: q.n.queue_free()
 	clients.clear()
 func _dehors(o: Dictionary) -> void:
-	j.toit = INF; piece.queue_free(); piece = null; bat = {}; ville.visible = true; vie.visible = true; ville.soleil.visible = true; monde.environment = ville.env; ville.regler_heure(V.heure); j.bas = false; var p: Vector3 = o.porte + o.dir * 1.4; poser(p, atan2(o.dir.x, o.dir.z))
+	j.toit = INF; piece.queue_free(); piece = null; bat = {}; ville.visible = true; vie.visible = true; ville.soleil.visible = true; monde.environment = ville.env; Reglages.appliquer(ville.env, ville.soleil, get_viewport(), "ville"); ville.regler_heure(V.heure); j.bas = false; var p: Vector3 = o.porte + o.dir * 1.4; poser(p, atan2(o.dir.x, o.dir.z))
 func sortir() -> void: var o := bat; noir(func(): _dehors(o); garder())
 
 # ───── cambriolages

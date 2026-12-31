@@ -77,6 +77,7 @@ func _page(titre: String, sous := "", pied := []) -> VBoxContainer:
 	var P := Images.panneau(racine, L, titre, Images.page(id, arg)); var ar := VBoxContainer.new(); ar.add_theme_constant_override("separation", -4); ar.size_flags_vertical = Control.SIZE_SHRINK_END; P[1].add_child(ar); _txt(ar, Campagne.gros(Campagne.C.argent), 44, Hud.T1, Hud.IVOIRE).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; if jv.V.propre > 0: _txt(ar, "propre  " + Campagne.gros(jv.V.propre), 19, Hud.T3, Color("a8d8a0"))
 	var sc := ScrollContainer.new(); racine.add_child(sc); sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; sc.anchor_left = 1; sc.anchor_right = 1; sc.anchor_bottom = 1; sc.offset_left = -L - 48; sc.offset_right = -40; sc.offset_top = P[0]; sc.offset_bottom = -104
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 9); v.custom_minimum_size.x = L - 20; sc.add_child(v); if sous: _txt(v, sous, 22, Hud.T3, Color(Hud.IVOIRE, 0.85), L - 20)
+	Aide.bouton(P[1], id, refaire); Aide.carte(v, id, L - 70, refaire)
 	if mot: _txt(v, mot, 25, Hud.T4, Hud.OR, L - 20)
 	var f := HBoxContainer.new(); f.add_theme_constant_override("separation", 12); racine.add_child(f); f.anchor_left = 1; f.anchor_right = 1; f.anchor_top = 1; f.anchor_bottom = 1; f.offset_left = -L - 48; f.offset_right = -50; f.offset_top = -84; f.offset_bottom = -28
 	for q in pied: _b(f, q[0], q[1], q[2] if q.size() > 2 else true, 26)
@@ -156,6 +157,10 @@ func _cartel() -> void:
 		g = pris; var h := _ligne(b); for q in ([lot, g] if g < lot * 3 else [lot, floorf(g / 2), g]): _b(h, "%d : %s" % [int(q), Campagne.eur(Empire.offre_cartel(d, q))], func(): if G.charger(d, q): jv.sons.jouer("sac"); jv.fermer(); jv.dire("Le Duster est chargé, devant le QG. Cinq heures pour livrer", "or"), jv.auto == null, 21)
 	for g in Bandes.GANGS:
 		var Q: Dictionary = Bandes.GANGS[g]; b = _boite(v); var h := _ligne(b); _etire(_txt(h, Q.n, 26, Hud.T2, Color(Q.coul).lightened(0.25))); _txt(h, Bandes.humeur(g), 21, null, Color(Hud.IVOIRE, 0.85)); var C := Bandes.coins(g); _txt(b, "Chef : %s. %s" % [Q.chef, "Ils tiennent %s." % ", ".join(C.map(func(k): return Empire.POINTS[k].n)) if C else "Ils ne tiennent aucun coin."], 20, null, Color(Hud.IVOIRE, 0.75), L - 70); _jauge(b, Bandes.etat(g).haine / 100.0, Hud.ROUGE)
+		_txt(b, "%s : environ %s chez eux, %d hommes." % [Rivaux.mot(g), Campagne.gros(Rivaux.richesse(g)), Rivaux.hommes(g)], 20, null, Color(Hud.IVOIRE, 0.75), L - 70)
+		if Rivaux.offre(g):
+			_txt(b, "%s demande une trêve et propose %s." % [Q.chef, Campagne.eur(Rivaux.dedommage(g))], 22, Hud.T2, Hud.OR, L - 70)
+			if Reseau.role != "invite": var z := _ligne(b); _b(z, "Accepter", func(): jv.sons.jouer("billets" if Rivaux.accepter(g, true) else "non"); refaire()); _b(z, "Refuser", func(): Rivaux.accepter(g, false); refaire())
 ## face à une bande : payer, menacer, ou se battre
 func _clan() -> void:
 	var g: String = arg.g; var k: String = arg.k; var G := jv.gangs; var coin: bool = arg.r == "coin"; var h: float = Bandes.etat(g).haine; var R := []
@@ -222,9 +227,10 @@ func vendre_tout(qui: String) -> void:
 # ───── lieux à braquer, gérants
 func _lieu() -> void:
 	var k: String = arg; var q: Dictionary = Campagne.LIEUX[k]; Campagne.C.cible = k; var m := Campagne.manque(); var faits := int(Campagne.C.faits.get(k, 0))
-	var v := _page(q.n, q.d, [["Braquer maintenant" if m == "" else m, func(): jv.braquer(k), m == "" and jv.vie.etoiles == 0], ["Préparer au QG", func(): jv.gps = jv.ville.lieux.planque.porte; jv.fermer(), Empire.abri()]]); var b := _boite(v); _couple(b, "À voler", q.but, Hud.OR); _couple(b, "Déjà braqué", "jamais" if faits == 0 else "%d fois" % faits); if Campagne.vigi(k): _couple(b, "Vigilance", "renforcée", Hud.ROUGE.lightened(0.2))
+	var v := _page(q.n, q.d, [["Braquer maintenant" if m == "" else m, func(): jv.braquer(k), m == "" and jv.vie.etoiles == 0], ["Préparer au QG", func(): jv.gps = jv.ville.lieux.planque.porte; jv.fermer(), Empire.abri()]]); var b := _boite(v); _couple(b, "À voler", q.but, Hud.OR); if Grand.total_de(k) > 0.0: Grand.voir(k); _couple(b, "Butin total disponible", Campagne.eur(Grand.total_de(k)), Hud.OR)
+	_couple(b, "Déjà braqué", "jamais" if faits == 0 else "%d fois" % faits); if Campagne.vigi(k): _couple(b, "Vigilance", "renforcée", Hud.ROUGE.lightened(0.2))
 	if jv.V.badges: _couple(b, "Badge volé", "l’alarme sera retardée", Hud.OR)
-	if Campagne.genre(k) == "petit" and k not in ["bijouterie", "galerie", "yacht", "train"]: _pression(v, q.n)
+	if Campagne.genre(k) == "petit" and k not in ["bijouterie", "galerie", "yacht", "train"] and not Grand.G.has(k): _pression(v, q.n)
 func _gerant() -> void: var v := _page((arg.nom as String).capitalize(), "Un petit commerce du quartier. Le gérant te regarde entrer."); _pression(v, arg.nom)
 func _pression(v: Node, n: String) -> void:
 	var r: Dictionary = jv.V.rackets.get(n, {}); var b := _boite(v); _txt(b, "Protection", 26, Hud.T2, Hud.OR); var tg := Bandes.territoire(_ou()); if tg: _txt(b, "Ici, c’est la rue de « %s ». Ils n’aimeront pas." % Bandes.GANGS[tg].n, 21, Hud.T4, Color(Bandes.GANGS[tg].coul).lightened(0.3), L - 70)
@@ -254,6 +260,9 @@ func _point() -> void:
 	for d in Empire.NADIR: var r := Empire.reste_nadir(d); var h := _ligne(b); _etire(_txt(h, "%s : encore %d %s" % [Empire.DROGUES[d].n, int(r), Empire.DROGUES[d].u], 21)); for q in ([10.0, 50.0] if d == "herbe" else ([5.0, 20.0] if d == "ecstasy" else [1.0, 5.0])): _achat(h, "%d" % int(q), roundf(q * Empire.prix_nadir(d)), func(): return Empire.acheter_nadir(d, q, jv.V.sac), r >= q)
 
 # ───── commerces, garages, tenues, boîtes
+## ce qu'on sait du code de la grande porte
+func _papiers() -> void:
+	var l: String = arg; var v := _page("Le code de la grande porte", "%s. Trois papiers, un seul code. Le troisième est toujours à l’intérieur." % Campagne.LIEUX[l].n); Enigme.montrer(v, l, _txt)
 var _ps: PagesSoc
 func pages_soc() -> PagesSoc:
 	if _ps == null: _ps = PagesSoc.new(jv.sons, func(): refaire())

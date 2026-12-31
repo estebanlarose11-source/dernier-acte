@@ -7,7 +7,7 @@ func v(x: bool, t: String, d = "") -> void:
 func neuf(nb := 5, g := 5, o2 := {}) -> void:   # masqué, nb personnes attachées, la police arrive
 	Carte.portes_neuves(); for k in Carte.d.gates: Carte.portes[k] = true
 	Campagne.C = Campagne.neuve(); Campagne.C.cible = Carte.lieu; var o := Campagne.options(); o.graine = g; o.arr = "client"; o.man = "menace"; o.sor = "voiture"; o.merge(o2, true)
-	s = Casse.new(o, get_viewport().world_3d.direct_space_state); S = s.S; s.masquer(false); S.pl.x = float(s.P.devant[0]); S.pl.z = float(s.P.devant[2])
+	s = Casse.pour(o.lieu, o, get_viewport().world_3d.direct_space_state); S = s.S; s.masquer(false); S.pl.x = float(s.P.devant[0]); S.pl.z = float(s.P.devant[2])
 	while S.ot.size() < nb: s._gens("c", 2, s.P.devant[0] - 1.0, s.P.devant[2] - 0.6 * S.ot.size(), "")
 	for i in S.ot.size(): S.ot[i].st = "sol" if i < nb else "parti"; S.ot[i].att = i < nb; S.ot[i].w = 999.0
 	S.tSiege = S.t; tour(0.2)

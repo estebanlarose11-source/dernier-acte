@@ -126,7 +126,7 @@ func _ready() -> void:
 		g.seed = hash("valmere %d %d" % [c, r]); _num = (r * NX + c) * 100; _ici = Vector2i(c, r); ou = Node3D.new(); add_child(ou); blocs[_ici] = {"n": ou, "c": centre(c, r), "loin": 620.0 if PLAN[r][c] in "RIP" else 900.0}; if PLAN[r][c] == ".": continue
 		_pl = true; _bloc = repere(c, r) if rigide(c, r) else null; _ilot(c, r, PLAN[r][c]); _pl = false; _bloc = null
 	for q in places: _placer(q)
-	_societes(); g.seed = 1912; ou = null; _rives(); _lointain()
+	_societes(); _repaires(); g.seed = 1912; ou = null; _rives(); _lointain()
 	_feux(); _terrasses(); bouscule.poteaux = poteaux
 	for k in Pli.ronds: _rond_point(k)
 	for k in _series: _semer(k)
@@ -153,9 +153,11 @@ static func quartier(x: float, z: float) -> String:
 		while i < NX - 1 and PLAN[r][i] in "P.": i += 1
 		k = PLAN[r][i]
 	return "Le fleuve" if r == RIV else ("Quartier de la nuit" if k == "N" else ("Zone industrielle" if k == "I" else ("Les Hauts" if k == "V" else ("Centre d’affaires" if k == "T" and c > 16 or c >= 20 and r in [5, 6, 7, 8, 9] else ("Cité des Peupliers" if c < 6 and r < 10 else ("Les Acacias" if r < 4 else ("Vieille ville" if r < 10 else ("Rive sud" if r < 15 else "Les Jardins"))))))))
+const GROS := {"souveraine": [13, 6], "casinof": null, "raffinerie": [2, 13], "r_loups": [7, 13], "r_freres": [17, 13], "r_cercle": [23, 9]}      # les très gros coups : le pâté de maisons (le casino a déjà le sien, « K » du plan)
 static func quartier_de(lieu: String) -> String:
-	if not LIEUX.has(lieu): return ""
-	var c: Vector3 = centre(LIEUX[lieu][0], LIEUX[lieu][1]); return quartier(c.x, c.z)
+	var q = LIEUX.get(lieu, GROS.get(lieu)); if lieu == "casinof": for z in PLAN.size(): if "K" in PLAN[z]: q = [PLAN[z].find("K"), z]
+	if q == null: return ""
+	var c: Vector3 = centre(q[0], q[1]); return quartier(c.x, c.z)
 func _charger() -> void:
 	if T: return
 	T = JSON.parse_string(FileAccess.get_file_as_string("res://data/ville_bat.json"))
@@ -448,6 +450,9 @@ func _ilot(c: int, r: int, k: String) -> void:
 			if (c + r) % 2 == 0:
 				var o := batir("tour2", C + Vector3(0, 0.13, 20.0), 0, "bureau", 0.74, 0.74 * g.randf_range(0.9, 1.25), 0.74); o.nom = "TOUR VALMÈRE"
 				for x in [-28.0, 28.0]: for z in [-14.0, 0.0, 14.0]: arbre(C + Vector3(x, 0.13, z))
+			elif [c, r] == [13, 6]:
+				var o := batir("palais", C + Vector3(0, 0.13, 20.0), 0, "musee", 1.75, 1.7, 1.0); Places.pancarte(self, o, o.porte + o.dir * 3.0 - o.dir.cross(Vector3.UP) * 8.0, o.r, "BANQUE SOUVERAINE", "Dépôts, titres et coffres", Color("16211c")); o.lieu = "souveraine"; lieux["souveraine"] = o
+				for x in [-31.0, 31.0]: for z in [-14.0, 0.0, 14.0]: arbre(C + Vector3(x, 0.13, z))
 			else: for s in [0.0, PI]: batir("apt3", C + Basis(Vector3.UP, s) * Vector3(0, 0.13, 20.5), s, "appart", 1.1, 1.35, 1.0)
 		"L":
 			for s in [0.0, PI]: for x in [-16.4, 16.4]: batir("hlm" if (c + r) % 3 else ("apt2" if x > 0 else "hlm"), C + Basis(Vector3.UP, s) * Vector3(x, 0.13, 20.0), s, "appart", 0.95 if (c + r) % 3 or x < 0 else 1.25, [1.0, 1.35, 1.7][g.randi() % 3])
@@ -462,6 +467,7 @@ func _ilot(c: int, r: int, k: String) -> void:
 			g.randf(); g.randi(); g.randf(); g.randf_range(1.05, 1.35)   # les mêmes tirages qu'avant : le reste de la ville ne bouge pas
 			var X := Palace.batir(self, C, Vector2i(c, r)); var i := Places.pose(self, X.mesh, C + Vector3(0, 0.13, 0), 0.0, 1100.0)
 			_num += 1; var o := {"id": _num, "m": "palais", "p": C + Vector3(0, 0.13, X.zf), "r": 0.0, "t": X.t, "genre": "musee", "nom": "LE CASINO DU LAC", "porte": C + Palace.PORTE, "dir": Vector3(0, 0, 1), "noeud": i, "lieu": "casino"}; ancrer(o); bats.append(o); lieux["casino"] = o
+			_num += 1; var o2 := o.duplicate(); o2.id = _num; o2.nom = "DIRECTION DU CASINO"; o2.lieu = "casinof"; o2.porte = o.porte + o.dir.cross(Vector3.UP) * 9.5; bats.append(o2); lieux["casinof"] = o2      # l’entrée de la direction, à côté des grandes portes
 		"M":
 			var o := batir("couvent" if T.has("couvent") else "palais", C + Vector3(0, 0.13, 17), 0, "musee"); o.nom = "GALERIE MONTCLAR"; Places.pancarte(self, o, o.porte + o.dir * 3.0 - o.dir.cross(Vector3.UP) * 6.5, o.r, "GALERIE MONTCLAR", "Musée des beaux-arts", Color("1c1f26")); o.lieu = "galerie"; lieux["galerie"] = o
 			for x in [-30.0, 30.0]: for z in [-14.0, 0.0, 14.0]: arbre(C + Vector3(x, 0.13, z))
@@ -584,8 +590,18 @@ func _zone(C: Vector3, c: int, r: int) -> void:
 	for l in LIEUX: if LIEUX[l] == [c, r]:
 		var o := batir("entrepot1", C + Vector3(-12, 0.13, 13), 0, "lieu"); enseigne(o, ENS[l][0], ENS[l][1], -3.5, 6.05, 12, 1.45, -0.12); o.lieu = l; lieux[l] = o; o.porte = o.p + Basis(Vector3.UP, o.r) * Vector3(-7, 0, 0); batir("entrepot1", C + Vector3(10, 0.13, -20), PI, "entrepot"); if l != "fourriere": _conteneurs(C + Vector3(23, 0.13, 6))
 		return
-	if g.randf() < 0.45: batir("usine", C + Vector3(-18, 0.13, 20), 0, "entrepot"); batir("entrepot1", C + Vector3(14, 0.13, 19), 0, "entrepot"); batir("entrepot1", C + Vector3(14, 0.13, -20), PI, "entrepot"); _conteneurs(C + Vector3(-16, 0.13, -15))
-	else: for s in [0.0, PI]: var B := Basis(Vector3.UP, s); batir("entrepot1", C + B * Vector3(-14, 0.13, 18), s, "entrepot"); _conteneurs(C + B * Vector3(17, 0.13, 11))
+	var P := []
+	if g.randf() < 0.45: P.append(batir("usine", C + Vector3(-18, 0.13, 20), 0, "entrepot")); batir("entrepot1", C + Vector3(14, 0.13, 19), 0, "entrepot"); batir("entrepot1", C + Vector3(14, 0.13, -20), PI, "entrepot"); _conteneurs(C + Vector3(-16, 0.13, -15))
+	else: for s in [0.0, PI]: var B := Basis(Vector3.UP, s); P.append(batir("entrepot1", C + B * Vector3(-14, 0.13, 18), s, "entrepot")); _conteneurs(C + B * Vector3(17, 0.13, 11))
+	if GROS.raffinerie == [c, r]: var o: Dictionary = P[0]; o.nom = "RAFFINERIE AURIFÈRE"; o.genre = "musee"; o.lieu = "raffinerie"; lieux["raffinerie"] = o; Places.pancarte(self, o, o.porte + o.dir * 3.0 - o.dir.cross(Vector3.UP) * 5.0, o.r, "RAFFINERIE AURIFÈRE", "Affinage, bijoux, lingots", Color("2a2620"))
+	if GROS.r_loups == [c, r]: var o: Dictionary = P[0]; o.nom = "TRANSPORTS DU CANAL"; o.genre = "musee"; o.lieu = "r_loups"; lieux["r_loups"] = o; Places.pancarte(self, o, o.porte + o.dir * 3.0 - o.dir.cross(Vector3.UP) * 5.0, o.r, "TRANSPORTS DU CANAL", "Entrée réservée au personnel", Color("1c2a22"))
+## les repaires qui ressemblent à une boutique : la première enseigne libre de leur pâté de maisons
+func _repaires() -> void:
+	for k in ["r_freres", "r_cercle"]:
+		var m := Vector2i(GROS[k][0], GROS[k][1])
+		for o in bats:
+			if o.genre != "boutique" or o.has("salle") or o.has("lieu") or case(o.p) != m: continue
+			var e: Array = {"r_freres": ["MARBRERIE FRATRIE", "6a3a14"], "r_cercle": ["LE CERCLE", "2c1c44"]}[k]; var f: Array = FASCIA[o.m]; o.noeud_ens.queue_free(); enseigne(o, e[0], e[1], f[0], f[1], f[2], f[3], f[4]); o.genre = "lieu"; o.lieu = k; lieux[k] = o; break
 func _conteneurs(p: Vector3) -> void:
 	if _bloc != null: var B: Basis = _bloc.basis; var X := _caser(_bloc * (p + Vector3(0, 0, 3.6)), B.x * 9.0, B.z * 7.0, true); p = (_bloc as Transform3D).affine_inverse() * (X[0] as Vector3) - Vector3(0, 0, 3.6)
 	for i in 5:
@@ -625,7 +641,7 @@ func _ciel() -> void:
 	env.ssao_enabled = true; env.ssao_radius = 1.2; env.ssao_intensity = 2.0; env.glow_enabled = true; env.glow_intensity = 0.5; env.glow_bloom = 0.03; env.glow_hdr_threshold = 1.2; env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
 	env.fog_enabled = true; env.fog_mode = Environment.FOG_MODE_EXPONENTIAL; env.fog_density = 0.00026; env.fog_sky_affect = 0.0; env.fog_aerial_perspective = 0.35; env.adjustment_enabled = true; env.adjustment_contrast = 1.06; env.adjustment_saturation = 1.08
 	var w := WorldEnvironment.new(); w.environment = env; add_child(w); Reglages.flouter(w); soleil.shadow_enabled = true; soleil.directional_shadow_max_distance = 170.0; soleil.directional_shadow_blend_splits = true; soleil.shadow_normal_bias = 1.2; soleil.shadow_bias = 0.05; add_child(soleil)
-	Reglages.appliquer(env, soleil, get_viewport()); env.volumetric_fog_enabled = false; env.ssil_enabled = false
+	Reglages.appliquer(env, soleil, get_viewport(), "ville")
 var nuit := 0.0
 var meteo = null                # le temps qu'il fait (meteo.gd)
 func regler_heure(h: float) -> void:

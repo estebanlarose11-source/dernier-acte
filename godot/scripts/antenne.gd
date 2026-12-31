@@ -20,6 +20,12 @@ const CASSE := {
 	"delorme": "La maison Delorme a été braquée. Une banque si discrète que peu de gens savaient qu’elle existait.",
 	"bijouterie": "Aurèle et Fils, le plus grand joaillier de la ville, a été braqué. Les vitrines sont vides.",
 	"banque": "La Banque Centrale de Valmère a été braquée. Vous avez bien entendu. La Banque Centrale.",
+	"casinof": "Cette nuit, les coffres du Casino du Lac ont été vidés. Les tables tournent toujours, mais la direction a changé de couleur.",
+	"r_loups": "Coups de feu au bord du canal cette nuit. Les voisins n’ont rien vu, et l’entreprise de transport ne porte pas plainte.",
+	"r_freres": "Règlement de comptes dans une marbrerie de la Rive sud ? Les propriétaires parlent d’un accident de scie.",
+	"r_cercle": "Un club très privé du Centre d’affaires est fermé pour travaux. Trois vitres et deux portes, d’après nos informations.",
+	"raffinerie": "La raffinerie Aurifère a été braquée. Combien d’or a disparu ? La réponse change selon la personne qu’on interroge.",
+	"souveraine": "La Banque Souveraine a été attaquée. La direction refuse de dire combien il manque, et cela inquiète tout le monde.",
 	"galerie": "Des tableaux ont disparu du musée Montclar. Les gardiens n’ont rien vu, les murs, eux, sont nus.",
 	"yacht": "Le yacht Belle de Mai a été pillé dans le port. Le propriétaire a perdu ses bijoux, et le sourire.",
 	"train": "Le train postal de nuit a été attaqué. Le courrier aura du retard."}

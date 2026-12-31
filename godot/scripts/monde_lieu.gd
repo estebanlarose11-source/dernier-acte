@@ -24,7 +24,7 @@ func _mat(c: Color, ru := 0.5, me := 0.0, em := 0.0) -> StandardMaterial3D:
 	return m
 func _cube(t: Vector3, p: Vector3, m: Material, par: Node = null, couche := 2) -> MeshInstance3D:
 	var i := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = t; b.material = m; i.mesh = b; i.position = p; i.layers = couche; (par if par else self).add_child(i); return i
-const ART := {"buste": "m:buste_m", "vase": "m:vase", "bronze": "m:bronze", "elephant": "m:elephant", "baleine": "m:baleine", "laiton_v": "m:laiton_v", "katana": "m:katana", "sac_postal": "m:sac_postal", "recommande": "m:colis", "sac_billets": "m:billets_sac"}   # butin qui vient des modèles de Materiel
+const ART := {"buste": "m:buste_m", "vase": "m:vase", "bronze": "m:bronze", "elephant": "m:elephant", "baleine": "m:baleine", "laiton_v": "m:laiton_v", "katana": "m:katana", "sac_postal": "m:sac_postal", "recommande": "m:colis", "sac_billets": "m:billets_sac", "brique": "m:billets_film"}   # butin qui vient des modèles de Materiel
 func nom(k: String) -> String: return ART[k] if ART.has(k) else ("l_" + k if decor.objets.has("l_" + k) else k)
 func _batir() -> void:
 	var d: Dictionary = Carte.d
@@ -56,9 +56,10 @@ func _batir() -> void:
 	for q in d.caisses: var o := pose("l_caisse_enr", q.x, q.y + 0.10, q.z, q.r); tiroirs.append(pose("l_tiroir", 0, -0.10, 0, 0, o))
 	for q in d.cams:
 		var o := pose("camera", q.x, q.y, q.z, q.r); o.rotation.x = 0.0; var l := MeshInstance3D.new(); var sp := SphereMesh.new(); sp.radius = 0.02; sp.height = 0.04; sp.material = _mat(Color(1, 0.1, 0.05), 0.5, 0, 6.0); l.mesh = sp; l.position = Vector3(sin(q.r) * 0.30 + q.x, q.y + 0.09, cos(q.r) * 0.30 + q.z); l.layers = 2; add_child(l); ledc.append(l)
+	for q in d.get("machines", []): add_child(Precieux.Machine.new(q))
 	for k in d.gates:
-		var g: Dictionary = d.gates[k]; var ch := Node3D.new(); var lx: float = g.x1 - g.x0; var lz: float = g.z1 - g.z0; var h: float = g.y1; var enx := lx > lz; ch.position = Vector3(g.x0 if enx else (g.x0 + g.x1) / 2, 0, (g.z0 + g.z1) / 2 if enx else g.z0); add_child(ch); gates[k] = ch; var w := maxf(lx, lz)
-		if k == "chambre":
+		var g: Dictionary = d.gates[k]; var ch := Node3D.new(); var lx: float = g.x1 - g.x0; var lz: float = g.z1 - g.z0; var h: float = g.y1 - g.y0; var enx := lx > lz; ch.position = Vector3(g.x0 if enx else (g.x0 + g.x1) / 2, g.y0, (g.z0 + g.z1) / 2 if enx else g.z0); add_child(ch); gates[k] = ch; var w := maxf(lx, lz)
+		if k in ["chambre", "haute"]:
 			var a := _mat(Color(0.42, 0.44, 0.48), 0.32, 0.9)
 			for i in 10: _cube(Vector3(0.028, h, 0.028), Vector3(0, h / 2, 0.04 + (w - 0.08) * i / 9.0), a, ch)
 			for y in [0.04, 0.8, 1.05, h - 0.04]: _cube(Vector3(0.045, 0.05, w), Vector3(0, y, w / 2), a, ch)
@@ -69,9 +70,11 @@ func _batir() -> void:
 			for y in [0.55, 1.5]: _cube(Vector3(w - 0.26, 0.7, 0.07), Vector3(w / 2, y, 0), _mat(Color(0.21, 0.26, 0.25), 0.45, 0.4), ch)
 			_cube(Vector3(0.16, 0.025, 0.16), Vector3(w - 0.12, 1.02, 0), _mat(Color(0.7, 0.68, 0.6), 0.25, 1.0), ch)
 	# voitures de police : elles arrivent en glissant depuis le bout de la rue
-	for q in [["police", "police1", 1.35, -26.0], ["police", "police2", -1.9, 26.0]]: var w := _voiture(q[0]); w.visible = false; var p: Array = d.points[q[1]]; pol.append([w, Vector3(p[0], 0, d.get("deco", {}).get("zpol", 8.6)), q[2], q[3]])
+	var rv := Rivaux.du_lieu(Carte.lieu); var na: Array = Bandes.GANGS[rv].autos if rv else ["police", "police"]
+	for q in [[na[0], "police1", 1.35, -26.0], [na[1], "police2", -1.9, 26.0]]: var w := _voiture(q[0]); w.visible = false; var p: Array = d.points[q[1]]; pol.append([w, Vector3(p[0], 0, d.get("deco", {}).get("zpol", 8.6)), q[2], q[3]])
 	for q in [Color(0.10, 0.22, 1), Color(0.06, 0.2, 1)]: var l := OmniLight3D.new(); l.light_color = q; l.omni_range = 26; l.omni_attenuation = 0.8; l.position = Vector3(0, 2.4, 7); l.light_volumetric_fog_energy = 2.0; l.visible = false; add_child(l); gyros.append(l)
 func _voiture(k: String) -> Node3D:   # recentrée, roues au sol
+	if Carte.lieu.begins_with("r_") and k != "police": var a := Auto.new(k, Color("141518")); add_child(a); a.set_process(false); a.set_physics_process(false); return a
 	var o: Node3D = decor.objet(k); var bb := AABB(); var un := true
 	for m: MeshInstance3D in o.get_children(): var a := m.transform * m.mesh.get_aabb(); bb = a if un else bb.merge(a); un = false
 	var w := Node3D.new(); o.position = -Vector3(bb.get_center().x, bb.position.y, bb.get_center().z); w.add_child(o); w.set_meta("t", bb.size); add_child(w); w.add_child(sous(bb.size)); return w
@@ -113,6 +116,14 @@ func _evt(n: String, d: Variant) -> void:
 			var v: Dictionary = Carte.d.vitrines[int(d)]; secousse = 0.5
 			for i in 40: feu.add(Vector3(v.x + randf_range(-0.5, 0.5), v.y + 0.25, v.z + randf_range(-0.8, 0.8)), Vector3(randf_range(-1.6, 1.6), randf_range(0.6, 2.6), randf_range(-1.6, 1.6)), randf_range(0.4, 0.9), randf_range(0.01, 0.03), Color(1.1, 1.5, 1.7, 0.8), 8)
 
+var docs: Array = []
+func _docs() -> void:   # les papiers à lire : une chemise ouverte, une feuille dessus
+	var D: Array = S.get("doc", []); while docs.size() < D.size():
+		var q: Dictionary = D[docs.size()]; var g := Node3D.new(); g.transform = T(q.x, float(q.y) + 0.004, q.z, 0.4 + docs.size()); add_child(g); docs.append(g)
+		_cube(Vector3(0.25, 0.006, 0.34), Vector3.ZERO, _mat(Color(0.62, 0.40, 0.14), 0.8), g); _cube(Vector3(0.21, 0.003, 0.297), Vector3(0.012, 0.005, 0), _mat(Color(0.93, 0.91, 0.84), 0.9, 0.0, 0.12), g)
+		for i in 7: _cube(Vector3(0.15 - 0.03 * (i % 3), 0.001, 0.004), Vector3(0.0, 0.0072, -0.10 + 0.028 * i), _mat(Color(0.12, 0.12, 0.16), 0.9), g)
+		_cube(Vector3(0.06, 0.001, 0.05), Vector3(0.06, 0.0072, 0.115), _mat(Color(0.55, 0.06, 0.05), 0.8), g)
+	for i in docs.size(): docs[i].visible = i < D.size() and not D[i].p
 func _toile(q: Dictionary) -> Node3D:   # tableau volable : la toile dans son cadre doré
 	var g := Node3D.new(); g.transform = T(q.x, q.y, q.z, q.r); add_child(g); var m := StandardMaterial3D.new(); m.albedo_texture = load("res://assets/tex/tableaux.webp"); var i := int(q.i); m.uv1_scale = Vector3(0.242, 0.492, 1); m.uv1_offset = Vector3(i % 4 / 4.0 + 0.004, i / 4 / 2.0 + 0.004, 0); m.roughness = 0.5; var p := MeshInstance3D.new(); var qm := QuadMesh.new(); qm.size = Vector2(1.0, 1.6); qm.material = m; p.mesh = qm; p.position.z = 0.03; p.layers = 2; g.add_child(p); var c := _mat(Color(0.72, 0.52, 0.22), 0.3, 1.0)
 	for a in [-1, 1]: _cube(Vector3(1.18, 0.09, 0.07), Vector3(0, a * 0.845, 0.03), c, g); _cube(Vector3(0.09, 1.78, 0.07), Vector3(a * 0.545, 0, 0.03), c, g)
@@ -137,6 +148,7 @@ func _butin(dt: float) -> void:
 		for k in Bu: nombre(Bu[k], j.get(k, 0))
 		if lots: for i in lotd.size(): lots.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO) if S.lots[lotd[i][0]] else lotd[i][1])
 		for i in verres.size(): verres[i][0].visible = S.vit[i] == 0; verres[i][1].visible = S.vit[i] == 1
+	_docs()
 	for q in portesC: var c: Node3D = q[0]; c.rotation.y = move_toward(c.rotation.y, -1.95 if S.surs[q[1]].s == 2 else 0.0, dt * 2.0)
 	for t in tiroirs: t.position.z = move_toward(t.position.z, 0.24 if S.caisse else 0.0, dt * 1.4)
 	for k in gates: gates[k].rotation.y = move_toward(gates[k].rotation.y, 0.0 if S.portes[k] else (1.6 if k == "arriere" else -1.6), dt * 2.4)
@@ -149,7 +161,7 @@ func _rue(dt: float, _c: Vector3) -> void:
 	for i in pol.size():
 		var q: Array = pol[i]; var w: Node3D = q[0]; if S.siege and not w.visible: w.visible = true; w.position = q[1] + Vector3(q[3], 0, 0); w.rotation.y = q[2]
 		if w.visible: w.position = w.position.lerp(q[1], 1 - exp(-dt * 1.7))
-	for i in gyros.size(): var l: OmniLight3D = gyros[i]; l.visible = S.siege; l.position = Vector3((-9 if i == 0 else 8), 2.4, 8); l.light_energy = maxf(0, sin(temps * 6 + i * PI)) * 6.0
+	for i in gyros.size(): var l: OmniLight3D = gyros[i]; l.visible = S.siege and not Carte.lieu.begins_with("r_"); l.position = Vector3((-9 if i == 0 else 8), 2.4, 8); l.light_energy = maxf(0, sin(temps * 6 + i * PI)) * 6.0
 
 # le râtelier : une place par arme, dans l'ordre de Campagne.ARSENAL
 const RATEL := [[9.25, 1.12], [10.62, 2.26], [9.65, 1.12], [10.2, 1.12], [10.95, 1.14], [9.25, 1.46], [11.7, 1.14], [10.0, 1.52], [11.1, 1.50], [10.0, 1.90], [11.35, 1.92]]

@@ -83,10 +83,10 @@ func _ready() -> void:
 	verif("jamais la même tenue", vus.size() >= 5, vus.keys())
 	# chaque petit lieu s'ouvre, on peut y mettre le masque et en repartir
 	C.xp = 8000.0
-	for l in ["laverie", "boulangerie", "tabac", "friperie", "station", "pharmacie", "bar", "caviste", "telephonie", "preteur", "change", "agence", "faubourg", "boreale", "delorme", "galerie", "yacht", "train"]:
+	for l in ["laverie", "boulangerie", "tabac", "friperie", "station", "pharmacie", "bar", "caviste", "telephonie", "preteur", "change", "agence", "faubourg", "boreale", "delorme", "galerie", "yacht", "train", "souveraine", "casinof", "raffinerie"]:
 		C.cible = l; for m in C.equipe: C.equipe[m] = ""
 		C.equipe.perceur = "ferraille"; C.argent = 90000.0; C.plan.petit.sor = "voiture"
-		if l in ["galerie", "yacht", "train"]:
+		if l in ["galerie", "yacht", "train", "souveraine", "casinof", "raffinerie"]:
 			C.argent = 900000.0
 			for id in Campagne.GENS: if C.equipe[Campagne.GENS[id].m] == "" and Campagne.GENS[id].get("lv", 0) <= 2: Campagne.engager(id)
 		jeu().partir(); verif("arrivé : " + l, await dans(l, "jeu") and Campagne.manque() == "", Campagne.manque()); jeu().s.masquer(false); await att(1.5); jeu().s.finir("rate", "Essai.")

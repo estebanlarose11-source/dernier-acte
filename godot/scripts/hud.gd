@@ -27,6 +27,8 @@ var flash := {}
 var reperes: Array = []
 var t := 0.0
 var affiche := true
+var clav = null          # les chiffres déjà tapés sur le clavier de la grande porte, null : il n’est pas ouvert
+var papier := {}         # le papier qu’on vient de lire
 
 static func polices() -> void:
 	if T1: return
@@ -39,6 +41,7 @@ static func _voile() -> Texture2D:
 static func mmss(x: float) -> String: var n := maxi(0, ceili(x)); return "%d:%02d" % [n / 60, n % 60]
 
 func _evt(n: String, d: Variant) -> void:
+	if n == "papier": var F: Array = S.opt.get("enig", {}).get("f", []); if F: papier = {"i": int(d), "l": 11.0, "f": F[int(d)]}
 	match n:
 		"dit": dit = {"who": d.who, "txt": d.txt, "l": d.t}
 		"info":
@@ -53,6 +56,7 @@ func _process(dt: float) -> void:
 	t += dt; coup = maxf(0, coup - dt * 1.4); touche_ = maxf(0, touche_ - dt * 4); carton.t = maxf(0, carton.t - dt)
 	if dit: dit.l -= dt; if dit.l <= 0: dit = {}
 	for i in infos: i.l -= dt
+	if papier: papier.l -= dt; if papier.l <= 0: papier = {}
 	if conseil: conseil.l -= dt; if conseil.l <= 0: conseil = {}
 	infos = infos.filter(func(i): return i.l > 0)
 	for k in flash: flash[k] = maxf(0, flash[k] - dt)
@@ -108,6 +112,8 @@ func _draw() -> void:
 	if conseil and S.dlg == null:
 		var ow: float = clampf(minf(conseil.l, (9.0 - conseil.l) * 2.0), 0, 1); var tw := T2.get_multiline_string_size(conseil.txt, HORIZONTAL_ALIGNMENT_CENTER, 780, 28); var cy := H * 0.60; Cadre.fondu(self, Rect2(W / 2 - 560, cy, 1120, tw.y + 62), 0, ow); draw_rect(Rect2(W / 2 - 22, cy, 44, 3), Color(OR, ow))
 		_tx(T2, W / 2, cy + 30, "CONSEIL", 18, Color(OR, ow), 1); draw_multiline_string(T2, Vector2(W / 2 - 390, cy + 62), conseil.txt, HORIZONTAL_ALIGNMENT_CENTER, 780, 28, -1, Color(IVOIRE, ow))
+	if clav != null: _clavier(W, H)
+	elif papier: _papier(W, H, W / 2 - 330, H * 0.42, papier.f, minf(1.0, papier.l * 2.0))
 	if S.dlg != null: _dialogue(W, H)
 	if carton.t > 0:
 		var o: float = clampf(carton.t, 0, 1) * clampf((5 - carton.t) * 2, 0, 1); Cadre.titre(self, W, H * 0.30, carton.h, carton.n, carton.s, o, smoothstep(0.0, 0.8, 5.0 - carton.t))
@@ -144,7 +150,7 @@ func _banque(W: float, H: float, M: float) -> void:
 	if S.act == 5: t1 = "Assaut final"; t2 = S.tFinal - S.t; al = t2 < 60
 	elif S.vOn > 0: t1 = "Assaut en cours"; t2 = S.vOn; al = true
 	elif S.siege: t1 = "Prochain assaut"; t2 = S.vT - S.t
-	elif S.masque: t1 = "La police arrive"; t2 = S.tSiege - S.t
+	elif S.masque: t1 = _eux("La police arrive"); t2 = S.tSiege - S.t
 	else: t1 = "Entrée discrète"; t2 = 300 / k - S.t
 	if t2 < 1e6: _bloc(W / 2 - 150, 28, 300, 92 if not (S.act == 1 and S.susp > 1) else 136); _tx(T3, W / 2, 56, t1, 21, Color(IVOIRE, 0.85), 1); _tx(T1, W / 2, 104, mmss(t2), 50, ROUGE if al else IVOIRE, 1)
 	if S.act == 1 and S.susp > 1: _tx(T2, W / 2, 142, "On t’observe" if S.vu > 0 else "Soupçons", 20, ROUGE if S.vu > 0 else IVOIRE, 1); _barre(W / 2 - 110, 152, 220, 7, S.susp / 100, ROUGE if S.susp > 60 else OR)
@@ -197,8 +203,8 @@ func _casse(W: float, H: float, M: float) -> void:
 		if S.sonneOn > 0 and S.dlg == null: _tx(T2, W / 2, 142, "Le téléphone sonne  ·  T pour décrocher", 24, OR.lerp(Color.WHITE, 0.5 + 0.5 * sin(t * 12)), 1)
 		elif S.dlg == null: _tx(T2, W / 2, 142, "T : appeler la capitaine" if S.t > S.negT else "Elle parle à ses hommes", 20, OR if S.t > S.negT else Color(IVOIRE, 0.6), 1)
 		if S.route > 0: _tx(T2, W / 2, 172, "Ruelle libre : %s" % mmss(maxf(0, S.routeT - S.t)), 24, Color("bfe3c0"), 1)
-	elif S.siege: _tx(T3, W / 2, 56, "La police est là", 21, Color(IVOIRE, 0.85), 1); _tx(T1, W / 2, 104, "Pars !", 50, ROUGE.lerp(Color.WHITE, 0.25 + 0.25 * sin(t * 7)), 1)
-	elif S.tSiege < 1e8: var r: float = S.retenu - S.t; _tx(T3, W / 2, 56, "La police arrive" if r <= 0 else "Pixel retient l’appel", 21, Color(IVOIRE, 0.85), 1); _tx(T1, W / 2, 104, mmss(S.tSiege - S.t), 50, ROUGE if S.tSiege - S.t < 30 else IVOIRE, 1)
+	elif S.siege: _tx(T3, W / 2, 56, _eux("La police est là"), 21, Color(IVOIRE, 0.85), 1); _tx(T1, W / 2, 104, "Pars !", 50, ROUGE.lerp(Color.WHITE, 0.25 + 0.25 * sin(t * 7)), 1)
+	elif S.tSiege < 1e8: var r: float = S.retenu - S.t; _tx(T3, W / 2, 56, _eux("La police arrive") if r <= 0 else "Pixel retient l’appel", 21, Color(IVOIRE, 0.85), 1); _tx(T1, W / 2, 104, mmss(S.tSiege - S.t), 50, ROUGE if S.tSiege - S.t < 30 else IVOIRE, 1)
 	else: _tx(T3, W / 2, 56, "Personne n’a donné l’alerte", 21, Color("bfe3c0"), 1); _tx(T1, W / 2, 104, mmss(S.t - S.tc), 50, IVOIRE, 1)
 	# caméras : ce que Pixel voit et fait
 	if not S.video and not S.siege:
@@ -216,14 +222,35 @@ func _casse(W: float, H: float, M: float) -> void:
 	if s.opt.sor == "chauffeur" and s.opt.equipe.conducteur: _tx(T2, W - M, y, Campagne.GENS[s.opt.equipe.conducteur].n, 21, IVOIRE, 2); _tx(T3, W - M - 138, y, "Moteur tournant", 18, Color(IVOIRE, 0.75), 2); y += 27
 	y += 14
 	for d in S.drills: if d.st in ["run", "panne"]: var mal: bool = d.st == "panne"; var cc := ROUGE.lerp(Color.WHITE, 0.3 + 0.3 * sin(t * 8)) if mal else IVOIRE; _tx(T2, W - M - 250, y, "Perceuse", 18, cc); _tx(T3, W - M, y, "Bloquée" if mal else "%d %%" % int(s.avance(d) * 100), 18, cc, 2); _barre(W - M - 250, y + 6, 250, 5, s.avance(d), ROUGE if mal else OR); y += 38
-	for q in S.hacks: _tx(T2, W - M - 250, y, "Pixel pirate " + {"chambre": "la grille", "caisse": "la caisse"}.get(q.k, "le coffre"), 18, Color("a9d2ff")); _tx(T3, W - M, y, mmss(q.t), 18, IVOIRE, 2); _barre(W - M - 250, y + 6, 250, 5, 1 - q.t / q.d, Color("7fb2ea")); y += 38
+	for q in S.hacks: _tx(T2, W - M - 250, y, "Pixel pirate " + {"chambre": "la grille", "haute": "la grande réserve", "caisse": "la caisse"}.get(q.k, "le coffre"), 18, Color("a9d2ff")); _tx(T3, W - M, y, mmss(q.t), 18, IVOIRE, 2); _barre(W - M - 250, y + 6, 250, 5, 1 - q.t / q.d, Color("7fb2ea")); y += 38
 	pan_d = y if y > 81.0 else 0.0
+	if s is Grand: _grand(W, H, M)
 	# le sac
 	var k0 := M
 	for q in [["fumigene", "X", "fumigène"], ["brouilleur", "B", "brouilleur"], ["explosif", "E", "charge"]]: var n: int = S.pl.conso.get(q[0], 0); if n > 0: Cadre.touche(self, k0, H - M - 132, Touches.nom(q[1].unicode_at(0)), 28); _tx(T3, k0 + 36, H - M - 112, "%d %s%s" % [n, q[2], "s" if n > 1 else ""], 19, Color(IVOIRE, 0.85)); k0 += 175
 	if S.brou > 0: _tx(T2, W / 2, 172, "Brouilleur : %d s" % ceili(S.brou), 21, Color("a9d2ff"), 1)
 	var cap: float = s.sac_max(); y = H - M; var pl_: bool = S.pl.sacP > cap - 0.5; _bloc(M - 18, y - 84, 336, 112); _tx(T1, M, y - 34, Campagne.eur(s.valeur_sac()), 46, OR); _barre(M, y - 18, 300, 9, S.pl.sacP / cap, ROUGE if pl_ else IVOIRE); _tx(T3, M, y + 14, "Sac  %s / %d kg" % [str(snappedf(S.pl.sacP, 0.1)).replace(".", ",").trim_suffix(",0"), int(cap)] + ("   ·   plein" if pl_ else ""), 20, ROUGE if pl_ else Color(IVOIRE, 0.85))
 	if S.chP: _tx(T3, M + 340, y + 14, "Dans la voiture : %d sac%s, %s" % [S.chP, "s" if S.chP > 1 else "", Campagne.eur(S.chC + Casse._cote(S.chO))], 20, Color(OR, 0.95))
+## très gros coup : ce qu'il y a, ce qu'on a, ce qui reste, et à quel point la police pousse
+func _eux(t_: String) -> String: return Grand.traduire(t_) if s is Grand and s.rival else t_
+func _grand(W: float, H: float, M: float) -> void:
+	if not S.masque:   # en entrant comme un client : discret, sous le nom du lieu
+		_tx(T3, W / 2, 186, "BUTIN TOTAL DISPONIBLE", 17, Color(IVOIRE, 0.7), 1); _tx(T1, W / 2, 226, Campagne.eur(S.total), 38, OR, 1); return
+	var p: float = s.pris(); var q: Array = Grand.niveau(S.press); var cc := Color(q[2]); if S.press > 82.0: cc = cc.lerp(Color.WHITE, 0.25 + 0.25 * sin(t * 7))
+	var x := W / 2 - 330.0; var y := H - M - 78.0; _bloc(x - 14, y - 12, 688, 98); var i := 0
+	for z in [["Butin total", Campagne.gros(S.total), IVOIRE], ["Récupéré", Campagne.gros(p), OR], ["Encore dedans", Campagne.gros(s.reste_a_prendre()), IVOIRE], ["Temps écoulé", mmss(maxf(0.0, S.t - S.t0) if S.t0 > 0.0 else 0.0), IVOIRE]]: _tx(T3, x + i * 168.0, y + 12, z[0], 18, Color(IVOIRE, 0.75)); _tx(T1, x + i * 168.0, y + 46, z[1], 31, z[2]); i += 1
+	_barre(x, y + 58, 316, 7, clampf(p / maxf(1.0, S.total), 0, 1), OR); _barre(x + 344, y + 58, 316, 7, S.press / 100.0, cc); _tx(T3, x, y + 82, "%d %% du butin" % int(100.0 * p / maxf(1.0, S.total)), 17, Color(IVOIRE, 0.8)); _tx(T3, x + 344, y + 82, _eux("Pression policière : %s") % str(q[1]).to_lower(), 17, cc)
+func _papier(_W: float, _H: float, x: float, y: float, f: Array, o := 1.0) -> float:   # un vrai papier : fond crème, encre sombre
+	var h := T3.get_multiline_string_size(f[1], HORIZONTAL_ALIGNMENT_LEFT, 600, 23).y + 74.0; draw_rect(Rect2(x + 5, y + 7, 660, h), Color(0, 0, 0, 0.35 * o)); draw_rect(Rect2(x, y, 660, h), Color(0.93, 0.89, 0.79, o)); draw_rect(Rect2(x + 30, y + 44, 600, 1), Color(0.3, 0.2, 0.1, 0.3 * o))
+	draw_string(T2, Vector2(x + 30, y + 34), f[0], HORIZONTAL_ALIGNMENT_LEFT, 600, 21, Color(0.45, 0.16, 0.10, o)); draw_multiline_string(T3, Vector2(x + 30, y + 72), f[1], HORIZONTAL_ALIGNMENT_LEFT, 600, 23, -1, Color(0.10, 0.09, 0.08, o)); return h
+func _clavier(W: float, H: float) -> void:
+	draw_rect(Rect2(0, 0, W, H), Color(0, 0, 0, 0.45)); var x := W / 2; var y := 150.0; _tx(T1, x, y, "Le code de la grande porte", 40, OR, 1)
+	for i in 4: var q := Rect2(x - 190 + i * 98, y + 30, 84, 108); draw_rect(q, Color(0.02, 0.03, 0.03, 0.95)); draw_rect(q, Color(OR, 0.9 if i == str(clav).length() else 0.3), false, 2.0); if i < str(clav).length(): _tx(T1, q.position.x + 42, q.position.y + 78, str(clav)[i], 70, Color("9df0b0"), 1)
+	_tx(T3, x, y + 172, "Tape quatre chiffres  ·  Retour : effacer  ·  Échap : laisser  ·  %d essai%s avant l’alarme" % [3 - int(S.get("rates", 0)), "" if S.get("rates", 0) >= 2 else "s"], 20, Color(IVOIRE, 0.85), 1)
+	var F: Array = S.opt.get("enig", {}).get("f", []); var L: Array = S.get("fr", []); var yy := y + 200.0
+	for i in F.size():
+		if i in L: yy += _papier(W, H, x - 330, yy, F[i]) + 14.0
+	if L.size() < 3: _tx(T3, x, yy + 24, "Il manque %d papier%s. Cherche dans les bureaux." % [3 - L.size(), "s" if L.size() < 2 else ""], 21, Color(IVOIRE, 0.75), 1)
 func _planque(W: float, H: float, M: float) -> void:
 	_panneau_objectifs(M, "Le QG"); var C: Dictionary = Campagne.C; var cap := Campagne.val("coffre")
 	_bloc(W - M - 280, 28, 298, 116 + (32 if Campagne.pieces() else 0)); _tx(T1, W - M, 84, Campagne.gros(C.argent), 54, OR, 2); _barre(W - M - 260, 102, 260, 6, C.argent / cap, OR); _tx(T3, W - M, 132, "Coffre-fort : %s" % Campagne.AM.coffre.lv[Campagne.niv("coffre")][2], 19, Color(IVOIRE, 0.8), 2)

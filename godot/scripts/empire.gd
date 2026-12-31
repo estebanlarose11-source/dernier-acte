@@ -62,9 +62,9 @@ func neuf() -> Dictionary:
 	return {"v": 1, "heure": 9.0, "jour": 1, "pos": [], "propre": 0.0, "declare": 0.0, "fisc": 0.0, "luxe": 0.0, "drogue": {}, "sac": {}, "reserve": 0, "points": po, "clubs": cl, "techno": {"rep": 0.0, "der": 0, "grille": 0}, "commerces": co, "montres": {},
 		"rackets": {}, "renom": 0.0, "palmares": {}, "flash": [], "garage": [], "auto": -1, "vides": {}, "casier": 0, "avocat": 0.0, "prison": null, "rep": 0.0, "cartel": 0.0, "convoi": null, "journal": [], "gilet": 100.0, "commande": "", "etoiles": 0, "dab": {}, "vu": {}, "sante": 100.0,
 		"badges": 0, "fourn": {"ouvert": false, "jour": 0, "g": 0.0}, "tuyaux": [], "vip": null, "soiree": {}, "acces": {}, "chantages": {},
-		"fourgon": {"sem": "", "vus": [], "libre": 1, "pris": 0}, "fonds": [], "balise": false, "sacs_planque": [], "chaleur": {}, "arrose": 0, "reperes": {}, "butin": {}, "butin_chaud": {}, "prises": [], "trouves": {}, "nature": {}, "op": null, "ops": {}, "vitrine": {}, "salaries": {}, "services": {}, "caisse": Comptes.neuf(), "props": {}, "offres": {}, "livres": [], "pieces": 0, "premiere": false,
+		"fourgon": {"sem": "", "vus": [], "libre": 1, "pris": 0}, "fonds": [], "balise": false, "sacs_planque": [], "chaleur": {}, "arrose": 0, "reperes": {}, "butin": {}, "butin_chaud": {}, "prises": [], "trouves": {}, "nature": {}, "op": null, "ops": {}, "gros": {}, "vitrine": {}, "salaries": {}, "services": {}, "caisse": Comptes.neuf(), "props": {}, "offres": {}, "livres": [], "pieces": 0, "premiere": false,
 		"scenes": [], "scene": "", "feu": 0.0, "dedans": {"amis": 0, "jour": -1, "colis": 0.0}, "repas": 0.0, "encas": 0, "trousse": 0, "defis": {}, "rayons": {}, "tickets": [0, 0], "force": 0.0, "cardio": 0.0, "sport": {"jour": 0, "force": 0, "cardio": 0}, "look": "", "tournee": 0, "route": {}, "basket": [0, 0], "manifeste": 0, "cargo": [0, 0],
-		"gangs": Bandes.neuf(), "attaque": null, "biens": Immo.neuf(), "usine": Usine.neuf(), "nuits": Nuits.neuf(), "voies": {}, "fait": {}, "labo": Usine.neuf(), "qg": Usine.neuf(), "hangar": Usine.neuf(), "siege": Usine.neuf(), "palier": Palier.neuf(), "livre": {"n": 0, "doses": 0.0, "gagne": 0.0, "suite": 0, "gros": 0.0, "jour": 0, "cartel": 0.0, "cartel_j": 0}, "territoire": Territoire.neuf(), "roles": {}, "missions": {}, "coup": null, "coup_j": 0, "blason": Blason.neuf(), "domaine": Domaine.neuf(), "garages": Garages.neuf(), "histoire": Histoire.neuf(), "memoire": {}, "rencontre": null, "recents": {}, "temoin_j": 0, "fouille_j": 0, "mandat": 0, "enquete": {"x": 0.0, "notes": []}, "points_moi": [], "planque": true, "chez": "", "repos": 0.0, "frigo": 0.0}
+		"gangs": Bandes.neuf(), "rivaux": Rivaux.neuf(), "attaque": null, "alerte": null, "alertes": Alertes.neuf(), "adj": Adjoint.neuf(), "bilans": [], "biens": Immo.neuf(), "usine": Usine.neuf(), "nuits": Nuits.neuf(), "voies": {}, "fait": {}, "labo": Usine.neuf(), "qg": Usine.neuf(), "hangar": Usine.neuf(), "siege": Usine.neuf(), "palier": Palier.neuf(), "livre": {"n": 0, "doses": 0.0, "gagne": 0.0, "suite": 0, "gros": 0.0, "jour": 0, "cartel": 0.0, "cartel_j": 0}, "territoire": Territoire.neuf(), "roles": {}, "missions": {}, "coup": null, "coup_j": 0, "blason": Blason.neuf(), "domaine": Domaine.neuf(), "garages": Garages.neuf(), "histoire": Histoire.neuf(), "memoire": {}, "rencontre": null, "recents": {}, "temoin_j": 0, "fouille_j": 0, "mandat": 0, "enquete": {"x": 0.0, "notes": []}, "points_moi": [], "planque": true, "chez": "", "repos": 0.0, "frigo": 0.0}
 func V() -> Dictionary:
 	if not Campagne.C.get("ville") is Dictionary or Campagne.C.ville.is_empty(): Campagne.C.ville = neuf()
 	elif not is_same(_ok, Campagne.C.ville): _completer(Campagne.C.ville, neuf()); _ok = Campagne.C.ville
@@ -348,7 +348,7 @@ func briefing() -> Dictionary:   # {tourne: [], manque: [], chaud: [], ce_soir: 
 	for k in Societes.a_moi():
 		var S: Array = Societes.soucis(k); if S: r.manque.append("%s : %s" % [COMMERCES[k].n, (S[0] as String).to_lower()])
 		else: r.tourne.append("%s gagne %s par jour" % [COMMERCES[k].n, Campagne.eur(Societes.prevu(k))])
-	Immo.resume(r); Bandes.resume(r); Acces.resume(r); Usine.resume(r); Nuits.resume(r); Territoire.resume(r); Roles.resume(r); Histoire.resume(r)
+	Immo.resume(r); Bandes.resume(r); Rivaux.resume(r); Acces.resume(r); Usine.resume(r); Nuits.resume(r); Territoire.resume(r); Roles.resume(r); Histoire.resume(r); Alertes.resume(r); Adjoint.resume(r)
 	for d in DROGUES: if v.drogue.has(d): r.tourne.append("Au QG : %d %s de %s, %s" % [int(v.drogue[d].g), DROGUES[d].u, DROGUES[d].n.to_lower(), qualite(v.drogue[d].pur)])
 	if v.drogue.is_empty() and tenus() > 0: r.manque.append("Plus rien en réserve au QG")
 	for q in v.chaleur: if degre(q): r.chaud.append("%s : quartier %s" % [q, degre(q)])
@@ -391,14 +391,14 @@ func acheter_silence(q: String) -> bool:   # le commissaire regarde ailleurs : u
 # ───── l'horloge
 func heure() -> void:
 	for k in POINTS: _point(k)
-	Bandes.heure(); Usine.heure(); Nuits.heure(); Territoire.heure(); Roles.heure(); Histoire.heure(); Delegue.heure()
+	Bandes.heure(); Rivaux.heure(); Usine.heure(); Nuits.heure(); Territoire.heure(); Roles.heure(); Histoire.heure(); Delegue.heure(); Adjoint.heure(); Alertes.heure()
 	for k in CLUBS: _club(k)
 	for k in COMMERCES: _commerce(k)
 	_vip(); var h: Dictionary = V().chaleur
 	for q in h.keys():
 		h[q] = float(h[q]) - REFROIDIT; if h[q] <= 0: h.erase(q)
 func matin() -> void:
-	_fisc(); _rackets(); Acces.matin(); Immo.matin(); Usine.matin(); Palier.matin(); Tournee.matin(); Nuits.matin(); Territoire.matin(); Histoire.matin(); Domaine.matin(); Antenne.matin(); Societes.matin(); Delegue.matin(); var v := V(); var s := 0.0
+	_fisc(); _rackets(); Acces.matin(); Immo.matin(); Usine.matin(); Palier.matin(); Tournee.matin(); Nuits.matin(); Territoire.matin(); Histoire.matin(); Domaine.matin(); Antenne.matin(); Societes.matin(); Delegue.matin(); Alertes.matin(); Tableau.matin(); var v := V(); var s := 0.0
 	for k in POINTS: s += EQUIPES[v.points[k].equipe][2]
 	s = roundf(s * Territoire.salaires() * Domaine.salaires())
 	if s > 0 and not Comptes.payer_gens(s):

@@ -4,7 +4,7 @@ class_name Gangs extends Node3D
 ## Rôles : coin (il tient un coin), attaque (il vient prendre le tien), porte (il garde un commerce), descente (il te cherche). Règles et nombres : Bandes.
 const VUE := 95.0
 const ID := 8000000            # numéros fixes : à plusieurs, personne n'apparaît deux fois
-const ROLES := ["coin", "attaque", "porte", "descente", "op", "site"]
+const ROLES := ["coin", "attaque", "porte", "descente", "op", "site", "alerte"]
 const SEMER := 200.0           # une voiture de la bande te perd à cette distance
 const DUREE := 5.0             # heures pour livrer le cartel
 const MOTS := {
@@ -12,6 +12,7 @@ const MOTS := {
 	"attaque": ["« Dégagez, c’est à nous ! »", "« Fini de vendre ici ! »", "« Il est là ! »"],
 	"descente": ["« C’est lui ! »", "« Tu croyais qu’on t’oublierait ? »", "« Cette fois, tu vas payer ! »"],
 	"site": ["« Propriété privée ! »", "« Qui t’a dit de venir ici ? »", "« Lâche ça ! »"],
+	"alerte": ["« Qui t’a appelé, toi ? »", "« C’est à nous, maintenant ! »", "« Rentre chez toi ! »"],
 	"porte": ["« Le magasin est sous protection. »", "« Il ne te doit plus rien. »"],
 	"clients": ["« Tu vends chez nous, là ? »", "« Encore un client et on te sort. »"]}
 var jv: JeuVille
@@ -34,7 +35,7 @@ func est_van() -> bool: return is_instance_valid(van) and van != null and not va
 
 # ───── un homme d'une bande
 static var _tissu := {}
-static func de_id(id: int) -> String: return Bandes.GANGS.keys()[(id / 1000) % 10 % Bandes.GANGS.size()] if id >= ID and id < ID + 60000 else ""
+static func de_id(id: int) -> String: return Bandes.GANGS.keys()[(id / 1000) % 10 % Bandes.GANGS.size()] if id >= ID and id < ID + 70000 else ""
 static func _id(r: String, g: String, x: int) -> int: return ID + ROLES.find(r) * 10000 + Bandes.GANGS.keys().find(g) * 1000 + x % 1000
 ## le brassard à la couleur de la bande
 static func brassard(n: Perso, g: String) -> void:
@@ -84,7 +85,7 @@ func vivre(q: Dictionary, dt: float) -> bool:
 		if voit: but = moi
 		elif c.r == "descente" and est_van(): but = van.position + Vector3(1.7, 0, 0)
 	elif libre_ and vie.auto == null and e < 8.0 and not Bandes.treve(c.g):
-		if Bandes.etat(c.g).haine >= Bandes.ARMES and vie._voit(p + Vector3.UP * 1.6, moi + Vector3.UP * 1.3): colere(c.r, c.k)
+		if (Bandes.etat(c.g).haine >= Bandes.ARMES or c.r == "alerte") and vie._voit(p + Vector3.UP * 1.6, moi + Vector3.UP * 1.3): colere(c.r, c.k)
 		elif not q.has("vu_moi"): q.vu_moi = true; if int(c.i) == 0: jv.bagarre.bulle(q, MOTS[c.r if c.r in ["porte", "site"] else "post"].pick_random())
 	var d := Vector3(but.x - p.x, 0, but.z - p.z); var l := d.length(); var mv := 0.0; var an := ""
 	if l > (1.2 if att else 0.35):
@@ -129,6 +130,7 @@ func perdu(q: Dictionary) -> void:
 			if V().attaque == null or V().attaque.k != c.k: return
 			V().attaque.reste = int(V().attaque.reste) - 1; if V().attaque.reste <= 0: Bandes.repousser(); jv.sons.jouer("ok")
 		"op": Roles.un_de_moins(); jv.sons.jouer("ok")
+		"alerte": Alertes.un_de_moins(); jv.sons.jouer("ok")
 		"porte": Bandes.hair(c.g, 3.0); if debout("porte", c.k, base) == 0: Bandes.liberer(c.k)
 		"descente": if miens("descente", c.k).is_empty() and not autos.any(func(f): return f.g == c.g and f.n > 0): _calmes(c.g, 18.0); Progression.gain("bande", "", 0.6); jv.dire("« %s » ont leur compte. Pour l’instant" % Bandes.GANGS[c.g].n, "or")
 func _calmes(g: String, x: float) -> void: Bandes.hair(g, -x); _prochaine = maxf(_prochaine, 240.0); jv.garder()
@@ -149,7 +151,7 @@ func _peupler() -> void:
 				var id := _id("attaque", a.g, n * 10 + i); var cle := "%d-%.2f" % [id, float(a.deb)]
 				if _hs.has(cle) or _la(id) or miens("attaque", k).size() >= int(a.reste): continue
 				var s := 1.0 if i % 2 else -1.0; _homme("attaque", a.g, k, i, id, o + Vector3(s * (17.0 + i * 1.5), 0, 0.5 * i), o + Vector3(-1.2 + i * 1.1, 0, 0.6), cle, Bandes.arme(a.g, i))
-	var co := Roles.coup()
+	jv.crise.hommes(p); var co := Roles.coup()
 	if co and co.bras == "" and jv.ville.lieux.has(co.ou):
 		var o: Vector3 = jv.place_de(co.ou)[0]
 		if o.distance_to(p) < VUE:
@@ -292,7 +294,7 @@ func chercher() -> bool:   # la bande la plus fâchée se décide, ou pas
 	if g == "" or randf() > Bandes.etat(g).haine / 140.0: return false
 	lancer(g, 2 + int(Bandes.etat(g).haine > 75)); return true
 func reperes() -> Array:   # [où, texte, couleur, sur la carte]
-	var L := jv.recit.reperes(); var v := V()
+	var L := jv.recit.reperes(); L.append_array(jv.crise.reperes()); var v := V()
 	if v.attaque != null: L.append([jv.point(v.attaque.k), "%s attaqué, encore %d" % [Empire.POINTS[v.attaque.k].n, int(v.attaque.reste)], Color("ff4a3a"), "!"])
 	var co := Roles.coup(); if co and jv.ville.lieux.has(co.ou): L.append([jv.place_de(co.ou)[0] + Vector3.UP * 2.4, "%s, encore %d h" % [co.n, ceili(float(co.fin) - Empire.temps())], Color("ffb23a"), "!"])
 	if a_moi_convoi():

@@ -7,7 +7,7 @@ func _ready() -> void:
 		for n in [1, 2, 3]:
 			Carte.charger(l, n); var tot := 0.0
 			for g in 24:
-				Campagne.C = Campagne.neuve(); Campagne.C.cible = l; var o := Campagne.options(); o.graine = g; o.nj = n; var s := Casse.new(o, get_viewport().get_world_3d().direct_space_state); s.pl.down = 0.0
+				Campagne.C = Campagne.neuve(); Campagne.C.cible = l; var o := Campagne.options(); o.graine = g; o.nj = n; var s := Casse.pour(o.lieu, o, get_viewport().get_world_3d().direct_space_state); s.pl.down = 0.0
 				for i in s.S.surs.size(): if s.S.surs[i].t != "annexe": s._ouvre(i)
 				tot += s.S.cais; for b in s.S.but: tot += b.v if b.k == "liasse" else Campagne.cote(b.k)
 				for i in s.S.lots.size(): tot += Campagne.cote(s.lotk())

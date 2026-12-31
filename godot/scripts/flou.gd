@@ -51,7 +51,7 @@ func _notification(q: int) -> void: if q == NOTIFICATION_PREDELETE and sh.is_val
 func _render_callback(_e: int, d: RenderData) -> void:
 	var f: float = Reglages.v.flou_mvt * 0.5; var t := Time.get_ticks_usec(); var dt := clampf((t - _t) / 1000000.0, 0.004, 0.1); _t = t; if dt_fixe > 0: dt = dt_fixe
 	var S := d.get_render_scene_data(); var ct := S.get_cam_transform(); var vp := S.get_cam_projection() * Projection(ct.affine_inverse()); var M := _avant * vp.inverse(); _avant = vp; var saut := _der.distance_to(ct.origin) > 6.0; _der = ct.origin; if saut: return   # changement de plan : rien à étaler
-	if not pipe.is_valid() or f < 0.03 or Reglages.allege >= 3: return
+	if not pipe.is_valid() or f < 0.03 or Reglages.allege >= 4: return
 	var B: RenderSceneBuffersRD = d.get_render_scene_buffers(); if B == null: return
 	var z := B.get_internal_size(); if z.x < 8: return
 	if not B.has_texture("flou", "tampon"): B.create_texture("flou", "tampon", RenderingDevice.DATA_FORMAT_R16G16B16A16_SFLOAT, RenderingDevice.TEXTURE_USAGE_SAMPLING_BIT | RenderingDevice.TEXTURE_USAGE_STORAGE_BIT, RenderingDevice.TEXTURE_SAMPLES_1, z, 1, 1, true, false)

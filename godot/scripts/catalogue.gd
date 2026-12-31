@@ -3,11 +3,11 @@ class_name Catalogue extends RefCounted
 ## Une activité : n, cat, im (photo), d, lieu, diff (1 à 5), gain, j (joueurs conseillés), mat, cout, risque, recomp, faut (condition), E (étapes). Les braquages et l'histoire se fabriquent tout seuls.
 ## Une étape : t (ce qu'il y a à faire), h (comment), ou (l'endroit), et soit m + n (un compteur du jeu et combien), soit g (un geste noté par quelqu'un).
 const RAYONS := {   # nom, dessin, couleur, ce que c'est ; « gere » : une page de chiffres, pas une liste d'activités
-	"bord": ["Tableau de bord", "onde", "d9a653", "Tout d’un coup d’œil", true], "principales": ["Missions principales", "etoile", "e0913a", "L’histoire : qui t’a donné ?"], "secondaires": ["Missions secondaires", "drapeau", "e8b93a", "Des coups à côté, pour se faire un nom"],
+	"bord": ["Tableau de bord", "onde", "d9a653", "Tout d’un coup d’œil", true], "empire": ["Mon empire", "couronne", "e6c98a", "Ce que tout vaut, ce qui rentre, ce qui sort", true], "principales": ["Missions principales", "etoile", "e0913a", "L’histoire : qui t’a donné ?"], "secondaires": ["Missions secondaires", "drapeau", "e8b93a", "Des coups à côté, pour se faire un nom"],
 	"petits": ["Petits braquages", "masque", "f0a53a", "Un commerce, une caisse, un coffre"], "grands": ["Grands braquages", "banque", "d9a653", "Banques, bijouterie, musée : avec une équipe et des préparations"], "cambriolages": ["Cambriolages", "crochet", "8fb0d0", "Des maisons, des bureaux, des entrepôts"],
 	"autos": ["Activités automobiles", "voiture", "5fa8d8", "Voler, revendre, transformer, courir"], "trafic": ["Trafic et production", "feuille", "7fc16a", "Du premier pot à la grande usine"], "livraisons": ["Livraisons", "fourgon", "e8703a", "Des tournées, arrêt par arrêt"],
 	"rivales": ["Organisations rivales", "crane", "e0483a", "Les Loups, la Fratrie, le Cercle"], "territoires": ["Conquête des territoires", "poing", "c0563a", "Quartier par quartier"], "legales": ["Entreprises légales", "boutique", "5fa8d8", "Elles gagnent honnêtement et blanchissent", true],
-	"illegales": ["Entreprises illégales", "usine", "a97be0", "Coins de vente, ateliers, club", true], "employes": ["Employés", "poing", "8fd0a0", "Qui travaille pour toi, et combien ça coûte", true], "proprietes": ["Propriétés", "maison", "e2604f", "Logements et garages", true],
+	"illegales": ["Entreprises illégales", "usine", "a97be0", "Coins de vente, ateliers, club", true], "adjoint": ["Ton adjoint", "poing", "8fc4ff", "Il surveille, il prévient, il part à ta place", true], "employes": ["Employés", "poing", "8fd0a0", "Qui travaille pour toi, et combien ça coûte", true], "proprietes": ["Propriétés", "maison", "e2604f", "Logements et garages", true],
 	"qg": ["Le QG", "couronne", "d9a653", "Tout ce qui s’améliore ici", true], "finances": ["Finances", "billets", "3fb0a0", "Propre, sale, et ce qui dort dehors", true], "stocks": ["Stocks", "sac", "c98f5a", "Marchandise et butin", true], "urgences": ["Événements et urgences", "alerte", "ff6a4a", "Ce qui n’attend pas", true]}
 const GROS := 3                # à partir de cette taille (Campagne.LIEUX.et), un braquage se prépare
 const A := {
@@ -53,7 +53,7 @@ static func de(k: String) -> Dictionary:
 	if k.begins_with("h_"): var m := Missions.de(k.trim_prefix("h_")); if m: return {"cat": "principales", "n": m.n, "im": "lieux/avocat", "d": m.d, "lieu": "", "diff": 3, "gain": Campagne.eur(float(m.gain)) if float(m.gain) > 0 else "Elle compte dans l’histoire", "j": "1 à 3", "mat": "Rien : tout se trouve sur place", "risque": "Selon tes choix", "recomp": "La suite de l’histoire, et la notoriété du gang", "E": []}
 	return {}
 static func _braquage(l: String) -> Dictionary:
-	var q: Dictionary = Campagne.LIEUX[l]; var g: int = q.et; return {"cat": "petits" if g < GROS else "grands", "n": q.n, "im": "lieux/x_" + l, "d": q.d, "lieu": l, "diff": g, "gain": q.but, "j": ["1", "1", "1 à 2", "2 à 3", "2 à 3", "3"][g], "mat": ["Rien", "Rien", "Un sac, des crochets", "Une bonne perceuse", "Perceuse, décodeur, gilet", "Toute l’équipe et le meilleur matériel"][g],
+	var q: Dictionary = Campagne.LIEUX[l]; var g: int = q.et; return {"cat": "rivales" if Rivaux.est(l) else ("petits" if g < GROS else "grands"), "n": q.n, "im": "lieux/x_" + l, "d": q.d, "lieu": l, "diff": g, "gain": q.but if not Rivaux.est(l) else "Aujourd’hui, environ %s" % Campagne.gros(roundf(Rivaux.richesse(Rivaux.du_lieu(l)) / 10000.0) * 10000.0), "j": ["1", "1", "1 à 2", "2 à 3", "2 à 3", "3"][g], "mat": ["Rien", "Rien", "Un sac, des crochets", "Une bonne perceuse", "Perceuse, décodeur, gilet", "Toute l’équipe et le meilleur matériel"][g],
 		"cout": float(q.get("prep", 0)), "risque": ["", "Faible : un patron, peu de police", "Moyen : la police arrive vite", "Élevé : un vigile, un quartier surveillé", "Très élevé : vigiles armés, renforts", "Extrême : siège de la police"][g], "recomp": "Argent, objets à revendre, notoriété"}
 static func etapes(k: String) -> Array:
 	if A.has(k): return A[k].E
@@ -78,8 +78,9 @@ static func _pas(l: String) -> Array:
 	if int(q.et) >= GROS:
 		L.append({"t": "Repère les lieux", "h": "Va devant, et observe un moment. L’alarme partira plus tard, et Pixel saura où sont les caméras.", "ou": l, "g": "repere"})
 		L.append({"t": "Récupère le matériel", "h": "Un sac t’attend sur place. Les perceuses iront plus vite ce jour-là.", "ou": depot(l), "g": "materiel"})
+	if Grand.G.has(l): L.append_array(Enigme.etapes(l))
 	L.append({"t": "Braque : %s" % q.n, "h": "Pars du QG par le garage. Prends ce que tu peux, et choisis le moment de partir.", "ou": "planque", "g": "butin"})
-	L.append({"t": "Termine la fuite et mets le butin à l’abri", "h": "Sème la police ou trouve un coin où te cacher.", "ou": "", "m": "casse:" + l, "n": 1})
+	L.append({"t": "Termine la fuite et mets le butin à l’abri", "h": "Sème la police ou trouve un coin où te cacher." if not Rivaux.est(l) else "Sème leurs voitures.", "ou": "", "m": "casse:" + l, "n": 1})
 	return L
 
 # ───── ce qui est ouvert, et pourquoi le reste ne l'est pas : [raison, comment faire]
@@ -92,6 +93,7 @@ static func ferme(k: String) -> Array:
 		if q.has("bientot"): return ["Ce lieu n’est pas encore prêt", "Il arrivera dans une prochaine mise à jour."]
 		if Campagne.palier() < int(q.rang): return ["Le gang n’est pas assez connu", "Palier %d, « %s » : il manque %d de notoriété. Chaque activité en rapporte." % [int(q.rang) + 1, Campagne.RANGS[q.rang][0], int(maxf(0, Campagne.RANGS[q.rang][1] - Progression.xp()))]]
 		if k == "b_banque" and int(Campagne.C.etoiles.get("bijouterie", 0)) < 1: return ["On ne commence pas par là", "Réussis d’abord un braquage chez Aurèle & Fils."]
+		if Rivaux.est(k.trim_prefix("b_")) and Rivaux.vide(Rivaux.du_lieu(k.trim_prefix("b_"))): return ["Leurs réserves sont vides", "Ils se refont peu à peu. Reviens dans quelques jours."]
 		return []
 	match str(A.get(k, {}).get("faut", "")):
 		"qg": return [] if Empire.abri() else ["Il te faut le QG", "Il coûte %s. Vole, revends, et mets de côté." % Campagne.eur(Empire.PLANQUE)]
@@ -100,6 +102,7 @@ static func ferme(k: String) -> Array:
 	return []
 static func liste(r: String) -> Array:      # les activités d'un rayon, les plus simples d'abord
 	var L: Array = A.keys().filter(func(k): return A[k].cat == r)
+	if r == "rivales": L = Rivaux.F.keys().map(func(g): return "b_" + Rivaux.F[g].lieu) + L
 	if r in ["petits", "grands"]: L = Campagne.LIEUX.keys().map(func(l): return "b_" + l).filter(func(k): return de(k).cat == r); L.sort_custom(func(a, b): var x: Dictionary = Campagne.LIEUX[a.trim_prefix("b_")]; var y: Dictionary = Campagne.LIEUX[b.trim_prefix("b_")]; return [x.rang, x.et, x.seuils] < [y.rang, y.et, y.seuils])
 	if r == "principales": L = Missions.L().map(func(m): return "h_" + m.id)
 	return L

@@ -3,7 +3,7 @@ extends Node
 ## godot --headless --path . -- --braqueur=epicerie --n=20 [--niv=0..5] [--equipe] [--diff=dur] [--style=prudent|bete] [--arr=client] [--man=discret] [--sor=voiture] [--journal]
 const DT := 1.0 / 12
 var s: Casse; var S: Dictionary; var p: Dictionary; var way := PackedVector2Array(); var wi := 0; var cle := ""; var hold := 0.0; var cur := ""; var bad := 0; var journal := false; var rate := {}; var pause := 0.0; var vise := ""; var visT := 0.0
-var A := {"n": "10", "niv": "0", "diff": "normal", "style": "prudent", "arr": "", "man": "", "sor": "", "braqueur": "epicerie", "equipe": "", "graine": "0", "force": ""}
+var A := {"n": "10", "niv": "0", "diff": "normal", "style": "prudent", "arr": "", "man": "", "sor": "", "braqueur": "epicerie", "equipe": "", "graine": "0", "force": "", "press": "30"}
 func _ready() -> void:
 	Campagne.essai = true
 	for a in OS.get_cmdline_user_args(): var k := a.trim_prefix("--").get_slice("=", 0); if A.has(k): A[k] = a.get_slice("=", 1) if "=" in a else "oui"
@@ -15,15 +15,15 @@ func _ready() -> void:
 		var ty: Array = ["client", "derriere", "force"]; var o := Campagne.options(); o.diff = A.diff; o.imp = true; if A.force: o.force = A.force
 		o.graine = 31 * i + 5; o.arr = A.arr if A.arr else ty[i % 3]; o.man = A.man if A.man else ["menace", "discret", "eclair"][(i / 3) % 3]; o.sor = A.sor if A.sor else ("chauffeur" if A.equipe else ["voiture", "pied"][i % 2])
 		var r := jouer(o); var val: float = r.cash + Casse._cote(r.objets); if r.ok: ok += 1; v.append(val); t += S.t
-		print("%-9s %-8s %-9s | %-7s %9s  t %5.1f s  police %s  étoiles %d  tirs %d  coffres %d  sacs %d  arrêtés %d  nav! %d | %s" % [o.arr, o.man, o.sor, S.fin.f, Campagne.eur(val), S.t, "sur place" if S.siege else ("alerte" if S.tSiege < 1e8 else "non"), r.etoiles, S.stat.tirs, S.surs.filter(func(q): return q.s == 2).size(), S.chP, r.pris.size(), bad, S.fin.why])
+		print("%-9s %-8s %-9s | %-7s %9s  t %5.1f s  police %s  étoiles %d  tirs %d  coffres %d  sacs %d  arrêtés %d  nav! %d | %s%s" % [o.arr, o.man, o.sor, S.fin.f, Campagne.eur(val), S.t, "sur place" if S.siege else ("alerte" if S.tSiege < 1e8 else "non"), r.etoiles, S.stat.tirs, S.surs.filter(func(q): return q.s == 2).size(), S.chP, r.pris.size(), bad, S.fin.why, "" if not s is Grand else "   total %s, pris %.1f %%, pression %d, reste %.0f kg" % [Campagne.eur(S.total), 100.0 * val / S.total, int(S.press), S.pl.sacP]])
 	v.sort(); print("BILAN %s niv %d %s : %d/%d réussis, médiane %s, moyenne %s, durée %.0f s" % [A.braqueur, nv, A.diff, ok, int(A.n), Campagne.eur(v[v.size() / 2] if v else 0.0), Campagne.eur(v.reduce(func(a, b): return a + b, 0.0) / maxf(1, v.size())), t / maxi(1, ok)]); get_tree().quit()
 
 func jouer(o: Dictionary) -> Dictionary:
 	Carte.portes_neuves(); for k in Carte.d.gates: Carte.portes[k] = true
-	s = Casse.new(o, get_viewport().world_3d.direct_space_state); S = s.S; p = S.pl; way = PackedVector2Array(); cle = ""; hold = 0; cur = ""; bad = 0; rate = {}; vise = ""; visT = 0
+	s = Casse.pour(o.lieu, o, get_viewport().world_3d.direct_space_state); S = s.S; p = S.pl; way = PackedVector2Array(); cle = ""; hold = 0; cur = ""; bad = 0; rate = {}; vise = ""; visT = 0
 	if journal: s.evt.connect(func(n, d): if n in ["info", "dit"]: print("   %.1f %s %s" % [S.t, n, d.txt]))
 	var cri := 0.0; var tir := 0.0; var mun := 45
-	while S.fin == null and S.t < 900:
+	while S.fin == null and S.t < 1500:
 		s.pas(DT); if S.fin != null: break
 		cri -= DT; tir -= DT; if p.down > 0: continue
 		if S.masque and A.style != "bete":
@@ -39,7 +39,8 @@ func jouer(o: Dictionary) -> Dictionary:
 			if bs < 14: continue
 		var g := _quoi(); if g.is_empty(): continue
 		if g[0] == "mask": s.masquer(false); continue
-		if visT > 25: rate[vise] = 1; visT = 0; continue
+		if visT > lim(): rate[vise] = 1; if journal: print("      ! ", vise, " ", Vector3(p.x, p.y, p.z), " ", wi, "/", way.size(), " ", way.slice(maxi(0, wi - 1), wi + 2), " ", cle, " ", g, " ", S.but[int(vise.get_slice(":", 1))] if vise.begins_with("prendre") else "", " ", s.actions().map(func(a): return a.id))
+		if visT > lim(): visT = 0; continue
 		if g[0] != vise:
 			vise = g[0]; visT = 0
 			if journal: print("      %.1f > %s" % [S.t, vise])
@@ -49,16 +50,31 @@ func jouer(o: Dictionary) -> Dictionary:
 			pr = true; p.mv = 0.0; if cur != a.id: cur = a.id; hold = 0
 			hold += DT; p.yaw = atan2(a.x - p.x, a.z - p.z); if hold >= a.dur: hold = 0; cur = ""; s.faire(a.id); visT = 0
 			break
-		if not pr: cur = ""; hold = 0; if g.size() > 1: if _va(g[1], g[2]): p.yaw = atan2(g[3] - p.x, g[4] - p.z) if g.size() > 3 else p.yaw + 0.3
+		if not pr: cur = ""; hold = 0; if g.size() > 1: if _va(g[1], g[2], _haut(g[0])): p.yaw = atan2(g[3] - p.x, g[4] - p.z) if g.size() > 3 else p.yaw + 0.3
 	if S.fin == null: s.finir("rate", "BLOQUÉ : " + str(vise))
 	return s.resultat()
-func _va(x: float, z: float) -> bool:
-	var kk := "%.1f %.1f" % [x, z]; if Vector2(x - p.x, z - p.z).length() < 0.35: p.mv = 0.0; return true
-	if kk != cle or way.is_empty(): cle = kk; way = Carte.chemin(Vector3(p.x, 0, p.z), Vector3(x, 0, z)); wi = 1; if way.size() < 2: if bad < 3 and journal: print("NAV ", Vector2(p.x, p.z), " -> ", Vector2(x, z), " ", vise)
+## à quel étage se trouve ce qu'il vise
+func _haut(id: String) -> float:
+	if not Carte.d.has("etages"): return 0.0
+	var a := id.get_slice(":", 0); var b := id.get_slice(":", 1)
+	match a:
+		"prendre": return Casse.pied(S.but[int(b)].y)
+		"percer", "ouvrir", "cle": return S.surs[int(b)].y
+		"hack", "porte": return float(Carte.d.points[b][1]) if Carte.d.points.has(b) else (S.surs[int(b)].y if b.is_valid_int() else 0.0)
+		"rep": for d in S.drills: if d.id == int(b): return Casse.pied(d.y + 0.5)
+		"lier", "code", "caisse": for q in S.ot: if q.id == int(b): return q.y
+		"casser", "couper": return Casse.pied(float(Carte.d.vitrines[int(b)].get("y", 0.0)))
+		"x": return p.y
+	return 0.0
+func lim() -> float: return 60.0 if Carte.d.has("etages") else 25.0
+func _pied() -> float: var y := Carte.sol(p.x, p.z, p.y); return y if y > -50.0 else p.y
+func _va(x: float, z: float, y := 0.0) -> bool:
+	var kk := "%.1f %.1f %.1f" % [x, y, z]; if Vector2(x - p.x, z - p.z).length() < 0.35 and absf(p.y - y) < 1.0: p.mv = 0.0; return true
+	if kk != cle or way.is_empty(): cle = kk; way = Carte.chemin(Vector3(p.x, p.y, p.z), Vector3(x, y, z)); wi = 1; if way.size() < 2: if (bad < 3 or Carte.d.has("etages") and bad < 40) and journal: print("NAV ", Vector2(p.x, p.z), " -> ", Vector2(x, z), " ", vise)
 	if way.size() < 2 and wi == 1 and cle == kk: bad += 1; cle = ""; return true
 	var l := 3.6 * DT; p.mv = 3.6
 	while l > 0 and wi < way.size():
-		var d := way[wi] - Vector2(p.x, p.z); var e := d.length(); var m := minf(e, l); if e > 0.001: p.x += d.x / e * m; p.z += d.y / e * m; p.yaw = atan2(d.x, d.y)
+		var d := way[wi] - Vector2(p.x, p.z); var e := d.length(); var m := minf(e, l); if e > 0.001: p.x += d.x / e * m; p.z += d.y / e * m; p.yaw = atan2(d.x, d.y); p.y = _pied() if Carte.d.has("etages") else 0.0
 		l -= m; if m >= e - 1e-6: wi += 1; l -= 1e-4
 	if wi >= way.size(): way = PackedVector2Array(); return true
 	return false
@@ -71,12 +87,13 @@ func _quoi() -> Array:
 		return ["mask"]
 	if S.t > pause: for a in s.actions(): if a.id == "repondre" or a.id.begins_with("calmer"): return [a.id]
 	for e in S.imp: if e.st == 1 and (e.k == "tel" or e.k == "panique") and not rate.has(e.k + "x"): var q: Array = P.caissier if e.k == "tel" else [S.crew[e.o].x, 0, S.crew[e.o].z]; return ["repondre" if e.k == "tel" else "calmer:%d" % e.o, q[0], q[2]]
-	var rl := s.reste(); var fini: bool = S.siege and S.t - S.fait.sg > 4 or S.t > 600; var so := s.sortie(); var peut: bool = S.chP < s.nplaces() and s.opt.sor != "pied"
+	var rl := s.reste(); var fini: bool = (S.press >= float(A.press) if s is Grand else S.siege and S.t - S.fait.sg > 4 or S.t > 600); var so := s.sortie(); var peut: bool = S.chP < s.nplaces() and s.opt.sor != "pied"
 	for q in S.crew: if q.st == "down": return ["rea:" + q.id, q.x, q.z]
 	if (fini or rl < 0.5) and S.portes.get("arriere", false): return ["porte:arriere", P.porte[0], P.porte[2] + 0.85, P.porte[0], P.porte[2] - 1]
 	if fini or rl < 0.5:
 		if S.pl.sacP > 0 and peut: return ["charger", so[0], so[2]]
 		return ["partir", so[0], so[2]]
+	if S.portes.get("haute", false) and not S.portes.get("chambre", false): L.append(["porte:haute" if s.N.decodeur < 2 else "hack:haute", P.haute[0], P.haute[2]])
 	for q in S.ot: if q.st == "sol" and not q.att and s.ecart(q, p) < 7 and A.style != "bete" and not rate.has("lier:%d" % q.id) and not (q.key == "patron" and (not S.caisse or not S.demande)): L.append(["lier:%d" % q.id, q.x, q.z])
 	for q in S.ot: if q.key == "patron" and q.st in ["sol", "panique"] and not q.att:
 		if not S.caisse: L.push_front(["caisse", q.x, q.z])
@@ -96,7 +113,8 @@ func _quoi() -> Array:
 	var b := []; var bs := -1.0
 	for i in S.but.size():
 		var q: Dictionary = S.but[i]; if q.p or rate.has("prendre:%d" % i) or q.vit >= 0 and not S.vit[q.vit]: continue
-		var ki: float = 0.5 if q.k == "liasse" else Campagne.OBJ[q.k].p; var v: float = q.v if q.k == "liasse" else Campagne.cote(q.k); if ki > rl: continue
+		if S.portes.get("haute", false) and q.z < -30.0 and q.y < -1.0 or S.portes.get("chambre", false) and q.y < -1.0: continue
+		var ki := Casse.poids(q.k); var v: float = q.v if q.k in Casse.LIASSES else Campagne.cote(q.k); if ki > rl: continue
 		var sc: float = v / ki / (3.0 + s.ecart(q, p)); if sc > bs: bs = sc; b = [i, q]
 	var vi := -1; for i in S.vit.size(): if not S.vit[i] and not rate.has("casser:%d" % i): vi = i; break
 	if b and (vi < 0 or bs > 150):

@@ -100,7 +100,8 @@ func _commerce() -> void:
 	if ou == "" and L != "station":
 		var w := 0.0
 		for b in Carte.d.boxes: if b.t == "mur" and b.z1 > -0.7 and b.z1 < 0.6 and b.y0 <= 0.01 and absf(b.x0) < 12 and absf(b.x1) < 12: w = maxf(w, maxf(absf(b.x0), absf(b.x1)))
-		var k: int = 3 if w < 6.2 else (1 if w < 7.6 else 0); if L != "galerie": immeuble(k, 0, 0.27, 0, 2 * w, false)
+		w = float(Carte.d.get("deco", {}).get("w", w))
+		var k: int = 3 if w < 6.2 else (1 if w < 7.6 else 0); if L not in ["galerie", "souveraine", "raffinerie"]: immeuble(k, 0, 0.27, 0, 2 * w, false)
 		for s in [-1.0, 1.0]: var a: int = [5, 0, 1, 4][(g + int(s)) % 4]; var c: int = [2, 4, 0][(g / 7 + int(s)) % 3]; immeuble(a, s * (w + W[a] / 2), 0.24, 0, 0, false); immeuble(c, s * (w + W[a] + W[c] / 2), 0.24, 0, 0, true)
 	if L == "station": rangee(suites[(g + 1) % 3], -46.0, Carte.d.bornes[1] + 1.6, 0.0)   # derrière la station : la ville, pas deux murs de brique
 	if ou != "gare": for x in [-10.0, 10.0]: reverbere(x, 3.7, false)

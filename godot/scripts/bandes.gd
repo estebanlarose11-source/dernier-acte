@@ -29,7 +29,7 @@ static func treve(g: String) -> bool: return int(etat(g).treve) >= int(V().jour)
 static func hair(g: String, x: float) -> void: if g: etat(g).haine = clampf(float(etat(g).haine) + x, 0, 100)
 static func humeur(g: String) -> String:
 	var h: float = etat(g).haine; return "Trêve jusqu’à %s" % Empire.jour_nom(int(etat(g).treve)) if treve(g) else ("Ils veulent ta peau" if h >= ARMES else ("Ils te cherchent" if h >= CHERCHE else ("Ils t’ont à l’œil" if h > 15 else "Ils ne te connaissent pas")))
-static func combien(k: String) -> int: var b: float = V().points[k].bande; return 2 + int(b > 65) + int(b > 85)
+static func combien(k: String) -> int: var b: float = V().points[k].bande; return maxi(1, 2 + int(b > 65) + int(b > 85) - int(Rivaux.force(de(k)) < 0.45))      # une bande qu’on vient de piller n’a plus assez de monde
 static func arme(g: String, i: int) -> bool: return etat(g).haine + GANGS[g].arme * 100.0 >= ARMES + 12.0 * i   # le chef d'abord
 
 # ───── parler
@@ -55,8 +55,8 @@ static func intimider(k: String, longue: bool) -> int:   # 1 : ils partent ; 0 :
 static func un_de_moins(k: String) -> void: V().points[k].bande = maxf(LIBRE, V().points[k].bande - 14.0); hair(de(k), 3.0)
 static func chasser(k: String) -> void:   # plus personne debout
 	V().points[k].bande = minf(V().points[k].bande, LIBRE); hair(de(k), 20.0); Territoire.gagner(Territoire.quartier_du_coin(k), 12.0); Progression.gain("bande", "", 0.7); Empire.dire(Empire.POINTS[k].n, "%s ont lâché le coin. Mets-y tes hommes avant qu’ils reviennent." % GANGS[de(k)].n); Campagne.garder()
-static func attaquer(k: String) -> void:
-	var g := de(k); var h: float = etat(g).haine; var n := 2 + int(h > 40) + int(h > 75); V().attaque = {"k": k, "g": g, "fin": Empire.temps() + DELAI, "deb": Empire.temps(), "reste": n, "n": n}
+static func attaquer(k: String, qui := "") -> void:
+	var g := qui if qui else de(k); var h: float = etat(g).haine; var n := 2 + int(h > 40) + int(h > 75); V().attaque = {"k": k, "g": g, "fin": Empire.temps() + DELAI, "deb": Empire.temps(), "reste": n, "n": n}
 	Empire.dire("On nous attaque !", "%s : %d hommes de « %s ». Tu as deux heures pour venir, sinon tes vendeurs se débrouillent." % [Empire.POINTS[k].n, n, GANGS[g].n], "bad")
 static func repousser() -> void:
 	var a: Dictionary = V().attaque; V().attaque = null; Territoire.apres(a, true); var p: Dictionary = V().points[a.k]; p.bande = maxf(0, p.bande - 35.0); p.clients = minf(1.0, p.clients + 0.08); hair(a.g, -12.0); Progression.gain("bande", "", 0.8)

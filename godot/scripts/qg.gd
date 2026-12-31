@@ -102,8 +102,13 @@ func montrer() -> void:
 		o.position = Vector3(0.92 + 0.195 * (c % 10), 0.975, (7.55 if il == 0 else 8.85) - 0.14 + 0.27 * (c / 10)); o.rotation.y = PI; o.scale = Vector3.ONE * 1.25; vivants.add_child(o)
 var tresor: Tresor
 var _sondage: Meneur.Sondage
+var _appel: Appel
+func _sonner() -> void:      # l’adjoint appelle aussi au QG
+	var x := get_tree().get_first_node_in_group("partie") as Jeu; if x == null: return
+	if _appel == null: _appel = Appel.new(func(): x.bureau("ordi", "adjoint"), func(): return x.ouvre == "" and x.etat == "jeu", x.sons); add_child(_appel)
+	_appel.pas(0.5)
 func _process(dt: float) -> void:
 	_im += 1; _t -= dt; if _t > 0: return
 	if _sondage == null: _sondage = Meneur.Sondage.new(); add_child(_sondage)
 	if tresor == null: tresor = Tresor.new(decor); add_child(tresor)
-	_t = 0.5; tresor.montrer(); _sondage.pas(0.5); Operation.avancer(); montrer(); var s := Affaires.signe(); if s != _st: _st = s; tab.queue_redraw(); ecran.render_target_update_mode = SubViewport.UPDATE_ONCE
+	_t = 0.5; tresor.montrer(); _sondage.pas(0.5); _sonner(); Operation.avancer(); montrer(); var s := Affaires.signe(); if s != _st: _st = s; tab.queue_redraw(); ecran.render_target_update_mode = SubViewport.UPDATE_ONCE

@@ -77,12 +77,12 @@ func planque(x: Dictionary) -> void:
 	elif not Campagne.C.vu.has("accueil"): Campagne.C.vu.accueil = 1; Campagne.garder(); hud.carton = {"h": "Le QG", "n": "Un vrai repaire", "s": "Un coffre-fort, une réserve, un établi, et de la place pour une équipe", "t": 6.0}; _pixel_dit(6.5, "Il ne reste que toi, moi, un vieux P trente-huit et quelques billets."); _pixel_dit(13.0, "On recommence par des petites boutiques. Laverie, boulangerie, épicerie."); _pixel_dit(20.0, "Avec l’argent, on achète du matériel, des armes, une équipe. Et un jour, on retourne à la banque.")
 func _pixel_dit(q: float, x: String) -> void: _apres(q, func(): sons.dire("Pixel", x); hud._evt("dit", {"who": "Pixel", "txt": x.replace("P trente-huit", "P38"), "t": 6.0}))
 func casse(x: Dictionary) -> void:
-	s = Casse.new(x, get_world_3d().direct_space_state); S = s.S; _chiffres(true); _entrer(_armes_moi()); var L: Dictionary = s.L; hud.carton = {"h": "Le casse", "n": L.n, "s": L.s, "t": 4.5}; sons.jouer("sting"); sons.brancher(s, j.cam)
+	s = Casse.pour(x.lieu, x, get_world_3d().direct_space_state); S = s.S; _chiffres(true); _entrer(_armes_moi()); var L: Dictionary = s.L; hud.carton = {"h": "Le casse", "n": L.n, "s": L.s, "t": 4.5}; sons.jouer("sting"); sons.brancher(s, j.cam)
 	if S.fait.is_empty() and Campagne.C.casses == 0: _apres(5.0, func(): if not (S.masque and x.arr == "client"): astuce("casse", {"client": "Regarde où sont la caisse, les caméras et la porte du fond. Puis garde H appuyé pour mettre le masque.", "derriere": "Garde E appuyé devant la porte de derrière pour la crocheter.", "force": "Crie avec F : ceux qui te voient se couchent."}[x.arr]))
 ## chez un ami : l’hôte a envoyé toute la partie, on s’y installe
 func entrer_ami(e: Dictionary, id: String) -> void:
 	for p in e.pls: if p.id == id: e.pl = p
-	e.pl.conso = Campagne.C.conso; s = (Casse if petit() else Braquage).new(e.opt, get_world_3d().direct_space_state, e, true); S = s.S; _chiffres(true); _entrer(_armes_moi()); sons.brancher(s, j.cam); sons.jouer("sting")
+	e.pl.conso = Campagne.C.conso; s = Casse.pour(e.opt.lieu, e.opt, get_world_3d().direct_space_state, e, true) if petit() else Braquage.new(e.opt, get_world_3d().direct_space_state, e, true); S = s.S; _chiffres(true); _entrer(_armes_moi()); sons.brancher(s, j.cam); sons.jouer("sting")
 	if petit(): hud.carton = {"h": "Le casse", "n": s.L.n, "s": s.L.s, "t": 4.5}
 	else: hud._evt("acte", S.act)
 	if S.masque: S.pl.arme = true; j.prendre(j.sorties[0])
@@ -101,6 +101,7 @@ func partir() -> void:
 func _retour() -> void:
 	if not s.miroir:
 		var r: Dictionary = s.resultat(); if s is Casse: Postes.fin(s, r, Reseau.nom_de)
+		if Reseau.role != "invite" and Rivaux.est(str(r.get("lieu", ""))): Rivaux.pille(r.lieu, r)
 		_specialites(r); rentrer(Reseau.partager(r)); return
 	var t0 := Time.get_ticks_msec(); while Reseau.bilan.is_empty() and Reseau.role == "invite" and Time.get_ticks_msec() - t0 < 45000: await get_tree().process_frame
 	var b := Reseau.bilan; Reseau.bilan = {}; if b: rentrer(b)
@@ -153,6 +154,7 @@ func bureau(k: String, x = null) -> void:
 	if ":" in k: x = k.get_slice(":", 1); k = k.get_slice(":", 0)
 	if k.begins_with("at_"): _ouvrer(k.trim_prefix("at_")); return
 	if k.begins_with("conso_"): _consommer(int(k.get_slice("_", 1))); return
+	if k == "adjoint": bureau("ordi", "adjoint"); return
 	if k == "ville": voyage.emit("ville", "ville", {"ou": "planque"}); return
 	if k == "plan" and Operation.id() == "b_" + str(Campagne.C.cible): Operation.noter("plan")
 	if k == "sortie" or k == "plan" and Reseau.role == "invite": partir(); return
@@ -268,6 +270,13 @@ func _arme(i: int) -> void:
 	if not S.masque and S.pl.arme and j.sorties[i] == j.arme: S.pl.arme = false; return
 	S.pl.arme = true
 	if j.arme != j.sorties[i]: j.prendre(j.sorties[i]); sons.jouer("meca")
+## le clavier de la grande porte : quatre chiffres, retour pour effacer, Échap pour lâcher
+func _clavier(k: int) -> void:
+	if k in [KEY_ESCAPE, KEY_E]: hud.clav = null; relache = true; return
+	if k == KEY_BACKSPACE: hud.clav = str(hud.clav).left(-1); sons.jouer("clic"); return
+	var c := k - KEY_0 if k >= KEY_0 and k <= KEY_9 else (k - KEY_KP_0 if k >= KEY_KP_0 and k <= KEY_KP_9 else -1); if c < 0: return
+	hud.clav = str(hud.clav) + str(c); sons.jouer("clic"); if str(hud.clav).length() < 4: return
+	Reseau.agir(s, "faire", ["essai:" + str(hud.clav)]); hud.clav = null; relache = true
 func _choix(i: int) -> void: if S.dlg != null and i < S.dlg.o.size(): Reseau.agir(s, "choisir", [i]); sons.jouer("clic"); sons.voix.stop(); relache = true
 func _touche(k: int) -> void:
 	if k == KEY_F11: Reglages.v.plein = not Reglages.v.plein; Reglages.garder(); menus.fenetre(); return
@@ -279,6 +288,7 @@ func _touche(k: int) -> void:
 			else: fermer_bureau()
 		return
 	if etat != "jeu" or S.fin != null: return
+	if hud.clav != null: _clavier(k); return
 	if S.dlg != null and k >= KEY_1 and k <= KEY_4: _choix(k - KEY_1); return
 	if S.dlg != null and k >= KEY_KP_1 and k <= KEY_KP_4: _choix(k - KEY_KP_1); return
 	match k:
@@ -371,6 +381,7 @@ func _interagir(dt: float) -> void:
 		if tenu >= 1:
 			tenu = 0; relache = true; if ge[0] and ge[1]: j.fait(ge[1], ge[2], but, 0.14)
 			if act.id == "mun": for a in j.sorties: j.mun[a][1] = Donnees.arme(a).res; sons.jouer("meca")
+			elif act.id == "clavier": hud.clav = ""
 			else: Reseau.agir(s, "faire", [act.id])
 			if act != null and act.get("raf", false): relache = false   # ramassage en continu
 			act = null; scan = 0

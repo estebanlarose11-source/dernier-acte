@@ -18,6 +18,9 @@ const OBJ := {
 	"buste": {"n": "Buste en marbre", "f": "divers", "v": 24000, "p": 5.0}, "vase": {"n": "Vase antique", "f": "divers", "v": 14000, "p": 2.0}, "bronze": {"n": "Cheval en bronze", "f": "divers", "v": 19000, "p": 3.0}, "elephant": {"n": "Éléphant sculpté", "f": "divers", "v": 3800, "p": 1.0},
 	"baleine": {"n": "Baleine en bronze", "f": "divers", "v": 32000, "p": 6.0}, "laiton_v": {"n": "Vase en laiton", "f": "divers", "v": 2600, "p": 1.0}, "katana": {"n": "Katana ancien", "f": "divers", "v": 12500, "p": 1.5},
 	"sac_postal": {"n": "Sac de courrier", "f": "divers", "v": 650, "p": 2.5}, "recommande": {"n": "Colis recommandé", "f": "divers", "v": 900, "p": 1.0}, "sac_billets": {"n": "Sac de billets de la poste", "f": "devises", "v": 14000, "p": 3.0},
+	# la marchandise des bandes : « d » = quelle drogue, combien. Elle ne se revend pas au téléphone, elle va dans la réserve du QG
+	"ballot_h": {"n": "Ballot d’herbe", "f": "produit", "v": 2300, "p": 1.0, "d": ["herbe", 500.0]}, "paquet_c": {"n": "Paquet de poudre", "f": "produit", "v": 7750, "p": 0.5, "d": ["cocaine", 250.0]}, "ballot_e": {"n": "Bidon de cachets", "f": "produit", "v": 3120, "p": 0.6, "d": ["ecstasy", 600.0]}, "ballot_m": {"n": "Caisse de champignons", "f": "produit", "v": 2400, "p": 0.8, "d": ["champi", 400.0]},
+	"lingotin": {"n": "Petit lingot", "f": "lingots", "v": 9500, "p": 0.5}, "grenaille": {"n": "Pot de grenaille d’or", "f": "lingots", "v": 6500, "p": 1.0}, "piece_rare": {"n": "Pièce de collection", "f": "lingots", "v": 12500, "p": 0.1}, "jetons": {"n": "Valise de plaques du casino", "f": "devises", "v": 6000, "p": 1.0},
 	"clubs": {"n": "Clubs de golf de luxe", "f": "divers", "v": 1900, "p": 3.0}, "trophee": {"n": "Trophée en argent", "f": "divers", "v": 2600, "p": 1.5},
 	"bouteille": {"n": "Vin fin", "f": "cave", "v": 24, "p": 0.5}, "champagne": {"n": "Champagne", "f": "cave", "v": 45, "p": 0.5}, "whisky": {"n": "Whisky", "f": "cave", "v": 78, "p": 0.5}, "grand_cru": {"n": "Grand cru", "f": "cave", "v": 460, "p": 0.5},
 	"baskets": {"n": "Baskets de collection", "f": "mode", "v": 75, "p": 0.75}, "blouson": {"n": "Blouson en cuir", "f": "mode", "v": 140, "p": 1.0}, "sac_luxe": {"n": "Sac de créateur", "f": "mode", "v": 210, "p": 0.75}, "parfum": {"n": "Parfum", "f": "mode", "v": 72, "p": 0.25},
@@ -113,7 +116,14 @@ const LIEUX := {
 	"banque": {"n": "Banque Centrale de Valmère", "et": 5, "rang": 4, "but": "jusqu’à 104 millions", "prep": 250000, "equipe": 3, "x": 0.84, "y": 0.77, "d": "Là où tout a commencé, et là où tout a mal fini. Cette fois, tu y retournes avec ton équipe.", "seuils": 40000000},
 	"galerie": {"n": "Galerie Montclar, le musée", "et": 4, "rang": 3, "but": "700 000 € à 1,6 million", "prep": 38000, "equipe": 1, "x": 0.17, "y": 0.10, "d": "Des toiles de maître, des bronzes, une réserve blindée. Un tableau pèse lourd : viens à plusieurs, ou choisis bien.", "seuils": 900000},
 	"yacht": {"n": "Le yacht Belle de Mai", "et": 4, "rang": 3, "but": "500 000 € à 1,6 million", "prep": 55000, "equipe": 1, "x": 0.17, "y": 0.70, "d": "Vingt-cinq mètres de luxe amarrés au port. Le propriétaire dort à terre, son coffre dort à bord.", "seuils": 750000},
-	"train": {"n": "Le postal de nuit", "et": 5, "rang": 3, "but": "1,2 à 2,8 millions", "prep": 90000, "equipe": 2, "x": 0.155, "y": 0.57, "d": "Le train des valeurs s’arrête quelques minutes en gare. Le wagon-poste, l’escorte, puis le wagon blindé et ses lingots.", "seuils": 1700000}}
+	"train": {"n": "Le postal de nuit", "et": 5, "rang": 3, "but": "1,2 à 2,8 millions", "prep": 90000, "equipe": 2, "x": 0.155, "y": 0.57, "d": "Le train des valeurs s’arrête quelques minutes en gare. Le wagon-poste, l’escorte, puis le wagon blindé et ses lingots.", "seuils": 1700000},
+	"casinof": {"n": "L’étage des coffres du casino", "et": 5, "rang": 3, "but": "600 000 € à 6 millions", "prep": 90000, "equipe": 1, "x": 0.62, "y": 0.62, "d": "Au-dessus des tables, là où tout l’argent monte. Bureaux, comptage, réserve de plaques, et la grande salle des coffres.", "seuils": 900000},
+	"raffinerie": {"n": "Raffinerie Aurifère", "et": 5, "rang": 3, "but": "700 000 € à 7 millions", "prep": 80000, "equipe": 1, "x": 0.18, "y": 0.72, "d": "De l’or qui fond, des orfèvres au travail, et une réserve immense au fond. L’or pèse lourd : on ne prend pas tout.", "seuils": 900000},
+	"souveraine": {"n": "Banque Souveraine", "et": 5, "rang": 3, "but": "750 000 € à 12 millions", "prep": 120000, "equipe": 1, "x": 0.53, "y": 0.44, "d": "Trois étages, trois salles des coffres, et jamais la même somme deux fois. Personne n’a jamais réussi à tout prendre.", "seuils": 1200000},
+	# les repaires des bandes : dedans, il y a ce qu'elles possèdent vraiment ce jour-là (Rivaux)
+	"r_loups": {"n": "L’entrepôt des Loups du Canal", "et": 3, "rang": 1, "but": "selon leurs réserves", "prep": 9000, "equipe": 1, "x": 0.30, "y": 0.70, "d": "Des rayonnages jusqu’au plafond, des ballots, et un coffre derrière la grille. Ici, personne n’appellera la police : ils appelleront les leurs.", "seuils": 90000},
+	"r_freres": {"n": "La marbrerie de la Fratrie", "et": 4, "rang": 2, "but": "selon leurs réserves", "prep": 16000, "equipe": 1, "x": 0.68, "y": 0.70, "d": "On y scie vraiment du marbre. Derrière, on y emballe autre chose. Vingt hommes qui portent le même nom.", "seuils": 150000},
+	"r_cercle": {"n": "Le club privé du Cercle", "et": 5, "rang": 3, "but": "selon leurs réserves", "prep": 45000, "equipe": 1, "x": 0.88, "y": 0.52, "d": "Des tapis épais, des tables de jeu, des gens très polis. Leur réserve vaut une petite banque, et ils n’oublient rien.", "seuils": 350000}}
 ## les trois décisions, trois choix chacune
 const PLAN := {
 	"petit": {
@@ -262,7 +272,7 @@ func pieces() -> int:
 	var n := 0
 	for k in C.stock: if bijou(k): n += int(C.stock[k])
 	return n
-func cote(k: String) -> float: return OBJ[k].v * C.cours[OBJ[k].f] * (1.0 + val("contacts") + 0.05 * tal("bagout") + (0.10 if OBJ[k].f in BIJOUX and "acheteur" in Empire.V().tuyaux else 0.0))
+func cote(k: String) -> float: return float(OBJ[k].v) if OBJ[k].has("d") else OBJ[k].v * C.cours[OBJ[k].f] * (1.0 + val("contacts") + 0.05 * tal("bagout") + (0.10 if OBJ[k].f in BIJOUX and "acheteur" in Empire.V().tuyaux else 0.0))
 func valeur(f := "") -> float:   # ce que rapporterait la vente d'une famille (ou de tout)
 	var s := 0.0
 	for k in C.stock: if f == "" or OBJ[k].f == f: s += C.stock[k] * revente(k)
@@ -358,12 +368,12 @@ func partir() -> void:
 ## tout ce que le casse doit savoir de la planque
 func options() -> Dictionary:
 	var p: Dictionary = C.plan[genre()]
-	return {"tour": int(C.casses), "lieu": C.cible, "arr": p.arr, "man": p.man, "sor": p.sor, "equipe": C.equipe.duplicate(), "niv": C.niv.duplicate(), "tal": C.talents.duplicate(), "vigi": vigi(C.cible), "fait": int(C.faits.get(C.cible, 0)), "diff": Reglages.v.diff, "court": false, "hack": Progression.acces("hacker"), "badge": Empire.V().badges > 0, "chaud": Empire.chaleur(Ville.quartier_de(C.cible)) / 100.0, "look": Tenues.tirer(C), "rep": Operation.prepare("repere", C.cible), "mat": Operation.prepare("materiel", C.cible), "imp": int(C.casses) > 0}
+	return {"riv": Rivaux.butin(Rivaux.du_lieu(C.cible)) if Rivaux.est(C.cible) else {}, "gros": Grand.total_de(C.cible), "enig": Enigme.de(C.cible) if Grand.G.has(C.cible) else {}, "fr": Enigme.fr(C.cible).duplicate(), "acc": Enigme.obtenu(C.cible), "tour": int(C.casses), "lieu": C.cible, "arr": p.arr, "man": p.man, "sor": p.sor, "equipe": C.equipe.duplicate(), "niv": C.niv.duplicate(), "tal": C.talents.duplicate(), "vigi": vigi(C.cible), "fait": int(C.faits.get(C.cible, 0)), "diff": Reglages.v.diff, "court": false, "hack": Progression.acces("hacker"), "badge": Empire.V().badges > 0, "chaud": Empire.chaleur(Ville.quartier_de(C.cible)) / 100.0, "look": Tenues.tirer(C), "rep": Operation.prepare("repere", C.cible), "mat": Operation.prepare("materiel", C.cible), "imp": int(C.casses) > 0}
 
 # ───── retour de braquage
 ## res = {lieu, ok, cash, objets:{k:n}, etoiles, pris:[ids], bruit, video, reste}
 func encaisser(res: Dictionary) -> Dictionary:
-	if Reseau.role != "invite" and Ville.LIEUX.has(res.lieu): Empire.chauffer(Ville.quartier_de(res.lieu), 12.0 if res.get("propre", false) else (30.0 if res.get("bruit", false) else 20.0))
+	if Reseau.role != "invite" and Ville.quartier_de(res.lieu): Empire.chauffer(Ville.quartier_de(res.lieu), 12.0 if res.get("propre", false) else (30.0 if res.get("bruit", false) else 20.0))
 	var B := {"lieu": res.lieu, "ok": res.ok, "why": res.get("why", ""), "brut": 0.0, "part": 0, "cash": 0.0, "objets": {}, "perdu": 0.0, "brade": 0.0, "caution": 0.0, "etoiles": int(res.get("etoiles", 0)), "nouv": 0, "bonus": 0.0, "pris": res.get("pris", []), "notes": res.get("notes", []), "xp": 0.0, "rangs": 0, "points": 0, "promus": []}
 	var l: String = res.lieu; C.jour += 1; C.nego = false; if not res.get("propre", false) and Ville.LIEUX.has(l) and Reseau.role != "invite": Empire.V().scene = l   # la police reste devant quelques heures (Signaux)
 	for f in C.cours: C.cours[f] = clampf(C.cours[f] + randf_range(-0.16, 0.16) + (1.0 - C.cours[f]) * 0.35, 0.72, 1.35)
@@ -373,6 +383,7 @@ func encaisser(res: Dictionary) -> Dictionary:
 	for k in C.vigi: if k != l: C.vigi[k] = maxi(0, C.vigi[k] - 1)
 	B.arrete = res.get("arrete", true)
 	if not res.ok and not B.arrete: garder(); return B
+	Grand.jouee(l)      # réussi ou pris : la prochaine fois, ce sera une autre somme et un autre code
 	if not res.ok:
 		B.caution = roundf(clampf(C.argent * 0.12, minf(C.argent, 150), 400000)); C.argent -= B.caution; C.rates += 1; C.vigi[l] = mini(4, vigi(l) + 1); garder(); return B
 	var p := part() if not res.has("part") else int(res.part); B.part = p; var g := 1.0 - p / 100.0; B.brut = res.cash
@@ -381,11 +392,16 @@ func encaisser(res: Dictionary) -> Dictionary:
 	if B.etoiles > e: B.nouv = B.etoiles - e; C.etoiles[l] = B.etoiles; B.bonus = roundf(B.nouv * LIEUX[l].seuils * 0.15); cash += B.bonus
 	var dedans := minf(cash, place()); var trop := cash - dedans; B.brade = trop - roundf(trop * 0.5); C.argent += cash - B.brade; C.gagne += cash - B.brade
 	var libre := int(val("ecrins")) - pieces(); var L: Array = res.objets.keys(); L.sort_custom(func(a, b): return OBJ[a].v > OBJ[b].v); B.trop = 0
+	B.reserve = 0.0
+	for k in L.duplicate():
+		if not OBJ[k].has("d"): continue
+		L.erase(k); var q: float = float(res.objets[k]) * OBJ[k].d[1] * g; var pl: float = maxf(0.0, Empire.RESERVE[Empire.V().reserve][1] - Empire.total(Empire.V().drogue)); var mis := minf(q, pl)      # ce qui ne rentre pas dans la réserve part à moitié prix, tout de suite
+		Empire.melanger(Empire.V().drogue, OBJ[k].d[0], mis, 0.55); B.reserve += mis; B.objets[k] = int(res.objets[k]); var x := roundf((q - mis) * Empire.DROGUES[OBJ[k].d[0]].gros * 0.5); x = minf(x, place()); C.argent += x; C.gagne += x
 	for k in L:
 		var n := int(res.objets[k]); var garde := n - int(floorf(n * p / 100.0 + randf())) if p else n
 		if bijou(k):
 			var peut := mini(garde, maxi(0, libre)); B.trop += garde - peut; B.perdu += (garde - peut) * cote(k); garde = peut; libre -= peut
-		if garde > 0: C.stock[k] = int(C.stock.get(k, 0)) + garde; B.objets[k] = garde; if l in ["bijouterie", "banque", "galerie", "yacht", "preteur", "agence", "boreale", "delorme"]: tracer(k, garde)
+		if garde > 0: C.stock[k] = int(C.stock.get(k, 0)) + garde; B.objets[k] = garde; if l in ["bijouterie", "banque", "galerie", "yacht", "preteur", "agence", "boreale", "delorme", "souveraine", "casinof", "raffinerie"]: tracer(k, garde)
 	var nf := int(C.faits.get(l, 0)); var r0 := rang(); if nf == 0: C.points += 1; B.points = 1
 	if Reseau.role != "invite": B.xp = Progression.gang(Progression.braquage(LIEUX[l].rang, B.etoiles, nf == 0)); B.rangs = rang() - r0; B.points += B.rangs * 2   # chez un ami, c'est son gang qui monte
 	if not res.get("ami", false): for id in engages(): if not id in B.pris and grade(id) < 5 and randf() < 0.45: C.exp[id] = grade(id) + 1; B.promus.append(id)
