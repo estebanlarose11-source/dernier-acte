@@ -59,7 +59,8 @@ func _routes() -> void:
 				if plat or bas > m.y - 2.2 and not (ex and bas < m.y + 1.0):
 					mu[q] = null; continue
 				var pr := Dehors.route(p.x + c.x * s * 2.0, p.z + c.z * s * 2.0, 8.0)
-				if pr and pr[0] < 2.6: mu[q] = null; continue   # une autre route part de là
+				var o3 := Dehors.route(p.x, p.z, 8.0)
+				if pr and pr[0] < 2.6 or o3 and o3[0] < Dehors.larg(o3[2]) + 0.6 or Dehors.sur(m.x + c.x * s * (Dehors.LARG + 0.95) + u.x * 3.0, m.z + c.z * s * (Dehors.LARG + 0.95) + u.z * 3.0, 0.35) or mu[q] != null and (Dehors.sur((mu[q].x + p.x) / 2, (mu[q].z + p.z) / 2, 0.35) or Dehors.sur(mu[q].x, mu[q].z, 0.35)): mu[q] = null; continue   # une autre route part de là, ou passe là
 				var k := Vector2i(int(floor(p.x / 160.0)), int(floor(p.z / 160.0)))
 				if not G.has(k): G[k] = []
 				var g1 := a + ca * s * (Dehors.LARG + 0.95); var g2 := b + cb * s * (Dehors.LARG + 0.95); G[k].append(Transform3D(Basis(c * s, Vector3.UP, (g2 - g1) * 1.01), (g1 + g2) / 2 + Vector3(0, -0.05, 0)))
@@ -105,7 +106,7 @@ func _table(p: Vector3) -> void:   # la table d'orientation
 	for q in [["VALMÈRE", 0.0], ["LE PHARE", 1.1], ["LA CORNICHE", -0.9]]: var l := Label3D.new(); l.text = q[0]; l.font = Hud.T3; l.font_size = 22; l.pixel_size = 0.004; l.basis = Basis(Vector3.UP, q[1]) * Basis(Vector3.RIGHT, -PI / 2); l.position = p + Vector3(sin(q[1]) * 0.55, 1.004, cos(q[1]) * 0.55); l.modulate = Color(0.1, 0.1, 0.1); l.outline_size = 0; l.visibility_range_end = 30.0; add_child(l)
 func _sommet() -> void:
 	var s: Array = Dehors.D.plats.sommet; _dalle(s, Color(0.36, 0.37, 0.40)); _garde(s, -PI * 0.42, PI * 0.30, s[3] - 1.2); _garde(s, PI * 0.72, PI * 1.05, s[3] - 1.2)
-	d.maisonnette("cott", s[0] - 12, s[2] - 17, 0.0, "REFUGE DU SOMMET", "maison", 1.0)
+	d.maisonnette("cott", s[0] - 12, s[2] - 9, 0.0, "REFUGE DU SOMMET", "maison", 1.0)
 	# le relais : un pylône rouge et blanc, ses paraboles, son feu
 	var p := Vector3(s[0] + 17, s[1], s[2] - 15); var ro := _mat(Color(0.62, 0.07, 0.05), 0.5, 0.3); var bl := _mat(Color(0.82, 0.82, 0.80), 0.5, 0.3)
 	for e in 8:
@@ -115,6 +116,6 @@ func _sommet() -> void:
 	_barre(p + Vector3(0, 28.8, 0), p + Vector3(0, 34, 0), 0.09, bl); v.mur(p + Vector3(0, 3, 0), Vector3(2.6, 8, 2.6)); v.boite(self, p + Vector3(0, 34, 0), Vector3(0.3, 0.3, 0.3), d._lum(Color(1, 0.08, 0.04))).visibility_range_end = 5000.0
 	for q in [[14.0, 0.4], [17.0, 2.6], [21.0, 4.4]]: var c := MeshInstance3D.new(); var y := SphereMesh.new(); y.radius = 0.9; y.height = 0.7; y.is_hemisphere = true; c.mesh = y; c.material_override = bl; var n := Vector3(cos(q[1]), 0, sin(q[1])); c.position = p + n * 1.3 + Vector3(0, q[0], 0); c.basis = Basis(Quaternion(Vector3.UP, -n)); c.visibility_range_end = 900; add_child(c)
 	v.boite(self, p + Vector3(-4.5, 1.2, -1), Vector3(3.2, 2.6, 2.6), _mat(Color(0.58, 0.60, 0.58), 0.8)); v.mur(p + Vector3(-4.5, 1.2, -1), Vector3(3.2, 3, 2.6)); d._mat_lampe(s[0] - 20, s[2] + 8); d._mat_lampe(s[0] + 6, s[2] - 20)
-	for x in [4.0, 12.0]: _longue_vue(Vector3(s[0] + x + 8, s[1], s[2] + sqrt(pow(s[3] - 2.4, 2) - pow(x + 8, 2)))); d.pose("wooden_picnic_table", s[0] + x, s[2] + 20 - x * 0.4, 0.2, 1.0, true, s[1])
+	for x in [4.0, 12.0]: _longue_vue(Vector3(s[0] + x + 8, s[1], s[2] + sqrt(pow(s[3] - 2.4, 2) - pow(x + 8, 2)))); d.pose("wooden_picnic_table", s[0] + x + 9, s[2] + 14 - x * 0.7, 0.2, 1.0, true, s[1])
 func _barre(a: Vector3, b: Vector3, e: float, m: Material) -> void:
 	var n := v.boite(self, (a + b) / 2, Vector3(e, a.distance_to(b), e), m); n.basis = Basis(Quaternion(Vector3.UP, (b - a).normalized())); n.visibility_range_end = 3500.0

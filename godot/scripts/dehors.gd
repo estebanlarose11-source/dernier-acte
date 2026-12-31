@@ -54,10 +54,10 @@ static func sol(x: float, z: float) -> float:
 static func mouille(x: float, z: float) -> bool: return not dedans(x, z) and (sol(x, z) < -2.6 or Golf.eau(x, z))
 
 func _init(ville: Ville) -> void: v = ville; charger(); name = "Dehors"
-func _ready() -> void: _terrain(); _routes(); _arbres(); _lieux(); add_child(Montagne.new(self)); add_child(Golf.new(self))
+func _ready() -> void: _terrain(); _routes(); _arbres(); _lieux(); add_child(Montagne.new(self)); add_child(Golf.new(self)); add_child(Bords.new(self))
 ## les cours des lieux : [lieu, décalage x, z, demi-largeurs, couleur, dalle]. Ni herbe ni blé dessus.
 const COURS := [["ferme", 26, 20, 34, 22, Color(0.135, 0.112, 0.084), 0], ["ferme", -10, -26, 26, 26, Color(0.125, 0.104, 0.078), 0], ["ferme", -61, -7, 20, 36, Color(0.10, 0.068, 0.046), 0],
-	["piste", 0, -29, 118, 16, Color(0.25, 0.225, 0.185), 0], ["usine", 0, 0, 73, 58, Color(0.86, 0.90, 0.95), 1], ["casse", 0, 8, 46, 36, Color(0.17, 0.15, 0.13), 0], ["station", 0, -14, 26, 18, Color(0.86, 0.90, 0.95), 1], ["port", 0, 4, 44, 30, Color(0.26, 0.245, 0.22), 0], ["piste", 0, 0, 260, 11, Color(0.2, 0.2, 0.2), 0], ["prison", 0, 0, 62, 58, Color(0.6, 0.6, 0.6), 1], ["prison", -74, 0, 11, 25.5, Color(0.5, 0.5, 0.5), 1]]
+	["piste", 0, -29, 118, 16, Color(0.25, 0.225, 0.185), 0], ["usine", 0, 0, 73, 58, Color(0.86, 0.90, 0.95), 1], ["casse", 0, 8, 46, 36, Color(0.17, 0.15, 0.13), 0], ["station", 0, -14, 26, 18, Color(0.86, 0.90, 0.95), 1], ["port", 0, 4, 44, 30, Color(0.165, 0.15, 0.125), 0], ["piste", 0, 0, 260, 11, Color(0.2, 0.2, 0.2), 0], ["prison", 0, 0, 62, 58, Color(0.6, 0.6, 0.6), 1], ["prison", -74, 0, 11, 25.5, Color(0.5, 0.5, 0.5), 1], ["phare", -14, 0, 16, 13, Color(0.15, 0.135, 0.105), 0]]
 static func _cours(k: int) -> PackedVector4Array:
 	var L := PackedVector4Array(); L.resize(12)
 	for i in COURS.size(): var q: Array = COURS[i]; var s: Array = D.sites[q[0]]; L[i] = Vector4(s[0] + q[1], s[2] + q[2], q[3], q[4]) if k == 0 else Vector4(q[5].r, q[5].g, q[5].b, q[6])
@@ -75,7 +75,7 @@ static func _grille(n: int) -> ArrayMesh:
 	var A := []; A.resize(Mesh.ARRAY_MAX); A[Mesh.ARRAY_VERTEX] = V; A[Mesh.ARRAY_INDEX] = I; var m := ArrayMesh.new(); m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A); return m
 func _terrain() -> void:
 	var im := Image.create_from_data(NX, NZ, false, Image.FORMAT_RF, H.to_byte_array()); var th := ImageTexture.create_from_image(im); msol.shader = load("res://shaders/campagne_sol.gdshader"); var tc: Texture2D = load("res://assets/ville/tex/campagne_sol.webp")
-	for q in [["hauteurs", th], ["couleur", tc], ["herbe", load("res://assets/ville/tex/s_herbe.webp")], ["herbe_n", load("res://assets/ville/tex/s_herbe_n.webp")], ["gravier", load("res://assets/ville/tex/s_gravier.webp")], ["dalle", load("res://assets/tex/beton_sol.webp")], ["cours", _cours(0)], ["cours_t", _cours(1)], ["golf", load("res://assets/ville/tex/golf_sol.png")]]: msol.set_shader_parameter(q[0], q[1])
+	for q in [["hauteurs", th], ["couleur", tc], ["herbe", load("res://assets/ville/tex/s_herbe.webp")], ["herbe_n", load("res://assets/ville/tex/s_herbe_n.webp")], ["gravier", load("res://assets/ville/tex/s_gravier.webp")], ["dalle", load("res://assets/tex/beton_sol.webp")], ["cours", _cours(0)], ["cours_t", _cours(1)], ["golf", load("res://assets/ville/tex/golf_sol.png")], ["routes", load("res://assets/ville/tex/routes.png")]]: msol.set_shader_parameter(q[0], q[1])
 	msol.set_shader_parameter("roche", load("res://assets/ville/tex/m_roche.webp")); msol.set_shader_parameter("roche_n", load("res://assets/ville/tex/m_roche_n.webp")); var fin := _grille(32); var gros := _grille(8)
 	for i in (NX - 1) / 32: for j in (NZ - 1) / 32:
 		var c := Vector3(X0 + 128 + i * 256, 0, Z0 + 128 + j * 256); if _sous_ville(c): continue
@@ -93,7 +93,7 @@ func _terrain() -> void:
 	for k in 7: var a := k * TAU / 7; var o := Vector3(cos(a), 0, sin(a)) * 0.16; var l := Vector3(-sin(a), 0, cos(a)) * 0.022; var s := Vector3(cos(a * 2.3) * 0.12, 0.34 + 0.12 * sin(k * 2.1), sin(a * 2.3) * 0.12); for q in [[o - l, 0.0], [o + l, 0.0], [o + s, 1.0]]: st.set_uv(Vector2(0, q[1])); st.set_normal(Vector3.UP); st.add_vertex(q[0])
 	var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.mesh = st.commit(); mm.instance_count = 9000 if Reglages.v.q > 0 else 5000; var g := RandomNumberGenerator.new(); g.seed = 4
 	for i in mm.instance_count: mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, g.randf() * TAU).scaled(Vector3.ONE * g.randf_range(0.7, 1.5)), Vector3(g.randf_range(0, 56), 0, g.randf_range(0, 56))))
-	var h := MultiMeshInstance3D.new(); h.multimesh = mm; h.custom_aabb = AABB(Vector3(-4000, -100, -4000), Vector3(8000, 400, 8000)); var mh := ShaderMaterial.new(); mh.shader = load("res://shaders/campagne_herbe.gdshader"); mh.set_shader_parameter("hauteurs", th); mh.set_shader_parameter("couleur", tc); mh.set_shader_parameter("cours", _cours(0)); mh.set_shader_parameter("golf", load("res://assets/ville/tex/golf_sol.png")); h.material_override = mh; h.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(h); herbe = h
+	var h := MultiMeshInstance3D.new(); h.multimesh = mm; h.custom_aabb = AABB(Vector3(-4000, -100, -4000), Vector3(8000, 400, 8000)); var mh := ShaderMaterial.new(); mh.shader = load("res://shaders/campagne_herbe.gdshader"); mh.set_shader_parameter("hauteurs", th); mh.set_shader_parameter("couleur", tc); mh.set_shader_parameter("cours", _cours(0)); mh.set_shader_parameter("golf", load("res://assets/ville/tex/golf_sol.png")); mh.set_shader_parameter("routes", load("res://assets/ville/tex/routes.png")); h.material_override = mh; h.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(h); herbe = h
 var herbe: MultiMeshInstance3D
 func _process(dt: float) -> void:
 	var c := get_viewport().get_camera_3d(); if c: herbe.visible = not dedans(c.global_position.x, c.global_position.z) and c.global_position.y < 200
@@ -135,7 +135,7 @@ func _arbres() -> void:
 		var k := Vector2i(int(floor(A[i * 4] / 12.0)), int(floor(A[i * 4 + 2] / 12.0)))
 		if not troncs.has(k): troncs[k] = []
 		troncs[k].append(Vector3(A[i * 4], A[i * 4 + 2], 0.25))
-static func _sur_route(x: float, z: float) -> bool: return x > 1590.0 and absf(z - 585.0) < 60.0 and not route(x, z, 15.0).is_empty()   # la route de l’aéroport
+static func _sur_route(x: float, z: float) -> bool: return x > 1500.0 and absf(z - 585.0) < 60.0 and sur(x, z, 5.0) or x < -1380.0 and x > -1600.0 and absf(z - 330.0) < 12.0 and sur(x, z, 2.0)   # les routes de l’aéroport et de la prison
 static var troncs := {}
 ## un tronc touché ? renvoie de combien il faut s'écarter
 static func tronc(x: float, z: float, r: float) -> Vector2:
@@ -155,17 +155,35 @@ func pose(n: String, x: float, z: float, r := 0.0, e := 1.0, plein := true, y :=
 	return m
 func _tracteur(x: float, z: float, r: float) -> void: var m := pose("tracteur", x, z, r, 1.0, false); v.engins.append(["tracteur", m, m.position, r])
 func maisonnette(m: String, x: float, z: float, r: float, nom: String, genre := "maison", e := 1.0) -> Dictionary:
-	var o := v.batir(m, Vector3(x, terrain(x, z) + 0.05, z), r, genre, e, e, e); o.nom = nom; return o
+	var y := terrain(x, z); var T: Array = Ville.T[m].t; var B := Basis(Vector3.UP, r); var bas := y; var haut := y
+	for q in [[-0.48, 0], [0.48, 0], [-0.48, -1], [0.48, -1], [0, -0.5]]: var w := B * Vector3(T[0] * e * q[0], 0, T[2] * e * q[1]); var h := terrain(x + w.x, z + w.z); bas = minf(bas, h); haut = maxf(haut, h)
+	y = maxf(y, minf(haut, y + 0.35)); var o := v.batir(m, Vector3(x, y + 0.05, z), r, genre, e, e, e); o.nom = nom
+	if y - bas > 0.15:      # une assise de pierre là où le terrain descend
+		if not pierre: pierre = StandardMaterial3D.new(); pierre.albedo_texture = load("res://assets/tex/pierre.webp"); pierre.albedo_color = Color(0.62, 0.60, 0.57); pierre.uv1_triplanar = true; pierre.uv1_world_triplanar = true; pierre.uv1_scale = Vector3.ONE * 0.5; pierre.roughness = 0.9
+		var hp := y - bas + 0.5; v.boite(self, Vector3(x, y + 0.02 - hp / 2, z) + B * Vector3(0, 0, -T[2] * e / 2 + 0.02), Vector3(T[0] * e - 0.03, hp, T[2] * e - 0.03), pierre, r)
+	return o
+var pierre: StandardMaterial3D
+## une maison à cet endroit laisse-t-elle la route libre ? (deux mètres de marge, cinq devant la porte)
+static func degage(m: String, x: float, z: float, r: float, e := 1.0, marge := 2.0) -> bool:
+	var T: Array = Ville.T[m].t; var B := Basis(Vector3.UP, r); var a: float = T[0] * e / 2 + marge; var nx := int(a / 2.0) + 1
+	for i in range(-nx, nx + 1): for j in range(-1, int(T[2] * e / 2.0) + 3): var w := B * Vector3(a * i / nx, 0, 2.0 - j * 2.0); if sur(x + w.x, z + w.z, 0.5): return false
+	return true
+static func sur(x: float, z: float, marge := 0.0) -> bool: var r := route(x, z, 8.9 if marge < 1.2 else 20.0); return not r.is_empty() and r[0] < larg(r[2]) + marge
 func _bois(c: Color) -> StandardMaterial3D: var m := StandardMaterial3D.new(); m.albedo_texture = load("res://assets/tex/bois.webp"); m.albedo_color = c; m.uv1_triplanar = true; m.uv1_scale = Vector3.ONE * 0.7; m.roughness = 0.9; return m
 func cloture(L: Array, haut := 1.1, grillage := false) -> void:   # suite de points [x, z]
 	var bois := _bois(Color(0.75, 0.62, 0.48)); var gr := StandardMaterial3D.new(); gr.albedo_color = Color(0.5, 0.53, 0.55, 0.30); gr.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; gr.metallic = 0.6; gr.roughness = 0.4; gr.cull_mode = BaseMaterial3D.CULL_DISABLED
 	for i in L.size() - 1:
-		var a := Vector2(L[i][0], L[i][1]); var b := Vector2(L[i + 1][0], L[i + 1][1]); var n := maxi(1, int(a.distance_to(b) / 3.0)); var r := atan2(b.x - a.x, b.y - a.y)
+		var a := Vector2(L[i][0], L[i][1]); var b := Vector2(L[i + 1][0], L[i + 1][1]); var n := maxi(1, int(a.distance_to(b) / 3.0)); var r := atan2(b.x - a.x, b.y - a.y); var deb := a
 		for k in n:
-			var p := a.lerp(b, float(k) / n); var q := a.lerp(b, float(k + 1) / n); var c := (p + q) / 2; var y := terrain(c.x, c.y); v.boite(self, Vector3(p.x, terrain(p.x, p.y) + haut / 2, p.y), Vector3(0.12, haut, 0.12), bois if not grillage else gr)
+			var p := a.lerp(b, float(k) / n); var q := a.lerp(b, float(k + 1) / n); var c := (p + q) / 2; var y := terrain(c.x, c.y); var ouvert := sur(c.x, c.y, 1.9)
+			if ouvert or k == n - 1:
+				var f := p if ouvert else q
+				if f.distance_to(deb) > 0.5: var m := (deb + f) / 2; v.mur(Vector3(m.x, terrain(m.x, m.y) + 1, m.y), Vector3(0.3, 6, deb.distance_to(f)), r)
+				deb = q
+			if ouvert: continue
+			v.boite(self, Vector3(p.x, terrain(p.x, p.y) + haut / 2, p.y), Vector3(0.12, haut, 0.12), bois if not grillage else gr)
 			if grillage: v.boite(self, Vector3(c.x, y + haut / 2, c.y), Vector3(0.03, haut, p.distance_to(q)), gr, r)
 			else: for h in [0.45, 0.9]: v.boite(self, Vector3(c.x, y + haut * h, c.y), Vector3(0.05, 0.12, p.distance_to(q)), bois, r)
-		var m := (a + b) / 2; v.mur(Vector3(m.x, terrain(m.x, m.y) + 1, m.y), Vector3(0.3, 6, a.distance_to(b)), r)
 func _lieux() -> void:
 	var S: Dictionary = D.sites; _ferme(S.ferme); _piste(S.piste); _usine(S.usine); _divers(S); Terroir.batir(self)
 func _serre(x: float, z: float, r: float, L: float) -> void:   # tunnel de culture : arceaux, bâche, plants dedans
@@ -258,9 +276,17 @@ func _divers(S: Dictionary) -> void:
 	p = S.casse; for i in 10: pose("conteneur%d" % (i % 4), p[0] - 30 + (i % 5) * 9, p[2] + 24 + (i / 5) * 7, 1.57)
 	pose("hangar", p[0], p[2] - 10, 0, 1.2); _tracteur(p[0] + 20, p[2] + 4, 1.0); pose("caravane", p[0] - 24, p[2] - 2, 0.5)
 	p = S.station; pose("hangar", p[0], p[2] - 26, 0, 0.8); var blanc := StandardMaterial3D.new(); blanc.albedo_color = Color(0.9, 0.9, 0.88); v.boite(self, Vector3(p[0], p[1] + 4.6, p[2] - 13), Vector3(16, 0.6, 8), blanc); v.boite(self, Vector3(p[0], p[1] + 4.6, p[2] - 8.9), Vector3(16, 0.6, 0.1), _lum(Color(0.85, 0.25, 0.12)))
-	for q in [-6.0, 6.0]: v.boite(self, Vector3(p[0] + q, p[1] + 2.3, p[2] - 13), Vector3(0.4, 4.6, 0.4), blanc); v.boite(self, Vector3(p[0] + q * 0.5, p[1] + 0.9, p[2] - 13), Vector3(0.7, 1.8, 1.1), _rouge()); v.mur(Vector3(p[0] + q * 0.5, p[1] + 1, p[2] - 13), Vector3(0.7, 2, 1.1))
+	for q in [-6.0, 6.0]: v.boite(self, Vector3(p[0] + q, p[1] + 2.3, p[2] - 13), Vector3(0.4, 4.6, 0.4), blanc); v.mur(Vector3(p[0] + q * 0.5, p[1] + 1, p[2] - 13), Vector3(0.7, 2, 1.1))
 	for n in ["hameau1", "hameau2", "hameau3"]:
-		p = S[n]; var M := ["cott", "lemc", "niv1", "tro3", "cott", "niv2"]; for i in 6: var a := i * TAU / 6 + 0.3; var x: float = p[0] + cos(a) * 34; var z: float = p[2] + sin(a) * 34; maisonnette(M[(i + n.length() + int(p[0])) % 6], x + cos(a) * 6, z + sin(a) * 6, atan2(-cos(a), -sin(a)), "MAISON DE CAMPAGNE"); _un_arbre(x + 9, z + 5)
+		p = S[n]; var M := ["cott", "lemc", "niv1", "tro3", "cott", "niv2"]; var P := []
+		for i in 6:      # autour de la place, chacune la porte vers le milieu ; jamais sur la route, jamais l'une sur l'autre
+			var mo: String = M[(i + n.length() + int(p[0])) % 6]; var ok := false
+			for da in [0.0, 0.2, -0.2, 0.4, -0.4, 0.6]:
+				for d in [40.0, 45.0, 34.0, 50.0, 56.0, 30.0]:
+					var a: float = i * TAU / 6 + 0.3 + da; var x: float = p[0] + cos(a) * d; var z: float = p[2] + sin(a) * d; var r := atan2(-cos(a), -sin(a)); if ok or not degage(mo, x, z, r) or P.any(func(q): return q.distance_to(Vector2(x, z)) < 25.0): continue
+					ok = true; P.append(Vector2(x, z)); maisonnette(mo, x, z, r, "MAISON DE CAMPAGNE"); var w := Vector2(-sin(a), cos(a)) * (float(Ville.T[mo].t[0]) / 2 + 4.5); _un_arbre(x + w.x, z + w.y)
 		_tracteur(p[0], p[2] + 6, 1.2); for i in 5: pose("foin", p[0] - 8 + i * 1.8, p[2] - 6, 1.57)
 func _rouge() -> StandardMaterial3D: var m := StandardMaterial3D.new(); m.albedo_color = Color(0.75, 0.16, 0.10); m.roughness = 0.4; return m
-func _un_arbre(x: float, z: float) -> void: var m := MeshInstance3D.new(); m.mesh = Ville.RUE["arbre%d" % (int(absf(x)) % 2)]; m.position = Vector3(x, terrain(x, z) - 0.1, z); m.visibility_range_end = 600; add_child(m); v.mur(m.position + Vector3.UP, Vector3(0.5, 3, 0.5))
+func _un_arbre(x: float, z: float) -> void:
+	if sur(x, z, 1.0): return
+	var m := MeshInstance3D.new(); m.mesh = Ville.RUE["arbre%d" % (int(absf(x)) % 2)]; m.position = Vector3(x, terrain(x, z) - 0.1, z); m.visibility_range_end = 600; add_child(m); v.mur(m.position + Vector3.UP, Vector3(0.5, 3, 0.5))

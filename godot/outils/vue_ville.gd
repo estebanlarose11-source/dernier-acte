@@ -11,7 +11,7 @@ func _ready() -> void:
 		if a.begins_with("--vueville="): L = Array(a.substr(11).split(","))
 		if a.begins_with("--sortie="): dos = a.substr(9)
 		if a.begins_with("--heure="): h = float(a.substr(8))
-	DirAccess.make_dir_recursive_absolute(dos); main.c.visible = false; var t := Time.get_ticks_msec(); var v := Ville.new(); add_child(v); v.add_child(Dehors.new(v)); aero = Aeroport.new(v); v.add_child(aero); print("ville : ", Time.get_ticks_msec() - t, " ms, ", v.bats.size(), " bâtiments, lieux ", v.lieux.keys().size(), "/", Ville.LIEUX.size(), " manquants ", Ville.LIEUX.keys().filter(func(k): return not v.lieux.has(k)))
+	DirAccess.make_dir_recursive_absolute(dos); main.c.visible = false; var t := Time.get_ticks_msec(); var v := Ville.new(); add_child(v); v.add_child(Dehors.new(v)); v.add_child(Usure.new(v)); aero = Aeroport.new(v); v.add_child(aero); print("ville : ", Time.get_ticks_msec() - t, " ms, ", v.bats.size(), " bâtiments, lieux ", v.lieux.keys().size(), "/", Ville.LIEUX.size(), " manquants ", Ville.LIEUX.keys().filter(func(k): return not v.lieux.has(k)))
 	var c := Camera3D.new(); c.fov = 72; c.far = 6500; add_child(c); c.make_current()
 	if DisplayServer.get_name() == "headless": get_tree().quit(); return
 	if "--autos" in OS.get_cmdline_user_args() or "autos" in L:

@@ -22,6 +22,7 @@ func _ready() -> void:
 	if "--gestes=" in " ".join(OS.get_cmdline_user_args()): add_child(load("res://outils/gestes_vue.gd").new()); return
 	if "--portes=" in " ".join(OS.get_cmdline_user_args()): add_child(load("res://outils/portes_vue.gd").new()); return
 	if "--axes" in OS.get_cmdline_user_args(): add_child(load("res://outils/axes.gd").new()); return
+	if "--campagne" in OS.get_cmdline_user_args(): add_child(load("res://outils/campagne_vue.gd").new()); return
 	if "--debords" in OS.get_cmdline_user_args(): add_child(load("res://outils/debords.gd").new()); return
 	if arg.call("--essayages="): add_child(load("res://outils/essayages.gd").new()); return
 	if "--cous" in OS.get_cmdline_user_args(): add_child(load("res://outils/cous.gd").new()); return
@@ -49,6 +50,7 @@ func _ready() -> void:
 	if arg.call("--decoupes"): Campagne.essai = true; add_child(load("res://outils/decoupes.gd").new()); return
 	if "--poids" in OS.get_cmdline_user_args(): Campagne.essai = true; add_child(load("res://outils/poids.gd").new(self)); return
 	if "--mires" in OS.get_cmdline_user_args(): Campagne.essai = true; add_child(load("res://outils/mires.gd").new(self)); return
+	if arg.call("--survol="): Campagne.essai = true; add_child(load("res://outils/survol.gd").new(self)); return
 	if arg.call("--murs="): Campagne.essai = true; add_child(load("res://outils/murs.gd").new(self)); return
 	if arg.call("--scenes="): Campagne.essai = true; add_child(load("res://outils/scenes.gd").new(self)); return
 	if arg.call("--vues=") or arg.call("--essai"):

@@ -126,7 +126,7 @@ func _ready() -> void:
 		g.seed = hash("valmere %d %d" % [c, r]); _num = (r * NX + c) * 100; _ici = Vector2i(c, r); ou = Node3D.new(); add_child(ou); blocs[_ici] = {"n": ou, "c": centre(c, r), "loin": 620.0 if PLAN[r][c] in "RIP" else 900.0}; if PLAN[r][c] == ".": continue
 		_pl = true; _bloc = repere(c, r) if rigide(c, r) else null; _ilot(c, r, PLAN[r][c]); _pl = false; _bloc = null
 	for q in places: _placer(q)
-	_societes(); _repaires(); g.seed = 1912; ou = null; _rives(); _lointain()
+	_societes(); _repaires(); g.seed = 1912; ou = null; _quais(); _rives(); _lointain()
 	_feux(); _terrasses(); bouscule.poteaux = poteaux
 	for k in Pli.ronds: _rond_point(k)
 	for k in _series: _semer(k)
@@ -625,6 +625,15 @@ func _fontaine(C: Vector3) -> void:
 ## une vieille partie peut se rouvrir là où il y a maintenant une maison
 func dans_un_mur(p: Vector3) -> bool:
 	return bats.any(func(o): var q: Vector3 = Basis(Vector3.UP, -o.r) * (p - o.p); return absf(q.x) < o.t.x / 2 + 0.3 and q.z < 0.3 and q.z > -o.t.z - 0.3)
+## les promenades du fleuve : une rangée d'arbres côté rue, des bancs tournés vers l'eau, des lampadaires
+func _quais() -> void:
+	var zr := OZ + RIV * PZ + PZ / 2; _pl = true
+	for c in NX: for s in [-1.0, 1.0]:
+		if PLAN[RIV + int(s)][c] == "I": continue      # le port reste nu
+		for i in 6:
+			var x := OX + c * PX + 14.0 + i * 11.2; var p := Vector3(x, 0.13, zr + s * 24.7); if i % 3 == 1: semer("banc", Vector3(x, 0.13, zr + s * 23.6), 0.0 if s < 0 else PI); mur(Vector3(x, 0.5, zr + s * 23.6), Vector3(1.7, 0.9, 0.6))
+			else: arbre(p, 0.62 + 0.1 * g.randf())
+	_pl = false
 ## aux deux bouts du fleuve : une pointe d'herbe et des arbres au-dessus des quais
 func _rives() -> void:
 	for q in [-1.0, 1.0]: for z in [[OZ + (RIV - 1) * PZ, OZ + RIV * PZ + 5.5], [OZ + (RIV + 1) * PZ - 5.5, OZ + (RIV + 2) * PZ]]:

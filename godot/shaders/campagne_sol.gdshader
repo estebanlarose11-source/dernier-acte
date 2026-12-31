@@ -13,6 +13,7 @@ uniform sampler2D roche : source_color, filter_linear_mipmap_anisotropic, repeat
 uniform sampler2D roche_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D golf : filter_linear_mipmap_anisotropic, repeat_disable;   // le golf (tools/art/golf.py) : rouge allée, vert green, bleu sable, rouge et bleu goudron
 uniform vec4 golf_r = vec4(-648.0, -1088.0, 1256.0, 456.0);
+uniform sampler2D routes : filter_linear, repeat_disable;
 varying vec3 mp; varying vec3 nw;
 float H(ivec2 i) { return texelFetch(hauteurs, clamp(i, ivec2(0), ivec2(768, 736)), 0).r; }
 void vertex() {
@@ -21,6 +22,8 @@ void vertex() {
 }
 void fragment() {
 	vec3 c = texture(couleur, (mp.xz + vec2(3584.0, 3200.0)) / vec2(6144.0, 5888.0)).rgb; float d = length(mp - CAMERA_POSITION_WORLD);
+	// le bas-côté : un liseré de gravier contre la chaussée, puis de l'herbe folle par taches
+	float rr = textureLod(routes, (mp.xz + vec2(3584.0, 3200.0)) / vec2(6144.0, 5888.0), 0.0).r * 32.0 - 8.0; if (rr < 12.0) { float ta = texture(gravier, mp.xz / 23.0).g + texture(herbe, mp.xz / 9.0).g; c = mix(c, mix(vec3(0.115, 0.135, 0.045), vec3(0.215, 0.185, 0.090), smoothstep(0.45, 0.85, ta)), smoothstep(0.7, 1.8, rr + ta * 0.6) * smoothstep(10.0, 5.0, rr) * 0.8); }
 	vec3 a = texture(herbe, mp.xz / 2.7).rgb; vec3 g = texture(gravier, mp.xz / 2.2).rgb; float v = smoothstep(-0.02, 0.10, c.g - c.r); vec3 t = mix(g, a, max(v, 0.35)); vec3 t2 = texture(herbe, mp.xz / 31.0).rgb;
 	float l = dot(t, vec3(0.33)) / 0.26; float l2 = dot(t2, vec3(0.33)) / 0.26; c *= mix(mix(l, 1.0, smoothstep(30.0, 160.0, d)), l2, 0.35) * 0.95; float gr = dot(c, vec3(0.35, 0.5, 0.15)); c = mix(vec3(gr), c, 0.72) * vec3(0.86, 0.80, 0.80); ALBEDO = c;
 	float dur = 0.0; float ras = 0.0; vec2 gu = (mp.xz - golf_r.xy) / golf_r.zw;
@@ -37,7 +40,8 @@ void fragment() {
 		ras = max(max(al * 0.65, ve * 0.93), max(sa * 0.8, go * 0.7)); dur = go * 0.6;
 	}
 	for (int i = 0; i < 12; i++) {
-		vec2 e = abs(mp.xz - cours[i].xy) - cours[i].zw; if (cours[i].z < 0.1 || max(e.x, e.y) > 3.0) continue;
+		vec2 e = abs(mp.xz - cours[i].xy) - cours[i].zw; if (cours[i].z < 0.1 || max(e.x, e.y) > 3.0) continue; if (cours_t[i].a < 0.5 && cours[i].w > 12.0) { float ro = 9.0; vec2 k = max(e + ro, vec2(0.0)); e = vec2(length(k) - ro + (texture(gravier, mp.xz / 83.0).g - 0.35) * 14.0 + 1.5); }   // les cours de terre : coins arrondis, bords mangés par l'herbe
+	
 		vec3 g2 = texture(gravier, mp.xz / 7.3).rgb; float b = dot(g2, vec3(0.33)) * 3.0 + dot(a, vec3(0.33)) * 2.5; float m = smoothstep(1.4, -0.9, max(e.x, e.y) + (b - 1.2) * 2.2);
 		float tache = smoothstep(0.42, 0.60, dot(texture(gravier, mp.xz / 47.0).rgb, vec3(0.33)) * 1.3);
 		vec3 s = mix(mix(g, g2, 0.45) / 0.42 * cours_t[i].rgb, texture(dalle, mp.xz / 4.0).rgb / 0.5 * cours_t[i].rgb * mix(1.0, dot(g2, vec3(0.33)) / 0.42, 0.35), cours_t[i].a);
