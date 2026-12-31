@@ -2,6 +2,8 @@ class_name Pli extends RefCounted
 ## La ville est écrite sur un plan carré (Ville.PLAN, « à plat ») puis pliée : rues qui tournent, collines, ronds-points. data/pli.bin est fabriqué par tools/art/pli.py.
 ## « à plat » : coordonnées du plan carré, hauteur 0 = la chaussée. « monde » : là où ça se trouve vraiment. Hors de la ville, les deux sont pareils.
 const PAS := 4.0
+const U0 := Ville.OX - 168.0      # la grille dépasse la ville de tous les côtés : son bord aussi se courbe
+const V0 := Ville.OZ - 168.0
 const ILE := 5.6                 # rayon de l'îlot d'un rond-point
 const ANNEAU := 10.4             # où roulent les voitures autour
 static var nu := 0; static var nv := 0; static var nx := 0
@@ -13,10 +15,10 @@ static func charger() -> void:
 	DX = f.get_buffer(t).to_float32_array(); DZ = f.get_buffer(t).to_float32_array(); IX = f.get_buffer(t).to_float32_array(); IZ = f.get_buffer(t).to_float32_array(); H = f.get_buffer(nx * (Ville.NZ + 1) * 4).to_float32_array()
 	for i in n: var a := f.get_float(); var b := f.get_float(); var k := Vector2i(roundi(a), roundi(b)); ronds[k] = monde(Vector3(Ville.OX + a * Ville.PX, 0, Ville.OZ + b * Ville.PZ))
 	var P := PackedFloat32Array(); P.resize(nu * nv * 4)      # la même chose pour les dessins (ville.gdshaderinc : aplat)
-	for j in nv: for i in nu: var k := (j * nu + i) * 4; var q := i * nv + j; P[k] = IX[q]; P[k + 1] = IZ[q]; P[k + 2] = haut(Ville.OX + i * PAS + IX[q], Ville.OZ + j * PAS + IZ[q])
+	for j in nv: for i in nu: var k := (j * nu + i) * 4; var q := i * nv + j; P[k] = IX[q]; P[k + 1] = IZ[q]; P[k + 2] = haut(U0 + i * PAS + IX[q], V0 + j * PAS + IZ[q])
 	RenderingServer.global_shader_parameter_set("pli_ville", ImageTexture.create_from_image(Image.create_from_data(nu, nv, false, Image.FORMAT_RGBAF, P.to_byte_array())))
 static func _lire(A: PackedFloat32Array, B: PackedFloat32Array, x: float, z: float) -> Vector2:
-	var u := (x - Ville.OX) / PAS; var v := (z - Ville.OZ) / PAS; if u < 0.0 or v < 0.0 or u >= nu - 1 or v >= nv - 1: return Vector2.ZERO
+	var u := (x - U0) / PAS; var v := (z - V0) / PAS; if u < 0.0 or v < 0.0 or u >= nu - 1 or v >= nv - 1: return Vector2.ZERO
 	var i := int(u); var j := int(v); var s := u - i; var t := v - j; var k := i * nv + j
 	return Vector2(lerpf(lerpf(A[k], A[k + 1], t), lerpf(A[k + nv], A[k + nv + 1], t), s), lerpf(lerpf(B[k], B[k + 1], t), lerpf(B[k + nv], B[k + nv + 1], t), s))
 ## la hauteur de la rue, pour un point à plat

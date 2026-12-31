@@ -7,7 +7,7 @@ const X0 := -3584.0        # agrandie par tools/art/montagne.py
 const Z0 := -3200.0
 const LARG := 3.9          # demi-largeur d'une route
 ## l'autoroute qui fait le tour est deux fois plus large
-static func larg(n: String) -> float: return 7.6 if n.begins_with("ceinture") or n == "aeroport" else LARG
+static func larg(n: String) -> float: return 7.6 if n.begins_with("ceinture") or n == "aeroport" else 2.5 if n.begins_with("ch_") else LARG
 static var H := PackedFloat32Array()
 static var D := {}
 static var cases := {}     # carrés de 64 m -> morceaux de route [route, point]
@@ -33,7 +33,9 @@ static func charger() -> void:
 		var m := n.mesh; for k in m.get_surface_count(): m.surface_set_material(k, M[str(m.surface_get_material(k).resource_name).get_slice(".", 0)])
 		MES[str(n.name)] = m; Ville.MES[str(n.name)] = m; Ville.T[str(n.name)] = T[str(n.name)]
 	s.free()
-static func dedans(x: float, z: float) -> bool: return absf(x) < Ville.HX + 40.0 and z > Ville.OZ - 36.0 and z < Ville.ZS + 36.0
+static func dedans(x: float, z: float) -> bool:      # en ville, rue du bord comprise
+	if absf(x) > Ville.HX + 170.0 or z < Ville.OZ - 170.0 or z > Ville.ZS + 170.0: return false
+	var e := Pli.plat(Vector3(x, 0, z)); return Ville.marge(e.x, e.z) < 10.0
 static func terrain(x: float, z: float) -> float:
 	var u := clampf((x - X0) / PAS, 0, NX - 1.001); var w := clampf((z - Z0) / PAS, 0, NZ - 1.001); var i := int(u); var j := int(w); var f := u - i; var g := w - j; var k := j * NX + i
 	return H[k] + f * (H[k + 1] - H[k]) + g * (H[k + NX] - H[k]) if f + g < 1.0 else H[k + NX + 1] + (1 - f) * (H[k + NX] - H[k + NX + 1]) + (1 - g) * (H[k + 1] - H[k + NX + 1])
@@ -59,6 +61,10 @@ static func _cours(k: int) -> PackedVector4Array:
 	var L := PackedVector4Array(); L.resize(12)
 	for i in COURS.size(): var q: Array = COURS[i]; var s: Array = D.sites[q[0]]; L[i] = Vector4(s[0] + q[1], s[2] + q[2], q[3], q[4]) if k == 0 else Vector4(q[5].r, q[5].g, q[5].b, q[6])
 	return L
+## une dalle de 256 m tout entière sous les maisons
+static func _sous_ville(c: Vector3) -> bool:
+	for i in 17: for j in 17: var e := Pli.plat(Vector3(c.x - 136 + i * 17, 0, c.z - 136 + j * 17)); if Ville.marge(e.x, e.z) > 0.0: return false
+	return true
 var msol := ShaderMaterial.new()
 ## une dalle de 256 m coupée en n × n, avec une jupe qui cache les fentes entre dalles fines et grosses
 static func _grille(n: int) -> ArrayMesh:
@@ -71,7 +77,7 @@ func _terrain() -> void:
 	for q in [["hauteurs", th], ["couleur", tc], ["herbe", load("res://assets/ville/tex/s_herbe.webp")], ["herbe_n", load("res://assets/ville/tex/s_herbe_n.webp")], ["gravier", load("res://assets/ville/tex/s_gravier.webp")], ["dalle", load("res://assets/tex/beton_sol.webp")], ["cours", _cours(0)], ["cours_t", _cours(1)], ["golf", load("res://assets/ville/tex/golf_sol.png")]]: msol.set_shader_parameter(q[0], q[1])
 	msol.set_shader_parameter("roche", load("res://assets/ville/tex/m_roche.webp")); msol.set_shader_parameter("roche_n", load("res://assets/ville/tex/m_roche_n.webp")); var fin := _grille(32); var gros := _grille(8)
 	for i in (NX - 1) / 32: for j in (NZ - 1) / 32:
-		var c := Vector3(X0 + 128 + i * 256, 0, Z0 + 128 + j * 256); if absf(c.x) + 128 < Ville.HX + 37 and c.z - 128 > Ville.OZ - 33 and c.z + 128 < Ville.ZS + 33: continue
+		var c := Vector3(X0 + 128 + i * 256, 0, Z0 + 128 + j * 256); if _sous_ville(c): continue
 		var lo := 1e9; var hi := -1e9
 		for a in range(0, 33, 2): for b in range(0, 33, 2): var h := H[mini(j * 32 + b, NZ - 1) * NX + mini(i * 32 + a, NX - 1)]; lo = minf(lo, h); hi = maxf(hi, h)
 		if hi < -7.0: continue
@@ -108,7 +114,7 @@ func _routes() -> void:   # celles de l’aéroport sont déjà dans son décor
 				for q in [-1.0, 0.0, 1.0]: st.set_uv(Vector2(q, s)); st.set_normal(Vector3.UP); st.set_tangent(Plane(1, 0, 0, 1)); st.add_vertex(p + c * q + (Vector3(0, 0.04, 0) if q == 0 else Vector3.ZERO) - o)
 				if k > i: for q in 2: for w in [0, 1, 3, 1, 4, 3]: st.add_index(no - 3 + q + w)
 				no += 3
-			var m := MeshInstance3D.new(); m.mesh = st.commit(); m.position = o; var mr := matroute(2.0 if larg(n) > 5 else 0.0, larg(n)); m.material_override = mr; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED if false else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.visibility_range_end = 2200 if P[0][1] < 300 else 1500; add_child(m); i = f
+			var m := MeshInstance3D.new(); m.mesh = st.commit(); m.position = o; var mr := matroute(2.0 if larg(n) > 5 else 3.0 if n.begins_with("ch_") else 0.0, larg(n)); m.material_override = mr; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED if false else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.visibility_range_end = 2200 if P[0][1] < 300 else 1500; add_child(m); i = f
 		var po: Array = D.routes[n].pont
 		if po:
 			for k in range(int(po[0]) - 1, int(po[1]) + 1):

@@ -34,6 +34,8 @@ void fragment() {
 		float cv = 5.5 - la; if (la < 5.5 && cv < 0.30) { vec2 u = vec2(lg / 0.20, cv / 0.15); float jo = smoothstep(0.02, 0.10, min(min(fract(u.x), 1.0 - fract(u.x)), min(fract(u.y), 1.0 - fract(u.y)))); c = vec3(0.30, 0.295, 0.285) * mix(0.75, 1.2, hz(floor(u))) * mix(0.45, 1.0, jo) * mix(0.7, 1.0, g); r = 0.75; b = 0.0;
 			float gr = mod(lg + 4.0, 21.0); if (gr < 0.75) { c = vec3(0.075, 0.075, 0.08) * step(0.42, fract(gr / 0.062)) + vec3(0.004); r = 0.45; } }
 		vec2 pc = vec2(mod(lg + 7.0, 28.0) - 14.0, la - 1.75); if (la < 5.0) { vec2 z = plaque(pc); c = mix(c, vec3(0.115, 0.11, 0.105) * mix(1.35, 0.55, z.y), z.x); c *= 1.0 - 0.5 * smoothstep(0.05, 0.0, abs(length(pc) - 0.36)); r = mix(r, 0.40, z.x); }
+		// le bas-côté de la rue du bord, là où la ville s'arrête : du gravier, puis l'herbe
+		float bc = max(min(d.x, d.y) - 5.5, 0.0) * step(8.5, max(d.x, d.y)); if (bc > 0.0) { float hb = smoothstep(0.7, 1.9, bc + g * 1.1 - 0.4); c = mix(texture(gravier, p / 2.2).rgb * 0.75, texture(herbe, p / 3.0).rgb * mix(vec3(0.24, 0.53, 0.24), vec3(0.38, 0.68, 0.33), g), hb); nm = vec3(0.5, 0.5, 1.0); r = 1.0; b = 0.0; }
 		c *= mix(0.6, 1.0, smoothstep(0.0, 0.5, min(abs(d.x - 5.5) + step(5.5, d.y) * 0.0, 9.0)) * 0.5 + 0.5);
 	} else {
 		vec2 e = vec2(36.5, 25.5) - q; float bd = min(e.x, e.y); bool trot = bd < 3.6 && sorte < 4.5;

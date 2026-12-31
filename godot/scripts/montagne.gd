@@ -1,6 +1,6 @@
 class_name Montagne extends Node3D
 ## La montagne autour de Valmère : sapins, rochers, glissières, panneaux de virage, belvédère et refuge du sommet (données : tools/art/montagne.py ; modèles : sapin.py).
-const ROUTES := ["col", "sommet", "corniche"]
+const ROUTES := ["col", "sommet", "corniche", "cretes", "vignes"]
 var d: Dehors
 var v: Ville
 var MOD := {}

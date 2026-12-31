@@ -227,7 +227,7 @@ func _intervenir(dt: float) -> void:
 func envoyer(q: Dictionary) -> bool:
 	var V := jv.vie; var p: Vector3 = q.n.position; var b = null; var m := 1e9; var n := Vie.pres(p)
 	for x in range(-2, 3): for z in range(-2, 3):
-		var c := n + Vector2i(x, z); if c.x < 0 or c.y < 0 or c.x > Ville.NX or c.y > Ville.NZ: continue
+		var c := n + Vector2i(x, z); if not Ville.carrefour(c): continue
 		var w := Vie.carref(c); var e := w.distance_to(p); if e < 95.0 or V.dist(w) < 80.0 or V._sous_les_yeux(w, 120.0): continue
 		if e < m and V.circ.all(func(o): return o.a.position.distance_to(w) > 12.0): m = e; b = w
 	if b == null: return false
@@ -263,7 +263,7 @@ func _soigner(dt: float) -> void:
 func _rapprocher(I: Dictionary, p: Vector3) -> void:
 	var n := Vie.pres(p); var m := 1e9; var b = null; var V := jv.vie
 	for x in range(-1, 2): for z in range(-1, 2):
-		var c := n + Vector2i(x, z); if c.x < 0 or c.y < 0 or c.x > Ville.NX or c.y > Ville.NZ: continue
+		var c := n + Vector2i(x, z); if not Ville.carrefour(c): continue
 		var w := Vie.carref(c); var e := w.distance_to(p); if e < 30.0 or e > m or V._sous_les_yeux(w, 70.0) or not V.circ.all(func(o): return o.a == I.a or o.a.position.distance_to(w) > 9.0): continue
 		m = e; b = w
 	if b != null: var d: Vector3 = p - b; I.a.poser(b + Vector3(0, 0.02, 0), atan2(signf(d.x), 0.0) if absf(d.x) > absf(d.z) else atan2(0.0, signf(d.z))); I.bloc = 0.0; I.rec = 0.0

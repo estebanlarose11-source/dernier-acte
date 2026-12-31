@@ -2,7 +2,7 @@ class_name PlanRues extends RefCounted
 ## Le dessin de la ville vue du ciel, les noms des rues et le GPS. Rien ici ne dépend du joueur : fabriqué une fois, montré par CarteVille (le radar) et GrandeCarte (touche M).
 const VERT := ["Quai Ouest", "Rue des Forges", "Rue du Lavoir", "Rue des Peupliers", "Rue du Moulin", "Rue Saint-Clair", "Rue des Entrepôts", "Rue du Garage", "Rue des Halles", "Boulevard Carnot", "Rue du Marché", "Rue Neuve", "Avenue de la République", "Rue du Palais", "Rue des Orfèvres", "Boulevard Voltaire", "Rue Montclar", "Rue de la Banque", "Avenue de la Gare", "Rue Pasteur", "Rue des Tilleuls", "Avenue de la Tour", "Boulevard de la Nuit", "Rue des Cèdres", "Rue des Hauts", "Avenue du Phare", "Rue du Rempart Est"]
 const HORI := ["Boulevard Nord", "Rue des Acacias", "Rue du Belvédère", "Rue des Lilas", "Rue Jules-Ferry", "Rue de l’Église", "Rue Haute", "Rue des Marchands", "Grande Rue", "Rue Basse", "Quai de la Rive Nord", "Quai de la Rive Sud", "Rue du Canal", "Rue des Docks", "Rue des Tanneurs", "Rue de la Gare", "Rue des Vignes", "Rue Victor-Hugo", "Rue du Stade", "Rue des Peintres", "Boulevard Sud"]
-const DEHORS := {"ouest": "Route de l’Ouest", "est": "Route de l’Est", "sud": "Route du Sud", "ceinture_o": "Autoroute", "ceinture_e": "Autoroute", "nord": "Route du Nord", "cote": "Route de la Côte", "aeroport": "Route de l’Aéroport", "aerogare1": "Accès Terminal 1", "aerogare2": "Accès Terminal 2", "golf": "Allée du Golf", "phare": "Route du Phare", "col": "Route du Col", "sommet": "Route du Sommet", "corniche": "La Corniche"}
+const DEHORS := {"ouest": "Route de l’Ouest", "est": "Route de l’Est", "sud": "Route du Sud", "ceinture_o": "Autoroute", "ceinture_e": "Autoroute", "nord": "Route du Nord", "cote": "Route de la Côte", "aeroport": "Route de l’Aéroport", "aerogare1": "Accès Terminal 1", "aerogare2": "Accès Terminal 2", "golf": "Allée du Golf", "phare": "Route du Phare", "col": "Route du Col", "sommet": "Route du Sommet", "corniche": "La Corniche", "cretes": "Route des Crêtes", "vignes": "Route des Vignes", "acacias": "Route des Acacias", "peupliers": "Route des Peupliers", "forges": "Route des Forges", "jardins": "Route des Jardins"}
 const EAU := Color("1b4a68")
 const PARC := Color("2c5a3c")
 const RUE := Color("232a33")
@@ -27,26 +27,23 @@ static func batir(v: Ville) -> void:
 	relief = load("res://assets/ui/terrain.webp"); ile = load("res://assets/ui/aeroport.webp"); var P := PackedVector2Array(); var C := PackedColorArray()
 	var q := func(a: Vector2, b: Vector2, c: Vector2, d: Vector2, k: Color) -> void: for x in [a, b, c, a, c, d]: P.append(x); C.append(k)
 	var r := func(x: float, z: float, w: float, h: float, k: Color) -> void: q.call(Vector2(x, z), Vector2(x + w, z), Vector2(x + w, z + h), Vector2(x, z + h), k)
-	# autour : la campagne vient toucher les maisons, sans bord droit
-	r.call(-Ville.HX - 62, Ville.OZ - 62, Ville.HX * 2 + 124, Ville.ZS - Ville.OZ + 124, Color("263a2c"))
-	for i in 420: var h := hash(Vector2i(i, 77)); var u := (i + (h % 100) / 100.0) / 420.0 * 4.0; var k := int(u); u -= k; var e := 26.0 + (h / 100 % 48); var X0 := -Ville.HX - e; var Z0 := Ville.OZ - e; var a: Vector2 = [Vector2(X0, Z0), Vector2(-X0, Z0), Vector2(-X0, Ville.ZS + e), Vector2(X0, Ville.ZS + e)][k]; var b: Vector2 = [Vector2(-X0, Z0), Vector2(-X0, Ville.ZS + e), Vector2(X0, Ville.ZS + e), Vector2(X0, Z0)][k]; var p := a.lerp(b, u); if absf(p.y - 93.0) > 50.0: _disque(P, C, p, 9.0 + h % 13, [Color("263a2c"), Color("2f5a3a"), Color("2a4a32")][h % 3])
 	# les routes de campagne : un liseré sombre, puis la chaussée
 	for tour in 2:
 		for n in Dehors.D.routes:
 			if n.begins_with("aerogare"): continue
-			var L: Array = Dehors.D.routes[n].p; var grand: bool = n.begins_with("ceinture") or n == "aeroport"; var w := (13.0 if grand else 8.5) if tour == 0 else (9.5 if grand else 5.8); var k := Color("141c22") if tour == 0 else (Color("d3dae2") if grand else Color("99a08f")); var av := PackedVector2Array()
+			var L: Array = Dehors.D.routes[n].p; var grand: bool = n.begins_with("ceinture") or n == "aeroport"; var terre: bool = n.begins_with("ch_"); var w := (13.0 if grand else 5.0 if terre else 8.5) if tour == 0 else (9.5 if grand else 3.2 if terre else 5.8); var k := Color("141c22") if tour == 0 else (Color("d3dae2") if grand else Color("9c7d55") if terre else Color("99a08f")); var av := PackedVector2Array()
 			for i in L.size():
 				var a := Vector2(L[maxi(0, i - 1)][0], L[maxi(0, i - 1)][2]); var b := Vector2(L[mini(L.size() - 1, i + 1)][0], L[mini(L.size() - 1, i + 1)][2]); var t := (b - a).normalized().orthogonal() * w; var o := Vector2(L[i][0], L[i][2])
 				if av.size(): q.call(av[0], av[1], o + t, o - t, k)
 				av = PackedVector2Array([o - t, o + t])
 	_golf(P, C); var debut := P.size()
 	# la ville : le fleuve, puis chaque bout de rue, les ponts, les pâtés de maisons
-	var rz := Ville.OZ + Ville.RIV * Ville.PZ; r.call(-Ville.HX - 60, rz + 9, Ville.HX * 2 + 120, Ville.PZ - 18, EAU); r.call(-Ville.HX - 60, rz + 9, Ville.HX * 2 + 120, 2.0, Color("9fb7c0")); r.call(-Ville.HX - 60, rz + Ville.PZ - 11, Ville.HX * 2 + 120, 2.0, Color("9fb7c0"))
+	var rz := Ville.OZ + Ville.RIV * Ville.PZ; r.call(-Ville.HX - 36, rz - 5, Ville.HX * 2 + 72, Ville.PZ + 10, PARC); r.call(-Ville.HX - 36, rz + 9, Ville.HX * 2 + 72, Ville.PZ - 18, EAU); r.call(-Ville.HX - 36, rz + 9, Ville.HX * 2 + 72, 2.0, Color("9fb7c0")); r.call(-Ville.HX - 36, rz + Ville.PZ - 11, Ville.HX * 2 + 72, 2.0, Color("9fb7c0"))
 	for i in Ville.PONTS: r.call(Ville.OX + i * Ville.PX - 9.5, rz + 4, 19, Ville.PZ - 8, Color("a7b2bd")); r.call(Ville.OX + i * Ville.PX - 7, rz + 2, 14, Ville.PZ - 4, AXE)
 	var som := {}; var qu := {}
-	for z in Ville.NZ: for x in Ville.NX: if z != Ville.RIV: var w := Ville.centre(x, z); var n := Ville.quartier(w.x, w.z); qu[Vector2i(x, z)] = n; som[n] = som.get(n, []); som[n].append(Vector2(w.x, w.z)); cases[Vector2i(x, z)] = _case(x, z)
+	for z in Ville.NZ: for x in Ville.NX: if z != Ville.RIV and not Ville.vide(x, z): var w := Ville.centre(x, z); var n := Ville.quartier(w.x, w.z); qu[Vector2i(x, z)] = n; som[n] = som.get(n, []); som[n].append(Vector2(w.x, w.z)); cases[Vector2i(x, z)] = _case(x, z)
 	for z in Ville.NZ: for x in Ville.NX:
-		var o := Ville._c(x, z); var k: String = Ville.PLAN[z][x]; if k == "~": continue
+		var o := Ville._c(x, z); var k: String = Ville.PLAN[z][x]; if k in "~.": continue
 		var sol := Color(TEINTE[qu[Vector2i(x, z)]]).darkened(0.10); if k == "P" and not Services.de(x, z): sol = PARC
 		if k == "P" and Services.de(x, z) == "": r.call(o.x - 42, o.z - 31, 84, 62, PARC)
 		r.call(o.x - Ville.BX - 3.5, o.z - Ville.BZ - 3.5, Ville.BX * 2 + 7, Ville.BZ * 2 + 7, sol)
@@ -54,13 +51,17 @@ static func batir(v: Ville) -> void:
 		for z in Ville.NZ + 1: for x in Ville.NX + 1:
 			var o := Vie.noeud(Vector2i(x, z))
 			for s in 2:      # 0 : vers l'est ; 1 : vers le sud
-				if (x if s == 0 else z) >= (Ville.NX if s == 0 else Ville.NZ) or s == 1 and z == Ville.RIV: continue
+				if (x if s == 0 else z) >= (Ville.NX if s == 0 else Ville.NZ) or s == 1 and z == Ville.RIV or Ville.vide(x, z) and (Ville.vide(x, z - 1) if s == 0 else Ville.vide(x - 1, z)): continue
 				var gr: bool = (z if s == 0 else x) in GRANDS[1 - s]; var bois := _bois(x, z - 1 if s == 0 else z) and _bois(x if s == 0 else x - 1, z); if bois: gr = false
 				if gr != (tour == 1): continue
 				var e := 2.6 if bois else (7.0 if gr else 5.2); var ca := Color("6d8a68") if bois else (AXE if gr else RUE)
 				if s == 0: r.call(o.x - e, o.z - e, Ville.PX + e * 2, e * 2, ca)
 				else: r.call(o.x - e, o.z - e, e * 2, Ville.PZ + e * 2, ca)
 	for z in Ville.NZ: for x in Ville.NX: if _bois(x, z): for i in 22: var h := hash(Vector3i(x, z, i)); var c := Ville._c(x, z) + Vector3((h % 100) / 100.0 - 0.5, 0, (h / 100 % 100) / 100.0 - 0.5) * Vector3(66, 0, 45); _disque(P, C, Vector2(c.x, c.z), 3.2 + (h % 7) * 0.5, Color("3a7a4c").darkened((h % 5) * 0.06))
+	# le tour de la ville : un trait clair qui en montre la forme
+	for k in qu: for s in 4:
+		var l: Vector2i = k + [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)][s]; if not Ville.vide(l.x, l.y): continue
+		var o := Vie.noeud(k); var e := 7.4; r.call(o.x + (Ville.PX + e if s == 0 else -e - 3.0 if s == 2 else -e - 3.0), o.z + (Ville.PZ + e if s == 1 else -e - 3.0 if s == 3 else -e - 3.0), 3.0 if s % 2 == 0 else Ville.PX + e * 2 + 6.0, 3.0 if s % 2 else Ville.PZ + e * 2 + 6.0, Color("e9dcc0")) if not (s % 2 == 0 and k.y >= Ville.RIV - 1 and k.y <= Ville.RIV + 1) else null
 	# où un quartier s'arrête : un pointillé clair au milieu de la rue
 	for k in qu: for s in 2:
 		var l: Vector2i = k + (Vector2i(1, 0) if s == 0 else Vector2i(0, 1)); if not qu.has(l) or qu[l] == qu[k]: continue
@@ -83,8 +84,8 @@ static func batir(v: Ville) -> void:
 		quartiers.append([n, m])
 	quartiers.append(["Aéroport", Vector2(4100, 600)]); quartiers.append(["Golf de Montrevel", Vector2(-20, -880)])
 	var A := []; A.resize(Mesh.ARRAY_MAX); A[Mesh.ARRAY_VERTEX] = P; A[Mesh.ARRAY_COLOR] = C; fond = ArrayMesh.new(); fond.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A)
-## un parc du bord ou du dehors : la rue qui le longe n'est qu'une petite allée
-static func _bois(x: int, z: int) -> bool: return x < 0 or z < 0 or x >= Ville.NX or z >= Ville.NZ or Ville.PLAN[z][x] == "P" and Services.de(x, z) == ""
+## entre deux parcs : la rue qui le longe n'est qu'une petite allée
+static func _bois(x: int, z: int) -> bool: return not Ville.vide(x, z) and Ville.PLAN[z][x] == "P" and Services.de(x, z) == ""
 static func _case(x: int, z: int) -> PackedVector2Array:
 	var K := [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1), Vector2(0, 0)]; var r := PackedVector2Array(); var o := Vie.noeud(Vector2i(x, z))
 	for i in 4: for j in 4: var p: Vector2 = K[i].lerp(K[i + 1], j / 4.0); var w := Pli.monde(o + Vector3(p.x * Ville.PX, 0, p.y * Ville.PZ)); r.append(Vector2(w.x, w.z))
@@ -119,17 +120,17 @@ static func dessiner(c: CanvasItem) -> void:   # en mètres : celui qui dessine 
 
 # ───── les rues et le trajet
 static func rue(p: Vector3) -> String:
-	if not Dehors.dedans(p.x, p.z): var r := Dehors.route(p.x, p.z, 60.0); return DEHORS.get(r[2], "Un chemin") if r else ("La montagne" if Dehors.terrain(p.x, p.z) > 60.0 else "")
+	if not Dehors.dedans(p.x, p.z): var r := Dehors.route(p.x, p.z, 60.0); return DEHORS.get(r[2], "Un chemin de terre") if r else ("La montagne" if Dehors.terrain(p.x, p.z) > 60.0 else "")
 	p = Pli.plat(p); var x := (p.x - Ville.OX) / Ville.PX; var z := (p.z - Ville.OZ) / Ville.PZ; var i := clampi(roundi(x), 0, Ville.NX); var j := clampi(roundi(z), 0, Ville.NZ)
 	return VERT[i] if absf(x - i) * Ville.PX < absf(z - j) * Ville.PZ else HORI[j]
 static func _reseau() -> void:
 	if reseau: return
 	reseau = AStar2D.new(); var W := Ville.NX + 1; var id := func(i: int, j: int) -> int: return j * W + i
-	for j in Ville.NZ + 1: for i in W: var c := Vie.carref(Vector2i(i, j)); reseau.add_point(id.call(i, j), Vector2(c.x, c.z))
+	for j in Ville.NZ + 1: for i in W: var c := Vie.carref(Vector2i(i, j)); if Ville.carrefour(Vector2i(i, j)): reseau.add_point(id.call(i, j), Vector2(c.x, c.z))
 	for j in Ville.NZ + 1: for i in W:
-		if i < Ville.NX: reseau.connect_points(id.call(i, j), id.call(i + 1, j))
+		if i < Ville.NX and Vie.libre(Vector2i(i, j), Vector2i(1, 0)): reseau.connect_points(id.call(i, j), id.call(i + 1, j))
 		if j < Ville.NZ and Vie.libre(Vector2i(i, j), Vector2i(0, 1)): reseau.connect_points(id.call(i, j), id.call(i, j + 1))
-	var n := 1000; var bouts := []; var ville := range((Ville.NZ + 1) * W)
+	var n := 1000; var bouts := []; var ville := Array(reseau.get_point_ids())
 	for k in Dehors.D.routes:
 		var L: Array = Dehors.D.routes[k].p; var av := -1
 		for i in L.size():

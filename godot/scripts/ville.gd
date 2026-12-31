@@ -14,27 +14,27 @@ const BZ := 22.0
 const TR := 3.5        # trottoir
 const RIV := 10         # la rangée du fleuve
 const PONTS := [2, 6, 9, 12, 15, 18, 21, 24]
-## les parcs au bord (coins et milieux) cassent le grand rectangle. R pavillons, V villas, H vieille ville, T tours, L grands ensembles, P parc, I usines et entrepôts, K casino, M musée, C église, G gare, N quartier de la nuit
-const PLAN := ["PPLRRRRPPRRRRRRPRRRRPVVVPP",
-	"PPLLRRRRRRPRRRRRRRRRVVVPVP",
-	"LLLLRRCRRRRRRRHHRRRRVVVVVP",
-	"LLPLLRRRRRRRRRRVVVVVVVVVVV",
-	"LLLLLLRRMHHHHHHHVVPVVVPVVV",
-	"LCLLHLRLHHPHHTHHHHVVTTHVVV",
-	"PLLLHHLLHHHHHTTHPHHVTTTHHV",
+## la silhouette de la ville : « . » n'est pas la ville mais la campagne qui rentre dedans (ni rue ni maison). R pavillons, V villas, H vieille ville, T tours, L grands ensembles, P parc, I usines et entrepôts, K casino, M musée, C église, G gare, N quartier de la nuit
+const PLAN := ["......RRRRR......RRRRR....",
+	"....LRRRRRRRR...RRRRVVV...",
+	"...LRRCRRRRRRR.HRRRRVVVV..",
+	"..PLLRRRRRRRRRRVVVVVVVVVV.",
+	".LLLLLRRMHHHHHHHVVPVVVPVVV",
+	"LCLLHLRLHHPHHTHHHHVVTTHVV.",
+	".LLLHHLLHHHHHTTHPHHVTTTHH.",
 	"LLHHHHLPHHCHHTHHHHHHTTPTHH",
 	"LPHHHHHHHHHHPHHHHPHHTTTTHH",
 	"HHHHHHHHHHHHHHHHHHHHHTTHHH",
 	"~~~~~~~~~~~~~~~~~~~~~~~~~~",
 	"IIIIIIIIKHHPHHHHHHHHHHNNHH",
-	"IIIIIIIIHHHHHHLHHHHGHNNNHH",
-	"IIIIIIIIHHHHLHHHLHHLLHNNLL",
-	"IIIIIIIIIIRRRRRRRRRRRRLLLP",
-	"IIIIIIIIRRRRRRLLRRRRRRLPLL",
-	"IIIIIIILLLRRRRPRRRRRRLLLLL",
-	"IIIIIPILLPLRRRRRRRRRRRLCLP",
-	"PIIIIIILLLLRRRRRRCRRRRLLLP",
-	"PPIIIIIRRRPPRRRRRRPRRRRRPP"]
+	"IIIIIIIIHHHHHHLHHHHGHNNNH.",
+	".IIIIIIIHHHHLHHHLHHLLHNN..",
+	"..IIIIIIIIRRRRRRRRRRRRL...",
+	"...IIIIIRRRRRRLLRRRRRRLP..",
+	"..IIIIILLLRRRRPRRRRRRLLLL.",
+	"..IIIPILLPLRR..RRRRRRRLCL.",
+	"...IIIILLLL....RRCRRRRL...",
+	".....IIRRR.......RRRRR...."]
 const LIEUX := {"laverie": [8, 6], "boulangerie": [11, 4], "epicerie": [8, 8], "tabac": [8, 13], "friperie": [11, 6], "station": [18, 11], "pharmacie": [14, 5], "bar": [11, 13], "caviste": [14, 7], "telephonie": [14, 13], "preteur": [14, 11], "change": [17, 5], "agence": [10, 9], "faubourg": [13, 12], "boreale": [19, 8], "delorme": [18, 6], "bijouterie": [17, 7], "banque": [17, 12], "planque": [13, 8], "garage": [7, 12], "tailleur": [15, 8], "concession": [16, 9], "neon": [22, 11], "velvet": [22, 12], "c_comptoir": [20, 11], "c_lavage": [3, 12], "c_resto": [11, 8], "c_salon": [9, 8], "c_auto": [4, 13], "c_mode": [18, 9], "c_jeux": [21, 13], "c_hotel": [24, 8], "hangar": [3, 16], "avocat": [19, 7],
 	"kebab": [10, 8], "burger": [14, 8], "cafe": [12, 7], "sport": [14, 9], "port": [4, 11], "fourriere": [5, 12]}
 const ENS := {"laverie": ["LAVOMATIQUE", "2f6f9a"], "boulangerie": ["AU BON LEVAIN", "8a4b1d"], "epicerie": ["ÉPICERIE DES HALLES", "2d6a3c"], "tabac": ["TABAC DU PORT", "9c2a22"], "friperie": ["DEUXIÈME MAIN", "7a3f78"], "station": ["STATION DE L’EST", "b0441c"], "pharmacie": ["PHARMACIE ROYALE", "1f7a4d"], "bar": ["LE ZINC", "3a2f28"], "caviste": ["LA CAVE DU PALAIS", "5b1626"], "telephonie": ["PHONÉO", "1c3f8f"], "preteur": ["CRÉDIT DU PONT", "6b5a1e"], "change": ["CHANGE ROYAL", "123a5c"], "agence": ["CRÉDIT VALMÈRE", "0e3b30"], "faubourg": ["CAISSE DU FAUBOURG", "6b2a1c"], "boreale": ["BANQUE BORÉALE", "0a3a66"], "delorme": ["MAISON DELORME", "17130f"], "bijouterie": ["AURÈLE & FILS", "14202e"], "banque": ["BANQUE CENTRALE", "20242c"], "planque": ["ATELIER FERMÉ", "33363b"], "garage": ["GARAGE MIRKO", "c0721c"], "tailleur": ["CHEZ LISON, TAILLEUR", "5a2446"], "concession": ["PRESTIGE AUTOMOBILES", "101418"],
@@ -91,12 +91,29 @@ func fr(p: Vector3) -> Transform3D: return Transform3D.IDENTITY if not _pl else 
 func ici_(p: Vector3) -> Vector3: return fr(p) * p
 func ancrer(o: Dictionary) -> Dictionary:      # un lieu écrit à plat : à sa vraie place
 	var T_ := fr(o.p); o.p = T_ * (o.p as Vector3); o.porte = T_ * (o.porte as Vector3); o.r = o.r + T_.basis.get_euler().y; o.dir = T_.basis * (o.dir as Vector3); return o
+## la campagne : hors du plan, ou un creux de la silhouette
+static func vide(c: int, r: int) -> bool: return c < 0 or r < 0 or c >= NX or r >= NZ or PLAN[r][c] == "."
+## un carrefour de la ville : au moins un pâté de maisons le touche
+static func carrefour(n: Vector2i) -> bool: return not (vide(n.x, n.y) and vide(n.x - 1, n.y) and vide(n.x, n.y - 1) and vide(n.x - 1, n.y - 1))
+## tout autour, rien que des maisons : ni bord de ville ni campagne
+static func dedans_(n: Vector2i) -> bool: return not (vide(n.x, n.y) or vide(n.x - 1, n.y) or vide(n.x, n.y - 1) or vide(n.x - 1, n.y - 1))
+const RIVE := 35.0      # aux deux bouts du fleuve, les quais dépassent un peu
+## à combien de mètres de la ville est ce point du plan (0 : dedans ; 99 : loin). Les pâtés de maisons du bord ont leur rue de l'autre côté : elle va jusqu'à 8,5.
+static func marge(x: float, z: float) -> float:
+	var c := col(x); var r := rang(z); if not vide(c, r): return 0.0
+	var m := 99.0
+	for j in range(maxi(r - 1, 0), mini(r + 2, NZ)): for i in range(maxi(c - 1, 0), mini(c + 2, NX)):
+		if PLAN[j][i] == ".": continue
+		var ex := RIVE if j >= RIV - 1 and j <= RIV + 1 else 0.0; var a := OX + i * PX - (ex if i == 0 else 0.0); var b := OX + (i + 1) * PX + (ex if i == NX - 1 else 0.0)
+		m = minf(m, Vector2(maxf(0.0, maxf(a - x, x - b)), maxf(0.0, maxf(OZ + j * PZ - z, z - OZ - (j + 1) * PZ))).length())
+	return m
 static func ilot(x: float, z: float) -> String:   # la lettre du pâté de maisons
 	var q := Pli.plat(Vector3(x, 0, z)); var c := col(q.x); var r := rang(q.z); return PLAN[r][c] if c >= 0 and c < NX and r >= 0 and r < NZ else ""
 ## hauteur du sol : chaussée 0, trottoirs et îlots 0,13
 static func sol(x: float, z: float) -> float:
-	if absf(x) > HX + 33.0 or z < OZ - 33.0 or z > ZS + 33.0 or absf(x) > HX + 9.0 and absf(z + 62.0) < 6.5 or z > ZS + 9.0 and absf(x) < 6.5: return Dehors.sol(x, z)
-	var e := Pli.plat(Vector3(x, 0, z)); x = e.x; z = e.z; var H := -e.y; if H > 90.0: H = 0.0
+	var e := Pli.plat(Vector3(x, 0, z)); if marge(e.x, e.z) > 8.5: return Dehors.sol(x, z)
+	x = e.x; z = e.z; var H := -e.y; if H > 90.0: H = 0.0
+	if vide(col(x), rang(z)): return H + (0.13 if absf(x) > HX + 8.5 else 0.0)
 	var qx := absf(fposmod(x - OX, PX) - PX / 2); var qz := absf(fposmod(z - OZ, PZ) - PZ / 2)
 	if rang(z) == RIV and qz < 22.0: var pr := fposmod(x - OX + PX / 2, PX) - PX / 2; return H + (0.13 if absf(pr) > 5.5 else 0.0)
 	if qx < BX + TR and qz < BZ + TR and not (qx > BX + TR - 3.0 and qz > BZ + TR - 3.0 and Vector2(qx - BX - TR + 3.0, qz - BZ - TR + 3.0).length() > 3.0): return H + 0.13
@@ -105,9 +122,11 @@ static func sol(x: float, z: float) -> float:
 
 func _ready() -> void:
 	name = "Ville"; Pli.charger(); _charger(); _ciel(); _sols()
-	for r in NZ: for c in NX: g.seed = hash("valmere %d %d" % [c, r]); _num = (r * NX + c) * 100; _ici = Vector2i(c, r); ou = Node3D.new(); add_child(ou); blocs[_ici] = {"n": ou, "c": centre(c, r), "loin": 620.0 if PLAN[r][c] in "RIP" else 900.0}; _pl = true; _bloc = repere(c, r) if rigide(c, r) else null; _ilot(c, r, PLAN[r][c]); _pl = false; _bloc = null
+	for r in NZ: for c in NX:
+		g.seed = hash("valmere %d %d" % [c, r]); _num = (r * NX + c) * 100; _ici = Vector2i(c, r); ou = Node3D.new(); add_child(ou); blocs[_ici] = {"n": ou, "c": centre(c, r), "loin": 620.0 if PLAN[r][c] in "RIP" else 900.0}; if PLAN[r][c] == ".": continue
+		_pl = true; _bloc = repere(c, r) if rigide(c, r) else null; _ilot(c, r, PLAN[r][c]); _pl = false; _bloc = null
 	for q in places: _placer(q)
-	_societes(); g.seed = 1912; _pourtour(); ou = null; _lointain()
+	_societes(); g.seed = 1912; ou = null; _rives(); _lointain()
 	_feux(); _terrasses(); bouscule.poteaux = poteaux
 	for k in Pli.ronds: _rond_point(k)
 	for k in _series: _semer(k)
@@ -124,9 +143,14 @@ func _societes() -> void:
 		ou = blocs[Vector2i(int(o.id - 1) / 100 % NX, int(o.id - 1) / 100 / NX)].n; var nom: String = o.nom; var x: Vector3 = Basis(Vector3.UP, -o.r) * (o.porte - o.p); enseigne(o, (S.n as String).to_upper(), S.coul, x.x + 1.75, 2.15, 1.7, 0.42, 0.10); if nom: o.nom = nom
 static func quartier(x: float, z: float) -> String:
 	if not Dehors.dedans(x, z): return ("Golf de Montrevel" if Golf.dans(x, z) else "La campagne") if not Aeroport.dans(x, z) else "Aéroport"
-	var e := case(Vector3(x, 0, z)); var r := e.y; var c := e.x; var k := ilot(x, z); if k == "P":   # un parc suit ses voisins
-		var i := c; while i > 0 and PLAN[r][i] == "P": i -= 1
-		while i < NX - 1 and PLAN[r][i] == "P": i += 1
+	var e := case(Vector3(x, 0, z)); var r := e.y; var c := e.x; var k := ilot(x, z)
+	if vide(c, r):      # la rue du bord : le pâté de maisons d'à côté
+		var q := Pli.plat(Vector3(x, 0, z)); var m := 1e9
+		for j in range(r - 1, r + 2): for i in range(c - 1, c + 2): if not vide(i, j): var d := _c(i, j) - q; d.y = 0; var l := maxf(absf(d.x) / PX, absf(d.z) / PZ); if l < m: m = l; e = Vector2i(i, j)
+		r = e.y; c = e.x; k = PLAN[clampi(r, 0, NZ - 1)][clampi(c, 0, NX - 1)]
+	if k == "P":   # un parc suit ses voisins
+		var i := c; while i > 0 and PLAN[r][i] in "P.": i -= 1
+		while i < NX - 1 and PLAN[r][i] in "P.": i += 1
 		k = PLAN[r][i]
 	return "Le fleuve" if r == RIV else ("Quartier de la nuit" if k == "N" else ("Zone industrielle" if k == "I" else ("Les Hauts" if k == "V" else ("Centre d’affaires" if k == "T" and c > 16 or c >= 20 and r in [5, 6, 7, 8, 9] else ("Cité des Peupliers" if c < 6 and r < 10 else ("Les Acacias" if r < 4 else ("Vieille ville" if r < 10 else ("Rive sud" if r < 15 else "Les Jardins"))))))))
 static func quartier_de(lieu: String) -> String:
@@ -165,8 +189,6 @@ func _sols() -> void:
 	for n in ["goudron", "dalles", "paves", "herbe", "gravier"]:
 		_msol.set_shader_parameter(n, load("res://assets/ville/tex/s_%s.webp" % n)); if n != "gravier": _msol.set_shader_parameter(n + "_n", load("res://assets/ville/tex/s_%s_n.webp" % n))
 	var zr := OZ + RIV * PZ + PZ / 2; var L := HX * 2 + 88.0; _chaussee()
-	for q in [[0.0, OZ - 24.0, L, 32.0], [0.0, ZS + 24.0, L, 32.0]]: _plan(Vector3(q[0], 0, q[1]), Vector2(q[2], q[3]))
-	for q in [-1.0, 1.0]: for z in [[OZ - 8.5, zr - 22.0], [zr + 22.0, ZS + 8.5]]: _plan(Vector3(q * (HX + 26.0), 0, (z[0] + z[1]) / 2), Vector2(36.0, z[1] - z[0]))
 	var e := MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = Vector2(5200, 74); e.mesh = pm; var me := ShaderMaterial.new(); me.shader = load("res://shaders/ville_eau.gdshader"); e.material_override = me; e.position = Vector3(0, -3.4, zr); e.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(e)
 	var pierre := StandardMaterial3D.new(); pierre.albedo_texture = load("res://assets/tex/pierre.webp"); pierre.albedo_color = Color(0.8, 0.78, 0.74); pierre.uv1_triplanar = true; pierre.uv1_world_triplanar = true; pierre.uv1_scale = Vector3.ONE * 0.45; pierre.roughness = 0.9
 	for s in [-1.0, 1.0]:
@@ -179,8 +201,6 @@ func _sols() -> void:
 			_boite(Vector3(x + s * 7.25, 0.03, zr), Vector3(3.5, 0.2, 51), _msol, 1.0); _boite(Vector3(x + s * 9.0, 0.62, zr), Vector3(0.4, 1.0, 44.6), pierre); mur(Vector3(x + s * 9.2, 2, zr), Vector3(0.6, 6, 45)); 
 			for z in [-22.0, -7.4, 7.4, 22.0]: _boite(Vector3(x + s * 9.0, 0.85, zr + z), Vector3(0.75, 1.7, 0.75), pierre)
 		for z in [-7.4, 7.4]: _boite(Vector3(x, -2.6, zr + z), Vector3(20, 3.6, 2.4), pierre)
-	for z in [[OZ - 20.0, -69.0], [-55.0, ZS + 20.0]]: for q in [-1.0, 1.0]: mur(Vector3(q * (HX + 9.3), 4, (z[0] + z[1]) / 2), Vector3(1, 12, z[1] - z[0]))
-	mur(Vector3(0, 4, OZ - 9.3), Vector3(HX * 2 + 54, 12, 1)); for q in [-1.0, 1.0]: mur(Vector3(q * (HX / 2 + 17.0), 4, ZS + 9.3), Vector3(HX + 20.0, 12, 1))
 func _plan(c: Vector3, t: Vector2) -> void:
 	var m := MeshInstance3D.new(); var p := PlaneMesh.new(); p.size = t; m.mesh = p; m.position = c; m.material_override = _msol; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; m.set_instance_shader_parameter("sorte", 0.0); add_child(m)
 func boite(ou: Node3D, c: Vector3, t: Vector3, mat: Material, r := 0.0) -> MeshInstance3D: var m := MeshInstance3D.new(); var b := BoxMesh.new(); b.size = t; m.mesh = b; m.position = c; m.rotation.y = r; m.material_override = mat; m.visibility_range_end = 700.0; _aj(m); return m
@@ -205,6 +225,7 @@ func _chaussee() -> void:
 		for x in U: for z in W: V.append(Pli.monde(Vector3(x, 0, z))); N.append(Vector3(Pli.haut(x - 1.0, z) - Pli.haut(x + 1.0, z), 2.0, Pli.haut(x, z - 1.0) - Pli.haut(x, z + 1.0)).normalized())
 		for i in U.size() - 1: for j in l - 1:
 			var x: float = fposmod((U[i] + U[i + 1]) / 2 - OX + PX / 2, PX) - PX / 2; var z: float = fposmod((W[j] + W[j + 1]) / 2 - OZ + PZ / 2, PZ) - PZ / 2
+			if marge((U[i] + U[i + 1]) / 2, (W[j] + W[j + 1]) / 2) > 8.5: continue
 			if absf(x) > 8.5 and absf(z) > 8.5 or (W[j] + W[j + 1]) / 2 > OZ + RIV * PZ + 9.0 and (W[j] + W[j + 1]) / 2 < OZ + (RIV + 1) * PZ - 9.0: continue
 			var k := i * l + j; I.append_array([k, k + l, k + 1, k + 1, k + l, k + l + 1])
 		if I.is_empty(): continue
@@ -372,11 +393,11 @@ func temps_feux(t: float) -> void: if _mfeux: _mfeux.set_shader_parameter("temps
 ## les feux aux quatre coins de chaque carrefour : les mêmes règles que Vie.feu, que suivent les voitures
 func _feux() -> void:
 	var L := []; for r in NZ: for c in NX:
-		if PLAN[r][c] == "~": continue
+		if PLAN[r][c] in "~.": continue
 		var C := _c(c, r)
 		for q in [[Vector3(35.95, 0.13, 22.2), Vector2i(0, 1)], [Vector3(-32.6, 0.13, 24.95), Vector2i(-1, 0)], [Vector3(-35.95, 0.13, -22.2), Vector2i(0, -1)], [Vector3(32.6, 0.13, -24.95), Vector2i(1, 0)]]:
 			var p: Vector3 = C + q[0]; var d: Vector2i = q[1]; var x := C + Vector3(signf(q[0].x) * PX / 2, 0, signf(q[0].z) * PZ / 2); var n := Vector2i(roundi((x.x - OX) / PX), roundi((x.z - OZ) / PZ))
-			if n.x <= 0 or n.y <= 0 or n.x >= NX or n.y >= NZ or Pli.ronds.has(n): continue
+			if not dedans_(n) or Pli.ronds.has(n): continue
 			var ry := atan2(-d.x, -d.y); _pl = true; semer("feu", p, ry); mur(p + Vector3(0, 1.5, 0), Vector3(0.18, 3, 0.18)); var T_ := fr(p); _pl = false; L.append([T_ * p, ry + T_.basis.get_euler().y, d, n])
 	var m := MultiMesh.new(); m.transform_format = MultiMesh.TRANSFORM_3D; m.use_custom_data = true; var di := QuadMesh.new(); di.size = Vector2(0.17, 0.17); _mfeux = ShaderMaterial.new(); _mfeux.shader = load("res://shaders/feux.gdshader"); di.material = _mfeux; m.mesh = di; m.instance_count = L.size() * 3; var i := 0
 	for q in L: for k in 3: var B := Basis(Vector3.UP, q[1]); m.set_instance_transform(i, Transform3D(B, q[0] + B * Vector3(0, 2.97 - 0.24 * k, 0.302))); m.set_instance_custom_data(i, Color(float(posmod(q[3].x * 5 + q[3].y * 7, 18)) / 18.0, 1.0 if q[2].x == 0 else 0.0, k / 2.0)); bouscule.lampes[Vector2i(roundi(q[0].x * 2.0), roundi(q[0].z * 2.0))] = i - k; i += 1
@@ -587,23 +608,11 @@ func _fontaine(C: Vector3) -> void:
 ## une vieille partie peut se rouvrir là où il y a maintenant une maison
 func dans_un_mur(p: Vector3) -> bool:
 	return bats.any(func(o): var q: Vector3 = Basis(Vector3.UP, -o.r) * (p - o.p); return absf(q.x) < o.t.x / 2 + 0.3 and q.z < 0.3 and q.z > -o.t.z - 0.3)
-## les rangées de maisons qui ferment la ville
-func _pourtour() -> void:
-	for q in [[0, 0.0, -1.0], [2, 0.0, 1.0], [1, -1.0, 0.0], [3, 1.0, 0.0]]:
-		var r: float = q[0] * PI / 2; var B := Basis(Vector3.UP, r); var L := HX if q[0] % 2 == 0 else (ZS - OZ) / 2; var F: float = [-OZ, HX, ZS, HX][q[0]] + 9.0; var dec := Vector3(0, 0, (OZ + ZS) / 2) if q[0] % 2 else Vector3.ZERO; var x := -L - 6.0; ou = Node3D.new(); add_child(ou); blocs["bord%d" % q[0]] = {"n": ou, "c": Vector3.ZERO, "loin": 9e9}; _num = 60000 + q[0] * 1000
-		while x < L + 6.0:
-			var m: String = (VIEUX + PIERRE)[g.randi() % 21]; var w: float = T[m].t[0]; var p := B * Vector3(x + w / 2, 0.13, -F) + dec
-			if (rang(p.z) == RIV and absf(p.z - 93.0) < 32.0 or absf(p.z + 62.0) < w / 2 + 8.0) and q[0] % 2 or q[0] == 2 and absf(p.x) < w / 2 + 8.0 or PLAN[clampi(rang(p.z), 0, NZ - 1)][clampi(col(p.x), 0, NX - 1)] == "P": x += 1.0; continue
-			var o := batir(m, p, r, "appart"); if m in FASCIA: _nommer(o)
-			x += w
-		var Z := [[-HX - 44, HX + 44]] if q[0] == 0 else ([[-HX - 44, -6.5], [6.5, HX + 44]] if q[0] == 2 else [[OZ - 20, -68.5], [-55.5, 67.0], [119.0, ZS + 20]])
-		for z in Z: var c: float = (z[0] + z[1]) / 2; _boite(Vector3(c, 0.03, q[2] * (F + 8.0)) if q[0] % 2 == 0 else Vector3(q[1] * (F + 8.0), 0.03, c), Vector3(z[1] - z[0], 0.2, 23) if q[0] % 2 == 0 else Vector3(23, 0.2, z[1] - z[0]), _msol, 1.0)
-		for i in (NX if q[0] % 2 == 0 else NZ): if PLAN[[0, i, NZ - 1, i][q[0]]][[i, 0, i, NX - 1][q[0]]] == "P": _lisiere(q[0], i)
-## devant un parc du bord, pas de maisons : de l'herbe et des arbres, la ville s'ouvre sur la campagne
-func _lisiere(k: int, i: int) -> void:
-	var o := _c([i, 0, i, NX - 1][k], [0, i, NZ - 1, i][k]); var n := Vector3([0, -1, 0, 1][k], 0, [-1, 0, 1, 0][k]); var u := Vector3(absf(n.z), 0, absf(n.x)); var l := BX if k % 2 == 0 else BZ; o += n * ((PZ if k % 2 == 0 else PX) / 2 + 22.0)
-	_boite(Vector3(o.x, 0.045, o.z), (u * l * 2.0 + n.abs() * 19.0) + Vector3(0, 0.2, 0), _msol, 2.0)
-	for j in 7: arbre(o + u * (l * (j / 3.0 - 1.0) * 0.92) + n * (5.0 if j % 2 else -4.0) + Vector3(0, 0.145, 0), g.randf_range(0.95, 1.4))
+## aux deux bouts du fleuve : une pointe d'herbe et des arbres au-dessus des quais
+func _rives() -> void:
+	for q in [-1.0, 1.0]: for z in [[OZ + (RIV - 1) * PZ, OZ + RIV * PZ + 5.5], [OZ + (RIV + 1) * PZ - 5.5, OZ + (RIV + 2) * PZ]]:
+		var c := Vector3(q * (HX + 22.0), 0.03, (z[0] + z[1]) / 2); _boite(c, Vector3(27, 0.2, z[1] - z[0]), _msol, 2.0)
+		for i in 5: arbre(c + Vector3(g.randf_range(-9, 9), 0.1, (i - 2) * 11.0), g.randf_range(0.95, 1.35))
 
 # ───── ciel et heure
 const HEURES := [  # heure, zénith, horizon, côté soleil, nuages, soleil (couleur, force), ambiance, nuit

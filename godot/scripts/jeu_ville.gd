@@ -678,7 +678,9 @@ func touche(k: int) -> void:
 		if (k in [KEY_ESCAPE, KEY_T, KEY_M] or k == KEY_J and menu.id == "poche" or k == KEY_B and menu.id == "gestes") and menu.fermable: fermer()
 		return
 	match k:
-		KEY_ESCAPE: ouvrir("pause")
+		KEY_ESCAPE:
+			if etat == "pied" and parcours.en_cours(): ouvrir("golf", "arret")
+			else: ouvrir("pause")
 		KEY_T: ouvrir("telephone")
 		KEY_M: if not detenu: ouvrir("carte")
 		KEY_V: j.tiers = not j.tiers; Reglages.v.tiers_ville = j.tiers

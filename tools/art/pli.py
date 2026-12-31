@@ -7,8 +7,8 @@ import numpy as np
 from scipy.ndimage import gaussian_filter, zoom
 from scipy.interpolate import RegularGridInterpolator
 R = __file__.rsplit('/tools/', 1)[0]; G = open(R + '/godot/scripts/ville.gd').read()
-PLAN = re.findall(r'"([A-Z~]{26})"', G); NX, NZ, PX, PZ, OX, OZ = 26, 20, 84.0, 62.0, -1092.0, -558.0; RIV = 10; assert len(PLAN) == NZ
-PAS = 4.0; NU, NV = int(NX * PX / PAS) + 1, int(NZ * PZ / PAS) + 1
+PLAN = re.findall(r'"([A-Z~.]{26})"', G); NX, NZ, PX, PZ, OX, OZ = 26, 20, 84.0, 62.0, -1092.0, -558.0; RIV = 10; assert len(PLAN) == NZ
+PAS = 4.0; MG = 168.0; NU, NV = int((NX * PX + 2 * MG) / PAS) + 1, int((NZ * PZ + 2 * MG) / PAS) + 1      # MG : la grille dépasse, pour que le bord de la ville se courbe aussi
 SERV = [(16, 6), (10, 5), (17, 8)]; PLAT = set('PTCKMGI~')
 RONDS = [(9, 3), (13, 5), (6, 7), (20, 3), (16, 8), (22, 8), (11, 13), (14, 16), (20, 15), (24, 17), (3, 4)]      # carrefours (colonne, rangée) avec un rond-point
 AGR = 6.2                    # ce que la rue s'écarte autour
@@ -16,14 +16,14 @@ rng = np.random.default_rng(26)
 def mou(x): x = np.clip(x, 0, 1); return x * x * (3 - 2 * x)
 def plat(c, r): return PLAN[r][c] in PLAT or (c, r) in SERV
 # ───── les courbes : un bruit doux sur les carrefours, nul au bord, au fleuve et au port
-u = np.arange(NU) * PAS; v = np.arange(NV) * PAS; U, V = np.meshgrid(u, v, indexing='ij')
+u = np.arange(NU) * PAS - MG; v = np.arange(NV) * PAS - MG; U, V = np.meshgrid(u, v, indexing='ij')
 def bruit(l, a):      # l : longueur d'onde en mètres
     b = gaussian_filter(rng.standard_normal((NU, NV)), l / PAS / 2.6, mode='reflect'); return b / b.std() * a
 zr = (RIV + .5) * PZ
 # de grands tourbillons : chaque quartier est tourné dans son sens, les boulevards passent de l'un à l'autre en courbe.
 # [centre x, z, angle au milieu, demi-largeur, demi-hauteur] : réglés par recherche pour tourner le plus possible sans écraser les pâtés de maisons (étirement 0,7 à 1,4)
 TOURS = [(254, 254, 17, 188, 132), (773, 333, -20, 190, 130), (1383, 317, 19, 200, 125), (1860, 258, -20, 150, 138), (424, 976, 15, 184, 191), (1109, 1007, -18, 151, 137), (1512, 946, 14, 154, 152), (1904, 929, -13.5, 165, 140)]
-E = mou((np.minimum(U, NX * PX - U) - 10) / 154) * mou((np.minimum(V, NZ * PZ - V) - 10) / 119) * mou((np.abs(V - zr) - 40) / 98)
+E = mou((np.minimum(U, NX * PX - U) + MG - 8) / 175) * mou((np.minimum(V, NZ * PZ - V) + MG - 8) / 175) * mou((np.abs(V - zr) - 40) / 98)
 E *= 1 - (1 - mou((U - 8.3 * PX) / 170)) * mou((V - (RIV + .5) * PZ) / 30) * (1 - mou((V - 12.3 * PZ) / 140))      # le port
 DX = bruit(300, 4) + bruit(620, 2); DZ = bruit(300, 4) + bruit(700, 2)
 for cu, cv, an, su, sv in TOURS:
@@ -39,6 +39,9 @@ h += butte(22.5, 3.2, 30, 5, 3.4) + butte(11, 3, 17, 4, 2.6) + butte(3, 3.5, 13,
 h += gaussian_filter(rng.standard_normal(h.shape), 1.1) * 7.0
 def dist_eau(j): return max(0, min(abs(j - RIV), abs(j - RIV - 1)) if not RIV <= j <= RIV + 1 else 0)
 ancre = np.zeros_like(h, bool); ancre[0, :] = ancre[-1, :] = ancre[:, 0] = ancre[:, -1] = True; ancre[:, RIV:RIV + 2] = True; ancre[:9, RIV:] |= I[:9, RIV:] <= 8
+for r in range(NZ):
+    for c in range(NX):
+        if PLAN[r][c] == '.': ancre[c:c + 2, r:r + 2] = True      # la campagne commence à plat
 par = {}
 def tete(a):
     while par.get(a, a) != a: a = par[a]
@@ -81,10 +84,11 @@ with open(R + '/godot/data/pli.bin', 'wb') as f:
     for c, r in RONDS: f.write(struct.pack('<2f', c, r))
 if len(sys.argv) > 1:
     from PIL import Image, ImageDraw
-    im = Image.new('RGB', (1400, 820), (44, 50, 56)); d = ImageDraw.Draw(im); S = 1380 / (NX * PX)
-    def w(x, z): p = np.array([[np.clip(x, 0, NX * PX), np.clip(z, 0, NZ * PZ)]]); return ((x + fx(p)[0]) * S + 10, (z + fz(p)[0]) * S + 10)
+    im = Image.new('RGB', (1500, 930), (44, 50, 56)); d = ImageDraw.Draw(im); S = 1380 / (NX * PX)
+    def w(x, z): p = np.array([[x, z]]); return ((x + fx(p)[0]) * S + 60, (z + fz(p)[0]) * S + 60)
     for r in range(NZ):
         for c in range(NX):
+            if PLAN[r][c] == '.': continue
             C = ((c + .5) * PX, (r + .5) * PZ); L = []
             for k, (a, b) in enumerate([((-1, -1), (1, -1)), ((1, -1), (1, 1)), ((1, 1), (-1, 1)), ((-1, 1), (-1, -1))]):
                 for s in np.linspace(0, 1, 9)[:-1]: L.append(w(C[0] + 36.5 * (a[0] + (b[0] - a[0]) * s), C[1] + 25.5 * (a[1] + (b[1] - a[1]) * s)))

@@ -10,6 +10,9 @@ func page() -> void:
 		L.append(["Je joue seul", pt, func(): _jouer(i, 0.0), px <= 0 or Empire.peut(px)])
 		if Clubhouse.ouvert(): for x in [500.0, 2000.0, 10000.0]: L.append(["Contre Édouard, %s" % Campagne.eur(x), "Le moins de coups prend tout", func(): _jouer(i, x), Campagne.C.argent >= x + px])
 		var r: int = J.trous.get(str(i), 0); m._face("Trou %d" % (i + 1), "Par %d, %d mètres%s" % [Golf.par(i), int(Golf.D.trous[i].m), "   Ton meilleur : %d" % r if r else ""], "Tu joues ce trou, puis les suivants tant que tu veux. " + ("Record sur les neuf trous : %d coups." % int(J.record) if J.record else "Personne n’a encore ta carte complète."), L); return
+	if ar == "arret":      # Échap en pleine partie : on doit toujours pouvoir s'en aller
+		L.append(["Reprendre la partie", "Trou %d" % (P.n + 1), jv.fermer]); L.append(["Arrêter de jouer", "Ranger les clubs et repartir à pied%s" % (". Les trous finis comptent pour la mise" if P.mise > 0 and P.marque else ""), func(): jv.fermer(); P.quitter()])
+		L.append(["Menu du jeu", "Réglages, sauvegarde, quitter", func(): jv.ouvrir("pause")]); m._face("Golf de Montrevel", "Trou %d, %d coups" % [P.n + 1, P.coups], "On fait une pause ?", L); return
 	match ar:
 		"accueil":
 			L.append(["Je voudrais jouer", "%s la partie" % Campagne.eur(Parcours.PRIX), func(): m.mot = "« Le premier départ est derrière le clubhouse. Les voiturettes sont au bout du parking. »"; jv.gps = Golf.depart(0); m.refaire()])

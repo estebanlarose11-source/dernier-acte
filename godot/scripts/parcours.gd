@@ -256,7 +256,7 @@ func _dessine() -> void:
 	if etat in ["force", "frappe"]: ec.draw_rect(Rect2(z, Y, m * force, 26), Color(Hud.OR, 0.35)); ec.draw_line(Vector2(z + m * force, Y - 4), Vector2(z + m * force, Y + 30), Hud.OR, 4)
 	if etat == "elan": ec.draw_rect(Rect2(z, Y, m * minf(1, x), 26), Color(Hud.OR, 0.75))
 	var q2 := z + m * (x if etat != "frappe" else ecart); ec.draw_line(Vector2(q2, Y - 6), Vector2(q2, Y + 32), Hud.IVOIRE, 5)
-	tx.call(T2, X, Y + 60, {"vise": "Clic : lancer l’élan     Molette : club     Clic droit : le drapeau     E : arrêter", "elan": "Clic : régler la force", "force": "Clic dans le blanc : taper droit", "frappe": ""}[etat], 21, Hud.IVOIRE, 1, w)
+	tx.call(T2, X, Y + 60, {"vise": "Clic : lancer l’élan     Molette : club     Clic droit : le drapeau     Échap : arrêter de jouer", "elan": "Clic : régler la force", "force": "Clic dans le blanc : taper droit", "frappe": ""}[etat], 21, Hud.IVOIRE, 1, w)
 ## la force qu'il faudrait pour être au drapeau (le petit triangle au-dessus de la jauge)
 func besoin() -> float:
 	if club != PUTTER: return reste() / portee(club)

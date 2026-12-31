@@ -5,7 +5,7 @@ const vec3 SODIUM = vec3(1.0, 0.60, 0.28);
 global uniform sampler2D pli_ville : filter_linear, repeat_disable;
 // du monde vers le plan carré de la ville (scripts/pli.gd), hauteur comptée depuis la rue
 vec3 aplat(vec3 w) {
-	vec2 g = (w.xz + vec2(1092.0, 558.0)) / 4.0; vec2 t = vec2(547.0, 311.0); if (g.x < 0.0 || g.y < 0.0 || g.x > t.x - 1.0 || g.y > t.y - 1.0) return w;
+	vec2 g = (w.xz + vec2(1260.0, 726.0)) / 4.0; vec2 t = vec2(631.0, 395.0); if (g.x < 0.0 || g.y < 0.0 || g.x > t.x - 1.0 || g.y > t.y - 1.0) return w;
 	vec4 d = textureLod(pli_ville, (g + 0.5) / t, 0.0); return vec3(w.x + d.x, w.y - d.z, w.z + d.y);
 }
 vec3 reverberes(vec3 p, vec3 n) {

@@ -52,8 +52,13 @@ static func voie(n: Vector2i, d: Vector2i, r: float) -> Vector3: return Pli.mond
 static func cap_voie(n: Vector2i, d: Vector2i, r: float) -> float: var u := Pli.dir(noeud(n) - Vector3(d.x, 0, d.y) * r, Vector3(d.x, 0, d.y)); return atan2(u.x, u.z)
 static func libre(a: Vector2i, d: Vector2i) -> bool:   # peut-on rouler de a vers a + d ?
 	var b := a + d; if b.x < 0 or b.y < 0 or b.x > Ville.NX or b.y > Ville.NZ: return false
+	var u := a.min(b); if Ville.vide(u.x, u.y) and (Ville.vide(u.x, u.y - 1) if d.x else Ville.vide(u.x - 1, u.y)): return false      # pas de rue en pleine campagne
 	return a.x in Ville.PONTS if d.y != 0 and mini(a.y, b.y) == Ville.RIV else true
-static func pres(p: Vector3) -> Vector2i: p = Pli.plat(p); return Vector2i(clampi(roundi((p.x - Ville.OX) / Ville.PX), 0, Ville.NX), clampi(roundi((p.z - Ville.OZ) / Ville.PZ), 0, Ville.NZ))
+static func pres(p: Vector3) -> Vector2i:
+	p = Pli.plat(p); var n := Vector2i(clampi(roundi((p.x - Ville.OX) / Ville.PX), 0, Ville.NX), clampi(roundi((p.z - Ville.OZ) / Ville.PZ), 0, Ville.NZ)); if Ville.carrefour(n): return n
+	var b := n; var m := 1e9      # le carrefour de la ville le plus proche
+	for j in Ville.NZ + 1: for i in Ville.NX + 1: var d := Vector2((i - n.x) * Ville.PX, (j - n.y) * Ville.PZ).length_squared(); if d < m and Ville.carrefour(Vector2i(i, j)): m = d; b = Vector2i(i, j)
+	return b
 static func droite(d: Vector2i) -> Vector3: return Vector3(-d.y, 0, d.x)
 func _nb(q: Array) -> int: return int(q[clampi(Reglages.v.q, 0, 2)] * dens * (0.45 if v.heure < 6.0 else 1.0))
 func dist(p: Vector3) -> float: return Vector2(p.x - moi.x, p.z - moi.z).length()
@@ -194,7 +199,7 @@ static func _vers_coin(p: Vector3, z: Vector3) -> Vector3:      # le long du tro
 	var a := Pli.plat(p); a.y = z.y; return Pli.monde(z if a.distance_to(z) < 9.0 else a + (z - a).normalized() * 8.0) if a.distance_to(z) < 95.0 else Pli.monde(z)
 func _coin(b: Vector2i, k: int) -> Vector3: return Pli.monde(_coinp(b, k))
 func _passant() -> void:
-	var b := Ville.case(moi) + Vector2i(g.randi_range(-1, 1), g.randi_range(-1, 1)); if b.x < 0 or b.y < 0 or b.x >= Ville.NX or b.y >= Ville.NZ or b.y == Ville.RIV: return
+	var b := Ville.case(moi) + Vector2i(g.randi_range(-1, 1), g.randi_range(-1, 1)); if Ville.vide(b.x, b.y) or b.y == Ville.RIV: return
 	var k := g.randi() % 4; var s := 1 if g.randf() < 0.5 else -1; var p := Pli.monde(_coinp(b, k).lerp(_coinp(b, k + s + 4), g.randf())); var e := dist(p); if e < (26.0 if t > 3 else 4.0) or e > (62.0 if g.randf() < 0.75 else 90.0): return   # surtout là où le joueur les voit
 	if _sous_les_yeux(p, 24.0) or gens.any(func(q): return q.n.position.distance_to(p) < 1.6): return
 	if g.randf() < 0.8 and not _voit(p + Vector3.UP * 1.6, moi + Vector3.UP * 1.6): return   # quatre sur cinq dans une rue que le joueur a sous les yeux
