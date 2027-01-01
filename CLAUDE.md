@@ -178,5 +178,5 @@ première banque (`jeu.gd` : `GUIDE`), penderie et page Réputation dans la plan
 - Nouvel objet 3D : licence vérifiée, puis `python3 tools/credits.py`.
 - **Mettre le jeu en ligne** (demande du propriétaire : « un dossier téléchargement avec le .exe directement », comme ZMBDLND) : `sh tools/installateur/fabriquer.sh` (25 min de compression),
   `cp dist/Breakout-Installation.exe telechargement/`, commit, push. Le fichier passe par **Git LFS** (`.gitattributes`). Lien direct :
-  https://github.com/estebanlarose11-source/dernier-acte/raw/claude/affectionate-ritchie-6bog1o/telechargement/Breakout-Installation.exe . Ne pas le refaire à chaque petite modification :
+  https://github.com/estebanlarose11-source/dernier-acte/raw/claude/peaceful-curie-53jrnz/telechargement/Breakout-Installation.exe . Ne pas le refaire à chaque petite modification :
   chaque version compte dans la place et le trafic gratuits de GitHub.
