@@ -368,7 +368,16 @@ func activites_v(jv: JeuVille, hote_: bool) -> void:
 	# l'ami peut lancer lui aussi, et ses gestes la finissent
 	if not hote_: ok("l’ami en lance une", Operation.commencer("a_vol")); await att(1.5); Conseils.compter("vol_voiture")
 	await jusqua("sa voiture volée valide l’étape", func(): return Operation.id() == "a_vol" and Operation.rang() == 1, 20); if not hote_: Conseils.compter("voiture_vendue")
-	await jusqua("finie une seule fois", func(): return Operation.fois("a_vol") == 1 and not Operation.en_cours(), 20); await att(1.5); ok("comptée une fois, pas deux", Operation.fois("a_vol") == 1); await etape(6)
+	await jusqua("finie une seule fois", func(): return Operation.fois("a_vol") == 1 and not Operation.en_cours(), 20); await att(1.5); ok("comptée une fois, pas deux", Operation.fois("a_vol") == 1)
+	# une scène de l'histoire : celui qui est libre dans la rue la voit aussi
+	if jv.auto: jv._descendre()
+	if jv.menu.id: jv.fermer()
+	jv.vie.calmer(); await etape(6)
+	if hote_: await att(0.5); var A: Aventure = jv.aventure; A.lancer("a1"); A.aller_a(A.M.pas.find_custom(func(q): return q[0] == "cine")); await att(0.4); ok("l’hôte ouvre une scène", is_instance_valid(jv.aventure.cine))
+	else:
+		var L := [null]; await jusqua("la scène s’ouvre chez l’ami", func(): L[0] = jv.get_children().filter(func(q): return q is Cinema).front() if jv.get_children().any(func(q): return q is Cinema) else null; return L[0] != null, 15)
+		if L[0]: ok("avec le nom de l’hôte", L[0].invite.size() == 4 and L[0].invite[2] != Reglages.pseudo()); L[0].finir(); await att(0.3); ok("il rejoue normalement", jv.etat in ["pied", "auto"])
+	await etape(7)
 ## la chasse et les endroits cachés à plusieurs : --suite=16 ; l'hôte fait vivre un cerf, l'ami le voit, le tue et l'emporte
 func nature_v(jv: JeuVille, hote_: bool) -> void:
 	var N := jv.nature; var G := N.gibier; jv.vie.dens = 0.0; jv.V.heure = 11.0; G._t = 1e9; G.vider(); await etape(1); var o := Terroir.la("chasse", 90, 0); jv.poser(o + Vector3(1.6 * Reseau.moi_i, 0, 0), 0.0)

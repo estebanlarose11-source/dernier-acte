@@ -1321,7 +1321,7 @@ func _fourgon() -> void:
 	jv.ouvrir("telephone"); await att(0.1); jv.fermer(); jv.ouvrir("carte"); await att(0.1); jv.fermer(); v(true, "téléphone et carte")
 func _ap(k: int, bas := true) -> void: var e := InputEventKey.new(); e.physical_keycode = k as Key; e.keycode = k as Key; e.pressed = bas; Input.parse_input_event(e); Input.flush_buffered_events(); await att(0.05)
 func _premiers_pas() -> void:
-	var C: Dictionary = Campagne.C; var g := [C.gagne, C.casses, C.argent, jv.V.planque, C.engages.duplicate() if C.get("engages") is Array else null]; var guide0 = Reglages.v.get("guide", true); C.gagne = 0.0; C.casses = 0; C.argent = 300.0; jv.V.planque = false; jv.V.fait = {}; jv.V.voies = {}; v(Conseils.maintenant() == "", "rien avant d’avoir choisi"); jv.V.voies[Progression.moi()] = "braquage"
+	var C: Dictionary = Campagne.C; var g := [C.gagne, C.casses, C.argent, jv.V.planque, C.engages.duplicate() if C.get("engages") is Array else null]; var guide0 = Reglages.v.get("guide", true); C.gagne = 0.0; C.casses = 0; C.argent = 300.0; jv.V.planque = false; jv.V.fait = {}; jv.V.voies = {}; v(Conseils.maintenant() == "clefs" and Conseils.voie() == "", "rien à choisir, la Twingo d’abord"); jv.V.voies[Progression.moi()] = "braquage"
 	Reglages.v.guide = true; v(Conseils.maintenant() == "clefs" and Conseils.domaine().n == "L’héritage", "l’histoire d’abord : la Twingo"); Conseils.compter("volant"); v(Conseils.maintenant() == "@suite" and Conseils.lieu(jv, "@suite") != null, "puis le rendez-vous : " + Conseils.entete()); jv.V.fait.erase("volant"); _sans_recit(); v(Conseils.maintenant() == "tel", "d’abord le téléphone"); Aide.tout_revoir(); jv.ouvrir("telephone", "activites"); await att(0.05); var ok := func(): return jv.menu.racine.find_child("aide_ok", true, false)
 	v(ok.call() != null, "la première fois, c’est expliqué"); ok.call().pressed.emit(); await att(0.05); v(ok.call() == null, "« J’ai compris » la ferme"); jv.fermer(); jv.ouvrir("telephone", "activites"); await att(0.05); v(ok.call() == null, "elle ne revient pas"); var pt: Button = jv.menu.racine.find_children("*", "Button", true, false).filter(func(b): return b.text == "?")[0]; pt.pressed.emit(); await att(0.05); v(ok.call() != null, "« ? » la remontre"); ok.call().pressed.emit(); await att(0.05); jv.fermer()
 	v(Conseils.maintenant() == "clefs", "ensuite la Twingo : " + Conseils.entete()); Conseils.compter("volant"); v(Conseils.maintenant() == "maison", "puis la première maison"); C.gagne = 200.0; v(Conseils.maintenant() == "argent", "premier argent : propre ou sale"); jv.ouvrir("telephone", "banque"); await att(0.05); jv.fermer(); v(Conseils.maintenant() == "maison", "et on reprend")
@@ -2011,10 +2011,11 @@ func _vue(n: String) -> void:
 			if n == "drapeau": jv.poser(jv.complice._place("Vieille ville") + Vector3(1.6, 0, 6), PI); await att(1.6); jv.j.pitch = 0.22; await att(0.4)
 			elif n == "mur": jv.V.heure = 10.0; var z := jv.geole.lieu_lancer(1.0); jv.poser(z, 0); await att(1.0); jv.complice.sauter(1.0, true); jv.vie.calmer(); var d: Vector3 = jv.geole.monde(Vector3(Geole.X, 0, 22)) - z; jv.poser(z - d * 2.2, atan2(d.x, d.z)); await att(4.0)
 			else: jv.ouvrir(n.trim_prefix("mes")); await att(0.8)
-		"tel_histoire", "rencontre", "rdvrue", "kellerauto":
+		"acte_m", "tel_histoire", "rencontre", "rdvrue", "kellerauto":
 			Campagne.C.argent = 60000.0; Campagne.C.xp = 1700.0; Campagne.C.gagne = 31000.0; Campagne.C.casses = 3; Histoire.H().ch = 1; Histoire.H().choix = {"0": "b"}; jv.V.usine.a_moi = true; jv.V.jour = 6
 			Histoire.retenir("sacha", -40.0, "Il m’a craché au visage devant mes hommes"); Histoire.retenir("fennec", 40.0, "Il m’a aidé quand je n’avais rien"); jv.V.enquete = {"x": 54.0, "notes": []}; Empire.dossier(0.0, "Le braquage : Tabac du Port"); Empire.dossier(0.0, "Fennec a parlé"); jv.V.rencontre = {"id": "ch1", "jour": 6}
 			if n == "kellerauto": await att(1.4); jv.poser(jv.recit.auto.position + Vector3(4.5, 0, 3.5), 0.9); await att(1.0)
+			elif n == "acte_m": _sans_recit(); jv.ouvrir("acte", 1); await att(1.0)
 			elif n == "tel_histoire": jv.ouvrir("telephone", "histoire"); await att(0.8)
 			else:
 				jv.poser(jv.recit.lieu() + Vector3(0, 0, 2.4), PI); await att(1.4)

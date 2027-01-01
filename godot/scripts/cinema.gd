@@ -138,6 +138,8 @@ func _cadre(c: String, k: String, e: float) -> Array:   # [place de la caméra, 
 		"loin": var q: Vector3 = G[a].p if a != "" else g.p; var m: Vector3 = (g.p + q) / 2; p = m + B.z * 13.0 + B.x * lerpf(3.0, 1.4, u) + Vector3.UP * 1.6; v = m + Vector3.UP * 1.25; o = 13.0
 		"haut": p = g.p + B.z * lerpf(9.5, 6.4, u) + B.x * lerpf(5.4, 3.2, u) + Vector3.UP * lerpf(6.2, 2.5, u); v = g.p + Vector3.UP * 1.25; o = 48.0
 	if p.distance_to(v) < 0.05: p += B.z
+	if cam.attributes == null: var at := CameraAttributesPractical.new(); at.dof_blur_near_distance = 1.5; at.dof_blur_near_transition = 0.5; at.dof_blur_amount = 0.09; cam.attributes = at
+	(cam.attributes as CameraAttributesPractical).dof_blur_near_enabled = c == "epaule"      # comme au cinéma : l’épaule au premier plan est floue, le visage reste net
 	if is_inside_tree():   # un poteau, un arbre, un mur : on s'approche
 		var z := PhysicsRayQueryParameters3D.create(v, p, 1 | 64); z.hit_back_faces = false; var hit := cam.get_world_3d().direct_space_state.intersect_ray(z); if hit and not c in ["dos"]: p = v.lerp(p, maxf(0.35, v.distance_to(hit.position) / v.distance_to(p) * 0.9))
 	p.y = maxf(p.y, Ville.sol(p.x, p.z) + 0.25); return [Transform3D(Basis.IDENTITY, p).looking_at(v), o]

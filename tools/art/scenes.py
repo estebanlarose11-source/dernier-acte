@@ -46,7 +46,7 @@ S={
  ['large','falco',T,'Falco. Pose cette éponge.',dict(j='firm, calm, loud enough to be heard from afar',va={'moi':[-1.0,2.4]})],
  ['gros','falco',FA,'Oh, bordel… C’est pas possible. C’est toi ?',dict(j='stunned, voice breaking, joyful and scared')],
  ['gros','loup',LO,'C’est qui, ça ?',dict(j='aggressive, annoyed')],
- ['epaule','falco',FA,'Ça ? Ça, mon grand… c’est des ennuis.',dict(j='low, slowly getting his pride back, amused')]]),
+ ['epaule','falco',FA,'Ça ? Ça, vois-tu… c’est des ennuis.',dict(j='low, slowly getting his pride back, amused')]]),
 'a2b':dict(ou='c_lavage',h=19,mus='planque',gens={'falco':[1.0,2.0,'moi'],'moi':[-1.0,2.0,'falco'],'loup':[3.4,0.9,200]},plans=[
  ['bas','falco',FA,'Vingt ans sans me battre. Vingt ans ! Et toi, t’arrives… ça a pris cinq minutes.',dict(j='out of breath, laughing, complaining',an={'loup':'assis_sol'})],
  ['gros','moi',T,'Pourquoi tu laves leurs voitures ?',dict(j='soft but direct',an={'loup':'assis_sol'})],
@@ -76,7 +76,7 @@ S={
  ['gros','moi',T,'Qu’il vienne.',dict(j='perfectly calm, low',an={'loup':'assis_sol'})],
  ['gros','tarek',TA,'T’es malade… Non mais t’es malade. T’es exactement comme lui, en fait.',dict(j='stunned, then slowly smiling, admiring',an={'loup':'assis_sol'})],
  ['epaule','tarek',TA,'Tiens. Il m’avait laissé ça. Il m’a dit : tu sauras à qui la donner. Franchement, j’avais pas compris.',dict(j='softer, shy, serious',an={'loup':'assis_sol','tarek':'donne'})],
- ['gros','moi',T,'Une cassette.',dict(j='breath held, moved, almost whispering',an={'loup':'assis_sol'})]]),
+ ['gros','moi',T,'Encore une cassette…',dict(j='breath held, moved, almost whispering',an={'loup':'assis_sol'})]]),
 'a3c':dict(ou='chez',h=22,mus='planque',gens={'moi':[1.9,3.2,10]},autos=[['twingo2',-4.4,5.6,90,'']],plans=[
  ['large','moi',A,'Ah. T’as trouvé la deuxième. T’as la tête dure… Ça, ça vient de ta mère.',dict(j='warm, chuckling, proud')],
  ['gros','moi',A,'Y a un vieux garage, aux Halles, avec un rideau de fer tout rouillé. C’est là que j’ai commencé. J’avais vingt ans, et pas un rond.',dict(j='nostalgic, slow, remembering')],

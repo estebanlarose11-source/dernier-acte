@@ -75,7 +75,7 @@ static func recit() -> String:
 static func fiche(e: String) -> Array:      # [quoi faire, comment, où]
 	if e == "@suite": var s := Missions.suivante(); return [s.pas[0][2], s.d, Missions.depart(s)]
 	return E.get(e, ["", "", ""])
-static func domaine() -> Dictionary: return HISTOIRE if recit() and commun() == "" or voie() == "" else D[voie()]
+static func domaine() -> Dictionary: return HISTOIRE if Missions.en_acte() or recit() and commun() == "" or voie() == "" else D[voie()]
 const HISTOIRE := {"n": "L’héritage", "ic": "etoile", "coul": "ffd25a"}
 ## ce qu'on écrit au-dessus de l'étape
 static func entete() -> String:

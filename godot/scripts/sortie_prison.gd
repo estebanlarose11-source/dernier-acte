@@ -45,7 +45,7 @@ func avancer(dt: float) -> void:
 	voile.color.a = maxf(1.0 - x / fondu, 0.0 if fin_ else 1.0 - (s - x) / 0.45); jv.sons._process(0.0)
 	var v := get_viewport().get_visible_rect().size; var h := v.y * 0.105; if fin_: h *= 1.0 - smoothstep(0.72, 1.0, e)
 	bandes[0].size = Vector2(v.x, h); bandes[1].position = Vector2(0, v.y - h); bandes[1].size = Vector2(v.x, h); passer.position = Vector2(v.x - 260, 14); passer.modulate.a = 0.55 if t > 1.5 else 0.0
-	nom.size = Vector2(v.x, 30); nom.position = Vector2(0, v.y - h - 104); mots.size = Vector2(minf(1100, v.x * 0.8), 80); mots.position = Vector2((v.x - mots.size.x) / 2, v.y - h - 74); nom.visible = mots.text != "" and x < duree - 0.35; mots.visible = nom.visible
+	nom.size = Vector2(v.x, 30); nom.position = Vector2(0, v.y - h - 122); mots.size = Vector2(minf(1100, v.x * 0.8), 80); mots.position = Vector2((v.x - mots.size.x) / 2, v.y - h - 92); nom.visible = mots.text != "" and x < duree - 0.35; mots.visible = nom.visible
 	titre.size = Vector2(v.x, 160); titre.position = Vector2(0, v.y * 0.5 - 90); titre.modulate.a = smoothstep(0.8, 2.0, x) * (1.0 - smoothstep(4.6, 5.8, x)) if plan == 4 else 0.0
 func _suivant() -> void:
 	n_ += 1; var q: Array = F[n_]; plan = q[0]; x = 0.0; mv = 0.0; nom.text = {"Aldo": "Ton père"}.get(q[1], q[1]); mots.text = q[2]; var son := 0.0; jv.sons.voix.stop()
@@ -84,15 +84,16 @@ func _d3() -> void: moi.visible = false; _route("ouest", 300.0); _rouler(0.0, 0.
 func _p3(e: float, dt: float) -> void:
 	_rouler(24.0, dt); var q := _sur_route(360.0); var f: Vector3 = q[2]; var c: Vector3 = q[0] + Vector3(f.z, 0, -f.x) * 9.5; c.y = maxf(c.y, Ville.sol(c.x, c.z)) + 1.5; _oeil(c, (a.position if a else q[0]) + Vector3.UP * 0.9, lerpf(38, 46, e))
 # 8 : on roule à côté de la Twingo
-func _d8() -> void: pass
+func _deja() -> void: moi.visible = false; if R.is_empty(): _d3(); ri = 420.0 # une image prise toute seule : la voiture roule déjà
+func _d8() -> void: _deja()
 func _flanc() -> Array: var f := Vector3(sin(a.cap), 0, cos(a.cap)) if a else Vector3.BACK; return [a.position if a else _sur_route(ri)[0], f, Vector3(f.z, 0, -f.x)]
 func _haut(p: Vector3, h: float) -> Vector3: p.y = maxf(p.y, Ville.sol(p.x, p.z) + h); return p
 func _p8(e: float, dt: float) -> void: _rouler(21.0, dt); var q := _flanc(); _oeil(_haut(q[0] + q[2] * lerpf(4.4, 3.5, e) + q[1] * lerpf(2.4, 0.6, e) + Vector3.UP * 1.25, 0.7), q[0] + Vector3.UP * 0.95, 40)
 # 9 : devant, le pare-brise
-func _d9() -> void: pass
+func _d9() -> void: _deja()
 func _p9(e: float, dt: float) -> void: _rouler(21.0, dt); var q := _flanc(); _oeil(_haut(q[0] + q[1] * lerpf(8.5, 5.6, e) + q[2] * 1.7 + Vector3.UP * 1.35, 0.6), q[0] + Vector3.UP * 1.0, 34)
 # 10 : de haut, toute petite dans le paysage
-func _d10() -> void: pass
+func _d10() -> void: _deja()
 func _p10(e: float, dt: float) -> void: _rouler(21.0, dt); var q := _flanc(); _oeil(_haut(q[0] - q[1] * lerpf(16, 26, e) + q[2] * lerpf(9, 15, e) + Vector3.UP * lerpf(7, 15, e), 3.0), q[0] + q[1] * 14.0, 50)
 # 4 : la ville au bout de la route, et le titre
 func _d4() -> void:
