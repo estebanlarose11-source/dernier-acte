@@ -4147,8 +4147,8 @@
 "mus": "siege",
 "gens": {
 "moi": [
-0,
-2.6,
+-0.65,
+2.2,
 "pixel"
 ],
 "pixel": [
@@ -4618,7 +4618,7 @@
 }
 ],
 [
-"haut",
+"groupe",
 "moi",
 "",
 "",
@@ -4729,27 +4729,27 @@
 "mus": "final",
 "gens": {
 "sacha": [
-1.6,
-1.6,
+1.4,
+1.5,
 "moi"
 ],
 "borgne": [
-3.2,
-2.2,
+2.45,
+2.0,
 "moi"
 ],
 "sorel": [
--1.8,
-1.6,
+-0.9,
+1.3,
 "moi"
 ],
 "pixel": [
--3.4,
-2.3,
+-1.9,
+2.0,
 "moi"
 ],
 "moi": [
-0,
+0.35,
 2.9,
 "sacha"
 ]
@@ -4802,7 +4802,7 @@
 }
 ],
 [
-"haut",
+"groupe",
 "moi",
 "Aldo",
 "T’avoir à table, le dimanche… Ça, ça se fait.",

@@ -369,7 +369,7 @@ S={
  ['gros','moi',T,'Je croyais que c’était celle de la cave.',dict(j='stunned, whispering')],
  ['gros','keller',KE,'Vous l’avez dans la poche depuis le premier jour ?',dict(j='incredulous, first crack of a smile')],
  ['large','keller',KE,'Je suis de la police. Je ne vous ai donc rien demandé. Mais si ces papiers arrivaient sur mon bureau…',dict(j='careful, meaningful, looking away')]]),
-'e4a':dict(ou='planque',h=22,mus='siege',gens={'moi':[0,2.6,'pixel'],'pixel':[.6,1.0,'moi'],'falco':[2.2,1.5,'moi'],'tarek':[-1.6,1.3,'moi'],'borgne':[3.7,2.3,'moi','borgne_la'],'sacha':[-3.2,2.2,'moi','sacha_la']},plans=[
+'e4a':dict(ou='planque',h=22,mus='siege',gens={'moi':[-.65,2.2,'pixel'],'pixel':[.6,1.0,'moi'],'falco':[2.2,1.5,'moi'],'tarek':[-1.6,1.3,'moi'],'borgne':[3.7,2.3,'moi','borgne_la'],'sacha':[-3.2,2.2,'moi','sacha_la']},plans=[
  ['groupe','pixel',P,'La Banque Centrale de Valmère. Alors, non, personne l’a jamais fait. Oui, c’est de la folie. Voilà, c’est dit, on passe à la suite.',dict(j='nervous, funny, rallying the team',d=7.5)],
  ['gros','tarek',TA,'Moi, cette fois, je sais conduire. Falco m’a appris. Enfin… j’ai calé que deux fois.',dict(j='proud, nervous')],
  ['gros','borgne',BO,'J’ai toujours ma chaise, et un œil qui marche. Ça suffit pour tenir une porte.',dict(j='gruff, calm, loyal',si='borgne_la')],
@@ -406,7 +406,7 @@ S={
  ['gros','moi',T,'On dit bonjour. Et merci. À tout le monde. Tous les jours.',dict(j='calm, firm, a lesson learned')],
  ['gros','falco',FA,'Ça, il y avait jamais pensé, le Vieux.',dict(j='deeply touched, smiling')],
  ['dos','moi',P,'La ville est à toi. Fais attention. C’est comme ça qu’il a commencé, lui aussi.',dict(j='warm, a shadow of worry')],
- ['haut','moi','','',dict(d=6.0)]]),
+ ['groupe','moi','','',dict(d=6.0)]]),
 'f_arreter':dict(ou='port',h=7.5,mus='final',gens={'keller':[1.4,2.2,'moi'],'moi':[-.8,2.4,'keller'],'pixel':[-2.6,3.0,'keller'],'falco':[-4.2,3.2,'keller']},autos=[['twingo2',-6.5,6.0,90,'']],plans=[
  ['gros','moi',T,'Tout est là. Lui, mon père, et moi aussi, sans doute.',dict(j='peaceful, tired',an={'moi':'donne'})],
  ['gros','keller',KE,'… Je n’ai trouvé que les papiers de Vasseur. Le reste était illisible. Il a beaucoup plu, sur ce port.',dict(j='deadpan, a rare kindness')],
@@ -414,13 +414,13 @@ S={
  ['gros','falco',FA,'Et on va où, comme ça ?',dict(j='cheerful, a little lost')],
  ['gros','moi',T,'Où tu veux. C’est dimanche.',dict(j='light, free, smiling for the first time')],
  ['haut','moi','','',dict(d=6.5)]]),
-'f_table':dict(ou='kebab',h=13,mus='final',gens={'sacha':[1.6,1.6,'moi'],'borgne':[3.2,2.2,'moi'],'sorel':[-1.8,1.6,'moi'],'pixel':[-3.4,2.3,'moi'],'moi':[0,2.9,'sacha']},plans=[
+'f_table':dict(ou='kebab',h=13,mus='final',gens={'sacha':[1.4,1.5,'moi'],'borgne':[2.45,2.0,'moi'],'sorel':[-.9,1.3,'moi'],'pixel':[-1.9,2.0,'moi'],'moi':[.35,2.9,'sacha']},plans=[
  ['groupe','sacha',SA,'Poussez-vous, poussez-vous ! Madame Sorel, chez nous, on mange avec les doigts !',dict(j='joyful, loud, family lunch',d=5.5)],
  ['gros','sorel',SO,'Cher ami, j’ai tenu des maisons où l’on mangeait avec bien pire.',dict(j='delicious irony, amused')],
  ['gros','borgne',BO,'On était cinq, à sa table. Et personne parlait.',dict(j='gruff, thoughtful')],
  ['gros','moi',T,'À celle-là, on parle. Même quand ça fait peur. Surtout quand ça fait peur.',dict(j='quiet authority, warm')],
  ['gros','pixel',P,'Et on téléphone d’une cabine !',dict(j='laughing at herself, tears in her eyes')],
- ['haut','moi',A,'T’avoir à table, le dimanche… Ça, ça se fait.',dict(j='very tender, distant memory',d=7.0)]]),
+ ['groupe','moi',A,'T’avoir à table, le dimanche… Ça, ça se fait.',dict(j='very tender, distant memory',d=7.0)]]),
 }
 # une mission : id, acte, n, qui (qui la donne), d (résumé), faut [étapes de Conseils à avoir faites avant], pas [[genre, …]], choix [[texte, dessous, clé, prix]], gain, ouvre (ce qui change après)
 # genres : cine scène ; aller lieu mot ; faire étape mot [réponse qu'il faut avoir donnée] ; braquer lieu mot ; donner objet combien [réponse] ; prendre lieu mot secondes objet ; police étoiles mot ; battre bande combien lieu mot ;
