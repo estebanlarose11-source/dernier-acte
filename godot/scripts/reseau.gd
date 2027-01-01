@@ -3,7 +3,7 @@ extends Node
 ## demandent leurs gestes à l'hôte et recopient ce qu'il leur envoie : positions 20 fois par seconde, changements d'état et événements par la voie sûre.
 const PORT := 47664
 const PORTD := 47665
-const VERSION := 39
+const VERSION := 40
 const INVITES := 2
 const COUL := [Color("d9a653"), Color("7fb2ea"), Color("9fd89f")]
 signal trouvees            # la liste des parties ouvertes a changé
@@ -448,7 +448,7 @@ func coup(k: String, pts: Array, touches: Array, discret: bool) -> void:
 	tirs[q.i] = 0.0; aux_autres("tirj", {"i": q.i, "k": k, "p": pts.slice(0, 4)}, q.i)
 	s.avec(q, func():
 		for t in touches.slice(0, 12):
-			for e in (jeu.S.pol if t[0] == "p" else (jeu.S.get("deh", []) if t[0] == "d" else jeu.S.ot)): if int(e.id) == int(t[1]): if not e.st in ["parti", "mort", "hors"]: s.touche(t[0], e, clampf(t[2], 0, 200), t[3])
+			for e in (jeu.S.pol if t[0] == "p" else (jeu.S.get("deh", []) if t[0] == "d" else jeu.S.ot)): if int(e.id) == int(t[1]): if not e.st in ["parti", "mort", "hors"]: s.touche(t[0], e, clampf(t[2], 0, 200), t[3], str(t[4]) if t.size() > 4 else "")
 		for z in pts.slice(0, 12): if z is Vector3 and z.z > 22 and q.z < 21: s.vers_dehors(z); break
 		if discret: s.feutre()
 		else: s.bruit())

@@ -5,6 +5,7 @@ const MINI := [6.5, 5.0, 4.5, 5.0, 7.5, 6.0, 5.0, 5.5, 5.0, 5.5, 6.0]      # ce 
 var jv: JeuVille; var cam := Camera3D.new(); var moi: Perso; var a: Auto
 var F: Array = Cinema.J().film; var n_ := -1; var duree := 5.0; var muet := false; var nom := Label.new(); var mots := Label.new()      # n_ : où l’on en est dans F ; plan : ce qu’on voit
 var plan := -1; var x := 0.0; var t := 0.0
+var adire := []; var pret := false; var _att := 0.0; var _bon := 0; var _im := 0      # comme dans cinema.gd : la voix attend l’image
 var voile := ColorRect.new(); var bandes := []; var passer := Label.new(); var titre := Label.new()
 var p0 := Vector3.ZERO; var c0 := 0.0          # la place de la Twingo devant le studio
 var mp := Vector3.ZERO; var mc := 0.0; var mv := 0.0     # celui qui marche
@@ -30,7 +31,12 @@ func _unhandled_input(e: InputEvent) -> void:
 func _process(dt: float) -> void:
 	if _f: return
 	var boite := jv.get_parent(); if boite and boite.get_parent() and boite.get_parent().get("occupe") == true: return   # le carton de chargement est encore là
-	dt = minf(dt, 0.05); t += dt; x += dt; avancer(dt)
+	if not pret:
+		_att += dt; _bon = _bon + 1 if dt < 0.06 else 0; avancer(0.0); voile.color.a = 1.0; nom.visible = false; mots.visible = false
+		if _att > 0.3 and _bon >= 5 or _att > 4.0: pret = true
+		return
+	_im += 1; t += minf(dt, 0.05); x += minf(dt, 0.25 if adire.is_empty() else 0.05); avancer(minf(dt, 0.05))
+	if adire and not _f and (x > (0.9 if n_ == 0 else 0.15) and _im > 2 and dt < 0.06 or x > 1.5): jv.sons.dire(adire[0], adire[1]); adire = []      # le plan est chargé et visible : on parle
 ## aller tout de suite à un plan (captures)
 func montrer(n: int, x0: float) -> void:
 	n_ = n - 1; muet = true; _suivant(); while x < x0: x += 0.033; avancer(0.033)
@@ -50,7 +56,8 @@ func avancer(dt: float) -> void:
 func _suivant() -> void:
 	n_ += 1; var q: Array = F[n_]; plan = q[0]; x = 0.0; mv = 0.0; nom.text = {"Aldo": "Ton père"}.get(q[1], q[1]); mots.text = q[2]; var son := 0.0; jv.sons.voix.stop()
 	if q[2] != "" and not muet: if n_ == 3: jv.sons.jouer("clic")
-	if q[2] != "" and not muet: son = jv.sons.dire(q[1], q[2])
+	adire = []; _im = 0
+	if q[2] != "" and not muet: adire = [q[1], q[2]]; son = jv.sons.longueur(q[1], q[2]) + (0.9 if n_ == 0 else 0.15)
 	duree = maxf(MINI[plan], son + 0.7 if son > 0.0 else 1.2 + q[2].length() * 0.06)
 	call("_d%d" % plan); if jv.piece == null: jv.ville.autour(cam.global_position)
 func _oeil(p: Vector3, vers: Vector3, f := 50.0) -> void: cam.fov = f; if p.distance_to(vers) > 0.1: cam.look_at_from_position(p, vers)

@@ -81,7 +81,7 @@ func _ready() -> void:
 	else: await _essai()
 	get_tree().quit(1 if rate else 0)
 func _essai() -> void:
-	for q in [["alertes", _essai_alertes], ["rivaux", _essai_rivaux], ["gros", _essai_gros], ["entreprises", _essai_entreprises], ["banque", _essai_banque], ["activites", _essai_activites], ["campagne", _essai_campagne], ["chasse", _essai_chasse], ["peche", _essai_peche], ["prises", _essai_prises], ["livraisons", _essai_livraisons], ["paliers", _essai_paliers], ["debout", _essai_debout], ["blocages", _essai_blocages], ["fluide", _essai_fluide], ["portieres", _essai_portieres], ["contact", _essai_contact], ["menu", _essai_menu], ["guide", _guide_touches], ["aventure", _essai_aventure], ["antenne", _essai_antenne], ["physique", _essai_physique], ["defis", _essai_defis], ["ronds", _essai_ronds], ["fuite", _essai_fuite], ["rue", _marche], ["secours", _essai_secours], ["aeroport", _essai_aeroport], ["montagne", _essai_montagne], ["montees", _essai_montees], ["golf", _essai_golf], ["casse", _essai_casse], ["ciel", _essai_ciel], ["engins", _essai_engins], ["roue", _essai_roue], ["habits", _essai_habits], ["voix", _essai_voix], ["montres", _essai_montres], ["armurerie", _essai_armurerie], ["triche", _essai_triche], ["chocs", _essai_chocs], ["rencontres", _essai_rencontres], ["carte", _essai_carte], ["perso", _essai_perso], ["conso", _essai_conso], ["plateaux", _essai_plateaux], ["usine", _essai_usine], ["quartiers", _essai_quartiers], ["histoire", _essai_histoire], ["police", _police], ["prison", _prison], ["taule", _taule], ["combat", _combat], ["vols", _vols], ["debut", _debut], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["interieurs", _essai_interieurs], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans], ["motos", _motos], ["garages", _garages], ["casino", _essai_casino], ["nuits", _essai_nuits], ["fosse", _essai_fosse], ["dessous", _dessous]]:
+	for q in [["impacts", _essai_impacts], ["tempete", _essai_tempete], ["cinematique", _essai_cinematique], ["alertes", _essai_alertes], ["rivaux", _essai_rivaux], ["gros", _essai_gros], ["entreprises", _essai_entreprises], ["banque", _essai_banque], ["activites", _essai_activites], ["campagne", _essai_campagne], ["chasse", _essai_chasse], ["peche", _essai_peche], ["prises", _essai_prises], ["livraisons", _essai_livraisons], ["paliers", _essai_paliers], ["debout", _essai_debout], ["blocages", _essai_blocages], ["fluide", _essai_fluide], ["portieres", _essai_portieres], ["contact", _essai_contact], ["menu", _essai_menu], ["guide", _guide_touches], ["aventure", _essai_aventure], ["antenne", _essai_antenne], ["physique", _essai_physique], ["defis", _essai_defis], ["ronds", _essai_ronds], ["fuite", _essai_fuite], ["rue", _marche], ["secours", _essai_secours], ["aeroport", _essai_aeroport], ["montagne", _essai_montagne], ["montees", _essai_montees], ["golf", _essai_golf], ["casse", _essai_casse], ["ciel", _essai_ciel], ["engins", _essai_engins], ["roue", _essai_roue], ["habits", _essai_habits], ["voix", _essai_voix], ["montres", _essai_montres], ["armurerie", _essai_armurerie], ["triche", _essai_triche], ["chocs", _essai_chocs], ["rencontres", _essai_rencontres], ["carte", _essai_carte], ["perso", _essai_perso], ["conso", _essai_conso], ["plateaux", _essai_plateaux], ["usine", _essai_usine], ["quartiers", _essai_quartiers], ["histoire", _essai_histoire], ["police", _police], ["prison", _prison], ["taule", _taule], ["combat", _combat], ["vols", _vols], ["debut", _debut], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["interieurs", _essai_interieurs], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans], ["motos", _motos], ["garages", _garages], ["casino", _essai_casino], ["nuits", _essai_nuits], ["fosse", _essai_fosse], ["dessous", _dessous]]:
 		if part in ["", q[0]]: seed(5); await neuf({"ou": "planque", "V": {"heure": 15.0}}); await q[1].call()
 	print("BILAN ville : %d bons, %d ratés" % [bon, rate])
 ## l'engin garé le plus à l'écart de sa sorte
@@ -2548,6 +2548,55 @@ func _essai_gros() -> void:
 		s.masquer(true); s.faire("essai:0000" if opt.enig.code != "0000" else "essai:1111"); v(S.rates == 1 and S.portes.haute, "un mauvais code n’ouvre rien"); s.faire("essai:" + opt.enig.code); v(S.ok_code and not S.portes.haute and S.tSiege > 1e8 or S.ok_code, "le bon code ouvre la grande porte")
 		if opt.acc == "badge": v(not S.portes.arriere and not S.portes.chambre, "le badge a ouvert le reste")
 		Operation.abandonner()
+## les balles et les corps (mutile.gd) : une balle sur chaque partie, et ce que ça change
+func _cible(i: int, arme := false) -> Dictionary:
+	var vie := jv.vie; var n := vie._quelqu_un(); n.visible = true; n.position = jv.j.position + Vector3(1.4 * i, 0, 6.0); n.position.y = Ville.sol(n.position.x, n.position.z)
+	var q := {"n": n, "b": Ville.case(n.position), "k": 0, "s": 1, "v": 0.0, "terre": 0.0, "fuit": 0.0, "yaw": 0.0, "dec": 0.0, "id": Vie.neuf(), "mod": n.get_meta("mod"), "pose": "idle", "pose_yaw": 0.0}; vie.gens.append(q)
+	if arme: vie._renfort(q); q = vie.agents[-1]
+	n.vivre({"x": n.position.x, "y": n.position.y, "z": n.position.z, "yaw": 0.0, "an": "aim" if arme else "idle", "arme": "xd" if arme else "", "pit": 0.0, "mv": 0.0}, 0.1, false); return q
+func _vers(q: Dictionary, os: String, bout := "") -> Dictionary:
+	var n: Perso = q.n; var p: Vector3 = n.sq.global_transform * n.sq.get_bone_global_pose(n.sq.find_bone("Bip01 " + os)).origin
+	if bout: p = p.lerp(n.sq.global_transform * n.sq.get_bone_global_pose(n.sq.find_bone("Bip01 " + bout)).origin, 0.5)
+	else: p += Vector3.UP * 0.08
+	var o := p + Vector3(0, 0.1, 1.2); return jv.vie.tirer(o, (p - o).normalized(), 20.0)
+## tout en même temps : poursuite à quatre étoiles, foule, tirs, chutes, tôles ; aucune image ne doit traîner
+func _essai_tempete() -> void:
+	await Avance.lire(func(_x): pass, func(): await get_tree().process_frame); var vie := jv.vie; vie.dens = 1.0; if jv.piece: jv.sortir()
+	jv.poser(Vie.carref(Vector2i(9, 8)) + Vector3(7, 0, 7), 0); await att(6.0); set_process(false)
+	for q in [["une voiture de police", func(): var a := Auto.new("police"); vie.add_child(a); a.queue_free()], ["un passant", func(): var p := vie._quelqu_un(); p.queue_free()], ["une balle dans le torse", func(): Mutile.impact(vie.gens[0].n, "torse", vie.gens[0].n.position + Vector3.UP, Vector3.BACK)], ["un bras", func(): Mutile.impact(vie.gens[0].n, "brasL", vie.gens[0].n.position + Vector3.UP, Vector3.BACK)], ["une chute", func(): vie._blesser(vie.gens[0], 300.0)]]:
+		var z := []; for k in 4: var a := Time.get_ticks_usec(); q[1].call(); z.append(snappedf((Time.get_ticks_usec() - a) / 1000.0, 0.1)); await get_tree().process_frame
+		print("  pires : ", q[0], " ", z, " ms")
+	vie.chercher(4); var T := []; var pires := []; var n := 0; var c_ := Chrono.new(); add_child(c_); c_.deb = Time.get_ticks_usec()
+	for i in 900:
+		jv.V.sante = 100.0; jv.j.terre = 0.0
+		if i % 90 == 0: vie.chercher(4)
+		if i % 60 == 0 and vie.agents.size() < 10: for q in vie.gens.slice(0, 3): if q.get("terre", 0.0) <= 0: vie._renfort(q)
+		if i % 6 == 0:
+			var L: Array = (vie.agents + vie.gens).filter(func(q): return q.get("terre", 0.0) <= 0 and q.n.visible and q.n.position.distance_to(jv.j.position) < 45.0)
+			if L: var q: Dictionary = L[(i / 6) % L.size()]; var o: Vector3 = jv.j.position + Vector3.UP * 1.5; var c: Vector3 = q.n.position + Vector3.UP * (1.65 if n % 3 == 0 else 1.15); vie.tirer(o, (c - o).normalized(), 34.0); n += 1
+		await get_tree().process_frame; var m := (c_.fin - c_.deb) / 1000.0; c_.deb = Time.get_ticks_usec(); if i > 5: T.append(m); pires.append([snappedf(m, 0.1), i, vie.gens.size(), vie.agents.size(), vie.flics.size(), vie.circ.size()])
+	T.sort(); pires.sort_custom(func(a, b): return a[0] > b[0]); print("  les pires : ", pires.slice(0, 8)); v(T[int(T.size() * 0.99)] < 33.0, "%d tirs : image à %.1f ms, 1 %% des images au-dessus de %.1f, la pire %.1f ms" % [n, T[T.size() / 2], T[int(T.size() * 0.99)], T[-1]]); vie.calmer()
+## une scène ne parle jamais avant que son image soit là
+func _essai_cinematique() -> void:
+	jv.vie.calmer(); set_process(false)
+	for id in ["a1a", "a1b", "film"]:
+		if id != "film" and not Cinema.J().scenes.has(id): continue
+		jv.sons.voix.stop(); var c: Node = Cinema.new(jv, id, Callable()) if id != "film" else SortiePrison.new(jv); jv.add_child(c); var n := 0
+		v(not jv.sons.voix.playing, "%s : rien ne parle pendant le chargement" % id); while is_instance_valid(c) and not jv.sons.voix.playing and n < 1500: n += 1; await get_tree().process_frame
+		v(is_instance_valid(c) and n < 1500 and c.pret and c.voile.color.a < 0.75, "%s : la voix part quand on voit la scène (image %d, noir %.2f)" % [id, n, c.voile.color.a if is_instance_valid(c) else -1.0])
+		if is_instance_valid(c): c.finir(); await att(0.5)
+func _essai_impacts() -> void:
+	var vie := jv.vie; vie.calmer(); vie.dens = 0.0; if jv.piece: jv.sortir(); await att(0.3)
+	jv.poser(Vie.carref(Vector2i(14, 10)) + Vector3(14, 0, 1.0), 0); await att(0.2); for q in vie.gens.duplicate(): vie._ranger(q)
+	set_process(false); var L := [["Head", "", "tete", true], ["L UpperArm", "L Forearm", "brasL", false], ["R Forearm", "R Hand", "brasR", false], ["L Calf", "L Foot", "jambeL", true], ["R Thigh", "R Calf", "jambeR", true]]
+	for i in L.size():
+		var q := _cible(i); var r := _vers(q, L[i][0], L[i][1]); v(r.qui != null and is_same(r.qui, q) and r.part == L[i][2], "%s : touché (%s, à %.2f m)" % [L[i][2], r.part, r.t]); v(q.n.mu == Mutile.BIT[L[i][2]], "la partie a disparu")
+		var b: int = q.n.sq.find_bone("Bip01 " + String(Mutile.COUPE[L[i][2]][0])); v(q.n.sq.get_bone_pose_scale(b).x < 0.02, "on ne la voit plus"); v((q.terre > 0) == L[i][3], "il %s" % ("tombe" if L[i][3] else "reste debout"))
+		await att(0.4); v(q.n.sq.get_bone_pose_scale(b).x < 0.02, "et elle ne revient pas"); if L[i][3]: q.terre = 0.01; await att(0.1); v(q.terre > 1.0, "il ne se relève pas")
+		var n: Perso = q.n; vie._ranger(q); v(not vie._pool.has(n), "il ne ressert pas")
+	var t := _cible(5); var r := _vers(t, "Spine1"); v(r.part == "torse" and t.n.mu == 0 and t.terre <= 0 and int(t.n.get_meta("plaies", 0)) == 1, "torse : une plaie, rien en moins (%s)" % r.part); vie._ranger(t)
+	vie.chercher(2); var f := _cible(6, true); r = _vers(f, "R Forearm", "R Hand"); v(r.part == "brasR" and not vie.agents.has(f), "un policier sans le bras de l’arme tombe (%s)" % r.part)
+	var w := PackedFloat32Array([0.0]); var x := (1 | 31 << 19 | 1 << 18 | 2047 << 7); w[0] = x; v(int(w[0]) == x, "le numéro passe entier entre amis"); vie.calmer()
 func _essai_rivaux() -> void:
 	jv.vie.dens = 0.0; jv.vie.calmer(); jv.V.planque = true; Campagne.C.xp = 9000.0; Campagne.C.argent = 100000.0; jv.V.reserve = Empire.RESERVE.size() - 1; var R := Rivaux; for n in 6: Campagne.C.niv.coffre = maxi(int(Campagne.C.niv.get("coffre", 0)), n if n < Campagne.AM.coffre.lv.size() else 0)
 	for g in R.F:
@@ -2733,3 +2782,8 @@ func _essai_peche() -> void:
 		c = Vector3(-2900 + (i % 40) * 145.0, 0, -500 + (i / 40) * 4.0); if Dehors.dedans(c.x, c.z) or Aeroport.dans(c.x, c.z) or Dehors.mouille(c.x, c.z) or Dehors.terrain(c.x, c.z) > 9.0 or not Peche.eau(c + Vector3(0, 0, 7)): continue
 		trouve = true; break
 	jv.poser(c, 0.0); await att(0.4); v(trouve and action("peche").is_valid(), "au bord d’une rivière en pleine campagne : %s" % str(c.round())); jv.vie.dens = 1.0
+## la fin des calculs d’une image (le reste du temps, l’ordinateur attend)
+class Chrono extends Node:
+	var deb := 0; var fin := 0
+	func _init() -> void: process_priority = 100000
+	func _process(_d: float) -> void: fin = Time.get_ticks_usec()

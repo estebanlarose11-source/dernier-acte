@@ -168,6 +168,7 @@ const CLIPS := {"danse": "nuit_pas", "work": "work_mid", "table": "work_table", 
 var ombre := true
 func _ombre(o: bool) -> void:   # une ombre portée du soleil coûte un deuxième dessin du personnage : seulement là où le soleil arrive
 	ombre = o; for m: GeometryInstance3D in find_children("*", "GeometryInstance3D", true, false): m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if o else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+var mu := 0                              # ce que les balles lui ont enlevé (mutile.gd)
 var mou: Corps                           # le corps qui tombe (corps.gd)
 var elan := Vector3.ZERO                 # d'où vient le coup, posé par les règles juste avant la chute
 var _leve := 0.0
@@ -273,6 +274,10 @@ func _regarder(e: Dictionary, dt: float) -> void:
 	var k := 1.0 - exp(-dt * 5.5); _rx = lerpf(_rx, x, k); _ry = lerpf(_ry, y, k); if absf(_rx) + absf(_ry) < 0.004: return
 	plier("Bip01 Neck", Vector3.UP, _ry * 0.40); plier("Bip01 Head", Vector3.UP, _ry * 0.55); plier("Bip01 Neck", Vector3.RIGHT, _rx * 0.35); plier("Bip01 Head", Vector3.RIGHT, _rx * 0.55)
 func vivre(e: Dictionary, dt: float, loin: bool) -> void:
+	if int(e.get("mu", 0)) & ~mu: Mutile.poser(self, int(e.mu), etat == "")
+	_vit(e, dt, loin)
+	if mu: Mutile.tenir(self)
+func _vit(e: Dictionary, dt: float, loin: bool) -> void:
 	if cause and not e.an in ["lie", "assis", "assis_bas", "kneel"]: e = e.duplicate(); e.an = cause.an; e.yaw = cause.yaw; e.mv = 0.0; e.vers = cause.get("vers")
 	elif cause and e.an in ["assis", "assis_bas"]: e = e.duplicate(); e.vers = cause.get("vers")   # assis : il tourne la tête vers toi
 	if e.an == "lie" and mou == null and not loin and not etat in ["", "lie"]:

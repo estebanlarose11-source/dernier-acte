@@ -166,7 +166,7 @@ func _tenu(o: Dictionary) -> bool:
 	return false
 func tuer_otage(o, moi: bool) -> void:   # on ne tue personne : il est blessé, et ça coûte cher
 	if o.st == "mort": return
-	o.st = "mort"; o.an = "lie"; S.blesses_civ += 1; info("%s est blessé. La police ne l’oubliera pas." % ("Le vigile" if o.key == "vigile" else "Quelqu’un"), "bad"); alerte(true, "Un blessé : quelqu’un a déclenché l’alarme")
+	o.st = "mort"; o.an = "lie"; S.blesses_civ += 1; info("%s est %s. La police ne l’oubliera pas." % ["Le vigile" if o.key == "vigile" else "Quelqu’un", "mort" if int(o.get("mu", 0)) & 1 else "blessé"], "bad"); alerte(true, "Un blessé : quelqu’un a déclenché l’alarme")
 	for q in S.ot: if q.st == "sol" and not q.att and h() < 0.4: q.st = "panique"; q.w = 2.0
 	S.parole -= 2; Pourparlers.bouge(self, Pourparlers.BLESSE)
 func blesser(t: Dictionary, d: float, par) -> void:

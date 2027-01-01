@@ -498,7 +498,7 @@ func _evt(n: String, d: Variant) -> void:
 		"arrete": sons.parler(Paroles.POLICE.pris.pick_random(), "agent"); _arrete(d)
 		"klaxon": sons.jouer("klaxon", d)
 		"blinde": fourgon.touche(d)
-		"fant": coop.toucher(d[0], d[1])
+		"fant": coop.toucher(d[0], d[1], d[2] if d.size() > 2 else "")
 		"perce": coop.percer(d[0], d[1], d[2])
 		"pneu": sons.jouer("boum", d.position, -12.0); armes._bouffee(d.position + Vector3.UP * 0.3, 4, 0.3, 0.4)
 		"panne": sons.jouer("panne", d.position); dire("Voiture de police hors course", "or")

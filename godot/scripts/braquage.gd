@@ -1177,9 +1177,11 @@ func crier() -> int:
 			else: o.st = "marche"
 	if n: S.peur = clampf(S.peur + 1, 0, 100)
 	return n
-## tir du joueur : renvoie { t: distance, mur: résultat du rayon ou {}, qui: touché ou null, tete }
+## ce que touche vraiment la balle sur le corps qu’on voit (Monde.viser) ; vide quand il n’y a pas d’image
+var viseur := Callable()
+## tir du joueur : renvoie { t: distance, mur: résultat du rayon ou {}, qui: touché ou null, tete, part }
 func tirer(o: Vector3, d: Vector3, degats: float, loin := 70.0) -> Dictionary:
-	var m := mur(o, d, loin); var best := loin if m.is_empty() else o.distance_to(m.position); var qui = null; var tete := false; var typ := ""
+	var m := mur(o, d, loin); var best := loin if m.is_empty() else o.distance_to(m.position); var qui = null; var tete := false; var typ := ""; var part := ""
 	const H := [[1.62, 0.15, true], [1.25, 0.27, false], [0.85, 0.25, false], [0.4, 0.2, false]]
 	const L := [[1.05, 0.16, true], [0.65, 0.3, false], [0.25, 0.3, false]]
 	for g in [["p", S.pol], ["o", S.ot], ["d", S.get("deh", [])]]:
@@ -1188,11 +1190,15 @@ func tirer(o: Vector3, d: Vector3, degats: float, loin := 70.0) -> Dictionary:
 			for z in (L if a.st in ["sol", "sol2", "malade", "abri"] else H):
 				var v := Vector3(a.x - o.x, a.y + z[0] - o.y, a.z - o.z); var b := v.dot(d)
 				if b < 0 or b > best: continue
-				if v.length_squared() - b * b < z[1] * z[1]: best = b; qui = a; tete = z[2]; typ = g[0]
-	if qui != null and not miroir: touche(typ, qui, degats, tete)
+				if v.length_squared() - b * b < z[1] * z[1]: best = b; qui = a; tete = z[2]; typ = g[0]; part = "tete" if tete else "torse"
+			var fin: Array = viseur.call(g[0], a, o, d, best) if viseur.is_valid() else []
+			if fin: best = fin[1]; qui = a; typ = g[0]; part = fin[0]; tete = part == "tete"; break
+	if qui != null and not miroir: touche(typ, qui, degats, tete, part if viseur.is_valid() else "")
 	if not miroir and o.z < 21 and o.z + d.z * best > 22: vers_dehors(o + d * best)
-	return {"t": best, "mur": m if qui == null else {}, "qui": qui, "tete": tete, "typ": typ}
-func touche(typ: String, qui: Dictionary, degats: float, tete: bool) -> void:
+	return {"t": best, "mur": m if qui == null else {}, "qui": qui, "tete": tete, "typ": typ, "part": part}
+func touche(typ: String, qui: Dictionary, degats: float, tete: bool, part := "") -> void:
+	if Mutile.BIT.has(part):   # une partie du corps en moins : sans tête ou sans jambe il tombe, sans la main qui tient l’arme aussi
+		qui.mu = int(qui.get("mu", 0)) | int(Mutile.BIT[part]); if Mutile.couche(part) or part == "brasR" and (typ != "o" or qui.st == "arme"): degats = 999.0
 	if typ == "p":
 		if qui.st == "attend": qui.st = "va"
 		toucher_policier(qui, degats * (3.0 if tete else 1.0), tete, true)

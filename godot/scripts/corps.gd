@@ -35,7 +35,8 @@ func _naitre(elan: Vector3, vire: float) -> void:
 	var ma := PhysicsMaterial.new(); ma.friction = 0.75; ma.bounce = 0.04; sol.physics_material_override = ma
 	var pivot := p.global_position + Vector3.UP * 0.9; var droite := p.global_basis.x.normalized()
 	for k in M:
-		var d: Array = M[k]; var o := _os(d[0]); var a := o.origin; var z := _os(d[1]).origin if d[1] else a + p.global_basis.y * 0.17; var dir := (z - a); var l := maxf(0.05, dir.length()); dir /= l; l += float(d[7])
+		var d: Array = M[k]; var o := _os(d[0]); var a := o.origin; var z := _os(d[1]).origin if d[1] else a + p.global_basis.y * 0.17; var dir := (z - a); var l := maxf(0.05, dir.length()); dir = dir.normalized() if dir.length() > 1e-5 else p.global_basis.y.normalized();   # un membre perdu (mutile.gd) ne mesure presque rien
+		l += float(d[7])
 		var r := RigidBody3D.new(); r.mass = d[3]; r.collision_layer = LAYER; r.collision_mask = 1 | bit; r.physics_material_override = ma; r.linear_damp = 0.12; r.angular_damp = 1.6; r.continuous_cd = elan.length() > 9.0; r.can_sleep = false
 		var s := CollisionShape3D.new(); var c := CapsuleShape3D.new(); c.radius = d[2]; c.height = maxf(l, float(d[2]) * 2.05); s.shape = c; r.add_child(s); add_child(r)
 		var x := dir.cross(p.global_basis.z).normalized(); if x.length() < 0.5: x = droite

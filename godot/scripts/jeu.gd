@@ -340,7 +340,7 @@ func _feu() -> void:
 		var an := randf() * TAU; var r := sqrt(randf()) * e; var d := (-b.z + b.x * cos(an) * r + b.y * sin(an) * r).normalized(); var q := s.tirer(o, d, a.dmg); var p: Vector3 = o + d * float(q.t)
 		if i < 4: monde.trace(m, p); pts.append(p)
 		if q.qui != null:
-			tch.append([q.typ, q.qui.id, a.dmg, q.tete])
+			tch.append([q.typ, q.qui.id, a.dmg, q.tete, q.part]); monde.blessure(q.typ, q.qui, q.part, p, d)
 			touche = "tete" if q.tete else (touche if touche else "corps"); monde.bouffee(p, 3, 0.16, 0.3, 0.4); monde.etincelles(p, 2, 1.2)
 		elif not q.mur.is_empty(): monde.impact(p, q.mur.normal); if i < 2: sons.jouer("impact", p)
 	if touche: hud.touche_ = 1.0; hud.touche_k = touche; sons.jouer("touche", null, 3 if touche == "tete" else 0)

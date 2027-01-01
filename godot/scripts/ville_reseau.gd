@@ -63,7 +63,7 @@ func _partir(i: int) -> void:
 	if ami(i).has("lieu") and ami(i).lieu == "ville": ami(i).lieu = "planque"
 func _oter(id: int) -> void:
 	var e: Dictionary = F[id]; F.erase(id); if not is_instance_valid(e.n): return
-	if e.auto or not str(e.mod) in Vie.GENS or e.n.get_meta("flic", false) or e.n.has_meta("clan"): e.n.queue_free()
+	if e.auto or not str(e.mod) in Vie.GENS or e.n.get_meta("flic", false) or e.n.has_meta("clan") or e.n.mu or e.n.has_meta("plaies"): e.n.queue_free()
 	else: e.n.relever(false); e.n.chute = 0.0; e.n.visible = false; vie._pool.append(e.n)
 
 # ───── envoyer : où je suis, 20 fois par seconde
@@ -85,7 +85,7 @@ func _ligne_auto(a: Auto, garee: int) -> PackedFloat32Array:
 	return PackedFloat32Array([1, a.num, Auto.CAT.keys().find(a.modele), _teinte(a.coul) if a.repeinte else -1, a.position.x, a.position.y, a.position.z, a.cap, a.vit.x, a.vit.y, a.pneus << 5 | int(a.etat < 0.35) << 9 | Tole.court(a) << 10 | int(a.phares) | int(a.sirene) << 1 | int(a.volee) << 2 | garee << 3 | int(a == jv.mienne) << 4])
 func _ligne_gens(q: Dictionary, id: int) -> PackedFloat32Array:
 	var n: Perso = q.n; var e: Dictionary = n.vu; var y: float = q.get("yaw", n.rotation.y)
-	return PackedFloat32Array([2, id, MODS.find(n.modele), n.variante | int(n.gk != "") << 2 | int(e.get("main", 0)) << 3 | int(e.get("geste", 0)) << 4 | (int(n.get_meta("mine", -1)) + 1) << 7 | int(n.get_meta("flic", false)) << 18, n.position.x, n.position.y, n.position.z, y, e.get("mv", 0.0), maxi(0, AN.find(str(e.get("an", "")))), e.get("coup", 0.0)])
+	return PackedFloat32Array([2, id, MODS.find(n.modele), n.variante | int(n.gk != "") << 2 | int(e.get("main", 0)) << 3 | int(e.get("geste", 0)) << 4 | (int(n.get_meta("mine", -1)) + 1) << 7 | int(n.get_meta("flic", false)) << 18 | n.mu << 19, n.position.x, n.position.y, n.position.z, y, e.get("mv", 0.0), maxi(0, AN.find(str(e.get("an", "")))), e.get("coup", 0.0)])
 ## et ce qui vit autour de moi, 10 fois par seconde, à ceux qui peuvent le voir
 func _rue() -> void:
 	var D := A.keys().filter(func(i): return A[i].dans == -1 and vie.dist(A[i].p) < 420.0); if D.is_empty(): return
@@ -141,7 +141,7 @@ func _recevoir(i: int, r: PackedFloat32Array, k: int) -> void:
 			else: n = Perso.new(MODS[m]); n.set_meta("mod", MODS[m]); n.equiper(null); vie.add_child(n)
 			n.variante = int(r[k + 3]) & 3; if int(r[k + 3]) & 4: n.armer(vie.decor, "xd")
 			Gangs.brassard(n, Gangs.de_id(id)); n.visible = true; n.position = p; e = {"n": n, "id": id, "auto": false, "mod": MODS[m], "yaw": r[k + 7], "fant": true, "terre": 0.0, "flic": fl or "Police" in MODS[m]}; F[id] = e
-		var an: String = AN[clampi(int(r[k + 9]), 0, AN.size() - 1)]; e.merge({"i": i, "p": p, "cap": r[k + 7], "mv": r[k + 8], "an": an, "coup": r[k + 10], "main": int(r[k + 3]) >> 3 & 1, "geste": int(r[k + 3]) >> 4 & 7, "age": 0.0, "terre": 1.0 if an == "lie" else 0.0}, true)
+		var an: String = AN[clampi(int(r[k + 9]), 0, AN.size() - 1)]; e.merge({"i": i, "p": p, "cap": r[k + 7], "mv": r[k + 8], "an": an, "coup": r[k + 10], "main": int(r[k + 3]) >> 3 & 1, "geste": int(r[k + 3]) >> 4 & 7, "mu": int(r[k + 3]) >> 19 & 31, "age": 0.0, "terre": 1.0 if an == "lie" else 0.0}, true)
 func _a_moi(id: int) -> bool:   # un message en retard sur ce qui vient de passer chez moi
 	if jv.auto and jv.auto.num == id: return true
 	return vie.gens.any(func(q): return q.id == id) or vie.circ.any(func(c): return c.a.num == id) or jv.laissees.any(func(a): return is_instance_valid(a) and a.num == id)
@@ -171,7 +171,7 @@ func _gens(e: Dictionary, dt: float) -> void:
 	if (Engine.get_process_frames() + e.id) % s and n.mou == null: n.position = p; return
 	p.y = maxf(p.y, Aerogare.y(e, p))   # entre deux envois il avance tout droit : la rue, elle, monte
 	if n.mou: s = 1
-	n.vivre({"x": p.x, "y": p.y, "z": p.z, "yaw": e.yaw, "an": e.an, "mv": e.mv, "arme": n.gk, "pit": 0.0, "coup": e.coup, "main": e.main, "geste": e.get("geste", 0)}, dt * s, l > 45)
+	n.vivre({"x": p.x, "y": p.y, "z": p.z, "yaw": e.yaw, "an": e.an, "mv": e.mv, "arme": n.gk, "pit": 0.0, "coup": e.coup, "main": e.main, "geste": e.get("geste", 0), "mu": e.get("mu", 0)}, dt * s, l > 45)
 ## l'ami lui-même : son corps, son nom, et ses étoiles
 func _corps(i: int, a: Dictionary, dt: float) -> void:
 	var la: bool = a.dans == dans(); var pied: bool = a.f & 16 == 0 and a.bord < 0
@@ -242,7 +242,7 @@ func _donner() -> void:
 		if q.get("rage", 0.0) > 0 or q.get("mains", 0.0) > 0 or q.has("appel") or vie.controle.get("q") == q or not q.n.modele in MODS: continue
 		var i: int = mieux.call(q.n.position, 24.0, 4.0); if i < 0: continue
 		vie.gens.erase(q); var d := _sans_lien(q)
-		envoyer(i, "gens", [q.id, q.n.modele, q.n.position, d, q.n.get_meta("mine", -1), q.n.get_meta("flic", false)]); F[q.id] = {"n": q.n, "id": q.id, "auto": false, "mod": q.n.modele, "yaw": q.yaw, "cap": q.yaw, "p": q.n.position, "mv": q.n.vu.get("mv", 0.0), "an": str(q.n.vu.get("an", "")), "coup": 0.0, "main": 0, "i": i, "age": 0.0, "fant": true, "terre": q.terre, "flic": q.has("ronde")}
+		envoyer(i, "gens", [q.id, q.n.modele, q.n.position, d, q.n.get_meta("mine", -1), q.n.get_meta("flic", false), q.n.mu]); F[q.id] = {"n": q.n, "id": q.id, "auto": false, "mod": q.n.modele, "yaw": q.yaw, "cap": q.yaw, "p": q.n.position, "mv": q.n.vu.get("mv", 0.0), "an": str(q.n.vu.get("an", "")), "coup": 0.0, "main": 0, "i": i, "age": 0.0, "fant": true, "terre": q.terre, "flic": q.has("ronde")}
 	for c in vie.circ.duplicate():
 		if c.has("plan") or c.a.volee: continue
 		var i: int = mieux.call(c.a.position, 34.0, 5.0); if i < 0: continue
@@ -276,6 +276,7 @@ func recu(i: int, n: String, a: Array) -> void:
 			var q: Dictionary = a[3]; var id := int(a[0]); if not a[1] in MODS: return
 			var p: Perso = null; if F.has(id): p = F[id].n; F.erase(id)
 			if not is_instance_valid(p) or p == null: p = _celui(a); p.position = a[2]
+			if a.size() > 6: Mutile.poser(p, int(a[6]), true)
 			q.n = p; q.id = id; p.visible = true; vie.gens.append(q); if q.has("clan"): jv.gangs.habiller(q)
 		"circ": if not _a_moi(int(a[0])): var c: Dictionary = a[2]; c.a = _auto_recue(int(a[0]), a[1]); if c.a: vie.circ.append(c)
 		"laissee": if not _a_moi(int(a[0])): var z := _auto_recue(int(a[0]), a[1]); if z: jv.laissees.append(z)
@@ -299,7 +300,7 @@ func recu(i: int, n: String, a: Array) -> void:
 			if vie.garees.has(k): var g = vie.garees[k]; vie.garees.erase(k); if is_instance_valid(g) and g != jv.auto and not g.volee: g.queue_free()
 		"tir": _tir(i, a)
 		"perce": if a[1] is Vector3: _perce(i, int(a[0]), a[1], clampf(float(a[2]), 0, 400))
-		"touche": _touche(i, int(a[0]), clampf(float(a[1]), 0, 400))
+		"touche": _touche(i, int(a[0]), clampf(float(a[1]), 0, 400), str(a[2]) if a.size() > 2 else "")
 		"cherche": if jv.piece == null and jv.detenu == null and jv.passe < 0: vie.chercher(clampi(int(a[0]), 1, 5))
 		"releve": jv.relever(nom(i))
 		"maison": maisons[int(a[0])] = a[1]
@@ -321,9 +322,12 @@ func _tir(i: int, a: Array) -> void:
 	if not A.has(i) or A[i].dans != dans() or not Donnees.ARMES.has(a[0]): return
 	tirs += 1; var o: Vector3 = a[1]; jv.armes._eclat(o, (a[2][0] - o) if a[2] else Vector3.ZERO); for z in a[2].slice(0, 4): jv.armes.trace(o, z)
 	jv.sons.jouer("tir_" + str(a[0]), o); vie.effrayer(o, 45.0)
-func _touche(i: int, id: int, x: float) -> void:   # un ami a tiré sur quelqu'un qui est encore chez moi : la police le cherche lui, pas moi
-	for q in vie.agents + vie.gens + jv.fourgon.gardes: if q.get("id", 0) == id: var z := vie.autrui; vie.autrui = i; vie._blesser(q, x); vie.autrui = z; return
-func toucher(q: Dictionary, x: float) -> void: envoyer(q.i, "touche", [q.id, x]); vie.chercher(3 if q.get("flic", false) or q.has("garde") else 2)
+func _touche(i: int, id: int, x: float, part := "") -> void:   # un ami a tiré sur quelqu'un qui est encore chez moi : la police le cherche lui, pas moi
+	for q in vie.agents + vie.gens + jv.fourgon.gardes:
+		if q.get("id", 0) != id: continue
+		if Mutile.BIT.has(part): Mutile.couper(q.n, part)
+		var z := vie.autrui; vie.autrui = i; vie._blesser(q, x, part); vie.autrui = z; return
+func toucher(q: Dictionary, x: float, part := "") -> void: envoyer(q.i, "touche", [q.id, x, part]); vie.chercher(3 if q.get("flic", false) or q.has("garde") else 2)
 
 # ───── cambrioler ensemble : ce que l'un prend n'est plus là pour l'autre
 func _fiche_maison(id: int) -> Dictionary:

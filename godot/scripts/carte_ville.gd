@@ -59,6 +59,10 @@ var _buts := []; var _tb := -1e9
 func buts() -> Array:      # les mêmes, recalculés trois fois par seconde : pour l'écran
 	var n := Time.get_ticks_msec() / 1000.0; if n - _tb > 0.33: _tb = n; _buts = objectifs()
 	return _buts
+var _vus := []; var _tv := -1e9
+func visibles() -> Array:      # ceux du radar, relus trois fois par seconde : les relire tous à chaque image prenait le tiers du temps de calcul du jeu
+	var n := Time.get_ticks_msec() / 1000.0; if n - _tv > 0.33: _tv = n; _vus = reperes().filter(func(q): return voir(famille(q)))
+	return _vus
 func reperes(tout := false) -> Array:
 	var L := []; for k in jv.ville.lieux: var i: Array = ICONES.get(k, ["€" if Empire.COMMERCES.has(k) else "·", "7fbf8a" if Empire.COMMERCES.has(k) else "c8b48a"]); L.append([jv.ville.lieux[k].porte, i[0], Color("7fd08a") if Foyer.est(k) and Immo.B(k).a_moi or k == "usine" and Usine.a_moi() or k == "rubis" and Nuits.a_moi(k) or Garages.a_moi(k) and k != "planque" else Color(i[1]), nom(k), k])
 	for k in Empire.POINTS: L.append([jv.point(k), "D", Color("7fbf5a") if jv.V.points[k].equipe else Color("8a9a78"), Empire.POINTS[k].n + (" (à toi)" if jv.V.points[k].equipe else (" (%s)" % Bandes.GANGS[Bandes.de(k)].n if Bandes.tient(k) else "")), "p_" + k, Color(Bandes.GANGS[Bandes.de(k)].coul) if Bandes.tient(k) else Color("e2473d")])
@@ -80,7 +84,7 @@ func _draw() -> void:
 	var L := jv.guide.voie; if jv.gps != null and L.size() > 1:
 		var K := PackedVector2Array(); for q in L: K.append(pos(Vector3(q.x, 0, q.y)))
 		draw_polyline(K, Color(0.03, 0.05, 0.09, 0.8), 9.0); draw_polyline(K, Hud.OR, 5.0)
-	var R := reperes().filter(func(q): return voir(famille(q)))
+	var R := visibles()
 	for q in R:
 		var p := pos(q[0]); var hors: bool = p.distance_to(size / 2) > size.x / 2 - 16; if hors and not (q[4] == "planque" and Empire.abri() or q[4] in ["histoire", "guide", "coup"] or q[4].begins_with("g_") and not q[1] in ["K", "♪"] or q[4] == Immo.chez()): continue
 		if hors: p = size / 2 + (p - size / 2).normalized() * (size.x / 2 - 18)

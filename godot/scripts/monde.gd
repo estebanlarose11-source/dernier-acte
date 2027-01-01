@@ -128,12 +128,16 @@ func _plaques(n: int, t: Vector2, c: Color, sol: bool) -> MultiMeshInstance3D:
 	var a := StandardMaterial3D.new(); a.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; a.albedo_color = c; a.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; a.albedo_texture = point(); a.render_priority = -1; p.material = a; m.mesh = p; m.instance_count = n; m.visible_instance_count = 0; var i := MultiMeshInstance3D.new(); i.multimesh = m; i.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; i.custom_aabb = AABB(Vector3(-60, -10, -60), Vector3(120, 30, 130)); add_child(i); return i
 
 func brancher(b: Braquage) -> void:
-	s = b; S = b.S
+	s = b; S = b.S; b.viseur = viser
 	for k in P: P[k].queue_free()
 	P.clear(); b.evt.connect(_evt)
 	for k in barr: barr[k].queue_free()
 	barr.clear()
 
+## ce que la balle touche sur le corps affiché, et ce qu’on en voit (mutile.gd)
+func _celui(typ: String, a: Dictionary) -> Perso: var p = P.get("%s%d" % [typ, a.id]); return p if p and is_instance_valid(p) and p.visible else null
+func viser(typ: String, a: Dictionary, o: Vector3, d: Vector3, loin: float) -> Array: var p := _celui(typ, a); return Mutile.touche(p, o, d, loin) if p else []
+func blessure(typ: String, a: Dictionary, part: String, p: Vector3, d: Vector3) -> void: var n := _celui(typ, a); if n: n.elan = d * 2.4 + Vector3.UP * 0.5 if a.get("an", "") == "lie" else Vector3.ZERO; Mutile.impact(n, part, p, d)
 func renouer() -> void:   # refaire les personnages
 	for k in P: P[k].queue_free()
 	P.clear()

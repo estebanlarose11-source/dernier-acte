@@ -63,8 +63,11 @@ static func droite(d: Vector2i) -> Vector3: return Vector3(-d.y, 0, d.x)
 func _nb(q: Array) -> int: return int(q[clampi(Reglages.v.q, 0, 2)] * dens * (0.45 if v.heure < 6.0 else 1.0))
 func dist(p: Vector3) -> float: return Vector2(p.x - moi.x, p.z - moi.z).length()
 
+var _agarer := false
 func pas(dt: float) -> void:
-	t += dt; _t -= dt; if _t <= 0: _t = 0.35; _peupler(); _garer()
+	t += dt; _t -= dt
+	if _t <= 0: _t = 0.35; _peupler(); _agarer = true
+	elif _agarer: _agarer = false; _garer()      # jamais les deux dans la même image
 	circ = circ.filter(func(c): return is_instance_valid(c.a)); gens = gens.filter(func(q): return is_instance_valid(q.n))   # ce qu’un autre a déjà retiré de la rue
 	for c in circ.duplicate(): _rouler(c, dt)
 	v.temps_feux(t); if auto: _faucher(); v.bouscule.heurter(auto)
@@ -84,7 +87,7 @@ func _peupler() -> void:
 		circ.clear(); return
 	if circ.size() + fant_autos < _nb([9, 14, 18]): _naitre(g.randf_range(95, 190) if circ.size() > 5 else g.randf_range(45, 170))
 	var j := _nb([30, 44, 60]); if v.heure > 22.5 or v.heure < 6.5: j = int(j * 0.7)
-	for i in (6 if t > 3 else 60): if gens.size() + fant_gens < j: _passant()
+	var de := gens.size(); for i in (8 if t > 3 else 60): if gens.size() + fant_gens < j and (t <= 3 or gens.size() < de + 2): _passant()      # deux arrivées à la fois au plus : habiller quelqu’un prend du temps
 	if chaud >= 0.45 and etoiles == 0 and gens.filter(func(q): return q.has("ronde")).size() < (4 if chaud > 0.75 else 2): _ronde()
 func _naitre(loin: float) -> void:
 	var a := g.randf() * TAU; var p := moi + Vector3(sin(a), 0, cos(a)) * loin; var n := pres(p); var D := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)].filter(func(d): return libre(n, d)); if D.is_empty(): return
@@ -318,7 +321,7 @@ func _ranger(q: Dictionary) -> void:
 	if q.has("ronde") or q.has("poste") or q.has("clan"): gens.erase(q); q.n.queue_free(); return
 	gens.erase(q); var bu = q.n.get_node_or_null("bulle"); if bu: bu.visible = false
 	var va = q.n.get_node_or_null("valise"); if va: va.queue_free()
-	if q.has("agent"): q.n.queue_free(); return
+	if q.has("agent") or q.n.mu or q.n.has_meta("plaies"): q.n.queue_free(); return   # blessé par balle : il ne resservira pas
 	q.n.relever(false); q.n.chute = 0.0; q.n.visible = false; _pool.append(q.n)
 ## ta voiture dans quelqu'un : tout doucement elle le pousse, plus vite elle le fauche. Vaut pour tout le monde dans la rue
 func _faucher() -> void:
@@ -373,7 +376,8 @@ func _marcher(q: Dictionary, dt: float) -> void:
 		q.mains -= dt; var ve := atan2(moi.x - p.x, moi.z - p.z); q.yaw = lerp_angle(q.yaw, ve, 1 - exp(-dt * 8)); n.vivre({"x": p.x, "y": Aerogare.y(q, p), "z": p.z, "yaw": q.yaw, "an": "panic", "mv": 0.0}, dt, false); if q.mains <= 0: q.fuit = 14.0
 		return
 	if q.terre > 0:
-		q.terre -= dt; if q.terre <= 0: q.erase("sonne")
+		q.terre -= dt; if n.mu & Mutile.COUCHE: q.terre = maxf(q.terre, 75.0); q.secouru = true   # aucune ambulance n’y peut rien
+		if q.terre <= 0: q.erase("sonne")
 		n.vivre({"x": p.x, "y": Aerogare.y(q, p), "z": p.z, "yaw": q.yaw, "an": "lie", "mv": 0.0}, dt, false); if q.terre <= 0: q.fuit = 12.0
 		return
 	if q.has("aero"): gare.vivre(q, dt); return
@@ -547,18 +551,20 @@ func _corps_a_corps(q: Dictionary, dt: float) -> void:
 	n.vivre(Coups.pose(q, {"x": p.x, "y": lerpf(n.position.y, Ville.sol(p.x, p.z), 0.3), "z": p.z, "yaw": q.yaw, "an": r.an, "mv": r.mv, "arme": "", "pit": 0.0}), dt, false)
 
 # ───── les balles du joueur
-## le long d'un tir : la première chose touchée. {t: distance, n: normale du mur, qui: passant ou agent, tete, tole: une voiture}
+## le long d'un tir : la première chose touchée. {t: distance, n: normale du mur, qui: passant ou agent, part: ce qui est touché (mutile.gd), tete, tole: une voiture}
 func tirer(o: Vector3, d: Vector3, dmg: float, sauf: Auto = null) -> Dictionary:   # sauf : la voiture d'où l'on tire
-	var r := {"t": 160.0, "n": Vector3.ZERO, "qui": null, "tete": false, "tole": false}; var m := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(o, o + d * 160.0, 17, [sauf.get_rid()] if sauf else []))
+	var r := {"t": 160.0, "n": Vector3.ZERO, "qui": null, "tete": false, "part": "", "tole": false}; var m := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(o, o + d * 160.0, 17, [sauf.get_rid()] if sauf else []))
 	if not m.is_empty(): r.t = o.distance_to(m.position); r.n = m.normal; r.tole = m.collider is Auto
 	elif d.y < -0.001: var y := Ville.sol(o.x, o.z); var t0 := (y - o.y) / d.y; if t0 < r.t: r.t = t0; r.n = Vector3.UP
 	for q in agents + gens + gardes + fant:
 		if q.get("terre", 0.0) > 0 or not q.n.visible: continue
-		var p: Vector3 = q.n.position; var a := _sphere(o, d, p + Vector3.UP * 1.63, 0.17); var b := _corps(o, d, p); var k := a if a < b else b
-		if k < r.t: r.t = k; r.qui = q; r.tete = a <= b; r.n = Vector3.ZERO; r.tole = false
+		var p: Vector3 = q.n.position; var a := _sphere(o, d, p + Vector3.UP * 1.63, 0.17); var b := _corps(o, d, p); var k := a if a < b else b; var part := "tete" if a <= b else "torse"; var fin := Mutile.touche(q.n, o, d, r.t); if fin: part = fin[0]; k = fin[1]
+		if k < r.t: r.t = k; r.qui = q; r.part = part; r.tete = part == "tete"; r.n = Vector3.ZERO; r.tole = false
 	var be: Dictionary = gibier.touche(o, d, r.t) if gibier else {}   # une bête sur le trajet
 	if be: r.t = be.t; r.tete = be.tete; r.n = Vector3.ZERO; r.tole = false; r.qui = be.q; gibier.blesser(be.q, dmg * (3.0 if be.tete else 1.0) * (1.0 if r.t < 45 else 0.7), o)
-	elif r.qui: _blesser(r.qui, dmg * (2.6 if r.tete else 1.0) * (1.0 if r.t < 40 else 0.8))
+	elif r.qui:
+		Mutile.impact(r.qui.n, r.part, o + d * float(r.t), d); r.qui.n.elan = d * 2.4 + Vector3.UP * 0.5; _blesser(r.qui, dmg * (2.6 if r.tete else 1.0) * (1.0 if r.t < 40 else 0.8), r.part)
+		if r.qui.get("pv", 100.0) > 0: r.qui.n.elan = Vector3.ZERO
 	elif r.tole:
 		var a: Auto = m.collider; evt.emit("perce", [a, a.to_local(m.position), dmg])
 		if a.modele == "police": chercher(3)
@@ -594,10 +600,11 @@ static func _corps(o: Vector3, d: Vector3, p: Vector3) -> float:   # un cylindre
 	var a := d.x * d.x + d.z * d.z; if a < 1e-6: return 1e9
 	var x := o.x - p.x; var z := o.z - p.z; var b := x * d.x + z * d.z; var q := b * b - a * (x * x + z * z - 0.0784); if q < 0: return 1e9
 	var k := (-b - sqrt(q)) / a; var y := o.y + d.y * k - p.y; return k if k > 0 and y > 0.1 and y < 1.5 else 1e9
-func _blesser(q: Dictionary, x: float) -> void:
-	if q.has("fant"): evt.emit("fant", [q, x]); return   # il vit chez un ami : c'est à lui de le dire
+func _blesser(q: Dictionary, x: float, part := "") -> void:
+	if q.has("fant"): evt.emit("fant", [q, x, part]); return   # il vit chez un ami : c'est à lui de le dire
 	if q.has("ronde"): chercher(3); _renfort(q); q = agents[-1]
-	q.pv = q.get("pv", 100.0) - x; var flic := agents.has(q)
+	var flic := agents.has(q); if Mutile.couche(part) or part == "brasR" and (flic or q.has("garde")): x = maxf(x, q.get("pv", 100.0))   # sans tête ou sans jambe il tombe ; sans la main qui tient l’arme, un homme armé aussi
+	q.pv = q.get("pv", 100.0) - x
 	if q.has("garde"): evt.emit("garde", q); return
 	if q.pv > 0:
 		if flic: q.cd = maxf(q.get("cd", 1.0), 0.8); chercher(3)

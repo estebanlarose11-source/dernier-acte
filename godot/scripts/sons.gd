@@ -71,6 +71,7 @@ func boucle(n: String, v: float, p = null, dt := 0.016) -> void:
 	var e: Array = L[n]; e[1] = lerpf(e[1], v, 1 - exp(-dt * 6)); e[0].volume_db = linear_to_db(maxf(0.0005, e[1])); e[0].stream_paused = e[1] < 0.003 and v < 0.003
 	if p != null: e[0].global_position = p
 static func cle(w: String, x: String) -> String: return (w + "|" + x).md5_text().substr(0, 12)
+func longueur(w: String, x: String) -> float: var f := flux(cle(w, x), "voix"); return f.get_length() if f else 0.0      # sans la jouer : les scènes attendent que l’image soit là pour parler
 func dire(w: String, x: String, p = null) -> float:
 	var f := flux(cle(w, x), "voix"); if not f: return 0.0
 	if p != null:

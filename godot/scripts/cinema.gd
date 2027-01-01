@@ -14,6 +14,7 @@ var A: Array = []; var lum := OmniLight3D.new(); var lum2 := OmniLight3D.new()
 var plan := -1; var x := 0.0; var duree := 3.0; var t := 0.0; var fini := false; var P: Array = []
 var bandes: Array = []; var voile := ColorRect.new(); var nom_ := Label.new(); var mots := Label.new(); var aide := Label.new(); var boite: VBoxContainer
 var invite := []      # chez un ami : [modèle, couleur, nom, femme] de celui qui mène l’histoire
+var adire := []; var pret := false; var _att := 0.0; var _bon := 0      # la phrase à dire dès que l’image est là ; la scène est-elle chargée et fluide
 var h0 := 0.0; var ch: Array = []; var chf: Callable; var cote := 1.0; var muet := false; var c0 := Transform3D.IDENTITY
 
 func _init(j, id: String, f: Callable) -> void: jv = j; D = J().scenes[id]; apres = f; layer = 4; name = "Cinema"
@@ -74,7 +75,8 @@ func suivant() -> void:
 		return
 	var q: Array = P[plan]; var o: Dictionary = q[4] if q.size() > 4 else {}; var son := 0.0
 	nom_.text = {"Aldo": "Ton père"}.get(q[2], q[2]) if q[2] != "Toi" else (invite[2] if invite else Reglages.pseudo()); mots.text = q[3]; nom_.visible = q[3] != ""; jv.sons.voix.stop()
-	if q[3] != "" and not muet: son = jv.sons.dire(_voix(q[2]), q[3])
+	adire = []
+	if q[3] != "" and not muet: adire = [_voix(q[2]), q[3]]; son = jv.sons.longueur(adire[0], adire[1])
 	duree = o.get("d", maxf(son + 0.55, 1.6 + q[3].length() * 0.055) if q[3] != "" else 2.5)
 	for k in G:
 		G[k].an = ""
@@ -93,7 +95,12 @@ func parle() -> String:
 func _process(dt: float) -> void:
 	if fini: return
 	var m = jv.get_parent().get_parent() if jv.get_parent() else null; if m and m.get("occupe") == true: return
-	dt = minf(dt, 0.05); t += dt; x += dt; avancer(dt)
+	if not pret:      # derrière le noir, tout se charge et se dessine une fois ; la voix et l’image partent ensemble, quand l’ordinateur suit
+		_att += dt; _bon = _bon + 1 if dt < 0.06 else 0; avancer(0.0); voile.color.a = 1.0; nom_.modulate.a = 0.0; mots.modulate.a = 0.0
+		if _att > 0.3 and _bon >= 5 or _att > 4.0: pret = true; x = -0.45; nom_.modulate.a = 1.0; mots.modulate.a = 1.0
+		return
+	t += minf(dt, 0.05); x += minf(dt, 0.25 if adire.is_empty() else 0.05); avancer(minf(dt, 0.05))      # une fois la phrase lancée, l’image suit le temps de la voix
+	if adire and x >= 0.0: jv.sons.dire(adire[0], adire[1]); adire = []
 	if x >= duree and boite == null: suivant()
 func avancer(dt: float) -> void:
 	var k_ := parle()
@@ -108,7 +115,7 @@ func avancer(dt: float) -> void:
 		g.n.vivre({"x": g.p.x, "y": g.p.y, "z": g.p.z, "yaw": g.yaw, "an": "walk" if g.mv > 0 else an, "mv": g.mv}, dt, false)
 	for a in A: a.gyro(t)
 	jv.vie.moi = O; jv.vie.auto = null; jv.vie.pas(dt); _champ()
-	if plan < P.size(): var c := _cadre(P[plan][0], P[plan][1], x / duree); cam.global_transform = c[0]; cam.fov = c[1]
+	if plan < P.size(): var c := _cadre(P[plan][0], P[plan][1], maxf(0.0, x) / duree); cam.global_transform = c[0]; cam.fov = c[1]; nom_.visible = x >= 0.0 and mots.text != ""; mots.visible = x >= 0.0
 	var f := cam.global_basis; var nu: float = jv.ville.nuit; lum.position = cam.global_position + f.x * 1.1 + f.y * 0.5; lum.light_color = Color(1, 0.86, 0.68); lum.light_energy = lerpf(0.6, 1.5, nu); lum2.position = cam.global_position - f.x * 1.6 - f.z * 3.4 + Vector3.UP * 0.6; lum2.light_color = Color(0.55, 0.72, 1.0); lum2.light_energy = 0.9 * nu
 	var v := get_viewport().get_visible_rect().size; var h := v.y * 0.115; var s := duree; var ferme := plan >= P.size() - 1 and not chf.is_valid()
 	bandes[0].size = Vector2(v.x, h); bandes[1].position = Vector2(0, v.y - h); bandes[1].size = Vector2(v.x, h)

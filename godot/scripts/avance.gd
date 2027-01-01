@@ -35,7 +35,7 @@ static func montrer(v: Node3D, cam: Camera3D, image: Callable) -> void:
 	montre = true; var n := Node3D.new(); v.add_child(n); n.global_transform = cam.global_transform; var i := 0
 	for m in Auto.CAT.keys().filter(func(k): return not Engins.est(k)): var a := Auto.new(m); a.collision_layer = 0; a.collision_mask = 0; n.add_child(a); a.position = Vector3(-26 + (i % 9) * 6.5, -4.0 + (i / 9) * 3.0, -34); i += 1
 	i = 0
-	for m in scenes(): var p := Perso.new(m); p.equiper(null); n.add_child(p); p.position = Vector3(-9 + (i % 18) * 1.05, -2.6 + (i / 18) * 2.0, -12); i += 1
+	for m in scenes(): var p := Perso.new(m); p.equiper(null); n.add_child(p); p.position = Vector3(-9 + (i % 18) * 1.05, -2.6 + (i / 18) * 2.0, -12); i += 1; if i < 3: p.vivre({"x": p.position.x, "y": p.position.y, "z": p.position.z, "yaw": 0.0, "an": "idle", "mv": 0.0}, 0.1, false); Mutile.impact(p, ["torse", "brasL"][i - 1], p.global_position + Vector3.UP, Vector3.BACK)      # le sang aussi : sinon la première balle arrête l’image
 	for k in 3: await image.call()
 	n.queue_free()
 
