@@ -76,6 +76,7 @@ def finir(src,dst,effet):   # silence coupé, volume égal, puis l'endroit : deh
     if effet=='k7': a=['-filter_complex',f'[0:a]{F}[v];anoisesrc=c=pink:a=0.006:r=44100,highpass=f=1200[n];[v][n]amix=inputs=2:duration=first:normalize=0[o]','-map','[o]']
     else: a=['-af',F]
     subprocess.run(['ffmpeg','-y','-loglevel','error','-i',src,*a,'-ar','44100','-ac','1','-c:a','libvorbis','-q:a','5',dst],check=True)
+POSER=not os.environ.get('SANS_POSER')      # SANS_POSER=1 : garder les prises dans le dossier de travail ; relancer sans pour les mettre dans le jeu
 def jouer(qui):
     import torch; from voxcpm import VoxCPM; c=W+'/m/VoxCPM2/config.json'; q=open(c).read(); open(c,'w').write(q.replace('"max_length": 8192','"max_length": 768'))      # nos phrases sont courtes : quatre fois plus vite
     torch.set_num_threads(int(os.environ.get('COEURS','4'))); os.makedirs(W+'/prises',exist_ok=True); m=VoxCPM.from_pretrained(W+'/m/VoxCPM2',load_denoiser=False,optimize=False); sr=m.tts_model.sample_rate; ref={}
@@ -83,7 +84,7 @@ def jouer(qui):
     for i,(w,k,x,j,e) in enumerate(L):
         d=SORTIE+cle(k,x)+'.ogg'; t=W+'/prises/'+cle(w,x+'|'+j)+'.wav'
         if os.path.exists(t): 
-            if not os.path.exists(d) or os.path.getmtime(d)<os.path.getmtime(t): finir(t,d,e)
+            if POSER and (not os.path.exists(d) or os.path.getmtime(d)<os.path.getmtime(t)): finir(t,d,e)
             continue
         if os.path.exists(d): continue      # déjà dans le jeu, sans sa prise : on n'y touche pas (effacer le .ogg pour la refaire)
         f=f'{W}/cast/{slug(w)}_{CHOIX.get(w,1)}.wav'
@@ -95,7 +96,7 @@ def jouer(qui):
             loin=abs(12*np.log2(h/ref[w])) if h and ref[w] else 12; n=min(a,BON)*10+min(v,4.5)*.25-max(0,loin-3)*.3
             if best is None or n>best[0]: best=(n,s,a,y,h,v)
             if a>=BON and loin<4.5: break
-        sf.write(t,best[1],sr); finir(t,d,e); print(f'{i+1}/{len(L)} {w} {"" if best[2]>=BON else "À REVOIR "}{best[2]:.2f} {best[4]:.0f}Hz ±{best[5]:.1f} prise{p+1} {len(best[1])/sr:.1f}s | {x[:60]} | {best[3][:70]}',flush=True)
+        sf.write(t,best[1],sr); POSER and finir(t,d,e); print(f'{i+1}/{len(L)} {w} {"" if best[2]>=BON else "À REVOIR "}{best[2]:.2f} {best[4]:.0f}Hz ±{best[5]:.1f} prise{p+1} {len(best[1])/sr:.1f}s | {x[:60]} | {best[3][:70]}',flush=True)
 def controle(qui):
     for w,k,x,j,e in dict.fromkeys(repliques()):
         f=SORTIE+cle(k,x)+'.ogg'
