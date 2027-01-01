@@ -166,19 +166,19 @@ func _filature(p: Array) -> void:
 	var a: Dictionary = jv.fourgon.arret_de(p[3]); fin = jv.fourgon.arret_de(p[4]); route = []; arrivee = false; gene = 0.0; perdu = 0.0
 	for q in jv.vie.circ.duplicate(): if q.a.position.distance_to(a.p) < 16.0: jv.vie._oter(q)
 	var v := Auto.new(p[1], Color(p[2])); jv.vie.add_child(v); v.poser(a.p + Vector3(a.d.x, 0.02, a.d.y) * 9.0, atan2(a.d.x, a.d.y)); v.eclairer(jv.ville.nuit > 0.4)
-	c = {"a": v, "n": a.n, "d": a.d, "v": 0.0, "vm": 10.5, "suite": Vector2i.ZERO, "arret": 0.0, "peur": 0.0, "plan": self}; jv.vie.circ.append(c); nom = "La voiture de Keller"
+	c = {"a": v, "n": a.n, "d": a.d, "v": 0.0, "vm": 12.0, "suite": Vector2i.ZERO, "arret": 0.0, "peur": 0.0, "plan": self}; jv.vie.circ.append(c); nom = p[6] if p.size() > 6 else "La voiture suivie"
 func tourner() -> Vector2i:
 	if route.is_empty(): route = Fourgon.chemin(c.n, c.d, fin)
 	return route.pop_front()
 func limite(reste: float) -> float:
-	if t < 3.0: return 0.0   # le temps de remonter en voiture
+	if t < 3.0 or jv.auto == null and t < 30.0: return 0.0   # le temps de remonter en voiture
 	if c.n != fin.n or c.d != fin.d: return 99.0
 	var q: float = reste - float(fin.r); if q < 0.8: arrivee = true; return 0.0
 	return maxf(0.8, q * 0.55)
 func _suivre(dt: float) -> void:
 	t += dt; if not is_instance_valid(c.get("a")) or c.a == null or not jv.vie.circ.has(c): rater("Tu l’as perdue"); return
 	c.arret = 0.0; but = c.a.position; var e: float = jv.vie.dist(but); if c.peur > 0.0: rater("Elle t’a vu : la filature est finie"); return
-	if t < 7.0: return
+	if t < 7.0 or jv.auto == null and t < 30.0: return
 	if e < PRES and not arrivee and c.v > 2.0: gene += dt
 	else: gene = maxf(0.0, gene - dt * 0.5)
 	perdu = perdu + dt if e > LOIN else maxf(0.0, perdu - dt * 2.0)
@@ -192,10 +192,11 @@ func actions(p: Vector3, L: Array) -> void:
 func objectif() -> Array:
 	if M.is_empty() or cine: return []
 	var x := mot; match pas_()[0]:
-		"suivre": var e: float = jv.vie.dist(but) if but else 0.0; x = "Trop près ! Ralentis" if gene > 0.5 else ("Tu la perds ! Accélère" if perdu > 0.5 else mot + "  (%d m)" % int(e))
+		"suivre": var e: float = jv.vie.dist(but) if but else 0.0; x = "Vite, monte en voiture : il va partir" if jv.auto == null and t < 30.0 else "Trop près ! Ralentis" if gene > 0.5 else ("Tu la perds ! Accélère" if perdu > 0.5 else mot + "  (%d m)" % int(e))
 		"chrono": x = "%s : %d s" % [mot, ceili(t)]
 		"livrer": if jv.auto != prise: x = "Remonte dans la voiture"
 		"faire": var z := Conseils.etat(pas_()[1]); if z[1] > 1: x = "%s (%d sur %d)" % [mot, int(z[0]), int(z[1])]
+		"braquer": var non := Catalogue.ferme("b_" + pas_()[1]); if non and int(Campagne.C.faits.get(pas_()[1], 0)) <= int(H().encours.get("b", 0)): x = "%s. %s" % non
 		"battre": if parties: x = "%s : encore %d" % [mot, _hommes(false).size()]
 	if jv.vie.etoiles and pas_()[0] in ["aller", "deposer", "livrer"]: x = "Sème la police avant d’y aller"
 	return [M.n, x]

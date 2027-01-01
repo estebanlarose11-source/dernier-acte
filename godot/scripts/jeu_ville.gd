@@ -218,7 +218,7 @@ func _conseils() -> void:   # une étape vient d'être faite : on le dit, et on 
 	_etape = e
 ## en sortant de prison, chacun choisit par où il commence
 func _depart() -> void:
-	if Missions.en_acte() and Reseau.role != "invite": return
+	if Missions.debut() and Reseau.role != "invite": return
 	if not robot and Conseils.voie() == "" and Campagne.C.gagne < 6000.0 and not V.prison and etat != "menu" and piece is Logis or not robot and Reseau.a_plusieurs() and Conseils.voie() == "" and etat != "menu" and not V.prison: ouvrir("depart")
 func ici() -> Vector3: return auto.position if auto else j.position
 func dire(t: String, c := "") -> void:

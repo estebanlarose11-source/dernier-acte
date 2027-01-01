@@ -1262,6 +1262,3556 @@
 }
 ]
 ]
+},
+"b1a": {
+"ou": "cafe",
+"h": 10,
+"mus": "planque",
+"gens": {
+"pixel": [
+0.9,
+1.7,
+"moi"
+],
+"falco": [
+2.5,
+2.3,
+"moi"
+],
+"moi": [
+-5.0,
+1.9,
+"pixel"
+]
+},
+"plans": [
+[
+"haut",
+"pixel",
+"",
+"",
+{
+"d": 2.8,
+"va": {
+"moi": [
+-0.7,
+1.9
+]
+}
+}
+],
+[
+"epaule",
+"pixel",
+"Pixel",
+"C’est arrivé ce matin. Papier épais, bord noir… C’est du travail soigné, hein.",
+{
+"j": "dry, ironic, hiding her worry",
+"an": {
+"pixel": "donne"
+}
+}
+],
+[
+"gros",
+"pixel",
+"Pixel",
+"« Les Loups du Canal ont la tristesse de vous annoncer vos obsèques. Vendredi, à six heures. Sur les quais. »",
+{
+"j": "reading a card aloud, mock solemn voice, slowly"
+}
+],
+[
+"gros",
+"falco",
+"Falco",
+"Y a une faute à « obsèques ».",
+{
+"j": "deadpan, leaning over to read"
+}
+],
+[
+"gros",
+"moi",
+"Toi",
+"Vendredi. Ça nous laisse combien de temps ?",
+{
+"j": "calm, unimpressed"
+}
+],
+[
+"epaule",
+"pixel",
+"Pixel",
+"Assez. Le Borgne, c’est pas ses gars qui le tiennent debout. C’est le port. Tout ce qui entre à Valmère passe par lui.",
+{
+"j": "serious, explaining, sure of herself"
+}
+],
+[
+"gros",
+"pixel",
+"Pixel",
+"Aux docks, ils notent tout dans un registre. Ce qui arrive, et pour qui. Trouve-le-moi.",
+{
+"j": "lower, complicit, precise"
+}
+],
+[
+"large",
+"falco",
+"Falco",
+"Et moi, je commande des fleurs ? Non mais… au cas où.",
+{
+"j": "half joking, half worried"
+}
+]
+]
+},
+"b1b": {
+"ou": "planque",
+"h": 21,
+"mus": "infiltration",
+"gens": {
+"pixel": [
+0.4,
+1.9,
+"moi"
+],
+"falco": [
+2.2,
+2.3,
+"moi"
+],
+"moi": [
+-1.4,
+2.5,
+"pixel"
+]
+},
+"plans": [
+[
+"bas",
+"pixel",
+"Pixel",
+"Café, pneus, téléphones… Ah. Ça, c’est pas pareil. Un petit colis, tous les mois. Toujours le même.",
+{
+"j": "reading a register, muttering, then suddenly interested",
+"an": {
+"pixel": "ecoute"
+}
+}
+],
+[
+"gros",
+"moi",
+"Toi",
+"Y a quoi, dedans ?",
+{
+"j": "direct, low"
+}
+],
+[
+"gros",
+"pixel",
+"Pixel",
+"Des cigares. De Cuba. Une boîte coûte plus cher que ta Twingo.",
+{
+"j": "surprised, slowly realising"
+}
+],
+[
+"gros",
+"falco",
+"Falco",
+"Le bout de cigare… Par terre, au garage.",
+{
+"j": "voice dropping, pale, shaken"
+}
+],
+[
+"epaule",
+"moi",
+"Toi",
+"Et la boîte, elle est pour qui ?",
+{
+"j": "very low, intense"
+}
+],
+[
+"gros",
+"pixel",
+"Pixel",
+"Pas de nom. Juste une ligne, à la main : « Le Borgne livre en personne. »",
+{
+"j": "frustrated, reading the last line slowly"
+}
+],
+[
+"large",
+"moi",
+"Toi",
+"Alors lui, il sait.",
+{
+"j": "quiet, decided"
+}
+]
+]
+},
+"b2a": {
+"ou": "bar",
+"h": 23,
+"mus": "infiltration",
+"gens": {
+"falco": [
+1.0,
+1.9,
+"moi"
+],
+"moi": [
+-0.9,
+2.1,
+"falco"
+]
+},
+"autos": [
+[
+"twingo2",
+-5.2,
+5.8,
+90,
+""
+]
+],
+"plans": [
+[
+"large",
+"falco",
+"Falco",
+"Une heure qu’on attend. J’ai froid, j’ai faim, et j’ai mal au genou. Ton père, au moins, il apportait des sandwichs.",
+{
+"j": "grumbling, comic, rubbing his hands"
+}
+],
+[
+"gros",
+"moi",
+"Toi",
+"Raconte-moi. L’œil du Borgne.",
+{
+"j": "quiet, out of the blue"
+}
+],
+[
+"epaule",
+"falco",
+"Falco",
+"Quatre-vingt-quatorze. Un bar, près du canal. Un type sort un couteau pour ton père… et le Borgne se met devant.",
+{
+"j": "lowering his voice, slow, reliving the scene"
+}
+],
+[
+"gros",
+"falco",
+"Falco",
+"Ton père a payé l’hôpital. Il a envoyé des fleurs. Mais il y est jamais allé. Jamais. Il savait pas quoi dire, tu comprends ?",
+{
+"j": "ashamed for his friend, sad"
+}
+],
+[
+"gros",
+"moi",
+"Toi",
+"Merci, par exemple.",
+{
+"j": "dry, bitter"
+}
+],
+[
+"epaule",
+"falco",
+"Falco",
+"Ouais… Bah voilà. Trente ans après, on en est là.",
+{
+"j": "long sigh, resigned"
+}
+],
+[
+"gros",
+"falco",
+"Falco",
+"Tiens, regarde. Leur camion blanc, il sort du bar. Suis-le, mais de loin, hein ! De loin !",
+{
+"j": "suddenly excited, whispering loudly"
+}
+]
+]
+},
+"b2b": {
+"ou": "r_loups",
+"h": 1,
+"mus": "infiltration",
+"gens": {
+"tarek": [
+1.2,
+1.8,
+"moi"
+],
+"falco": [
+2.8,
+2.4,
+"moi"
+],
+"moi": [
+-5.0,
+2.3,
+"tarek"
+]
+},
+"plans": [
+[
+"bas",
+"tarek",
+"Tarek",
+"Psst ! C’est moi ! Tirez pas, c’est moi !",
+{
+"j": "loud whisper, panicking",
+"va": {
+"moi": [
+-0.7,
+2.3
+]
+},
+"an": {
+"tarek": "levemains"
+}
+}
+],
+[
+"gros",
+"falco",
+"Falco",
+"Personne a d’arme, andouille.",
+{
+"j": "whispering, exasperated"
+}
+],
+[
+"epaule",
+"tarek",
+"Tarek",
+"J’ai suivi un de leurs gars. À vélo. L’entrepôt, c’est là. Des étagères jusqu’au plafond, et un coffre, mais… un coffre comme une armoire !",
+{
+"j": "very excited, whispering fast, proud of himself"
+}
+],
+[
+"gros",
+"moi",
+"Toi",
+"T’as fait ça tout seul ?",
+{
+"j": "surprised, a little impressed"
+}
+],
+[
+"gros",
+"tarek",
+"Tarek",
+"Bah ouais. J’ai eu tellement peur que j’ai oublié de freiner. J’ai plus de vélo.",
+{
+"j": "proud then sheepish"
+}
+],
+[
+"large",
+"falco",
+"Falco",
+"Faudra lui racheter un vélo.",
+{
+"j": "dry, tender underneath"
+}
+]
+]
+},
+"b3a": {
+"ou": "planque",
+"h": 19,
+"mus": "planque",
+"gens": {
+"pixel": [
+0.4,
+1.9,
+"moi"
+],
+"tarek": [
+2.2,
+2.4,
+"moi"
+],
+"moi": [
+-1.4,
+2.5,
+"pixel"
+]
+},
+"plans": [
+[
+"bas",
+"pixel",
+"Pixel",
+"Bon. L’entrepôt des Loups. Une seule grille, et des gars qui appelleront pas la police. Ils appelleront leurs cousins.",
+{
+"j": "businesslike, a smile in the voice"
+}
+],
+[
+"gros",
+"tarek",
+"Tarek",
+"Ils ont beaucoup de cousins.",
+{
+"j": "worried, very sincere"
+}
+],
+[
+"epaule",
+"pixel",
+"Pixel",
+"On prend l’argent, on prend la marchandise. Vendredi, à son enterrement, il aura plus que son chapeau.",
+{
+"j": "playful, confident"
+}
+],
+[
+"gros",
+"moi",
+"Toi",
+"Et le coffre. C’est le coffre qui m’intéresse.",
+{
+"j": "calm, focused"
+}
+]
+]
+},
+"b3b": {
+"ou": "planque",
+"h": 3,
+"mus": "infiltration",
+"gens": {
+"pixel": [
+0.4,
+1.9,
+"moi"
+],
+"falco": [
+2.2,
+2.3,
+"moi"
+],
+"moi": [
+-1.4,
+2.5,
+"pixel"
+]
+},
+"plans": [
+[
+"bas",
+"falco",
+"Falco",
+"J’ai compté deux fois. Non, trois fois. Ils ont plus rien ! Plus rien du tout !",
+{
+"j": "breathless, delighted, laughing"
+}
+],
+[
+"gros",
+"pixel",
+"Pixel",
+"Attends. Y avait ça, tout au fond du coffre. Dans un mouchoir.",
+{
+"j": "suddenly soft, intrigued",
+"an": {
+"pixel": "donne"
+}
+}
+],
+[
+"gros",
+"moi",
+"Toi",
+"C’est l’écriture de mon père.",
+{
+"j": "breath caught, whispering"
+}
+],
+[
+"epaule",
+"pixel",
+"Pixel",
+"« Pour le Borgne. » Et elle est encore fermée. Il l’a jamais écoutée.",
+{
+"j": "reading, moved, puzzled"
+}
+],
+[
+"gros",
+"falco",
+"Falco",
+"Il l’a gardée dans son coffre, et il l’a jamais écoutée… Le con. Oh, le con.",
+{
+"j": "very moved, shaking his head, tender insult"
+}
+],
+[
+"large",
+"pixel",
+"Pixel",
+"On fait quoi ? On l’écoute ?",
+{
+"j": "hesitating, whispering"
+}
+]
+]
+},
+"b4a": {
+"ou": "port",
+"h": 6,
+"mus": "siege",
+"gens": {
+"borgne": [
+1.4,
+2.4,
+"moi"
+],
+"loup": [
+3.2,
+1.6,
+"moi"
+],
+"moi": [
+-6.0,
+2.8,
+"borgne"
+]
+},
+"autos": [
+[
+"classeg",
+6.2,
+5.8,
+90,
+"0c0d10"
+]
+],
+"plans": [
+[
+"haut",
+"borgne",
+"",
+"",
+{
+"d": 3.4,
+"va": {
+"moi": [
+-1.0,
+2.6
+]
+}
+}
+],
+[
+"gros",
+"borgne",
+"Le Borgne",
+"À l’heure. Ton père, lui, arrivait toujours en retard.",
+{
+"j": "calm, hoarse, tired, almost friendly"
+}
+],
+[
+"gros",
+"borgne",
+"Le Borgne",
+"Je t’ai dit que je t’attendrais debout. Je suis debout.",
+{
+"j": "grave, dignified, respectful",
+"si": "merci"
+}
+],
+[
+"gros",
+"borgne",
+"Le Borgne",
+"Tu m’as donné un ordre, devant les miens. Ça, tu vois, ça se paye.",
+{
+"j": "icy, quiet rage",
+"si": "defi"
+}
+],
+[
+"gros",
+"moi",
+"Toi",
+"Les cigares. Tu les livres à qui ?",
+{
+"j": "cold, straight"
+}
+],
+[
+"epaule",
+"borgne",
+"Le Borgne",
+"Ah… T’as lu le registre. Gagne d’abord. On parlera après.",
+{
+"j": "amused, almost proud, then hard"
+}
+],
+[
+"gros",
+"loup",
+"Un Loup",
+"On y va, patron ?",
+{
+"j": "impatient, heavy"
+}
+]
+]
+},
+"b4b": {
+"ou": "port",
+"h": 6.4,
+"mus": "planque",
+"gens": {
+"borgne": [
+1.0,
+2.2,
+"moi"
+],
+"moi": [
+-0.9,
+2.4,
+"borgne"
+],
+"loup": [
+3.8,
+1.2,
+200
+]
+},
+"autos": [
+[
+"classeg",
+6.2,
+5.8,
+90,
+"0c0d10"
+]
+],
+"plans": [
+[
+"bas",
+"borgne",
+"Le Borgne",
+"Ça va… Ça va. J’ai passé l’âge. Vas-y. Finis.",
+{
+"j": "out of breath, in pain, beaten, resigned",
+"an": {
+"loup": "assis_sol"
+}
+}
+],
+[
+"gros",
+"moi",
+"Toi",
+"Je suis pas là pour ça. Tiens. C’était à toi.",
+{
+"j": "quiet, gentle but firm",
+"an": {
+"loup": "assis_sol",
+"moi": "donne"
+}
+}
+],
+[
+"gros",
+"borgne",
+"Le Borgne",
+"… J’ai jamais pu. Je me disais, si c’est un ordre, je le tue. Si c’est pas un ordre… c’est pire.",
+{
+"j": "voice breaking, hoarse, very quiet, confession",
+"an": {
+"loup": "assis_sol"
+}
+}
+],
+[
+"large",
+"borgne",
+"Aldo",
+"C’est Aldo. Bon. J’ai recommencé cinq fois, cette cassette. Je suis pas doué.",
+{
+"j": "awkward, clearing his throat, shy",
+"an": {
+"loup": "assis_sol"
+}
+}
+],
+[
+"gros",
+"borgne",
+"Aldo",
+"L’œil, c’était pour moi, ce couteau. J’y pense tous les matins, quand je me rase. Tous les matins, depuis trente ans.",
+{
+"j": "ashamed, slow, sincere",
+"an": {
+"loup": "assis_sol",
+"borgne": "honte"
+}
+}
+],
+[
+"gros",
+"borgne",
+"Aldo",
+"Alors voilà. Merci, mon frère. C’est tout. C’est pas grand-chose… c’est tout.",
+{
+"j": "throat tight, very soft, holding back tears",
+"d": 9.0,
+"an": {
+"loup": "assis_sol",
+"borgne": "honte"
+}
+}
+],
+[
+"epaule",
+"borgne",
+"Le Borgne",
+"La nuit de sa mort, on m’a appelé. À deux heures. Pour me dire : le Vieux est mort, viens, on partage.",
+{
+"j": "broken, then slowly serious",
+"an": {
+"loup": "assis_sol"
+}
+}
+],
+[
+"gros",
+"moi",
+"Toi",
+"L’accident, c’était à trois heures.",
+{
+"j": "frozen, realising"
+}
+],
+[
+"gros",
+"borgne",
+"Le Borgne",
+"Je sais. J’ai compris le lendemain. J’ai cru à une blague, j’ai raccroché, et je me suis rendormi. J’aurais pu l’appeler, lui.",
+{
+"j": "deep shame, whispering"
+}
+],
+[
+"gros",
+"moi",
+"Toi",
+"Qui t’a appelé ?",
+{
+"j": "very low, intense"
+}
+],
+[
+"epaule",
+"borgne",
+"Le Borgne",
+"Sacha. Et les cigares… je les pose à la porte du casino. Chez Madame Sorel.",
+{
+"j": "tired, giving everything up"
+}
+]
+]
+},
+"b4c": {
+"ou": "port",
+"h": 6.7,
+"mus": "planque",
+"gens": {
+"borgne": [
+1.0,
+2.2,
+"moi"
+],
+"moi": [
+-0.9,
+2.4,
+"borgne"
+],
+"falco": [
+-9.0,
+3.4,
+"borgne"
+]
+},
+"autos": [
+[
+"twingo2",
+-9.0,
+6.0,
+90,
+""
+]
+],
+"plans": [
+[
+"gros",
+"borgne",
+"Le Borgne",
+"Travailler avec toi… Il rirait bien, le Vieux. D’accord. Mais je veux une chaise. J’ai mal au dos.",
+{
+"j": "moved, gruff, a first little smile",
+"si": "borgne_la"
+}
+],
+[
+"gros",
+"borgne",
+"Le Borgne",
+"Le train. Ouais… J’ai une sœur, à la mer. Je lui ai pas parlé depuis dix ans. C’est peut-être le moment.",
+{
+"j": "tired, relieved, hesitant",
+"si": "borgne_part"
+}
+],
+[
+"large",
+"falco",
+"Falco",
+"Hé, le Borgne. T’as une sale tête.",
+{
+"j": "calling from afar, gruff, affectionate",
+"va": {
+"falco": [
+-2.6,
+2.9
+]
+}
+}
+],
+[
+"gros",
+"borgne",
+"Le Borgne",
+"Falco. Toi, t’as jamais eu besoin de te battre pour ça.",
+{
+"j": "dry, an old friend’s teasing"
+}
+],
+[
+"gros",
+"falco",
+"Falco",
+"Il en a appelé aucun, hein ? Aucun des quatre l’a prévenu.",
+{
+"j": "low, hurt, understanding"
+}
+],
+[
+"gros",
+"moi",
+"Toi",
+"On va leur demander pourquoi. Un par un.",
+{
+"j": "very calm, determined"
+}
+],
+[
+"loin",
+"moi",
+"",
+"",
+{
+"d": 4.0
+}
+]
+]
+},
+"c1a": {
+"ou": "kebab",
+"h": 19,
+"mus": "percee",
+"gens": {
+"sacha": [
+1.0,
+1.8,
+"moi"
+],
+"tarek": [
+-2.4,
+2.5,
+"sacha"
+],
+"moi": [
+-5.6,
+2.2,
+"sacha"
+]
+},
+"autos": [
+[
+"208",
+5.8,
+5.8,
+90,
+"8b8f94"
+]
+],
+"plans": [
+[
+"haut",
+"sacha",
+"",
+"",
+{
+"d": 2.8,
+"va": {
+"moi": [
+-0.9,
+2.1
+]
+}
+}
+],
+[
+"epaule",
+"sacha",
+"Sacha",
+"Ah, voilà la famille ! Assieds-toi, mange. T’as vu comment on est maigre, en sortant de là-bas ?",
+{
+"j": "loud, charming, playful host"
+}
+],
+[
+"gros",
+"moi",
+"Toi",
+"T’as appelé le Borgne à deux heures. Mon père est mort à trois.",
+{
+"j": "cold, no small talk"
+}
+],
+[
+"gros",
+"sacha",
+"Sacha",
+"… Moi, je t’offre à manger, et toi tu me parles de ça. Devant les petits. C’est pas poli.",
+{
+"j": "smile fading, suddenly ice cold, soft"
+}
+],
+[
+"gros",
+"tarek",
+"Tarek",
+"Allô ? … Maman ? Maman, parle plus fort, je t’entends pas !",
+{
+"j": "on the phone, suddenly panicking",
+"an": {
+"tarek": "phone"
+}
+}
+],
+[
+"epaule",
+"tarek",
+"Tarek",
+"C’est son cœur. Elle est tombée. L’ambulance… ils disent qu’ils montent plus ici, le soir !",
+{
+"j": "voice cracking, terrified, close to tears",
+"an": {
+"tarek": "panic"
+}
+}
+],
+[
+"gros",
+"sacha",
+"Sacha",
+"Ils montent plus, non. Depuis deux ans. Allez, bouge ! Je fais ouvrir la route, toi tu conduis !",
+{
+"j": "urgent, commanding, all charm gone"
+}
+]
+]
+},
+"c1b": {
+"ou": "hopital",
+"h": 23,
+"mus": "planque",
+"gens": {
+"sacha": [
+1.0,
+2.0,
+"moi"
+],
+"tarek": [
+2.8,
+1.4,
+"sacha"
+],
+"moi": [
+-0.9,
+2.2,
+"sacha"
+]
+},
+"plans": [
+[
+"bas",
+"tarek",
+"Tarek",
+"Ils l’ont prise tout de suite. Ils ont dit, dix minutes de plus et… et voilà. Merci. Merci, merci.",
+{
+"j": "exhausted, crying with relief, out of breath"
+}
+],
+[
+"gros",
+"sacha",
+"Sacha",
+"Va la voir. Dis-lui que Sacha l’embrasse. Et qu’elle me doit toujours un couscous.",
+{
+"j": "gentle, warm, joking to help him",
+"va": {
+"tarek": [
+2.6,
+0.2
+]
+}
+}
+],
+[
+"epaule",
+"sacha",
+"Sacha",
+"Tu pouvais partir. T’étais venu pour ma tête, et t’as porté une dame dans l’escalier.",
+{
+"j": "quiet, surprised, looking at the player differently"
+}
+],
+[
+"gros",
+"moi",
+"Toi",
+"Ta tête, elle attendra.",
+{
+"j": "tired, dry, half smile"
+}
+],
+[
+"gros",
+"sacha",
+"Sacha",
+"Ton père aurait répondu pareil. Bon. Je te dirai ce que je sais. Mais pas gratuitement. Ici, d’abord, on rend service.",
+{
+"j": "amused, then serious, making a deal"
+}
+]
+]
+},
+"c2a": {
+"ou": "c_sport",
+"h": 16,
+"mus": "planque",
+"gens": {
+"sacha": [
+1.0,
+1.9,
+"moi"
+],
+"moi": [
+-0.9,
+2.1,
+"sacha"
+]
+},
+"plans": [
+[
+"large",
+"sacha",
+"Sacha",
+"Tu vois la tour, là-bas ? Douze étages. Huit qui doivent de l’argent au Crédit du Pont.",
+{
+"j": "calm, serious, pointing far away"
+}
+],
+[
+"gros",
+"sacha",
+"Sacha",
+"Tu empruntes cent, tu rends trois cents. Et quand t’as plus rien, il prend l’alliance. Il a un tiroir plein d’alliances, ce type.",
+{
+"j": "disgusted, controlled anger"
+}
+],
+[
+"gros",
+"moi",
+"Toi",
+"Et toi, tu le laisses faire ?",
+{
+"j": "direct, provocative"
+}
+],
+[
+"epaule",
+"sacha",
+"Sacha",
+"Si je touche à lui, c’est vingt voitures de police dans la cité le lendemain. Toi… toi, personne t’attend.",
+{
+"j": "frustrated, then sly, persuasive"
+}
+],
+[
+"gros",
+"sacha",
+"Sacha",
+"Vide-lui son coffre. Et ramène-moi le cahier. C’est le cahier, le plus important.",
+{
+"j": "low, intense"
+}
+]
+]
+},
+"c2b": {
+"ou": "kebab",
+"h": 23,
+"mus": "planque",
+"gens": {
+"sacha": [
+1.0,
+1.8,
+"moi"
+],
+"tarek": [
+2.8,
+2.3,
+"moi"
+],
+"moi": [
+-0.9,
+2.1,
+"sacha"
+]
+},
+"plans": [
+[
+"bas",
+"sacha",
+"Sacha",
+"Monsieur Ferreira, quatrième étage… Madame Diallo… La petite du huitième. Ah, même le curé !",
+{
+"j": "turning pages, reading names, amazed then laughing"
+}
+],
+[
+"gros",
+"tarek",
+"Tarek",
+"Y a ma mère. Page douze.",
+{
+"j": "very quiet, ashamed",
+"an": {
+"tarek": "honte"
+}
+}
+],
+[
+"gros",
+"sacha",
+"Sacha",
+"Cent quarante familles. Avec ce cahier, tu peux leur prendre ce que tu veux. Ou alors… j’ai un briquet.",
+{
+"j": "slow, testing the player, watching closely"
+}
+]
+]
+},
+"c3a": {
+"ou": "geole",
+"h": 9,
+"mus": "infiltration",
+"gens": {
+"sacha": [
+1.4,
+4.6,
+"moi"
+],
+"moi": [
+-5.0,
+6.0,
+"sacha"
+]
+},
+"autos": [
+[
+"208",
+6.0,
+9.0,
+90,
+"8b8f94"
+]
+],
+"plans": [
+[
+"haut",
+"sacha",
+"",
+"",
+{
+"d": 3.0,
+"va": {
+"moi": [
+-0.6,
+5.0
+]
+}
+}
+],
+[
+"epaule",
+"sacha",
+"Sacha",
+"T’as brûlé le cahier. Les gens m’en parlent encore. Alors je vais te montrer quelque chose.",
+{
+"j": "respectful, warm, grave",
+"si": "brule"
+}
+],
+[
+"epaule",
+"sacha",
+"Sacha",
+"T’as gardé le cahier. Bon. Moi, j’oublie pas, mais je tiens parole. Regarde.",
+{
+"j": "cold, disappointed, honest",
+"si": "garde"
+}
+],
+[
+"gros",
+"sacha",
+"Sacha",
+"Mon petit frère est là-dedans. Ilan. Dix-sept ans. Il devait sortir ce matin. Il devait déjà sortir le mois dernier.",
+{
+"j": "throat tight, hiding his pain, looking away"
+}
+],
+[
+"gros",
+"moi",
+"Toi",
+"Qui le garde ?",
+{
+"j": "soft, already knowing"
+}
+],
+[
+"gros",
+"sacha",
+"Sacha",
+"Vasseur. Tant que le petit est dedans, moi, je me tais. Voilà pourquoi je me tais.",
+{
+"j": "ashamed, furious, whispering"
+}
+],
+[
+"epaule",
+"sacha",
+"Sacha",
+"Son avocat a un papier qui prouve qu’il a rien fait. Il le garde dans son bureau. Il a trop peur pour le sortir.",
+{
+"j": "bitter, urgent"
+}
+]
+]
+},
+"c3b": {
+"ou": "cafe",
+"h": 21,
+"mus": "infiltration",
+"gens": {
+"keller": [
+1.0,
+1.8,
+"moi"
+],
+"moi": [
+-5.0,
+2.0,
+"keller"
+]
+},
+"autos": [
+[
+"golf",
+5.8,
+5.8,
+90,
+"23272e"
+]
+],
+"plans": [
+[
+"haut",
+"keller",
+"",
+"",
+{
+"d": 2.8,
+"va": {
+"moi": [
+-0.9,
+2.0
+]
+}
+}
+],
+[
+"gros",
+"keller",
+"Keller",
+"Keller. Police. Gardez vos mains où je les vois, et donnez-moi ce papier.",
+{
+"j": "dry, quick, professional"
+}
+],
+[
+"gros",
+"moi",
+"Toi",
+"Vous allez en faire quoi ?",
+{
+"j": "wary, calm"
+}
+],
+[
+"epaule",
+"keller",
+"Keller",
+"Mon métier. Un gamin est en prison pour rien, il sort demain. Ne me remerciez pas, ce n’est pas pour vous.",
+{
+"j": "cold, reading, then quietly angry at the injustice"
+}
+],
+[
+"gros",
+"keller",
+"Keller",
+"… Vous lui ressemblez. C’est pénible.",
+{
+"j": "caught off guard, softer, annoyed at herself"
+}
+],
+[
+"gros",
+"moi",
+"Toi",
+"Vous connaissiez mon père ?",
+{
+"j": "surprised, low"
+}
+],
+[
+"gros",
+"keller",
+"Keller",
+"Non. J’avais rendez-vous avec lui. Au col, à trois heures du matin. Il n’est jamais arrivé en haut.",
+{
+"j": "slow, heavy, a regret she never told anyone"
+}
+],
+[
+"large",
+"keller",
+"Keller",
+"Il devait m’apporter quelque chose. Quelqu’un l’a su. Bonne nuit.",
+{
+"j": "closing up again, leaving, tense",
+"va": {
+"keller": [
+5.0,
+2.6
+]
+}
+}
+]
+]
+},
+"c4a": {
+"ou": "sommet",
+"h": 6.2,
+"mus": "planque",
+"gens": {
+"sacha": [
+1.0,
+3.0,
+"moi"
+],
+"moi": [
+-1.0,
+3.0,
+"sacha"
+]
+},
+"plans": [
+[
+"haut",
+"sacha",
+"",
+"",
+{
+"d": 3.4
+}
+],
+[
+"gros",
+"sacha",
+"Sacha",
+"Le petit est rentré. Il a mangé quatre assiettes. Ma mère pleurait dans la cuisine, pour pas qu’on la voie.",
+{
+"j": "deeply moved, smiling, quiet"
+}
+],
+[
+"gros",
+"sacha",
+"Sacha",
+"C’est là, en bas. Le troisième virage. Je viens, des fois.",
+{
+"j": "sombre, pointing down, guilty"
+}
+],
+[
+"gros",
+"moi",
+"Toi",
+"Dis-moi.",
+{
+"j": "barely a whisper"
+}
+],
+[
+"epaule",
+"sacha",
+"Sacha",
+"À minuit et demi, Madame Sorel m’a téléphoné. Elle a dit : cette nuit, Aldo ne rentrera pas. Préparez-vous.",
+{
+"j": "slow confession, each word costs him"
+}
+],
+[
+"gros",
+"sacha",
+"Sacha",
+"J’ai tourné en rond longtemps. Et puis j’ai appelé le Borgne. Pour partager. J’avais le numéro de ton père, là, dans la main.",
+{
+"j": "disgusted with himself, voice shaking",
+"an": {
+"sacha": "honte"
+}
+}
+],
+[
+"gros",
+"moi",
+"Toi",
+"Et tu l’as pas appelé.",
+{
+"j": "flat, hurt"
+}
+],
+[
+"epaule",
+"sacha",
+"Sacha",
+"Non. Je me suis dit : si je parle, Ilan ne sort plus. Et après… après, j’ai pris ses rues. C’était facile. Trop facile.",
+{
+"j": "honest, broken, looking straight"
+}
+],
+[
+"large",
+"sacha",
+"Sacha",
+"Fais ce que t’as à faire. Ici, y a pas de témoin.",
+{
+"j": "resigned, calm, offering himself"
+}
+]
+]
+},
+"c4b": {
+"ou": "sommet",
+"h": 6.5,
+"mus": "planque",
+"gens": {
+"sacha": [
+1.0,
+3.0,
+"moi"
+],
+"moi": [
+-1.0,
+3.0,
+"sacha"
+]
+},
+"plans": [
+[
+"gros",
+"sacha",
+"Sacha",
+"Ensemble… T’es malade. Tu sais que mes cousins vont vouloir t’inviter à tous les mariages ?",
+{
+"j": "stunned, then laughing through tears",
+"si": "sacha_la"
+}
+],
+[
+"gros",
+"sacha",
+"Sacha",
+"Tes rues. D’accord. Je les rends. Mais tu viendras le dire toi-même aux petits qui vivent dessus.",
+{
+"j": "hard, wounded, dignified",
+"si": "sacha_part"
+}
+],
+[
+"epaule",
+"sacha",
+"Sacha",
+"Tiens. Il me l’avait donnée la semaine d’avant. Je devais te l’apporter en prison. J’ai pas eu le courage.",
+{
+"j": "ashamed, gentle",
+"an": {
+"sacha": "donne"
+}
+}
+],
+[
+"gros",
+"moi",
+"Toi",
+"Une cassette.",
+{
+"j": "whispering, emotion held back"
+}
+],
+[
+"loin",
+"moi",
+"",
+"",
+{
+"d": 4.0
+}
+]
+]
+},
+"c4c": {
+"ou": "chez",
+"h": 22,
+"mus": "planque",
+"gens": {
+"moi": [
+1.4,
+3.0,
+10
+]
+},
+"autos": [
+[
+"twingo2",
+-4.4,
+5.6,
+90,
+""
+]
+],
+"plans": [
+[
+"large",
+"moi",
+"Aldo",
+"Alors c’est Sacha qui te l’a donnée. Je l’ai sorti d’une cave quand il avait douze ans. Il volait des yaourts.",
+{
+"j": "fond, chuckling softly"
+}
+],
+[
+"gros",
+"moi",
+"Aldo",
+"Écoute. Je suis fatigué. Trente ans que je tiens cette ville, et toi t’es en cage. C’est pas un échange, ça. C’est une arnaque.",
+{
+"j": "weary, bitter, tender"
+}
+],
+[
+"dos",
+"moi",
+"Aldo",
+"J’ai rencontré une dame. De la police, oui, rigole pas. Je lui donne mes papiers… et elle, elle te fait sortir.",
+{
+"j": "half embarrassed, hopeful, confiding"
+}
+],
+[
+"gros",
+"moi",
+"Aldo",
+"Tu vas me dire, ça se fait pas. Ben non. Mais t’avoir à table le dimanche… ça, ça se fait.",
+{
+"j": "very tender, smiling, moved"
+}
+],
+[
+"gros",
+"moi",
+"Toi",
+"C’était pour moi… Il montait là-haut pour moi.",
+{
+"j": "stunned, voice breaking, to oneself"
+}
+]
+]
+},
+"d1a": {
+"ou": "tailleur",
+"h": 18,
+"mus": "planque",
+"habits": {
+"falco": "#0.0.0.0~noir.0.0~costume.0.0~derby.0.0~-~-~0"
+},
+"gens": {
+"pixel": [
+0.9,
+1.8,
+"moi"
+],
+"falco": [
+2.6,
+2.0,
+"pixel"
+],
+"moi": [
+-1.0,
+2.1,
+"pixel"
+]
+},
+"plans": [
+[
+"bas",
+"falco",
+"Falco",
+"Ça gratte. Ça serre. Et je peux plus lever les bras.",
+{
+"j": "miserable, squeezed in a suit, comic"
+}
+],
+[
+"gros",
+"pixel",
+"Pixel",
+"T’as pas besoin de lever les bras, Falco. Tu restes dans la voiture.",
+{
+"j": "amused, patient"
+}
+],
+[
+"gros",
+"falco",
+"Falco",
+"Alors pourquoi je suis en costume ?!",
+{
+"j": "outraged, sincere"
+}
+],
+[
+"epaule",
+"pixel",
+"Pixel",
+"Bon. Madame Sorel. Elle dit « vous » à tout le monde, et elle tutoie que les morts. Elle t’attend au casino. Tu l’écoutes, et tu signes rien.",
+{
+"j": "teasing then serious, giving advice"
+}
+],
+[
+"gros",
+"moi",
+"Toi",
+"Elle a appelé Sacha à minuit et demi. Elle savait.",
+{
+"j": "cold, closed"
+}
+],
+[
+"gros",
+"pixel",
+"Pixel",
+"Je sais. Mais elle… elle l’aimait, ton père. Vas-y doucement.",
+{
+"j": "soft, a secret slipping out"
+}
+]
+]
+},
+"d1b": {
+"ou": "casino",
+"h": 22,
+"mus": "infiltration",
+"gens": {
+"sorel": [
+1.0,
+1.9,
+"moi"
+],
+"moi": [
+-5.6,
+2.3,
+"sorel"
+]
+},
+"autos": [
+[
+"classeg",
+6.4,
+5.8,
+90,
+"14161a"
+]
+],
+"plans": [
+[
+"haut",
+"sorel",
+"",
+"",
+{
+"d": 3.0,
+"va": {
+"moi": [
+-0.9,
+2.1
+]
+}
+}
+],
+[
+"gros",
+"sorel",
+"Madame Sorel",
+"Ne dites rien. Vous avez ses mains. Il ne savait pas quoi en faire non plus.",
+{
+"j": "soft, slow, caught by a memory"
+}
+],
+[
+"gros",
+"moi",
+"Toi",
+"Minuit et demi, Madame Sorel. Vous saviez.",
+{
+"j": "firm, quiet accusation"
+}
+],
+[
+"epaule",
+"sorel",
+"Madame Sorel",
+"Oui. Et un jour, je vous dirai tout. Mais on ne m’interroge pas sur un trottoir.",
+{
+"j": "calm, elegant, hiding fear"
+}
+],
+[
+"gros",
+"sorel",
+"Madame Sorel",
+"Quelqu’un me vole. Mon comptable, je crois. Il sort dans un instant, dans la voiture grise. Dites-moi où il va… et nous parlerons.",
+{
+"j": "confiding, precise, ironic"
+}
+]
+]
+},
+"d1c": {
+"ou": "c_resto",
+"h": 23,
+"mus": "siege",
+"gens": {
+"vasseur": [
+1.6,
+1.6,
+"comptable"
+],
+"comptable": [
+3.2,
+1.9,
+"vasseur"
+],
+"moi": [
+-8.0,
+3.4,
+"vasseur"
+]
+},
+"autos": [
+[
+"evoque",
+7.0,
+5.8,
+90,
+"5a5d62"
+]
+],
+"plans": [
+[
+"loin",
+"vasseur",
+"Le comptable",
+"Elle se doute de quelque chose, monsieur le commissaire ! Elle a demandé les carnets !",
+{
+"j": "whispering, terrified, too fast",
+"an": {
+"vasseur": "fume"
+}
+}
+],
+[
+"gros",
+"vasseur",
+"Vasseur",
+"Respirez, mon ami. Une femme qui se doute, ce n’est rien. C’est une femme qui parle qui m’ennuie.",
+{
+"j": "smooth, paternal, menacing calm",
+"an": {
+"vasseur": "fume"
+}
+}
+],
+[
+"gros",
+"vasseur",
+"Vasseur",
+"Vendredi, je suis nommé préfet. Après vendredi, plus personne ne posera de questions sur une vieille voiture.",
+{
+"j": "satisfied, savouring, slow",
+"an": {
+"vasseur": "fume"
+}
+}
+],
+[
+"gros",
+"comptable",
+"Le comptable",
+"Et l’enfant du Vieux ? On dit que les quais… que les cités…",
+{
+"j": "stammering, scared"
+}
+],
+[
+"gros",
+"vasseur",
+"Vasseur",
+"Un deuil, ça fait faire des bêtises. J’ai une cellule qui attend.",
+{
+"j": "soft little laugh, cruel",
+"an": {
+"vasseur": "fume"
+}
+}
+],
+[
+"gros",
+"moi",
+"",
+"",
+{
+"d": 2.6
+}
+],
+[
+"gros",
+"moi",
+"Toi",
+"Le cigare…",
+{
+"j": "breathing out, whispering, frozen with rage"
+}
+]
+]
+},
+"d2a": {
+"ou": "velvet",
+"h": 23,
+"mus": "percee",
+"gens": {
+"sorel": [
+1.0,
+1.9,
+"moi"
+],
+"moi": [
+-0.9,
+2.1,
+"sorel"
+]
+},
+"plans": [
+[
+"large",
+"sorel",
+"Madame Sorel",
+"Avec Vasseur. Chez moi, avec mes chiffres, à mes frais. C’est presque élégant.",
+{
+"j": "icy, humiliated, ironic"
+}
+],
+[
+"gros",
+"moi",
+"Toi",
+"C’est à lui que vous donnez les cigares.",
+{
+"j": "low, certain"
+}
+],
+[
+"epaule",
+"sorel",
+"Madame Sorel",
+"Une boîte par mois, depuis dix ans. C’était le prix, pour que mes portes restent ouvertes.",
+{
+"j": "tired honesty, ashamed"
+}
+],
+[
+"gros",
+"sorel",
+"Madame Sorel",
+"Mon comptable part cette nuit, avec mes carnets, dans ma propre voiture. Ses amis la gardent devant le Néon.",
+{
+"j": "controlled anger, urgent"
+}
+],
+[
+"gros",
+"sorel",
+"Madame Sorel",
+"Ramenez-la. Et tâchez de ne pas tacher les sièges.",
+{
+"j": "dry, elegant humour"
+}
+]
+]
+},
+"d2b": {
+"ou": "casino",
+"h": 1,
+"mus": "planque",
+"gens": {
+"sorel": [
+1.0,
+1.9,
+"moi"
+],
+"moi": [
+-0.9,
+2.1,
+"sorel"
+]
+},
+"autos": [
+[
+"classeg",
+5.8,
+5.8,
+90,
+"14161a"
+]
+],
+"plans": [
+[
+"gros",
+"sorel",
+"Madame Sorel",
+"Tout y est. Merci. Je ne dis pas ce mot souvent… c’est une maladie, dans cette ville.",
+{
+"j": "relieved, moved, self-mocking"
+}
+],
+[
+"epaule",
+"sorel",
+"Madame Sorel",
+"Regardez. Deux billets de bateau, pour le vingt-six. Aldo et moi.",
+{
+"j": "very soft, showing something precious",
+"an": {
+"sorel": "donne"
+}
+}
+],
+[
+"gros",
+"moi",
+"Toi",
+"Il m’en a jamais parlé.",
+{
+"j": "taken aback, quiet"
+}
+],
+[
+"gros",
+"sorel",
+"Madame Sorel",
+"Il voulait d’abord que vous sortiez. Il disait : je ne pars pas sans dire au revoir. Il ne savait pas partir, Aldo.",
+{
+"j": "melancholic smile, close to tears, elegant"
+}
+],
+[
+"gros",
+"sorel",
+"Madame Sorel",
+"Dans les carnets, il y a un numéro de coffre, à la Maison Delorme. Un coffre à Vasseur. Vous savez ouvrir les coffres, n’est-ce pas ?",
+{
+"j": "pulling herself together, conspiratorial"
+}
+]
+]
+},
+"d3a": {
+"ou": "c_hotel",
+"h": 20,
+"mus": "planque",
+"gens": {
+"sorel": [
+1.0,
+1.9,
+"moi"
+],
+"falco": [
+3.0,
+2.4,
+"sorel"
+],
+"moi": [
+-0.9,
+2.1,
+"sorel"
+]
+},
+"plans": [
+[
+"bas",
+"sorel",
+"Madame Sorel",
+"La Maison Delorme. On y sert du thé, et l’on n’y prononce jamais un chiffre. C’est vulgaire.",
+{
+"j": "amused, describing, refined"
+}
+],
+[
+"gros",
+"falco",
+"Falco",
+"Moi, je dis rien, mais j’ai remis le costume, hein. Il gratte toujours.",
+{
+"j": "whispering aside, comic complaint"
+}
+],
+[
+"epaule",
+"sorel",
+"Madame Sorel",
+"Un policier qui loue un coffre chez les riches… c’est qu’il a peur de ce qu’il y met.",
+{
+"j": "thoughtful, sharp"
+}
+],
+[
+"gros",
+"moi",
+"Toi",
+"On va voir de quoi il a peur.",
+{
+"j": "calm, resolute"
+}
+]
+]
+},
+"d3b": {
+"ou": "planque",
+"h": 3,
+"mus": "infiltration",
+"gens": {
+"pixel": [
+0.4,
+1.9,
+"moi"
+],
+"falco": [
+2.2,
+2.3,
+"moi"
+],
+"moi": [
+-1.4,
+2.5,
+"pixel"
+]
+},
+"plans": [
+[
+"bas",
+"falco",
+"Falco",
+"De l’argent, des montres… et un magnéto. Un flic qui garde un magnéto au coffre, moi ça me plaît pas.",
+{
+"j": "out of breath, suspicious"
+}
+],
+[
+"gros",
+"pixel",
+"Pixel",
+"Une écoute téléphonique. Datée… de la veille de l’accident. J’appuie ?",
+{
+"j": "professional, then hesitant"
+}
+],
+[
+"large",
+"pixel",
+"Pixel",
+"« Madame Keller ? Il sera au col, à trois heures. Il viendra seul, avec les papiers. »",
+{
+"j": "a recorded phone call, younger tone, lowered voice, secretive, businesslike"
+}
+],
+[
+"gros",
+"falco",
+"Falco",
+"Mais… c’est ta voix, ça.",
+{
+"j": "stunned, barely audible"
+}
+],
+[
+"gros",
+"pixel",
+"Pixel",
+"Oui.",
+{
+"j": "devastated, almost no sound",
+"an": {
+"pixel": "honte"
+}
+}
+],
+[
+"gros",
+"moi",
+"",
+"",
+{
+"d": 3.0
+}
+]
+]
+},
+"d4a": {
+"ou": "casino",
+"h": 0.5,
+"mus": "siege",
+"gens": {
+"sorel": [
+1.0,
+1.9,
+"moi"
+],
+"moi": [
+-0.9,
+2.1,
+"sorel"
+]
+},
+"plans": [
+[
+"gros",
+"sorel",
+"Madame Sorel",
+"Minuit et demi. C’est l’heure. Asseyons-nous dans la vérité, puisqu’il le faut.",
+{
+"j": "grave, slow, elegant, afraid"
+}
+],
+[
+"epaule",
+"sorel",
+"Madame Sorel",
+"Ce soir-là, Vasseur dînait à ma table. Il a allumé son cigare, il a regardé sa montre, et il a dit : avant le jour, Hélène, vous serez riche.",
+{
+"j": "reliving it, cold horror, quiet"
+}
+],
+[
+"gros",
+"moi",
+"Toi",
+"Et vous avez appelé Sacha.",
+{
+"j": "hard"
+}
+],
+[
+"gros",
+"sorel",
+"Madame Sorel",
+"D’abord, j’ai appelé Aldo. J’ai fait les quatre premiers chiffres… et j’ai pensé à mes maisons, à mes dettes, à ma peur. Et j’ai raccroché.",
+{
+"j": "breaking, whispering, tears in the voice",
+"an": {
+"sorel": "honte"
+}
+}
+],
+[
+"gros",
+"sorel",
+"Madame Sorel",
+"Il manquait six chiffres. J’y pense toutes les nuits. Six chiffres, et nous étions sur ce bateau.",
+{
+"j": "devastated, very quiet"
+}
+],
+[
+"epaule",
+"sorel",
+"Madame Sorel",
+"Voilà. Vous savez tout. Que voulez-vous de moi ?",
+{
+"j": "empty, dignified"
+}
+]
+]
+},
+"d4b": {
+"ou": "casino",
+"h": 0.8,
+"mus": "planque",
+"gens": {
+"sorel": [
+1.0,
+1.9,
+"moi"
+],
+"moi": [
+-0.9,
+2.1,
+"sorel"
+]
+},
+"plans": [
+[
+"gros",
+"sorel",
+"Madame Sorel",
+"Devant un juge. Moi, qui n’ai jamais témoigné que pour des mariages… Oui. Je le dirai. Je lui dois bien six chiffres.",
+{
+"j": "trembling, then brave, a fragile smile",
+"si": "sorel_la"
+}
+],
+[
+"gros",
+"sorel",
+"Madame Sorel",
+"Alors c’est fini, les nuits. Je prendrai le bateau toute seule. Il reste un billet, n’est-ce pas ?",
+{
+"j": "hurt, very dignified, soft",
+"si": "sorel_part"
+}
+],
+[
+"epaule",
+"sorel",
+"Madame Sorel",
+"Prenez ceci. Il me l’a confiée pour vous. Je l’ai écoutée, pardonnez-moi… j’avais besoin de sa voix.",
+{
+"j": "ashamed, tender",
+"an": {
+"sorel": "donne"
+}
+}
+],
+[
+"large",
+"sorel",
+"Madame Sorel",
+"Partez par-derrière. Vasseur sait que vous êtes là. Il sait toujours.",
+{
+"j": "suddenly tense, whispering"
+}
+]
+]
+},
+"d4c": {
+"ou": "planque",
+"h": 3,
+"mus": "planque",
+"gens": {
+"pixel": [
+0.6,
+1.9,
+"moi"
+],
+"moi": [
+-1.2,
+2.3,
+"pixel"
+]
+},
+"plans": [
+[
+"large",
+"pixel",
+"",
+"",
+{
+"d": 2.4,
+"an": {
+"pixel": "honte"
+}
+}
+],
+[
+"gros",
+"pixel",
+"Pixel",
+"Il m’avait dit de prendre une cabine. De jamais appeler d’ici. Il pleuvait, j’étais fatiguée… j’ai appelé d’ici.",
+{
+"j": "crying quietly, guilty, halting"
+}
+],
+[
+"gros",
+"pixel",
+"Pixel",
+"Je t’ai dit que je lui avais menti une fois. C’est celle-là. Il m’a demandé : t’as pris la cabine ? J’ai dit oui.",
+{
+"j": "voice breaking, the worst confession of her life"
+}
+],
+[
+"epaule",
+"moi",
+"Toi",
+"C’est pas toi qui as coupé les freins.",
+{
+"j": "gentle, steady"
+}
+],
+[
+"gros",
+"pixel",
+"Pixel",
+"Si tu veux que je parte, je pars.",
+{
+"j": "tiny voice, scared of the answer"
+}
+],
+[
+"gros",
+"moi",
+"Toi",
+"J’ai besoin de toi pour vendredi. Et pour après.",
+{
+"j": "warm, simple, affectionate"
+}
+],
+[
+"gros",
+"pixel",
+"Pixel",
+"… D’accord. D’accord. Bon, alors, on l’a, ce salaud ?",
+{
+"j": "sniffing, laughing through tears, finding her energy again"
+}
+]
+]
+},
+"d4d": {
+"ou": "chez",
+"h": 23,
+"mus": "planque",
+"gens": {
+"moi": [
+1.4,
+3.0,
+10
+]
+},
+"plans": [
+[
+"large",
+"moi",
+"Aldo",
+"Si c’est Hélène qui te donne celle-là… alors tu sais. J’ai jamais su t’en parler. J’avais l’air d’un gamin.",
+{
+"j": "shy, amused at himself, in love"
+}
+],
+[
+"gros",
+"moi",
+"Aldo",
+"Je leur en veux pas, tu sais. Aux quatre. Quand on fait peur aux gens pendant trente ans, faut pas s’étonner qu’ils se taisent.",
+{
+"j": "wise, slow, without anger"
+}
+],
+[
+"dos",
+"moi",
+"Aldo",
+"S’ils se taisent un jour… c’est moi qui leur ai appris.",
+{
+"j": "regretful, very low"
+}
+],
+[
+"gros",
+"moi",
+"Aldo",
+"Toi, essaie autre chose. Je sais pas quoi. Mais essaie.",
+{
+"j": "tender, hopeful, tired",
+"d": 7.5
+}
+]
+]
+},
+"e1a": {
+"ou": "c_comptoir",
+"h": 15,
+"mus": "planque",
+"gens": {
+"fennec": [
+1.0,
+1.8,
+"moi"
+],
+"moi": [
+-5.0,
+2.1,
+"fennec"
+]
+},
+"plans": [
+[
+"haut",
+"fennec",
+"",
+"",
+{
+"d": 2.8,
+"va": {
+"moi": [
+-0.9,
+2.1
+]
+}
+}
+],
+[
+"epaule",
+"fennec",
+"Fennec",
+"Huit ans dans la même cellule, et tu m’as jamais demandé pourquoi on m’avait mis avec toi.",
+{
+"j": "nervous, ashamed, trying to smile"
+}
+],
+[
+"gros",
+"moi",
+"Toi",
+"Je te le demande.",
+{
+"j": "very calm, dangerous"
+}
+],
+[
+"gros",
+"fennec",
+"Fennec",
+"Vasseur. Dix paquets de cigarettes par semaine, et il fallait que je raconte. Ce que tu disais. Ce que t’écrivait ton père.",
+{
+"j": "miserable, halting, sniffing",
+"an": {
+"fennec": "honte"
+}
+}
+],
+[
+"gros",
+"fennec",
+"Fennec",
+"Je disais rien d’important ! Que tu ronflais, que tu lisais… Et puis un jour, j’ai dit : son père lui écrit qu’il va le sortir de là.",
+{
+"j": "pleading, then crushed"
+}
+],
+[
+"gros",
+"fennec",
+"Fennec",
+"T’as été là quand je suis sorti. Je peux plus dormir, avec ça. Je vais le dire. À qui tu veux.",
+{
+"j": "grateful, determined, trembling",
+"si": "fennec_ami"
+}
+],
+[
+"gros",
+"fennec",
+"Fennec",
+"Je te demande pas de me pardonner. Je vais le dire, c’est tout. À qui tu veux.",
+{
+"j": "sad, humble, determined",
+"si": "fennec_non"
+}
+],
+[
+"large",
+"fennec",
+"Fennec",
+"Par contre, heu… y a une voiture de police, là. Depuis tout à l’heure.",
+{
+"j": "small scared voice, comic timing"
+}
+]
+]
+},
+"e1b": {
+"ou": "port",
+"h": 18,
+"mus": "planque",
+"gens": {
+"fennec": [
+1.0,
+2.2,
+"moi"
+],
+"moi": [
+-0.9,
+2.3,
+"fennec"
+]
+},
+"plans": [
+[
+"bas",
+"fennec",
+"Fennec",
+"Oh là là… J’ai cru que j’allais vomir. Tu conduis toujours comme ça ?",
+{
+"j": "out of breath, shaky, half laughing"
+}
+],
+[
+"gros",
+"moi",
+"Toi",
+"Reste là. Y a une péniche, un lit, et à manger. Tu bouges pas avant vendredi.",
+{
+"j": "firm, protective"
+}
+],
+[
+"gros",
+"fennec",
+"Fennec",
+"Un lit… Avec une fenêtre ?",
+{
+"j": "hopeful, childlike"
+}
+],
+[
+"gros",
+"moi",
+"Toi",
+"Deux.",
+{
+"j": "dry, kind"
+}
+],
+[
+"epaule",
+"fennec",
+"Fennec",
+"Deux fenêtres… Ben dis donc.",
+{
+"j": "moved to tears, whispering, wonder"
+}
+]
+]
+},
+"e2a": {
+"ou": "c_tel",
+"h": 12,
+"mus": "percee",
+"gens": {
+"lina": [
+1.0,
+1.8,
+"moi"
+],
+"moi": [
+-0.9,
+2.1,
+"lina"
+]
+},
+"plans": [
+[
+"bas",
+"lina",
+"Lina",
+"C’est vous ? C’est vraiment vous ! Lina, La Gazette de Valmère. Deux ans que j’écris sur Vasseur, et deux ans qu’on me coupe l’article.",
+{
+"j": "excited, fast, shaking with energy"
+}
+],
+[
+"gros",
+"lina",
+"Lina",
+"J’ai des gens qui parlent. Une dame du casino, un ancien détenu… Mais sans preuve, demain, je suis au chômage.",
+{
+"j": "frustrated, sincere, breathless"
+}
+],
+[
+"gros",
+"moi",
+"Toi",
+"Quel genre de preuve ?",
+{
+"j": "practical"
+}
+],
+[
+"epaule",
+"lina",
+"Lina",
+"Le premier rapport sur l’accident. Celui qui a disparu. L’expert m’a dit : Vasseur l’a mis dans son coffre de voiture, devant moi.",
+{
+"j": "lowering her voice, thrilled, conspiratorial"
+}
+],
+[
+"gros",
+"lina",
+"Lina",
+"Il est à l’hôtel Terminus. Une Porsche noire, garée devant. Moi, j’ai rien dit, hein.",
+{
+"j": "mischievous, innocent tone"
+}
+]
+]
+},
+"e2b": {
+"ou": "garage",
+"h": 23,
+"mus": "infiltration",
+"gens": {
+"falco": [
+0.8,
+1.8,
+"moi"
+],
+"lina": [
+2.6,
+2.3,
+"falco"
+],
+"moi": [
+-1.2,
+2.3,
+"falco"
+]
+},
+"autos": [
+[
+"911",
+-6.0,
+6.4,
+90,
+"101114"
+]
+],
+"plans": [
+[
+"bas",
+"falco",
+"Falco",
+"Sous la roue de secours. Un sac de la police. Scellé, daté, signé. Il l’a gardé ! Il l’a gardé, cet imbécile !",
+{
+"j": "incredulous, excited, rummaging"
+}
+],
+[
+"gros",
+"lina",
+"Lina",
+"« Canalisation de frein coupée à la pince. Acte volontaire. » Oh mon Dieu. C’est écrit. C’est écrit noir sur blanc.",
+{
+"j": "reading, voice trembling with emotion"
+}
+],
+[
+"gros",
+"falco",
+"Falco",
+"Ils étaient neufs. Je te l’avais dit. Ils étaient neufs… C’était pas moi.",
+{
+"j": "breaking down, crying with relief",
+"an": {
+"falco": "honte"
+}
+}
+],
+[
+"epaule",
+"moi",
+"Toi",
+"C’était pas toi, Falco. Ça a jamais été toi.",
+{
+"j": "very gentle, firm"
+}
+],
+[
+"gros",
+"lina",
+"Lina",
+"Pourquoi il ne l’a pas brûlé ?",
+{
+"j": "puzzled, whispering"
+}
+],
+[
+"gros",
+"falco",
+"Falco",
+"Un flic, ça jette jamais une preuve. Ça la range.",
+{
+"j": "sniffing, bitter wisdom"
+}
+]
+]
+},
+"e3a": {
+"ou": "c_pain",
+"h": 6,
+"mus": "infiltration",
+"gens": {
+"keller": [
+1.0,
+1.8,
+"moi"
+],
+"moi": [
+-5.0,
+2.1,
+"keller"
+]
+},
+"autos": [
+[
+"golf",
+5.8,
+5.8,
+90,
+"23272e"
+]
+],
+"plans": [
+[
+"haut",
+"keller",
+"",
+"",
+{
+"d": 2.8,
+"va": {
+"moi": [
+-0.9,
+2.1
+]
+}
+}
+],
+[
+"gros",
+"keller",
+"Keller",
+"Un rapport, un détenu, une journaliste. C’est bien. Ce n’est pas assez. Il manque le pourquoi.",
+{
+"j": "tired, sharp, counting quickly"
+}
+],
+[
+"epaule",
+"keller",
+"Keller",
+"Ce que votre père m’apportait, ce n’était que des copies. Les vrais papiers sont à la Banque Centrale. Coffre quatre-vingt-quatorze.",
+{
+"j": "low, precise, intense"
+}
+],
+[
+"gros",
+"keller",
+"Keller",
+"Aucun juge ne me laissera l’ouvrir avant vendredi. Et il faut une clef. Une petite clef plate. Personne ne l’a jamais trouvée.",
+{
+"j": "frustrated, resigned"
+}
+],
+[
+"gros",
+"moi",
+"Toi",
+"… À la prison. Ils m’ont rendu une montre, trois cents euros, et des clefs.",
+{
+"j": "slowly realising, almost laughing"
+}
+],
+[
+"gros",
+"moi",
+"Toi",
+"Je croyais que c’était celle de la cave.",
+{
+"j": "stunned, whispering"
+}
+],
+[
+"gros",
+"keller",
+"Keller",
+"Vous l’avez dans la poche depuis le premier jour ?",
+{
+"j": "incredulous, first crack of a smile"
+}
+],
+[
+"large",
+"keller",
+"Keller",
+"Je suis de la police. Je ne vous ai donc rien demandé. Mais si ces papiers arrivaient sur mon bureau…",
+{
+"j": "careful, meaningful, looking away"
+}
+]
+]
+},
+"e4a": {
+"ou": "planque",
+"h": 22,
+"mus": "siege",
+"gens": {
+"moi": [
+0,
+2.6,
+"pixel"
+],
+"pixel": [
+0.6,
+1.0,
+"moi"
+],
+"falco": [
+2.2,
+1.5,
+"moi"
+],
+"tarek": [
+-1.6,
+1.3,
+"moi"
+],
+"borgne": [
+3.7,
+2.3,
+"moi",
+"borgne_la"
+],
+"sacha": [
+-3.2,
+2.2,
+"moi",
+"sacha_la"
+]
+},
+"plans": [
+[
+"groupe",
+"pixel",
+"Pixel",
+"La Banque Centrale de Valmère. Alors, non, personne l’a jamais fait. Oui, c’est de la folie. Voilà, c’est dit, on passe à la suite.",
+{
+"j": "nervous, funny, rallying the team",
+"d": 7.5
+}
+],
+[
+"gros",
+"tarek",
+"Tarek",
+"Moi, cette fois, je sais conduire. Falco m’a appris. Enfin… j’ai calé que deux fois.",
+{
+"j": "proud, nervous"
+}
+],
+[
+"gros",
+"borgne",
+"Le Borgne",
+"J’ai toujours ma chaise, et un œil qui marche. Ça suffit pour tenir une porte.",
+{
+"j": "gruff, calm, loyal",
+"si": "borgne_la"
+}
+],
+[
+"gros",
+"sacha",
+"Sacha",
+"La moitié des vigiles ont grandi en bas de chez moi. Ils vont avoir très sommeil, ce soir.",
+{
+"j": "charming, mischievous",
+"si": "sacha_la"
+}
+],
+[
+"gros",
+"falco",
+"Falco",
+"Je l’ai pas conduit, ce soir-là. Toi, je te conduis. Jusqu’au bout.",
+{
+"j": "deeply moved, solemn, simple"
+}
+],
+[
+"gros",
+"moi",
+"Toi",
+"On prend ce qu’on veut. Mais le coffre quatre-vingt-quatorze, c’est moi qui l’ouvre.",
+{
+"j": "calm leader, quiet emotion"
+}
+]
+]
+},
+"e4b": {
+"ou": "planque",
+"h": 4,
+"mus": "planque",
+"gens": {
+"moi": [
+0,
+2.4,
+"pixel"
+],
+"pixel": [
+1.7,
+1.9,
+"moi"
+],
+"falco": [
+3.3,
+2.2,
+"moi"
+]
+},
+"plans": [
+[
+"bas",
+"pixel",
+"Pixel",
+"Alors ? … Y avait quoi, dedans ?",
+{
+"j": "whispering, holding her breath"
+}
+],
+[
+"gros",
+"moi",
+"Toi",
+"Des papiers. Une photo. Et une cassette.",
+{
+"j": "very quiet, moved"
+}
+],
+[
+"large",
+"moi",
+"Aldo",
+"Si t’entends ça, t’as ouvert mon coffre. Alors t’as fait tout le chemin. Assieds-toi, va. T’as bien mérité.",
+{
+"j": "proud, warm, tired",
+"d": 8.0
+}
+],
+[
+"gros",
+"moi",
+"Aldo",
+"Tu cherchais un trésor ? Y en a pas. Les cahiers du petit, les loyers, le cœur de la mère de machin… tout est parti là-dedans.",
+{
+"j": "chuckling, unashamed, tender"
+}
+],
+[
+"gros",
+"falco",
+"Aldo",
+"Les papiers, c’est trente ans de Vasseur. Et trente ans de moi. Ça le fait tomber, et ça me salit. C’est normal. Faut payer, un jour.",
+{
+"j": "grave, honest, at peace"
+}
+],
+[
+"dos",
+"moi",
+"Aldo",
+"Maintenant, y a un fauteuil. Le mien. J’ai passé ma vie à croire qu’il fallait être dedans… Je me suis jamais demandé si on était bien, dehors.",
+{
+"j": "thoughtful, regretful, long pauses"
+}
+],
+[
+"gros",
+"moi",
+"Aldo",
+"Moi, j’ai choisi trop tard. Toi, t’as le temps. Allez… Je t’embrasse. Ça tourne encore, là ? Bon. Je t’embrasse quand même.",
+{
+"j": "overwhelmed with love, awkward, last words, soft laugh at the end",
+"d": 12.0
+}
+],
+[
+"gros",
+"pixel",
+"Pixel",
+"… Il savait même pas éteindre ce truc.",
+{
+"j": "crying and laughing at the same time"
+}
+]
+]
+},
+"e5a": {
+"ou": "sommet",
+"h": 5.6,
+"mus": "siege",
+"gens": {
+"vasseur": [
+1.2,
+3.0,
+"moi"
+],
+"moi": [
+-6.0,
+4.2,
+"vasseur"
+]
+},
+"autos": [
+[
+"police",
+7.0,
+7.0,
+60,
+""
+]
+],
+"plans": [
+[
+"haut",
+"vasseur",
+"",
+"",
+{
+"d": 3.6,
+"va": {
+"moi": [
+-1.0,
+3.1
+]
+},
+"an": {
+"vasseur": "fume"
+}
+}
+],
+[
+"gros",
+"vasseur",
+"Vasseur",
+"Vous êtes à l’heure. C’est bien. Votre père, lui, avait dix minutes de retard. Dix minutes de plus à vivre, au fond.",
+{
+"j": "calm, almost courteous, chilling",
+"an": {
+"vasseur": "fume"
+}
+}
+],
+[
+"gros",
+"moi",
+"Toi",
+"Pourquoi ?",
+{
+"j": "one word, cold, restrained rage"
+}
+],
+[
+"epaule",
+"vasseur",
+"Vasseur",
+"Parce qu’il allait parler ! Trente ans, lui et moi, nous avons tenu cette ville. Et il voulait tout donner. Pour quoi ? Pour un dimanche en famille.",
+{
+"j": "losing his calm, bitter, incomprehension"
+}
+],
+[
+"gros",
+"vasseur",
+"Vasseur",
+"Je l’ai fait moi-même, oui. Avec une pince, et un cigare pour me donner du courage. J’ai gardé ses freins en mémoire… tous les jours.",
+{
+"j": "confession slipping out, tired, haunted"
+}
+],
+[
+"gros",
+"moi",
+"Toi",
+"T’as entendu, Pixel ?",
+{
+"j": "quiet, into a phone",
+"an": {
+"moi": "phone"
+}
+}
+],
+[
+"face",
+"moi",
+"Pixel",
+"Chaque mot. Et Lina aussi. Et Keller aussi. Coucou, commissaire.",
+{
+"j": "on the phone, triumphant, sweetly ironic",
+"an": {
+"moi": "phone"
+}
+}
+],
+[
+"gros",
+"vasseur",
+"Vasseur",
+"… Vous ne redescendrez pas de cette montagne.",
+{
+"j": "white rage, whispering"
+}
+]
+]
+},
+"e5b": {
+"ou": "port",
+"h": 7.2,
+"mus": "planque",
+"gens": {
+"moi": [
+-0.8,
+2.4,
+"pixel"
+],
+"pixel": [
+0.9,
+2.4,
+"moi"
+],
+"falco": [
+3.0,
+3.0,
+"moi"
+]
+},
+"autos": [
+[
+"twingo2",
+6.5,
+6.0,
+90,
+""
+]
+],
+"plans": [
+[
+"haut",
+"moi",
+"",
+"",
+{
+"d": 3.4
+}
+],
+[
+"gros",
+"pixel",
+"Pixel",
+"Keller l’a cueilli en bas du col. Il a demandé un avocat, et un cendrier.",
+{
+"j": "exhausted, happy, ironic"
+}
+],
+[
+"gros",
+"falco",
+"Falco",
+"Trois heures dix. J’ai regardé ma montre quand ils ont fermé la portière. Trois heures dix, pile.",
+{
+"j": "very moved, solemn"
+}
+],
+[
+"epaule",
+"pixel",
+"Pixel",
+"Bon. La ville a plus de patron. Ce matin, tout le monde regarde le garage… et attend de voir ce que tu fais.",
+{
+"j": "serious, soft"
+}
+],
+[
+"gros",
+"pixel",
+"Pixel",
+"Il a laissé un fauteuil. Et il a laissé une porte. Alors ? Comment ça finit ?",
+{
+"j": "tender, open question"
+}
+]
+]
+},
+"f_fauteuil": {
+"ou": "planque",
+"h": 21,
+"mus": "final",
+"gens": {
+"moi": [
+0,
+2.2,
+0
+],
+"pixel": [
+2.0,
+1.6,
+"moi"
+],
+"falco": [
+3.6,
+2.0,
+"moi"
+],
+"tarek": [
+-2.0,
+1.8,
+"moi"
+]
+},
+"autos": [
+[
+"720s",
+-7.5,
+6.0,
+90,
+"101114"
+]
+],
+"plans": [
+[
+"bas",
+"moi",
+"",
+"",
+{
+"d": 3.0,
+"an": {
+"moi": "croise"
+}
+}
+],
+[
+"gros",
+"tarek",
+"Tarek",
+"Alors, heu… on dit quoi, maintenant ? Patron ? Chef ?",
+{
+"j": "shy, impressed, clumsy"
+}
+],
+[
+"gros",
+"moi",
+"Toi",
+"On dit bonjour. Et merci. À tout le monde. Tous les jours.",
+{
+"j": "calm, firm, a lesson learned"
+}
+],
+[
+"gros",
+"falco",
+"Falco",
+"Ça, il y avait jamais pensé, le Vieux.",
+{
+"j": "deeply touched, smiling"
+}
+],
+[
+"dos",
+"moi",
+"Pixel",
+"La ville est à toi. Fais attention. C’est comme ça qu’il a commencé, lui aussi.",
+{
+"j": "warm, a shadow of worry"
+}
+],
+[
+"haut",
+"moi",
+"",
+"",
+{
+"d": 6.0
+}
+]
+]
+},
+"f_arreter": {
+"ou": "port",
+"h": 7.5,
+"mus": "final",
+"gens": {
+"keller": [
+1.4,
+2.2,
+"moi"
+],
+"moi": [
+-0.8,
+2.4,
+"keller"
+],
+"pixel": [
+-2.6,
+3.0,
+"keller"
+],
+"falco": [
+-4.2,
+3.2,
+"keller"
+]
+},
+"autos": [
+[
+"twingo2",
+-6.5,
+6.0,
+90,
+""
+]
+],
+"plans": [
+[
+"gros",
+"moi",
+"Toi",
+"Tout est là. Lui, mon père, et moi aussi, sans doute.",
+{
+"j": "peaceful, tired",
+"an": {
+"moi": "donne"
+}
+}
+],
+[
+"gros",
+"keller",
+"Keller",
+"… Je n’ai trouvé que les papiers de Vasseur. Le reste était illisible. Il a beaucoup plu, sur ce port.",
+{
+"j": "deadpan, a rare kindness"
+}
+],
+[
+"epaule",
+"keller",
+"Keller",
+"Votre père a eu son rendez-vous. Avec un peu de retard. Allez-y, avant que je redevienne policière.",
+{
+"j": "moved, hiding it behind dryness"
+}
+],
+[
+"gros",
+"falco",
+"Falco",
+"Et on va où, comme ça ?",
+{
+"j": "cheerful, a little lost"
+}
+],
+[
+"gros",
+"moi",
+"Toi",
+"Où tu veux. C’est dimanche.",
+{
+"j": "light, free, smiling for the first time"
+}
+],
+[
+"haut",
+"moi",
+"",
+"",
+{
+"d": 6.5
+}
+]
+]
+},
+"f_table": {
+"ou": "kebab",
+"h": 13,
+"mus": "final",
+"gens": {
+"sacha": [
+1.6,
+1.6,
+"moi"
+],
+"borgne": [
+3.2,
+2.2,
+"moi"
+],
+"sorel": [
+-1.8,
+1.6,
+"moi"
+],
+"pixel": [
+-3.4,
+2.3,
+"moi"
+],
+"moi": [
+0,
+2.9,
+"sacha"
+]
+},
+"plans": [
+[
+"groupe",
+"sacha",
+"Sacha",
+"Poussez-vous, poussez-vous ! Madame Sorel, chez nous, on mange avec les doigts !",
+{
+"j": "joyful, loud, family lunch",
+"d": 5.5
+}
+],
+[
+"gros",
+"sorel",
+"Madame Sorel",
+"Cher ami, j’ai tenu des maisons où l’on mangeait avec bien pire.",
+{
+"j": "delicious irony, amused"
+}
+],
+[
+"gros",
+"borgne",
+"Le Borgne",
+"On était cinq, à sa table. Et personne parlait.",
+{
+"j": "gruff, thoughtful"
+}
+],
+[
+"gros",
+"moi",
+"Toi",
+"À celle-là, on parle. Même quand ça fait peur. Surtout quand ça fait peur.",
+{
+"j": "quiet authority, warm"
+}
+],
+[
+"gros",
+"pixel",
+"Pixel",
+"Et on téléphone d’une cabine !",
+{
+"j": "laughing at herself, tears in her eyes"
+}
+],
+[
+"haut",
+"moi",
+"Aldo",
+"T’avoir à table, le dimanche… Ça, ça se fait.",
+{
+"j": "very tender, distant memory",
+"d": 7.0
+}
+]
+]
 }
 },
 "missions": [
@@ -1527,7 +5077,793 @@
 0
 ]
 ]
+},
+{
+"id": "b1",
+"acte": 2,
+"n": "Le carton d’invitation",
+"qui": "pixel",
+"d": "Le Borgne t’invite à un enterrement. Le tien.",
+"faut": [
+"portable"
+],
+"gain": 6000,
+"ouvre": "Tu sais ce qui passe par le port : ton nom monte dans la zone industrielle",
+"pas": [
+[
+"aller",
+"cafe",
+"Rejoins Pixel et Falco au Café du Marché"
+],
+[
+"cine",
+"b1a"
+],
+[
+"prendre",
+"port",
+"Trouve le registre aux docks",
+"Prendre le registre",
+6
+],
+[
+"poursuivis",
+"loups",
+2,
+"Ils t’ont vu : sème-les"
+],
+[
+"aller",
+"planque",
+"Rapporte le registre au QG"
+],
+[
+"cine",
+"b1b"
+]
+]
+},
+{
+"id": "b2",
+"acte": 2,
+"n": "Le camion blanc",
+"qui": "falco",
+"d": "Falco a repéré un camion des Loups. Il mène tout droit à leur réserve.",
+"faut": [],
+"gain": 8000,
+"ouvre": "Tu connais leur entrepôt, et tu as le camion",
+"pas": [
+[
+"aller",
+"bar",
+"Retrouve Falco devant le bar Le Zinc"
+],
+[
+"cine",
+"b2a"
+],
+[
+"suivre",
+"traiteur",
+"e6e6e2",
+"bar",
+"r_loups",
+"Suis le camion des Loups : ni trop près, ni trop loin",
+"Le camion des Loups"
+],
+[
+"battre",
+"loups",
+3,
+"r_loups",
+"Le chauffeur n’est pas seul : règle ça"
+],
+[
+"cine",
+"b2b"
+]
+]
+},
+{
+"id": "b3",
+"acte": 2,
+"n": "L’entrepôt",
+"qui": "pixel",
+"d": "Tout ce que les Loups possèdent est derrière une seule grille.",
+"faut": [
+"decodeur"
+],
+"gain": 10000,
+"ouvre": "Les Loups n’ont plus de réserves",
+"pas": [
+[
+"aller",
+"planque",
+"Prépare le coup avec Pixel, devant le QG"
+],
+[
+"cine",
+"b3a"
+],
+[
+"braquer",
+"r_loups",
+"Braque l’entrepôt des Loups : plan des coups, au QG"
+],
+[
+"aller",
+"planque",
+"Rentre au QG"
+],
+[
+"cine",
+"b3b"
+],
+[
+"choix"
+]
+],
+"choix": [
+[
+"Non. C’est à lui. Je la lui rends",
+"Le Borgne ne l’oubliera pas",
+"a",
+0
+],
+[
+"On l’écoute. Je veux savoir",
+"Puis tu la lui rendras",
+"b",
+0
+]
+]
+},
+{
+"id": "b4",
+"acte": 2,
+"n": "L’enterrement",
+"qui": "borgne",
+"d": "Six heures du matin, sur les quais. Le Borgne t’attend debout.",
+"faut": [],
+"gain": 30000,
+"ouvre": "Les quais sont à toi, et les Loups ne t’attaquent plus",
+"pas": [
+[
+"aller",
+"port",
+"Va aux docks : le Borgne t’attend"
+],
+[
+"cine",
+"b4a"
+],
+[
+"battre",
+"loups",
+5,
+"port",
+"Bats le Borgne et ses hommes"
+],
+[
+"cine",
+"b4b"
+],
+[
+"choix"
+],
+[
+"cine",
+"b4c"
+]
+],
+"choix": [
+[
+"Reste sur les quais. Avec moi",
+"Il garde tes affaires, et il sera là pour la fin",
+"a",
+0
+],
+[
+"Prends un train, ce soir",
+"2 000 € pour recommencer ailleurs",
+"b",
+2000
+]
+]
+},
+{
+"id": "c1",
+"acte": 3,
+"n": "Le roi des cités",
+"qui": "sacha",
+"d": "Sacha a appelé le Borgne une heure avant l’accident. Il te reçoit, à sa table.",
+"faut": [
+"nom1"
+],
+"gain": 12000,
+"ouvre": "Sacha accepte de te parler",
+"pas": [
+[
+"aller",
+"kebab",
+"Va voir Sacha à l’Istanbul Grill"
+],
+[
+"cine",
+"c1a"
+],
+[
+"chrono",
+130,
+"hopital",
+"Vite ! La mère de Tarek est à l’arrière : fonce à l’hôpital"
+],
+[
+"cine",
+"c1b"
+]
+]
+},
+{
+"id": "c2",
+"acte": 3,
+"n": "Le cahier du prêteur",
+"qui": "sacha",
+"d": "Cent quarante familles doivent de l’argent au Crédit du Pont. Tout est dans un cahier.",
+"faut": [
+"nom2"
+],
+"gain": 15000,
+"ouvre": "Toute la cité parle de toi",
+"pas": [
+[
+"aller",
+"c_sport",
+"Sacha t’attend devant le Titan Gym"
+],
+[
+"cine",
+"c2a"
+],
+[
+"braquer",
+"preteur",
+"Braque le Crédit du Pont : plan des coups, au QG"
+],
+[
+"aller",
+"kebab",
+"Ramène le cahier à Sacha"
+],
+[
+"cine",
+"c2b"
+],
+[
+"choix"
+]
+],
+"choix": [
+[
+"Donne-moi ton briquet",
+"Plus personne ne doit rien. Tous les quartiers de Sacha t’écoutent",
+"a",
+0
+],
+[
+"Je le garde. Ça vaut de l’argent",
+"25 000 €, et la cité s’en souviendra",
+"b",
+-25000
+]
+]
+},
+{
+"id": "c3",
+"acte": 3,
+"n": "Le petit frère",
+"qui": "sacha",
+"d": "Ilan a dix-sept ans. Il est en prison pour que son frère se taise.",
+"faut": [],
+"gain": 10000,
+"ouvre": "Keller sait qui tu es, et son dossier sur toi recule",
+"pas": [
+[
+"aller",
+"geole",
+"Rejoins Sacha devant la prison"
+],
+[
+"cine",
+"c3a"
+],
+[
+"prendre",
+"avocat",
+"Trouve le papier chez Maître Ferrand",
+"Fouiller le bureau",
+7
+],
+[
+"police",
+3,
+"L’alarme ! Sème la police"
+],
+[
+"aller",
+"cafe",
+"Une certaine Keller veut ce papier : va au Café du Marché"
+],
+[
+"cine",
+"c3b"
+]
+]
+},
+{
+"id": "c4",
+"acte": 3,
+"n": "Le troisième virage",
+"qui": "sacha",
+"d": "Là-haut, sur la route où ton père est mort, Sacha va tout dire.",
+"faut": [],
+"gain": 40000,
+"ouvre": "Les cités et la Rive sud te sont acquises",
+"pas": [
+[
+"aller",
+"sommet",
+"Monte au sommet du col : Sacha t’attend"
+],
+[
+"cine",
+"c4a"
+],
+[
+"choix"
+],
+[
+"cine",
+"c4b"
+],
+[
+"aller",
+"chez",
+"Rentre écouter la cassette"
+],
+[
+"cine",
+"c4c"
+]
+],
+"choix": [
+[
+"On continue ensemble. Garde tes cités",
+"La paix avec la Fratrie, contre un peu d’argent chaque matin",
+"a",
+0
+],
+[
+"Rends-moi les rues de mon père",
+"Elles te reviennent, mais la Fratrie t’en voudra",
+"b",
+0
+]
+]
+},
+{
+"id": "d1",
+"acte": 4,
+"n": "Tenue correcte exigée",
+"qui": "sorel",
+"d": "Madame Sorel reçoit au casino. Elle savait tout, à minuit et demi.",
+"faut": [
+"entreprise"
+],
+"gain": 15000,
+"ouvre": "Madame Sorel t’ouvre ses portes",
+"pas": [
+[
+"aller",
+"tailleur",
+"Retrouve Pixel et Falco chez Lison, le tailleur"
+],
+[
+"cine",
+"d1a"
+],
+[
+"aller",
+"casino",
+"Va au casino : Madame Sorel t’attend"
+],
+[
+"cine",
+"d1b"
+],
+[
+"suivre",
+"evoque",
+"5a5d62",
+"casino",
+"c_resto",
+"Suis le comptable : ni trop près, ni trop loin",
+"La voiture du comptable"
+],
+[
+"cine",
+"d1c"
+]
+]
+},
+{
+"id": "d2",
+"acte": 4,
+"n": "Les carnets",
+"qui": "sorel",
+"d": "Le comptable s’enfuit cette nuit avec tous les secrets de Madame Sorel.",
+"faut": [],
+"gain": 25000,
+"ouvre": "On te connaît dans le quartier de la nuit",
+"pas": [
+[
+"aller",
+"velvet",
+"Retrouve Madame Sorel devant le Velvet"
+],
+[
+"cine",
+"d2a"
+],
+[
+"battre",
+"cercle",
+4,
+"neon",
+"Écarte les hommes du comptable"
+],
+[
+"voler",
+"classeg",
+"14161a",
+"neon",
+"Prends la Mercedes et les carnets"
+],
+[
+"poursuivis",
+"cercle",
+2,
+"Ils te suivent : sème-les"
+],
+[
+"livrer",
+"casino",
+"Ramène la voiture au casino"
+],
+[
+"cine",
+"d2b"
+]
+]
+},
+{
+"id": "d3",
+"acte": 4,
+"n": "Le coffre du commissaire",
+"qui": "sorel",
+"d": "Vasseur cache quelque chose dans la banque la plus discrète de la ville.",
+"faut": [
+"nom3"
+],
+"gain": 20000,
+"ouvre": "Tu tiens la première preuve contre Vasseur",
+"pas": [
+[
+"aller",
+"c_hotel",
+"Madame Sorel t’attend à l’Hôtel Terminus"
+],
+[
+"cine",
+"d3a"
+],
+[
+"braquer",
+"delorme",
+"Braque la Maison Delorme : plan des coups, au QG"
+],
+[
+"aller",
+"planque",
+"Rentre au QG"
+],
+[
+"cine",
+"d3b"
+]
+]
+},
+{
+"id": "d4",
+"acte": 4,
+"n": "Minuit et demi",
+"qui": "sorel",
+"d": "Madame Sorel est prête à tout dire. Pixel, elle, ne répond plus.",
+"faut": [],
+"gain": 60000,
+"ouvre": "Les nuits de Valmère sont de ton côté",
+"pas": [
+[
+"aller",
+"casino",
+"Va voir Madame Sorel au casino"
+],
+[
+"cine",
+"d4a"
+],
+[
+"choix"
+],
+[
+"cine",
+"d4b"
+],
+[
+"police",
+4,
+"Les hommes de Vasseur : disparais"
+],
+[
+"aller",
+"planque",
+"Pixel est au QG. Va la voir"
+],
+[
+"cine",
+"d4c"
+],
+[
+"aller",
+"chez",
+"Rentre écouter la cassette"
+],
+[
+"cine",
+"d4d"
+]
+],
+"choix": [
+[
+"Gardez vos nuits. Mais vous direz tout à un juge",
+"La paix avec le Cercle, et un témoin",
+"a",
+0
+],
+[
+"Les nuits sont à moi, maintenant",
+"Ses quartiers à portée, et le Cercle contre toi",
+"b",
+0
+]
+]
+},
+{
+"id": "e1",
+"acte": 5,
+"n": "Celui d’à côté",
+"qui": "fennec",
+"d": "Ton ancien compagnon de cellule a quelque chose à avouer.",
+"faut": [],
+"gain": 20000,
+"ouvre": "Un témoin est à l’abri",
+"pas": [
+[
+"aller",
+"c_comptoir",
+"Fennec t’attend au Comptoir"
+],
+[
+"cine",
+"e1a"
+],
+[
+"police",
+3,
+"C’est Fennec qu’ils veulent : sème-les"
+],
+[
+"deposer",
+"port",
+"Cache Fennec aux docks"
+],
+[
+"cine",
+"e1b"
+]
+]
+},
+{
+"id": "e2",
+"acte": 5,
+"n": "La Porsche noire",
+"qui": "lina",
+"d": "Le vrai rapport sur l’accident dort dans la voiture de Vasseur.",
+"faut": [],
+"gain": 30000,
+"ouvre": "La preuve des freins coupés",
+"pas": [
+[
+"aller",
+"c_tel",
+"Une journaliste, Lina, t’attend devant Mobilis"
+],
+[
+"cine",
+"e2a"
+],
+[
+"voler",
+"911",
+"101114",
+"c_hotel",
+"Vole la Porsche de Vasseur"
+],
+[
+"police",
+4,
+"Toute la police te cherche : sème-la"
+],
+[
+"livrer",
+"garage",
+"Amène la Porsche chez Mirko"
+],
+[
+"cine",
+"e2b"
+]
+]
+},
+{
+"id": "e3",
+"acte": 5,
+"n": "La petite clef plate",
+"qui": "keller",
+"d": "Il manque le pourquoi. Il est dans un coffre, à la Banque Centrale.",
+"faut": [],
+"gain": 20000,
+"ouvre": "Tu as la clef du coffre de ton père",
+"pas": [
+[
+"aller",
+"c_pain",
+"Keller t’attend devant la boulangerie Maison Levain"
+],
+[
+"cine",
+"e3a"
+],
+[
+"choix"
+]
+],
+"choix": [
+[
+"Ils arriveront sur votre bureau",
+"Keller enquête deux fois moins sur toi",
+"a",
+0
+],
+[
+"C’est moi qui déciderai",
+"Elle ne dit rien, mais elle note",
+"b",
+0
+]
+]
+},
+{
+"id": "e4",
+"acte": 5,
+"n": "Le coffre quatre-vingt-quatorze",
+"qui": "pixel",
+"d": "La Banque Centrale de Valmère. Tout le monde est là.",
+"faut": [
+"bijou",
+"nom4"
+],
+"gain": 0,
+"ouvre": "Les papiers de ton père",
+"pas": [
+[
+"aller",
+"planque",
+"Réunis tout le monde devant le QG"
+],
+[
+"cine",
+"e4a"
+],
+[
+"braquer",
+"banque",
+"Braque la Banque Centrale : plan des coups, au QG"
+],
+[
+"aller",
+"planque",
+"Rentre au QG"
+],
+[
+"cine",
+"e4b"
+]
+]
+},
+{
+"id": "e5",
+"acte": 5,
+"n": "L’aube",
+"qui": "vasseur",
+"d": "Vasseur veut les papiers. Il t’attend là où tout s’est joué.",
+"faut": [],
+"gain": 250000,
+"ouvre": "Valmère",
+"pas": [
+[
+"aller",
+"sommet",
+"Monte au sommet du col : Vasseur t’attend"
+],
+[
+"cine",
+"e5a"
+],
+[
+"police",
+4,
+"Il a appelé tout le monde : redescends en vie"
+],
+[
+"aller",
+"port",
+"Rejoins Pixel et Falco au port"
+],
+[
+"cine",
+"e5b"
+],
+[
+"fins"
+]
+]
 }
 ],
-"fins": []
+"fins": [
+[
+"fauteuil",
+"Je prends son fauteuil",
+"Valmère est à toi. Tes quartiers rapportent le double",
+"",
+"Le fauteuil",
+"Tu dis bonjour, et merci. Tous les jours."
+],
+[
+"arreter",
+"On donne tout à Keller",
+"Vasseur paie, et la police oublie ton nom",
+"",
+"Dimanche",
+"Trois semaines plus tard, la Twingo est revenue. La mer, ça va un temps."
+],
+[
+"table",
+"On refait une table, tous ensemble",
+"Le Borgne, Sacha, Madame Sorel : la paix avec tout le monde",
+"tous",
+"La table",
+"Cinq chaises, et cette fois, tout le monde parle."
+]
+]
 }

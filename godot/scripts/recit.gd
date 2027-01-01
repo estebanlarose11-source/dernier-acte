@@ -1,21 +1,18 @@
 class_name Recit extends Node
-## L'histoire dans la rue : la personne qui t'attend près de chez toi, la voiture de Keller à fouiller, le mandat d'arrêt, les cartons de chapitre. Règles : Histoire.
+## L'histoire dans la rue : la personne qui t'attend près de chez toi, la voiture de Keller à fouiller, le mandat d'arrêt. Règles : Histoire.
 var jv: JeuVille
 var qui: Perso; var _id := ""
 var auto: Auto
 var _t := 0.0
-var _ch := -1
 const FOUILLE := 26.0          # ce que la fouille enlève au dossier
 func _init(v: JeuVille) -> void: jv = v; name = "Recit"
 ## où elle attend : sur le trottoir, à quelques pas de chez toi
 func lieu() -> Vector3:
-	var k := "planque" if Empire.abri() else Immo.chez(); if Histoire.attend().get("id", "") == "ch4": k = "port"
+	var k := "planque" if Empire.abri() else Immo.chez()
 	var P := jv.place_de(k); var s := Vector3(cos(P[1]), 0, -sin(P[1])); return P[0] + s * 5.5
 func _process(dt: float) -> void:
 	_t -= dt; if _t > 0 or jv.etat == "noir": return
-	_t = 0.5; var H := Histoire.H()
-	if _ch >= 0 and int(H.ch) != _ch: jv.hud.carte("Chapitre %d" % (int(H.ch) + 1), Histoire.chapitre().n, Histoire.chapitre().d); jv.sons.jouer("sting")
-	_ch = int(H.ch); var a: String = Histoire.attend().get("id", "")
+	_t = 0.5; var a: String = Histoire.attend().get("id", "")
 	if a != _id or qui != null and not is_instance_valid(qui):
 		if is_instance_valid(qui) and qui: qui.queue_free()
 		qui = null; _id = a

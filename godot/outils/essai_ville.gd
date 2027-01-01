@@ -81,7 +81,7 @@ func _ready() -> void:
 	else: await _essai()
 	get_tree().quit(1 if rate else 0)
 func _essai() -> void:
-	for q in [["impacts", _essai_impacts], ["tempete", _essai_tempete], ["cinematique", _essai_cinematique], ["alertes", _essai_alertes], ["rivaux", _essai_rivaux], ["gros", _essai_gros], ["entreprises", _essai_entreprises], ["banque", _essai_banque], ["activites", _essai_activites], ["campagne", _essai_campagne], ["chasse", _essai_chasse], ["peche", _essai_peche], ["prises", _essai_prises], ["livraisons", _essai_livraisons], ["paliers", _essai_paliers], ["debout", _essai_debout], ["blocages", _essai_blocages], ["fluide", _essai_fluide], ["portieres", _essai_portieres], ["contact", _essai_contact], ["menu", _essai_menu], ["guide", _guide_touches], ["aventure", _essai_aventure], ["antenne", _essai_antenne], ["physique", _essai_physique], ["defis", _essai_defis], ["ronds", _essai_ronds], ["fuite", _essai_fuite], ["rue", _marche], ["secours", _essai_secours], ["aeroport", _essai_aeroport], ["montagne", _essai_montagne], ["montees", _essai_montees], ["golf", _essai_golf], ["casse", _essai_casse], ["ciel", _essai_ciel], ["engins", _essai_engins], ["roue", _essai_roue], ["habits", _essai_habits], ["voix", _essai_voix], ["montres", _essai_montres], ["armurerie", _essai_armurerie], ["triche", _essai_triche], ["chocs", _essai_chocs], ["rencontres", _essai_rencontres], ["carte", _essai_carte], ["perso", _essai_perso], ["conso", _essai_conso], ["plateaux", _essai_plateaux], ["usine", _essai_usine], ["quartiers", _essai_quartiers], ["histoire", _essai_histoire], ["police", _police], ["prison", _prison], ["taule", _taule], ["combat", _combat], ["vols", _vols], ["debut", _debut], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["interieurs", _essai_interieurs], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans], ["motos", _motos], ["garages", _garages], ["casino", _essai_casino], ["nuits", _essai_nuits], ["fosse", _essai_fosse], ["dessous", _dessous]]:
+	for q in [["acte2", _essai_actes.bind(0, 2)], ["acte2b", _essai_actes.bind(1, 2)], ["acte3", _essai_actes.bind(0, 3)], ["acte3b", _essai_actes.bind(1, 3)], ["acte4", _essai_actes.bind(0, 4)], ["acte4b", _essai_actes.bind(1, 4)], ["acte5", _essai_actes.bind(0, 5)], ["acte5b", _essai_actes.bind(1, 5)], ["impacts", _essai_impacts], ["tempete", _essai_tempete], ["cinematique", _essai_cinematique], ["alertes", _essai_alertes], ["rivaux", _essai_rivaux], ["gros", _essai_gros], ["entreprises", _essai_entreprises], ["banque", _essai_banque], ["activites", _essai_activites], ["campagne", _essai_campagne], ["chasse", _essai_chasse], ["peche", _essai_peche], ["prises", _essai_prises], ["livraisons", _essai_livraisons], ["paliers", _essai_paliers], ["debout", _essai_debout], ["blocages", _essai_blocages], ["fluide", _essai_fluide], ["portieres", _essai_portieres], ["contact", _essai_contact], ["menu", _essai_menu], ["guide", _guide_touches], ["aventure", _essai_aventure], ["antenne", _essai_antenne], ["physique", _essai_physique], ["defis", _essai_defis], ["ronds", _essai_ronds], ["fuite", _essai_fuite], ["rue", _marche], ["secours", _essai_secours], ["aeroport", _essai_aeroport], ["montagne", _essai_montagne], ["montees", _essai_montees], ["golf", _essai_golf], ["casse", _essai_casse], ["ciel", _essai_ciel], ["engins", _essai_engins], ["roue", _essai_roue], ["habits", _essai_habits], ["voix", _essai_voix], ["montres", _essai_montres], ["armurerie", _essai_armurerie], ["triche", _essai_triche], ["chocs", _essai_chocs], ["rencontres", _essai_rencontres], ["carte", _essai_carte], ["perso", _essai_perso], ["conso", _essai_conso], ["plateaux", _essai_plateaux], ["usine", _essai_usine], ["quartiers", _essai_quartiers], ["histoire", _essai_histoire], ["police", _police], ["prison", _prison], ["taule", _taule], ["combat", _combat], ["vols", _vols], ["debut", _debut], ["maison", _maison], ["affaires", _affaires], ["pages", _pages], ["armes", _armes], ["fourgon", _fourgon], ["chaleur", _chaleur], ["reperage", _reperage], ["mecano", _mecano], ["passants", _passants], ["sorties", _sorties], ["port", _port], ["interieurs", _essai_interieurs], ["immo", _immo], ["bandes", _bandes], ["cartel", _cartel], ["nuit", _nuit], ["portiere", _portiere], ["bureaux", _bureaux], ["magasins", _magasins], ["hangars", _hangars], ["plans", _plans], ["motos", _motos], ["garages", _garages], ["casino", _essai_casino], ["nuits", _essai_nuits], ["fosse", _essai_fosse], ["dessous", _dessous]]:
 		if part in ["", q[0]]: seed(5); await neuf({"ou": "planque", "V": {"heure": 15.0}}); await q[1].call()
 	print("BILAN ville : %d bons, %d ratés" % [bon, rate])
 ## l'engin garé le plus à l'écart de sa sorte
@@ -1570,15 +1570,15 @@ func _dessous() -> void:
 func _essai_histoire() -> void:
 	var V: Dictionary = jv.V; var C: Dictionary = Campagne.C; jv.vie.dens = 0.0; C.argent = 200000.0
 	for id in Histoire.SCENES: v(ResourceLoader.exists("res://assets/persos/%s.glb" % Histoire.GENS[Histoire.SCENES[id][0]][2]), "%s : quelqu’un à voir" % id)
-	Histoire.heure(); v(Histoire.attend().is_empty(), "rien d’autre pendant l’acte 1"); _sans_recit()
-	v(not Histoire.pret() and Histoire.chapitre().n == "La petite équipe", "chapitre 1, rien n’est fait"); C.gagne = 7000.0; C.casses = 1; V.labo.a_moi = true; v(Histoire.pret(), "chapitre 1 accompli"); Histoire.heure(); v(Histoire.attend().get("id", "") == "ch0", "Sacha t’attend")
-	jv.poser(jv.recit.lieu() + Vector3(0, 0, 1.6), 0); await att(1.6); v(jv.recit.qui != null and jv.recit.qui.position.distance_to(jv.j.position) < 4.0, "il est là, dans la rue"); v(await faire("rencontre") and jv.menu.id == "rencontre", "on lui parle"); jv.menu._reponse("a", "Sacha"); await att(0.8)
-	v(int(Histoire.H().ch) == 1 and Histoire.a(0, "a") and Histoire.souvenir("sacha").x > 0 and jv.recit.qui == null, "chapitre 2, et Sacha s’en souvient")
+	V.jour = 4; for z in 30: Histoire.matin()
+	v(Histoire.attend().is_empty(), "personne ne vient pendant l’acte 1"); _sans_recit(); for z in 60: if Histoire.attend().is_empty(): Histoire.matin()
+	v(not Histoire.attend().is_empty(), "après l’acte 1, quelqu’un t’attend : %s" % str(Histoire.attend().get("id", ""))); V.rencontre = {"id": "fennec", "jour": int(V.jour)}
+	jv.poser(jv.recit.lieu() + Vector3(0, 0, 1.6), 0); await att(1.6); v(jv.recit.qui != null and jv.recit.qui.position.distance_to(jv.j.position) < 4.0, "il est là, dans la rue"); v(await faire("rencontre") and jv.menu.id == "rencontre", "on lui parle"); jv.menu._reponse("a", "Fennec"); await att(0.8)
+	v(Histoire.souvenir("fennec").x > 12 and Cinema.vrai("fennec_ami") and jv.recit.qui == null, "Fennec s’en souvient"); V.rencontre = {"id": "ch1", "jour": 1}; v(Histoire.attend().is_empty(), "un rendez-vous d’une ancienne partie ne bloque rien")
 	var ok := true
 	for id in Histoire.SCENES:   # chaque réponse de chaque scène
-		for q in Histoire.SCENES[id][2]: V.rencontre = {"id": id, "jour": int(V.jour)}; C.argent = 200000.0; var ch := int(Histoire.H().ch); var r := Histoire.repondre(q[2]); if r == "" or V.rencontre != null: ok = false; print("SANS RÉPONSE ", id, q[2])
-		Histoire.H().ch = 1
-	v(ok, "toutes les réponses mènent quelque part"); C.argent = 100.0; V.rencontre = {"id": "ch3", "jour": 1}; v(Histoire.repondre("a") == "" and V.rencontre != null, "sans argent, pas d’enveloppe"); V.rencontre = null
+		for q in Histoire.SCENES[id][2]: V.rencontre = {"id": id, "jour": int(V.jour)}; C.argent = 200000.0; var r := Histoire.repondre(q[2]); if r == "" or V.rencontre != null: ok = false; print("SANS RÉPONSE ", id, q[2])
+	v(ok, "toutes les réponses mènent quelque part"); C.argent = 100.0; V.rencontre = {"id": "fennec", "jour": 1}; v(Histoire.repondre("a") == "" and V.rencontre != null, "sans argent, on ne promet rien"); V.rencontre = null
 	V.histoire = Histoire.neuf(); V.recents = {}; V.memoire = {}; C.argent = 50000.0; V.enquete = {"x": 50.0, "notes": []}; v(Histoire.faux_temoin() and V.enquete.x < 40 and not Histoire.faux_temoin(), "faux témoin, une fois par jour")
 	V.enquete.x = 60.0; V.jour = 3; await att(1.4); v(jv.recit.auto != null, "la voiture de Keller est garée"); jv.poser(jv.recit.auto.position + Vector3(2.2, 0, 0), 0); await att(0.4); v(await faire("fouille") and V.enquete.x < 40, "fouillée : dossier à %d" % int(V.enquete.x)); jv.vie.calmer(); await att(0.8); v(jv.recit.auto == null, "elle est repartie")
 	V.enquete.x = 100.0; Histoire.matin(); v(int(V.mandat) == int(V.jour), "dossier complet : un mandat"); jv.robot = false; await att(1.0); jv.robot = true; v(jv.vie.etoiles >= 3, "la police te cherche"); jv.vie.calmer(); V.enquete.x = 0.0
@@ -2012,10 +2012,10 @@ func _vue(n: String) -> void:
 			elif n == "mur": jv.V.heure = 10.0; var z := jv.geole.lieu_lancer(1.0); jv.poser(z, 0); await att(1.0); jv.complice.sauter(1.0, true); jv.vie.calmer(); var d: Vector3 = jv.geole.monde(Vector3(Geole.X, 0, 22)) - z; jv.poser(z - d * 2.2, atan2(d.x, d.z)); await att(4.0)
 			else: jv.ouvrir(n.trim_prefix("mes")); await att(0.8)
 		"acte_m", "tel_histoire", "rencontre", "rdvrue", "kellerauto":
-			Campagne.C.argent = 60000.0; Campagne.C.xp = 1700.0; Campagne.C.gagne = 31000.0; Campagne.C.casses = 3; Histoire.H().ch = 1; Histoire.H().choix = {"0": "b"}; jv.V.usine.a_moi = true; jv.V.jour = 6
-			Histoire.retenir("sacha", -40.0, "Il m’a craché au visage devant mes hommes"); Histoire.retenir("fennec", 40.0, "Il m’a aidé quand je n’avais rien"); jv.V.enquete = {"x": 54.0, "notes": []}; Empire.dossier(0.0, "Le braquage : Tabac du Port"); Empire.dossier(0.0, "Fennec a parlé"); jv.V.rencontre = {"id": "ch1", "jour": 6}
+			Campagne.C.argent = 60000.0; Campagne.C.xp = 1700.0; Campagne.C.gagne = 31000.0; Campagne.C.casses = 3; Histoire.H().choix = {"0": "b"}; _sans_recit(); Histoire.H().mis.erase("c2"); jv.V.usine.a_moi = true; jv.V.jour = 6
+			Histoire.retenir("sacha", -40.0, "Il m’a craché au visage devant mes hommes"); Histoire.retenir("fennec", 40.0, "Il m’a aidé quand je n’avais rien"); jv.V.enquete = {"x": 54.0, "notes": []}; Empire.dossier(0.0, "Le braquage : Tabac du Port"); Empire.dossier(0.0, "Fennec a parlé"); jv.V.rencontre = {"id": "lina", "jour": 6}
 			if n == "kellerauto": await att(1.4); jv.poser(jv.recit.auto.position + Vector3(4.5, 0, 3.5), 0.9); await att(1.0)
-			elif n == "acte_m": _sans_recit(); jv.ouvrir("acte", 1); await att(1.0)
+			elif n == "acte_m": jv.ouvrir("acte", 5 if "--fin" in OS.get_cmdline_user_args() else 2); await att(1.0)
 			elif n == "tel_histoire": jv.ouvrir("telephone", "histoire"); await att(0.8)
 			else:
 				jv.poser(jv.recit.lieu() + Vector3(0, 0, 2.4), PI); await att(1.4)
@@ -2257,7 +2257,7 @@ func _vue_phys(z: String) -> void:
 	jv.hud.carton.t = 0.0; jv.hud.infos.clear(); jv.hud.pan.t = 0.0; jv.hud.antenne[2] = 0.0; Engine.time_scale = 0.02; RenderingServer.render_loop_enabled = true; for i in 12: await RenderingServer.frame_post_draw; pass
 	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dos, z]); print("CAPTURE ", z); Engine.time_scale = 1.0; if geler: jv.etat = "auto"
 func _vue_cine(z: String) -> void:
-	RenderingServer.render_loop_enabled = false; jv.vie.dens = 0.4; jv.hud.carton.t = 0.0; Histoire.H().dit = {"a5": "a"}; var c := Cinema.new(jv, z.get_slice(".", 0), func(): pass); c.muet = true; if not z.begins_with("f_"): c.choisir(Missions.L()[-1].choix.map(func(q): return q.slice(0, 3)), func(_x): pass)
+	RenderingServer.render_loop_enabled = false; jv.vie.dens = 0.4; jv.hud.carton.t = 0.0; Histoire.H().dit = {"a5": "a"}; var c := Cinema.new(jv, z.get_slice(".", 0), func(): pass); c.muet = true; if not z.begins_with("f_"): c.choisir(Missions.de("a5").choix.map(func(q): return q.slice(0, 3)), func(_x): pass)
 	jv.poser(Cinema.ou(jv, c.D.ou)[0] + Vector3(0, 0, 30.0), 0.0); jv.add_child(c); c.set_process(false); c.t = 2.0; await att(1.0); var k := int(z.get_slice(".", 1))
 	if k >= c.P.size(): c._montrer_choix(); c.avancer(0.03)
 	else:
@@ -2279,29 +2279,59 @@ func _essai_aventure() -> void:
 		c.free()
 	for p in Cinema.J().film: if p[2] != "" and jv.sons.flux(jv.sons.cle(p[1], p[2]), "voix") == null: sans.append("film : " + p[2].left(30))
 	v(sans.is_empty(), "toutes les répliques ont leur voix (%d manquent) %s" % [sans.size(), str(sans.slice(0, 3))])
-	v(Missions.L().size() == 5 and Missions.acte() == 1 and not Missions.ouverte("a2") and not A.lancer("a2"), "%d scènes, %d missions, on n’en saute pas" % [S.size(), Missions.L().size()])
+	v(Missions.L().size() == 22 and Missions.acte() == 1 and not Missions.ouverte("a2") and not A.lancer("a2"), "%d scènes, %d missions, on n’en saute pas" % [S.size(), Missions.L().size()])
 	jv.robot = false; var q := Cinema.ou(jv, "cafe"); jv.poser(q[0] + q[1] * 2.0, 0.0); await att(0.9); jv.robot = true; v(A.en_cours() and A.M.id == "a1", "au rendez-vous, la mission commence toute seule"); A.abandonner(); if is_instance_valid(A.cine) and A.cine: A.cine.finir()
 	await att(0.2); jv.ouvrir("telephone", "histoire"); await att(0.2); v(jv.menu.id == "telephone", "la page du téléphone"); jv.fermer()
-	for m in Missions.L():
+	for m in Missions.L().filter(func(q): return int(q.acte) == 1):
 		if m.id == "a4": v(Missions.manque(m) == "qg" and Conseils.recit() == "qg" and not A.lancer("a4"), "il faut d’abord le QG"); V.planque = true
 		if m.id == "a5": v(Missions.manque(m) == "equipe", "il faut d’abord quelqu’un dans l’équipe"); C.casses = 6
-		v(A.lancer(m.id), "« %s » lancée" % m.n); var n := 0
-		while A.en_cours() and n < 60:
-			n += 1; var g: String = A.pas_()[0]; var i0 := A.i; await _une_etape(A, g, m)
-			if A.en_cours() and A.i == i0 and not is_instance_valid(A.cine): await att(0.3)
-			if n > 40: print("  bloquée : ", m.id, " ", A.i, " ", g, " ", A.objectif())
-		v(Missions.faite(m.id), "« %s » accomplie" % m.n); if not Missions.faite(m.id): break
+		if not await _jouer(A, m): break
 		if m.id == "a5": v(jv.menu.id == "acte" or jv.auto != null, "la page de fin d’acte (%s)" % jv.menu.id); jv.menu.fermable = true
 		if jv.menu.id: jv.fermer()
 		jv.vie.calmer()
-	v(Missions.nb() == 5 and Missions.acte() == 2 and not Missions.en_acte() and not Histoire.H().fini, "acte 1 terminé, l’acte 2 attend"); v(jv.etat in ["pied", "auto"], "on rejoue normalement (%s)" % jv.etat); v(Histoire.souvenir("borgne").x > 0, "le Borgne se souvient du merci")
+	v(Missions.nb() == 5 and Missions.acte() == 2 and not Missions.debut() and not Histoire.H().fini, "acte 1 terminé, l’acte 2 commence"); v(jv.etat in ["pied", "auto"], "on rejoue normalement (%s)" % jv.etat); v(Histoire.souvenir("borgne").x > 0, "le Borgne se souvient du merci")
 	v(A.lancer("a1"), "on peut revoir une mission"); A.abandonner(); if is_instance_valid(A.cine) and A.cine: A.cine.finir()
 	A.lancer("a5"); A.aller_a(4); jv.vie.calmer(); await att(0.2); A.rater("Essai"); v(jv.menu.id == "ratee", "ratée : on peut reprendre"); jv.menu._repondre(0); await att(0.2); v(A.en_cours() and A.pas_()[0] == "voler", "reprise au vol du camion (%s)" % A.pas_()[0]); V.histoire.encours = {"id": "a4", "i": 2, "n": 0, "bi": 2, "b": 1}; A._nettoyer(); A.reprendre(); v(A.pas_()[0] == "braquer" and int(V.histoire.encours.b) == 1, "partie rouverte : le braquage est toujours à faire"); A.abandonner()
+func _jouer(A: Aventure, m: Dictionary) -> bool:
+	v(A.lancer(m.id), "« %s » lancée" % m.n); var n := 0
+	while A.en_cours() and n < 60:
+		n += 1; var g: String = A.pas_()[0]; var i0 := A.i; await _une_etape(A, g, m)
+		if A.en_cours() and A.i == i0 and not is_instance_valid(A.cine): await att(0.3)
+		if n > 40: print("  bloquée : ", m.id, " ", A.i, " ", g, " ", A.objectif())
+	v(Missions.faite(m.id), "« %s » accomplie" % m.n); return Missions.faite(m.id)
+## un acte, joué d’un bout à l’autre : la première réponse à chaque fois (« acte2 » à « acte5 »), ou la deuxième (« acte2b »…) ; les actes d’avant sont comptés comme faits, avec les mêmes réponses
+var _rep := 0
+func _essai_actes(rep: int, ac: int) -> void:
+	var V: Dictionary = jv.V; var A: Aventure = jv.aventure; var C: Dictionary = Campagne.C; _rep = rep; jv.vie.dens = 0.0; V.planque = true; V.jour = 4; C.xp = 0.0; C.argent = 90000.0; C.etoiles = {}; V.fait = {}; V.histoire = Histoire.neuf(); V.memoire = {}; V.usine.a_moi = true
+	for m in Missions.L().filter(func(q): return int(q.acte) < ac):
+		if m.has("choix") and int(m.acte) > 1: Missions.decider(m.id, m.choix[rep][2])
+		Missions.finir(m.id)
+	C.xp = float(Progression.PALIERS[maxi(0, ac - 3)].xp); for m in Missions.L():
+		if int(m.acte) != ac: continue
+		for e in m.faut:
+			v(Missions.manque(m) == e and Conseils.recit() == e and not A.lancer(m.id), "« %s » demande d’abord : %s" % [m.n, Conseils.fiche(e)[0]])
+			match e:
+				"portable": Conseils.compter("portable")
+				"decodeur": C.niv.decodeur = 1
+				"entreprise": V.commerces.c_lavage.a_moi = true
+				"bijou": C.etoiles.bijouterie = 1
+				_: C.xp = float(Progression.PALIERS[int(e.right(1))].xp)
+		v(Conseils.recit() == "@suite" and Conseils.lieu(jv, "@suite") != null and Conseils.entete().begins_with("Acte %d" % int(m.acte)), Conseils.entete())
+		if not await _jouer(A, m): break
+		var der: bool = Missions.acte() != int(m.acte); if der: v(jv.menu.id == "acte" or jv.auto != null, "fin de l’acte %d : %s, %s" % [int(m.acte), Missions.bilan(int(m.acte)), Missions.avec(int(m.acte))]); jv.menu.fermable = true
+		if jv.menu.id: jv.fermer()
+		jv.vie.calmer(); C.argent = maxf(C.argent, 90000.0)
+	if ac == 2: v(Bandes.treve("loups"), "les Loups ne t’attaquent plus"); v(Usine.gens().has("borgne") == (rep == 0), "le Borgne garde l’usine, ou il est parti"); v(jv.etat in ["pied", "auto"], "on rejoue normalement")
+	if ac < 5: v(Missions.acte() == ac + 1, "l’acte %d commence" % (ac + 1)); return
+	var H := Histoire.H(); v(Missions.nb() == 22 and H.fini and H.fin == ("table" if rep == 0 else "fauteuil"), "la fin : %s" % Missions.fin()[4]); v(Missions.fins().size() == (3 if rep == 0 else 2), "%d fins possibles" % Missions.fins().size())
+	v(H.choix == ({"0": "a", "2": "a", "3": "a"} if rep == 0 else {"0": "b", "2": "b", "4": "b"}), "ce que les choix changent : %s" % str(H.choix)); 
+	v(Conseils.recit() == "" and Missions.acte() == 6, "plus de mission en attente"); var x: float = C.argent; A.lancer("e5"); A.aller_a(Missions.de("e5").pas.size() - 2); await att(0.2); v(A.cine.ch.size() >= 2, "revoir la fin"); A.cine.passer(); A.cine.repondre(1); await att(0.3); A.cine.passer(); await att(0.3); v(H.fin == "arreter" and C.argent <= x + 1.0, "une autre fin, sans être payé deux fois"); if jv.menu.id: jv.fermer()
+	jv.ouvrir("telephone", "histoire"); await att(0.2); v(jv.menu.id == "telephone", "la page du téléphone à la fin"); jv.fermer()
 func _une_etape(A: Aventure, g: String, m: Dictionary) -> void:
 	if is_instance_valid(A.cine) and A.cine:
 		var c: Cinema = A.cine; if m.id == "a1" and A.i == 1: await att(4.0); v(c.plan >= 1 and jv.etat == "noir", "la scène se déroule seule (plan %d)" % c.plan); var o := c.G.pixel.n as Perso; v(c.G.pixel.p.distance_to(c.G.moi.p) < 6.0 and o.visible, "les personnages sont là")
 		c.passer(); await att(0.1)
-		if is_instance_valid(c) and c.boite: v(c.ch.size() >= 2, "%s : %d réponses" % [m.id, c.ch.size()]); c.repondre(0); await att(0.1)
+		if is_instance_valid(c) and c.boite: v(c.ch.size() >= 2, "%s : %d réponses" % [m.id, c.ch.size()]); c.repondre((2 if _rep == 0 else 0) if A.M.pas[-1][0] == "fins" else _rep); await att(0.1)
 		return
 	match g:
 		"aller", "deposer":
@@ -2315,11 +2345,11 @@ func _une_etape(A: Aventure, g: String, m: Dictionary) -> void:
 			jv.poser(A.but + Vector3(0, 0, 0.5), 0.0); await att(0.4); var L := A._hommes(false); v(L.size() == int(A.pas_()[2]), "%s : %d hommes à battre" % [m.id, L.size()]); for q in L: q.clan.hs = true; q.terre = 99.0
 			await att(0.2)
 		"suivre":
-			var d := A.but; var n := 0
+			var d := A.but; var n := 0; if jv.auto == null: var pr := Auto.new("golf"); jv.add_child(pr); pr.poser(jv.j.position + Vector3(4, 0, 0), 0.0); pr.volee = true; jv.laissees.append(pr); v(A.limite(50.0) == 0.0, "on a le temps de monter en voiture"); jv.monter(pr); A.t = 8.0
 			while A.pas_()[0] == "suivre" and n < 6000:
 				n += 1; await get_tree().process_frame; await get_tree().process_frame; A.t += 0.0
 				if A.c and is_instance_valid(A.c.a): var a: Auto = A.c.a; jv.auto.poser(a.position - a.avant() * 40.0, a.cap)
-			v(A.arrivee, "Keller est arrivée (%d m de route, %d images)" % [int(d.distance_to(A.fin.p)), n])
+			v(A.arrivee, "la voiture est arrivée (%d m de route, %d images)" % [int(d.distance_to(A.fin.p)), n])
 		"poursuivis":
 			if jv.gangs.autos: v(jv.gangs.autos.size() == 1, "une voiture nous suit")
 			for f in jv.gangs.autos.duplicate(): jv.gangs.autos.erase(f); f.a.queue_free()

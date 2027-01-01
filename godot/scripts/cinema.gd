@@ -1,8 +1,8 @@
 class_name Cinema extends CanvasLayer
 ## Une scène parlée du mode histoire, tournée dans la ville : décors réels, vrais personnages, voix, bandes noires. Le scénario est dans data/scenes.json (tools/art/scenes.py).
 ## Entrée ou clic : phrase suivante. Espace : passer la scène. À la fin, choix() si la mission demande de décider.
-const TETE := {"pixel": "Meshy_Female_Pixel", "falco": "Meshy_Male_Falco", "fennec": "Meshy_Male_Fennec", "vasseur": "Meshy_Male_Vasseur", "keller": "Meshy_Female_Keller", "sorel": "Meshy_Female_Sorel", "lina": "Meshy_Female_Lina", "loup": "Male_Adult_10", "tarek": "Meshy_Male_Tarek", "borgne": "Meshy_Male_Borgne"}
-const DIT := {"moi": "Toi", "pixel": "Pixel", "falco": "Falco", "fennec": "Fennec", "vasseur": "Vasseur", "keller": "Keller", "sorel": "Madame Sorel", "lina": "Lina", "tarek": "Tarek", "borgne": "Le Borgne", "loup": "Un Loup"}      # qui parle → son nom à l’écran
+const TETE := {"pixel": "Meshy_Female_Pixel", "falco": "Meshy_Male_Falco", "fennec": "Meshy_Male_Fennec", "vasseur": "Meshy_Male_Vasseur", "keller": "Meshy_Female_Keller", "sorel": "Meshy_Female_Sorel", "lina": "Meshy_Female_Lina", "loup": "Male_Adult_10", "tarek": "Meshy_Male_Tarek", "borgne": "Meshy_Male_Borgne", "sacha": "Meshy_Male_Sacha", "comptable": "Business_Male_02"}
+const DIT := {"moi": "Toi", "pixel": "Pixel", "falco": "Falco", "fennec": "Fennec", "vasseur": "Vasseur", "keller": "Keller", "sorel": "Madame Sorel", "lina": "Lina", "tarek": "Tarek", "borgne": "Le Borgne", "loup": "Un Loup", "sacha": "Sacha", "comptable": "Le comptable"}      # qui parle → son nom à l’écran
 static var _j := {}
 static func J() -> Dictionary:
 	if _j.is_empty(): _j = JSON.parse_string(FileAccess.get_file_as_string("res://data/scenes.json"))
@@ -29,6 +29,17 @@ static func vrai(si: String) -> bool:   # ce que tu as décidé avant change la 
 	match si:
 		"merci": return Missions.choix("a5") != "b"
 		"defi": return Missions.choix("a5") == "b"
+		"brule": return Missions.choix("c2") != "b"
+		"garde": return Missions.choix("c2") == "b"
+		"borgne_la": return Missions.choix("b4") != "b"
+		"borgne_part": return Missions.choix("b4") == "b"
+		"sacha_la": return Missions.choix("c4") != "b"
+		"sacha_part": return Missions.choix("c4") == "b"
+		"sorel_la": return Missions.choix("d4") != "b"
+		"sorel_part": return Missions.choix("d4") == "b"
+		"fennec_ami": return Histoire.souvenir("fennec").x > 12
+		"fennec_non": return Histoire.souvenir("fennec").x <= 12
+		"tous": return vrai("borgne_la") and vrai("sacha_la") and vrai("sorel_la")
 	return true
 func _ready() -> void:
 	Hud.polices(); var q := ou(jv, D.ou); O = q[0]; B = Basis(Vector3(q[1].z, 0, -q[1].x), Vector3.UP, q[1])
@@ -40,6 +51,7 @@ func _ready() -> void:
 		if k == "moi":
 			var mo: String = invite[0] if invite else jv.j.corps.modele; n = Perso.new(mo); Tenues.teindre(n, mo, invite[1] if invite else str(jv.j.corps.get_meta("coul", "")))
 		else: n = Perso.new(TETE[k])
+		if k in D.get("habits", {}): Tenues.teindre(n, TETE[k], D.habits[k])      # une tenue pour cette scène seulement
 		n.equiper(null); jv.add_child(n); G[k] = {"n": n, "p": w(g[0], g[1]), "yaw": 0.0, "va": null, "an": "", "mv": 0.0}
 	for k in G: var c = D.gens[k][2]; G[k].yaw = _vers(G[k].p, G[c].p) if c is String and G.has(c) else atan2(B.z.x, B.z.z) + deg_to_rad(float(c) if not c is String else 0.0); G[k].face = c if c is String and G.has(c) else ""
 	for a in D.get("autos", []): var v := Auto.new(a[0], Color(a[4])) if a[4] else Auto.new(a[0]); jv.add_child(v); var p := w(a[1], a[2], 0.02); _degager(p, 4.5); v.poser(p, atan2(B.z.x, B.z.z) + deg_to_rad(a[3])); v.eclairer(jv.ville.nuit > 0.4); A.append(v); if a[0] == "police": v.sirene = true
@@ -143,6 +155,7 @@ func _cadre(c: String, k: String, e: float) -> Array:   # [place de la caméra, 
 		"large": var q: Vector3 = G[a].p if a != "" else g.p + f; var m: Vector3 = (g.p + q) / 2; var l: float = maxf(g.p.distance_to(q), 1.8); p = m + r * (l * 0.9 + 1.7) + f * lerpf(-0.45, 0.35, u) + Vector3.UP * 1.45; v = m + Vector3.UP * 1.25; o = 46.0
 		"dos": p = te - f * (2.3 + 0.5 * u) + r * 0.6 + Vector3.UP * 0.18; v = te + f * 8.0 + Vector3.DOWN * 0.3; o = 52.0
 		"loin": var q: Vector3 = G[a].p if a != "" else g.p; var m: Vector3 = (g.p + q) / 2; p = m + B.z * 13.0 + B.x * lerpf(3.0, 1.4, u) + Vector3.UP * 1.6; v = m + Vector3.UP * 1.25; o = 13.0
+		"groupe": p = g.p + B.z * lerpf(3.9, 3.3, u) + B.x * lerpf(-1.7, -0.9, u) + Vector3.UP * 1.75; v = g.p + Vector3.UP * 1.15; o = 62.0      # tout le monde, depuis le trottoir : rien ne passe devant
 		"haut": p = g.p + B.z * lerpf(9.5, 6.4, u) + B.x * lerpf(5.4, 3.2, u) + Vector3.UP * lerpf(6.2, 2.5, u); v = g.p + Vector3.UP * 1.25; o = 48.0
 	if p.distance_to(v) < 0.05: p += B.z
 	if cam.attributes == null: var at := CameraAttributesPractical.new(); at.dof_blur_near_distance = 1.5; at.dof_blur_near_transition = 0.5; at.dof_blur_amount = 0.09; cam.attributes = at

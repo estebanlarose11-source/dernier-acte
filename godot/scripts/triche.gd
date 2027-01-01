@@ -20,7 +20,7 @@ const P := {
 	"L’heure": [["Arrêter l’horloge", "o:fige"], ["Matin, 8 h", "heure:8"], ["Midi", "heure:12"], ["Soir, 19 h", "heure:19"], ["Nuit, 23 h", "heure:23"], ["Avancer de 6 heures", "avance"]],
 	"Argent": [["+ 10 000 €", "argent:10000"], ["+ 100 000 €", "argent:100000"], ["+ 1 million", "argent:1000000"], ["+ 100 millions", "argent:100000000"], ["+ 1 million d’argent propre", "propre:1000000"], ["Remettre à zéro", "zero"]],
 	"Mes biens": [["Acheter le QG", "planque"], ["QG et matériel au maximum", "materiel"], ["Tous les logements", "logements"], ["Tous les garages", "garages"], ["Tous les commerces", "commerces"], ["Hôtel du casino et Rubis", "nuits"], ["L’usine, tout installée", "usine"]],
-	"Gang et histoire": [["+ 500 d’expérience", "xp:500"], ["Dernier palier : tout est ouvert", "xp:99999"], ["Toutes les spécialités au maximum", "special"], ["+ 20 points de talent", "talents"], ["Histoire : chapitre suivant", "chapitre"], ["Copier la campagne à partager", "export"], ["Faire une copie de secours", "copie"]],
+	"Gang et histoire": [["+ 500 d’expérience", "xp:500"], ["Dernier palier : tout est ouvert", "xp:99999"], ["Toutes les spécialités au maximum", "special"], ["+ 20 points de talent", "talents"], ["Histoire : mission suivante", "chapitre"], ["Copier la campagne à partager", "export"], ["Faire une copie de secours", "copie"]],
 	"Modes de jeu": [], "Droits de mes amis": [], "Mes amis": [], "Aller à": [], "Voitures": [], "Motos": [], "Dans les airs": [], "Engins": []}
 # ───── à plusieurs : qui a le droit de quoi. L'hôte vérifie toujours lui-même, un ami ne fait que demander.
 const DROITS := ["Fermé", "Pour lui seulement", "Tout, comme moi"]
@@ -180,11 +180,11 @@ static func faire(ordre: String, jv: JeuVille, accord := false) -> String:   # a
 			for b in ["m_herbe", "m_cocaine", "m_ecstasy"]: Progression.perso(b, 1500.0, Reseau.nom_de(pour) if pour else "")
 		"talents": C.points += 20; r = "%d points à placer, page Réputation du QG." % int(C.points)
 		"chapitre":
-			var s := Missions.suivante(); var H := Histoire.H()
+			var s := Missions.suivante()
 			if s: for q in s.get("choix", []).slice(0, 1): Missions.decider(s.id, q[2])
-			if s: Missions.finir(s.id); r = "Mission passée : " + s.n
-			elif int(H.ch) + 1 < Histoire.CH.size(): H.ch = int(H.ch) + 1; r = "Chapitre : " + Histoire.chapitre().n
-			else: H.fini = true; r = "L’histoire est terminée."
+			if s: Missions.finir(s.id); if s and s.pas[-1][0] == "fins": Missions.conclure("fauteuil")
+			if s: r = "Mission passée : " + s.n
+			else: r = "L’histoire est terminée."
 		"chaleur":
 			if jv: jv.vie.calmer()
 			V.etoiles = 0; V.casier = 0; V.fisc = 0.0; V.chaleur = {}; C.vigi = {}; for p in V.points.values(): p.chaud = 0.0

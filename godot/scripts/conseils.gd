@@ -46,13 +46,18 @@ const E := {
 	"mirko": ["Vends-la à Mirko", "Conduis-la devant son garage et vends-la. Plus elle est belle, plus il paie.", "garage"],
 	"mirko3": ["Vends-lui trois voitures", "Mirko cherche souvent un modèle précis : celui-là vaut 30 % de plus. Demande-lui.", "garage"],
 	"garage": ["Achète un garage", "Pour cacher tes voitures et les transformer toi-même. Regarde les adresses sur la carte, touche M.", "g_box"],
+	"nom1": ["Fais connaître ton nom", "Il faut que les cités aient entendu parler de toi. Chaque braquage, chaque vente, chaque coin gagné compte.", ""],
+	"nom2": ["Deviens quelqu’un", "Le gang doit être plus connu pour ce coup-là. Braquages, livraisons, quartiers : tout rapporte de la notoriété.", ""],
+	"nom3": ["Fais parler toute la ville", "On n’entre pas chez ces gens-là sans un nom. Braquages, entreprises, quartiers : monte encore.", ""],
+	"nom4": ["Prépare-toi pour la Banque Centrale", "C’est le plus gros coup de la ville. Il te faut la réputation la plus haute.", ""],
+	"bijou": ["Braque la bijouterie Aurèle & Fils", "La répétition avant la Banque Centrale. Choisis-la au plan des coups, et réussis au moins une étoile.", "planque"],
 	"belle": ["Vends dix voitures", "Vise les beaux quartiers : les sportives et les berlines y dorment dans la rue.", "garage"]}
 ## les premiers pas, communs à tout le monde : les premiers en sortant de prison, les autres une fois le QG acheté, quand on peut se les payer
 const DEBUT := ["tel", "clefs", "argent"]
 const SUITE := ["portable", "operation", "employe", "entreprise", "auto"]
 static func commun() -> String:
-	if voie() == "" and not Missions.en_acte(): return ""
-	for e in ["clefs"] if Missions.en_acte() else DEBUT + (SUITE if Empire.abri() else []): if not faite(e) and pret(e): return e
+	if voie() == "" and not Missions.debut(): return ""
+	for e in ["clefs"] if Missions.debut() else DEBUT + (SUITE if Empire.abri() else []): if not faite(e) and pret(e): return e
 	return ""
 static func pret(e: String) -> bool:
 	var a: float = Campagne.C.argent + Empire.V().propre
@@ -75,12 +80,12 @@ static func recit() -> String:
 static func fiche(e: String) -> Array:      # [quoi faire, comment, où]
 	if e == "@suite": var s := Missions.suivante(); return [s.pas[0][2], s.d, Missions.depart(s)]
 	return E.get(e, ["", "", ""])
-static func domaine() -> Dictionary: return HISTOIRE if Missions.en_acte() or recit() and commun() == "" or voie() == "" else D[voie()]
+static func domaine() -> Dictionary: return HISTOIRE if Missions.debut() or recit() or voie() == "" else D[voie()]
 const HISTOIRE := {"n": "L’héritage", "ic": "etoile", "coul": "ffd25a"}
 ## ce qu'on écrit au-dessus de l'étape
 static func entete() -> String:
-	if commun() == "" and recit(): return "Acte %d, %s  ·  mission %d sur %d" % [Missions.acte(), Missions.ACTES[Missions.acte()][0], Missions.nb() + 1, Missions.L().size()]
-	var c := commun(); if c: return "Premiers pas" if Missions.en_acte() else "Premiers pas  ·  %d sur %d" % [(DEBUT + SUITE).find(c) + 1, DEBUT.size() + SUITE.size()]
+	if recit() and (not Missions.debut() or commun() == ""): return "Acte %d, %s  ·  mission %d sur %d" % [Missions.acte(), Missions.ACTES[Missions.acte()][0], Missions.nb() + 1, Missions.L().size()]
+	var c := commun(); if c: return "Premiers pas" if Missions.debut() else "Premiers pas  ·  %d sur %d" % [(DEBUT + SUITE).find(c) + 1, DEBUT.size() + SUITE.size()]
 	var k := voie(); return "%s  ·  étape %d sur %d" % [D[k].n, numero(k) + 1, D[k].E.size()]
 static func moi() -> String: return Progression.moi()
 static func actif() -> bool: return bool(Reglages.v.get("guide", true))
@@ -129,6 +134,8 @@ static func etat(e: String) -> Array:
 		"mirko3": return [fois("voiture_vendue"), 3]
 		"garage": return [Garages.G.keys().filter(func(k): return k != "planque" and Garages.a_moi(k)).size(), 1]
 		"belle": return [fois("voiture_vendue"), 10]
+		"nom1", "nom2", "nom3", "nom4": return [int(Progression.xp()), int(Progression.PALIERS[int(e.right(1))].xp)]
+		"bijou": return [int(C.etoiles.get("bijouterie", 0)), 1]
 	return [0, 1]
 static func faite(e: String) -> bool: var q := etat(e); return q[0] >= q[1]
 ## l'étape en cours d'un domaine, ou "" quand tout est fait
@@ -136,8 +143,9 @@ static func etape(k: String) -> String:
 	for e in D[k].E: if not faite(e): return e
 	return ""
 static func maintenant() -> String:
-	var c := commun(); if c: return c
+	var c := commun(); if c and Missions.debut(): return c
 	var h := recit(); if h: return h
+	if c: return c
 	var k := voie(); return etape(k) if k else ""
 static func numero(k: String) -> int: var e := etape(k); return D[k].E.size() if e == "" else D[k].E.find(e)
 ## où c'est, dans la rue ; null : n'importe où

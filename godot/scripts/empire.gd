@@ -391,7 +391,7 @@ func acheter_silence(q: String) -> bool:   # le commissaire regarde ailleurs : u
 # ───── l'horloge
 func heure() -> void:
 	for k in POINTS: _point(k)
-	Bandes.heure(); Rivaux.heure(); Usine.heure(); Nuits.heure(); Territoire.heure(); Roles.heure(); Histoire.heure(); Delegue.heure(); Adjoint.heure(); Alertes.heure()
+	Bandes.heure(); Rivaux.heure(); Usine.heure(); Nuits.heure(); Territoire.heure(); Roles.heure(); Delegue.heure(); Adjoint.heure(); Alertes.heure()
 	for k in CLUBS: _club(k)
 	for k in COMMERCES: _commerce(k)
 	_vip(); var h: Dictionary = V().chaleur

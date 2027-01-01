@@ -5,6 +5,7 @@
 #   3. python voix_actes.py controle          réécoute tout ce qui est dans le jeu
 # Travail (modèles, prises ; hors du dépôt) : variable VOIX_TRAVAIL. Modèles : m/Qwen3-TTS-12Hz-1.7B-VoiceDesign, m/VoxCPM2 (huggingface.co), j/…parakeet… (github.com/k2-fsa/sherpa-onnx).
 # Une prise ratée : effacer <travail>/prises/<fichier>.wav et relancer avec GRAINE=1000 (une autre façon de la dire).
+# Une voix déjà dans le jeu, sans son casting : coller quelques-unes de ses répliques dans <travail>/cast/<nom>_1.wav, elle reste la même personne.
 # Deux environnements Python : « qwen-tts » pour le casting ; « voxcpm » avec torch 2.11, sherpa-onnx, librosa, soundfile pour le jeu. Ce qui est fait n'est pas refait : effacer la prise pour recommencer.
 import os,sys,json,re,hashlib,subprocess,unicodedata,difflib,time,glob
 import numpy as np, soundfile as sf
@@ -19,7 +20,14 @@ VOIX={   # qui : description, phrase du casting
 'Toi':('A thirty-two-year-old man. Medium-low, calm, guarded voice, a little hoarse, someone who does not talk much, tired after years in prison.','Ouais. J’ai eu le temps d’y penser, figure-toi. Huit ans, c’est long. Alors maintenant, tu m’expliques, et tu commences par le début.'),
 'Toi_f':('A thirty-two-year-old woman. Low, calm, guarded voice, a little hoarse, someone who does not talk much, tired after years in prison.','Ouais. J’ai eu le temps d’y penser, figure-toi. Huit ans, c’est long. Alors maintenant, tu m’expliques, et tu commences par le début.'),
 'Le gardien':('A forty-five-year-old prison guard. Bored, heavy, slightly nasal male voice, indifferent.','Bon, allez, signez là. Et là. La montre, les clefs, trois cents euros. Voilà. C’est tout ce qu’il y avait, hein, j’y peux rien.'),
-'Un Loup':('A forty-year-old man, a heavy thug. Deep, thick, slow bass voice, quiet and mocking, chewing his words.','Hé, tu vas où, toi ? J’ai pas dit que t’avais fini, hein. Tu me regardes quand je te parle. Voilà. C’est bien.')}
+'Un Loup':('A forty-year-old man, a heavy thug. Deep, thick, slow bass voice, quiet and mocking, chewing his words.','Hé, tu vas où, toi ? J’ai pas dit que t’avais fini, hein. Tu me regardes quand je te parle. Voilà. C’est bien.'),
+'Sacha':('A thirty-eight-year-old man, charming gang leader from the suburbs. Bright, warm, quick tenor voice, a smile that hides a threat, playful then suddenly cold.','Assieds-toi, assieds-toi. Tu manges quoi ? Ici on parle pas le ventre vide, c’est ma mère qui disait ça. Et ma mère, mon ami, personne la contredit.'),
+'Madame Sorel':('A sixty-year-old elegant woman, owner of night clubs. Low, velvety, slow voice, refined upper-class French, worn by late nights, ironic and melancholic.','Vous savez, à mon âge, on ne sort plus beaucoup. On reçoit. Et l’on apprend surtout une chose, c’est que les gens parlent trop, passé minuit.'),
+'Vasseur':('A fifty-eight-year-old man, a police commissioner. Smooth, deep, well-educated baritone, paternal and condescending, very calm, a little tired.','Vous voyez, moi, j’ai toujours aimé cette ville. On me demande souvent pourquoi je travaille si tard. Mais enfin, il faut bien que quelqu’un s’en occupe, non ?'),
+'Keller':('A forty-year-old woman, a police investigator. Dry, clear, alto voice, straight to the point, tense, controlled, very little warmth, short sentences.','Non. Je ne prends pas de café. J’ai dormi trois heures, j’ai huit dossiers sur mon bureau, et vous, vous me faites perdre mon temps. Alors, allez-y.'),
+'Lina':('A twenty-eight-year-old woman, a journalist. Lively, bright, fast voice, curious, excited, slightly breathless, sincere.','Attendez, attendez, je note. Non mais c’est énorme, ce que vous me dites là. Vous vous rendez compte ? Ça fait deux ans que je cherche, moi, deux ans !'),
+'Fennec':('A forty-five-year-old thin man just out of prison. High, scratchy, weak voice, nervous, apologetic, gentle, sniffing, sad humour.','Ça fait drôle, dehors, hein. Tout ce bruit. Moi, j’ai plus l’habitude. Je dors avec la lumière, encore. Enfin… tu sais ce que c’est, toi.'),
+'Le comptable':('A fifty-year-old man, an accountant. Thin, nasal, fussy voice, scared, obsequious, speaking too fast.','Monsieur, je vous assure, tout est en ordre. Les chiffres sont justes, je les ai vérifiés deux fois. Trois fois, même. Je ne dors plus, moi, avec ces histoires.')}
 CHOIX={}     # qui : numéro de la prise du casting gardée (1 si rien n'est dit)
 PRISES=3; BON=.93      # prises au plus par phrase ; en dessous, les mots sont mal dits
 slug=lambda w:re.sub(r'[^a-z_]','',''.join(c for c in unicodedata.normalize('NFD',w.lower().replace(' ','_')) if not unicodedata.combining(c)))
@@ -39,13 +47,13 @@ def repliques():   # [(voix, clé du fichier, phrase, comment, effet)] : effet =
     return L
 cle=lambda w,x:hashlib.md5((w+'|'+x).encode()).hexdigest()[:12]
 def casting(qui):
-    import torch; from qwen_tts import Qwen3TTSModel; torch.set_num_threads(4); os.makedirs(W+'/cast',exist_ok=True)
+    import torch; from qwen_tts import Qwen3TTSModel; torch.set_num_threads(int(os.environ.get('COEURS','4'))); os.makedirs(W+'/cast',exist_ok=True)
     m=Qwen3TTSModel.from_pretrained(W+'/m/Qwen3-TTS-12Hz-1.7B-VoiceDesign',device_map='cpu',dtype=torch.bfloat16)
     for g in (1,2):
         for w,(d,x) in VOIX.items():
             f=f'{W}/cast/{slug(w)}_{g}.wav'
             if qui and w not in qui or os.path.exists(f): continue
-            torch.manual_seed(g*7); s,sr=m.generate_voice_design(text=x,language='French',instruct=d+N); sf.write(f,s[0],sr); print(f,round(len(s[0])/sr,1),'s',flush=True)
+            torch.manual_seed(g*7); s,sr=m.generate_voice_design(text=x,language='French',instruct=d+N,max_new_tokens=300); sf.write(f,s[0],sr); print(f,round(len(s[0])/sr,1),'s',flush=True)
 _r=[None]
 def ecoute(w):
     import sherpa_onnx as so
@@ -69,13 +77,15 @@ def finir(src,dst,effet):   # silence coupé, volume égal, puis l'endroit : deh
     else: a=['-af',F]
     subprocess.run(['ffmpeg','-y','-loglevel','error','-i',src,*a,'-ar','44100','-ac','1','-c:a','libvorbis','-q:a','5',dst],check=True)
 def jouer(qui):
-    import torch; from voxcpm import VoxCPM; torch.set_num_threads(4); os.makedirs(W+'/prises',exist_ok=True); m=VoxCPM.from_pretrained(W+'/m/VoxCPM2',load_denoiser=False,optimize=False); sr=m.tts_model.sample_rate; ref={}
+    import torch; from voxcpm import VoxCPM; c=W+'/m/VoxCPM2/config.json'; q=open(c).read(); open(c,'w').write(q.replace('"max_length": 8192','"max_length": 768'))      # nos phrases sont courtes : quatre fois plus vite
+    torch.set_num_threads(int(os.environ.get('COEURS','4'))); os.makedirs(W+'/prises',exist_ok=True); m=VoxCPM.from_pretrained(W+'/m/VoxCPM2',load_denoiser=False,optimize=False); sr=m.tts_model.sample_rate; ref={}
     L=[q for q in dict.fromkeys(repliques()) if not qui or q[0] in qui]
     for i,(w,k,x,j,e) in enumerate(L):
         d=SORTIE+cle(k,x)+'.ogg'; t=W+'/prises/'+cle(w,x+'|'+j)+'.wav'
         if os.path.exists(t): 
             if not os.path.exists(d) or os.path.getmtime(d)<os.path.getmtime(t): finir(t,d,e)
             continue
+        if os.path.exists(d): continue      # déjà dans le jeu, sans sa prise : on n'y touche pas (effacer le .ogg pour la refaire)
         f=f'{W}/cast/{slug(w)}_{CHOIX.get(w,1)}.wav'
         if not os.path.exists(f): print('pas de voix pour',w,flush=True); continue
         if w not in ref: s,q=sf.read(f); ref[w]=melodie(seize(s,q))[0]

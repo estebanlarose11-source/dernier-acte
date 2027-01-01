@@ -143,11 +143,12 @@ func _acte() -> void:
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 12); racine.add_child(v); v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); v.offset_left = 150; v.offset_right = -150; v.offset_top = 70; v.offset_bottom = -50
 	_txt(v, "ACTE %d TERMINÉ" % n, 24, Hud.T2, Hud.OR); _txt(v, Missions.ACTES[n][0], 78, Hud.T1); var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 22); h.size_flags_vertical = Control.SIZE_EXPAND_FILL; v.add_child(h)
 	var L: Array = Missions.L().filter(func(m): return int(m.acte) == n); var b1 := _boite(_colonne(h)); _txt(b1, "Ce que tu as repris", 28, Hud.T2, Hud.OR); for m in L: if m.ouvre != "Fin de l’acte %d" % n: _txt(b1, "✓  " + m.ouvre, 23, Hud.T3, Color("8fd69a"), 440)
-	var b2 := _boite(_colonne(h)); _txt(b2, "Ils sont avec toi", 28, Hud.T2, Hud.OR); for k in ["pixel", "falco", "tarek"]: _txt(b2, "%s, %s" % [Histoire.GENS[k][0], Histoire.GENS[k][1].to_lower()], 23, Hud.T3, Hud.IVOIRE, 440)
-	var d := Missions.choix("a5"); _txt(b2, "Le Borgne", 28, Hud.T2, Hud.ROUGE.lightened(0.3)); _txt(b2, "Il t’attendra debout." if d != "b" else "Il veut ta peau.", 23, Hud.T3, Hud.IVOIRE, 440)
-	var b3 := _boite(_colonne(h)); _txt(b3, "Ensuite", 28, Hud.T2, Hud.OR); _txt(b3, "Acte %d : %s" % [n + 1, Missions.ACTES[n + 1][0]], 30, Hud.T1, Hud.IVOIRE, 440); _txt(b3, Missions.ACTES[n + 1][1], 23, Hud.T3, Color(Hud.IVOIRE, 0.85), 440)
-	if not Missions.en_acte(): _txt(b3, "Cet acte arrive dans une prochaine version. D’ici là, la ville est à toi : braquages, trafic, voitures, business.", 21, Hud.T4, Color(Hud.IVOIRE, 0.7), 440)
-	var b := _b(v, "Continuer", func(): fermable = true; jv.fermer(); if Conseils.voie() == "" and not Missions.en_acte(): jv.ouvrir("depart")); b.alignment = HORIZONTAL_ALIGNMENT_CENTER; b.grab_focus()
+	var b2 := _boite(_colonne(h)); _txt(b2, "Ils sont avec toi", 28, Hud.T2, Hud.OR); for k in Missions.avec(n): _txt(b2, "%s, %s" % [Histoire.GENS[k][0], Histoire.GENS[k][1].to_lower()], 23, Hud.T3, Hud.IVOIRE, 440)
+	var d := Missions.bilan(n); _txt(b2, Histoire.GENS[d[0]][0], 28, Hud.T2, Hud.ROUGE.lightened(0.3)); _txt(b2, d[1], 23, Hud.T3, Hud.IVOIRE, 440)
+	var b3 := _boite(_colonne(h)); _txt(b3, "Ensuite" if Missions.ACTES.has(n + 1) else "La fin", 28, Hud.T2, Hud.OR)
+	if Missions.ACTES.has(n + 1): _txt(b3, "Acte %d : %s" % [n + 1, Missions.ACTES[n + 1][0]], 30, Hud.T1, Hud.IVOIRE, 440); _txt(b3, Missions.ACTES[n + 1][1], 23, Hud.T3, Color(Hud.IVOIRE, 0.85), 440)
+	else: var f2 := Missions.fin(); _txt(b3, f2[4], 30, Hud.T1, Hud.IVOIRE, 440); _txt(b3, f2[5], 23, Hud.T3, Color(Hud.IVOIRE, 0.85), 440); _txt(b3, "Merci d’avoir joué. La ville reste ouverte, et les missions se revoient depuis le téléphone.", 21, Hud.T4, Color(Hud.IVOIRE, 0.7), 440)
+	var b := _b(v, "Continuer", func(): fermable = true; jv.fermer(); if Conseils.voie() == "" and not Missions.debut(): jv.ouvrir("depart")); b.alignment = HORIZONTAL_ALIGNMENT_CENTER; b.grab_focus()
 func _colonne(h: Node) -> Control: var c := VBoxContainer.new(); c.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(c); return c
 func _telephone() -> void:
 	if jv.detenu: _avocat(); return
@@ -628,12 +629,11 @@ func _dit_rue(x: String, p: bool) -> void: jv.ouvrir("trottoir", {"k": arg.k, "p
 func _rencontre() -> void:
 	var id_: String = Histoire.attend().get("id", ""); if id_ == "": jv.fermer.call_deferred(); return
 	var S: Array = Histoire.SCENES[id_]; var G: Array = Histoire.GENS[S[0]]; var so := Histoire.souvenir(S[0]); var L := []
-	for q in S[2]: var x: float = {"ch3a": 60000.0, "borgneb": 2000.0, "fenneca": 500.0, "fennec3a": 800.0, "vasseur2a": Histoire.cadeau()}.get(id_ + q[2], 0.0); L.append([q[0], q[1] if x == 0.0 or Campagne.eur(x) in q[1] else "%s : %s" % [q[1], Campagne.eur(x)], _reponse.bind(q[2], G[0]), Empire.peut(x)])
+	for q in S[2]: var x: float = {"fenneca": 500.0, "fennec3a": 800.0, "vasseur2a": Histoire.cadeau()}.get(id_ + q[2], 0.0); L.append([q[0], q[1] if x == 0.0 or Campagne.eur(x) in q[1] else "%s : %s" % [q[1], Campagne.eur(x)], _reponse.bind(q[2], G[0]), Empire.peut(x)])
 	_face(G[0], G[1] + ("  ·  « %s »" % so.souv[0][1] if so.souv else ""), S[1], L, -1.0, Hud.OR)
 func _reponse(c: String, n: String) -> void:
 	var r := Histoire.repondre(c); if r == "": jv.sons.jouer("non"); return
 	jv.sons.jouer("ok"); jv.fermer(); jv.dire("%s : « %s »" % [n, r], "or")
-	if Histoire.H().fini and c == "a" and Histoire.H().choix.has("4"): jv.hud.carte("Fin", "Le dernier acte", "Merci d’avoir joué. La ville reste ouverte")
 ## une mission ratée : on reprend là où c'était, ou plus tard
 func _ratee() -> void:
 	var m := Missions.de(arg.id); _face(m.n, "Mission ratée", arg.why + ".", [["Reprendre", "Depuis la dernière étape", func(): jv.fermer(); jv.aventure.recommencer(arg.id, arg.i)], ["Plus tard", "Téléphone, page Histoire", func(): jv.fermer()]], -1.0, Hud.ROUGE)
