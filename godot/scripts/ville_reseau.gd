@@ -268,6 +268,7 @@ func _auto_recue(id: int, f: Dictionary) -> Auto:
 func recu(i: int, n: String, a: Array) -> void:
 	match n:
 		"balle": jv.parcours.vue(i, a)
+		"cine": if i == 0: Cinema.chez_ami(jv, a)
 		"parc": if A.has(i) and a[0] is Array: A[i].parc = Garages.recu(a[0]); A[i].auto_i = int(a[1]); for e in F.values(): e.erase("tune")
 		"tenue": if A.has(i) and str(a[0]).is_valid_identifier() and ResourceLoader.exists("res://assets/persos/%s.glb" % a[0]): A[i].tenue = [str(a[0]), str(a[1]), str(a[2]) if a.size() > 2 else ""]; if A[i].corps: A[i].corps.queue_free(); A[i].corps = null
 		"gens":

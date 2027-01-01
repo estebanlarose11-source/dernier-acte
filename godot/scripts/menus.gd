@@ -166,7 +166,7 @@ func pause() -> void:
 	p.L = L; var C: Dictionary = Campagne.C
 	if qg: p.infos = [["Au coffre", Campagne.gros(C.argent)], ["Niveau du gang", str(Progression.palier() + 1)], ["Prochain coup", Campagne.LIEUX[C.cible].n if C.cible in Campagne.LIEUX else "À choisir"]]
 	elif cs: p.infos = [["Dans ton sac", Campagne.gros(jeu.s.valeur_sac())], ["Coffres ouverts", "%d sur %d" % [S.surs.filter(func(q): return q.s == 2).size(), S.surs.size()]], ["Police", "En route" if S.get("alarme", false) else "Pas prévenue"]]
-	if qg and Conseils.maintenant(): var q: Array = Conseils.E[Conseils.maintenant()]; p.but = [q[0], q[1]]
+	if qg and Conseils.maintenant(): p.but = Conseils.fiche(Conseils.maintenant()).slice(0, 2)
 	racine.add_child(p); if Reseau.role == "hote" and Reseau.amis.size() < Reseau.INVITES: p.loin()
 
 # ───── plan tactique

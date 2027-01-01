@@ -64,6 +64,7 @@ static func _mot(p: Array) -> String:
 	match p[0]:
 		"cine": return "Une rencontre"
 		"choix": return "Un choix à faire"
+		"donner": return "Un coup de main"
 		"fins": return "La fin que tu choisis"
 		"police", "banque": return str(p[2] if p[0] == "police" else p[1])
 		"battre": return str(p[4])
@@ -87,7 +88,7 @@ static func _pas(l: String) -> Array:
 static func ferme(k: String) -> Array:
 	if k.begins_with("h_"):
 		var m := k.trim_prefix("h_"); if Reseau.role == "invite": return ["C’est l’hôte qui mène l’histoire", "Demande-lui de la lancer depuis l’ordinateur du QG."]
-		return [] if Missions.ouverte(m) else ["La mission d’avant n’est pas finie", "Réussis d’abord « %s »." % Missions.suivante().get("n", "")]
+		var mq := Missions.manque(Missions.de(m)); return [] if Missions.ouverte(m) else (["Il te manque quelque chose", Conseils.E[mq][0] + ". " + Conseils.E[mq][1]] if Missions.suivante().get("id", "") == m and mq else ["La mission d’avant n’est pas finie", "Réussis d’abord « %s »." % Missions.suivante().get("n", "")])
 	if k.begins_with("b_"):
 		var q: Dictionary = Campagne.LIEUX[k.trim_prefix("b_")]; if not Empire.abri(): return ["Il te faut le QG", "Il coûte %s. Vole, revends, et mets de côté." % Campagne.eur(Empire.PLANQUE)]
 		if q.has("bientot"): return ["Ce lieu n’est pas encore prêt", "Il arrivera dans une prochaine mise à jour."]

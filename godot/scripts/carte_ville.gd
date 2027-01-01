@@ -51,7 +51,7 @@ func objectifs() -> Array:
 	for q in jv.gangs.reperes(): L.append([q[0], q[3], q[2], q[1], "g_" + q[1], "À ne pas laisser traîner"])
 	for q in jv.gare.reperes(): if q[4].begins_with("vol_"): L.append([q[0], q[1], q[2], q[3], q[4], "Va la chercher"])
 	if jv.detenu or jv.V.prison: return L
-	var e := Conseils.maintenant() if Conseils.actif() else ""; var o = Conseils.lieu(jv, e) if e else null; if o != null: L.append([o, "➤", Color(Conseils.D[Conseils.voie()].coul), Conseils.E[e][0], "guide", Conseils.D[Conseils.voie()].n])
+	var e := Conseils.maintenant() if Conseils.actif() else ""; var o = Conseils.lieu(jv, e) if e else null; if o != null and e != "@suite": L.append([o, "➤", Color(Conseils.domaine().coul), Conseils.fiche(e)[0], "guide", Conseils.domaine().n])
 	var bo = jv.meneur.but() if jv.meneur else null; if bo != null: L.append([bo, "★", Color("ffd25a"), Operation.etape().t, "op", Operation.titre()]); return L      # une activité est lancée : on ne propose rien d'autre
 	if Empire.abri(): for k in Campagne.LIEUX: if not Campagne.LIEUX[k].has("bientot") and jv.ville.lieux.has(k) and int(Campagne.LIEUX[k].rang) <= Campagne.palier() and int(Campagne.C.faits.get(k, 0)) == 0: L.append([jv.ville.lieux[k].porte, "➤", Color("e6c98a"), "Braque : " + nom(k), "coup", "À voler : %s" % Campagne.LIEUX[k].but]); break
 	return L

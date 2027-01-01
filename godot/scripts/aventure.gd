@@ -1,5 +1,5 @@
 class_name Aventure extends Node3D
-## Le mode histoire joué dans la rue : la mission en cours, pas à pas. Le scénario est dans data/scenes.json, ce que les choix changent dans missions.gd, les scènes dans cinema.gd.
+## L’histoire jouée dans la rue : la mission en cours, pas à pas. Le scénario est dans data/scenes.json, ce que les choix changent dans missions.gd, les scènes dans cinema.gd.
 ## La mission en cours est gardée (V.histoire.encours) : on la retrouve après avoir fermé le jeu, ou après un braquage.
 const PRES := 13.0             # filature : plus près que ça, elle te remarque
 const LOIN := 105.0            # plus loin, tu la perds
@@ -33,7 +33,7 @@ func reprendre() -> void:   # au retour en ville
 	M = m; rejoue = Missions.faite(M.id); aller_a(_retour(int(e.i)))
 ## d'où l'on repart quand ça rate : la voiture volée n'est plus là, la police ne court plus
 func _retour(k: int) -> int:
-	k = clampi(k, 0, M.pas.size() - 1); if not M.pas[k][0] in ["livrer", "police"]: return k
+	k = clampi(k, 0, M.pas.size() - 1); if not M.pas[k][0] in ["livrer", "police", "poursuivis"]: return k
 	for q in range(k, -1, -1): if M.pas[q][0] in ["voler", "prendre", "chrono"]: return q
 	return k
 func abandonner() -> void:
@@ -53,6 +53,22 @@ func _nettoyer() -> void:
 	prise = null; for q in jv.vie.gens.duplicate(): if q.has("clan") and q.clan.k == "histoire": jv.vie._ranger(q)
 	cle = ""; parties = false; but = Vector3.ZERO; mot = ""; nom = ""; alerte = 0.0
 
+## on arrive au rendez-vous : la mission commence toute seule
+var _tr := 0.0
+var _dit := ""
+func _rendezvous(dt: float) -> void:
+	_tr -= dt; if _tr > 0.0: return
+	_tr = 0.4; var s := Missions.suivante(); var k := Missions.depart(s); if k == "" or jv.robot or Reseau.role == "invite" or not jv.etat in ["pied", "auto"] or jv.piece or not Missions.ouverte(s.id): return
+	var q := Cinema.ou(jv, k); var e := Vector2(jv.ici().x - q[0].x - q[1].x * 1.6, jv.ici().z - q[0].z - q[1].z * 1.6).length()
+	if e > (13.0 if jv.auto else 6.0): _dit = ""; return
+	if jv.auto and jv.auto.vit.length() > 2.0: return
+	var non := empeche(); if non == "": lancer(s.id)
+	elif _dit != non: _dit = non; jv.dire(non, "aide")
+## l'endroit du rendez-vous, ou null : pour la carte, le GPS et le repère dans la rue
+func rendezvous() -> Variant:
+	var s := Missions.suivante(); var k := Missions.depart(s); if M or k == "" or Reseau.role == "invite" or not Missions.ouverte(s.id): return null
+	var q := Cinema.ou(jv, k); return q[0] + q[1] * 1.6
+
 # ───── les étapes
 func aller_a(k: int) -> void:
 	i = k; t = 0.0; but = Vector3.ZERO; mot = ""; alerte = 0.0; cle = ""; parties = false
@@ -68,8 +84,17 @@ func aller_a(k: int) -> void:
 		"poursuivis": mot = p[3]; gang = p[1]; jv.gangs.lancer(gang, int(p[2])); cle = jv.gangs.autos[-1].k; jv.gangs.autos[-1].tire = true
 		"chrono": _vers(p[2]); mot = p[3]; t = maxf(p[1], jv.ici().distance_to(but) / 9.0 + 45.0); jv.sons.jouer("sting")
 		"voler":
-			var q: Array = jv.libre(jv.place_de(p[3])[0]); prise = Auto.new(p[1], Color(p[2])); jv.add_child(prise); prise.poser(q[0], q[1]); prise.age = -1e6; jv.laissees.append(prise); but = q[0]; r = 0.0; mot = p[4]; nom = Auto.CAT[p[1]][0]; jv.guide.aller(but, nom)
+			var q: Array = jv.libre(jv.place_de(p[3])[0]); prise = Auto.new(p[1], Color(p[2])) if p[2] else Auto.new(p[1]); jv.add_child(prise); prise.poser(q[0], q[1]); prise.age = -1e6; jv.laissees.append(prise); but = q[0]; r = 0.0; mot = p[4]; nom = Auto.CAT[p[1]][0]; jv.guide.aller(but, nom)
 		"banque": mot = p[1]; Campagne.C.cible = "banque"
+		"braquer":      # un vrai braquage, lancé du QG : on compte à partir d'ici, même si l'on quitte la ville
+			_vers("planque"); mot = p[2]; Campagne.C.cible = p[1]; var e = H().encours; if e and int(e.get("bi", -1)) != i: e.bi = i; e.b = int(Campagne.C.faits.get(p[1], 0))
+		"faire":        # une étape du guide : on la fait comme on veut
+			if p.size() > 3 and Missions.choix(M.id) != p[3] or Conseils.faite(p[1]) and not rejoue: suite(); return
+			if rejoue: suite(); return
+			mot = p[2]; var o = Conseils.lieu(jv, p[1]); if o != null: but = o; r = 0.0; nom = Conseils.E[p[1]][0]; jv.guide.aller(but, nom)
+		"donner":
+			if (p.size() < 4 or Missions.choix(M.id) == p[3]) and not rejoue: Empire.melanger(Empire.V().sac, p[1], float(p[2]), 0.6); jv.dire("%d g dans ton sac" % int(p[2]), "or")
+			suite()
 		"choix", "fins": suite()
 func suite() -> void: aller_a(i + 1)
 func _vers(k: String) -> void:
@@ -82,8 +107,9 @@ func _scene(id: String) -> void:
 	if suivant[0] == "choix":
 		cine.choisir(M.choix.map(func(q): return [q[0], q[1], q[2], Missions.prix(q) <= 0.0 or Empire.peut(Missions.prix(q))]), func(x): _decide(x))
 	elif suivant[0] == "fins": cine.choisir(Missions.fins().map(func(f): return [f[1], f[2], f[0]]), func(x): _denouement(x))
-	jv.add_child(cine)
+	jv.add_child(cine); if Reseau.a_plusieurs(): jv.coop.dit("cine", [id, jv.j.corps.modele, str(jv.j.corps.get_meta("coul", "")), Reglages.pseudo(), Reglages.v.get("femme", false)])      # les amis qui sont dans la rue la voient aussi
 func _finie() -> void:   # la scène est jouée ; si un choix l'a close, c'est lui qui enchaîne
+	if M.is_empty(): cine = null; return
 	var p: Array = M.pas[i + 1] if i + 1 < M.pas.size() else ["", ""]; cine = null; if not p[0] in ["choix", "fins"]: suite()
 func _decide(x: String) -> void: cine = null; Missions.decider(M.id, x); aller_a(i + 2)
 func _denouement(k: String) -> void:
@@ -92,11 +118,14 @@ func _denouement(k: String) -> void:
 	jv.add_child(cine)
 func _accomplie() -> void:
 	var m := M; _nettoyer(); M = {}; i = -1; H().encours = {}; var x := Missions.finir(m.id); Operation.histoire_finie(m.id); jv.guide.effacer()
+	if jv.auto == null and not rejoue and int(m.acte) != Missions.acte(): jv.ouvrir("acte", int(m.acte)); jv.sons.jouer("sting"); jv.garder(); return
 	jv.hud.carte("Mission accomplie", m.n, "+ %s" % Campagne.eur(x) if x > 0 else "Elle compte dans la suite de l’histoire" if not rejoue else "Déjà jouée : l’histoire ne change pas"); jv.sons.jouer("sting"); jv.garder()
-	var s := Missions.suivante(); if s and not rejoue: jv.dire("La suite : « %s ». Téléphone, page Histoire" % s.n, "or")
+	var s := Missions.suivante(); if s and not rejoue: jv.dire("La suite : %s" % Conseils.fiche(Conseils.maintenant())[0].to_lower() if Conseils.maintenant() else "La suite : %s" % s.n, "or")
 
 func pas(dt: float) -> void:
+	if M.is_empty(): _rendezvous(dt)
 	if M.is_empty() or is_instance_valid(cine) and cine: return
+	if pas_()[0] in ["faire", "braquer"] and (jv.detenu or jv.menu.id == "arrete"): return      # la prison n'efface pas ce qu'on prépare
 	if jv.detenu or jv.menu.id == "arrete": rater("La police t’a eu"); return
 	var o: Vector3 = jv.ici(); var e := Vector2(o.x - but.x, o.z - but.z).length(); var dehors: bool = jv.piece == null; var lent: bool = jv.auto == null or jv.auto.vit.length() < 2.0; var au: Auto = jv.auto
 	match pas_()[0]:
@@ -124,6 +153,9 @@ func pas(dt: float) -> void:
 			if not is_instance_valid(prise) or prise == null: rater("La voiture est perdue"); return
 			but = prise.position; if au == prise: suite()
 		"banque": if int(Campagne.C.faits.get("banque", 0)) > int(H().encours.get("n", 0)): suite()
+		"braquer": if int(Campagne.C.faits.get(pas_()[1], 0)) > int(H().encours.get("b", 0)) and not jv.traque.res and jv.vie.etoiles == 0: suite()
+		"faire":
+			t += dt; if t > 0.5: t = 0.0; if Conseils.faite(pas_()[1]) and dehors and jv.etat in ["pied", "auto"] and jv.vie.etoiles == 0: suite()
 func _hommes(tous: bool) -> Array: return jv.vie.gens.filter(func(q): return q.has("clan") and q.clan.k == "histoire" and (tous or not q.clan.hs))
 func _poster(n: int) -> void:
 	var q := Cinema.ou(jv, pas_()[3]); var s := Vector3(q[1].z, 0, -q[1].x)
@@ -163,10 +195,16 @@ func objectif() -> Array:
 		"suivre": var e: float = jv.vie.dist(but) if but else 0.0; x = "Trop près ! Ralentis" if gene > 0.5 else ("Tu la perds ! Accélère" if perdu > 0.5 else mot + "  (%d m)" % int(e))
 		"chrono": x = "%s : %d s" % [mot, ceili(t)]
 		"livrer": if jv.auto != prise: x = "Remonte dans la voiture"
+		"faire": var z := Conseils.etat(pas_()[1]); if z[1] > 1: x = "%s (%d sur %d)" % [mot, int(z[0]), int(z[1])]
 		"battre": if parties: x = "%s : encore %d" % [mot, _hommes(false).size()]
 	if jv.vie.etoiles and pas_()[0] in ["aller", "deposer", "livrer"]: x = "Sème la police avant d’y aller"
 	return [M.n, x]
 func marques() -> Array:
-	if M.is_empty() or cine or but == Vector3.ZERO or jv.piece: return []
+	if M.is_empty():
+		var z = rendezvous(); if z == null or jv.piece or jv.detenu: return []
+		var d: float = jv.ici().distance_to(z); var s := Missions.suivante(); return [[z + Vector3.UP * (Ville.sol(z.x, z.z) - z.y + 2.6), "%s  %d m" % [s.n, int(d)] if d > 12.0 else s.n, Color("ffd76a")]]
+	if cine or but == Vector3.ZERO or jv.piece: return []
 	var e: float = jv.ici().distance_to(but); return [[but + Vector3.UP * 2.7, "%s  %d m" % [nom, int(e)] if e > 12.0 else nom, Color("ffd76a")]]
-func reperes() -> Array: return [] if M.is_empty() or but == Vector3.ZERO else [[but, "★", Color("ffd76a"), M.n, "histoire"]]
+func reperes() -> Array:
+	if M.is_empty(): var z = rendezvous(); return [] if z == null else [[z, "★", Color("ffd76a"), Missions.suivante().n, "histoire"]]
+	return [] if but == Vector3.ZERO else [[but, "★", Color("ffd76a"), M.n, "histoire"]]

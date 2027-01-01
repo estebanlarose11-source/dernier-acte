@@ -50,7 +50,7 @@ func objectifs() -> Array:
 	if Operation.en_cours(): a.call(Operation.titre(), false, true); a.call(Operation.ligne() if Operation.ligne() else "Relance la mission depuis l’ordinateur", false)
 	elif Campagne.C.casses > 0 or Campagne.C.vu.has("ordi"): a.call("Choisir une activité sur l’ordinateur", false, true)
 	else: a.call("Allumer l’ordinateur portable, sur la grande table", false)
-	var e := Conseils.maintenant() if Conseils.actif() else ""; if e: a.call(Conseils.E[e][0], false)
+	var e := Conseils.maintenant() if Conseils.actif() else ""; if e: a.call(Conseils.fiche(e)[0], false)
 	if C.casses == 0 and C.rates == 0:
 		a.call("Regarder le plan au mur et choisir comment entrer", C.vu.has("plan")); a.call("Saluer Pixel, à ses écrans", C.vu.has("pixel"), true); a.call("Partir par le garage", false); return r
 	var m := Campagne.manque(); var pi := Campagne.pieces(); var di := Campagne.marchandises()

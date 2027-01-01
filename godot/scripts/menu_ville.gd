@@ -116,7 +116,7 @@ func _pause() -> void:
 	if Reseau.role != "invite" or Reseau.droit > 0: L.append(["Mode menu  (F10)", func(): jv.fermer(); PanneauHote.montrer(true)])
 	L.append(["Quitter vers le titre", jv.quitter]); p.L = L; if not jv.detenu: p.jv = jv
 	p.infos = [["En poche", Campagne.gros(Campagne.C.argent)], ["Argent propre", Campagne.gros(jv.V.propre)], ["Niveau du gang", str(Progression.palier() + 1)], ["Police", "%d étoile%s" % [jv.vie.etoiles, "s" if jv.vie.etoiles > 1 else ""] if jv.vie.etoiles else "Tranquille"]]
-	var e := Conseils.maintenant(); if e: p.but = [Conseils.E[e][0], Conseils.E[e][1]]
+	var e := Conseils.maintenant(); if e: p.but = Conseils.fiche(e).slice(0, 2)
 	racine.add_child(p); if Reseau.role == "hote" and Reseau.amis.size() < Reseau.INVITES: p.loin()
 func _reglages() -> void:
 	var e := EcranReglages.new(jv.sons); if arg: e.onglet = arg
@@ -137,6 +137,18 @@ func _depart() -> void:
 		if pr: _txt(w, "Déjà pris par " + ", ".join(pr), 20, Hud.T4, co.lightened(0.4), l)
 		var b := _b(w, "Je commence par là", func(): Conseils.choisir(k); jv.sons.jouer("billets"); fermable = true; jv.fermer(); jv.hud.carte(D.n, "Pour démarrer : " + D.don, "Le guide est en haut à gauche. Touche G pour y aller")); b.alignment = HORIZONTAL_ALIGNMENT_CENTER; if un == null: un = b
 	if un: un.grab_focus()
+## la fin d'un acte : ce qu'on a fait, ce qui s'ouvre, qui vient ensuite
+func _acte() -> void:
+	var n: int = arg; fermable = false; var f := ColorRect.new(); f.color = Color(0.022, 0.023, 0.027, 0.95); racine.add_child(f); f.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 12); racine.add_child(v); v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); v.offset_left = 150; v.offset_right = -150; v.offset_top = 70; v.offset_bottom = -50
+	_txt(v, "ACTE %d TERMINÉ" % n, 24, Hud.T2, Hud.OR); _txt(v, Missions.ACTES[n][0], 78, Hud.T1); var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 22); h.size_flags_vertical = Control.SIZE_EXPAND_FILL; v.add_child(h)
+	var L: Array = Missions.L().filter(func(m): return int(m.acte) == n); var b1 := _boite(_colonne(h)); _txt(b1, "Ce que tu as repris", 28, Hud.T2, Hud.OR); for m in L: if m.ouvre != "Fin de l’acte %d" % n: _txt(b1, "✓  " + m.ouvre, 23, Hud.T3, Color("8fd69a"), 440)
+	var b2 := _boite(_colonne(h)); _txt(b2, "Ils sont avec toi", 28, Hud.T2, Hud.OR); for k in ["pixel", "falco", "tarek"]: _txt(b2, "%s, %s" % [Histoire.GENS[k][0], Histoire.GENS[k][1].to_lower()], 23, Hud.T3, Hud.IVOIRE, 440)
+	var d := Missions.choix("a5"); _txt(b2, "Le Borgne", 28, Hud.T2, Hud.ROUGE.lightened(0.3)); _txt(b2, "Il t’attendra debout." if d != "b" else "Il veut ta peau.", 23, Hud.T3, Hud.IVOIRE, 440)
+	var b3 := _boite(_colonne(h)); _txt(b3, "Ensuite", 28, Hud.T2, Hud.OR); _txt(b3, "Acte %d : %s" % [n + 1, Missions.ACTES[n + 1][0]], 30, Hud.T1, Hud.IVOIRE, 440); _txt(b3, Missions.ACTES[n + 1][1], 23, Hud.T3, Color(Hud.IVOIRE, 0.85), 440)
+	if not Missions.en_acte(): _txt(b3, "Cet acte arrive dans une prochaine version. D’ici là, la ville est à toi : braquages, trafic, voitures, business.", 21, Hud.T4, Color(Hud.IVOIRE, 0.7), 440)
+	var b := _b(v, "Continuer", func(): fermable = true; jv.fermer(); if Conseils.voie() == "" and not Missions.en_acte(): jv.ouvrir("depart")); b.alignment = HORIZONTAL_ALIGNMENT_CENTER; b.grab_focus()
+func _colonne(h: Node) -> Control: var c := VBoxContainer.new(); c.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(c); return c
 func _telephone() -> void:
 	if jv.detenu: _avocat(); return
 	racine.add_child(Mobile.new(self, arg if arg != null else ""))

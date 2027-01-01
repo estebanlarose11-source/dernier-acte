@@ -194,7 +194,7 @@ func _activite() -> float:
 func _guide() -> float:
 	if Operation.en_cours(): return _activite()
 	var e := Conseils.maintenant(); if e == "" or PanneauHote.visible or not Conseils.actif() or jv.detenu or jv.V.prison or jv.etat == "noir" or jv.vie.etoiles > 0 or jv.alerte > 0: return 0.0
-	var k := Conseils.voie(); var d: Dictionary = Conseils.D[k]; var q: Array = Conseils.E[e]; var co := Color(d.coul); var w := 430.0; var L := _couper(q[1], 18, w - 40); var et := Conseils.etat(e); var ba: bool = et[1] > 1; var h := 88.0 + L.size() * 23 + (30 if ba else 0) + (30 if q[2] else 0); var x := 38.0; var y := 30.0
+	var d: Dictionary = Conseils.domaine(); var q: Array = Conseils.fiche(e); var co := Color(d.coul); var w := 430.0; var L := _couper(q[1], 18, w - 40); var et := Conseils.etat(e); var ba: bool = et[1] > 1; var h := 88.0 + L.size() * 23 + (30 if ba else 0) + (30 if q[2] else 0); var x := 38.0; var y := 30.0
 	Cadre.fondu(self, Rect2(x, y, w + 120, h), -1); draw_rect(Rect2(x, y, 3, h), co); _icone(d.ic, x + 18, y + 14, 26, co.lightened(0.2)); _tx(Hud.T3, x + 54, y + 33, Conseils.entete(), 18, Color(1, 1, 1, 0.72))
 	_tx(Hud.T2, x + 18, y + 68, q[0], 25, Hud.IVOIRE, 0, w - 36); y += 94
 	for l in L: _tx(Hud.T3, x + 18, y, l, 18, Color(1, 1, 1, 0.82)); y += 23

@@ -51,8 +51,8 @@ const E := {
 const DEBUT := ["tel", "clefs", "argent"]
 const SUITE := ["portable", "operation", "employe", "entreprise", "auto"]
 static func commun() -> String:
-	if voie() == "": return ""
-	for e in DEBUT + (SUITE if Empire.abri() else []): if not faite(e) and pret(e): return e
+	if voie() == "" and not Missions.en_acte(): return ""
+	for e in ["clefs"] if Missions.en_acte() else DEBUT + (SUITE if Empire.abri() else []): if not faite(e) and pret(e): return e
 	return ""
 static func pret(e: String) -> bool:
 	var a: float = Campagne.C.argent + Empire.V().propre
@@ -67,9 +67,20 @@ static func _premiere() -> Array:      # l'entreprise la moins chère
 	var r := ["", 1e12]
 	for k in Empire.COMMERCES: if Empire.COMMERCES[k].prix < r[1]: r = [k, Empire.COMMERCES[k].prix]
 	return r
+## l'histoire passe avant tout : ce qu'il faut pour la prochaine mission, puis le rendez-vous. Rien pendant une mission (elle a son propre panneau), ni pour un invité
+static func recit() -> String:
+	if Reseau.role == "invite" or Histoire.H().get("encours", {}): return ""
+	var s := Missions.suivante(); if s.is_empty(): return ""
+	var m := Missions.manque(s); return m if m else ("@suite" if Missions.depart(s) else "")
+static func fiche(e: String) -> Array:      # [quoi faire, comment, où]
+	if e == "@suite": var s := Missions.suivante(); return [s.pas[0][2], s.d, Missions.depart(s)]
+	return E.get(e, ["", "", ""])
+static func domaine() -> Dictionary: return HISTOIRE if recit() and commun() == "" or voie() == "" else D[voie()]
+const HISTOIRE := {"n": "L’héritage", "ic": "etoile", "coul": "ffd25a"}
 ## ce qu'on écrit au-dessus de l'étape
 static func entete() -> String:
-	var c := commun(); if c: return "Premiers pas  ·  %d sur %d" % [(DEBUT + SUITE).find(c) + 1, DEBUT.size() + SUITE.size()]
+	if commun() == "" and recit(): return "Acte %d, %s  ·  mission %d sur %d" % [Missions.acte(), Missions.ACTES[Missions.acte()][0], Missions.nb() + 1, Missions.L().size()]
+	var c := commun(); if c: return "Premiers pas" if Missions.en_acte() else "Premiers pas  ·  %d sur %d" % [(DEBUT + SUITE).find(c) + 1, DEBUT.size() + SUITE.size()]
 	var k := voie(); return "%s  ·  étape %d sur %d" % [D[k].n, numero(k) + 1, D[k].E.size()]
 static func moi() -> String: return Progression.moi()
 static func actif() -> bool: return bool(Reglages.v.get("guide", true))
@@ -82,6 +93,7 @@ static func etat(e: String) -> Array:
 	var V := Empire.V(); var C: Dictionary = Campagne.C
 	var vieux: bool = int(C.casses) > 0 or C.gagne >= 3000.0      # une partie déjà lancée n'a pas à réapprendre
 	match e:
+		"@suite": return [0, 1]
 		"tel": return [int(vieux or fois("app_activites") > 0), 1]
 		"clefs": return [int(vieux or fois("volant") > 0), 1]
 		"argent": return [int(fois("app_banque") > 0 or C.gagne >= 60000.0), 1]
@@ -125,10 +137,12 @@ static func etape(k: String) -> String:
 	return ""
 static func maintenant() -> String:
 	var c := commun(); if c: return c
+	var h := recit(); if h: return h
 	var k := voie(); return etape(k) if k else ""
 static func numero(k: String) -> int: var e := etape(k); return D[k].E.size() if e == "" else D[k].E.find(e)
 ## où c'est, dans la rue ; null : n'importe où
 static func lieu(jv: JeuVille, e: String) -> Variant:
+	if e == "@suite": return jv.aventure.rendezvous()
 	var l: String = E[e][2]
 	match l:
 		"": return null

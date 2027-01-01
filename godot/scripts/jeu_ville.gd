@@ -207,17 +207,19 @@ func _debout() -> String: return "auto" if auto else ("passager" if passe >= 0 e
 func y_aller() -> void:
 	if Operation.en_cours() and meneur.guider(): sons.jouer("ok"); return
 	var e := Conseils.maintenant(); if not Conseils.actif() or e == "" or detenu: return
-	var p = Conseils.lieu(self, e); if p == null: dire(Conseils.E[e][1], "aide"); return
-	guide.aller(p, Conseils.E[e][0]); sons.jouer("ok"); dire("Le GPS t’y emmène", "aide")
+	var p = Conseils.lieu(self, e); if p == null: dire(Conseils.fiche(e)[1], "aide"); return
+	guide.aller(p, Conseils.fiche(e)[0]); sons.jouer("ok"); dire("Le GPS t’y emmène", "aide")
 var _etape := ""
 var _tcs := 0.0
 func _conseils() -> void:   # une étape vient d'être faite : on le dit, et on passe à la suivante
 	if auto and Conseils.fois("volant") == 0: Conseils.compter("volant")
 	var e := Conseils.maintenant(); if e == _etape: return
-	if _etape != "" and Conseils.actif() and Conseils.faite(_etape): sons.jouer("ok"); dire("C’est fait : " + Conseils.E[_etape][0].to_lower(), "or"); if e: dire("Ensuite : " + Conseils.E[e][0].to_lower(), "aide")
+	if _etape != "" and Conseils.actif() and Conseils.faite(_etape): sons.jouer("ok"); dire("C’est fait : " + Conseils.fiche(_etape)[0].to_lower(), "or"); if e: dire("Ensuite : " + Conseils.fiche(e)[0].to_lower(), "aide")
 	_etape = e
 ## en sortant de prison, chacun choisit par où il commence
-func _depart() -> void: if not robot and Conseils.voie() == "" and Campagne.C.gagne < 6000.0 and not V.prison and etat != "menu" and piece is Logis or not robot and Reseau.a_plusieurs() and Conseils.voie() == "" and etat != "menu" and not V.prison: ouvrir("depart")
+func _depart() -> void:
+	if Missions.en_acte() and Reseau.role != "invite": return
+	if not robot and Conseils.voie() == "" and Campagne.C.gagne < 6000.0 and not V.prison and etat != "menu" and piece is Logis or not robot and Reseau.a_plusieurs() and Conseils.voie() == "" and etat != "menu" and not V.prison: ouvrir("depart")
 func ici() -> Vector3: return auto.position if auto else j.position
 func dire(t: String, c := "") -> void:
 	hud.info(_chez(t), c); if "«" in t: sons.parler(t, t.get_slice(" : «", 0) if " : «" in t else "")
@@ -824,7 +826,7 @@ func _ma_voiture() -> void:
 var _apres_carte := ""
 var film: SortiePrison          # l'arrivée, au début d'une carrière
 func _bienvenue() -> void:
-	hud.carte("Studio des Halles", Empire.jour_nom().capitalize() + ", " + heure_txt(), "Libre, 300 € en poche, tout à refaire"); V.vu.accueil = 1; garder(); var L := [[5.5, _apres_carte], [13.0, "Pixel : « Vole une voiture ou une maison, et rapporte tout ici. Je m’occupe des acheteurs : touche T. »"], [21.0, "Pixel : « Et quand on aura %s, on s’offre un vrai QG. »" % Campagne.eur(Empire.PLANQUE)]]
+	hud.carte("Studio des Halles", Empire.jour_nom().capitalize() + ", " + heure_txt(), "300 € en poche, et une ville à reprendre"); V.vu.accueil = 1; garder(); var L := [[5.5, _apres_carte], [13.0, "Pixel t’attend au Café du Marché. La Twingo est en bas, touche G pour le GPS"]]
 	get_tree().create_timer(4.6, false).timeout.connect(func(): if is_instance_valid(self): _depart())
 	for q in L: get_tree().create_timer(q[0], false).timeout.connect(func(): if is_instance_valid(self) and q[1] != "": hud.info(q[1], "or"))
 func sortir_auto(i: int, ou := "garage", dit := true) -> void:

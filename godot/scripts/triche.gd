@@ -180,11 +180,11 @@ static func faire(ordre: String, jv: JeuVille, accord := false) -> String:   # a
 			for b in ["m_herbe", "m_cocaine", "m_ecstasy"]: Progression.perso(b, 1500.0, Reseau.nom_de(pour) if pour else "")
 		"talents": C.points += 20; r = "%d points à placer, page Réputation du QG." % int(C.points)
 		"chapitre":
-			var H := Histoire.H()
-			if int(H.ch) + 1 < Histoire.CH.size():
-				H.ch = int(H.ch) + 1; r = "Chapitre : " + Histoire.chapitre().n
-			else:
-				H.fini = true; r = "L’histoire est terminée."
+			var s := Missions.suivante(); var H := Histoire.H()
+			if s: for q in s.get("choix", []).slice(0, 1): Missions.decider(s.id, q[2])
+			if s: Missions.finir(s.id); r = "Mission passée : " + s.n
+			elif int(H.ch) + 1 < Histoire.CH.size(): H.ch = int(H.ch) + 1; r = "Chapitre : " + Histoire.chapitre().n
+			else: H.fini = true; r = "L’histoire est terminée."
 		"chaleur":
 			if jv: jv.vie.calmer()
 			V.etoiles = 0; V.casier = 0; V.fisc = 0.0; V.chaleur = {}; C.vigi = {}; for p in V.points.values(): p.chaud = 0.0

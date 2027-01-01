@@ -1,5 +1,5 @@
 class_name Histoire extends RefCounted
-## L'histoire en cinq chapitres, les gens qui se souviennent, et l'enquêtrice Keller qui monte son dossier. Que des règles ; ce qui se voit est dans recit.gd.
+## Ta montée en cinq chapitres (ouverte après l'acte 1 ; l'histoire elle-même est dans missions.gd), les gens qui se souviennent, et l'enquêtrice Keller qui monte son dossier. Que des règles ; ce qui se voit est dans recit.gd.
 ## État commun : V.histoire {ch, choix, fini}, V.memoire {personne: {x: -100 à 100, souv: [phrases]}}, V.rencontre {id, jour} (quelqu'un t'attend), V.recents {id: jour}, V.enquete {x, notes}.
 const CH := [   # titre, où l'on en est, objectifs [texte, règle, combien], la scène de fin
 	{"n": "La petite équipe", "d": "Tu sors de prison, tu n’as rien. Il faut un toit, un peu d’argent et un premier coin de rue.", "but": [["Gagne 6 000 € en tout", "gagne", 6000], ["Réussis un braquage", "braquages", 1], ["Tiens un coin de vente, ou installe ton coin de travail", "coin", 1]], "scene": "ch0"},
@@ -60,7 +60,7 @@ static func attend() -> Dictionary: var r = Empire.V().rencontre; return r if r 
 static func possible(id: String) -> bool:
 	var v := Empire.V(); if int(v.recents.get(id, -9)) + 6 > int(v.jour): return false
 	match id:
-		"borgne": return not v.recents.has("borgne") and v.points.canal.equipe > 0 and Bandes.etat("loups").haine > 15
+		"borgne": return Missions.acte() > 2 and not v.recents.has("borgne") and v.points.canal.equipe > 0 and Bandes.etat("loups").haine > 15
 		"fennec": return not v.recents.has("fennec") and v.jour >= 2
 		"fennec2": return souvenir("fennec").x > 12 and v.jour >= int(v.recents.get("fennec", 99)) + 4 and not v.recents.has("fennec2")
 		"fennec3": return souvenir("fennec").x < -12 and v.jour >= int(v.recents.get("fennec", 99)) + 3 and not v.recents.has("fennec3")
@@ -79,10 +79,10 @@ static func matin() -> void:
 	if plein: v.mandat = int(v.jour); Empire.dire("Un mandat d’arrêt", "Keller a son dossier complet. La police te cherche partout aujourd’hui.", "bad")
 	elif e.x >= 70.0 and randf() < 0.30: perquisition()
 	if attend() and int(attend().jour) + 3 < int(v.jour) and not (attend().id as String).begins_with("ch"): var G: String = SCENES[attend().id][0]; retenir(G, -10.0, "Il n’est jamais venu au rendez-vous"); v.recents[attend().id] = int(v.jour); v.rencontre = null
-	if attend().is_empty() and not pret() and randf() < 0.40:
+	if not Missions.en_acte() and attend().is_empty() and not pret() and randf() < 0.40:
 		var L := SCENES.keys().filter(func(k): return not k.begins_with("ch") and possible(k)); if L: appeler(L.pick_random())
 static func heure() -> void:
-	if pret() and attend().is_empty(): appeler(chapitre().scene)
+	if not Missions.en_acte() and pret() and attend().is_empty(): appeler(chapitre().scene)
 static func perquisition() -> void:
 	var v := Empire.V(); if Usine.a_moi() and randf() < 0.6: Usine.descente(); return
 	var n := 0.0; for d in v.drogue.keys(): n += Empire.retirer(v.drogue, d, v.drogue[d].g * 0.35)

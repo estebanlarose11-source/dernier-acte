@@ -52,11 +52,7 @@ def textes():
     v=open('godot/scripts/sons.gd').read(); v=v[v.index('const V := {'):]; v=v[:v.index('\n')]
     for m in re.finditer(r'"(\w+)": \[([^\]]+)\]',v): L|={({'dehors':'police'}.get(m[1],m[1]),x) for x in re.findall(r'"([^"]+)"',m[2])}
     for w in CRIS: L|={(w,x) for x in CRIS[w]}
-    J=json.load(open('godot/data/scenes.json'))   # les cinématiques du mode histoire (scenes.py)
-    for e in J['scenes'].values():
-        ici={{'pixel':'Pixel','falco':'Falco','fennec':'Fennec','vasseur':'Vasseur','keller':'Keller','sorel':'Madame Sorel','lina':'Lina'}.get(k) for k in e['gens']}
-        for q in e['plans']:
-            if q[3]: L|={(w,q[3]) for w in (['Toi','Toi_f'] if q[2]=='Toi' else ['Pixel_la' if q[2]=='Pixel' and q[2] in ici else 'Lina_tel' if q[2]=='Lina' and q[2] not in ici else q[2]])}
+    # les scènes de l'histoire (scenes.py) ont de vraies voix d'acteurs : voix_actes.py
     t=open('godot/scripts/antenne.gd').read()   # la radio, la radio de la police, ceux qui te reconnaissent
     def bloc(k): z=t[t.index('const '+k+' := '):]; z=z[:z.index('\nconst ')]; return [x for x in re.findall(r'"([^"\n]{10,})"',z)]
     for k in ('CASSE','SUITE','FAIT','ENTRE','CIEL'): L|={('Antenne',x) for x in bloc(k)}

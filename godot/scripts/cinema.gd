@@ -1,7 +1,8 @@
 class_name Cinema extends CanvasLayer
 ## Une scène parlée du mode histoire, tournée dans la ville : décors réels, vrais personnages, voix, bandes noires. Le scénario est dans data/scenes.json (tools/art/scenes.py).
 ## Entrée ou clic : phrase suivante. Espace : passer la scène. À la fin, choix() si la mission demande de décider.
-const TETE := {"pixel": "Meshy_Female_Pixel", "falco": "Meshy_Male_Falco", "fennec": "Meshy_Male_Fennec", "vasseur": "Meshy_Male_Vasseur", "keller": "Meshy_Female_Keller", "sorel": "Meshy_Female_Sorel", "lina": "Meshy_Female_Lina", "loup": "Male_Adult_10"}
+const TETE := {"pixel": "Meshy_Female_Pixel", "falco": "Meshy_Male_Falco", "fennec": "Meshy_Male_Fennec", "vasseur": "Meshy_Male_Vasseur", "keller": "Meshy_Female_Keller", "sorel": "Meshy_Female_Sorel", "lina": "Meshy_Female_Lina", "loup": "Male_Adult_10", "tarek": "Meshy_Male_Tarek", "borgne": "Meshy_Male_Borgne"}
+const DIT := {"moi": "Toi", "pixel": "Pixel", "falco": "Falco", "fennec": "Fennec", "vasseur": "Vasseur", "keller": "Keller", "sorel": "Madame Sorel", "lina": "Lina", "tarek": "Tarek", "borgne": "Le Borgne", "loup": "Un Loup"}      # qui parle → son nom à l’écran
 static var _j := {}
 static func J() -> Dictionary:
 	if _j.is_empty(): _j = JSON.parse_string(FileAccess.get_file_as_string("res://data/scenes.json"))
@@ -12,6 +13,7 @@ var G := {}                    # clé -> {n: Perso, p, yaw, va, an}
 var A: Array = []; var lum := OmniLight3D.new(); var lum2 := OmniLight3D.new()
 var plan := -1; var x := 0.0; var duree := 3.0; var t := 0.0; var fini := false; var P: Array = []
 var bandes: Array = []; var voile := ColorRect.new(); var nom_ := Label.new(); var mots := Label.new(); var aide := Label.new(); var boite: VBoxContainer
+var invite := []      # chez un ami : [modèle, couleur, nom, femme] de celui qui mène l’histoire
 var h0 := 0.0; var ch: Array = []; var chf: Callable; var cote := 1.0; var muet := false; var c0 := Transform3D.IDENTITY
 
 func _init(j, id: String, f: Callable) -> void: jv = j; D = J().scenes[id]; apres = f; layer = 4; name = "Cinema"
@@ -24,8 +26,8 @@ static func ou(jv_, k: String) -> Array:   # [où, vers où regarde la façade]
 func w(px: float, z: float, h := 0.0) -> Vector3: var q := O + B * Vector3(px, 0, z); q.y = Ville.sol(q.x, q.z) + h; return q
 static func vrai(si: String) -> bool:   # ce que tu as décidé avant change la scène
 	match si:
-		"pardon": return Missions.choix("m8") == "a"
-		"verite": return Missions.choix("m9") == "a"
+		"merci": return Missions.choix("a5") != "b"
+		"defi": return Missions.choix("a5") == "b"
 	return true
 func _ready() -> void:
 	Hud.polices(); var q := ou(jv, D.ou); O = q[0]; B = Basis(Vector3(q[1].z, 0, -q[1].x), Vector3.UP, q[1])
@@ -35,7 +37,7 @@ func _ready() -> void:
 		var g: Array = D.gens[k]; if g.size() > 3 and not vrai(g[3]): continue
 		var n: Perso
 		if k == "moi":
-			var mo: String = jv.j.corps.modele; n = Perso.new(mo); Tenues.teindre(n, mo, str(jv.j.corps.get_meta("coul", "")))
+			var mo: String = invite[0] if invite else jv.j.corps.modele; n = Perso.new(mo); Tenues.teindre(n, mo, invite[1] if invite else str(jv.j.corps.get_meta("coul", "")))
 		else: n = Perso.new(TETE[k])
 		n.equiper(null); jv.add_child(n); G[k] = {"n": n, "p": w(g[0], g[1]), "yaw": 0.0, "va": null, "an": "", "mv": 0.0}
 	for k in G: var c = D.gens[k][2]; G[k].yaw = _vers(G[k].p, G[c].p) if c is String and G.has(c) else atan2(B.z.x, B.z.z) + deg_to_rad(float(c) if not c is String else 0.0); G[k].face = c if c is String and G.has(c) else ""
@@ -51,6 +53,15 @@ func _ready() -> void:
 	for c in get_children(): if c is Control: c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	P = D.plans.filter(func(z): return z.size() < 5 or vrai(z[4].get("si", ""))); suivant()
 ## personne d'autre dans le champ : les passants et les voitures garées juste là s'en vont
+var _caches: Array = []
+func _champ() -> void:      # un passant qui arrive entre la caméra et les acteurs ne se voit pas
+	for q in jv.vie.gens:
+		if not is_instance_valid(q.n): continue
+		var p: Vector3 = q.n.position; var loin := p.distance_to(cam.global_position) > 3.5
+		if loin: for k in G: if p.distance_to(G[k].p) < 5.0: loin = false; break
+		if not loin and q.n.visible:
+			q.n.visible = false; if not _caches.has(q.n): _caches.append(q.n)
+		elif loin and _caches.has(q.n): q.n.visible = true; _caches.erase(q.n)
 func _degager(p: Vector3, r: float) -> void:
 	for q in jv.vie.gens.duplicate(): if q.n.position.distance_to(p) < r + 1.5 and not q.has("clan"): jv.vie._ranger(q)
 	for k in jv.vie.garees.keys(): var a = jv.vie.garees[k]; if is_instance_valid(a) and a.position.distance_to(p) < r + 1.0: a.queue_free(); jv.vie.garees.erase(k); jv.vie.parties[k] = true
@@ -62,7 +73,7 @@ func suivant() -> void:
 		else: finir()
 		return
 	var q: Array = P[plan]; var o: Dictionary = q[4] if q.size() > 4 else {}; var son := 0.0
-	nom_.text = q[2] if q[2] != "Toi" else Reglages.pseudo(); mots.text = q[3]; nom_.visible = q[3] != ""; jv.sons.voix.stop()
+	nom_.text = {"Aldo": "Ton père"}.get(q[2], q[2]) if q[2] != "Toi" else (invite[2] if invite else Reglages.pseudo()); mots.text = q[3]; nom_.visible = q[3] != ""; jv.sons.voix.stop()
 	if q[3] != "" and not muet: son = jv.sons.dire(_voix(q[2]), q[3])
 	duree = o.get("d", maxf(son + 0.55, 1.6 + q[3].length() * 0.055) if q[3] != "" else 2.5)
 	for k in G:
@@ -72,12 +83,12 @@ func suivant() -> void:
 	for k in o.get("va", {}): if G.has(k): G[k].va = w(o.va[k][0], o.va[k][1])
 	cote = -cote; c0 = _cadre(q[0], q[1], 0.0)[0]
 func _voix(q: String) -> String:   # au téléphone ou en face, ce n'est pas le même enregistrement
-	if q == "Toi": return "Toi_f" if Reglages.v.get("femme", false) else "Toi"
+	if q == "Toi": return "Toi_f" if (invite[3] if invite else Reglages.v.get("femme", false)) else "Toi"
 	if q == "Pixel" and G.has("pixel"): return "Pixel_la"
 	return "Lina_tel" if q == "Lina" and not G.has("lina") else q
 func parle() -> String:
 	if plan >= P.size() or P[plan][3] == "" or x > duree - 0.5: return ""
-	for k in {"moi": "Toi", "pixel": "Pixel", "falco": "Falco", "fennec": "Fennec", "vasseur": "Vasseur", "keller": "Keller", "sorel": "Madame Sorel", "lina": "Lina"}: if {"moi": "Toi", "pixel": "Pixel", "falco": "Falco", "fennec": "Fennec", "vasseur": "Vasseur", "keller": "Keller", "sorel": "Madame Sorel", "lina": "Lina"}[k] == P[plan][2]: return k
+	for k in DIT: if DIT[k] == P[plan][2] and G.has(k): return k
 	return ""
 func _process(dt: float) -> void:
 	if fini: return
@@ -96,7 +107,7 @@ func avancer(dt: float) -> void:
 		if an == "" and g.mv == 0.0: an = "parle" if k == k_ else "idle"
 		g.n.vivre({"x": g.p.x, "y": g.p.y, "z": g.p.z, "yaw": g.yaw, "an": "walk" if g.mv > 0 else an, "mv": g.mv}, dt, false)
 	for a in A: a.gyro(t)
-	jv.vie.moi = O; jv.vie.auto = null; jv.vie.pas(dt)
+	jv.vie.moi = O; jv.vie.auto = null; jv.vie.pas(dt); _champ()
 	if plan < P.size(): var c := _cadre(P[plan][0], P[plan][1], x / duree); cam.global_transform = c[0]; cam.fov = c[1]
 	var f := cam.global_basis; var nu: float = jv.ville.nuit; lum.position = cam.global_position + f.x * 1.1 + f.y * 0.5; lum.light_color = Color(1, 0.86, 0.68); lum.light_energy = lerpf(0.6, 1.5, nu); lum2.position = cam.global_position - f.x * 1.6 - f.z * 3.4 + Vector3.UP * 0.6; lum2.light_color = Color(0.55, 0.72, 1.0); lum2.light_energy = 0.9 * nu
 	var v := get_viewport().get_visible_rect().size; var h := v.y * 0.115; var s := duree; var ferme := plan >= P.size() - 1 and not chf.is_valid()
@@ -153,10 +164,16 @@ func _input(e: InputEvent) -> void:
 func passer() -> void:
 	plan = P.size() - 1; jv.sons.voix.stop(); if chf.is_valid(): _montrer_choix()
 	else: finir()
+## chez un ami : s'il est libre dans la rue, il regarde la même scène
+static func chez_ami(jv_, a: Array) -> bool:
+	if a.size() < 5 or not J().scenes.has(str(a[0])) or not jv_.etat in ["pied", "auto"] or jv_.piece or jv_.detenu or jv_.vie.etoiles or jv_.menu.id != "": return false
+	if not str(a[1]).is_valid_identifier() or not ResourceLoader.exists("res://assets/persos/%s.glb" % a[1]): return false
+	var c := Cinema.new(jv_, str(a[0]), Callable()); c.invite = [str(a[1]), str(a[2]), str(a[3]).left(24), bool(a[4])]; jv_.add_child(c); return true
 func finir() -> void:
 	if fini: return
 	fini = true; jv.sons.voix.stop()
 	for k in G: G[k].n.queue_free()
+	for n in _caches: if is_instance_valid(n): n.visible = true
 	for a in A: a.queue_free()
 	jv.j.corps.visible = true; jv.hud.affiche = true; jv.ville.regler_heure(jv.V.heure); jv.etat = jv._debout(); var ca: Camera3D = jv.camA if jv.auto else jv.j.cam; ca.make_current(); jv.sons.cam = ca; jv.capturer(true); jv.relache = false; if jv.piece == null: jv.ville.autour(jv.ici())
 	queue_free(); if apres.is_valid(): apres.call()

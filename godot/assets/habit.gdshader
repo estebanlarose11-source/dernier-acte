@@ -78,10 +78,11 @@ void fragment() {
 	if (piece == 1 && gorge.a > 0.5) { float yy = p.y + bc; if (gorge_ici) { sk = 1.0; c = t.rgb; } if (COLOR.r < 0.1) sk = max(sk, smoothstep(1.38, 1.42, yy) * step(abs(p.x), 0.10) * (1.0 - smoothstep(0.15, 0.4, max(z.r, z.g)))); float g = smoothstep(1.33, 1.42, yy) * step(abs(p.x), 0.16) * sk; c = mix(c, gorge.rgb * mix(clamp(lum(t.rgb) / max(lum(m_peau), 0.01), 0.8, 1.1), 1.0, smoothstep(1.40, 1.46, yy)), g); r = mix(r, 0.7, g); n = mix(n, vec3(0.5, 0.5, 1.0), g * smoothstep(1.40, 1.46, yy)); }
 	if (piece == 0) { float h = smoothstep(0.3, 0.7, 1.0 - z.a); c = mix(c, cheveux.rgb * clamp(pow(lum(t.rgb) / max(lum(m_cheveux), 0.004), 0.8), 0.0, 2.2), h * cheveux.a); }
 	if (piece == 0 && gorge.a > 0.5) {   // sous le menton, la peau devient unie et rejoint celle du haut : un seul cou, sans couture ni reste de col ou de cheveux
-		float yy = UV2.y + bc; bool rac = COLOR.r > 0.1; float bs = rac ? 1.0 : smoothstep(1.60, 1.555, yy) * (nuque > 0.0 ? 1.0 : z.a);
+		float yy = UV2.y + bc; bool rac = COLOR.r > 0.1; float dos = smoothstep(0.60, 0.48, COLOR.g) * 0.055; float bs = rac ? 1.0 : smoothstep(1.60, 1.555, yy - dos) * (nuque > 0.0 ? 1.0 : max(z.a, smoothstep(0.55, 0.75, lum(t.rgb) / max(lum(gorge.rgb), 0.01))));   // derrière, plus haut : la nuque n’a ni barbe ni menton à garder
+
 		if (nuque > 0.0 && !rac) bs = max(bs, smoothstep(nuque, nuque - 0.012, UV2.y) * smoothstep(0.525, 0.425, COLOR.g));
 		if (!rac) bs *= smoothstep(0.06, 0.14, COLOR.g);   // une queue de cheval reste des cheveux
-		c = mix(c, gorge.rgb * (rac ? 1.0 : mix(clamp(lum(t.rgb) / max(lum(gorge.rgb), 0.01), 0.75, 1.15), 1.0, smoothstep(1.575, 1.545, yy))), bs); n = mix(n, vec3(0.5, 0.5, 1.0), bs); r = mix(r, 0.7, bs); }
+		c = mix(c, gorge.rgb * (rac ? 1.0 : mix(clamp(lum(t.rgb) / max(lum(gorge.rgb), 0.01), 0.75, 1.15), 1.0, smoothstep(1.575, 1.545, yy - dos))), bs); n = mix(n, vec3(0.5, 0.5, 1.0), bs); r = mix(r, 0.7, bs); }
 	if (piece == 3) r = 0.45;
 	ALBEDO = clamp(c, 0.0, 1.0); ROUGHNESS = r; NORMAL_MAP = n;
 	if (essai && !FRONT_FACING) { ALBEDO = vec3(0.0); EMISSION = vec3(1.0, 0.0, 1.0); SPECULAR = 0.0; }

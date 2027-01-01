@@ -234,13 +234,16 @@ func _defis(v: Node) -> void:
 	var L := Defis.classement(); if L: var b := _carte(v, Color(Hud.OR, 0.14)); _t(b, "Palmarès", 24, Hud.T2, Hud.OR); for i in mini(6, L.size()): _t(b, "%d.  %s   %d victoire%s" % [i + 1, L[i][0], L[i][1], "s" if L[i][1] > 1 else ""], 20, Hud.T3, Color.WHITE)
 static var Defis_mise := 500
 func _histoire(v: Node) -> void:
-	var A: Aventure = jv.aventure; var bm := _carte(v, Color(Hud.OR, 0.20)); _t(bm, "Qui m’a donné ?", 32, Hud.T1, Color.WHITE); _t(bm, "Mode histoire  ·  %d missions sur %d" % [Missions.nb(), Missions.L().size()], 19, Hud.T4, Hud.OR); m._jauge(bm, float(Missions.nb()) / Missions.L().size(), Hud.OR)
+	var A: Aventure = jv.aventure; var bm := _carte(v, Color(Hud.OR, 0.20)); var ac := mini(Missions.acte(), Missions.ACTES.size()); _t(bm, "L’héritage", 32, Hud.T1, Color.WHITE); _t(bm, "Acte %d, %s  ·  %d missions sur %d" % [ac, Missions.ACTES[ac][0], Missions.nb(), Missions.L().size()], 19, Hud.T4, Hud.OR); m._jauge(bm, float(Missions.nb()) / Missions.L().size(), Hud.OR); _t(bm, Missions.ACTES[ac][1], 19, Hud.T3, Color(1, 1, 1, 0.75))
 	if A.en_cours(): _t(bm, "En cours : %s" % A.M.n, 22, Hud.T2, Color.WHITE); _t(bm, A.objectif()[1] if A.objectif() else A.M.d, 19, Hud.T3, Color(1, 1, 1, 0.8)); _bouton(bm, "Abandonner la mission", func(): A.abandonner(); m.refaire(), true, Color(0.5, 0.16, 0.13))
 	else:
-		var s := Missions.suivante(); var non := A.empeche()
-		if s: _t(bm, s.n, 25, Hud.T2, Color.WHITE); _t(bm, "%s : « %s »" % [Histoire.GENS[s.qui][0], s.d], 19, Hud.T3, Color(1, 1, 1, 0.8)); _bouton(bm, "Lancer la mission" if non == "" else non, func(): jv.fermer(); A.lancer(s.id), non == "")
-		elif H_fin() != "": _t(bm, "Ta fin : « %s ». Rejoue la dernière mission pour en voir une autre." % H_fin(), 19, Hud.T3, Color(1, 1, 1, 0.8))
+		var s := Missions.suivante(); var non := A.empeche(); var mq := Missions.manque(s) if s else ""
+		if s: _t(bm, s.n, 25, Hud.T2, Color.WHITE); _t(bm, s.d, 19, Hud.T3, Color(1, 1, 1, 0.8))
+		if mq: _t(bm, "D’abord : %s. %s" % [Conseils.E[mq][0].to_lower(), Conseils.E[mq][1]], 19, Hud.T3, Hud.OR)
+		elif s: _bouton(bm, "Aller au rendez-vous" if non == "" else non, func(): jv.fermer(); jv.y_aller(), non == "")
+		else: _t(bm, "L’acte 2 arrive dans une prochaine version.", 19, Hud.T3, Color(1, 1, 1, 0.8))
 		for q in Missions.L(): if Missions.faite(q.id): _bouton(bm, "✓  %s  ·  revoir" % q.n, func(): jv.fermer(); A.lancer(q.id), non == "", Color(1, 1, 1, 0.09))
+	if Missions.en_acte(): _dossier(v); return
 	var H := Histoire.H(); var c := Histoire.chapitre(); var b := _carte(v, Color(Hud.OR, 0.16)); _t(b, "Chapitre %d" % (int(H.ch) + 1) if not H.fini else "Terminé", 19, Hud.T4, Hud.OR); _t(b, c.n, 32, Hud.T1, Color.WHITE); _t(b, c.d, 19, Hud.T3, Color(1, 1, 1, 0.75))
 	if not H.fini:
 		for q in Histoire.buts():
@@ -248,7 +251,9 @@ func _histoire(v: Node) -> void:
 			if not fait_ and q[2] > 1: ou = "  (%s sur %s)" % ([Campagne.eur(q[1]), Campagne.eur(q[2])] if q[2] > 1000 else [int(q[1]), int(q[2])])
 			_t(b, ("✓ " if fait_ else "○ ") + q[0] + ou, 19, Hud.T3, Color("7fd08a") if fait_ else Color.WHITE)
 	if Histoire.attend(): b = _carte(v, Color(0.95, 0.75, 0.3, 0.22)); _t(b, "%s t’attend" % Histoire.GENS[Histoire.SCENES[Histoire.attend().id][0]][0], 22, Hud.T2, Hud.OR); _bouton(b, "Y aller", func(): jv.guide.aller(jv.recit.lieu(), "Rendez-vous"); jv.fermer())
-	var e: Dictionary = jv.V.enquete; b = _carte(v, Color(0.25, 0.45, 0.8, 0.20)); _t(b, "Le dossier de Keller", 24, Hud.T2, Color("9cc8ff")); m._jauge(b, e.x / 100.0, Hud.ROUGE if e.x >= 70 else Color("5a9cf0")); _t(b, "%s (%d sur 100)" % [Histoire.stade(), int(e.x)], 19, Hud.T3, Color.WHITE)
+	_dossier(v)
+func _dossier(v: Node) -> void:
+	var b: Node; var e: Dictionary = jv.V.enquete; b = _carte(v, Color(0.25, 0.45, 0.8, 0.20)); _t(b, "Le dossier de Keller", 24, Hud.T2, Color("9cc8ff")); m._jauge(b, e.x / 100.0, Hud.ROUGE if e.x >= 70 else Color("5a9cf0")); _t(b, "%s (%d sur 100)" % [Histoire.stade(), int(e.x)], 19, Hud.T3, Color.WHITE)
 	for q in e.notes.slice(0, 4): _t(b, "Jour %d : %s" % [int(q[0]), q[1]], 17, Hud.T4, Color(1, 1, 1, 0.65))
 	_t(b, "Il baisse un peu chaque matin. Tous les trois jours, sa voiture est garée en ville : on peut la fouiller.", 17, Hud.T3, Color(1, 1, 1, 0.55)); var fait: bool = int(jv.V.temoin_j) == int(jv.V.jour); _or(b, "Un faux témoin" if not fait else "Déjà fait aujourd’hui", Histoire.temoin(), func(): m._acheter(Histoire.faux_temoin), not fait and e.x > 1)
 	if jv.V.memoire: _t(v, "Ils se souviennent", 24, Hud.T1, Hud.OR)
