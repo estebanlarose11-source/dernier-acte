@@ -1,9 +1,9 @@
 ; L'installateur de Breakout : pose le jeu, un raccourci avec le logo sur le bureau et dans le menu Démarrer, et de quoi le désinstaller.
-; makensis -DVERSION=22 -DEXE=/chemin/Breakout.exe -DSORTIE=/chemin/Breakout-Installation.exe tools/installateur/breakout.nsi
+; makensis -DVERSION=22 -DEXE=/chemin/Breakout.exe -DPCK=/chemin/Breakout.pck -DDLL=… -DSORTIE=/chemin/Breakout-Installation.exe tools/installateur/breakout.nsi
 Unicode true
 !include "MUI2.nsh"
 !include "FileFunc.nsh"
-SetCompressor /SOLID lzma
+SetCompressor lzma      ; sans /SOLID : chaque fichier à part, sinon NSIS refuse plus de 2 Go en tout
 SetCompressorDictSize 64
 Name "Breakout"
 OutFile "${SORTIE}"
@@ -42,6 +42,7 @@ VIAddVersionKey /LANG=1036 "LegalCopyright" "Breakout"
 Section "Breakout"
   SetOutPath "$INSTDIR"
   File "/oname=Breakout.exe" "${EXE}"
+  File "/oname=Breakout.pck" "${PCK}"      ; tout le contenu du jeu ; un fichier ne doit jamais dépasser 2 Go
   File "${DLL}"
   File "/oname=Breakout.ico" "icone.ico"
   File "/oname=Lisez-moi.txt" "../../telechargement/LISEZ-MOI.txt"
@@ -68,6 +69,7 @@ Section "Uninstall"   ; les parties enregistrées restent en place
   Delete "$SMPROGRAMS\Breakout\Désinstaller Breakout.lnk"
   RMDir "$SMPROGRAMS\Breakout"
   Delete "$INSTDIR\Breakout.exe"
+  Delete "$INSTDIR\Breakout.pck"
   Delete "$INSTDIR\libeffekseer.x86_64.dll"
   Delete "$INSTDIR\Breakout.ico"
   Delete "$INSTDIR\Lisez-moi.txt"
